@@ -11,8 +11,8 @@ export async function GET(request: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
   const baseUrl = authBaseURL ?? new URL(request.url).origin;
-  const [digest, trailReminder] = await Promise.allSettled([
-    runFavouriteDigest(baseUrl),
+  const [digest] = await Promise.allSettled([runFavouriteDigest(baseUrl)]);
+  const [trailReminder] = await Promise.allSettled([
     runTrailReminders(baseUrl),
   ]);
   if (trailReminder.status === "rejected") {

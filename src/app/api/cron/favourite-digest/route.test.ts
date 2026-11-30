@@ -43,6 +43,21 @@ describe("favourite-digest cron route", () => {
     });
   });
 
+  it("starts the trail reminder only after the digest has finished", async () => {
+    const order: string[] = [];
+    runFavouriteDigest.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      order.push("digest done");
+      return { eligible: 0, sent: 0, failed: 0 };
+    });
+    runTrailReminders.mockImplementation(async () => {
+      order.push("trail started");
+      return { eligible: 0, sent: 0, failed: 0, deleted: 0 };
+    });
+    await call("Bearer ok");
+    expect(order).toEqual(["digest done", "trail started"]);
+  });
+
   it("still runs the trail reminder when the digest fails", async () => {
     runFavouriteDigest.mockRejectedValue(new Error("boom"));
     runTrailReminders.mockResolvedValue({ sent: 2 });

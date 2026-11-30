@@ -18,13 +18,19 @@ type ContentFile<T> = { meta: ContentMeta; content: T };
 
 const contentDir = path.resolve(__dirname, "../../content");
 
+/** One tsx loader per worker: Node 25 loads .ts without Playwright's transform, so content files that import through the `@/` alias need tsx to resolve it. */
+const loader: Promise<typeof import("./import-content")> = tsImport(
+  "./import-content.ts",
+  __filename,
+);
+
 async function loadPublished<T>(typeKey: string) {
   const dir = path.join(contentDir, typeKey);
   const names = readdirSync(dir).filter((name) => name.endsWith(".ts"));
+  const { importContent } = await loader;
   const files = await Promise.all(
     names.map(
-      (name) =>
-        tsImport(path.join(dir, name), __filename) as Promise<ContentFile<T>>,
+      (name) => importContent(path.join(dir, name)) as Promise<ContentFile<T>>,
     ),
   );
   const now = new Date();

@@ -165,7 +165,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T173](./T173-solve-cls-hanging-prefetch-and-site-health-audit.md) | Fix the solve-page layout shift and the hanging type-page prefetch, then audit the whole site for runtime faults | T170, T172 | | | todo |
 | [T189](./T189-footer-shifts-when-streamed-content-arrives.md) | Stop the footer jumping when a page's streamed content arrives (landing, Desk, this week, casebook, settings, board-only solve pages) | T173 | | | todo |
 | [T190](./T190-visit-type-post-aborted-on-navigation.md) | Find out why the type page's visitType POST is aborted when the visitor moves on | T173 | | | todo |
-| [T191](./T191-book-cipher-touch-reader-layout-shift.md) | Stop the book cipher's page controls shifting when the touch reader layout applies after hydration | T173 | | | todo |
+| [T191](./T191-book-cipher-pad-mount-layout-shift.md) | Stop the book cipher's page controls shifting when the on-screen pad mounts after hydration | T173 | | | todo |
 | [T174](./done/T174-desktop-solve-panel-audit.md) | Audit the desktop solve panel after T170: scrolling, spacing, what should fold away, and classic gears | T170 | | | done |
 | [T175](./done/T175-desktop-solve-panel-remediation.md) | Desktop solve panel, second pass: sections that fold instead of scrollbars, even spacing, and classic gears in the layout (built from T174's audit) | T174 | | | done |
 | [T176](./done/T176-vercel-web-analytics-and-speed-insights.md) | Vercel Web Analytics and Speed Insights on production | — | | ✔ | done |

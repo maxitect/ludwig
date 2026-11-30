@@ -18,7 +18,7 @@ type ContentFile<T> = { meta: ContentMeta; content: T };
 
 const contentDir = path.resolve(__dirname, "../../content");
 
-/** One tsx loader per worker: Node 25 loads .ts without Playwright's transform, so content files that import through the `@/` alias need tsx to resolve it. */
+/** One tsx loader per worker. Content files import through the `@/` alias, which Playwright's own loader fails to resolve on Node 25; tsx resolves it on every Node version. */
 const loader: Promise<typeof import("./import-content")> = tsImport(
   "./import-content.ts",
   __filename,

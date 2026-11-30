@@ -13,15 +13,15 @@ export const meta = {
   volumePosition: 5,
 } satisfies ContentMeta;
 
-// Proof game: f4 b6 Nc3 e6 d4 a5 Rb1 c6 Be3 Bb4 g3 Bxc3+
+// Proof game: c3 e6 Qb3 e5 d3 d5 Nd2 Bc5 Ndf3 Qe7 e4 a5 exd5 Nf6 d4 e4 Ke2 Bd6 c4 exf3+
 export const content = {
   mode: "last_move",
-  fen: "rnbqk1nr/3p1ppp/1pp1p3/p7/3P1P2/2b1B1P1/PPP1P2P/1R1QKBNR w Kkq - 0 7",
+  fen: "rnb1k2r/1pp1qppp/3b1n2/p2P4/2PP4/1Q3p2/PP2KPPP/R1B2BNR w kq - 0 11",
   solutionPlies: [
     {
-      fromFile: "b",
+      fromFile: "e",
       fromRank: 4,
-      toFile: "c",
+      toFile: "f",
       toRank: 3,
       uncapture: "knight",
       unpromote: false,

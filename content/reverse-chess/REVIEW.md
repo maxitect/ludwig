@@ -91,6 +91,8 @@ Each position below is the end of a game of exactly N plies from the standard st
 
 ## the-lounge-game (The Snowed-In Case, step 5)
 
-Position `rnbqk1nr/3p1ppp/1pp1p3/p7/3P1P2/2b1B1P1/PPP1P2P/1R1QKBNR w Kkq - 0 7`.
-Proof game: 1.f4 b6 2.Nc3 e6 3.d4 a5 4.Rb1 c6 5.Be3 Bb4 6.g3 Bxc3+, replayed move by move in chess.js while the file was composed.
-Black's bishop took the knight on c3 with check. White has one knight (g1), so the captured piece was the other. Only the bishop gives the check, so only Bxc3 can have been the last move; Rb1 cost White the queenside castling right, which the FEN omits. Found by randomised search over short games ending in a capture with check, then kept because the verifier found one surviving retro move.
+Position `rnb1k2r/1pp1qppp/3b1n2/p2P4/2PP4/1Q3p2/PP2KPPP/R1B2BNR w kq - 0 11`.
+Proof game: 1.c3 e6 2.Qb3 e5 3.d3 d5 4.Nd2 Bc5 5.Ndf3 Qe7 6.e4 a5 7.exd5 Nf6 8.d4 e4 9.Ke2 Bd6 10.c4 exf3+, replayed move by move in chess.js while the file was composed.
+The white king on e2 is in check twice, from the pawn on f3 and from the queen on e7, so the last move was the pawn leaving the e-file: had it come from g4 or f4, or had any other piece moved, the queen would already have been giving check with Black to move. It came from e4 by a capture. White has all eight pawns (the e-pawn stands on d5 after 7.exd5), both bishops, both rooks and the queen, but only one knight (g1), so the piece taken on f3 was the other knight. The king has moved, so White has no castling rights and the FEN gives none. Found by randomised search over short games ending in a black capture with check, kept because the verifier found one surviving retro move.
+
+The first position composed for this step (6...Bxc3+ from b4, taking a knight) was dropped in review: its answer was the same move, square for square, as `knight-taken`.

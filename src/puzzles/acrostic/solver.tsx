@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BoardCell, PanelCell, SolveLayout } from "../_shared/solve-layout";
 import { Input } from "@/components/ui/input";
 import type { SolverProps } from "../solver-types";
+import { TOUCH_QUERY } from "../_shared/puzzle-keyboard/keyboard-store";
 import { lettersOf } from "./derive";
 import type * as schema from "./schema";
 
@@ -18,6 +19,11 @@ export function Solver({
   const [answer, setAnswer] = useState(initialState?.answer ?? "");
   const inputId = useId();
   const hintId = useId();
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!window.matchMedia(TOUCH_QUERY).matches) input.current?.focus();
+  }, []);
 
   useEffect(() => {
     registerCheck(() => (lettersOf(answer) ? { answer: answer.trim() } : null));
@@ -54,7 +60,7 @@ export function Solver({
         <Input
           id={inputId}
           type="text"
-          autoFocus
+          ref={input}
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}

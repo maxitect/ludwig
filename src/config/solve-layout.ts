@@ -51,9 +51,10 @@ export const boardOnlySolveTypes: ReadonlySet<string> = new Set([
   "odd-one-out",
 ]);
 
-/** Keep their own layout on desktop. */
+/** Keep their own layout on desktop. The accusation stays stacked until it has published content to size a panel against (T185). */
 export const excludedSolveTypes: ReadonlySet<string> = new Set([
   "spot-difference",
+  "accusation",
 ]);
 
 export function solveLayoutOf(typeKey: string) {

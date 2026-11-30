@@ -44,6 +44,7 @@ const mono = localFont({
   src: "./fonts/jetbrains-mono-subset.woff2",
   weight: "100 800",
   preload: false,
+  display: "optional",
   variable: "--font-jetbrains",
 });
 

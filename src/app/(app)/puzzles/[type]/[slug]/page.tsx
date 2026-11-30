@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Walker } from "@/components/brand";
 import { SolveChrome } from "@/components/puzzle/solve-chrome";
+import { SolvePageMark } from "@/components/puzzle/solve-page-mark";
 import {
   getPuzzleStaticParams,
   getPuzzleSummary,
@@ -41,6 +42,7 @@ export default async function SolvePage({
       data-solve-layout={solveLayoutOf(type) ?? undefined}
       className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 desk:max-w-7xl desk:py-3 touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
     >
+      <SolvePageMark />
       <Suspense
         fallback={
           <div className="min-h-dvh">

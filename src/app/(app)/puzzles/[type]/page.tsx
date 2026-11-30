@@ -178,6 +178,7 @@ async function PuzzleList({
         {[undefined, ...DIFFICULTIES].map((level) => (
           <Link
             key={level ?? "all"}
+            prefetch={false}
             href={
               level ? `/puzzles/${typeKey}?difficulty=${level}` : `/puzzles/${typeKey}`
             }

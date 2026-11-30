@@ -37,6 +37,14 @@ export const content = {
       workerName: "Dora",
       speakerName: "Dora",
     },
+    { displayText: "Nobody changed into or out of C7, the boot room, all night.", kind: "unpowered_square", file: "c", rank: 7 },
+    {
+      displayText: "I was never up on row 7 that night. I had the dining room to lay.",
+      kind: "never_in_rank",
+      rank: 7,
+      workerName: "Enid",
+      speakerName: "Enid",
+    },
   ],
   solution: {
     instigatorName: "Hester Pym",

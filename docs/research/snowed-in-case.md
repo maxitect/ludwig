@@ -225,6 +225,10 @@ Used on `/snowed-in` by T179, T185 and T186.
 - **A locked step:** "Solve step {n - 1} first." Title shown, no link.
 - **A finished trail** (shown when step 7 is solved, over the Solved stamp): "Case closed. You named Dr Nell Maddox, the old service lift and the hour between eleven and midnight, and you were right. The facts are in the case file, and the summing-up is on the accusation. Thank you for playing."
 
+## Private preview (T181)
+
+The producers' link is a protected Vercel preview of the long-lived `trail-preview` branch, with `TRAIL_AIR_DATE` set (Preview environment, that branch only) to a past date so every built step is released. Production is unaffected. To refresh it as steps merge: `git checkout trail-preview && git merge origin/main && git push`; the build seeds the preview's Neon branch. Share links come from the Vercel `get_access_to_vercel_url` tool and expire.
+
 ## Notes for the build
 
 - **The ledger is how motive is shown.** The suspects' one-line entries appear on the landing and the teaser from the start. Maddox's is the only one with no sum; it must not look more important than the others, so it sits in alphabetical order with the same weight.

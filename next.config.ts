@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   cacheLife: {
     unpublished: { stale: 60, revalidate: 60, expire: 300 },
   },
-  /** Self-hosted only: `next start` sends RSC responses with a bare `stale-while-revalidate` that Chrome revalidates in the background and never finishes. Vercel already sends browsers `max-age=0, must-revalidate`, and passing this value through would let its CDN cache them. */
+  /** Outside Vercel only: `next start` answers an RSC prefetch with a bare `s-maxage` and `stale-while-revalidate`, which Chrome revalidates in the background and never finishes. This is the header Vercel sends browsers. On Vercel the rule would be passed through and change what its CDN caches. */
   async headers() {
     return [
       ...(process.env.VERCEL
@@ -14,12 +14,14 @@ const nextConfig: NextConfig = {
         : [
             {
               source: "/:path*",
-              has: [{ type: "header" as const, key: "rsc" }],
+              has: [
+                { type: "header" as const, key: "rsc" },
+                { type: "header" as const, key: "next-router-prefetch" },
+              ],
               headers: [
                 {
                   key: "Cache-Control",
-                  value:
-                    "public, max-age=0, must-revalidate, s-maxage=3600, stale-while-revalidate=82800",
+                  value: "public, max-age=0, must-revalidate",
                 },
               ],
             },

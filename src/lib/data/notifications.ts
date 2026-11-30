@@ -131,7 +131,10 @@ const notificationColumns = {
   streak: "notifyStreak",
 } as const;
 
-export async function clearNotification(userId: string, kind: UnsubscribeKind) {
+export async function clearNotification(
+  userId: string,
+  kind: Exclude<UnsubscribeKind, "trail">,
+) {
   await db
     .update(userSettings)
     .set({ [notificationColumns[kind]]: false })

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { PrefilledReminderEmail } from "@/components/trail/prefilled-reminder-email";
+import { ReminderForm } from "@/components/trail/reminder-form";
 import { trailSlots } from "@/components/trail/trail-slots";
 import { TrailSteps } from "@/components/trail/trail-steps";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
@@ -23,6 +26,14 @@ export default async function SnowedInPage() {
     <TrailTeaser
       steps={<TrailSteps slots={slots} />}
       firstClueOpen={slots[0].released}
+      reminder={
+        <>
+          <ReminderForm />
+          <Suspense>
+            <PrefilledReminderEmail />
+          </Suspense>
+        </>
+      }
     />
   );
 }

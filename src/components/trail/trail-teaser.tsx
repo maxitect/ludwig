@@ -30,10 +30,12 @@ export function TrailTeaser({
   airDate = currentAirDate(),
   steps,
   firstClueOpen = false,
+  reminder,
 }: {
   airDate?: string;
   steps?: ReactNode;
   firstClueOpen?: boolean;
+  reminder?: ReactNode;
 }) {
   const { width, height, credit, sourceUrl } = scenes[SCENE_KEY];
   return (
@@ -119,7 +121,7 @@ export function TrailTeaser({
               <p>A new clue follows each day until the special airs.</p>
             </>
           )}
-          <div data-slot="trail-reminder" />
+          <div data-slot="trail-reminder">{reminder}</div>
         </section>
         <p className="max-w-2xl text-sm">
           An unofficial fan piece with an original story. It is not connected to

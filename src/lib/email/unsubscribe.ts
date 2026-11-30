@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { env } from "@/env";
 
-export const unsubscribeKinds = ["favourites", "streak"] as const;
+export const unsubscribeKinds = ["favourites", "streak", "trail"] as const;
 export type UnsubscribeKind = (typeof unsubscribeKinds)[number];
 
 const sign = (payload: string) =>
@@ -10,7 +10,7 @@ const sign = (payload: string) =>
     .update(`unsubscribe:${payload}`)
     .digest("base64url");
 
-/** A link token that proves the email was sent for this user and kind, so no session or bare user id is needed. */
+/** A link token that proves the email was sent for this subject and kind, so no session or bare id is needed. The subject is a user id, or for `trail` a reminder id. */
 export function createUnsubscribeToken(userId: string, kind: UnsubscribeKind) {
   const payload = Buffer.from(`${userId}.${kind}`).toString("base64url");
   return `${payload}.${sign(payload)}`;

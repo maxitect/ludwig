@@ -189,7 +189,7 @@ export function TitleSequence() {
           </Button>
         </div>
       </section>
-      <TrailCard className="mx-auto mt-0 mb-12 w-[calc(100%-2rem)]" />
+      <TrailCard className="mx-auto my-12 w-[calc(100%-2rem)]" />
     </main>
   );
 }

@@ -32,6 +32,8 @@ Steps 5 and 6 of The Snowed-In Case, the two that come from the show's own Rever
 
 ## Notes
 
+- **Lead-ins on the solve page (user decision, 2026-11-30).** Each step's lead-in shows on the `/snowed-in` landing (T179) and also at the top of the step's own solve page, so a player arriving by "Next in volume" or a direct link sees it. Reuse T180's lead-in component for step 5.
+
 - Read `content/reverse-chess/REVIEW.md` before composing: it records what made earlier positions unsound or dull.
 - Original positions only. No published retro problem, and nothing from the show or the Radio Times special (SPEC §10 decision 6).
 - Start from the solution and add false paths (PLAN §5.4). The verifier proves uniqueness; a position the verifier takes long to prove is too deep for a festive audience, so keep Mode A and one retro-move.

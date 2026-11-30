@@ -34,6 +34,8 @@ The first two steps of The Snowed-In Case. They are also the two working puzzles
 
 ## Notes
 
+- **Lead-ins on the solve page (user decision, 2026-11-30).** Each step's lead-in shows on the `/snowed-in` landing (T179) and also at the top of the step's own solve page, so a player arriving by "Next in volume" or a direct link sees it. **T180 builds it**: a small shared component that reads `LEAD_INS` in `src/config/trail.ts` by puzzle slug and renders the lead-in at the top of a trail step's solve page, only for released steps. Steps 1 and 2 use it.
+
 - A crossword follows `docs/research/crossword-grids.md`; `puzzles:verify` fails when two crosswords share an answer of four or more letters, so run `pnpm content:audit-words` before choosing fill.
 - The fact must come out of the solution: an answer in the grid, the acrostic's spelled message, or the cipher's plaintext.
 - Play both puzzles through in the browser from an empty state, signed out, at 390px as well as desktop.

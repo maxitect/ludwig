@@ -34,6 +34,8 @@ Steps 3 and 4 of The Snowed-In Case. Step 3 uses the Room 12 engraving that T187
 
 ## Notes
 
+- **Lead-ins on the solve page (user decision, 2026-11-30).** Each step's lead-in shows on the `/snowed-in` landing (T179) and also at the top of the step's own solve page, so a player arriving by "Next in volume" or a direct link sees it. Reuse T180's lead-in component for steps 3 and 4; step 4's lead-in is where the player learns which wheel is the clock's.
+
 - Read the six existing scenes' entries and their content files first, and match their line weight and size so the new one sits with them on the shelf.
 - Rights: public domain by age and by the holding institution's own statement, both. An image that is only "free to use with attribution" under a licence is not acceptable. If nothing suitable is found, report that with the candidates considered; do not lower the bar.
 - An engraved scene is a printed page and stays paper in the Ink theme (SPEC §6.3).

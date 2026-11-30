@@ -1,6 +1,6 @@
 /** An unreleased slot carries no title, id or link, so none of them reach the client. */
 export type TrailSlot =
-  | { position: number; released: false; opens: string }
+  | { position: number; released: false; opens: string | null }
   | {
       position: number;
       released: true;

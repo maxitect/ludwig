@@ -12,11 +12,13 @@ const row = (position: number, released: boolean): TrailStepRow => ({
   released,
 });
 
+const TODAY = "2026-11-30";
+
 const threeReleased = [1, 2, 3, 4, 5, 6, 7].map((n) => row(n, n <= 3));
 
 describe("trailSlots", () => {
   it("renders seven slots with no steps seeded", () => {
-    const slots = trailSlots([]);
+    const slots = trailSlots([], TODAY);
     expect(slots).toHaveLength(7);
     expect(slots[0]).toEqual({
       position: 1,
@@ -26,14 +28,21 @@ describe("trailSlots", () => {
     expect(slots[5]).toMatchObject({ opens: "24 December" });
   });
 
+  it("reads a step whose date has passed as not released, not as opening in the past", () => {
+    const slots = trailSlots([], "2026-12-21");
+    expect(slots[0]).toMatchObject({ released: false, opens: null });
+    expect(slots[1]).toMatchObject({ opens: null });
+    expect(slots[5]).toMatchObject({ opens: "24 December" });
+  });
+
   it("never prints the air date on the last step, seeded or not", () => {
     const last = { position: 7, released: false, opens: "on the day the special airs" };
-    expect(trailSlots([])[6]).toEqual(last);
-    expect(trailSlots(threeReleased)[6]).toEqual(last);
+    expect(trailSlots([], TODAY)[6]).toEqual(last);
+    expect(trailSlots(threeReleased, TODAY)[6]).toEqual(last);
   });
 
   it("gives an unreleased step no title, id or link", () => {
-    const fourth = trailSlots(threeReleased)[3];
+    const fourth = trailSlots(threeReleased, TODAY)[3];
     expect(fourth).toEqual({
       position: 4,
       released: false,
@@ -42,7 +51,7 @@ describe("trailSlots", () => {
   });
 
   it("links a released step and carries its lead-in when the trail has one", () => {
-    const [first, second] = trailSlots(threeReleased);
+    const [first, second] = trailSlots(threeReleased, TODAY);
     expect(first).toMatchObject({
       href: "/puzzles/acrostic/the-guest-register",
     });
@@ -54,7 +63,7 @@ describe("trailSlots", () => {
 });
 
 describe("trailStepStates", () => {
-  const slots = trailSlots(threeReleased);
+  const slots = trailSlots(threeReleased, TODAY);
 
   it("with nothing solved: step 1 open, 2 and 3 locked, 4 to 7 unreleased", () => {
     expect(trailStepStates(slots, new Set())).toEqual([

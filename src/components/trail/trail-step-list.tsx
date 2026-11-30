@@ -73,7 +73,9 @@ function TrailStepItem({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="sr-only">Step {slot.position}</span>
         {!slot.released ? (
-          <p className="m-0 opacity-70">Opens {slot.opens}.</p>
+          <p className="m-0 opacity-70">
+            {slot.opens ? `Opens ${slot.opens}.` : "Not released yet."}
+          </p>
         ) : state === "locked" ? (
           <>
             <p className="m-0 text-lg font-semibold opacity-70">{slot.title}</p>

@@ -6,7 +6,11 @@ import { ReminderForm } from "@/components/trail/reminder-form";
 import { trailSlots } from "@/components/trail/trail-slots";
 import { TrailSteps } from "@/components/trail/trail-steps";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
-import { getTrailSteps, isTrailTeaserPublished } from "@/lib/data/trail";
+import {
+  getTrailSteps,
+  getTrailToday,
+  isTrailTeaserPublished,
+} from "@/lib/data/trail";
 
 const title = "The Snowed-In Case | Ludwig.";
 const description =
@@ -21,7 +25,7 @@ export const metadata: Metadata = {
 
 export default async function SnowedInPage() {
   if (!(await isTrailTeaserPublished())) notFound();
-  const slots = trailSlots(await getTrailSteps());
+  const slots = trailSlots(await getTrailSteps(), await getTrailToday());
   const firstClueOpen = slots[0].released;
   return (
     <TrailTeaser

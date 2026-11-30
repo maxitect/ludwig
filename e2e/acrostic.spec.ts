@@ -14,6 +14,10 @@ test("a keyboard-only solve is saved and recorded", async ({
   const input = page.getByRole("textbox", { name: "The hidden message" });
   await expect(input).toBeVisible();
   await page.waitForTimeout(1000);
+  if (info.project.name === "mobile") {
+    await expect(input).not.toBeFocused();
+    await input.tap();
+  }
   await expect(input).toBeFocused();
 
   await page.keyboard.type("i hate you");

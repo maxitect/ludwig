@@ -29,8 +29,21 @@ function renderSolver(initialState: { answer: string | null } | null = null) {
   return { onStateChange, requestCheck, read };
 }
 
+function mockTouch(matches: boolean) {
+  vi.stubGlobal("matchMedia", () => ({ matches }));
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe("acrostic solver", () => {
+  it("does not focus the input on a touch device", () => {
+    mockTouch(true);
+    renderSolver();
+    expect(document.activeElement).not.toBe(screen.getByRole("textbox"));
+  });
+
   it("shows the lines, the rule label and one input, focused", () => {
+    mockTouch(false);
     renderSolver();
     expect(screen.getByText("Add one.")).toBeTruthy();
     expect(screen.getByText(/first letter of each line/)).toBeTruthy();
@@ -39,6 +52,7 @@ describe("acrostic solver", () => {
   });
 
   it("saves what is typed and registers it once it holds a letter", async () => {
+    mockTouch(false);
     const user = userEvent.setup();
     const { onStateChange, read } = renderSolver();
     expect(read()()).toBeNull();
@@ -50,6 +64,7 @@ describe("acrostic solver", () => {
   });
 
   it("restores the saved answer and checks on Enter", async () => {
+    mockTouch(false);
     const user = userEvent.setup();
     const { requestCheck } = renderSolver({ answer: "abc" });
     expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("abc");

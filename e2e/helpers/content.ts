@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { tsImport } from "tsx/esm/api";
 import type { ContentMeta } from "../../scripts/content-files";
 import type { Content as AnagramContent } from "../../src/puzzles/anagram/schema";
 import type { Content as CrosswordContent } from "../../src/puzzles/crossword/schema";
@@ -24,9 +24,7 @@ async function loadPublished<T>(typeKey: string) {
   const files = await Promise.all(
     names.map(
       (name) =>
-        import(pathToFileURL(path.join(dir, name)).href) as Promise<
-          ContentFile<T>
-        >,
+        tsImport(path.join(dir, name), __filename) as Promise<ContentFile<T>>,
     ),
   );
   const now = new Date();

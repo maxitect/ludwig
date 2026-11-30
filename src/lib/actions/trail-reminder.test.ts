@@ -25,10 +25,10 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { requestTrailReminder, confirmReminder } = await import(
-  "./trail-reminder"
-);
+const { requestTrailReminder, confirmReminder } =
+  await import("./trail-reminder");
 const { TRAIL_IP_LIMIT } = await import("@/config/trail");
+const { ensureTrailReminder } = await import("@/lib/data/trail-reminders");
 const { createTrailConfirmToken } = await import("@/lib/email/trail-confirm");
 const { createUnsubscribeToken } = await import("@/lib/email/unsubscribe");
 const { unsubscribe } = await import("./unsubscribe");
@@ -41,7 +41,10 @@ const form = (values: Record<string, string>) => {
 const idle = { status: "idle" as const };
 const address = (name: string) => `zz-trail-action-${name}@e2e.test`;
 const rows = () =>
-  db.select().from(trailReminders).where(like(trailReminders.email, "zz-trail-action-%"));
+  db
+    .select()
+    .from(trailReminders)
+    .where(like(trailReminders.email, "zz-trail-action-%"));
 
 async function redirectedTo(run: () => Promise<unknown>) {
   try {
@@ -54,7 +57,9 @@ async function redirectedTo(run: () => Promise<unknown>) {
 }
 
 async function clean() {
-  await db.delete(trailReminders).where(like(trailReminders.email, "zz-trail-action-%"));
+  await db
+    .delete(trailReminders)
+    .where(like(trailReminders.email, "zz-trail-action-%"));
   await db.delete(rateLimit).where(like(rateLimit.key, "trail-reminder:%"));
 }
 
@@ -67,8 +72,14 @@ afterEach(clean);
 
 describe("requestTrailReminder", () => {
   it("gives the same reply for a new, a pending and a confirmed address", async () => {
-    const fresh = await requestTrailReminder(idle, form({ email: address("a") }));
-    const again = await requestTrailReminder(idle, form({ email: address("a") }));
+    const fresh = await requestTrailReminder(
+      idle,
+      form({ email: address("a") }),
+    );
+    const again = await requestTrailReminder(
+      idle,
+      form({ email: address("a") }),
+    );
     const [row] = await rows();
     await db
       .update(trailReminders)
@@ -85,9 +96,16 @@ describe("requestTrailReminder", () => {
   });
 
   it("stores the address lower-cased and pending", async () => {
-    await requestTrailReminder(idle, form({ email: ` ${address("Mixed").toUpperCase()} ` }));
+    await requestTrailReminder(
+      idle,
+      form({ email: ` ${address("Mixed").toUpperCase()} ` }),
+    );
     const [row] = await rows();
-    expect(row).toMatchObject({ email: address("mixed"), confirmedAt: null, remindedAt: null });
+    expect(row).toMatchObject({
+      email: address("mixed"),
+      confirmedAt: null,
+      remindedAt: null,
+    });
   });
 
   it("rejects an invalid address without storing anything", async () => {
@@ -104,16 +122,49 @@ describe("requestTrailReminder", () => {
     expect(sendEmail).toHaveBeenCalledTimes(2);
   });
 
+  it("counts a confirmed address against the daily limit too, so every state runs the same queries", async () => {
+    const addressCounters = () =>
+      db
+        .select()
+        .from(rateLimit)
+        .where(like(rateLimit.key, "trail-reminder:address:%"));
+    await db
+      .insert(trailReminders)
+      .values({ email: address("f"), confirmedAt: new Date() });
+    await requestTrailReminder(idle, form({ email: address("f") }));
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(await addressCounters()).toHaveLength(1);
+  });
+
+  it("keeps the address out of the error when the row cannot be stored", async () => {
+    const upper = address("g").toUpperCase();
+    const error = await ensureTrailReminder(upper).catch(
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(Error);
+    expect(String(error)).toBe("Error: Trail reminder could not be stored");
+    expect(error).not.toHaveProperty("cause");
+  });
+
   it("is rate limited per client after the configured number", async () => {
     for (let i = 0; i < TRAIL_IP_LIMIT.max; i += 1) {
-      const state = await requestTrailReminder(idle, form({ email: address(`r${i}`) }));
+      const state = await requestTrailReminder(
+        idle,
+        form({ email: address(`r${i}`) }),
+      );
       expect(state.status).toBe("sent");
     }
-    const blocked = await requestTrailReminder(idle, form({ email: address("r-over") }));
+    const blocked = await requestTrailReminder(
+      idle,
+      form({ email: address("r-over") }),
+    );
     expect(blocked.status).toBe("limited");
     expect(await rows()).toHaveLength(TRAIL_IP_LIMIT.max);
     clientIp = "203.0.113.2";
-    expect((await requestTrailReminder(idle, form({ email: address("other") }))).status).toBe("sent");
+    expect(
+      (await requestTrailReminder(idle, form({ email: address("other") })))
+        .status,
+    ).toBe("sent");
   });
 });
 
@@ -124,11 +175,17 @@ describe("confirmReminder", () => {
     const token = createTrailConfirmToken(row.id);
     expect((await rows())[0].confirmedAt).toBeNull();
 
-    expect(await redirectedTo(() => confirmReminder(form({ token: `${token}x` })))).toBe("/snowed-in/confirm");
-    expect(await redirectedTo(() => confirmReminder(form({ token: "junk" })))).toBe("/snowed-in/confirm");
+    expect(
+      await redirectedTo(() => confirmReminder(form({ token: `${token}x` }))),
+    ).toBe("/snowed-in/confirm");
+    expect(
+      await redirectedTo(() => confirmReminder(form({ token: "junk" }))),
+    ).toBe("/snowed-in/confirm");
     expect((await rows())[0].confirmedAt).toBeNull();
 
-    expect(await redirectedTo(() => confirmReminder(form({ token })))).toBe("/snowed-in/confirm?done=1");
+    expect(await redirectedTo(() => confirmReminder(form({ token })))).toBe(
+      "/snowed-in/confirm?done=1",
+    );
     const confirmedAt = (await rows())[0].confirmedAt;
     expect(confirmedAt).not.toBeNull();
     await redirectedTo(() => confirmReminder(form({ token })));

@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
-import { trailReminders } from "@/db/schema";
+import { rateLimit, trailReminders } from "@/db/schema";
 import { londonMidnight } from "@/utils/london-time";
 
 vi.mock("server-only", () => ({}));
@@ -92,6 +92,29 @@ describe("runTrailReminders", () => {
     const day14 = await runTrailReminders(baseUrl, at("2027-01-08"), AIR);
     expect(day14.deleted).toBe(2);
     expect(await db.select().from(trailReminders)).toEqual([]);
+  });
+
+  it("deletes the form's limiter rows with the addresses, and no other limiter row", async () => {
+    const keys = [
+      "trail-reminder:address:zz",
+      "trail-reminder:ip:zz",
+      "zz|/sign-in/email",
+    ];
+    await db.delete(rateLimit).where(like(rateLimit.key, "%zz%"));
+    await db
+      .insert(rateLimit)
+      .values(keys.map((key) => ({ key, count: 1, lastRequest: 1 })));
+    await runTrailReminders(baseUrl, at("2027-01-07"), AIR);
+    expect(
+      await db.select().from(rateLimit).where(like(rateLimit.key, "%zz%")),
+    ).toHaveLength(3);
+    await runTrailReminders(baseUrl, at("2027-01-08"), AIR);
+    const left = await db
+      .select()
+      .from(rateLimit)
+      .where(like(rateLimit.key, "%zz%"));
+    expect(left.map((row) => row.key)).toEqual(["zz|/sign-in/email"]);
+    await db.delete(rateLimit).where(like(rateLimit.key, "%zz%"));
   });
 
   it("deletes a pending row older than 7 days and keeps a newer one", async () => {

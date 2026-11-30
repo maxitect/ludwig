@@ -3,13 +3,24 @@ import { and, eq, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { trailReminders } from "@/db/schema";
 
-/** Stores the address as pending unless it is already there, and says whether it is confirmed. */
-export async function ensureTrailReminder(email: string) {
-  await db.insert(trailReminders).values({ email }).onConflictDoNothing();
-  const row = await db.query.trailReminders.findFirst({
+const findByEmail = (email: string) =>
+  db.query.trailReminders.findFirst({
     where: { email },
     columns: { id: true, confirmedAt: true },
   });
+
+/**
+ * Stores the address as pending unless it is already there, and says whether it is confirmed. A failed query is
+ * rethrown without its cause, because the driver's error message carries the parameters and an address is never logged.
+ */
+export async function ensureTrailReminder(email: string) {
+  let row: Awaited<ReturnType<typeof findByEmail>>;
+  try {
+    await db.insert(trailReminders).values({ email }).onConflictDoNothing();
+    row = await findByEmail(email);
+  } catch {
+    throw new Error("Trail reminder could not be stored");
+  }
   if (!row) throw new Error("Trail reminder missing after insert");
   return { id: row.id, confirmed: row.confirmedAt !== null };
 }

@@ -1,6 +1,7 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { like, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { rateLimit } from "@/db/schema";
 
 /**
  * Counts one hit against `key` in Better Auth's `rate_limit` table, the same database-backed store the auth
@@ -22,4 +23,9 @@ export async function takeRateLimit(
     returning count
   `);
   return Number(rows[0]?.count) <= max;
+}
+
+/** Deletes every counter whose key starts with `prefix`, which must hold no `%` or `_`. */
+export async function clearRateLimits(prefix: string) {
+  await db.delete(rateLimit).where(like(rateLimit.key, `${prefix}%`));
 }

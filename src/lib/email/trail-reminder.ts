@@ -1,5 +1,6 @@
 import "server-only";
-import { AIR_DATE, stepReleaseDate } from "@/config/trail";
+import { AIR_DATE, stepReleaseDate, TRAIL_LIMIT_PREFIX } from "@/config/trail";
+import { clearRateLimits } from "@/lib/data/rate-limit";
 import {
   deleteAllTrailReminders,
   deleteStaleUnconfirmedTrailReminders,
@@ -22,8 +23,8 @@ export type TrailReminderSummary = {
 };
 
 /**
- * Called by the daily digest cron. Deletes unconfirmed addresses older than a week, and every address from
- * 14 days after the air date. From step 1's release date (London) it sends each confirmed address one email and
+ * Called by the daily digest cron. Deletes unconfirmed addresses older than a week, and from 14 days after the
+ * air date every address and the form's limiter rows. From step 1's release date (London) it sends each confirmed address one email and
  * records it, so a repeat run sends nothing. A failed send is left unrecorded and retried by the next run.
  */
 export async function runTrailReminders(
@@ -35,6 +36,7 @@ export async function runTrailReminders(
   const summary = { eligible: 0, sent: 0, failed: 0, deleted: 0 };
   if (today >= addDays(airDate, KEEP_AFTER_AIR_DAYS)) {
     summary.deleted = await deleteAllTrailReminders();
+    await clearRateLimits(TRAIL_LIMIT_PREFIX);
     return summary;
   }
   summary.deleted = await deleteStaleUnconfirmedTrailReminders(

@@ -581,7 +581,7 @@ test.describe("AC9: no board shifts when it hydrates", () => {
   }
 });
 
-const LARGE_CASES: Pick<Representative, "type" | "slug" | "board">[] = [
+const LARGE_CASES: Pick<Representative, "type" | "slug" | "board" | "checkLabel">[] = [
   { type: "logic-grid", slug: "manifest", board: (p) => p.locator("[aria-label='Logic grid']") },
   { type: "knights-knaves", slug: "night-ferry", board: (p) => solver(p).locator("ol").first() },
   { type: "rota", slug: "the-long-shift", board: (p) => p.getByTestId("rota-board") },

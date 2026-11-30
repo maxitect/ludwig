@@ -132,18 +132,25 @@ test("the trail is played from the first step to a closed case, signed out", asy
 
 test("a step's solved footer carries its fact and a way back to the case", async ({
   page,
-}) => {
+}, info) => {
   test.skip(
     !(await isReleased(page)),
     "the trail is not released here (seed with TRAIL_AIR_DATE in the past)",
   );
   await page.goto("/snowed-in");
   await solveLocally(page, 5);
+  if (!info.project.name.includes("mobile")) {
+    await page.setViewportSize({ width: 1280, height: 650 });
+  }
   await page.goto("/puzzles/reverse-chess/the-lounge-game");
   await expect(page.getByTestId("solved-footer")).toBeVisible();
   await expect(page.getByTestId("trail-fact")).toContainText(
     "For the case file: Thorne and the Colonel gave the same last move",
   );
+  await page.waitForTimeout(800);
+  await page.screenshot({
+    path: `${SHOTS}/${info.project.name}-footer-fact.png`,
+  });
   await page.getByRole("link", { name: "The case file" }).click();
   await page.waitForURL("**/snowed-in");
 });

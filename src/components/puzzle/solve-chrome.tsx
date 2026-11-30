@@ -144,6 +144,7 @@ function SolveBoard({
   trail,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const boardOnly = boardOnlySolveTypes.has(typeKey);
+  const compactStamp = boardOnly || Boolean(trail?.fact);
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
   );
@@ -504,14 +505,14 @@ function SolveBoard({
             <div
               className={cn(
                 "relative isolate grid size-(--hole-size) shrink-0 place-items-center [--hole-size:264px] touch:[--hole-size:216px]",
-                boardOnly ? "desk:[--hole-size:120px]" : "desk:[--hole-size:216px]",
+                compactStamp ? "desk:[--hole-size:120px]" : "desk:[--hole-size:216px]",
               )}
             >
               <BulletHole data-testid="solved-hole" />
               <SolvedStamp
                 delay={0.3}
                 data-testid="solved-stamp"
-                className={cn(boardOnly && "desk:border-2 desk:px-2 desk:text-3xl")}
+                className={cn(compactStamp && "desk:border-2 desk:px-2 desk:text-3xl")}
               />
             </div>
             <p>
@@ -529,15 +530,23 @@ function SolveBoard({
                 For the case file: {trail.fact}
               </p>
             )}
-            {trail && (
-              <Button asChild variant="secondary">
-                <Link href="/snowed-in">The case file</Link>
-              </Button>
-            )}
-            {nextHref && (
-              <Button asChild variant="secondary">
-                <Link href={nextHref}>Next in volume</Link>
-              </Button>
+            {trail ? (
+              <div className="flex flex-wrap gap-3 desk:basis-full">
+                <Button asChild variant="secondary">
+                  <Link href="/snowed-in">The case file</Link>
+                </Button>
+                {nextHref && (
+                  <Button asChild variant="secondary">
+                    <Link href={nextHref}>Next in volume</Link>
+                  </Button>
+                )}
+              </div>
+            ) : (
+              nextHref && (
+                <Button asChild variant="secondary">
+                  <Link href={nextHref}>Next in volume</Link>
+                </Button>
+              )
             )}
           </footer>
         )}

@@ -45,6 +45,11 @@ export const narrowPanelSolveTypes: ReadonlySet<string> = new Set([
   "pictogram-cipher",
 ]);
 
+/** Types whose touch solve slot holds a tall pad, so it keeps this much height (the pad plus the Check and Reset bar that appears with it) from first paint, instead of growing when the slot fills after hydration and pushing the page up. */
+export const solveSlotReserve: ReadonlyMap<string, string> = new Map([
+  ["book-cipher", "17rem"],
+]);
+
 /** One column under the compact title bar. */
 export const boardOnlySolveTypes: ReadonlySet<string> = new Set([
   "anagram",

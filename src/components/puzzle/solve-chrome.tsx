@@ -15,7 +15,11 @@ import { BulletHole, Credit } from "@/components/brand";
 import { BackLink } from "@/components/shell/back-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { boardOnlySolveTypes, narrowPanelSolveTypes } from "@/config/solve-layout";
+import {
+  boardOnlySolveTypes,
+  narrowPanelSolveTypes,
+  solveSlotReserve,
+} from "@/config/solve-layout";
 import { cn } from "@/utils/cn";
 import {
   checkAnswer,
@@ -525,8 +529,11 @@ function SolveBoard({
           data-testid="solve-slot"
           data-solve-slot
           inert={solved}
-          style={{ marginBottom: keyboardInset }}
-          className="hidden shrink-0 touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"
+          style={{
+            marginBottom: keyboardInset,
+            ["--slot-reserve" as string]: solveSlotReserve.get(typeKey),
+          }}
+          className="hidden shrink-0 touch:[&:empty]:min-h-(--slot-reserve) touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"
         />
       </section>
     </SolveSlotProvider>

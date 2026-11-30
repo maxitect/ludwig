@@ -1,7 +1,7 @@
 "use client";
 
 import { DeleteIcon } from "lucide-react";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import { PAD_LABEL, registerPad, usePadWanted } from "./keyboard-store";
 
@@ -22,17 +22,6 @@ export type PuzzleKeyboardProps = (
   /** Shows the pad on any device, for specimens such as the kitchen sink. */
   forceVisible?: boolean;
 };
-
-const noopSubscribe = () => () => {};
-
-/** False on the server and during hydration, true after. */
-function useHydrated() {
-  return useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  );
-}
 
 function Key({
   label,
@@ -56,14 +45,12 @@ function Key({
   );
 }
 
-/** A fixed-height on-screen keyboard for typed solvers in solve mode. Hidden when a hardware keyboard or the device-keyboard setting is in use. Until hydration it is server-rendered and shown by the `touch` variant alone, so its space is kept from first paint. */
+/** A fixed-height on-screen keyboard for typed solvers in solve mode. Hidden when a hardware keyboard or the device-keyboard setting is in use. */
 export function PuzzleKeyboard(props: PuzzleKeyboardProps) {
   const { onKey, onErase, children, className, forceVisible } = props;
   const wanted = usePadWanted();
   useEffect(() => (forceVisible ? undefined : registerPad()), [forceVisible]);
-  const hydrated = useHydrated();
-  if (hydrated && !wanted && !forceVisible) return null;
-  const awaitingHydration = !hydrated && !forceVisible;
+  if (!wanted && !forceVisible) return null;
 
   const rows =
     props.layout === "alpha"
@@ -74,11 +61,7 @@ export function PuzzleKeyboard(props: PuzzleKeyboardProps) {
     <div
       role="group"
       aria-label={PAD_LABEL}
-      className={cn(
-        awaitingHydration ? "hidden touch:flex touch:flex-col" : "flex flex-col",
-        "gap-1",
-        className,
-      )}
+      className={cn("flex flex-col gap-1", className)}
     >
       {children && (
         <div

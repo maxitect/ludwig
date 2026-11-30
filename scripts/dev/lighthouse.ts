@@ -8,7 +8,7 @@ import lighthouse from "lighthouse";
  * production server, writing one JSON report per page to .verification/$TICKET/ (T069 unless TICKET is set). A page below its target is
  * re-run twice more and judged on the median run, since a single simulated run varies by a few points.
  * Run `pnpm build && pnpm start --port 3069`, then `pnpm perf:lighthouse`. Set BASE to another origin, SHARE to a Vercel share token
- * for a protected preview, VERCEL_AUTOMATION_BYPASS_SECRET (read from `.env.local`, sent only to this project's Vercel origins) to pass Vercel's bot challenge on production, DESK_COOKIE (a full `Cookie` header from a signed-in account) to add the signed-in Desk, and THREE_RUNS to always take the median of three, RUNS=<n> to take exactly n runs. Each page's per-run CLS goes to cls-runs.json. Exits non-zero if a target is missed.
+ * for a protected preview, VERCEL_AUTOMATION_BYPASS_SECRET (read from `.env.local`, sent only to this project's Vercel origins) to pass Vercel's bot challenge on production, DESK_COOKIE (a full `Cookie` header from a signed-in account) to add the signed-in Desk, THREE_RUNS to always take the median of three, and RUNS=<n> to take exactly n runs. Each page's per-run CLS goes to cls-runs.json. Exits non-zero if a target is missed.
  */
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 

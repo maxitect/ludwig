@@ -4,6 +4,7 @@ import {
   type BrowserContext,
   chromium,
   type Page,
+  type Request,
   webkit,
 } from "@playwright/test";
 import pg from "pg";
@@ -210,7 +211,7 @@ const normalise = (url: string) => {
 function watch(page: Page, cdpInitiators: Map<string, string>) {
   let t0 = Date.now();
   let navStartShiftCount = 0;
-  const inflight = new Map<string, { method: string; type: string; at: number }>();
+  const inflight = new Map<Request, number>();
   let state: Visit = blank("load");
   function blank(mode: Visit["mode"]): Visit {
     return {
@@ -219,13 +220,13 @@ function watch(page: Page, cdpInitiators: Map<string, string>) {
     };
   }
   const initiatorOf = (url: string) => cdpInitiators.get(url) ?? "";
-  page.on("request", (request) => inflight.set(request.url(), { method: request.method(), type: request.resourceType(), at: Date.now() }));
+  page.on("request", (request) => inflight.set(request, Date.now()));
   page.on("requestfinished", (request) => {
-    inflight.delete(request.url());
+    inflight.delete(request);
     state.lastResponseMs = Date.now() - t0;
   });
   page.on("requestfailed", (request) => {
-    inflight.delete(request.url());
+    inflight.delete(request);
     state.failed.push({
       url: normalise(request.url()), method: request.method(), type: request.resourceType(),
       error: request.failure()?.errorText ?? "",
@@ -262,9 +263,9 @@ function watch(page: Page, cdpInitiators: Map<string, string>) {
       const deadline = Date.now() + PENDING_CAP_MS;
       while (inflight.size > 0 && Date.now() < deadline) await page.waitForTimeout(100);
       await page.waitForTimeout(SETTLE_MS);
-      state.pending = [...inflight.entries()].map(([url, info]) => ({
-        url: normalise(url), method: info.method, type: info.type,
-        ageMs: Date.now() - info.at, initiator: initiatorOf(url),
+      state.pending = [...inflight.entries()].map(([request, at]) => ({
+        url: normalise(request.url()), method: request.method(), type: request.resourceType(),
+        ageMs: Date.now() - at, initiator: initiatorOf(request.url()),
       }));
       state.finalUrl = normalise(page.url());
       const data = await page

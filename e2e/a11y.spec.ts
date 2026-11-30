@@ -43,6 +43,9 @@ const PUZZLE_TYPES = [
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const THEMES = ["paper", "ink"] as const;
 
+/** The one letter long enough to scroll at 1280px. It is a trail step, so it 404s until its release date. */
+const LONG_ACROSTIC = "/puzzles/acrostic/the-guest-register";
+
 /** Signed-out visitors choose the theme in localStorage; a signed-in account's saved "system" setting follows the colour scheme. */
 async function audit(
   page: Page,
@@ -101,6 +104,12 @@ test.describe("axe, signed out", () => {
       test(`${theme} ${path}`, async ({ page }) => audit(page, theme, path));
     }
 
+    test(`${theme} ${LONG_ACROSTIC}`, async ({ page }) => {
+      const response = await page.request.get(LONG_ACROSTIC);
+      test.skip(response.status() === 404, "trail step 1 is not released");
+      await audit(page, theme, LONG_ACROSTIC);
+    });
+
     for (const type of PUZZLE_TYPES) {
       test(`${theme} /puzzles/${type}`, async ({ page }) =>
         audit(page, theme, `/puzzles/${type}`));
@@ -112,6 +121,32 @@ test.describe("axe, signed out", () => {
         ));
     }
   }
+});
+
+test("an acrostic letter taller than the board scrolls by keyboard", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "the letter only scrolls in the desktop panel layout");
+  await page.goto(`/puzzles/acrostic/${await firstPublishedSlug("acrostic")}`);
+  await page.waitForLoadState("networkidle");
+  const letter = page.getByRole("region", { name: "The letter, scrollable" });
+  await letter.evaluate((cell) => {
+    cell.style.maxHeight = "8rem";
+  });
+  const { violations } = await new AxeBuilder({ page })
+    .withRules(["scrollable-region-focusable"])
+    .analyze();
+  expect(violations).toEqual([]);
+
+  await page
+    .getByRole("textbox", { name: "The hidden message" })
+    .press("Shift+Tab");
+  await expect(letter).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect
+    .poll(() => letter.evaluate((cell) => cell.scrollTop))
+    .toBeGreaterThan(0);
 });
 
 test.describe("axe, signed in", () => {

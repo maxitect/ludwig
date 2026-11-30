@@ -36,7 +36,7 @@ Steps 5 and 6 of The Snowed-In Case, the two that come from the show's own Rever
 - Original positions only. No published retro problem, and nothing from the show or the Radio Times special (SPEC §10 decision 6).
 - Start from the solution and add false paths (PLAN §5.4). The verifier proves uniqueness; a position the verifier takes long to prove is too deep for a festive audience, so keep Mode A and one retro-move.
 - The rota's clue texts must name their rank or square, and it needs at least one spoken and one unspoken clue (`verifyRota`).
-- The rota's cast is the design document's staff. Names must match the accusation's `who` options letter for letter.
+- The rota's cast is the design document's staff. Names must match the accusation's `who` options letter for letter: the two cast members on the rota are the workers `Hester Pym` and `Tobias Crane`, full names, as `victimName`, `instigatorName` and in the swaps (user decision, 2026-11-30).
 
 ## Acceptance criteria
 

@@ -247,7 +247,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
-| [T178](./T178-snowed-in-case-design.md) | The Snowed-In Case: complete the plot into the design document | T187 | | | todo |
+| [T178](./T178-snowed-in-case-design.md) | The Snowed-In Case: complete the plot into the design document | T187 | | | done |
 | [T179](./T179-trail-schedule-and-landing.md) | Trail plumbing: the air-date anchor, the volume, the `/snowed-in` landing and the soft lock | T178, T187 | | | todo |
 | [T180](./T180-trail-steps-1-2.md) | Trail content: step 1 (the guest register) and step 2 (the note under the door) | T178, T179 | | | todo |
 | [T181](./T181-trail-private-preview.md) | Private preview of the trail for the producers: landing plus steps 1 and 2 | T180 | | | todo |

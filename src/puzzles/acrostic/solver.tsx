@@ -31,7 +31,12 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-6">
-      <BoardCell className="panel:overflow-y-auto panel:pr-1 panel:pb-1">
+      <BoardCell
+        role="region"
+        aria-label="The letter, scrollable"
+        tabIndex={0}
+        className="panel:overflow-y-auto panel:pr-1 panel:pb-1 panel:focus-visible:outline-3 panel:focus-visible:outline-solid panel:focus-visible:outline-offset-2 panel:focus-visible:outline-ring"
+      >
       <figure
         aria-label="The letter"
         className="paper-sheet flex flex-col gap-3 p-4 sm:p-6"

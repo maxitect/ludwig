@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Walker } from "@/components/brand";
 import { TrailLeadIn } from "@/components/trail/trail-lead-in";
 import { SolveChrome } from "@/components/puzzle/solve-chrome";
+import { SolvePageMark } from "@/components/puzzle/solve-page-mark";
 import {
   getPuzzleStaticParams,
   getPuzzleSummary,
@@ -42,6 +43,7 @@ export default async function SolvePage({
       data-solve-layout={solveLayoutOf(type) ?? undefined}
       className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 desk:max-w-7xl desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
     >
+      <SolvePageMark />
       <TrailLeadIn slug={slug} />
       <Suspense
         fallback={

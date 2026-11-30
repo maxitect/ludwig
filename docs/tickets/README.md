@@ -238,3 +238,23 @@ User feedback after launch testing (2026-11-07): the Rota "is adding names to pe
 | [T164](./done/T164-rota-the-case.md) | Rota: the case. Victim, incident sheet, voiced clues, the accusation and the summing-up | T063, T141 | ✔ | | done |
 | [T165](./done/T165-logic-grid-witness-voice.md) | Logic grid: witness voice. A brief, a speaker per clue, and "Name the liar" | T048, T131 | ✔ | | done |
 | [T166](./done/T166-briefs-sightlines-cctv.md) | One-line briefs for sightlines and the CCTV maze, and named witnesses in sightlines | T059, T060 | ✔ | | done |
+
+## M9: The Snowed-In Case (Christmas trail)
+
+A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9). **T187 comes first:** it builds the teaser and creates the air-date constant, the route and the engraving. The teaser is public on production from 5 December (a date in the config) and visible on previews at once. Critical path for the private preview, which the user wants to send from 2 December: T187, T178, T179, T180, T181. T188 (the reminder sign-up) must merge before 5 December and does not block the preview. T182 can run alongside T179, after T188 (both have migrations); T183 and T184 run in parallel once T179 is done. Step 1 releases six days before the air date (19 December with the tentative date).
+
+**Air date: every M9 ticket checks.** The BBC has not announced when the special airs, and `src/config/trail.ts` holds a tentative 25 December 2026. At the start of each M9 ticket, and again before opening its PR, search the web for the date. Accept only the BBC's own word (BBC Media Centre, the BBC programme page or iPlayer listing) or the Radio Times listing; a press report that cites one of those is a lead to follow, not a source. If a date is confirmed and differs from the constant, change the constant in that ticket's PR (before T179 has merged, record it at the top of `docs/research/snowed-in-case.md` instead), and put the source URL, the date found and the date of the check in the report. If nothing is confirmed, say so in the report in one line. The user has approved this change in advance (2026-11-30); do not ask first. If a confirmed date would release step 1 in the past or within two days, stop and tell the user, because the daily release can no longer run as planned.
+
+| ID | Title | Depends on | Mig | Human | Status |
+|---|---|---|---|---|---|
+| [T178](./T178-snowed-in-case-design.md) | The Snowed-In Case: complete the plot draft into the design document | T187 | | | todo |
+| [T179](./T179-trail-schedule-and-landing.md) | Trail plumbing: the air-date anchor, the volume, the `/snowed-in` landing and the soft lock | T178, T187 | | | todo |
+| [T180](./T180-trail-steps-1-2.md) | Trail content: step 1 (the guest register) and step 2 (the note under the door) | T178, T179 | | | todo |
+| [T181](./T181-trail-private-preview.md) | Private preview of the trail for the producers: landing plus steps 1 and 2 | T180 | | | todo |
+| [T182](./T182-type-accusation.md) | Puzzle type: accusation (who, how and when, settled by the facts collected) | T178 | ✔ | | todo |
+| [T183](./T183-trail-steps-3-4.md) | Trail content: step 3 (spot the difference) and step 4 (gear train) | T178, T179, T187 | | | todo |
+| [T184](./T184-trail-steps-5-6.md) | Trail content: step 5 (reverse chess) and step 6 (the staff rota) | T178, T179 | | | todo |
+| [T185](./T185-trail-accusation-and-case-file.md) | Trail finale: the accusation content, the case file and the finished trail | T179, T180, T182, T183, T184 | | | todo |
+| [T186](./T186-trail-launch.md) | Trail launch: live cards, end-to-end spec, air-date runbook and traffic baseline | T185, T188 | | | todo |
+| [T187](./T187-trail-teaser.md) | Trail teaser: a public `/snowed-in` page with the premise, the suspects and the Room 12 engraving | — | | | todo |
+| [T188](./T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | todo |

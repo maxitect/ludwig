@@ -88,3 +88,11 @@ Each position below is the end of a game of exactly N plies from the standard st
 - `four-steps` (short, no captures): two pawns walk up the board, one each. Every white move is the e-pawn, so the order is forced, and the same holds for Black's d-pawn.
 - `two-promotions` (medium): the player must infer four captures (a pawn on e7, a queen on d8, a pawn on b2 and a bishop on c1 stand where something was taken), two promotions to undo and the pieces that come back.
 - `the-long-walk` (14 plies, the longest): the same ideas as `two-promotions` over two more moves, with a promoted knight walking on. Castling rights stay as at the start in all three, so the forward replay confirms `KQkq` in each.
+
+## the-lounge-game (The Snowed-In Case, step 5)
+
+Position `rnb1k2r/1pp1qppp/3b1n2/p2P4/2PP4/1Q3p2/PP2KPPP/R1B2BNR w kq - 0 11`.
+Proof game: 1.c3 e6 2.Qb3 e5 3.d3 d5 4.Nd2 Bc5 5.Ndf3 Qe7 6.e4 a5 7.exd5 Nf6 8.d4 e4 9.Ke2 Bd6 10.c4 exf3+, replayed move by move in chess.js while the file was composed.
+The white king on e2 is in check twice, from the pawn on f3 and from the queen on e7, so the last move was the pawn leaving the e-file: had it come from g4 or f4, or had any other piece moved, the queen would already have been giving check with Black to move. It came from e4 by a capture. White has all eight pawns (the e-pawn stands on d5 after 7.exd5), both bishops, both rooks and the queen, but only one knight (g1), so the piece taken on f3 was the other knight. The king has moved, so White has no castling rights and the FEN gives none. Found by randomised search over short games ending in a black capture with check, kept because the verifier found one surviving retro move.
+
+The first position composed for this step (6...Bxc3+ from b4, taking a knight) was dropped in review: its answer was the same move, square for square, as `knight-taken`.

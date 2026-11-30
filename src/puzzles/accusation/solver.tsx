@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/utils/cn";
+import { BriefSheet } from "../_shared/brief-sheet";
+import { ChoiceCard } from "../_shared/choice-card";
 import type { SolverProps } from "../solver-types";
 import { KINDS, type Kind } from "./schema";
 import type * as schema from "./schema";
@@ -57,9 +58,7 @@ export function Solver({
 
   return (
     <div className="flex flex-col gap-6" data-testid="accusation">
-      <p data-testid="accusation-brief" className="paper-sheet p-3">
-        {brief}
-      </p>
+      <BriefSheet brief={brief} />
       {KINDS.map((kind) => (
         <fieldset
           key={kind}
@@ -73,32 +72,19 @@ export function Solver({
           <ul className="grid gap-3 sm:grid-cols-2">
             {options
               .filter((option) => option.kind === kind)
-              .map(({ id, label }) => {
-                const selected = chosen[kind] === id;
-                return (
-                  <li key={id}>
-                    <label
-                      className={cn(
-                        "flex min-h-14 cursor-pointer items-center gap-3 border-2 border-border p-3 shadow-[3px_3px_0_var(--cast)] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:disabled]:cursor-default has-[:disabled]:shadow-none",
-                        selected
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-card text-card-foreground has-[:disabled]:border-muted-foreground has-[:disabled]:text-muted-foreground",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name={`${name}-${kind}`}
-                        value={id}
-                        checked={selected}
-                        onChange={() => choose(kind, id)}
-                        className="sr-only"
-                      />
-                      <span aria-hidden="true">{selected ? "✓" : "○"}</span>
-                      <span>{label}</span>
-                    </label>
-                  </li>
-                );
-              })}
+              .map(({ id, label }) => (
+                <li key={id}>
+                  <ChoiceCard
+                    name={`${name}-${kind}`}
+                    value={id}
+                    checked={chosen[kind] === id}
+                    onChange={() => choose(kind, id)}
+                    className="min-h-14 p-3"
+                  >
+                    <span>{label}</span>
+                  </ChoiceCard>
+                </li>
+              ))}
           </ul>
         </fieldset>
       ))}

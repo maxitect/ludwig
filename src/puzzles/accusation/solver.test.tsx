@@ -34,7 +34,7 @@ const choose = (label: string) =>
 describe("accusation solver", () => {
   it("shows the brief and three labelled radio groups", () => {
     renderSolver();
-    expect(screen.getByTestId("accusation-brief").textContent).toBe(
+    expect(screen.getByTestId("puzzle-brief").textContent).toBe(
       fixtureContent.brief,
     );
     for (const legend of ["Who", "How", "When"]) {

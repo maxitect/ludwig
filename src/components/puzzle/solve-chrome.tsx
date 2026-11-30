@@ -84,6 +84,8 @@ type SolveChromeProps = {
   chessNotation?: SolverProps["chessNotation"];
   signInHref: string;
   nextHref: string | null;
+  /** Set on a trail step: the fact it yields, if any, shown on the solved footer beside a link to the case. */
+  trail?: { fact: string | null } | null;
 };
 
 export function SolveChrome(props: SolveChromeProps) {
@@ -139,6 +141,7 @@ function SolveBoard({
   chessNotation,
   signInHref,
   nextHref,
+  trail,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const boardOnly = boardOnlySolveTypes.has(typeKey);
   const [solvedMs, setSolvedMs] = useState<number | null>(
@@ -521,6 +524,16 @@ function SolveBoard({
               <p data-testid="epilogue">{epilogue}</p>
             )}
             {Array.isArray(epilogue) && <EpilogueLines lines={epilogue} />}
+            {trail?.fact && (
+              <p data-testid="trail-fact" className="m-0 max-w-prose basis-full">
+                For the case file: {trail.fact}
+              </p>
+            )}
+            {trail && (
+              <Button asChild variant="secondary">
+                <Link href="/snowed-in">The case file</Link>
+              </Button>
+            )}
             {nextHref && (
               <Button asChild variant="secondary">
                 <Link href={nextHref}>Next in volume</Link>

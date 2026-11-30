@@ -90,6 +90,7 @@ function renderChrome(
   initialState: SolverProps["initialState"] = null,
   completion: { durationMs: number | null } | null = null,
   typeKey = "anagram",
+  trail: { fact: string | null } | null = null,
 ) {
   render(
     <SolveChrome
@@ -105,9 +106,39 @@ function renderChrome(
       signedIn={signedIn}
       signInHref="/sign-in"
       nextHref={null}
+      trail={trail}
     />,
   );
 }
+
+describe("SolveChrome trail footer", () => {
+  it("shows the fact a solved trail step yields and a link to the case file", () => {
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", {
+      fact: "The window was frozen shut.",
+    });
+    expect(screen.getByTestId("trail-fact").textContent).toBe(
+      "For the case file: The window was frozen shut.",
+    );
+    expect(
+      screen.getByRole("link", { name: "The case file" }).getAttribute("href"),
+    ).toBe("/snowed-in");
+  });
+
+  it("links to the case file with no fact line on a trail step that yields none", () => {
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", { fact: null });
+    expect(screen.queryByTestId("trail-fact")).toBeNull();
+    expect(screen.getByRole("link", { name: "The case file" })).toBeTruthy();
+  });
+
+  it("adds nothing outside the trail, and nothing before the puzzle is solved", () => {
+    renderChrome(true, null, { durationMs: 1000 });
+    expect(screen.queryByTestId("trail-fact")).toBeNull();
+    expect(screen.queryByRole("link", { name: "The case file" })).toBeNull();
+    cleanup();
+    renderChrome(true, null, null, "anagram", { fact: "A fact." });
+    expect(screen.queryByTestId("trail-fact")).toBeNull();
+  });
+});
 
 describe("SolveChrome check button", () => {
   it("leaves Check to a solver that draws its own, and keeps Reset", () => {

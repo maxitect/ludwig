@@ -90,6 +90,20 @@ describe("verifyAccusation", () => {
     ).toThrow(/is not a content file/);
   });
 
+  it("rejects a fact that eliminates one option twice", () => {
+    expect(() =>
+      verifyAccusation(
+        withFacts([
+          { ...one, eliminates: [...one.eliminates, "Pell"] },
+          two,
+          three,
+          four,
+        ]),
+        fixtureAuthoring,
+      ),
+    ).toThrow(/fact 1 eliminates an option more than once/);
+  });
+
   it("rejects an unknown elimination and duplicate labels", () => {
     expect(() =>
       verifyAccusation(

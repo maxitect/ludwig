@@ -1,11 +1,6 @@
-import type { ContentPlacement } from "../registry";
+import type { VerifyAuthoring } from "../registry";
 import { remaining } from "./derive";
 import { KINDS, type Content } from "./schema";
-
-type Authoring = {
-  placement?: ContentPlacement;
-  find?(typeKey: string, slug: string): ContentPlacement | undefined;
-};
 
 /**
  * Throws unless, for each kind, exactly one option survives all the facts, at least two facts
@@ -14,7 +9,7 @@ type Authoring = {
  */
 export function verifyAccusation(
   { options, facts }: Content,
-  { placement, find }: Authoring,
+  { placement, find }: Pick<VerifyAuthoring, "placement" | "find">,
 ) {
   const labels = KINDS.flatMap((kind) => options[kind]);
   if (new Set(labels).size !== labels.length) {
@@ -24,6 +19,9 @@ export function verifyAccusation(
     KINDS.flatMap((kind) => options[kind].map((label) => [label, kind] as const)),
   );
   for (const [index, { eliminates }] of facts.entries()) {
+    if (new Set(eliminates).size !== eliminates.length) {
+      throw new Error(`fact ${index + 1} eliminates an option more than once`);
+    }
     for (const label of eliminates) {
       if (!kindOf.has(label)) {
         throw new Error(`fact ${index + 1} eliminates unknown option "${label}"`);

@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { tsImport } from "tsx/esm/api";
 import type { ContentMeta } from "../../scripts/content-files";
 import type { Content as AnagramContent } from "../../src/puzzles/anagram/schema";
 import type { Content as CrosswordContent } from "../../src/puzzles/crossword/schema";
@@ -18,15 +18,19 @@ type ContentFile<T> = { meta: ContentMeta; content: T };
 
 const contentDir = path.resolve(__dirname, "../../content");
 
+/** One tsx loader per worker. Content files import through the `@/` alias, which Playwright's own loader fails to resolve on Node 25; tsx resolves it on every Node version. */
+const loader: Promise<typeof import("./import-content")> = tsImport(
+  "./import-content.ts",
+  __filename,
+);
+
 async function loadPublished<T>(typeKey: string) {
   const dir = path.join(contentDir, typeKey);
   const names = readdirSync(dir).filter((name) => name.endsWith(".ts"));
+  const { importContent } = await loader;
   const files = await Promise.all(
     names.map(
-      (name) =>
-        import(pathToFileURL(path.join(dir, name)).href) as Promise<
-          ContentFile<T>
-        >,
+      (name) => importContent(path.join(dir, name)) as Promise<ContentFile<T>>,
     ),
   );
   const now = new Date();

@@ -15,7 +15,7 @@ skills: []
 
 ## Context
 
-The Snowed-In Case (PLAN §3 M9) releases its first step six days before the Christmas special airs. The user wants the site to announce it from 5 December 2026, to gather interest before then; the show's producers see a private preview first, from about 2 December (T181). This is still the first M9 ticket, built and merged at once and shown to the public by date: it needs only the plot draft in `docs/research/snowed-in-case.md`, and it creates three things later tickets build on (the air-date constant, the route and the engraving).
+The Snowed-In Case (PLAN §3 M9) releases its first step six days before the Christmas special airs. The user wants the site to announce it from 5 December 2026, to gather interest before then; the show's producers see a private preview first, from about 2 December (T181). This is still the first M9 ticket, built and merged at once and shown to the public by date: it needs only the plot in `docs/research/snowed-in-case.md`, and it creates three things later tickets build on (the air-date constant, the route and the engraving).
 
 ## Scope
 
@@ -23,12 +23,12 @@ The Snowed-In Case (PLAN §3 M9) releases its first step six days before the Chr
 
 - **The air-date constant.** `src/config/trail.ts` with the tentative air date (`2026-12-25`) and a function giving the release date of step _n_ of 7 (the air date minus 7 − _n_ days). T179 adds the environment override and everything else.
 - **The teaser date.** The same file holds the date the teaser becomes public, `2026-12-05`. On production before that date `/snowed-in` answers 404, the home and Desk cards and the nav entry do not render, and the sitemap omits the route. Outside production (`VERCEL_ENV` other than `production`, and local development) the teaser is always shown, so previews, which are protected, can be reviewed and sent to the producers.
-- **Names.** The plot draft's names are placeholders. Check the hotel and each of the seven characters against real hotels and living or well-known people, change any that collide, and update the draft. After this ticket the names are fixed, because they are public.
+- **Names.** The plot's names are placeholders. Check the hotel and each of the seven characters against real hotels and living or well-known people, change any that collide, and update the plot document. After this ticket the names are fixed, because they are public.
 - **The engraving.** Choose the public-domain engraving for Room 12 (step 3's scene), record its source, artist, date and the holding institution's public-domain statement, prepare it with `scripts/dev/prepare-scene.ts` and add it to `src/puzzles/spot-difference/scenes.ts`. Only the unaltered original is used here; T183 makes the altered copy.
 - **The teaser page, `/snowed-in`:**
-  - the title and the premise, three or four sentences, ending on the locked door and the missing Star;
+  - the title and the premise, three or four sentences, ending on the forced door and the key inside the room;
   - the engraving as the main image, captioned as Room 12, with its credit;
-  - the six suspects as a line-up of cards: name and role, one line each, no more than the draft's "Who" table gives;
+  - the six suspects as a line-up of cards: name, role and their line from Mrs Quill's ledger, exactly as the plot's "Who" table gives them;
   - when it starts: "The first clue opens on 19 December", derived from the constant, and one line saying a new clue follows each day until the special airs;
   - a line that it is an unofficial fan piece with an original story.
 - **Links to it:** a card on the signed-out home page and on the Desk, and a nav entry (`src/config/nav.ts`). `/snowed-in` in the sitemap, with page metadata and an Open Graph image in the house style built from the engraving.
@@ -42,7 +42,8 @@ The Snowed-In Case (PLAN §3 M9) releases its first step six days before the Chr
 
 ## Notes
 
-- **Give nothing away.** No fact, no elimination, no times, no ways in, nothing from the summing-up. The Colonel's sling may be mentioned, since the draft wants it seen early. Dr Maddox gets exactly the same weight as the other five; the order of the cards is alphabetical by surname.
+- **It is a murder; follow the plot's Tone section.** The death is stated once and plainly. No description of the body, no blood, no image of it, and no jokes or festive whimsy around it. The engraving shows a room, not a victim.
+- **Give nothing away.** No fact, no elimination, no times, no ways in, nothing from "The why" or the summing-up (no Marrable story, no note, no weapon). The Colonel's sling may be mentioned, since the plot wants it seen early. Dr Maddox gets exactly the same weight as the other five; the order of the cards is alphabetical by surname.
 - **The date can move.** The start date is always derived from the constant, never typed, and the page does not print the air date itself while it is unconfirmed. Follow the air-date rule in the README's M9 section.
 - **Engraving rights:** public domain by age and by the holding institution's own statement, both. If nothing suitable is found the same day, ship the page without an image and report the candidates considered; do not lower the bar and do not hold the page.
 - An engraved scene is a printed page and stays paper in the Ink theme (SPEC §6.3). The suspects' cards use the existing Card; no portraits, no generated artwork.
@@ -56,7 +57,7 @@ The Snowed-In Case (PLAN §3 M9) releases its first step six days before the Chr
 - [ ] **AC1**: The teaser page shows the premise, the engraving, six suspects and the start date.
   - _Verify (browser):_ `/snowed-in` signed out and signed in. Screenshots in both themes at 1280px and 390px.
 - [ ] **AC2**: Nothing on the page gives away a fact.
-  - _Verify (code):_ the report sets the page's full text beside the draft's "What each puzzle unlocks" table and confirms no row's content appears.
+  - _Verify (code):_ the report sets the page's full text beside the plot's "What each puzzle unlocks" table and confirms no row's content appears.
 - [ ] **AC3**: The start date follows the constant.
   - _Verify (unit):_ Vitest: the date function gives 19 to 25 December 2026 for steps 1 to 7; with the constant changed to 31 December the page's text reads 25 December.
 - [ ] **AC4**: The names are checked and the engraving's rights are documented.

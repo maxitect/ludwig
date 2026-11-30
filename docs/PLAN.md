@@ -233,7 +233,7 @@ Plus **This Week**: the `weekly_pairs` seed and the `/this-week` page.
 
 **Decisions (2026-11-30).**
 
-- **Story.** A snowbound hotel on Christmas Eve, one locked room. John "Ludwig" Taylor is the detective and the only show character. Nothing comes from the special, which has not aired.
+- **Story.** A snowbound hotel on Christmas Eve and a murder in a locked room, told with grit and without gore. John "Ludwig" Taylor is the detective and the only show character. Nothing comes from the special, which has not aired.
 - **Steps.** Six clue puzzles from existing types (crossword or acrostic, cipher, spot the difference, classic gear train, reverse chess, rota), each yielding one fact, then an accusation of who, how and when. The accusation is a new puzzle type.
 - **Order.** A linear chain. The lock is soft: the landing shows a step as locked until the one before is solved, from account or local progress, but a released step's URL opens for anyone. No account is required.
 - **Release.** One step a day, the accusation on the air date. Every date derives from one constant, tentatively 25 December 2026, changed when the BBC announces the date.

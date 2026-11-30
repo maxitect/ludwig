@@ -2,6 +2,7 @@ import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { z } from "zod";
 import type { db } from "@/db";
 import type { puzzleTypes } from "@/db/schema";
+import { accusationModule } from "./accusation/module";
 import { acrosticModule } from "./acrostic/module";
 import { anagramModule } from "./anagram/module";
 import { bookCipherModule } from "./book-cipher/module";
@@ -38,6 +39,9 @@ import { wordSearchModule } from "./word-search/module";
 import { wordWheelModule } from "./word-wheel/module";
 
 export type Tx = Parameters<Parameters<(typeof db)["transaction"]>[0]>[0];
+
+/** A content file's volume (slug) and position in it. */
+export type ContentPlacement = { volume?: string; volumePosition?: number | null };
 
 export type PuzzleSchemas = {
   payloadSchema: z.ZodType;
@@ -113,7 +117,13 @@ export type PuzzleTypeModule<
    */
   verify?(
     content: z.infer<S["contentSchema"]>,
-    authoring: { reviewNote?: string; workings?: string },
+    authoring: {
+      reviewNote?: string;
+      workings?: string;
+      /** Where the file puts its own puzzle, and a way to find any other content file's, for content that points at other puzzles. */
+      placement?: ContentPlacement;
+      find?(typeKey: string, slug: string): ContentPlacement | undefined;
+    },
   ): void | Promise<void>;
 };
 
@@ -154,6 +164,8 @@ const modules = {
   "word-ladder": wordLadderModule,
   "word-search": wordSearchModule,
   "word-wheel": wordWheelModule,
+  /** Last: its facts point at puzzles of other types, which `db:seed` must have written first. */
+  accusation: accusationModule,
 } as const;
 
 export type PuzzleTypeKey = keyof typeof modules;

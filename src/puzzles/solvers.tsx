@@ -13,6 +13,7 @@ const lazy = (load: () => Promise<SolverModule>) =>
 /** Client solvers by type key. Only the solve chrome imports this; the registry and scripts must never reach it. */
 export const solvers: Readonly<Record<string, ComponentType<SolverProps>>> = {
   __fixture: lazy(() => import("./__fixture/solver")),
+  accusation: lazy(() => import("./accusation/solver")),
   acrostic: lazy(() => import("./acrostic/solver")),
   anagram: lazy(() => import("./anagram/solver")),
   "book-cipher": lazy(() => import("./book-cipher/solver")),
@@ -55,3 +56,6 @@ export function getSolver(typeKey: string) {
 
 /** Types whose solver draws its own touch Check and Reset buttons through `requestCheck` and `requestReset`. */
 export const ownsTouchControls = new Set(["reverse-chess", "chess-problem"]);
+
+/** Types whose solver draws its own button to check the answer, so the chrome shows only Reset. */
+export const ownsCheckButton = new Set(["accusation"]);

@@ -32,7 +32,7 @@ import { SolveSlotProvider } from "@/puzzles/_shared/solve-slot";
 import { useWholeRows } from "@/puzzles/_shared/use-whole-rows";
 import type { WrongPart } from "@/puzzles/registry";
 import type { RungProblem } from "@/puzzles/word-ladder/schema";
-import { getSolver, ownsTouchControls } from "@/puzzles/solvers";
+import { getSolver, ownsCheckButton, ownsTouchControls } from "@/puzzles/solvers";
 import type { SolverProps } from "@/puzzles/solver-types";
 import { formatDuration } from "@/utils/format-duration";
 import {
@@ -424,9 +424,11 @@ function SolveBoard({
           </div>
           {!ownsTouchControls.has(typeKey) && (
             <div className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden">
-              <Button onClick={check} disabled={pending || solved}>
-                Check
-              </Button>
+              {!ownsCheckButton.has(typeKey) && (
+                <Button onClick={check} disabled={pending || solved}>
+                  Check
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 onClick={reset}
@@ -446,9 +448,11 @@ function SolveBoard({
               "touch:group-has-[[data-solve-slot]:not(:empty)]/solve:flex touch:mx-auto touch:w-full touch:max-w-xl touch:shrink-0 touch:px-4 touch:py-1",
           )}
         >
-          <Button onClick={check} disabled={pending || solved}>
-            Check
-          </Button>
+          {!ownsCheckButton.has(typeKey) && (
+            <Button onClick={check} disabled={pending || solved}>
+              Check
+            </Button>
+          )}
           <Button
                 variant="secondary"
                 onClick={reset}

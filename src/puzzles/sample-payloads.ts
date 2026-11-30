@@ -14,6 +14,20 @@ const grid = (rows: number, cols: number) =>
 
 /** Built-in payloads, one per type, drawn as a motif for types with nothing published. Parsed by each type's `payloadSchema` before use. */
 export const samplePayloads: Record<PuzzleTypeKey, unknown> = {
+  accusation: {
+    brief: "Three names, three means, three hours. Only one of each holds.",
+    options: [
+      { id: ids[0], kind: "who", label: "The porter" },
+      { id: ids[1], kind: "who", label: "The cook" },
+      { id: ids[2], kind: "who", label: "The guest" },
+      { id: ids[3], kind: "how", label: "The poker" },
+      { id: ids[4], kind: "how", label: "The cord" },
+      { id: ids[5], kind: "how", label: "The glass" },
+      { id: "00000000-0000-4000-8000-000000000007", kind: "when", label: "Before supper" },
+      { id: "00000000-0000-4000-8000-000000000008", kind: "when", label: "At midnight" },
+      { id: "00000000-0000-4000-8000-000000000009", kind: "when", label: "Before dawn" },
+    ],
+  },
   acrostic: {
     ruleLabel: "First letters",
     lines: [

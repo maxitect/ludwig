@@ -8,7 +8,7 @@ import lighthouse from "lighthouse";
  * production server, writing one JSON report per page to .verification/$TICKET/ (T069 unless TICKET is set). A page below its target is
  * re-run twice more and judged on the median run, since a single simulated run varies by a few points.
  * Run `pnpm build && pnpm start --port 3069`, then `pnpm perf:lighthouse`. Set BASE to another origin, SHARE to a Vercel share token
- * for a protected preview, VERCEL_AUTOMATION_BYPASS_SECRET (read from `.env.local`, sent only to this project's Vercel origins) to pass Vercel's bot challenge on production, DESK_COOKIE (a full `Cookie` header from a signed-in account) to add the signed-in Desk, and THREE_RUNS to always take the median of three. Exits non-zero if a target is missed.
+ * for a protected preview, VERCEL_AUTOMATION_BYPASS_SECRET (read from `.env.local`, sent only to this project's Vercel origins) to pass Vercel's bot challenge on production, DESK_COOKIE (a full `Cookie` header from a signed-in account) to add the signed-in Desk, and THREE_RUNS to always take the median of three, RUNS=<n> to take exactly n runs. Each page's per-run CLS goes to cls-runs.json. Exits non-zero if a target is missed.
  */
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -25,6 +25,7 @@ const out = path.join(
 );
 const contentDir = path.join(process.cwd(), "content");
 
+const clsRuns: Record<string, number[]> = {};
 const performanceTarget = 0.9;
 const accessibilityTarget = 0.95;
 const retries = 2;
@@ -70,7 +71,7 @@ const settings = {
   },
 } as const;
 
-type Run = { performance: number; accessibility: number; report: string };
+type Run = { performance: number; accessibility: number; cls: number; report: string };
 
 async function measure(port: number, url: string, signedIn = false): Promise<Run> {
   const result = await lighthouse(
@@ -91,6 +92,7 @@ async function measure(port: number, url: string, signedIn = false): Promise<Run
   return {
     performance: result.lhr.categories.performance?.score ?? 0,
     accessibility: result.lhr.categories.accessibility?.score ?? 0,
+    cls: result.lhr.audits["cumulative-layout-shift"]?.numericValue ?? 0,
     report: String(result.report),
   };
 }
@@ -114,11 +116,13 @@ async function main() {
       const signedIn = page.name === "desk-signed-in";
       const runs = [await measure(chrome.port, url, signedIn)];
       while (
-        (process.env.THREE_RUNS || !meets(runs[0])) &&
-        runs.length <= retries
+        process.env.RUNS
+          ? runs.length < Number(process.env.RUNS)
+          : (process.env.THREE_RUNS || !meets(runs[0])) && runs.length <= retries
       ) {
         runs.push(await measure(chrome.port, url, signedIn));
       }
+      clsRuns[page.name] = runs.map((run) => run.cls);
       const ranked = [...runs].sort((a, b) => a.performance - b.performance);
       const median = ranked[Math.floor(ranked.length / 2)];
       writeFileSync(path.join(out, `${page.name}.json`), median.report);
@@ -132,6 +136,7 @@ async function main() {
     }
   } finally {
     await chrome.kill();
+    writeFileSync(path.join(out, "cls-runs.json"), JSON.stringify(clsRuns, null, 1));
   }
 
   if (failures.length > 0) {

@@ -200,10 +200,11 @@ These types come from the Radio Times special (section 1.2.1) and from KrazyDad'
 /this-week                 "Two puzzles a week": the current weekly pair
 /casebook                  Progress: solved, times, streaks, per-category stats
 /settings                  Display name, theme (paper/ink), notation (algebraic/descriptive)
+/snowed-in                 The Snowed-In Case teaser (T187): premise, Room 12 engraving, six suspects and the start date. Public, static. On production it is 404 until `TEASER_DATE` (`src/config/trail.ts`); previews and development always show it
 /dev/kitchen-sink          Every design-system component in both themes (dev and preview builds only; 404 in production)
 ```
 
-Navigation is a slim top bar: the wordmark on the left, then Collection, Reverse Chess, Gears, This Week and Casebook, with the account menu on the right. On mobile it becomes a bottom sheet.
+Navigation is a slim top bar: the wordmark on the left, then Collection, Reverse Chess, Gears, This Week and Casebook (and Snowed In, while the teaser is public), with the account menu on the right. On mobile it becomes a bottom sheet.
 
 ---
 
@@ -563,6 +564,14 @@ Rules 4 and 7 together mean a valid placement is an induced path from the driver
 
 **Engine:** a pure `engine.ts` with `meshes`, `collisions`, `trainOf` (signs, jam and reachability), `validate` (rules 1 to 7, naming the first broken one) and `solve`. `spinSigns` moves from `gears/engine.ts` to `src/puzzles/_shared/` now that a second type uses it.
 
+
+### 5.3 Trails
+
+A trail is a short run of linked puzzles released day by day around a date. The first, **The Snowed-In Case** (PLAN M9, design in `docs/research/snowed-in-case.md`), is an unofficial fan piece with an original story; only John "Ludwig" Taylor is from the show. T187 builds the teaser; T179 extends this section with the steps, the lock and the environment override.
+
+- **Constants (`src/config/trail.ts`).** `AIR_DATE` is the Christmas special's broadcast date, tentative (`2026-12-25`) until the BBC confirms it. `stepReleaseDate(step, airDate?)` gives the day step `n` of `TRAIL_STEPS` (7) opens: the air date minus `7 - n` days, so 19 to 25 December 2026. Nothing types a release date; the page derives "The first clue opens on 19 December" from it and never prints the air date itself. `TEASER_DATE` (`2026-12-05`) is the day the teaser becomes public.
+- **Visibility.** `isTeaserVisible(VERCEL_ENV, now)` is true outside production, and on production from London midnight on `TEASER_DATE`. Before it, `/snowed-in` answers 404, the home and Desk cards and the nav entry do not render and the sitemap omits the route. The check sits in cached reads (`src/lib/data/trail.ts`): `isTrailTeaserOpen` (`cacheLife("hours")`) serves the nav, cards and sitemap, so they can lag the date by up to an hour and add no per-visitor cache variant; `isTrailTeaserPublished` serves the page and uses the `unpublished` profile before the date, so the 404 revalidates within a minute. The nav must not use the short profile: it would make every page regenerate each minute.
+- **The teaser page.** The premise, the Room 12 engraving (`room-12` in the spot-difference scene registry, Daniel Marot the Elder, 1703, the Metropolitan Museum of Art's Open Access image; it stays paper in Ink), the six suspects in alphabetical order with their lines from Mrs Quill's ledger, the start date and the fan-piece line. It gives away no fact. Its share image is `opengraph-image.png`, drawn by `scripts/dev/make-og.ts`.
 
 ---
 

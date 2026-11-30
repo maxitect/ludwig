@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PrefilledReminderEmail } from "@/components/trail/prefilled-reminder-email";
 import { ReminderForm } from "@/components/trail/reminder-form";
+import { trailSlots } from "@/components/trail/trail-slots";
+import { TrailSteps } from "@/components/trail/trail-steps";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
-import { isTrailTeaserPublished } from "@/lib/data/trail";
+import { getTrailSteps, isTrailTeaserPublished } from "@/lib/data/trail";
 
 const title = "The Snowed-In Case | Ludwig.";
 const description =
@@ -19,15 +21,21 @@ export const metadata: Metadata = {
 
 export default async function SnowedInPage() {
   if (!(await isTrailTeaserPublished())) notFound();
+  const slots = trailSlots(await getTrailSteps());
+  const firstClueOpen = slots[0].released;
   return (
     <TrailTeaser
+      steps={<TrailSteps slots={slots} />}
+      firstClueOpen={firstClueOpen}
       reminder={
-        <>
-          <ReminderForm />
-          <Suspense>
-            <PrefilledReminderEmail />
-          </Suspense>
-        </>
+        !firstClueOpen && (
+          <>
+            <ReminderForm />
+            <Suspense>
+              <PrefilledReminderEmail />
+            </Suspense>
+          </>
+        )
       }
     />
   );

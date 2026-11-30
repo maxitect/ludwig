@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   AIR_DATE,
+  currentAirDate,
   formatDay,
   isTeaserVisible,
+  stepPublishedAt,
   stepReleaseDate,
   SUSPECTS,
   TEASER_DATE,
@@ -60,5 +62,41 @@ describe("SUSPECTS", () => {
   it("is alphabetical by surname", () => {
     const surnames = SUSPECTS.map(({ name }) => name.split(" ").at(-1) ?? "");
     expect(surnames).toEqual(surnames.toSorted());
+  });
+
+  it("gives Thorne's ledger line no verdict", () => {
+    expect(SUSPECTS.find(({ name }) => name === "Jasper Thorne")?.ledger).toBe(
+      "Cut out of his father's firm. They quarrelled at dinner",
+    );
+  });
+});
+
+describe("the air-date override", () => {
+  it("falls back to AIR_DATE with no override or an empty one", () => {
+    expect(currentAirDate({})).toBe(AIR_DATE);
+    expect(currentAirDate({ TRAIL_AIR_DATE: "" })).toBe(AIR_DATE);
+  });
+
+  it("moves all seven steps to 25 to 31 December for 2026-12-31", () => {
+    const airDate = currentAirDate({ TRAIL_AIR_DATE: "2026-12-31" });
+    expect([1, 2, 3, 4, 5, 6, 7].map((n) => stepReleaseDate(n, airDate))).toEqual([
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+    ]);
+  });
+
+  it("rejects a malformed or impossible date", () => {
+    expect(() => currentAirDate({ TRAIL_AIR_DATE: "31/12/2026" })).toThrow();
+    expect(() => currentAirDate({ TRAIL_AIR_DATE: "2026-02-30" })).toThrow();
+  });
+
+  it("publishes a step at London midnight of its day", () => {
+    expect(stepPublishedAt(1, "2026-12-25").toISOString()).toBe("2026-12-19T00:00:00.000Z");
+    expect(stepPublishedAt(1, "2026-06-25").toISOString()).toBe("2026-06-18T23:00:00.000Z");
   });
 });

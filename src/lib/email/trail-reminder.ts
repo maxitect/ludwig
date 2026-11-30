@@ -1,5 +1,9 @@
 import "server-only";
-import { AIR_DATE, stepReleaseDate, TRAIL_LIMIT_PREFIX } from "@/config/trail";
+import {
+  currentAirDate,
+  stepReleaseDate,
+  TRAIL_LIMIT_PREFIX,
+} from "@/config/trail";
 import { clearRateLimits } from "@/lib/data/rate-limit";
 import {
   deleteAllTrailReminders,
@@ -30,7 +34,7 @@ export type TrailReminderSummary = {
 export async function runTrailReminders(
   baseUrl: string,
   now = new Date(),
-  airDate = AIR_DATE,
+  airDate = currentAirDate(),
 ): Promise<TrailReminderSummary> {
   const today = londonDate(now);
   const summary = { eligible: 0, sent: 0, failed: 0, deleted: 0 };

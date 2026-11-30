@@ -8,6 +8,10 @@ export const TEASER_DATE = "2026-12-05";
 
 export const TRAIL_STEPS = 7;
 
+/** The reminder form's limits: submissions per client per 15 minutes, and confirmation emails per address per day. */
+export const TRAIL_IP_LIMIT = { windowSeconds: 15 * 60, max: 5 };
+export const TRAIL_ADDRESS_LIMIT = { windowSeconds: 24 * 60 * 60, max: 1 };
+
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",

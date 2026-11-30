@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Credit, GridPaper } from "@/components/brand";
 import {
   Card,
@@ -25,7 +26,13 @@ const headingClass =
 export const firstClueLine = (airDate: string) =>
   `The first clue opens on ${formatDay(stepReleaseDate(1, airDate))}.`;
 
-export function TrailTeaser({ airDate = AIR_DATE }: { airDate?: string }) {
+export function TrailTeaser({
+  airDate = AIR_DATE,
+  reminder,
+}: {
+  airDate?: string;
+  reminder?: ReactNode;
+}) {
   const { width, height, credit, sourceUrl } = scenes[SCENE_KEY];
   return (
     <GridPaper className="flex-1">
@@ -87,7 +94,7 @@ export function TrailTeaser({ airDate = AIR_DATE }: { airDate?: string }) {
           <h2 className={headingClass}>When it starts</h2>
           <p className="text-lg">{firstClueLine(airDate)}</p>
           <p>A new clue follows each day until the special airs.</p>
-          <div data-slot="trail-reminder" />
+          <div data-slot="trail-reminder">{reminder}</div>
         </section>
         <p className="max-w-2xl text-sm">
           An unofficial fan piece with an original story. It is not connected to

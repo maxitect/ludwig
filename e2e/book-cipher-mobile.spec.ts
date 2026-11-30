@@ -71,3 +71,18 @@ test("a focused reference follows the bar, so a hardware key fills the shown one
   );
   await expect(page.getByRole("textbox", { name: /^Word 1:/ })).toHaveValue("");
 });
+
+test("the page controls stay put when the pad mounts after hydration", async ({
+  page,
+}) => {
+  const controls = page.getByRole("navigation", { name: "Pages" });
+  await openPuzzle(page, { typeKey: "book-cipher", slug: "hand-lens" });
+  await expect(pad(page)).toBeVisible();
+  const hydrated = await box(controls);
+
+  await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
+  await page.goto("/puzzles/book-cipher/hand-lens");
+  await expect(controls).toBeVisible();
+  await expect(pad(page)).toHaveCount(0);
+  expect(await box(controls)).toEqual(hydrated);
+});

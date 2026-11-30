@@ -11,15 +11,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { navLinks } from "@/config/nav";
+import type { NavLink } from "@/config/nav";
 import { InstallHint } from "./install-hint";
 import { MenuButton } from "./menu-button";
 
 export type MobileNavProps = {
+  links: readonly NavLink[];
   collectionTransitionTypes?: ComponentProps<typeof Link>["transitionTypes"];
 };
 
-export function MobileNavSheet({ collectionTransitionTypes }: MobileNavProps) {
+export function MobileNavSheet({ links, collectionTransitionTypes }: MobileNavProps) {
   const [open, setOpen] = useState(useOpenRequested());
 
   return (
@@ -38,7 +39,7 @@ export function MobileNavSheet({ collectionTransitionTypes }: MobileNavProps) {
           </SheetDescription>
         </SheetHeader>
         <nav aria-label="Primary" className="flex flex-col pb-4">
-          {navLinks.map(({ href, label }) => (
+          {links.map(({ href, label }) => (
             <Link
               key={href}
               prefetch={false}

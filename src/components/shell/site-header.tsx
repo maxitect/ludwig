@@ -2,14 +2,18 @@ import Link from "next/link";
 import { type ComponentProps, Suspense } from "react";
 import { UserSlot } from "@/components/auth/user-slot";
 import { Walker, Wordmark } from "@/components/brand";
-import { navLinks } from "@/config/nav";
+import { navLinks, trailNavLink } from "@/config/nav";
+import { isTrailTeaserOpen } from "@/lib/data/trail";
 import { MobileNav } from "./mobile-nav";
 
-export function SiteHeader({
+export async function SiteHeader({
   collectionTransitionTypes,
 }: {
   collectionTransitionTypes?: ComponentProps<typeof Link>["transitionTypes"];
 }) {
+  const links = (await isTrailTeaserOpen())
+    ? [...navLinks, trailNavLink]
+    : navLinks;
   return (
     <header
       data-site-header
@@ -19,7 +23,7 @@ export function SiteHeader({
         <Wordmark />
       </Link>
       <nav aria-label="Primary" className="hidden flex-1 gap-5 md:flex">
-        {navLinks.map(({ href, label }) => (
+        {links.map(({ href, label }) => (
           <Link
             key={href}
             prefetch={false}
@@ -39,7 +43,10 @@ export function SiteHeader({
             <UserSlot />
           </Suspense>
         </div>
-        <MobileNav collectionTransitionTypes={collectionTransitionTypes} />
+        <MobileNav
+          links={links}
+          collectionTransitionTypes={collectionTransitionTypes}
+        />
       </div>
     </header>
   );

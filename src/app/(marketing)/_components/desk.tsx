@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { TrailCard } from "@/components/trail/trail-card";
 import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { DeskCharts } from "@/components/desk/desk-charts";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
@@ -62,6 +63,7 @@ export async function Desk() {
       <TodayShelf today={desk.today} />
       <WeekShelf week={desk.week} />
       <RecommendedShelf recommended={desk.recommended} />
+      <TrailCard />
       <Stats stats={desk.stats} charts={desk.charts} />
     </DeskFrame>
   );

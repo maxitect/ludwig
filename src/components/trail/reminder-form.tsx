@@ -11,7 +11,9 @@ import {
 
 const initialState: TrailReminderState = { status: "idle" };
 
-export function ReminderForm({ defaultEmail }: { defaultEmail?: string }) {
+export const REMINDER_EMAIL_ID = "trail-reminder-email";
+
+export function ReminderForm() {
   const [state, formAction, pending] = useActionState(
     requestTrailReminder,
     initialState,
@@ -36,14 +38,14 @@ export function ReminderForm({ defaultEmail }: { defaultEmail?: string }) {
       noValidate
       className="flex max-w-xl flex-col gap-3"
     >
-      <Label htmlFor="trail-reminder-email">Email me when it starts</Label>
+      <Label htmlFor={REMINDER_EMAIL_ID}>Email me when it starts</Label>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Input
-          id="trail-reminder-email"
+          id={REMINDER_EMAIL_ID}
           name="email"
           type="email"
           autoComplete="email"
-          defaultValue={state.email ?? defaultEmail}
+          defaultValue={state.email}
           aria-invalid={error ? true : undefined}
           aria-describedby="trail-reminder-note"
         />

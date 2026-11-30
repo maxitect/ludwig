@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PrefilledReminderForm } from "@/components/trail/prefilled-reminder-form";
+import { PrefilledReminderEmail } from "@/components/trail/prefilled-reminder-email";
 import { ReminderForm } from "@/components/trail/reminder-form";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
 import { isTrailTeaserPublished } from "@/lib/data/trail";
@@ -22,9 +22,12 @@ export default async function SnowedInPage() {
   return (
     <TrailTeaser
       reminder={
-        <Suspense fallback={<ReminderForm />}>
-          <PrefilledReminderForm />
-        </Suspense>
+        <>
+          <ReminderForm />
+          <Suspense>
+            <PrefilledReminderEmail />
+          </Suspense>
+        </>
       }
     />
   );

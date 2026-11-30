@@ -227,6 +227,23 @@ Plus **This Week**: the `weekly_pairs` seed and the `/this-week` page.
 
 **Exit criteria:** the tickets' acceptance criteria hold on production.
 
+### M9: The Snowed-In Case (Christmas trail)
+
+**Goal.** A festive puzzle trail for the Christmas special, on the existing site: seven linked steps with an original locked-room story, released one a day and ending on the day the special airs. It is unofficial and free, and it is the proof of delivery offered to the show's producers.
+
+**Decisions (2026-11-30).**
+
+- **Story.** A snowbound hotel on Christmas Eve, one locked room. John "Ludwig" Taylor is the detective and the only show character. Nothing comes from the special, which has not aired.
+- **Steps.** Six clue puzzles from existing types (crossword or acrostic, cipher, spot the difference, classic gear train, reverse chess, rota), each yielding one fact, then an accusation of who, how and when. The accusation is a new puzzle type.
+- **Order.** A linear chain. The lock is soft: the landing shows a step as locked until the one before is solved, from account or local progress, but a released step's URL opens for anyone. No account is required.
+- **Release.** One step a day, the accusation on the air date. Every date derives from one constant, tentatively 25 December 2026, changed when the BBC announces the date.
+- **Name and route.** The Snowed-In Case, `/snowed-in`, a volume of its own.
+- **Preview.** The landing and steps 1 and 2 on a protected preview for the producers, from 2 December.
+- **Teaser.** From 5 December, after the producers have had the preview, `/snowed-in` is public as a teaser: the premise, the six suspects and the Room 12 engraving, linked from the home page, the Desk and the nav. Anyone can leave an email address, confirmed by double opt-in, for one reminder when the first clue opens; the addresses are deleted 14 days after the air date.
+- **Air date.** Agents look for the BBC's announcement at the start and end of every M9 ticket and change the constant themselves (README, M9).
+
+**Exit criteria:** the whole trail can be played signed out on production from step 1's release date, and the accusation opens on the air date.
+
 **Exit criteria:** T118's acceptance criteria hold on production.
 
 ---
@@ -317,6 +334,7 @@ Each epic below becomes a set of tickets. The candidate tickets are only a start
 | **E10 Polish and launch** | M5 | View transitions. Landing sequence. Settings page. Look and feel fixes. Puzzle previews. Accessibility audit. Performance pass. Footer and attribution. Production verification on `ludwigpuzzles.com` |
 | **E11 Radio Times set** | M6 | Sudoku region variants. Chess problem. Railroad. Star battle. Troix. Circle9. Word wheel. Detective scene engine and UI. Detective scene artwork and content. Killer and XV sudoku. Nonogram. Kakuro. Fillomino. Norinori. Reflections. Generator research (KrazyDad blog). Deterministic generator pipeline |
 | **E12 Mobile and PWA** | M5, M7 | PWA baseline. Solve mode. `PuzzleKeyboard`. Crossword on phones. Keyboard for the other typed types. Touch pass. Service worker and offline |
+| **E13 Trails** | M9 | Teaser and reminder sign-up. Trail design. Air-date anchor, volume and landing. Accusation type. Clue-step content. Finale and case file. Private preview. Launch |
 
 **Ticket template:** context (with a link to the spec section), scope (in and out), acceptance criteria (testable), docs to read (Next, library), test plan, dependencies.
 

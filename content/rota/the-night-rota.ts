@@ -1,0 +1,50 @@
+import type { ContentMeta } from "../../scripts/content-files";
+import { stepPublishedAt } from "../../src/config/trail";
+import type { Content } from "../../src/puzzles/rota/schema";
+
+export const meta = {
+  slug: "the-night-rota",
+  title: "The Night Rota",
+  difficulty: 4,
+  sourceNote: "Original puzzle by the Ludwig authors.",
+  publishedAt: stepPublishedAt(6),
+  volume: "the-snowed-in-case",
+  volumePosition: 6,
+} satisfies ContentMeta;
+
+export const content = {
+  brief:
+    "Tobias Crane was found at seven in the boiler room, **D7**, whose door opens only from outside. The rota had him at the front desk, **C6**.",
+  victimName: "Tobias Crane",
+  workers: [
+    { name: "Hester Pym", intended: { file: "e", rank: 7 }, final: { file: "c", rank: 6 } },
+    { name: "Tobias Crane", intended: { file: "c", rank: 6 }, final: { file: "d", rank: 7 } },
+    { name: "Dora", intended: { file: "e", rank: 6 }, final: { file: "e", rank: 7 } },
+    { name: "Wilf", intended: { file: "c", rank: 7 }, final: { file: "c", rank: 7 } },
+    { name: "Ada", intended: { file: "d", rank: 7 }, final: { file: "d", rank: 6 } },
+    { name: "Enid", intended: { file: "d", rank: 6 }, final: { file: "e", rank: 6 } },
+  ],
+  clues: [
+    {
+      displayText: "Every change was made between neighbouring posts, one across or one up or down. Nobody crossed the house.",
+      kind: "adjacent_only",
+      speakerName: "Wilf",
+    },
+    { displayText: "The night book records no more than 4 changes.", kind: "max_swaps", maxSwaps: 4 },
+    {
+      displayText: "I never ask for a change. I stay where the rota puts me.",
+      kind: "not_instigator",
+      workerName: "Dora",
+      speakerName: "Dora",
+    },
+  ],
+  solution: {
+    instigatorName: "Hester Pym",
+    swaps: [
+      { a: "Hester Pym", b: "Dora", excuse: "Hester Pym told Dora that Mrs Quill wanted the staff off the upper floor from eleven, and asked her to take her post." },
+      { a: "Enid", b: "Hester Pym", excuse: "Hester Pym told Enid it was Mrs Quill's wish again, and asked her to take the post she had just been given." },
+      { a: "Hester Pym", b: "Tobias Crane", excuse: "Hester Pym told Tobias Crane that Mrs Quill wanted the housekeeper at the front desk, and took his place." },
+      { a: "Ada", b: "Tobias Crane", excuse: "Ada said the boiler room was too hot to stay in, and Tobias Crane, with no post to keep, went down to mind it." },
+    ],
+  },
+} satisfies Content;

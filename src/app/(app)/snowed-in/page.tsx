@@ -6,7 +6,9 @@ import { ReminderForm } from "@/components/trail/reminder-form";
 import { trailSlots } from "@/components/trail/trail-slots";
 import { TrailSteps } from "@/components/trail/trail-steps";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
+import { CASE_CLOSED } from "@/config/trail";
 import {
+  getTrailFacts,
   getTrailSteps,
   getTrailToday,
   isTrailTeaserPublished,
@@ -26,10 +28,18 @@ export const metadata: Metadata = {
 export default async function SnowedInPage() {
   if (!(await isTrailTeaserPublished())) notFound();
   const slots = trailSlots(await getTrailSteps(), await getTrailToday());
+  const allFacts = await getTrailFacts();
+  const facts = Object.fromEntries(
+    slots.flatMap((slot) =>
+      slot.released && allFacts[slot.id]
+        ? [[slot.id, allFacts[slot.id]]]
+        : [],
+    ),
+  );
   const firstClueOpen = slots[0].released;
   return (
     <TrailTeaser
-      steps={<TrailSteps slots={slots} />}
+      steps={<TrailSteps slots={slots} facts={facts} closing={CASE_CLOSED} />}
       firstClueOpen={firstClueOpen}
       reminder={
         !firstClueOpen && (

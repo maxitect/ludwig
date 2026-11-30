@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { readProgress } from "@/utils/local-progress";
+import { CaseFile } from "./case-file";
 import {
   type TrailSlot,
   type TrailStepState,
@@ -24,9 +25,14 @@ async function readLocalSolved(slots: TrailSlot[]) {
 export function TrailStepList({
   slots,
   serverSolved,
+  facts,
+  closing,
 }: {
   slots: TrailSlot[];
   serverSolved: string[] | null;
+  closing: string;
+  /** The fact sentence of each released step, by its puzzle id. Shown only for the steps the player has solved. */
+  facts: Readonly<Record<string, string>>;
 }) {
   const [local, setLocal] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
@@ -43,12 +49,26 @@ export function TrailStepList({
   const solved = serverSolved === null ? local : new Set(serverSolved);
   const states = trailStepStates(slots, solved);
 
+  const entries = slots.flatMap((slot, index) =>
+    slot.released && states[index] === "solved" && facts[slot.id]
+      ? [{ position: slot.position, sentence: facts[slot.id] }]
+      : [],
+  );
+  const closed = states[states.length - 1] === "solved";
+
   return (
-    <ol className="paper-sheet m-0 flex list-none flex-col p-0">
-      {slots.map((slot, index) => (
-        <TrailStepItem key={slot.position} slot={slot} state={states[index]} />
-      ))}
-    </ol>
+    <div className="flex flex-col gap-6">
+      <ol className="paper-sheet m-0 flex list-none flex-col p-0">
+        {slots.map((slot, index) => (
+          <TrailStepItem
+            key={slot.position}
+            slot={slot}
+            state={states[index]}
+          />
+        ))}
+      </ol>
+      <CaseFile entries={entries} closing={closed ? closing : null} />
+    </div>
   );
 }
 

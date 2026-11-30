@@ -296,6 +296,7 @@ export const volumes = [
   { slug: "pocket-collection-2", title: "Pocket Puzzle Collection 2", cover: "red", sort: 2 },
   { slug: "pocket-collection-3", title: "Pocket Puzzle Collection 3", cover: "ink", sort: 3 },
   { slug: "quick-crosswords-1", title: "Quick Crosswords 1", cover: "red", sort: 4 },
+  { slug: "the-snowed-in-case", title: "The Snowed-In Case", cover: "ink", sort: 5 },
 ] satisfies Volume[];
 
 /** Keys are neutral and shuffled against the alphabet, so neither the file name nor the order gives a letter away. */

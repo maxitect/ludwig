@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { addDays, londonMidnight } from "@/utils/london-time";
 
 /** Tentative until the BBC confirms the broadcast date. Every release date in the trail follows from it. */
@@ -8,6 +9,19 @@ export const TEASER_DATE = "2026-12-05";
 
 export const TRAIL_STEPS = 7;
 
+/** Slug of the volume the trail's puzzles belong to; a step's `volume_position` is its number. */
+export const TRAIL_VOLUME = "the-snowed-in-case";
+
+export const airDateSchema = z.iso.date();
+
+/** `TRAIL_AIR_DATE` when set, so a preview can open the whole trail with a past date; otherwise `AIR_DATE`. A malformed value throws. */
+export function currentAirDate(
+  source: Record<string, string | undefined> = process.env,
+) {
+  const override = source.TRAIL_AIR_DATE;
+  return override ? airDateSchema.parse(override) : AIR_DATE;
+}
+
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
@@ -15,8 +29,13 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** The `YYYY-MM-DD` on which step `step` (1 to `TRAIL_STEPS`) opens: the last step on the air date, each earlier one a day before the next. */
-export function stepReleaseDate(step: number, airDate = AIR_DATE) {
+export function stepReleaseDate(step: number, airDate = currentAirDate()) {
   return addDays(airDate, step - TRAIL_STEPS);
+}
+
+/** The instant step `step` is published, for a trail content file's `publishedAt`. */
+export function stepPublishedAt(step: number, airDate = currentAirDate()) {
+  return londonMidnight(stepReleaseDate(step, airDate));
 }
 
 /** A `YYYY-MM-DD` as "19 December". */
@@ -64,10 +83,23 @@ export const SUSPECTS = [
   {
     name: "Jasper Thorne",
     role: "Guest; Marrable's son",
-    ledger:
-      "Cut out of his father's firm. They quarrelled at dinner; the obvious suspect",
+    ledger: "Cut out of his father's firm. They quarrelled at dinner",
   },
 ] as const;
+
+/** What a player reads before a step, by puzzle slug. Only the rota has a `brief` of its own; the other five types have no lead-in field. */
+export const LEAD_INS: Readonly<Record<string, string>> = {
+  "the-guest-register":
+    "The register for Christmas Eve. The manager says Mrs Pym starts every line with a letter of her own housekeeping note, so that the desk can read it at a glance. Read it.",
+  "the-note-under-the-door":
+    "A folded note was under John's door on Christmas morning. It is in Mrs Quill's hand and in a shift cipher. It was not meant for him.",
+  "room-12":
+    "Room 12 as the night porter last saw it at ten, and as it was found on Christmas morning. Find what changed.",
+  "the-hall-clock":
+    "The hall clock is the hotel's pride. The manager says it used to work the old service lift as well, through a train of wheels in the wall, and that nobody has tried it in years. Connect them.",
+  "the-lounge-game":
+    "Thorne and the Colonel played on in the lounge after the carols and say they stopped at midnight. Asked apart, each says Black's last move was a capture. The board has not been touched. Find the last move.",
+};
 
 export const PREMISE = [
   "Christmas Eve at the Hollin Moor Hotel, where John “Ludwig” Taylor is a guest, and the roads are shut by snow, so nobody can leave and no police can arrive.",

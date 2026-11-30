@@ -78,3 +78,15 @@ describe("parseEnv", () => {
     ).toThrow(/BETTER_AUTH_SECRET[\s\S]*BETTER_AUTH_URL/);
   });
 });
+
+describe("TRAIL_AIR_DATE", () => {
+  it("is optional and treats an empty value as unset", () => {
+    expect(parseEnv(validEnv).TRAIL_AIR_DATE).toBeUndefined();
+    expect(parseEnv({ ...validEnv, TRAIL_AIR_DATE: "" }).TRAIL_AIR_DATE).toBeUndefined();
+  });
+
+  it("accepts an ISO date and rejects a malformed one", () => {
+    expect(parseEnv({ ...validEnv, TRAIL_AIR_DATE: "2026-12-31" }).TRAIL_AIR_DATE).toBe("2026-12-31");
+    expect(() => parseEnv({ ...validEnv, TRAIL_AIR_DATE: "Boxing Day" })).toThrow(/TRAIL_AIR_DATE/);
+  });
+});

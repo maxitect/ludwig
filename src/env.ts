@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { airDateSchema } from "@/config/trail";
 
 const envSchema = z
   .object({
@@ -16,6 +17,11 @@ const envSchema = z
       .string()
       .min(1)
       .default("Ludwig <auth@noreply.ludwigpuzzles.com>"),
+    TRAIL_AIR_DATE: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined)
+      .pipe(airDateSchema.optional()),
     NODE_ENV: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
     VERCEL_URL: z.string().optional(),

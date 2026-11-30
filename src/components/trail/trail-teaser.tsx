@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Credit, GridPaper } from "@/components/brand";
 import {
   Card,
@@ -7,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  AIR_DATE,
+  currentAirDate,
   formatDay,
   PREMISE,
   stepReleaseDate,
@@ -25,7 +26,15 @@ const headingClass =
 export const firstClueLine = (airDate: string) =>
   `The first clue opens on ${formatDay(stepReleaseDate(1, airDate))}.`;
 
-export function TrailTeaser({ airDate = AIR_DATE }: { airDate?: string }) {
+export function TrailTeaser({
+  airDate = currentAirDate(),
+  steps,
+  firstClueOpen = false,
+}: {
+  airDate?: string;
+  steps?: ReactNode;
+  firstClueOpen?: boolean;
+}) {
   const { width, height, credit, sourceUrl } = scenes[SCENE_KEY];
   return (
     <GridPaper className="flex-1">
@@ -58,6 +67,19 @@ export function TrailTeaser({ airDate = AIR_DATE }: { airDate?: string }) {
             , public domain.
           </figcaption>
         </figure>
+        {steps && (
+          <section className="flex flex-col gap-4">
+            <h2 className={headingClass}>The steps</h2>
+            <p className="max-w-2xl">
+              Seven steps, one a day. Six are puzzles of a kind you may know
+              from the show, and each gives John one fact about what happened in
+              Room 12. The seventh asks you to put the facts together and name
+              who killed Mrs Quill, how, and when. You don&apos;t need an
+              account; sign in if you want your progress kept on every device.
+            </p>
+            {steps}
+          </section>
+        )}
         <section className="flex flex-col gap-4">
           <h2 className={headingClass}>Mrs Quill&apos;s ledger</h2>
           <p className="max-w-2xl">
@@ -84,9 +106,19 @@ export function TrailTeaser({ airDate = AIR_DATE }: { airDate?: string }) {
           </ul>
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className={headingClass}>When it starts</h2>
-          <p className="text-lg">{firstClueLine(airDate)}</p>
-          <p>A new clue follows each day until the special airs.</p>
+          <h2 className={headingClass}>
+            {firstClueOpen ? "A clue a day" : "When it starts"}
+          </h2>
+          {firstClueOpen ? (
+            <p className="text-lg">
+              A new clue opens each day until the special airs.
+            </p>
+          ) : (
+            <>
+              <p className="text-lg">{firstClueLine(airDate)}</p>
+              <p>A new clue follows each day until the special airs.</p>
+            </>
+          )}
           <div data-slot="trail-reminder" />
         </section>
         <p className="max-w-2xl text-sm">

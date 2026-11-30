@@ -1,7 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { isTeaserVisible } from "@/config/trail";
+import { isTeaserVisible, TRAIL_VOLUME } from "@/config/trail";
+import { db } from "@/db";
 import { env } from "@/env";
+import { londonDate } from "@/utils/london-time";
 
 /**
  * Whether the teaser is public, for the nav, the cards and the sitemap. The answer is the same for every
@@ -26,4 +28,49 @@ export async function isTrailTeaserPublished() {
   if (open) cacheLife("max");
   else cacheLife("unpublished");
   return open;
+}
+
+/** The only columns the trail read selects: no payload, no subtype table and nothing marked (S). */
+export const TRAIL_STEP_COLUMNS = {
+  id: true,
+  typeKey: true,
+  slug: true,
+  title: true,
+  volumePosition: true,
+  publishedAt: true,
+} as const;
+
+/**
+ * The trail's steps in order, released or not, with each one's London release day. Cached for
+ * everyone with the other shared reads, so `released` can lag London midnight by up to an hour.
+ * The caller must not show an unreleased step's title.
+ */
+export async function getTrailSteps() {
+  "use cache";
+  cacheTag("puzzles");
+  cacheLife("hours");
+  const volume = await db.query.volumes.findFirst({
+    where: { slug: TRAIL_VOLUME },
+    columns: { id: true },
+    with: {
+      puzzles: {
+        columns: TRAIL_STEP_COLUMNS,
+        orderBy: { volumePosition: "asc" },
+      },
+    },
+  });
+  const now = new Date();
+  return (volume?.puzzles ?? []).flatMap(
+    ({ volumePosition, publishedAt, ...step }) =>
+      volumePosition === null
+        ? []
+        : [
+            {
+              ...step,
+              position: volumePosition,
+              opens: publishedAt ? londonDate(publishedAt) : null,
+              released: publishedAt !== null && publishedAt <= now,
+            },
+          ],
+  );
 }

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { PrefilledReminderEmail } from "@/components/trail/prefilled-reminder-email";
+import { ReminderForm } from "@/components/trail/reminder-form";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
 import { isTrailTeaserPublished } from "@/lib/data/trail";
 
@@ -16,5 +19,16 @@ export const metadata: Metadata = {
 
 export default async function SnowedInPage() {
   if (!(await isTrailTeaserPublished())) notFound();
-  return <TrailTeaser />;
+  return (
+    <TrailTeaser
+      reminder={
+        <>
+          <ReminderForm />
+          <Suspense>
+            <PrefilledReminderEmail />
+          </Suspense>
+        </>
+      }
+    />
+  );
 }

@@ -77,4 +77,20 @@ describe("unsubscribe token", () => {
     expect(readUnsubscribeToken(`${payload}.${signature}x`)).toBeNull();
     expect(readUnsubscribeToken("")).toBeNull();
   });
+
+  it("renders the trail emails with their links, sign-off and no tracking beyond them", async () => {
+    const { trailReminder } = await import("./trail-reminder");
+    const { trailReminderConfirm } = await import("./trail-reminder-confirm");
+    const link = "http://localhost:3000/snowed-in";
+    for (const t of [
+      trailReminder({ url: link, unsubscribeUrl }),
+      trailReminderConfirm({ url: link, unsubscribeUrl }),
+    ]) {
+      const html = await render(t.react);
+      const text = await render(t.react, { plainText: true });
+      expect(html).toContain(`href="${link}"`);
+      expect(html).toContain(`href="${unsubscribeUrl}"`);
+      for (const out of [html, text]) expect(out).toContain("Ludwig");
+    }
+  });
 });

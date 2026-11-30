@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 const kindLabels = {
   favourites: "emails about new puzzles in your favourite types",
   streak: "reminders before your streak breaks",
+  trail: "the reminder for The Snowed-In Case, and delete your address",
 } as const;
 
 /** Opening the link only asks: mail scanners prefetch links, so the setting changes on the button's POST. */

@@ -125,6 +125,23 @@ export default function AboutPage() {
             identifies you.
           </p>
         </section>
+        <section className="flex flex-col gap-3">
+          <h2 className={headingClass}>Emails</h2>
+          <p>
+            Two opt-in emails, off until you tick them in Settings, go to
+            signed-in players: a digest of new puzzles in your favourite types
+            and a nudge before a streak ends. Either stops with the link in
+            the email.
+          </p>
+          <p>
+            The Snowed-In Case reminder needs no account. If you give your
+            address for it, we keep that address, when you asked and when you
+            confirmed, and use it for one email on the day the first clue
+            opens. Unconfirmed addresses are deleted after 7 days, and every
+            address 14 days after the special airs, or at once from the link in
+            either email. It is never added to any other list.
+          </p>
+        </section>
         <section className="flex flex-col gap-3 text-sm">
           <h2 className={headingClass}>Credits</h2>
           <p>

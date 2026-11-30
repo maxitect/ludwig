@@ -666,6 +666,31 @@ export async function setPublishedAt(
   }
 }
 
+export async function trailReminderRows(email: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ id: string; confirmed: boolean }>(
+      `select id, confirmed_at is not null as confirmed
+         from trail_reminders where email = $1`,
+      [email.toLowerCase()],
+    );
+    return rows;
+  } finally {
+    await pool.end();
+  }
+}
+
+/** Signs a token the way `src/lib/email/trail-confirm.ts` does, so the spec can open a real confirmation link. */
+export function trailConfirmToken(reminderId: string) {
+  const payload = Buffer.from(reminderId).toString("base64url");
+  const signature = createHmac("sha256", process.env.BETTER_AUTH_SECRET!)
+    .update(`trail-confirm:${payload}`)
+    .digest("base64url");
+  return `${payload}.${signature}`;
+}
+
 /** Signs a token the way `src/lib/email/unsubscribe.ts` does, so the spec can open a real unsubscribe link. */
 export async function unsubscribeToken(
   email: string,

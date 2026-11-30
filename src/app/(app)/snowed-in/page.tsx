@@ -22,17 +22,20 @@ export const metadata: Metadata = {
 export default async function SnowedInPage() {
   if (!(await isTrailTeaserPublished())) notFound();
   const slots = trailSlots(await getTrailSteps());
+  const firstClueOpen = slots[0].released;
   return (
     <TrailTeaser
       steps={<TrailSteps slots={slots} />}
-      firstClueOpen={slots[0].released}
+      firstClueOpen={firstClueOpen}
       reminder={
-        <>
-          <ReminderForm />
-          <Suspense>
-            <PrefilledReminderEmail />
-          </Suspense>
-        </>
+        !firstClueOpen && (
+          <>
+            <ReminderForm />
+            <Suspense>
+              <PrefilledReminderEmail />
+            </Suspense>
+          </>
+        )
       }
     />
   );

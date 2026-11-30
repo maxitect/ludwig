@@ -63,6 +63,12 @@ describe("SUSPECTS", () => {
     const surnames = SUSPECTS.map(({ name }) => name.split(" ").at(-1) ?? "");
     expect(surnames).toEqual(surnames.toSorted());
   });
+
+  it("gives Thorne's ledger line no verdict", () => {
+    expect(SUSPECTS.find(({ name }) => name === "Jasper Thorne")?.ledger).toBe(
+      "Cut out of his father's firm. They quarrelled at dinner",
+    );
+  });
 });
 
 describe("the air-date override", () => {
@@ -92,11 +98,5 @@ describe("the air-date override", () => {
   it("publishes a step at London midnight of its day", () => {
     expect(stepPublishedAt(1, "2026-12-25").toISOString()).toBe("2026-12-19T00:00:00.000Z");
     expect(stepPublishedAt(1, "2026-06-25").toISOString()).toBe("2026-06-18T23:00:00.000Z");
-  });
-
-  it("no longer ends Thorne's ledger line with a verdict", () => {
-    expect(SUSPECTS.find(({ name }) => name === "Jasper Thorne")?.ledger).toBe(
-      "Cut out of his father's firm. They quarrelled at dinner",
-    );
   });
 });

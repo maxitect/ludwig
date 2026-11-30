@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  type TrailStepRow,
-  trailSlots,
-  trailStepStates,
-} from "./trail-slots";
+import { type TrailStepRow, trailSlots } from "./trail-slots";
+import { trailStepStates } from "./trail-step-states";
 
 const row = (position: number, released: boolean): TrailStepRow => ({
   id: `id-${position}`,
@@ -26,11 +23,13 @@ describe("trailSlots", () => {
       released: false,
       opens: "19 December",
     });
-    expect(slots[6]).toEqual({
-      position: 7,
-      released: false,
-      opens: "25 December",
-    });
+    expect(slots[5]).toMatchObject({ opens: "24 December" });
+  });
+
+  it("never prints the air date on the last step, seeded or not", () => {
+    const last = { position: 7, released: false, opens: "on the day the special airs" };
+    expect(trailSlots([])[6]).toEqual(last);
+    expect(trailSlots(threeReleased)[6]).toEqual(last);
   });
 
   it("gives an unreleased step no title, id or link", () => {

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
 import { getCurrentUser } from "@/lib/data/user";
-import type { TrailSlot } from "./trail-slots";
+import type { TrailSlot } from "./trail-step-states";
 import { TrailStepList } from "./trail-step-list";
 
 async function AccountSteps({ slots }: { slots: TrailSlot[] }) {

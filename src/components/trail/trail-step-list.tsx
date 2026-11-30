@@ -3,15 +3,13 @@
 import { Check, Lock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { readProgress } from "@/utils/local-progress";
 import {
   type TrailSlot,
   type TrailStepState,
   trailStepStates,
-} from "./trail-slots";
-
-const labelClass =
-  "font-display text-xs font-bold tracking-[0.08em] uppercase";
+} from "./trail-step-states";
 
 async function readLocalSolved(slots: TrailSlot[]) {
   const ids = slots.flatMap((slot) => (slot.released ? [slot.id] : []));
@@ -100,12 +98,10 @@ function TrailStepItem({
         )}
       </div>
       {state === "solved" && (
-        <span
-          className={`${labelClass} inline-flex items-center gap-1 border-2 border-current px-2 py-0.5`}
-        >
-          <Check aria-hidden="true" className="size-3" />
+        <Badge variant="outline" className="border-current text-inherit">
+          <Check aria-hidden="true" />
           Solved
-        </span>
+        </Badge>
       )}
     </li>
   );

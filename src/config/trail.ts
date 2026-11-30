@@ -1,4 +1,4 @@
-import { londonMidnight } from "@/utils/london-time";
+import { addDays, londonMidnight } from "@/utils/london-time";
 
 /** Tentative until the BBC confirms the broadcast date. Every release date in the trail follows from it. */
 export const AIR_DATE = "2026-12-25";
@@ -8,8 +8,6 @@ export const TEASER_DATE = "2026-12-05";
 
 export const TRAIL_STEPS = 7;
 
-const DAY_MS = 86_400_000;
-
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
@@ -18,10 +16,7 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", {
 
 /** The `YYYY-MM-DD` on which step `step` (1 to `TRAIL_STEPS`) opens: the last step on the air date, each earlier one a day before the next. */
 export function stepReleaseDate(step: number, airDate = AIR_DATE) {
-  const offset = TRAIL_STEPS - step;
-  return new Date(Date.parse(`${airDate}T00:00:00Z`) - offset * DAY_MS)
-    .toISOString()
-    .slice(0, 10);
+  return addDays(airDate, step - TRAIL_STEPS);
 }
 
 /** A `YYYY-MM-DD` as "19 December". */
@@ -75,7 +70,7 @@ export const SUSPECTS = [
 ] as const;
 
 export const PREMISE = [
-  "Christmas Eve at the Hollin Moor Hotel, and the roads are shut by snow. Nobody can leave and no police can arrive. John “Ludwig” Taylor is a guest.",
+  "Christmas Eve at the Hollin Moor Hotel, where John “Ludwig” Taylor is a guest, and the roads are shut by snow, so nobody can leave and no police can arrive.",
   "Mrs Verity Quill, a moneylender, takes Room 12 every Christmas, because Christmas is when she collects. On Christmas morning she does not come down, and when the door is forced she is dead.",
   "The key is on the dresser, inside the locked room.",
 ] as const;

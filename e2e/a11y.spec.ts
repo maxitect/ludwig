@@ -97,6 +97,7 @@ test.describe("axe, signed out", () => {
       "/puzzles/sudoku/colour-bars",
       "/puzzles/sudoku/safe-house",
       "/puzzles/sudoku/roman-numerals",
+      "/puzzles/acrostic/the-guest-register",
     ]) {
       test(`${theme} ${path}`, async ({ page }) => audit(page, theme, path));
     }

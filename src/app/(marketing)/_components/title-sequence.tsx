@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Credit, Raking, Walker, Wordmark } from "@/components/brand";
+import { TrailCard } from "@/components/trail/trail-card";
 import { Button } from "@/components/ui/button";
 import { PieceGlyph } from "@/puzzles/_shared/chess-board/pieces";
 import type { PieceKind } from "@/puzzles/_shared/chess-board/squares";
@@ -188,6 +189,7 @@ export function TitleSequence() {
           </Button>
         </div>
       </section>
+      <TrailCard className="mx-auto my-12 w-[calc(100%-2rem)]" />
     </main>
   );
 }

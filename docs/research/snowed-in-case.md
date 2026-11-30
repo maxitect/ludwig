@@ -2,11 +2,11 @@
 
 T178 completes this into the full design document (cast detail, per-step slugs and briefs, voice sheet, landing copy) and may change anything here that a puzzle type cannot carry.
 
-The Snowed-In Case is an unofficial fan piece with an original story. Nothing in it comes from the Christmas special, which has not aired. John "Ludwig" Taylor is the only character from the show. All other names are placeholders until T187 checks them against real hotels and people.
+The Snowed-In Case is an unofficial fan piece with an original story. Nothing in it comes from the Christmas special, which has not aired. John "Ludwig" Taylor is the only character from the show. The names were checked by T187 (the hotel was changed from a name that matches a real hotel) and are now fixed, because the teaser has made them public.
 
 ## Premise
 
-Christmas Eve at the Marchbank Hotel, with the roads shut by snow. Mrs Verity Quill, a moneylender, takes Room 12 every Christmas, because Christmas is when she collects. At ten o'clock she goes up with her ledger and locks herself in while the other guests sing carols in the lounge. On Christmas morning she does not come down. The door is forced. She is in the armchair by the fire, killed by a single blow, the ledger open on her knee and the key on the dresser, inside the locked room. The manager would like it to be her heart. Nobody can leave and no police can arrive. John is a guest.
+Christmas Eve at the Hollin Moor Hotel, with the roads shut by snow. Mrs Verity Quill, a moneylender, takes Room 12 every Christmas, because Christmas is when she collects. At ten o'clock she goes up with her ledger and locks herself in while the other guests sing carols in the lounge. On Christmas morning she does not come down. The door is forced. She is in the armchair by the fire, killed by a single blow, the ledger open on her knee and the key on the dresser, inside the locked room. The manager would like it to be her heart. Nobody can leave and no police can arrive. John is a guest.
 
 ## The victim
 

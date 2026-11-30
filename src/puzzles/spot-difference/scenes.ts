@@ -72,6 +72,16 @@ export const scenes: Readonly<Record<string, Scene>> = {
     sourceUrl:
       "https://commons.wikimedia.org/wiki/File:The_March_to_Finchley_(A_Representation_of_the_March_of_the_Guards_towards_Scotland_in_the_Year_1745)_MET_DP827181.jpg",
   },
+  "room-12": {
+    width: 1000,
+    height: 630,
+    credit: {
+      artist: "Daniel Marot the Elder",
+      work: "Nouveau Livre d'Appartements, Interior with a Canopy Bed and a Row of Chairs",
+      year: 1703,
+    },
+    sourceUrl: "https://www.metmuseum.org/art/collection/search/426454",
+  },
 };
 
 export const getScene = (key: string) =>

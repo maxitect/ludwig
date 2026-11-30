@@ -175,6 +175,11 @@ export const relations = defineRelations(schema, (r) => ({
     }),
   },
   accusationFacts: {
+    source: r.one.puzzles({
+      from: r.accusationFacts.sourcePuzzleId,
+      to: r.puzzles.id,
+      optional: false,
+    }),
     eliminations: r.many.accusationFactEliminations({
       from: r.accusationFacts.id,
       to: r.accusationFactEliminations.factId,

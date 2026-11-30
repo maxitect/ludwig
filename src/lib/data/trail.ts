@@ -82,3 +82,28 @@ export async function getTrailToday() {
   cacheLife("hours");
   return londonDate(new Date());
 }
+
+/** The only columns the facts read selects: the sentence and the step it belongs to. Never an elimination. */
+export const TRAIL_FACT_COLUMNS = {
+  sourcePuzzleId: true,
+  sentence: true,
+} as const;
+
+/**
+ * The fact sentence of every step of the trail that has one, by the step's puzzle id. The lock is soft and
+ * signed-out progress is local, so any visitor may read these; callers pass on only the facts of steps they
+ * show. Never selects what a fact eliminates.
+ */
+export async function getTrailFacts() {
+  "use cache";
+  cacheTag("puzzles");
+  cacheLife("hours");
+  const facts = await db.query.accusationFacts.findMany({
+    columns: TRAIL_FACT_COLUMNS,
+    where: { source: { volume: { slug: TRAIL_VOLUME } } },
+    orderBy: { position: "asc" },
+  });
+  return Object.fromEntries(
+    facts.map(({ sourcePuzzleId, sentence }) => [sourcePuzzleId, sentence]),
+  );
+}

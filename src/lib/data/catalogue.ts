@@ -142,7 +142,7 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
         with: { category: { columns: { name: true } } },
       },
       volume: {
-        columns: { id: true },
+        columns: { id: true, slug: true },
         with: {
           puzzles: {
             columns: { typeKey: true, slug: true, volumePosition: true },
@@ -164,6 +164,7 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
     difficulty: puzzle.difficulty,
     typeName: puzzle.type.name,
     categoryName: puzzle.type.category.name,
+    volumeSlug: puzzle.volume?.slug ?? null,
     next:
       puzzle.volume?.puzzles.find(
         ({ volumePosition }) => (volumePosition ?? 0) > position,

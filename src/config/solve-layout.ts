@@ -45,9 +45,9 @@ export const narrowPanelSolveTypes: ReadonlySet<string> = new Set([
   "pictogram-cipher",
 ]);
 
-/** Types whose touch solve slot holds a tall pad, so it keeps this much height (the pad plus the Check and Reset bar that appears with it) from first paint, instead of growing when the slot fills after hydration and pushing the page up. */
+/** Types whose touch solve slot holds a tall pad. While the slot is empty (before hydration) it keeps this height plus its own bottom padding, so the page doesn't move up when the slot fills. The book cipher's is its slot content (13.25rem: the reference bar and three rows of keys at 3rem each, three 0.25rem gaps and 0.5rem above) plus the Check and Reset bar that appears with it (3.25rem). `e2e/book-cipher-mobile.spec.ts` fails if it drifts. */
 export const solveSlotReserve: ReadonlyMap<string, string> = new Map([
-  ["book-cipher", "17rem"],
+  ["book-cipher", "16.5rem"],
 ]);
 
 /** One column under the compact title bar. */

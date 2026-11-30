@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   type ComponentType,
+  type CSSProperties,
   useCallback,
   useEffect,
   useRef,
@@ -529,11 +530,13 @@ function SolveBoard({
           data-testid="solve-slot"
           data-solve-slot
           inert={solved}
-          style={{
-            marginBottom: keyboardInset,
-            ["--slot-reserve" as string]: solveSlotReserve.get(typeKey),
-          }}
-          className="hidden shrink-0 touch:[&:empty]:min-h-(--slot-reserve) touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"
+          style={
+            {
+              marginBottom: keyboardInset,
+              "--slot-reserve": solveSlotReserve.get(typeKey),
+            } as CSSProperties
+          }
+          className="hidden shrink-0 touch:empty:min-h-[calc(var(--slot-reserve)+max(0.5rem,env(safe-area-inset-bottom)))] touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"
         />
       </section>
     </SolveSlotProvider>

@@ -263,3 +263,4 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T186](./T186-trail-launch.md) | Trail launch: live cards, end-to-end spec, air-date runbook and traffic baseline | T185, T188 | | | todo |
 | [T187](./done/T187-trail-teaser.md) | Trail teaser: a public `/snowed-in` page with the premise, the suspects and the Room 12 engraving | — | | | done |
 | [T188](./done/T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |
+| [T194](./T194-trail-theme-pass.md) | Trail theme pass: every word a trail player sees fits the snowed-in hotel and the plot (rota site wording first) | T182, T183, T184 | | | todo |

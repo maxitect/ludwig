@@ -17,12 +17,12 @@ export async function SiteHeader({
   return (
     <header
       data-site-header
-      className="sticky top-0 z-40 bg-background group-has-[[data-solve-mode]]/body:touch:hidden flex items-center gap-4 border-b-2 border-border pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-3 pl-[max(1rem,env(safe-area-inset-left))] md:gap-6"
+      className="sticky top-0 z-40 bg-background group-has-[[data-solve-mode]]/body:touch:hidden flex items-center gap-4 border-b-2 border-border pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-3 pl-[max(1rem,env(safe-area-inset-left))] lg:gap-6"
     >
       <Link href="/" prefetch={false} aria-label="Ludwig, home" className="w-24 shrink-0">
         <Wordmark />
       </Link>
-      <nav aria-label="Primary" className="hidden flex-1 gap-5 md:flex">
+      <nav aria-label="Primary" className="hidden flex-1 gap-5 lg:flex">
         {links.map(({ href, label }) => (
           <Link
             key={href}
@@ -37,7 +37,7 @@ export async function SiteHeader({
           </Link>
         ))}
       </nav>
-      <div className="ml-auto flex items-center gap-3 md:ml-0">
+      <div className="ml-auto flex items-center gap-3 lg:ml-0">
         <div className="flex min-w-28 items-center justify-end self-stretch touch:min-h-11">
           <Suspense fallback={<Walker className="h-8! w-28!" />}>
             <UserSlot />

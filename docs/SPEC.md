@@ -204,7 +204,7 @@ These types come from the Radio Times special (section 1.2.1) and from KrazyDad'
 /dev/kitchen-sink          Every design-system component in both themes (dev and preview builds only; 404 in production)
 ```
 
-Navigation is a slim top bar: the wordmark on the left, then Collection, Reverse Chess, Gears, This Week and Casebook (and Snowed In, while the teaser is public), with the account menu on the right. On mobile it becomes a bottom sheet.
+Navigation is a slim top bar: the wordmark on the left, then Collection, Reverse Chess, Gears, This Week and Casebook (and Snowed In, while the teaser is public), with the account menu on the right. Below 1024px the links move into a bottom sheet behind a menu button: with six links the row does not fit a 768px tablet on one line.
 
 ---
 

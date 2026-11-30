@@ -88,3 +88,9 @@ Each position below is the end of a game of exactly N plies from the standard st
 - `four-steps` (short, no captures): two pawns walk up the board, one each. Every white move is the e-pawn, so the order is forced, and the same holds for Black's d-pawn.
 - `two-promotions` (medium): the player must infer four captures (a pawn on e7, a queen on d8, a pawn on b2 and a bishop on c1 stand where something was taken), two promotions to undo and the pieces that come back.
 - `the-long-walk` (14 plies, the longest): the same ideas as `two-promotions` over two more moves, with a promoted knight walking on. Castling rights stay as at the start in all three, so the forward replay confirms `KQkq` in each.
+
+## the-lounge-game (The Snowed-In Case, step 5)
+
+Position `rnbqk1nr/3p1ppp/1pp1p3/p7/3P1P2/2b1B1P1/PPP1P2P/1R1QKBNR w Kkq - 0 7`.
+Proof game: 1.f4 b6 2.Nc3 e6 3.d4 a5 4.Rb1 c6 5.Be3 Bb4 6.g3 Bxc3+, replayed move by move in chess.js while the file was composed.
+Black's bishop took the knight on c3 with check. White has one knight (g1), so the captured piece was the other. Only the bishop gives the check, so only Bxc3 can have been the last move; Rb1 cost White the queenside castling right, which the FEN omits. Found by randomised search over short games ending in a capture with check, then kept because the verifier found one surviving retro move.

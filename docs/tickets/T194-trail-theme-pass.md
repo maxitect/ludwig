@@ -24,10 +24,11 @@ The user's standard for the Snowed-In Case (2026-11-30): every puzzle must be co
 - An audit of every string a player sees on the six trail steps and the `/snowed-in` landing, signed in and signed out, before and after solving, on desktop and phone: section titles, clue labels, check and failure messages, status lines, aria labels and announcements, stamps and summing-ups. Covers acrostic, caesar, spot-difference, gear-train, reverse-chess, rota, and accusation once T185's content exists (audit its solver copy now). Record each string, where it comes from (solver code or content), and whether it fits, in `docs/research/trail-theme-audit.md`.
 - Fix every string that doesn't fit. Rota first: its clue-kind labels and broken messages (`src/puzzles/rota/solver.tsx`), the "Work zones" label (`board.tsx`), and any other site wording, so the night rota reads as a hotel's staff rota. Library puzzles keep their current wording.
 - Brief, clue and excuse text in the six trail content files where the audit finds it flat or off-plot.
+- A lead-in for step 6 (the night rota) in `LEAD_INS`, shown beside the step on `/snowed-in` and on its solve page like steps 1 to 5 (user decision, 2026-11-30). It must add to the rota's brief, not repeat it.
 
 **Out**
 
-- New lead-ins or landing layout (T179's design; a separate call for the user).
+- Landing layout changes (T179's design).
 - Accusation content (T185).
 
 ## Notes
@@ -46,5 +47,7 @@ The user's standard for the Snowed-In Case (2026-11-30): every puzzle must be co
   - _Verify (cli):_ grep the rendered night-rota HTML for `site|supervisor|work zone` (case-insensitive); it returns nothing.
 - [ ] **AC3**: Every string the audit marks as not fitting is fixed. Each step was read start to finish, solved and failed in the browser, as a player would meet it.
   - _Verify (browser):_ Walk all six steps on desktop and phone, with screenshots per step in `.verification/T194/`.
-- [ ] **AC4**: Gates and the PLAN §5.3 definition of done pass.
+- [ ] **AC4**: Step 6 has a lead-in on the landing and on its solve page, in the same voice as steps 1 to 5, and it doesn't repeat the brief.
+  - _Verify (browser):_ With the trail released, `/snowed-in` shows a lead-in beside all six steps, and `/puzzles/rota/the-night-rota` shows it above the board, at 1280px and 390px.
+- [ ] **AC5**: Gates and the PLAN §5.3 definition of done pass.
   - _Verify (cli):_ `pnpm ticket:gates` passes, and `pnpm puzzles:verify` exits 0.

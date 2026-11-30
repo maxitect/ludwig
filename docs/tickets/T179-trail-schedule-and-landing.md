@@ -49,6 +49,9 @@ The Snowed-In Case (PLAN §3 M9, design in `docs/research/snowed-in-case.md`) is
 - Release is by `published_at` and the shared reads cache for an hour (SPEC §7.7, T172), so the landing can show yesterday's states for up to an hour after London midnight. That is accepted and the SPEC section says so. Do not add a midnight revalidation.
 - Trail puzzles belong to a volume, so they also appear on their type pages and get "Next in volume" for free. Check that "Next in volume" does not link to a step that is not released yet.
 - Changing the air date moves `published_at` on rows that already exist. `db:seed` updates in place (T072); confirm with a test that moving the anchor forward hides a step that was visible.
+- **From T178's design document, two follow-ups this ticket owns:**
+  - Thorne's ledger line loses its ending. In `SUSPECTS` (`src/config/trail.ts`) it becomes "Cut out of his father's firm. They quarrelled at dinner", without "; the obvious suspect". Update anything that renders or tests the old text.
+  - The lead-in text for a trail step. Only the rota has a `brief` field; the acrostic, Caesar, spot the difference, gear train and reverse chess (steps 1 to 5) have none, and their lead-ins are written in the design document. Show a step's lead-in from the trail's own data, for example on the landing beside the open step or above the solver on a trail step's page. Do not change the five types' schemas. T180, T183 and T184 put their lead-ins where this ticket decides.
 - No rounded corners, tokens only. The step list is a `paper-sheet`; reuse the Solved stamp and the existing locked or disabled treatment if there is one.
 
 ## Acceptance criteria

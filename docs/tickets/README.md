@@ -257,4 +257,4 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T185](./T185-trail-accusation-and-case-file.md) | Trail finale: the accusation content, the case file and the finished trail | T179, T180, T182, T183, T184 | | | todo |
 | [T186](./T186-trail-launch.md) | Trail launch: live cards, end-to-end spec, air-date runbook and traffic baseline | T185, T188 | | | todo |
 | [T187](./T187-trail-teaser.md) | Trail teaser: a public `/snowed-in` page with the premise, the suspects and the Room 12 engraving | — | | | done |
-| [T188](./T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | todo |
+| [T188](./T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |

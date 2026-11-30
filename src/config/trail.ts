@@ -92,7 +92,7 @@ export const SUSPECTS = [
   },
 ] as const;
 
-/** What a player reads before a step, by puzzle slug. Only the rota has a `brief` of its own; the other five types have no lead-in field. */
+/** What a player reads before a step, by puzzle slug. The rota's lead-in adds to its own `brief`; the other five types have no lead-in field. */
 export const LEAD_INS: Readonly<Record<string, string>> = {
   "the-guest-register":
     "The register for Christmas Eve. The manager says Mrs Pym starts every line with a letter of her own housekeeping note, so that the desk can read it at a glance. Read it.",
@@ -101,10 +101,17 @@ export const LEAD_INS: Readonly<Record<string, string>> = {
   "room-12":
     "Room 12 as the night porter last saw it at ten, and as it was found on Christmas morning. Find what changed.",
   "the-hall-clock":
-    "The hall clock is the hotel's pride. The manager says it used to work the old service lift as well, through a train of wheels in the wall, and that nobody has tried it in years. Connect them.",
+    "The hall clock is the hotel's pride. The manager says it used to work the old service lift as well, through a train of wheels in the wall, and that nobody has tried it in years. The clock's wheel is the driver and the lift's drum is the target. Connect them.",
   "the-lounge-game":
     "Thorne and the Colonel played on in the lounge after the carols and say they stopped at midnight. Asked apart, each says Black's last move was a capture. The board has not been touched. Find the last move.",
+  "the-night-rota":
+    "Every one of the night staff says the changes were Mrs Quill's wish, and each says somebody else asked first. The rota was pinned up that morning and the night book kept the rest. Put them back where they were meant to stand, and see who started it.",
 };
+
+/** True for the six trail steps that have a lead-in, so a solver can word its fixed copy for the hotel. */
+export function isTrailStep(slug: string) {
+  return slug in LEAD_INS;
+}
 
 export const PREMISE = [
   "Christmas Eve at the Hollin Moor Hotel, where John “Ludwig” Taylor is a guest, and the roads are shut by snow, so nobody can leave and no police can arrive.",

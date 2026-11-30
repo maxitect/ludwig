@@ -26,21 +26,53 @@ import {
   zoneName,
 } from "./stack";
 
-const CLUE_SOURCE: Record<
+type ClueSource = Record<
   schema.Clue["kind"],
   { label: string; broken: string }
-> = {
-  adjacent_only: { label: "Site rule", broken: "The site rule does not hold" },
-  unpowered_square: {
-    label: "Site log",
-    broken: "The site log does not hold",
-  },
-  never_in_rank: { label: "Site log", broken: "The site log does not hold" },
-  max_swaps: {
-    label: "Supervisor",
-    broken: "The supervisor's count does not hold",
-  },
-  not_instigator: { label: "Site log", broken: "The site log does not hold" },
+>;
+
+const SITE_WORDING = {
+  boardLabel: "Work zones",
+  postWord: "zone",
+  briefTitle: "Incident sheet",
+  clueSource: {
+    adjacent_only: { label: "Site rule", broken: "The site rule does not hold" },
+    unpowered_square: {
+      label: "Site log",
+      broken: "The site log does not hold",
+    },
+    never_in_rank: { label: "Site log", broken: "The site log does not hold" },
+    max_swaps: {
+      label: "Supervisor",
+      broken: "The supervisor's count does not hold",
+    },
+    not_instigator: { label: "Site log", broken: "The site log does not hold" },
+  } satisfies ClueSource,
+};
+
+const HOTEL_WORDING = {
+  boardLabel: "Staff posts",
+  postWord: "post",
+  briefTitle: "The manager's note",
+  clueSource: {
+    adjacent_only: { label: "House rule", broken: "The house rule does not hold" },
+    unpowered_square: {
+      label: "Night book",
+      broken: "The night book does not hold",
+    },
+    never_in_rank: {
+      label: "Night book",
+      broken: "The night book does not hold",
+    },
+    max_swaps: {
+      label: "Night book",
+      broken: "The night book's count does not hold",
+    },
+    not_instigator: {
+      label: "Night book",
+      broken: "The night book does not hold",
+    },
+  } satisfies ClueSource,
 };
 
 /** Drag or tap two tokens to unswap them, then name who insisted on the first swap. */
@@ -50,7 +82,9 @@ export function Solver({
   onStateChange,
   registerCheck,
   solved,
+  trail,
 }: SolverProps<typeof schema>) {
+  const wording = trail ? HOTEL_WORDING : SITE_WORDING;
   const [swaps, setSwaps] = useState(initialState?.swaps ?? []);
   const [instigatorId, setInstigatorId] = useState(
     initialState?.instigatorWorkerId ?? null,
@@ -207,13 +241,13 @@ export function Solver({
       className="flex flex-col gap-3 panel:contents touch:lg:grid touch:lg:grid-cols-[minmax(0,26rem)_minmax(15rem,1fr)] touch:lg:grid-rows-[auto_auto_1fr] touch:lg:gap-x-6"
     >
       <PanelCell part="head">
-        <PanelSection title="Incident sheet" {...sectionProps("incident")}>
+        <PanelSection title={wording.briefTitle} {...sectionProps("incident")}>
           <section
             aria-labelledby="rota-incident"
             className="paper-sheet flex flex-col gap-1 p-3"
           >
             <h3 id="rota-incident" className={heading}>
-              Incident sheet
+              {wording.briefTitle}
             </h3>
             <p data-testid="rota-brief">
               {payload.brief
@@ -233,6 +267,8 @@ export function Solver({
           selectedId={selectedId}
           victim={victim}
           hazardZone={hazardZone}
+          boardLabel={wording.boardLabel}
+          postWord={wording.postWord}
           highlight={highlight}
           disabled={Boolean(solved)}
           onPick={pick}
@@ -293,7 +329,7 @@ export function Solver({
                   const speaker = clue.speakerWorkerId
                     ? nameOf(clue.speakerWorkerId)
                     : null;
-                  const source = CLUE_SOURCE[clue.kind];
+                  const source = wording.clueSource[clue.kind];
                   return (
                     <li
                       key={clue.position}

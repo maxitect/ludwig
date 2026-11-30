@@ -82,6 +82,7 @@ type SolveChromeProps = {
   completion: { durationMs: number | null } | null;
   signedIn: boolean;
   chessNotation?: SolverProps["chessNotation"];
+  trail?: boolean;
   signInHref: string;
   nextHref: string | null;
 };
@@ -137,6 +138,7 @@ function SolveBoard({
   Solver,
   signedIn,
   chessNotation,
+  trail,
   signInHref,
   nextHref,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
@@ -421,6 +423,7 @@ function SolveBoard({
               requestReset={reset}
               solved={solved}
               chessNotation={chessNotation}
+              trail={trail}
               rungProblems={rungProblems}
               wrongParts={wrongParts}
               checkCell={solved ? undefined : checkCell}

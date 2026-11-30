@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LEAD_INS } from "@/config/trail";
 import { TrailLeadIn } from "./trail-lead-in";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("TrailLeadIn", () => {
   it("renders a trail step's lead-in", () => {
@@ -32,6 +35,5 @@ describe("TrailLeadIn", () => {
     expect(button.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
-    vi.unstubAllGlobals();
   });
 });

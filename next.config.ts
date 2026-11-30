@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/:path*",
+        has: [{ type: "header", key: "rsc" }],
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate, s-maxage=3600, stale-while-revalidate=82800",
+          },
+        ],
+      },
+      {
         source: "/serwist/:path*",
         headers: [
           {

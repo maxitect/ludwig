@@ -178,6 +178,47 @@ describe("accusation facts and eliminations", () => {
     ).toBeUndefined();
   });
 
+  it("fills puzzle_id on an elimination from its fact", async () => {
+    const stored = await rolledBack(async (tx) => {
+      const { puzzleId, sourceId } = await withPuzzle(tx);
+      const [fact] = await tx
+        .insert(accusationFacts)
+        .values({ puzzleId, position: 0, sentence: "A fact.", sourcePuzzleId: sourceId })
+        .returning({ id: accusationFacts.id });
+      const optionId = await insertOption(tx, puzzleId, "who", 0, "Pell");
+      const [row] = await tx
+        .insert(accusationFactEliminations)
+        .values({ factId: fact.id, optionId })
+        .returning({ puzzleId: accusationFactEliminations.puzzleId });
+      return { filled: row.puzzleId, expected: puzzleId };
+    });
+    expect(stored.filled).toBe(stored.expected);
+  });
+
+  it("rejects an elimination whose puzzle_id is not its fact's", async () => {
+    expect(
+      await pgErrorCode(async (tx) => {
+        const first = await withPuzzle(tx, "first");
+        const second = await withPuzzle(tx, "second");
+        const [fact] = await tx
+          .insert(accusationFacts)
+          .values({
+            puzzleId: first.puzzleId,
+            position: 0,
+            sentence: "A fact.",
+            sourcePuzzleId: first.sourceId,
+          })
+          .returning({ id: accusationFacts.id });
+        const foreign = await insertOption(tx, second.puzzleId, "who", 0, "Pell");
+        await tx.insert(accusationFactEliminations).values({
+          puzzleId: second.puzzleId,
+          factId: fact.id,
+          optionId: foreign,
+        });
+      }),
+    ).toBe("23503");
+  });
+
   it("rejects a repeated fact position", async () => {
     expect(
       await pgErrorCode(async (tx) => {

@@ -120,7 +120,9 @@ export const accusationFacts = pgTable(
 export const accusationFactEliminations = pgTable(
   "accusation_fact_eliminations",
   {
-    puzzleId: uuid("puzzle_id").notNull(),
+    puzzleId: uuid("puzzle_id")
+      .notNull()
+      .default(sql`NULL`),
     factId: uuid("fact_id").notNull(),
     optionId: uuid("option_id").notNull(),
   },

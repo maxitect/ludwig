@@ -130,7 +130,6 @@ export const accusationModule = {
       const fact = storedFacts.find((row) => row.position === position);
       if (!fact) throw new Error(`Accusation fact not stored: ${position}`);
       return eliminates.map((label) => ({
-        puzzleId,
         factId: fact.id,
         optionId: optionId(label),
       }));

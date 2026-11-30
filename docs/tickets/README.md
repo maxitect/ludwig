@@ -161,11 +161,13 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T169](./done/T169-desktop-solve-layout-audit.md) | Audit the desktop solve page for every puzzle type: what fits, what scrolls, what belongs in a side panel | T152, T168 | | | done |
 | [T170](./done/T170-desktop-board-and-panel-layout.md) | Desktop solve layout: board on the left, clues and controls on the right, no page scroll (built from T169's audit; not classic gears) | T169 | | | done |
 | [T171](./done/T171-landing-one-room-per-shot.md) | Landing: fit the stage under the header, one room per shot, and end on the Mirror (fourth pass; tested against every requirement) | T167 | | | done |
-| [T172](./T172-isr-writes-per-visit.md) | ISR writes per visit: longer cache life, fewer prefetches, no site-wide purge on a settings save (high priority; T159 AC6 follow-up) | T159 | | ✔ | done |
-| [T173](./T173-solve-cls-hanging-prefetch-and-site-health-audit.md) | Fix the solve-page layout shift and the hanging type-page prefetch, then audit the whole site for runtime faults | T170, T172 | | | done |
+| [T172](./done/T172-isr-writes-per-visit.md) | ISR writes per visit: longer cache life, fewer prefetches, no site-wide purge on a settings save (high priority; T159 AC6 follow-up) | T159 | | ✔ | done |
+| [T173](./done/T173-solve-cls-hanging-prefetch-and-site-health-audit.md) | Fix the solve-page layout shift and the hanging type-page prefetch, then audit the whole site for runtime faults | T170, T172 | | | done |
 | [T189](./T189-footer-shifts-when-streamed-content-arrives.md) | Stop the footer jumping when a page's streamed content arrives (landing, Desk, this week, casebook, settings, board-only solve pages) | T173 | | | todo |
 | [T190](./T190-visit-type-post-aborted-on-navigation.md) | Find out why the type page's visitType POST is aborted when the visitor moves on | T173 | | | todo |
 | [T191](./T191-book-cipher-pad-mount-layout-shift.md) | Stop the book cipher's page controls shifting when the on-screen pad mounts after hydration | T173 | | | todo |
+| [T192](./T192-acrostic-register-scroll-focus.md) | Acrostic: make the scrolling letter reachable by keyboard | — | | | todo |
+| [T193](./T193-e2e-content-helper-path-alias.md) | E2E content helper: load content files that import through the @/ alias | — | | | todo |
 | [T174](./done/T174-desktop-solve-panel-audit.md) | Audit the desktop solve panel after T170: scrolling, spacing, what should fold away, and classic gears | T170 | | | done |
 | [T175](./done/T175-desktop-solve-panel-remediation.md) | Desktop solve panel, second pass: sections that fold instead of scrollbars, even spacing, and classic gears in the layout (built from T174's audit) | T174 | | | done |
 | [T176](./done/T176-vercel-web-analytics-and-speed-insights.md) | Vercel Web Analytics and Speed Insights on production | — | | ✔ | done |
@@ -250,14 +252,14 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
-| [T178](./T178-snowed-in-case-design.md) | The Snowed-In Case: complete the plot into the design document | T187 | | | done |
-| [T179](./T179-trail-schedule-and-landing.md) | Trail plumbing: the air-date anchor, the volume, the `/snowed-in` landing and the soft lock | T178, T187 | | | done |
-| [T180](./T180-trail-steps-1-2.md) | Trail content: step 1 (the guest register) and step 2 (the note under the door) | T178, T179 | | | done |
-| [T181](./T181-trail-private-preview.md) | Private preview of the trail for the producers: landing plus steps 1 and 2 | T180 | | | todo |
+| [T178](./done/T178-snowed-in-case-design.md) | The Snowed-In Case: complete the plot into the design document | T187 | | | done |
+| [T179](./done/T179-trail-schedule-and-landing.md) | Trail plumbing: the air-date anchor, the volume, the `/snowed-in` landing and the soft lock | T178, T187 | | | done |
+| [T180](./done/T180-trail-steps-1-2.md) | Trail content: step 1 (the guest register) and step 2 (the note under the door) | T178, T179 | | | done |
+| [T181](./done/T181-trail-private-preview.md) | Private preview of the trail for the producers: landing plus steps 1 and 2 | T180 | | | done |
 | [T182](./T182-type-accusation.md) | Puzzle type: accusation (who, how and when, settled by the facts collected) | T178 | ✔ | | todo |
 | [T183](./T183-trail-steps-3-4.md) | Trail content: step 3 (spot the difference) and step 4 (gear train) | T178, T179, T187 | | | todo |
 | [T184](./T184-trail-steps-5-6.md) | Trail content: step 5 (reverse chess) and step 6 (the staff rota) | T178, T179 | | | todo |
 | [T185](./T185-trail-accusation-and-case-file.md) | Trail finale: the accusation content, the case file and the finished trail | T179, T180, T182, T183, T184 | | | todo |
 | [T186](./T186-trail-launch.md) | Trail launch: live cards, end-to-end spec, air-date runbook and traffic baseline | T185, T188 | | | todo |
-| [T187](./T187-trail-teaser.md) | Trail teaser: a public `/snowed-in` page with the premise, the suspects and the Room 12 engraving | — | | | done |
-| [T188](./T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |
+| [T187](./done/T187-trail-teaser.md) | Trail teaser: a public `/snowed-in` page with the premise, the suspects and the Room 12 engraving | — | | | done |
+| [T188](./done/T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |

@@ -16,7 +16,10 @@ export const trailReminders = pgTable(
     remindedAt: timestamp("reminded_at", { withTimezone: true }),
   },
   (table) => [
-    check("trail_reminders_email_lower", sql`${table.email} = lower(${table.email})`),
+    check(
+      "trail_reminders_email_lower",
+      sql`${table.email} = lower(${table.email})`,
+    ),
     check(
       "trail_reminders_reminded_after_confirmed",
       sql`${table.remindedAt} is null or ${table.confirmedAt} is not null`,

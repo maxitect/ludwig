@@ -17,6 +17,7 @@ const solverStub = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("@/puzzles/solvers", () => ({
   getSolver: () => solverStub.current,
   ownsTouchControls: new Set(),
+  ownsCheckButton: new Set(["accusation"]),
 }));
 
 const { SolveChrome } = await import("./solve-chrome");
@@ -88,11 +89,12 @@ function renderChrome(
   signedIn = true,
   initialState: SolverProps["initialState"] = null,
   completion: { durationMs: number | null } | null = null,
+  typeKey = "anagram",
 ) {
   render(
     <SolveChrome
       puzzleId="00000000-0000-0000-0000-000000000001"
-      typeKey="anagram"
+      typeKey={typeKey}
       typeName="Anagram"
       category="Word"
       title="Test"
@@ -106,6 +108,19 @@ function renderChrome(
     />,
   );
 }
+
+describe("SolveChrome check button", () => {
+  it("leaves Check to a solver that draws its own, and keeps Reset", () => {
+    renderChrome(true, null, null, "accusation");
+    expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Reset" }).length).toBeGreaterThan(0);
+  });
+
+  it("shows Check for any other type", () => {
+    renderChrome();
+    expect(screen.getAllByRole("button", { name: "Check" }).length).toBeGreaterThan(0);
+  });
+});
 
 describe("SolveChrome Enter", () => {
   it("checks once from the board, and not again once solved", async () => {

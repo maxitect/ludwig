@@ -1,0 +1,1 @@
+ALTER TABLE "accusation_fact_eliminations" ALTER COLUMN "puzzle_id" SET DEFAULT NULL;

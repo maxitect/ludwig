@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { PayloadOf, PuzzleTypeKey } from "./registry";
+import { Preview as accusationPreview } from "./accusation/preview";
 import { Preview as acrosticPreview } from "./acrostic/preview";
 import { Preview as anagramPreview } from "./anagram/preview";
 import { Preview as bookCipherPreview } from "./book-cipher/preview";
@@ -41,6 +42,7 @@ type PreviewComponent<K extends PuzzleTypeKey> = (props: {
 
 /** Server previews by type key. Typed so a registered type without a preview fails typecheck. */
 export const previews = {
+  accusation: accusationPreview,
   acrostic: acrosticPreview,
   anagram: anagramPreview,
   "book-cipher": bookCipherPreview,

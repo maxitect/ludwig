@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { cn } from "@/utils/cn";
+import { ChoiceCard } from "../_shared/choice-card";
 import type { SolverProps } from "../solver-types";
 import type * as schema from "./schema";
 
@@ -35,28 +36,18 @@ export function Solver({
           const selected = chosen === position;
           return (
             <li key={position} className={cn(solved && !selected && "desk:hidden")}>
-              <label
-                className={cn(
-                  "flex min-h-16 cursor-pointer items-center gap-3 border-2 border-border p-4 shadow-[3px_3px_0_var(--cast)] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:disabled]:cursor-default has-[:disabled]:shadow-none",
-                  selected
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card text-card-foreground has-[:disabled]:border-muted-foreground has-[:disabled]:text-muted-foreground",
-                )}
+              <ChoiceCard
+                name={name}
+                value={position}
+                checked={selected}
+                onChange={() => {
+                  setChosen(position);
+                  onStateChange({ itemPosition: position });
+                }}
+                className="min-h-16 p-4"
               >
-                <input
-                  type="radio"
-                  name={name}
-                  value={position}
-                  checked={selected}
-                  onChange={() => {
-                    setChosen(position);
-                    onStateChange({ itemPosition: position });
-                  }}
-                  className="sr-only"
-                />
-                <span aria-hidden="true">{selected ? "✓" : "○"}</span>
                 <span className="font-hand text-2xl sm:text-3xl">{label}</span>
-              </label>
+              </ChoiceCard>
             </li>
           );
         })}

@@ -58,7 +58,13 @@ export async function verifyPuzzles(
     const started = performance.now();
     try {
       if (generated) verifyRegeneration(generated, meta.difficulty, content);
-      await registry[typeKey].verify?.(content, { reviewNote, workings });
+      await registry[typeKey].verify?.(content, {
+        reviewNote,
+        workings,
+        placement: meta,
+        find: (otherType, otherSlug) =>
+          files.find((f) => f.typeKey === otherType && f.slug === otherSlug)?.meta,
+      });
       durations.set(`${typeKey}/${slug}`, Math.round(performance.now() - started));
     } catch (error) {
       all.push({

@@ -158,6 +158,28 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.gearAttemptSwaps.attemptId,
     }),
   },
+  accusationAttempts: {
+    choices: r.many.accusationAttemptChoices({
+      from: r.accusationAttempts.attemptId,
+      to: r.accusationAttemptChoices.attemptId,
+    }),
+  },
+  accusationPuzzles: {
+    options: r.many.accusationOptions({
+      from: r.accusationPuzzles.puzzleId,
+      to: r.accusationOptions.puzzleId,
+    }),
+    facts: r.many.accusationFacts({
+      from: r.accusationPuzzles.puzzleId,
+      to: r.accusationFacts.puzzleId,
+    }),
+  },
+  accusationFacts: {
+    eliminations: r.many.accusationFactEliminations({
+      from: r.accusationFacts.id,
+      to: r.accusationFactEliminations.factId,
+    }),
+  },
   rotaAttempts: {
     swaps: r.many.rotaAttemptSwaps({
       from: r.rotaAttempts.attemptId,

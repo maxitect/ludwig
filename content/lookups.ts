@@ -106,6 +106,14 @@ export const types = [
     sort: 1,
   },
   {
+    key: "accusation",
+    categoryKey: "logic",
+    name: "The Accusation",
+    description: "Name who, how and when from the facts you have collected.",
+    subtypeTable: "accusation_puzzles",
+    sort: 13,
+  },
+  {
     key: "knights-knaves",
     categoryKey: "logic",
     name: "Knights and Knaves",

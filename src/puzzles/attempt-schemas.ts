@@ -1,3 +1,4 @@
+import { attemptSchema as accusationAttempt } from "./accusation/schema";
 import { attemptSchema as acrosticAttempt } from "./acrostic/schema";
 import { attemptSchema as anagramAttempt } from "./anagram/schema";
 import { attemptSchema as bookCipherAttempt } from "./book-cipher/schema";
@@ -35,6 +36,7 @@ import { attemptSchema as wordWheelAttempt } from "./word-wheel/schema";
 
 /** Attempt schemas for the types that have a solver, importable from client code (the registry is not). */
 const attemptSchemas = {
+  accusation: accusationAttempt,
   acrostic: acrosticAttempt,
   anagram: anagramAttempt,
   "book-cipher": bookCipherAttempt,

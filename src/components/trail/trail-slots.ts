@@ -4,7 +4,6 @@ import {
   stepReleaseDate,
   TRAIL_STEPS,
 } from "@/config/trail";
-import { londonDate } from "@/utils/london-time";
 import type { getTrailSteps } from "@/lib/data/trail";
 import type { TrailSlot } from "./trail-step-states";
 
@@ -16,7 +15,7 @@ const LAST_STEP_OPENS = "on the day the special airs";
 /** Always `TRAIL_STEPS` slots, so the landing renders with no steps seeded. An unreleased step whose date has passed (a preview with a past air date and the step not built) has `opens: null`. */
 export function trailSlots(
   rows: TrailStepRow[],
-  today = londonDate(new Date()),
+  today: string,
 ): TrailSlot[] {
   return Array.from({ length: TRAIL_STEPS }, (_, index) => {
     const position = index + 1;

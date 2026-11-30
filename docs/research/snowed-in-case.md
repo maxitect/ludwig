@@ -227,7 +227,7 @@ Used on `/snowed-in` by T179, T185 and T186.
 
 ## Private preview (T181)
 
-The producers' link is a protected Vercel preview of the long-lived `trail-preview` branch, with `TRAIL_AIR_DATE` set (Preview environment, that branch only) to a past date so every built step is released. Production is unaffected. To refresh it as steps merge: `git checkout trail-preview && git merge origin/main && git push`; the build seeds the preview's Neon branch. Share links come from the Vercel `get_access_to_vercel_url` tool and expire.
+The producers' link is a protected Vercel preview of the long-lived `trail-preview` branch, with `TRAIL_AIR_DATE` set (Preview environment, that branch only) to a past date so every built step is released. Production is unaffected. To refresh it as steps merge: `git checkout trail-preview && git merge --no-ff origin/main -m "chore(trail): refresh the producers' preview [preview]" && git push`. The head commit message must contain `[preview]`, because previews are opt-in and a push without it builds nothing. The build seeds the preview's Neon branch. Share links come from the Vercel `get_access_to_vercel_url` tool and expire.
 
 ## Notes for the build
 

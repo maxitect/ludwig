@@ -75,7 +75,7 @@ export async function getTrailSteps() {
   );
 }
 
-/** London's date, cached with the steps so it agrees with their `released` flags and the page can prerender. */
+/** London's date, cached on the steps' tag and profile so the two refresh together and the page can prerender. */
 export async function getTrailToday() {
   "use cache";
   cacheTag("puzzles");

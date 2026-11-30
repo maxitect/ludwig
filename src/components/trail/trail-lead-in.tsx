@@ -7,7 +7,7 @@ export function TrailLeadIn({ slug }: { slug: string }) {
   return (
     <p
       data-trail-lead-in
-      className="m-0 max-w-2xl border-l-2 border-current pl-3 text-sm touch:shrink-0 touch:px-4 touch:py-2"
+      className="m-0 max-w-2xl border-l-2 border-current pl-3 text-sm desk:-mb-5 desk:h-10 desk:max-w-none touch:mt-[max(0.5rem,env(safe-area-inset-top))] touch:mr-[max(0.5rem,env(safe-area-inset-right))] touch:mb-2 touch:ml-[max(0.5rem,env(safe-area-inset-left))] touch:pl-2 touch:shrink-0"
     >
       {leadIn}
     </p>

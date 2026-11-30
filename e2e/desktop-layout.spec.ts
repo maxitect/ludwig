@@ -51,6 +51,8 @@ type Representative = {
   sizes?: Partial<Record<1440 | 1280, number>>;
   /** A step of the trail: it answers 404 until its release date, so its rows skip, visibly, instead of passing on the not-found page. */
   trail?: boolean;
+  /** The solver draws its own button in place of Check. */
+  checkLabel?: string;
 };
 
 /** Whether a trail row's puzzle is released here. Seed with `TRAIL_AIR_DATE` in the past to run those rows. */
@@ -64,7 +66,7 @@ const grid = (page: Page) => page.locator("[role=grid]").first();
 const solver = (page: Page) => page.getByTestId("solver");
 
 const REPRESENTATIVES: Representative[] = [
-  { type: "accusation", slug: "the-accusation", trail: true, sheet: true, board: (p) => p.getByTestId("accusation-who").locator("..") },
+  { type: "accusation", slug: "the-accusation", trail: true, checkLabel: "Accuse", sheet: true, board: (p) => p.getByTestId("accusation-who").locator("..") },
   { type: "acrostic", slug: "cold-coffee", sheet: true, board: (p) => p.locator("[aria-label='The letter']") },
   { type: "anagram", slug: "crossing-point", sheet: true, board: (p) => p.locator("[aria-label=Anagram]") },
   { type: "book-cipher", slug: "bowerbird-nest", sheet: true, board: (p) => p.locator("section[aria-label*=', page ']") },
@@ -121,8 +123,8 @@ test("every registered type is in exactly one layout group", () => {
   }
 });
 
-const chrome = (page: Page) => ({
-  check: page.getByRole("button", { name: "Check", exact: true }),
+const chrome = (page: Page, checkLabel = "Check") => ({
+  check: page.getByRole("button", { name: checkLabel, exact: true }),
   reset: page.getByRole("button", { name: "Reset", exact: true }),
   status: page.locator("section[data-solve-mode] > [role=status]"),
 });
@@ -180,7 +182,7 @@ for (const viewport of VIEWPORTS) {
         await openPuzzle(page, { typeKey: rep.type, slug: rep.slug });
         const board = rep.board(page);
         await expect(board.first()).toBeVisible();
-        const { check, reset, status } = chrome(page);
+        const { check, reset, status } = chrome(page, rep.checkLabel);
         const boardBox = await box(board.first());
         const checkBox = await box(check);
         const resetBox = await box(reset);
@@ -599,13 +601,13 @@ type PanelMeasure = {
 };
 
 /** Everything the panel-and-spacing rules assert, measured in the page. */
-const measurePanel = (page: Page) =>
-  page.evaluate<PanelMeasure>(() => {
+const measurePanel = (page: Page, checkLabel = "Check") =>
+  page.evaluate<PanelMeasure, string>((label) => {
     const section = document.querySelector("section[data-solve-mode]")!;
     const visible = (element: Element) =>
       (element as HTMLElement).checkVisibility({ checkVisibilityCSS: true });
     const check = [...section.querySelectorAll("button")].find(
-      (b) => b.textContent === "Check" && visible(b),
+      (b) => b.textContent === label && visible(b),
     )!;
     const status = section.querySelector(":scope > [role=status]")!;
     const checkBox = check.getBoundingClientRect();
@@ -660,7 +662,7 @@ const measurePanel = (page: Page) =>
       statusToFooterRule: footerTop - statusBox.bottom,
       columnsEndGap: boardCell ? Math.abs(boardCell.getBoundingClientRect().bottom - statusBox.bottom) : null,
     };
-  });
+  }, checkLabel);
 
 for (const viewport of VIEWPORTS) {
   test.describe(`panel rules ${viewport.width}x${viewport.height}`, () => {
@@ -673,7 +675,7 @@ for (const viewport of VIEWPORTS) {
         await openPuzzle(page, { typeKey: rep.type, slug: rep.slug });
         await expect(rep.board(page).first()).toBeVisible();
         await page.waitForTimeout(500);
-        const m = await measurePanel(page);
+        const m = await measurePanel(page, rep.checkLabel ? "Reset" : "Check");
         expect(m.checkToStatus, "Check to status").toBeGreaterThanOrEqual(11);
         expect(m.statusToFooterRule, "status to the site footer's rule").toBeGreaterThanOrEqual(23);
         if (panelSolveTypes.has(rep.type)) {

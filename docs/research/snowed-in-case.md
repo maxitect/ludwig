@@ -195,9 +195,11 @@ So the two accusations do not contradict each other. The rota's summing-up (the 
 
 Room 12 was once the hotel's private dining room, and the old service lift still opens behind its panelling. Mrs Quill took that room every year because of it: her debtors came up from the pantry one at a time and the corridor never saw them. At eleven on Christmas Eve she wanted the upper floor empty of staff, and she asked Pym, as the price of another month on the mortgage, to see to it. Pym moved the night staff about and took the front desk herself, without knowing why.
 
+Seven years ago Josiah Marrable did not die of his heart. Mrs Quill wanted the firm, and Dr Maddox, who owed her, signed the certificate that said he had. Mrs Quill has owned her since: an unpaid physician, a companion, a servant who carries the bags. This Christmas Maddox saved everything she had to buy the letter that proves it.
+
 Maddox came up in the lift at eleven, as the note told her to, and brought what she owed. When Mrs Quill kept the money and raised the price, Maddox used the fire iron, wiped it, put it back in its stand and went down the way she came, before the clock stopped the lift at midnight. She left the money: it is still in the ledger, uncounted against any name. The door was never unlocked because nobody used it. Mrs Quill arranged her killer's way in herself.
 
-The weapon and the Marrable story are told here and nowhere else.
+The weapon and the Marrable story are told here and nowhere else. It is step 7's `summingUp` (T185), shown after the facts once the accusation is right.
 
 ## Voice sheet
 

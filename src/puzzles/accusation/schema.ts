@@ -16,8 +16,11 @@ export const MIN_OPTIONS_PER_KIND = 3;
 const puzzleSelect = createSelectSchema(accusationPuzzles).pick({
   brief: true,
 });
-const puzzleInsert = createInsertSchema(accusationPuzzles).pick({
-  brief: true,
+const puzzleInsert = createInsertSchema(accusationPuzzles, {
+  summingUp: (text) => text.min(1).max(2000),
+}).pick({ brief: true, summingUp: true });
+const summingUpSelect = createSelectSchema(accusationPuzzles).pick({
+  summingUp: true,
 });
 const optionSelect = createSelectSchema(accusationOptions).pick({
   id: true,
@@ -55,8 +58,9 @@ export const answerSchema = z.object({
 
 export const attemptSchema = z.object({ choices: z.array(choiceSelect) });
 
-/** The facts in order, each with the options it rules out. Read only by `check`. */
+/** The facts in order, each with the options it rules out, and the authored summing-up. Read only by `check`. */
 export const solutionSchema = z.object({
+  ...summingUpSelect.shape,
   facts: z.array(
     z.object({
       ...factSelect.shape,
@@ -70,6 +74,7 @@ const label = optionInsert.shape.label.min(1).max(80);
 /** Content names options by label and facts' sources by `(typeKey, slug)`; `upsertContent` resolves both to ids. */
 export const contentSchema = z.object({
   brief: puzzleInsert.shape.brief.min(1).max(280),
+  summingUp: puzzleInsert.shape.summingUp.optional(),
   options: z.object({
     who: z.array(label).min(MIN_OPTIONS_PER_KIND),
     how: z.array(label).min(MIN_OPTIONS_PER_KIND),

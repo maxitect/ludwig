@@ -63,6 +63,7 @@ export function worldOf(content: Content): {
       ),
     },
     solution: {
+      summingUp: content.summingUp ?? null,
       facts: content.facts.map(({ sentence, eliminates }, position) => ({
         position,
         sentence,

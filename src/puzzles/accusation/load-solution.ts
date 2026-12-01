@@ -5,7 +5,7 @@ import { solutionSchema } from "./schema";
 export async function loadSolution(puzzleId: string) {
   const puzzle = await db.query.accusationPuzzles.findFirst({
     where: { puzzleId },
-    columns: {},
+    columns: { summingUp: true },
     with: {
       facts: {
         columns: { position: true, sentence: true },
@@ -16,6 +16,7 @@ export async function loadSolution(puzzleId: string) {
   });
   if (!puzzle) throw new Error(`Accusation solution not found: ${puzzleId}`);
   return solutionSchema.parse({
+    summingUp: puzzle.summingUp,
     facts: puzzle.facts.map(({ eliminations, ...fact }) => ({
       ...fact,
       eliminatedOptionIds: eliminations.map(({ optionId }) => optionId),

@@ -110,7 +110,7 @@ export const LEAD_INS: Readonly<Record<string, string>> = {
 
 /** True for the six trail steps that have a lead-in, so a solver can word its fixed copy for the hotel. */
 export function isTrailStep(slug: string) {
-  return slug in LEAD_INS;
+  return Object.hasOwn(LEAD_INS, slug);
 }
 
 export const PREMISE = [

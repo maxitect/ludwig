@@ -21,6 +21,7 @@ const phone = {
 
 export default defineConfig({
   testDir: "./e2e",
+  fullyParallel: true,
   use: {
     baseURL,
     trace: "retain-on-failure",

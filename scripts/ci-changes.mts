@@ -94,7 +94,7 @@ function selectSpecs() {
 
 const e2e = full || appFiles.length > 0;
 const selected = e2e ? selectSpecs() : [];
-const shards = selected.length ? Math.min(3, Math.ceil(selected.length / 10)) : 3;
+const shards = selected.length ? Math.min(4, Math.ceil(selected.length / 10)) : 4;
 const perf = selected.length === 0 || selected.includes("landing-walls.spec.ts");
 const matrix = [
   ...Array.from({ length: shards }, (_, index) => `${index + 1}/${shards}`),

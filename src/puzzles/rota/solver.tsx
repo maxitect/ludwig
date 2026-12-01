@@ -17,6 +17,7 @@ import { BoardCell, PanelCell } from "../_shared/solve-layout";
 import { hazardSquare } from "./derive";
 import { placementFor, samePlacement } from "./engine";
 import type * as schema from "./schema";
+import { wordingFor } from "./wording";
 import {
   popUnswap,
   pushUnswap,
@@ -25,55 +26,6 @@ import {
   unswapped,
   zoneName,
 } from "./stack";
-
-type ClueSource = Record<
-  schema.Clue["kind"],
-  { label: string; broken: string }
->;
-
-const SITE_WORDING = {
-  boardLabel: "Work zones",
-  postWord: "zone",
-  briefTitle: "Incident sheet",
-  clueSource: {
-    adjacent_only: { label: "Site rule", broken: "The site rule does not hold" },
-    unpowered_square: {
-      label: "Site log",
-      broken: "The site log does not hold",
-    },
-    never_in_rank: { label: "Site log", broken: "The site log does not hold" },
-    max_swaps: {
-      label: "Supervisor",
-      broken: "The supervisor's count does not hold",
-    },
-    not_instigator: { label: "Site log", broken: "The site log does not hold" },
-  } satisfies ClueSource,
-};
-
-const HOTEL_WORDING = {
-  boardLabel: "Staff posts",
-  postWord: "post",
-  briefTitle: "The manager's note",
-  clueSource: {
-    adjacent_only: { label: "House rule", broken: "The house rule does not hold" },
-    unpowered_square: {
-      label: "Night book",
-      broken: "The night book does not hold",
-    },
-    never_in_rank: {
-      label: "Night book",
-      broken: "The night book does not hold",
-    },
-    max_swaps: {
-      label: "Night book",
-      broken: "The night book's count does not hold",
-    },
-    not_instigator: {
-      label: "Night book",
-      broken: "The night book does not hold",
-    },
-  } satisfies ClueSource,
-};
 
 /** Drag or tap two tokens to unswap them, then name who insisted on the first swap. */
 export function Solver({
@@ -84,7 +36,7 @@ export function Solver({
   solved,
   trail,
 }: SolverProps<typeof schema>) {
-  const wording = trail ? HOTEL_WORDING : SITE_WORDING;
+  const wording = wordingFor(trail);
   const [swaps, setSwaps] = useState(initialState?.swaps ?? []);
   const [instigatorId, setInstigatorId] = useState(
     initialState?.instigatorWorkerId ?? null,
@@ -201,7 +153,9 @@ export function Solver({
     setHighlight(null);
     if (selectedId === null) {
       setSelectedId(id);
-      setAnnouncement(`${nameOf(id)} selected. Choose a second worker.`);
+      setAnnouncement(
+        `${nameOf(id)} selected. Choose a second ${wording.person}.`,
+      );
     } else if (selectedId === id) {
       setSelectedId(null);
       setAnnouncement("Selection cleared.");
@@ -307,8 +261,8 @@ export function Solver({
             <div data-testid="rota-how-to-play">
               <p className="pt-1 panel:pt-0">
                 The board shows the final rota. Tap or select two tokens (or
-                drag one onto another) to unswap them, until every worker is
-                back on the intended rota. Press U to undo. Then name who
+                drag one onto another) to unswap them, until every{" "}
+                {wording.person} is back on the intended rota. Press U to undo. Then name who
                 insisted on the first swap, and press Check.
               </p>
             </div>

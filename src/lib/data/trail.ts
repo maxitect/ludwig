@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { isTeaserVisible, TRAIL_VOLUME } from "@/config/trail";
 import { db } from "@/db";
 import { env } from "@/env";
+import { checkPuzzleAnswer } from "@/lib/data/puzzles";
 import { londonDate } from "@/utils/london-time";
 
 /**
@@ -106,4 +107,30 @@ export async function getTrailFacts() {
   return Object.fromEntries(
     facts.map(({ sourcePuzzleId, sentence }) => [sourcePuzzleId, sentence]),
   );
+}
+
+/**
+ * Shown on the landing, beside the Solved stamp, once step 7 is solved. It names the answer, so it stays in
+ * this server-only module: the landing gets it from the account's solved steps or from `getCaseClosing`.
+ */
+export const CASE_CLOSED =
+  "Case closed. You named Dr Nell Maddox, the old service lift and the hour between eleven and midnight, and you were right. The facts are in the case file, and the summing-up is on the accusation. Thank you for playing.";
+
+/**
+ * The closing text for a signed-out player, whose solved steps the server cannot see: only when `puzzleId`
+ * is the trail's published accusation and `answer` is right, checked against the solution like any answer.
+ */
+export async function getCaseClosing(puzzleId: string, answer: unknown) {
+  const step = await db.query.puzzles.findFirst({
+    where: {
+      id: puzzleId,
+      typeKey: "accusation",
+      publishedAt: { lte: new Date() },
+      volume: { slug: TRAIL_VOLUME },
+    },
+    columns: { id: true, typeKey: true },
+  });
+  if (!step) return null;
+  const { correct } = await checkPuzzleAnswer(step.typeKey, step.id, answer);
+  return correct ? CASE_CLOSED : null;
 }

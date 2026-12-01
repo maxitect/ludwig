@@ -1,10 +1,22 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { TrailStepList } from "./trail-step-list";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrailSlot } from "./trail-step-states";
 
+const actions = vi.hoisted(() => ({ revealCaseClosing: vi.fn() }));
+vi.mock("@/lib/actions/trail", () => actions);
+
+const { TrailStepList } = await import("./trail-step-list");
+await Promise.all([
+  import("@/lib/forms/local-progress"),
+  import("@/puzzles/attempt-schemas"),
+]);
+
 afterEach(cleanup);
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+});
 
 const slots: TrailSlot[] = [1, 2, 3, 4, 5, 6, 7].map((position) => ({
   position,
@@ -27,8 +39,34 @@ const renderList = (solved: number[]) =>
       slots={slots}
       serverSolved={solved.map((n) => `id-${n}`)}
       facts={facts}
-      closing={CLOSING}
+      closing={solved.includes(7) ? CLOSING : null}
     />,
+  );
+
+const CHOICES = {
+  choices: [
+    { kind: "who", optionId: "00000000-0000-4000-8000-000000000001" },
+    { kind: "how", optionId: "00000000-0000-4000-8000-000000000002" },
+    { kind: "when", optionId: "00000000-0000-4000-8000-000000000003" },
+  ],
+};
+
+function solveLocally(position: number, typeKey: string, state: unknown) {
+  localStorage.setItem(
+    `ludwig:progress:id-${position}`,
+    JSON.stringify({
+      typeKey,
+      state,
+      startedAt: 1,
+      completedAt: 2,
+      durationMs: 1,
+    }),
+  );
+}
+
+const renderSignedOut = () =>
+  render(
+    <TrailStepList slots={slots} serverSolved={null} facts={facts} closing={null} />,
   );
 
 const shown = () =>
@@ -69,5 +107,54 @@ describe("the case file", () => {
     renderList([1, 2, 3, 4, 5, 6]);
     expect(screen.queryByTestId("case-closed")).toBeNull();
     expect(screen.queryByText(CLOSING)).toBeNull();
+  });
+});
+
+describe("the closing, signed out", () => {
+  it("asks the server with the stored accusation and shows what it returns", async () => {
+    solveLocally(1, "anagram", { answer: "x" });
+    solveLocally(7, "accusation", CHOICES);
+    actions.revealCaseClosing.mockResolvedValue(CLOSING);
+    renderSignedOut();
+    await waitFor(() =>
+      expect(screen.getByTestId("case-closed").textContent).toContain(CLOSING),
+    );
+    expect(actions.revealCaseClosing).toHaveBeenCalledExactlyOnceWith(
+      "id-7",
+      CHOICES,
+    );
+    expect(shown()).toEqual(["1Step 1: Fact 1."]);
+  });
+
+  it("does not ask while step 7 is unsolved", async () => {
+    solveLocally(1, "anagram", { answer: "x" });
+    renderSignedOut();
+    await waitFor(() => expect(shown()).toHaveLength(1));
+    expect(actions.revealCaseClosing).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("case-closed")).toBeNull();
+  });
+
+  it("shows no closing when the server does not accept the stored accusation", async () => {
+    solveLocally(7, "accusation", CHOICES);
+    actions.revealCaseClosing.mockResolvedValue(null);
+    renderSignedOut();
+    await waitFor(() =>
+      expect(document.querySelectorAll("li[data-state=solved]")).toHaveLength(1),
+    );
+    expect(actions.revealCaseClosing).toHaveBeenCalled();
+    expect(screen.queryByTestId("case-closed")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("says so when the closing cannot be fetched", async () => {
+    solveLocally(7, "accusation", CHOICES);
+    actions.revealCaseClosing.mockRejectedValue(new Error("offline"));
+    renderSignedOut();
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain(
+        "could not be fetched",
+      ),
+    );
+    expect(screen.queryByTestId("case-closed")).toBeNull();
   });
 });

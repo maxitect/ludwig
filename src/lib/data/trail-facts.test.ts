@@ -10,7 +10,12 @@ import {
   puzzles,
   volumes,
 } from "@/db/schema";
-import { getTrailFacts, TRAIL_FACT_COLUMNS } from "./trail";
+import {
+  CASE_CLOSED,
+  getCaseClosing,
+  getTrailFacts,
+  TRAIL_FACT_COLUMNS,
+} from "./trail";
 
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 
@@ -21,7 +26,13 @@ const cleanUp = async () => {
   await db.delete(puzzles).where(like(puzzles.slug, `${PREFIX}%`));
 };
 
-const ids = {} as { inside: string; outside: string };
+const ids = {} as {
+  inside: string;
+  outside: string;
+  accusation: string;
+  unpublished: string;
+  options: Record<"who" | "wrongWho" | "how" | "when", string>;
+};
 const SENTENCE = "The window was frozen shut under unbroken snow.";
 const OTHER = "A fact about a puzzle outside the trail.";
 const ELIMINATED = "Eliminated option label that must not be read";
@@ -48,6 +59,7 @@ beforeAll(async () => {
     slug: string,
     volumeId: string | null,
     volumePosition: number | null,
+    publishedAt: Date | null = null,
   ) =>
     db.transaction(async (tx) => {
       const [row] = await tx
@@ -59,6 +71,7 @@ beforeAll(async () => {
           difficulty: 1,
           volumeId,
           volumePosition,
+          publishedAt,
         })
         .returning({ id: puzzles.id });
       await tx
@@ -68,21 +81,36 @@ beforeAll(async () => {
     });
   ids.inside = await make("inside", volume!.id, 901);
   ids.outside = await make("outside", null, null);
-  const accusation = await make("holder", volume!.id, 902);
-  const [option] = await db
+  ids.accusation = await make("holder", volume!.id, 902, new Date(0));
+  ids.unpublished = await make("unpublished", volume!.id, 903);
+  const labels = { who: "Culprit", wrongWho: ELIMINATED, how: "Way in", when: "Hour" };
+  const options = await db
     .insert(accusationOptions)
-    .values({ puzzleId: accusation, kind: "who", position: 0, label: ELIMINATED })
-    .returning({ id: accusationOptions.id });
+    .values([
+      { puzzleId: ids.accusation, kind: "who", position: 0, label: labels.wrongWho },
+      { puzzleId: ids.accusation, kind: "who", position: 1, label: labels.who },
+      { puzzleId: ids.accusation, kind: "how", position: 0, label: labels.how },
+      { puzzleId: ids.accusation, kind: "when", position: 0, label: labels.when },
+    ])
+    .returning({ id: accusationOptions.id, label: accusationOptions.label });
+  const optionId = (label: string) =>
+    options.find((option) => option.label === label)!.id;
+  ids.options = {
+    who: optionId(labels.who),
+    wrongWho: optionId(labels.wrongWho),
+    how: optionId(labels.how),
+    when: optionId(labels.when),
+  };
   const facts = await db
     .insert(accusationFacts)
     .values([
-      { puzzleId: accusation, position: 0, sentence: SENTENCE, sourcePuzzleId: ids.inside },
-      { puzzleId: accusation, position: 1, sentence: OTHER, sourcePuzzleId: ids.outside },
+      { puzzleId: ids.accusation, position: 0, sentence: SENTENCE, sourcePuzzleId: ids.inside },
+      { puzzleId: ids.accusation, position: 1, sentence: OTHER, sourcePuzzleId: ids.outside },
     ])
     .returning({ id: accusationFacts.id });
   await db.insert(accusationFactEliminations).values({
     factId: facts[0].id,
-    optionId: option.id,
+    optionId: ids.options.wrongWho,
   });
 }, 60_000);
 
@@ -111,5 +139,32 @@ describe("getTrailFacts", () => {
     const facts = await getTrailFacts();
     expect(JSON.stringify(facts)).not.toContain(ELIMINATED);
     expect(Object.values(facts).every((value) => typeof value === "string")).toBe(true);
+  });
+});
+
+describe("getCaseClosing", () => {
+  const right = () => ({
+    who: ids.options.who,
+    how: ids.options.how,
+    when: ids.options.when,
+  });
+
+  it("returns the closing text for the right accusation", async () => {
+    expect(await getCaseClosing(ids.accusation, right())).toBe(CASE_CLOSED);
+  });
+
+  it("returns nothing for a wrong accusation", async () => {
+    expect(
+      await getCaseClosing(ids.accusation, {
+        ...right(),
+        who: ids.options.wrongWho,
+      }),
+    ).toBeNull();
+  });
+
+  it("returns nothing for a puzzle that is not the trail's published accusation", async () => {
+    expect(await getCaseClosing(ids.unpublished, right())).toBeNull();
+    expect(await getCaseClosing(ids.outside, right())).toBeNull();
+    expect(await getCaseClosing(crypto.randomUUID(), right())).toBeNull();
   });
 });

@@ -118,7 +118,3 @@ export const PREMISE = [
   "Mrs Verity Quill, a moneylender, takes Room 12 every Christmas, because Christmas is when she collects. On Christmas morning she does not come down, and when the door is forced she is dead.",
   "The key is on the dresser, inside the locked room.",
 ] as const;
-
-/** Shown on the landing, over the Solved stamp, once step 7 is solved. */
-export const CASE_CLOSED =
-  "Case closed. You named Dr Nell Maddox, the old service lift and the hour between eleven and midnight, and you were right. The facts are in the case file, and the summing-up is on the accusation. Thank you for playing.";

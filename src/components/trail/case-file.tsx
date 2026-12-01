@@ -2,15 +2,17 @@ import { SolvedStamp } from "@/components/brand/solved-stamp";
 
 export type CaseFileEntry = { position: number; sentence: string };
 
-/** The facts of the steps the player has solved, in step order; nothing at all while there are none. When the case is closed (`closing` is set) it ends with that text and the Solved stamp. */
+/** The facts of the steps the player has solved, in step order; nothing at all while there are none. When the case is closed (`closing` is set) it ends with that text and the Solved stamp, or with a line saying so when the text could not be fetched. */
 export function CaseFile({
   entries,
   closing,
+  closingFailed = false,
 }: {
   entries: CaseFileEntry[];
   closing: string | null;
+  closingFailed?: boolean;
 }) {
-  if (entries.length === 0 && closing === null) return null;
+  if (entries.length === 0 && closing === null && !closingFailed) return null;
   return (
     <section
       aria-labelledby="case-file-heading"
@@ -38,6 +40,12 @@ export function CaseFile({
             </li>
           ))}
         </ol>
+      )}
+      {closingFailed && (
+        <p role="alert" className="m-0 border-t-2 border-current pt-4">
+          The last page of the case file could not be fetched. Reload the page
+          to try again.
+        </p>
       )}
       {closing !== null && (
         <div

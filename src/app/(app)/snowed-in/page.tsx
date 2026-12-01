@@ -6,7 +6,6 @@ import { ReminderForm } from "@/components/trail/reminder-form";
 import { trailSlots } from "@/components/trail/trail-slots";
 import { TrailSteps } from "@/components/trail/trail-steps";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
-import { CASE_CLOSED } from "@/config/trail";
 import {
   getTrailFacts,
   getTrailSteps,
@@ -39,7 +38,7 @@ export default async function SnowedInPage() {
   const firstClueOpen = slots[0].released;
   return (
     <TrailTeaser
-      steps={<TrailSteps slots={slots} facts={facts} closing={CASE_CLOSED} />}
+      steps={<TrailSteps slots={slots} facts={facts} />}
       firstClueOpen={firstClueOpen}
       reminder={
         !firstClueOpen && (

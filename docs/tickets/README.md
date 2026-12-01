@@ -172,7 +172,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T175](./done/T175-desktop-solve-panel-remediation.md) | Desktop solve panel, second pass: sections that fold instead of scrollbars, even spacing, and classic gears in the layout (built from T174's audit) | T174 | | | done |
 | [T176](./done/T176-vercel-web-analytics-and-speed-insights.md) | Vercel Web Analytics and Speed Insights on production | — | | ✔ | done |
 | [T177](./T177-campaign-links-and-funnel-events.md) | Campaign links and funnel events: which outreach brought a visit, and what the visitor did | T176 | | ✔ | blocked |
-| [T196](./T196-e2e-shard-time-audit.md) | Audit E2E shard time and cut the slow shard down (landing-walls first) | — | | | todo |
+| [T196](./T196-e2e-shard-time-audit.md) | Audit E2E shard time and cut the slow shard down (landing-walls first; **top priority, run first, alone**) | — | | | todo |
 
 ## M6: Radio Times set
 

@@ -115,7 +115,7 @@ export function Solver({
     if (left(teeth) <= 1) setSelected(null);
     setNotice({
       kind: "placed",
-      text: `Placed a ${teeth}-tooth cog at ${pegName(peg)}.`,
+      text: `Placed the ${teeth}-tooth cog at ${pegName(peg)}.`,
     });
   }
 

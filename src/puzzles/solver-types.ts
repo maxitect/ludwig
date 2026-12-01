@@ -22,6 +22,8 @@ export type SolverProps<S extends PuzzleSchemas = PuzzleSchemas> = {
   wrongParts?: WrongPart<S>[];
   /** The signed-in player's saved chess notation, or undefined when signed out. */
   chessNotation?: (typeof userSettings.$inferSelect)["chessNotation"];
+  /** True on a step of the Snowed-In Case, so a solver can word its fixed copy for the hotel. */
+  trail?: boolean;
   /** Checks one cell on the server and records the hint. Null when the player is signed out or the call failed. */
   checkCell?(row: number, col: number, value: string): Promise<boolean | null>;
   /** Reveals one cell's value from the server and records the hint. Null when signed out or the call failed. */

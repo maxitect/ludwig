@@ -17,6 +17,7 @@ import { BoardCell, PanelCell } from "../_shared/solve-layout";
 import { hazardSquare } from "./derive";
 import { placementFor, samePlacement } from "./engine";
 import type * as schema from "./schema";
+import { wordingFor } from "./wording";
 import {
   popUnswap,
   pushUnswap,
@@ -26,23 +27,6 @@ import {
   zoneName,
 } from "./stack";
 
-const CLUE_SOURCE: Record<
-  schema.Clue["kind"],
-  { label: string; broken: string }
-> = {
-  adjacent_only: { label: "Site rule", broken: "The site rule does not hold" },
-  unpowered_square: {
-    label: "Site log",
-    broken: "The site log does not hold",
-  },
-  never_in_rank: { label: "Site log", broken: "The site log does not hold" },
-  max_swaps: {
-    label: "Supervisor",
-    broken: "The supervisor's count does not hold",
-  },
-  not_instigator: { label: "Site log", broken: "The site log does not hold" },
-};
-
 /** Drag or tap two tokens to unswap them, then name who insisted on the first swap. */
 export function Solver({
   payload,
@@ -50,7 +34,9 @@ export function Solver({
   onStateChange,
   registerCheck,
   solved,
+  trail,
 }: SolverProps<typeof schema>) {
+  const wording = wordingFor(trail);
   const [swaps, setSwaps] = useState(initialState?.swaps ?? []);
   const [instigatorId, setInstigatorId] = useState(
     initialState?.instigatorWorkerId ?? null,
@@ -167,7 +153,9 @@ export function Solver({
     setHighlight(null);
     if (selectedId === null) {
       setSelectedId(id);
-      setAnnouncement(`${nameOf(id)} selected. Choose a second worker.`);
+      setAnnouncement(
+        `${nameOf(id)} selected. Choose a second ${wording.person}.`,
+      );
     } else if (selectedId === id) {
       setSelectedId(null);
       setAnnouncement("Selection cleared.");
@@ -207,13 +195,13 @@ export function Solver({
       className="flex flex-col gap-3 panel:contents touch:lg:grid touch:lg:grid-cols-[minmax(0,26rem)_minmax(15rem,1fr)] touch:lg:grid-rows-[auto_auto_1fr] touch:lg:gap-x-6"
     >
       <PanelCell part="head">
-        <PanelSection title="Incident sheet" {...sectionProps("incident")}>
+        <PanelSection title={wording.briefTitle} {...sectionProps("incident")}>
           <section
             aria-labelledby="rota-incident"
             className="paper-sheet flex flex-col gap-1 p-3"
           >
             <h3 id="rota-incident" className={heading}>
-              Incident sheet
+              {wording.briefTitle}
             </h3>
             <p data-testid="rota-brief">
               {payload.brief
@@ -233,6 +221,8 @@ export function Solver({
           selectedId={selectedId}
           victim={victim}
           hazardZone={hazardZone}
+          boardLabel={wording.boardLabel}
+          postWord={wording.postWord}
           highlight={highlight}
           disabled={Boolean(solved)}
           onPick={pick}
@@ -271,8 +261,8 @@ export function Solver({
             <div data-testid="rota-how-to-play">
               <p className="pt-1 panel:pt-0">
                 The board shows the final rota. Tap or select two tokens (or
-                drag one onto another) to unswap them, until every worker is
-                back on the intended rota. Press U to undo. Then name who
+                drag one onto another) to unswap them, until every{" "}
+                {wording.person} is back on the intended rota. Press U to undo. Then name who
                 insisted on the first swap, and press Check.
               </p>
             </div>
@@ -293,7 +283,7 @@ export function Solver({
                   const speaker = clue.speakerWorkerId
                     ? nameOf(clue.speakerWorkerId)
                     : null;
-                  const source = CLUE_SOURCE[clue.kind];
+                  const source = wording.clueSource[clue.kind];
                   return (
                     <li
                       key={clue.position}

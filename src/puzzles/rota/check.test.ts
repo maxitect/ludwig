@@ -78,6 +78,16 @@ describe("rota check", () => {
     expect(result).not.toHaveProperty("epilogue");
   });
 
+  it("counts posts, not zones, on a trail step", () => {
+    const { epilogue } = check(payload, solution, answer, true);
+    expect(epilogue?.[0]).toMatch(/Marty is now 2 posts from B3\.$/);
+    expect(epilogue?.[1]).toMatch(/Marty is now one post from B3\.$/);
+    expect(epilogue?.join(" ")).not.toMatch(/zones? from/);
+    expect(epilogue?.at(-1)).toBe(
+      "Marty insisted on the first swap. From there, every change fell the way Marty needed it.",
+    );
+  });
+
   it("returns no epilogue for a wrong sequence", () => {
     const wrong = check(payload, solution, { ...answer, swaps: swaps.slice(0, 2) });
     expect(wrong.correct).toBe(false);

@@ -8,6 +8,7 @@ function cutAtWholeRow(
   limit: HTMLElement,
   rowSelector: string,
   panel: boolean,
+  inset: number,
 ) {
   const atEnd = area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
   area.style.flex = "";
@@ -15,8 +16,8 @@ function cutAtWholeRow(
   if (!panel) return;
   if (limit instanceof HTMLDetailsElement && !limit.open) return;
   const top = area.getBoundingClientRect().top;
-  const available = limit.getBoundingClientRect().bottom - top;
-  if (area.scrollHeight <= available) return;
+  const available = limit.getBoundingClientRect().bottom - inset - top;
+  if (area.scrollHeight <= available + 1) return;
   let fit = 0;
   for (const row of area.querySelectorAll(rowSelector)) {
     const bottom = row.getBoundingClientRect().bottom - top + area.scrollTop;
@@ -30,12 +31,13 @@ function cutAtWholeRow(
 
 /**
  * Cuts a desktop scroll area at the bottom of its last whole row, so no row is half cut. `bound` is the box whose
- * bottom edge limits the area. A scroller whose content fits is left to its CSS.
+ * bottom edge limits the area, `inset` pixels above it. A scroller whose content fits is left to its CSS.
  */
 export function useWholeRows(
   scroller: RefObject<HTMLElement | null>,
   bound: RefObject<HTMLElement | null>,
   rowSelector: string | undefined,
+  inset = 0,
 ) {
   useLayoutEffect(() => {
     const area = scroller.current;
@@ -47,7 +49,7 @@ export function useWholeRows(
     )
       return;
     const panel = window.matchMedia(PANEL_QUERY);
-    const snap = () => cutAtWholeRow(area, limit, rowSelector, panel.matches);
+    const snap = () => cutAtWholeRow(area, limit, rowSelector, panel.matches, inset);
 
     snap();
     const observer = new ResizeObserver(snap);
@@ -63,5 +65,5 @@ export function useWholeRows(
       limit.removeEventListener("toggle", snap);
       panel.removeEventListener("change", snap);
     };
-  }, [scroller, bound, rowSelector]);
+  }, [scroller, bound, rowSelector, inset]);
 }

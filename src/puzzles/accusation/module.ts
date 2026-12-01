@@ -26,11 +26,14 @@ export const accusationModule = {
   loadSolution,
   check,
   verify: verifyAccusation,
-  async upsertContent(tx, puzzleId, { brief, options, facts }) {
+  async upsertContent(tx, puzzleId, { brief, summingUp = null, options, facts }) {
     await tx
       .insert(accusationPuzzles)
-      .values({ puzzleId, brief })
-      .onConflictDoUpdate({ target: accusationPuzzles.puzzleId, set: { brief } });
+      .values({ puzzleId, brief, summingUp })
+      .onConflictDoUpdate({
+        target: accusationPuzzles.puzzleId,
+        set: { brief, summingUp },
+      });
 
     const authored = schema.KINDS.flatMap((kind) =>
       options[kind].map((label, position) => ({

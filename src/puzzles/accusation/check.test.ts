@@ -15,6 +15,16 @@ describe("accusation check", () => {
     ]);
   });
 
+  it("ends the summing-up with the authored text when the content has one", () => {
+    const world = worldOf({ ...fixtureContent, summingUp: "Dunn had the cord." });
+    expect(check(world.payload, world.solution, right).epilogue?.at(-1)).toBe(
+      "Dunn had the cord.",
+    );
+    expect(
+      check(world.payload, world.solution, { ...right, who: id("Ives") }),
+    ).toEqual({ correct: false });
+  });
+
   it("gives every wrong triple the same bare failure", () => {
     const oneWrong = [
       { ...right, who: id("Ives") },

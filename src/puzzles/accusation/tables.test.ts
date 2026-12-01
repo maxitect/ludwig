@@ -121,6 +121,22 @@ describe("accusation options", () => {
       ).toBe("23514");
     }
   });
+
+  it("accepts no summing-up or a short one, and rejects an empty or over-long one", async () => {
+    const insert = (summingUp: string | null) => async (tx: Tx) => {
+      await ensureTypes(tx);
+      const puzzleId = await insertPuzzle(tx, "accusation", "summing-up");
+      await tx
+        .insert(accusationPuzzles)
+        .values({ puzzleId, brief: "A brief.", summingUp });
+    };
+    for (const summingUp of [null, "She came up in the lift."]) {
+      expect(await pgErrorCode(insert(summingUp))).toBeUndefined();
+    }
+    for (const summingUp of ["", "x".repeat(2001)]) {
+      expect(await pgErrorCode(insert(summingUp))).toBe("23514");
+    }
+  });
 });
 
 describe("accusation facts and eliminations", () => {
@@ -448,6 +464,16 @@ describe("the module over a committed puzzle", () => {
       accusationModule.check(second, solution, { ...answer, when: idOf(second, "Ten")! }),
     ).toEqual({ correct: false });
     await seed(content);
+  });
+
+  it("keeps the summing-up for the solution only, and clears it when the content drops it", async () => {
+    const summingUp = "Dunn had the cord, and nobody else was in at eight.";
+    const puzzleId = await seed({ ...content, summingUp });
+    expect(JSON.stringify(await load(puzzleId))).not.toContain(summingUp);
+    const solution = await loadSolution(puzzleId);
+    expect(solution.summingUp).toBe(summingUp);
+    await seed(content);
+    expect((await loadSolution(puzzleId)).summingUp).toBeNull();
   });
 
   it("fails the seed when a content change removes an option an attempt chose", async () => {

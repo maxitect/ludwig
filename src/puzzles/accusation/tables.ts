@@ -28,6 +28,7 @@ export const accusationPuzzles = pgTable(
       .notNull()
       .generatedAlwaysAs(sql`'accusation'`),
     brief: text("brief").notNull(),
+    summingUp: text("summing_up"),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({
@@ -38,6 +39,10 @@ export const accusationPuzzles = pgTable(
     check(
       "accusation_puzzles_brief_check",
       sql`char_length(${table.brief}) between 1 and 280`,
+    ),
+    check(
+      "accusation_puzzles_summing_up_check",
+      sql`char_length(${table.summingUp}) between 1 and 2000`,
     ),
   ],
 );

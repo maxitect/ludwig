@@ -10,7 +10,8 @@ import {
   getPuzzleSummary,
 } from "@/lib/data/catalogue";
 import { getAttemptState, getCompletion } from "@/lib/data/attempts";
-import { isTrailStep } from "@/config/trail";
+import { isTrailStep, TRAIL_VOLUME } from "@/config/trail";
+import { getTrailFacts } from "@/lib/data/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
 import { getCurrentUser, getUserChessNotation } from "@/lib/data/user";
@@ -71,11 +72,18 @@ async function Solve({
   slug: string;
   summary: NonNullable<Awaited<ReturnType<typeof getPuzzleSummary>>>;
 }) {
-  const [play, user] = await Promise.all([
+  const inTrail = summary.volumeSlug === TRAIL_VOLUME;
+  const [play, user, trailFacts] = await Promise.all([
     getPuzzleForPlay(typeKey, slug),
     getCurrentUser(),
+    inTrail ? getTrailFacts() : null,
   ]);
   if (!play) notFound();
+  const nextLabel = !inTrail
+    ? undefined
+    : summary.next && isTrailStep(summary.next.slug)
+      ? "Next clue"
+      : "Make the accusation";
   const [initialState, chessNotation, completion] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
@@ -98,10 +106,12 @@ async function Solve({
       signedIn={user !== null}
       chessNotation={chessNotation}
       trail={isTrailStep(slug)}
+      caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
       signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
       nextHref={
         summary.next ? `/puzzles/${summary.next.typeKey}/${summary.next.slug}` : null
       }
+      nextLabel={nextLabel}
     />
   );
 }

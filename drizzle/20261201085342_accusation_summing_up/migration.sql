@@ -1,0 +1,2 @@
+ALTER TABLE "accusation_puzzles" ADD COLUMN "summing_up" text;--> statement-breakpoint
+ALTER TABLE "accusation_puzzles" ADD CONSTRAINT "accusation_puzzles_summing_up_check" CHECK (char_length("summing_up") between 1 and 2000);

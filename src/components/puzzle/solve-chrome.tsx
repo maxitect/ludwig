@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -85,6 +86,10 @@ type SolveChromeProps = {
   trail?: boolean;
   signInHref: string;
   nextHref: string | null;
+  /** The solved footer's wording for `nextHref`, where "Next in volume" does not fit. */
+  nextLabel?: string;
+  /** Set on a trail step: the fact it yields, if any, shown on the solved footer beside a link to the case. */
+  caseFile?: { fact: string | null } | null;
 };
 
 export function SolveChrome(props: SolveChromeProps) {
@@ -106,19 +111,33 @@ export function SolveChrome(props: SolveChromeProps) {
   return <SolveBoard {...props} Solver={Solver} />;
 }
 
-/** The rota's timeline: the solved footer's one scroll area on desktop, cut at a whole line. */
+/** The solve section's bottom padding plus the solved footer's, which the epilogue stops short of. */
+const EPILOGUE_INSET = 28;
+
+/**
+ * A summing-up in lines: the solved footer's one scroll area on desktop. It takes what the section has left
+ * under the rest of the footer, whatever that holds (a lead-in, a fact, a second link), cut at a whole line.
+ */
 function EpilogueLines({ lines }: { lines: string[] }) {
   const list = useRef<HTMLOListElement>(null);
-  useWholeRows(list, list, "li");
+  const section = useRef<HTMLElement>(null);
+  // Found from the list: a ref the chrome holds is still detached when this effect runs after a suspended reveal.
+  useLayoutEffect(() => {
+    section.current =
+      list.current?.closest<HTMLElement>("[data-solve-mode]") ?? null;
+  }, []);
+  useWholeRows(list, section, "li", EPILOGUE_INSET);
   return (
     <div className="contents panel:order-last panel:block panel:basis-full">
       <ol
         ref={list}
         data-testid="epilogue"
-        className="flex max-w-prose list-none flex-col gap-1 panel:max-h-[calc(var(--solver-height)-368px)] panel:panel-scroll"
+        className="flex max-w-prose list-none flex-col gap-1 panel:panel-scroll"
       >
         {lines.map((line) => (
-          <li key={line}>{line}</li>
+          <li key={line} className="whitespace-pre-line">
+            {line}
+          </li>
         ))}
       </ol>
     </div>
@@ -141,8 +160,11 @@ function SolveBoard({
   trail,
   signInHref,
   nextHref,
+  nextLabel = "Next in volume",
+  caseFile,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const boardOnly = boardOnlySolveTypes.has(typeKey);
+  const compactStamp = boardOnly || Boolean(caseFile);
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
   );
@@ -499,19 +521,23 @@ function SolveBoard({
             ref={solvedFooter}
             tabIndex={-1}
             data-testid="solved-footer"
-            className="flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:max-h-[35dvh] touch:gap-x-4 touch:shrink-0 touch:gap-y-6 touch:overflow-y-auto"
+            className={cn(
+              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:max-h-[35dvh] touch:gap-x-4 touch:shrink-0 touch:gap-y-6 touch:overflow-y-auto",
+              caseFile &&
+                "panel:min-h-0 panel:panel-scroll panel:border-b-0 panel:pr-4 panel:pb-4",
+            )}
           >
             <div
               className={cn(
                 "relative isolate grid size-(--hole-size) shrink-0 place-items-center [--hole-size:264px] touch:[--hole-size:216px]",
-                boardOnly ? "desk:[--hole-size:120px]" : "desk:[--hole-size:216px]",
+                compactStamp ? "desk:[--hole-size:120px]" : "desk:[--hole-size:216px]",
               )}
             >
               <BulletHole data-testid="solved-hole" />
               <SolvedStamp
                 delay={0.3}
                 data-testid="solved-stamp"
-                className={cn(boardOnly && "desk:border-2 desk:px-2 desk:text-3xl")}
+                className={cn(compactStamp && "desk:border-2 desk:px-2 desk:text-3xl")}
               />
             </div>
             <p>
@@ -524,10 +550,28 @@ function SolveBoard({
               <p data-testid="epilogue">{epilogue}</p>
             )}
             {Array.isArray(epilogue) && <EpilogueLines lines={epilogue} />}
-            {nextHref && (
-              <Button asChild variant="secondary">
-                <Link href={nextHref}>Next in volume</Link>
-              </Button>
+            {caseFile?.fact && (
+              <p data-testid="trail-fact" className="m-0 max-w-prose basis-full">
+                For the case file: {caseFile.fact}
+              </p>
+            )}
+            {caseFile ? (
+              <div className="flex flex-wrap gap-3 desk:basis-full">
+                <Button asChild variant="secondary">
+                  <Link href="/snowed-in">The case file</Link>
+                </Button>
+                {nextHref && (
+                  <Button asChild variant="secondary">
+                    <Link href={nextHref}>{nextLabel}</Link>
+                  </Button>
+                )}
+              </div>
+            ) : (
+              nextHref && (
+                <Button asChild variant="secondary">
+                  <Link href={nextHref}>{nextLabel}</Link>
+                </Button>
+              )
             )}
           </footer>
         )}

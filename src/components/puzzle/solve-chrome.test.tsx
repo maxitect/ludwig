@@ -90,6 +90,8 @@ function renderChrome(
   initialState: SolverProps["initialState"] = null,
   completion: { durationMs: number | null } | null = null,
   typeKey = "anagram",
+  caseFile: { fact: string | null } | null = null,
+  next: { nextHref: string; nextLabel?: string } | null = null,
 ) {
   render(
     <SolveChrome
@@ -104,10 +106,57 @@ function renderChrome(
       completion={completion}
       signedIn={signedIn}
       signInHref="/sign-in"
-      nextHref={null}
+      nextHref={next?.nextHref ?? null}
+      nextLabel={next?.nextLabel}
+      caseFile={caseFile}
     />,
   );
 }
+
+describe("SolveChrome trail footer", () => {
+  it("shows the fact a solved trail step yields and a link to the case file", () => {
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", {
+      fact: "The window was frozen shut.",
+    });
+    expect(screen.getByTestId("trail-fact").textContent).toBe(
+      "For the case file: The window was frozen shut.",
+    );
+    expect(
+      screen.getByRole("link", { name: "The case file" }).getAttribute("href"),
+    ).toBe("/snowed-in");
+  });
+
+  it("links to the case file with no fact line on a trail step that yields none", () => {
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", { fact: null });
+    expect(screen.queryByTestId("trail-fact")).toBeNull();
+    expect(screen.getByRole("link", { name: "The case file" })).toBeTruthy();
+  });
+
+  it("words the way on for the hotel on a trail step, and keeps the Casebook's wording elsewhere", () => {
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", { fact: null }, {
+      nextHref: "/puzzles/caesar/next",
+      nextLabel: "Next clue",
+    });
+    expect(
+      screen.getByRole("link", { name: "Next clue" }).getAttribute("href"),
+    ).toBe("/puzzles/caesar/next");
+    expect(screen.queryByText("Next in volume")).toBeNull();
+    cleanup();
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", null, {
+      nextHref: "/puzzles/caesar/next",
+    });
+    expect(screen.getByRole("link", { name: "Next in volume" })).toBeTruthy();
+  });
+
+  it("adds nothing outside the trail, and nothing before the puzzle is solved", () => {
+    renderChrome(true, null, { durationMs: 1000 });
+    expect(screen.queryByTestId("trail-fact")).toBeNull();
+    expect(screen.queryByRole("link", { name: "The case file" })).toBeNull();
+    cleanup();
+    renderChrome(true, null, null, "anagram", { fact: "A fact." });
+    expect(screen.queryByTestId("trail-fact")).toBeNull();
+  });
+});
 
 describe("SolveChrome check button", () => {
   it("leaves Check to a solver that draws its own, and keeps Reset", () => {

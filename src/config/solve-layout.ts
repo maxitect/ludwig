@@ -34,6 +34,7 @@ export const panelSolveTypes: ReadonlySet<string> = new Set([
   "railroad",
   "reflections",
   "gears",
+  "accusation",
 ]);
 
 /** Panel types whose left cell needs the width: the panel is 18rem instead of 24rem (the book page keeps a 56-character line at 1024px; the cipher key and the statement cards sit in the left cell). */
@@ -56,10 +57,9 @@ export const boardOnlySolveTypes: ReadonlySet<string> = new Set([
   "odd-one-out",
 ]);
 
-/** Keep their own layout on desktop. The accusation stays stacked until it has published content to size a panel against (T185). */
+/** Keep their own layout on desktop. */
 export const excludedSolveTypes: ReadonlySet<string> = new Set([
   "spot-difference",
-  "accusation",
 ]);
 
 export function solveLayoutOf(typeKey: string) {

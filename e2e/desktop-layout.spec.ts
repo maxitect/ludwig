@@ -49,12 +49,24 @@ type Representative = {
   sheet?: boolean;
   /** The audit's smaller boards (section 7): the shorter side is this size, not the usual floor. Railroad's grid includes its count band. */
   sizes?: Partial<Record<1440 | 1280, number>>;
+  /** A step of the trail: it answers 404 until its release date, so its rows skip, visibly, instead of passing on the not-found page. */
+  trail?: boolean;
+  /** The solver draws its own button in place of Check. */
+  checkLabel?: string;
 };
+
+/** Whether a trail row's puzzle is released here. Seed with `TRAIL_AIR_DATE` in the past to run those rows. */
+async function isReleased(page: Page, { type, slug, trail }: Pick<Representative, "type" | "slug" | "trail">) {
+  if (!trail) return true;
+  return (await page.request.get(`/puzzles/${type}/${slug}`)).status() !== 404;
+}
+const UNRELEASED = "a trail step is not released here (seed with TRAIL_AIR_DATE in the past)";
 
 const grid = (page: Page) => page.locator("[role=grid]").first();
 const solver = (page: Page) => page.getByTestId("solver");
 
 const REPRESENTATIVES: Representative[] = [
+  { type: "accusation", slug: "the-accusation", trail: true, checkLabel: "Accuse", sheet: true, board: (p) => p.getByTestId("accusation-who").locator("..") },
   { type: "acrostic", slug: "cold-coffee", sheet: true, board: (p) => p.locator("[aria-label='The letter']") },
   { type: "anagram", slug: "crossing-point", sheet: true, board: (p) => p.locator("[aria-label=Anagram]") },
   { type: "book-cipher", slug: "bowerbird-nest", sheet: true, board: (p) => p.locator("section[aria-label*=', page ']") },
@@ -111,8 +123,8 @@ test("every registered type is in exactly one layout group", () => {
   }
 });
 
-const chrome = (page: Page) => ({
-  check: page.getByRole("button", { name: "Check", exact: true }),
+const chrome = (page: Page, checkLabel = "Check") => ({
+  check: page.getByRole("button", { name: checkLabel, exact: true }),
   reset: page.getByRole("button", { name: "Reset", exact: true }),
   status: page.locator("section[data-solve-mode] > [role=status]"),
 });
@@ -166,10 +178,11 @@ for (const viewport of VIEWPORTS) {
 
     for (const rep of REPRESENTATIVES) {
       test(`${rep.type} ${rep.slug}`, async ({ page }) => {
+        test.skip(!(await isReleased(page, rep)), UNRELEASED);
         await openPuzzle(page, { typeKey: rep.type, slug: rep.slug });
         const board = rep.board(page);
         await expect(board.first()).toBeVisible();
-        const { check, reset, status } = chrome(page);
+        const { check, reset, status } = chrome(page, rep.checkLabel);
         const boardBox = await box(board.first());
         const checkBox = await box(check);
         const resetBox = await box(reset);
@@ -568,7 +581,7 @@ test.describe("AC9: no board shifts when it hydrates", () => {
   }
 });
 
-const LARGE_CASES: Pick<Representative, "type" | "slug" | "board">[] = [
+const LARGE_CASES: Pick<Representative, "type" | "slug" | "board" | "checkLabel">[] = [
   { type: "logic-grid", slug: "manifest", board: (p) => p.locator("[aria-label='Logic grid']") },
   { type: "knights-knaves", slug: "night-ferry", board: (p) => solver(p).locator("ol").first() },
   { type: "rota", slug: "the-long-shift", board: (p) => p.getByTestId("rota-board") },
@@ -588,13 +601,13 @@ type PanelMeasure = {
 };
 
 /** Everything the panel-and-spacing rules assert, measured in the page. */
-const measurePanel = (page: Page) =>
-  page.evaluate<PanelMeasure>(() => {
+const measurePanel = (page: Page, checkLabel = "Check") =>
+  page.evaluate<PanelMeasure, string>((label) => {
     const section = document.querySelector("section[data-solve-mode]")!;
     const visible = (element: Element) =>
       (element as HTMLElement).checkVisibility({ checkVisibilityCSS: true });
     const check = [...section.querySelectorAll("button")].find(
-      (b) => b.textContent === "Check" && visible(b),
+      (b) => b.textContent === label && visible(b),
     )!;
     const status = section.querySelector(":scope > [role=status]")!;
     const checkBox = check.getBoundingClientRect();
@@ -649,7 +662,7 @@ const measurePanel = (page: Page) =>
       statusToFooterRule: footerTop - statusBox.bottom,
       columnsEndGap: boardCell ? Math.abs(boardCell.getBoundingClientRect().bottom - statusBox.bottom) : null,
     };
-  });
+  }, checkLabel);
 
 for (const viewport of VIEWPORTS) {
   test.describe(`panel rules ${viewport.width}x${viewport.height}`, () => {
@@ -658,10 +671,11 @@ for (const viewport of VIEWPORTS) {
     for (const rep of [...REPRESENTATIVES, ...LARGE_CASES]) {
       if (!panelSolveTypes.has(rep.type) && !boardOnlySolveTypes.has(rep.type)) continue;
       test(`${rep.type} ${rep.slug}: spacing and scroll areas`, async ({ page, browserName }) => {
+        test.skip(!(await isReleased(page, rep)), UNRELEASED);
         await openPuzzle(page, { typeKey: rep.type, slug: rep.slug });
         await expect(rep.board(page).first()).toBeVisible();
         await page.waitForTimeout(500);
-        const m = await measurePanel(page);
+        const m = await measurePanel(page, rep.checkLabel ? "Reset" : "Check");
         expect(m.checkToStatus, "Check to status").toBeGreaterThanOrEqual(11);
         expect(m.statusToFooterRule, "status to the site footer's rule").toBeGreaterThanOrEqual(23);
         if (panelSolveTypes.has(rep.type)) {
@@ -1020,9 +1034,14 @@ for (const viewport of VIEWPORTS) {
     test("every panel and board-only type shows its stamp, time and next link, and nothing scrolls", async ({ page }) => {
       test.skip(!databaseAvailable, "needs the local database for the completion rows");
       test.setTimeout(300_000);
-      const cases = [...REPRESENTATIVES, ...LARGE_CASES].filter(
+      const layouts = [...REPRESENTATIVES, ...LARGE_CASES].filter(
         ({ type }) => panelSolveTypes.has(type) || boardOnlySolveTypes.has(type),
       );
+      const cases = [];
+      for (const rep of layouts) {
+        if (await isReleased(page, rep)) cases.push(rep);
+        else test.info().annotations.push({ type: "skipped", description: `${rep.slug}: ${UNRELEASED}` });
+      }
       const email = uniqueEmail("t175-solved");
       await signUp(page, email);
       for (const { type, slug } of cases) await completeAttemptFor(email, type, slug);

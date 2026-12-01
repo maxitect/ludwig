@@ -764,3 +764,18 @@ export async function publishedPuzzles() {
     await pool.end();
   }
 }
+
+export async function puzzleIdFor(typeKey: string, slug: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ id: string }>(
+      `select id from puzzles where type_key = $1 and slug = $2`,
+      [typeKey, slug],
+    );
+    return rows[0]?.id;
+  } finally {
+    await pool.end();
+  }
+}

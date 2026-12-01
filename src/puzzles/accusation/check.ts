@@ -1,13 +1,14 @@
 import { survivors } from "./derive";
 import { KINDS, type Answer, type Payload, type Solution } from "./schema";
 
-/** The facts in order, then the conclusion. Built only for a correct answer. */
+/** The facts in order, the conclusion, then the authored summing-up when there is one. Built only for a correct answer. */
 function summingUp(payload: Payload, solution: Solution, answer: Answer) {
   const label = (id: string) =>
     payload.options.find((option) => option.id === id)?.label ?? id;
   return [
     ...solution.facts.map(({ sentence }) => sentence),
     `The accusation holds. Who: ${label(answer.who)}. How: ${label(answer.how)}. When: ${label(answer.when)}.`,
+    ...(solution.summingUp ? [solution.summingUp] : []),
   ];
 }
 

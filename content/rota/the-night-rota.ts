@@ -30,7 +30,7 @@ export const content = {
       kind: "adjacent_only",
       speakerName: "Wilf",
     },
-    { displayText: "The night book records no more than 4 changes.", kind: "max_swaps", maxSwaps: 4 },
+    { displayText: "No more than 4 changes were made that night.", kind: "max_swaps", maxSwaps: 4 },
     {
       displayText: "I never ask for a change. I go where I am sent.",
       kind: "not_instigator",

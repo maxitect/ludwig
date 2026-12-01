@@ -4,6 +4,8 @@ import {
   currentAirDate,
   formatDay,
   isTeaserVisible,
+  isTrailStep,
+  LEAD_INS,
   stepPublishedAt,
   stepReleaseDate,
   SUSPECTS,
@@ -98,5 +100,14 @@ describe("the air-date override", () => {
   it("publishes a step at London midnight of its day", () => {
     expect(stepPublishedAt(1, "2026-12-25").toISOString()).toBe("2026-12-19T00:00:00.000Z");
     expect(stepPublishedAt(1, "2026-06-25").toISOString()).toBe("2026-06-18T23:00:00.000Z");
+  });
+});
+
+describe("the trail steps", () => {
+  it("gives each of the six clue steps a lead-in and no other puzzle", () => {
+    expect(Object.keys(LEAD_INS)).toHaveLength(6);
+    expect(isTrailStep("the-night-rota")).toBe(true);
+    expect(isTrailStep("the-building-site")).toBe(false);
+    expect(isTrailStep("constructor")).toBe(false);
   });
 });

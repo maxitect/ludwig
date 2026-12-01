@@ -121,7 +121,7 @@ test("the game is keyboard-operable", async ({ page }) => {
   await expect(notice(page)).toHaveText(/^Refused\. A 8-tooth cog at C3/);
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
-  await expect(notice(page)).toHaveText("Placed a 8-tooth cog at D3.");
+  await expect(notice(page)).toHaveText("Placed the 8-tooth cog at D3.");
   await expect(status(page)).toContainText("Every cog is needed");
   await page.keyboard.press("Delete");
   await expect(notice(page)).toHaveText(

@@ -10,6 +10,7 @@ import {
   getPuzzleSummary,
 } from "@/lib/data/catalogue";
 import { getAttemptState, getCompletion } from "@/lib/data/attempts";
+import { isTrailStep } from "@/config/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
 import { getCurrentUser, getUserChessNotation } from "@/lib/data/user";
@@ -96,6 +97,7 @@ async function Solve({
       completion={completion}
       signedIn={user !== null}
       chessNotation={chessNotation}
+      trail={isTrailStep(slug)}
       signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
       nextHref={
         summary.next ? `/puzzles/${summary.next.typeKey}/${summary.next.slug}` : null

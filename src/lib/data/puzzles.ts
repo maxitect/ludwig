@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { and, eq, lte, sql } from "drizzle-orm";
+import { isTrailStep } from "@/config/trail";
 import { db } from "@/db";
 import { puzzles } from "@/db/schema";
 import { getPuzzleModule } from "@/puzzles/registry";
@@ -86,9 +87,10 @@ export async function checkPuzzleAnswer(
   answer: unknown,
 ) {
   const puzzleModule = getPuzzleModule(typeKey);
-  const [payload, solution] = await Promise.all([
+  const [payload, solution, [{ slug }]] = await Promise.all([
     puzzleModule.load(puzzleId),
     puzzleModule.loadSolution(puzzleId),
+    db.select({ slug: puzzles.slug }).from(puzzles).where(eq(puzzles.id, puzzleId)),
   ]);
-  return puzzleModule.check(payload, solution, answer);
+  return puzzleModule.check(payload, solution, answer, isTrailStep(slug));
 }

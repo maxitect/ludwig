@@ -26,7 +26,7 @@ export default function CasebookPage() {
         <Credit level={1} top="Your progress" bottom="Casebook" />
         <Suspense
           fallback={
-            <div className="pointer-fine:min-h-dvh">
+            <div data-footer-pending>
               <Walker />
             </div>
           }

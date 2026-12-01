@@ -180,13 +180,16 @@ jobs:
       - name: Playwright
         env:
           SPECS: ${{ needs.changes.outputs.e2e_specs }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/playwright.json
         run: |
           if [ "${{ matrix.target }}" = perf ]; then
             pnpm exec playwright test --project=mobile-perf --no-deps --pass-with-no-tests
           else
             read -ra specs <<<"$SPECS"
-            pnpm exec playwright test "${specs[@]}" --project=desktop --project=mobile --project=landing-fallback --project=iphone --shard=${{ matrix.target }} --pass-with-no-tests
+            pnpm exec playwright test "${specs[@]}" --project=desktop --project=mobile --project=landing-fallback --project=iphone --shard=${{ matrix.target }} --pass-with-no-tests --reporter=dot,json
           fi
+      - if: always() && matrix.target != 'perf'
+        run: pnpm exec tsx scripts/dev/e2e-timing.mts "$RUNNER_TEMP/playwright.json" >> "$GITHUB_STEP_SUMMARY" || true
       - if: failure()
         run: tail -200 "$RUNNER_TEMP/next.log"
       - if: failure()

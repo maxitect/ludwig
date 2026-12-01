@@ -832,6 +832,8 @@ for (const path of ["timeline", "fallback"] as const) {
     const label = `${path} ${size.width}x${size.height}`;
 
     test.describe(`one room per shot, ${label}`, () => {
+      test.skip(({ isMobile }) => isMobile, "these set their own viewport, so the phone project would repeat the desktop run");
+
       test(`AC2 AC3 the stage sits under the header for the whole track (${label})`, async ({ page }) => {
         test.setTimeout(120_000);
         await openOn(page, size, path);

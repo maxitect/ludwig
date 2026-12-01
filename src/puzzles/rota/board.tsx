@@ -66,6 +66,8 @@ export function RotaBoard({
   selectedId,
   victim,
   hazardZone,
+  boardLabel,
+  postWord,
   highlight,
   disabled,
   onPick,
@@ -77,6 +79,8 @@ export function RotaBoard({
   selectedId: string | null;
   victim: Pick<Token, "id" | "name">;
   hazardZone: string;
+  boardLabel: string;
+  postWord: string;
   highlight: Highlight | null;
   disabled: boolean;
   onPick(workerId: string): void;
@@ -99,7 +103,7 @@ export function RotaBoard({
       </div>
       <div
         role="group"
-        aria-label="Work zones"
+        aria-label={boardLabel}
         data-testid="rota-board"
         className="relative grid aspect-square grid-cols-8 border-2 border-border shadow-[3px_3px_0_var(--cast)]"
       >
@@ -148,7 +152,7 @@ export function RotaBoard({
                     draggable={!disabled}
                     disabled={disabled}
                     aria-pressed={selectedId === token.id}
-                    aria-label={`${token.name}, zone ${zone}`}
+                    aria-label={`${token.name}, ${postWord} ${zone}`}
                     data-testid={`token-${token.name}`}
                     onClick={() => onPick(token.id)}
                     onDragStart={(event) =>

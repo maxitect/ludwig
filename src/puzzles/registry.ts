@@ -83,6 +83,8 @@ export type PuzzleTypeModule<
     payload: z.infer<S["payloadSchema"]>,
     solution: TSolution,
     answer: z.infer<S["answerSchema"]>,
+    /** True on a step of the Snowed-In Case, so a checker can word its epilogue for the hotel. */
+    trail?: boolean,
   ): { correct: boolean; epilogue?: string | string[]; wrongParts?: WrongPart<S>[] };
   /** Per-cell check for grid types: whether `value` is the solution's value at `(row, col)`. */
   checkCell?(

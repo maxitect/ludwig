@@ -12,7 +12,7 @@ export default function DeskPage() {
     <Suspense
       fallback={
         <DeskFrame>
-          <Walker />
+          <Walker data-footer-pending />
           <noscript>
             <figure className={`m-0 ${HERO_HEIGHT}`}>
               <DeskStatic stacks={emptyDeskStacks()} />

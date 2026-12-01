@@ -189,7 +189,7 @@ jobs:
             pnpm exec playwright test "${specs[@]}" --project=desktop --project=mobile --project=landing-fallback --project=iphone --shard=${{ matrix.target }} --pass-with-no-tests --reporter=dot,json
           fi
       - if: always() && matrix.target != 'perf'
-        run: pnpm exec tsx scripts/dev/e2e-timing.mts "$RUNNER_TEMP/playwright.json" >> "$GITHUB_STEP_SUMMARY" || true
+        run: pnpm exec tsx scripts/e2e-timing.mts "$RUNNER_TEMP/playwright.json" | tee -a "$GITHUB_STEP_SUMMARY" || true
       - if: failure()
         run: tail -200 "$RUNNER_TEMP/next.log"
       - if: failure()

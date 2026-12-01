@@ -15,5 +15,5 @@ function walk(suite: JSONReportSuite) {
 report.suites.forEach(walk);
 
 console.log("| project and file | seconds |\n|---|---|");
-for (const [key, ms] of [...totals].sort((a, b) => b[1] - a[1]).slice(0, 25))
+for (const [key, ms] of [...totals].sort((a, b) => b[1] - a[1]))
   console.log(`| ${key} | ${Math.round(ms / 1000)} |`);

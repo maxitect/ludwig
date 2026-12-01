@@ -5,28 +5,34 @@ import { anagramPuzzle } from "./helpers/content";
 const viewports = [
   { width: 1440, height: 800 },
   { width: 1280, height: 650 },
+  { width: 1440, height: 1400 },
 ];
 
+type Shifts = { value: number };
+type LayoutShift = PerformanceEntry & { value: number; hadRecentInput: boolean };
+
 async function loadShift(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator("body > footer")).toBeVisible();
+  await page.waitForTimeout(1000);
+  return page.evaluate(
+    () => (window as Window & { __shifts?: Shifts }).__shifts?.value,
+  );
+}
+
+test.skip(({ hasTouch }) => hasTouch, "the footer only moved at desktop viewports");
+
+test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    const shifts = { value: 0 };
+    const shifts: Shifts = { value: 0 };
     Object.assign(window, { __shifts: shifts });
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries() as unknown as {
-        value: number;
-        hadRecentInput: boolean;
-      }[]) {
+      for (const entry of list.getEntries() as LayoutShift[]) {
         if (!entry.hadRecentInput) shifts.value += entry.value;
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
-  await page.goto(path);
-  await page.waitForLoadState("load");
-  await page.waitForTimeout(1500);
-  return page.evaluate(
-    () => (window as unknown as { __shifts: { value: number } }).__shifts.value,
-  );
-}
+});
 
 for (const viewport of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {

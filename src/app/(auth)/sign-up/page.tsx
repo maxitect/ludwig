@@ -44,7 +44,7 @@ export default function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
           </h1>
           <Suspense
             fallback={
-              <div inert aria-hidden="true">
+              <div className="invisible">
                 <SignUpFields next={safeRedirectPath(undefined)} />
               </div>
             }

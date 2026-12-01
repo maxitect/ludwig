@@ -17,12 +17,12 @@ export default function SettingsPage() {
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-12 sm:px-8">
         <Credit level={1} top="Your account" bottom="Settings" />
         <Suspense
-        fallback={
-          <div className="pointer-fine:min-h-dvh">
-            <Walker />
-          </div>
-        }
-      >
+          fallback={
+            <div data-footer-pending>
+              <Walker />
+            </div>
+          }
+        >
           <Settings />
         </Suspense>
       </main>

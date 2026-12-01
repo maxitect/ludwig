@@ -74,7 +74,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
           </h1>
           <Suspense
             fallback={
-              <div inert aria-hidden="true">
+              <div className="invisible">
                 <SignInFields next={safeRedirectPath(undefined)} reset={false} />
               </div>
             }

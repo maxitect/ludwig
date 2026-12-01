@@ -51,7 +51,7 @@ export default function ThisWeekPage() {
       </header>
       <Suspense
         fallback={
-          <div className="pointer-fine:min-h-dvh">
+          <div data-footer-pending>
             <Walker />
           </div>
         }

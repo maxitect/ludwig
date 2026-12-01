@@ -132,7 +132,7 @@ function mergeable(): Result {
 
 function checksGreen(): Result {
   const wait = touches(previewPaths).length > 0;
-  const deadline = Date.now() + 20 * 60 * 1000;
+  const deadline = Date.now() + 30 * 60 * 1000;
   for (;;) {
     const checks = prChecks(pr!.number);
     const failed = checks.filter((c) => c.bucket === "fail");
@@ -143,7 +143,7 @@ function checksGreen(): Result {
       notes.push("merged with checks still running (no migration, content or e2e changes)");
       return pass;
     }
-    if (Date.now() > deadline) return fail("checks still pending after 20 minutes; rerun later");
+    if (Date.now() > deadline) return fail("checks still pending after 30 minutes; rerun later");
     spawnSync("sleep", ["30"]);
   }
 }

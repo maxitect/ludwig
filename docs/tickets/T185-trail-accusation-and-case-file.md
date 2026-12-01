@@ -4,7 +4,7 @@ title: "Trail finale: the accusation content, the case file and the finished tra
 milestone: M9
 epic: E13
 depends_on: [T179, T180, T182, T183, T184]
-migrations: false
+migrations: true
 requires_human: false
 preview: true
 spec: ["SPEC §4.5", "SPEC §5.3"]

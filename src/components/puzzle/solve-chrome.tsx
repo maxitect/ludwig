@@ -27,6 +27,7 @@ import {
   checkAnswer,
   clearState,
   revealCell,
+  revealEpilogue,
   saveState,
 } from "@/lib/actions/puzzles";
 import {
@@ -81,6 +82,8 @@ type SolveChromeProps = {
   payload: SolverProps["payload"];
   initialState: SolverProps["initialState"];
   completion: { durationMs: number | null } | null;
+  /** A signed-in player's epilogue for a puzzle they solved earlier; signed out it is fetched from the stored answer. */
+  epilogue?: string | string[] | null;
   signedIn: boolean;
   chessNotation?: SolverProps["chessNotation"];
   trail?: boolean;
@@ -154,6 +157,7 @@ function SolveBoard({
   payload,
   initialState,
   completion,
+  epilogue: solvedEpilogue = null,
   Solver,
   signedIn,
   chessNotation,
@@ -169,7 +173,7 @@ function SolveBoard({
     completion ? (completion.durationMs ?? 0) : null,
   );
   const [epilogue, setEpilogue] = useState<string | string[] | null>(
-    null,
+    solvedEpilogue,
   );
   const [rungProblems, setRungProblems] = useState<RungProblem[]>();
   const [wrongParts, setWrongParts] = useState<WrongPart[]>();
@@ -193,12 +197,19 @@ function SolveBoard({
       setLocalState(entry?.state ?? null);
       if (entry?.completedAt !== undefined) {
         setSolvedMs((current) => current ?? entry.durationMs ?? 0);
+        if (!signedIn && !completion) {
+          revealEpilogue(puzzleId, entry.state)
+            .then((lines) => {
+              if (current && lines) setEpilogue((shown) => shown ?? lines);
+            })
+            .catch(() => {});
+        }
       }
     });
     return () => {
       current = false;
     };
-  }, [puzzleId]);
+  }, [puzzleId, signedIn, completion]);
   const resumeLocal = initialState === null && localState != null;
   const [pending, startTransition] = useTransition();
   const timer = usePuzzleTimer(solvedMs === null);

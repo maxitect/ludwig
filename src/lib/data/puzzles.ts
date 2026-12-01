@@ -94,3 +94,28 @@ export async function checkPuzzleAnswer(
   ]);
   return puzzleModule.check(payload, solution, answer, isTrailStep(slug));
 }
+
+/**
+ * The epilogue a correct answer earns, rebuilt from a saved attempt state: the player's own for a solved
+ * puzzle. Null when the state is not a correct answer or the type has no epilogue, so it needs no proof
+ * of a solve beyond the answer itself.
+ */
+export async function getEpilogueFromState(
+  typeKey: string,
+  puzzleId: string,
+  state: unknown,
+) {
+  const puzzleModule = getPuzzleModule(typeKey);
+  const attempt = puzzleModule.schema.attemptSchema.safeParse(state);
+  if (!attempt.success) return null;
+  const answer = puzzleModule.schema.answerSchema.safeParse(
+    puzzleModule.answerFromAttempt?.(attempt.data) ?? attempt.data,
+  );
+  if (!answer.success) return null;
+  const { correct, epilogue } = await checkPuzzleAnswer(
+    typeKey,
+    puzzleId,
+    answer.data,
+  );
+  return correct ? (epilogue ?? null) : null;
+}

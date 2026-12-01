@@ -86,6 +86,13 @@ export type PuzzleTypeModule<
     /** True on a step of the Snowed-In Case, so a checker can word its epilogue for the hotel. */
     trail?: boolean,
   ): { correct: boolean; epilogue?: string | string[]; wrongParts?: WrongPart<S>[] };
+  /**
+   * Turns a saved attempt into an answer where the two differ in shape; without it the attempt is
+   * tried as the answer itself. The result is validated by `answerSchema`. Used to rebuild the epilogue of a solved puzzle.
+   */
+  answerFromAttempt?(
+    attempt: z.infer<S["attemptSchema"]>,
+  ): unknown;
   /** Per-cell check for grid types: whether `value` is the solution's value at `(row, col)`. */
   checkCell?(
     payload: z.infer<S["payloadSchema"]>,

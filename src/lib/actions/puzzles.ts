@@ -12,6 +12,7 @@ import {
 import {
   checkPuzzleAnswer,
   checkPuzzleCell,
+  getEpilogueFromState,
   getPublishedTypeKey,
   revealPuzzleCell,
 } from "@/lib/data/puzzles";
@@ -142,4 +143,20 @@ export async function revealCell(
   const attempt = await getOrCreateAttempt(user.id, puzzleId);
   await recordHint(attempt.id, "reveal_cell", parsed.data.row, parsed.data.col);
   return { ok: true, value };
+}
+
+/**
+ * The epilogue of a puzzle a signed-out player solved on this device. Their progress is local, so the
+ * server cannot confirm the solve: `state` is the attempt the browser kept, and the epilogue comes back
+ * only when that state is a correct answer. A signed-in player gets theirs with the page.
+ */
+export async function revealEpilogue(
+  puzzleId: string,
+  state: unknown,
+): Promise<string | string[] | null> {
+  if (!puzzleIdSchema.safeParse(puzzleId).success) return null;
+  if (await getCurrentUser()) return null;
+  const typeKey = await getPublishedTypeKey(puzzleId);
+  if (!typeKey) return null;
+  return getEpilogueFromState(typeKey, puzzleId, state);
 }

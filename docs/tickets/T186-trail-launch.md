@@ -3,7 +3,7 @@ id: T186
 title: "Trail launch: live cards on the home page and Desk, end-to-end spec, air-date runbook and traffic baseline"
 milestone: M9
 epic: E13
-depends_on: [T185, T188]
+depends_on: [T185, T188, T195]
 migrations: false
 requires_human: false
 preview: true

@@ -9,8 +9,10 @@ function cutAtWholeRow(
   rowSelector: string,
   panel: boolean,
   inset: number,
+  keepEnd: boolean,
 ) {
-  const atEnd = area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
+  const atEnd =
+    keepEnd && area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
   area.style.flex = "";
   area.style.height = "";
   if (!panel) return;
@@ -49,7 +51,12 @@ export function useWholeRows(
     )
       return;
     const panel = window.matchMedia(PANEL_QUERY);
-    const snap = () => cutAtWholeRow(area, limit, rowSelector, panel.matches, inset);
+    let cut = false;
+    const snap = () => {
+      // A first cut shrinks an area that was uncut, so it was never scrolled to its end: keep it at the top.
+      cutAtWholeRow(area, limit, rowSelector, panel.matches, inset, cut);
+      cut = true;
+    };
 
     snap();
     const observer = new ResizeObserver(snap);

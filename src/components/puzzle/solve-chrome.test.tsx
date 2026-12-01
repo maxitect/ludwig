@@ -9,6 +9,7 @@ const actions = vi.hoisted(() => ({
   checkAnswer: vi.fn(),
   clearState: vi.fn(),
   revealCell: vi.fn(),
+  revealEpilogue: vi.fn(),
   saveState: vi.fn(),
 }));
 vi.mock("@/lib/actions/puzzles", () => actions);
@@ -31,6 +32,7 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  actions.revealEpilogue.mockResolvedValue(null);
   actions.checkAnswer.mockResolvedValue({
     ok: true,
     result: { correct: true },
@@ -230,8 +232,19 @@ describe("SolveChrome already solved", () => {
     await userEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
     await screen.findByText(/Solved in/);
     cleanup();
+    actions.revealEpilogue.mockResolvedValue("Back again.");
     renderChrome(false);
     await screen.findByText(/Solved in/);
+    expect((await screen.findByTestId("epilogue")).textContent).toBe(
+      "Back again.",
+    );
+    expect(actions.revealEpilogue).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks nothing of the server for an epilogue when signed in", async () => {
+    renderChrome(true, { answer: "x" }, { durationMs: 83_000 });
+    await screen.findByTestId("solved-stamp");
+    expect(actions.revealEpilogue).not.toHaveBeenCalled();
   });
 
   it("saves no edit made after solving", async () => {

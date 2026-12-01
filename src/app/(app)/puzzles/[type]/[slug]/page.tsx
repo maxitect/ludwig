@@ -47,7 +47,10 @@ export default async function SolvePage({
       <TrailLeadIn slug={slug} />
       <Suspense
         fallback={
-          <div className="min-h-dvh">
+          <div
+            data-footer-pending
+            className={solveLayoutOf(type) === "board-only" ? undefined : "min-h-dvh"}
+          >
             <Walker />
           </div>
         }

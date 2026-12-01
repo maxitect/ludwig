@@ -12,7 +12,9 @@ export default function DeskPage() {
     <Suspense
       fallback={
         <DeskFrame>
-          <Walker />
+          <div className="pointer-fine:min-h-dvh">
+            <Walker />
+          </div>
           <noscript>
             <figure className={`m-0 ${HERO_HEIGHT}`}>
               <DeskStatic stacks={emptyDeskStacks()} />

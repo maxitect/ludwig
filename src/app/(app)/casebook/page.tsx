@@ -24,7 +24,13 @@ export default function CasebookPage() {
     <GridPaper className="flex-1">
       <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
         <Credit level={1} top="Your progress" bottom="Casebook" />
-        <Suspense fallback={<Walker />}>
+        <Suspense
+          fallback={
+            <div className="pointer-fine:min-h-dvh">
+              <Walker />
+            </div>
+          }
+        >
           <Casebook />
         </Suspense>
       </main>

@@ -5,6 +5,37 @@ import { Card, CardContent } from "@/components/ui/card";
 import { resendVerification, signIn } from "@/lib/actions/auth";
 import { safeRedirectPath } from "@/utils/safe-redirect-path";
 
+function SignInFields({ next, reset }: { next: string; reset: boolean }) {
+  return (
+    <div className="flex flex-col gap-5">
+      {reset && (
+        <p role="status" className="border-2 border-border p-3">
+          Your password has been reset. Sign in with the new one.
+        </p>
+      )}
+    <AuthForm
+      action={signIn}
+      sentKind="verify"
+      next={next}
+      submitLabel="Sign in"
+      fields={[
+        { name: "email", label: "Email", type: "email", autoComplete: "email" },
+        {
+          name: "password",
+          label: "Password",
+          type: "password",
+          autoComplete: "current-password",
+        },
+      ]}
+      links={[
+        { href: "/forgot-password", label: "Forgot your password?" },
+        { href: "/sign-up", label: "No account? Sign up" },
+      ]}
+    />
+    </div>
+  );
+}
+
 async function SignInForm({ searchParams }: Pick<PageProps<"/sign-in">, "searchParams">) {
   const { next, error, reset } = await searchParams;
   const safeNext = safeRedirectPath(Array.isArray(next) ? next[0] : next);
@@ -28,34 +59,7 @@ async function SignInForm({ searchParams }: Pick<PageProps<"/sign-in">, "searchP
       </div>
     );
   }
-  return (
-    <div className="flex flex-col gap-5">
-      {reset && (
-        <p role="status" className="border-2 border-border p-3">
-          Your password has been reset. Sign in with the new one.
-        </p>
-      )}
-    <AuthForm
-      action={signIn}
-      sentKind="verify"
-      next={safeNext}
-      submitLabel="Sign in"
-      fields={[
-        { name: "email", label: "Email", type: "email", autoComplete: "email" },
-        {
-          name: "password",
-          label: "Password",
-          type: "password",
-          autoComplete: "current-password",
-        },
-      ]}
-      links={[
-        { href: "/forgot-password", label: "Forgot your password?" },
-        { href: "/sign-up", label: "No account? Sign up" },
-      ]}
-    />
-    </div>
-  );
+  return <SignInFields next={safeNext} reset={Boolean(reset)} />;
 }
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
@@ -68,7 +72,13 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
             <span className="block text-lg font-light">Welcome back</span>
             <span className="block text-4xl font-bold">Sign in</span>
           </h1>
-          <Suspense fallback={<p>Loading</p>}>
+          <Suspense
+            fallback={
+              <div inert aria-hidden="true">
+                <SignInFields next={safeRedirectPath(undefined)} reset={false} />
+              </div>
+            }
+          >
             <SignInForm searchParams={searchParams} />
           </Suspense>
         </CardContent>

@@ -49,7 +49,13 @@ export default function ThisWeekPage() {
         <Credit level={1} top="This" bottom="Week" />
         <p>Two puzzles a week, every Monday.</p>
       </header>
-      <Suspense fallback={<Walker />}>
+      <Suspense
+        fallback={
+          <div className="pointer-fine:min-h-dvh">
+            <Walker />
+          </div>
+        }
+      >
         <Schedule />
       </Suspense>
     </main>

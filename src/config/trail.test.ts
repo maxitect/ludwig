@@ -3,6 +3,7 @@ import {
   AIR_DATE,
   currentAirDate,
   formatDay,
+  isCardWindowOver,
   isTeaserVisible,
   isTrailStep,
   LEAD_INS,
@@ -13,16 +14,16 @@ import {
 } from "./trail";
 
 describe("stepReleaseDate", () => {
-  it("opens steps 1 to 7 on 19 to 25 December 2026", () => {
-    expect(AIR_DATE).toBe("2026-12-25");
+  it("opens steps 1 to 7 on 20 to 26 December 2026", () => {
+    expect(AIR_DATE).toBe("2026-12-26");
     expect([1, 2, 3, 4, 5, 6, 7].map((n) => stepReleaseDate(n))).toEqual([
-      "2026-12-19",
       "2026-12-20",
       "2026-12-21",
       "2026-12-22",
       "2026-12-23",
       "2026-12-24",
       "2026-12-25",
+      "2026-12-26",
     ]);
   });
 
@@ -32,7 +33,7 @@ describe("stepReleaseDate", () => {
   });
 
   it("formats a day without the year", () => {
-    expect(formatDay("2026-12-19")).toBe("19 December");
+    expect(formatDay("2026-12-20")).toBe("20 December");
   });
 });
 
@@ -98,8 +99,16 @@ describe("the air-date override", () => {
   });
 
   it("publishes a step at London midnight of its day", () => {
-    expect(stepPublishedAt(1, "2026-12-25").toISOString()).toBe("2026-12-19T00:00:00.000Z");
+    expect(stepPublishedAt(1, "2026-12-26").toISOString()).toBe("2026-12-20T00:00:00.000Z");
     expect(stepPublishedAt(1, "2026-06-25").toISOString()).toBe("2026-06-18T23:00:00.000Z");
+  });
+});
+
+describe("isCardWindowOver", () => {
+  it("keeps the cards for 14 days after the air date, then ends", () => {
+    expect(isCardWindowOver("2026-12-10", "2026-12-26")).toBe(false);
+    expect(isCardWindowOver("2027-01-09", "2026-12-26")).toBe(false);
+    expect(isCardWindowOver("2027-01-10", "2026-12-26")).toBe(true);
   });
 });
 

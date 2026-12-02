@@ -10,7 +10,7 @@ vi.mock("@/lib/email/send", () => ({ sendEmail }));
 
 const { runTrailReminders } = await import("@/lib/email/trail-reminder");
 
-const AIR = "2026-12-25";
+const AIR = "2026-12-26";
 const baseUrl = "http://localhost:3000";
 const DAY = 86_400_000;
 const address = (name: string) => `zz-trail-${name}@e2e.test`;
@@ -52,7 +52,7 @@ describe("runTrailReminders", () => {
   it("sends once to confirmed addresses on the date, never to pending ones", async () => {
     await add("confirmed", { confirmedAt: new Date() });
     await add("pending");
-    const now = at("2026-12-19");
+    const now = at("2026-12-20");
     const first = await runTrailReminders(baseUrl, now, AIR);
     expect(first).toMatchObject({ eligible: 1, sent: 1, failed: 0 });
     expect(sendEmail).toHaveBeenCalledTimes(1);
@@ -62,7 +62,7 @@ describe("runTrailReminders", () => {
     expect((await find("confirmed"))?.remindedAt).toEqual(now);
     expect((await find("pending"))?.remindedAt).toBeNull();
 
-    const second = await runTrailReminders(baseUrl, at("2026-12-20"), AIR);
+    const second = await runTrailReminders(baseUrl, at("2026-12-21"), AIR);
     expect(second.sent).toBe(0);
     expect(sendEmail).toHaveBeenCalledTimes(1);
   });
@@ -70,10 +70,10 @@ describe("runTrailReminders", () => {
   it("leaves a failed send unrecorded and retries it on the next run", async () => {
     await add("flaky", { confirmedAt: new Date() });
     sendEmail.mockRejectedValueOnce(new Error("down"));
-    const first = await runTrailReminders(baseUrl, at("2026-12-19"), AIR);
+    const first = await runTrailReminders(baseUrl, at("2026-12-20"), AIR);
     expect(first).toMatchObject({ sent: 0, failed: 1 });
     expect((await find("flaky"))?.remindedAt).toBeNull();
-    const second = await runTrailReminders(baseUrl, at("2026-12-20"), AIR);
+    const second = await runTrailReminders(baseUrl, at("2026-12-21"), AIR);
     expect(second.sent).toBe(1);
     expect((await find("flaky"))?.remindedAt).not.toBeNull();
   });
@@ -87,9 +87,9 @@ describe("runTrailReminders", () => {
   it("deletes every row 14 days after the air date", async () => {
     await add("a", { confirmedAt: new Date(), remindedAt: new Date() });
     await add("b", { createdAt: at("2027-01-06") });
-    const day13 = await runTrailReminders(baseUrl, at("2027-01-07"), AIR);
+    const day13 = await runTrailReminders(baseUrl, at("2027-01-08"), AIR);
     expect(day13.deleted).toBe(0);
-    const day14 = await runTrailReminders(baseUrl, at("2027-01-08"), AIR);
+    const day14 = await runTrailReminders(baseUrl, at("2027-01-09"), AIR);
     expect(day14.deleted).toBe(2);
     expect(await db.select().from(trailReminders)).toEqual([]);
   });
@@ -104,11 +104,11 @@ describe("runTrailReminders", () => {
     await db
       .insert(rateLimit)
       .values(keys.map((key) => ({ key, count: 1, lastRequest: 1 })));
-    await runTrailReminders(baseUrl, at("2027-01-07"), AIR);
+    await runTrailReminders(baseUrl, at("2027-01-08"), AIR);
     expect(
       await db.select().from(rateLimit).where(like(rateLimit.key, "%zz%")),
     ).toHaveLength(3);
-    await runTrailReminders(baseUrl, at("2027-01-08"), AIR);
+    await runTrailReminders(baseUrl, at("2027-01-09"), AIR);
     const left = await db
       .select()
       .from(rateLimit)

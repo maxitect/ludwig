@@ -25,7 +25,7 @@ The trail is built and the teaser (T187) already links to it. This ticket turns 
 - **After the air date** the card stays for 14 days (the New window) and then goes; the nav entry and the route remain.
 - **End-to-end spec** `e2e/trail.spec.ts`, run with `TRAIL_AIR_DATE` in the past: the landing's states, the soft lock opening after a solve, a fact appearing in the case file, and the accusation. It solves through the same helpers the type specs use; it does not re-test each type.
 - **Air-date runbook** in `docs/research/snowed-in-case.md`: where to check for the announcement (the sources in the README's M9 section), then change the constant, merge, then the checks to run on production (the seven `published_at` values by Neon MCP, the landing's dates) and how late the change can safely be made (step 1 releases six days before the air date).
-- **Traffic baseline** in `docs/analytics.md` (create it if T177 has not): the Vercel MCP `aggregate_pageviews` calls for `/snowed-in` and the seven solve routes, and the SQL for attempts and solves per step, new accounts per day and confirmed reminder addresses (T188). Record the baseline week of 7 to 13 December in the report so the launch week has something to be compared with.
+- **Traffic baseline** in `docs/analytics.md` (create it if T177 has not): the Vercel MCP `aggregate_pageviews` calls for `/snowed-in` and the seven solve routes, and the SQL for attempts and solves per step, new accounts per day and confirmed reminder addresses (T188). Record the baseline week of 7 to 13 December in a private report outside the repo (it is public) so the launch week has something to be compared with.
 
 **Out**
 
@@ -54,6 +54,6 @@ The trail is built and the teaser (T187) already links to it. This ticket turns 
 - [ ] **AC8**: The air date was checked and the constant reflects the result.
   - _Verify (web):_ the report gives the date and time of the last search, the sources opened with their URLs, and either the announced date (with the constant set to it and the seven dates confirmed on the preview) or a statement that none of the sources gives one.
 - [ ] **AC5**: The baseline queries return data.
-  - _Verify (deploy):_ run each call and query in `docs/analytics.md` against production and paste the output for 7 to 13 December (or the days available) in the report.
+  - _Verify (deploy):_ run each call and query in `docs/analytics.md` against production for 7 to 13 December (or the days available). The repo is public, so the output stays out of it: the report says only that each returned data, and the figures go in a private report outside the repo.
 - [ ] **AC7**: Gates and the PLAN §5.3 definition of done pass.
   - _Verify (cli):_ `pnpm typecheck && pnpm lint && pnpm test && pnpm build` exits 0.

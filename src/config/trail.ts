@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { NEW_WINDOW_DAYS } from "@/config/new-puzzles";
 import { addDays, londonMidnight } from "@/utils/london-time";
 
-/** Tentative until the BBC confirms the broadcast date. Every release date in the trail follows from it. */
-export const AIR_DATE = "2026-12-25";
+/** The special airs at 9pm on this day (Boxing Day 2026). Every release date in the trail follows from it. */
+export const AIR_DATE = "2026-12-26";
 
 /** The day the teaser becomes public on production; previews and development always show it. */
 export const TEASER_DATE = "2026-12-05";
@@ -43,7 +44,7 @@ export function stepPublishedAt(step: number, airDate = currentAirDate()) {
   return londonMidnight(stepReleaseDate(step, airDate));
 }
 
-/** A `YYYY-MM-DD` as "19 December". */
+/** A `YYYY-MM-DD` as "20 December". */
 export function formatDay(date: string) {
   return dayFormat.format(new Date(`${date}T00:00:00Z`));
 }
@@ -55,6 +56,11 @@ export function isTeaserVisible(
   teaserDate = TEASER_DATE,
 ) {
   return vercelEnv !== "production" || now >= londonMidnight(teaserDate);
+}
+
+/** The home and Desk cards stay for the New window after the air date; `today` is London's `YYYY-MM-DD`. */
+export function isCardWindowOver(today: string, airDate = currentAirDate()) {
+  return today > addDays(airDate, NEW_WINDOW_DAYS);
 }
 
 /** Mrs Quill's ledger as the teaser shows it: alphabetical by surname, each line as the plot gives it. */

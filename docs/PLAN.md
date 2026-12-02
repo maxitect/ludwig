@@ -236,7 +236,7 @@ Plus **This Week**: the `weekly_pairs` seed and the `/this-week` page.
 - **Story.** A snowbound hotel on Christmas Eve and a murder in a locked room, told with grit and without gore. John "Ludwig" Taylor is the detective and the only show character. Nothing comes from the special, which has not aired.
 - **Steps.** Six clue puzzles from existing types (crossword or acrostic, cipher, spot the difference, classic gear train, reverse chess, rota), each yielding one fact, then an accusation of who, how and when. The accusation is a new puzzle type.
 - **Order.** A linear chain. The lock is soft: the landing shows a step as locked until the one before is solved, from account or local progress, but a released step's URL opens for anyone. No account is required.
-- **Release.** One step a day, the accusation on the air date. Every date derives from one constant, tentatively 25 December 2026, changed when the BBC announces the date.
+- **Release.** One step a day, the accusation on the air date. Every date derives from one constant, 26 December 2026 (confirmed, 9pm Boxing Day), changed if the broadcast moves.
 - **Name and route.** The Snowed-In Case, `/snowed-in`, a volume of its own.
 - **Preview.** The landing and steps 1 and 2 on a protected preview for the producers, from 2 December.
 - **Teaser.** From 5 December, after the producers have had the preview, `/snowed-in` is public as a teaser: the premise, the six suspects and the Room 12 engraving, linked from the home page, the Desk and the nav. Anyone can leave an email address, confirmed by double opt-in, for one reminder when the first clue opens; the addresses are deleted 14 days after the air date.

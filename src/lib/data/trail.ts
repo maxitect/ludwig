@@ -1,6 +1,10 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { isTeaserVisible, TRAIL_VOLUME } from "@/config/trail";
+import {
+  isCardWindowOver,
+  isTeaserVisible,
+  TRAIL_VOLUME,
+} from "@/config/trail";
 import { db } from "@/db";
 import { env } from "@/env";
 import { checkPuzzleAnswer } from "@/lib/data/puzzles";
@@ -29,6 +33,19 @@ export async function isTrailTeaserPublished() {
   if (open) cacheLife("max");
   else cacheLife("unpublished");
   return open;
+}
+
+/**
+ * Whether the home and Desk cards have gone. Once over it stays over, so that answer takes the `max` profile
+ * and the home page stops regenerating hourly; until then it refreshes with the steps the card counts.
+ */
+export async function isTrailCardOver() {
+  "use cache";
+  cacheTag("puzzles");
+  const over = isCardWindowOver(londonDate(new Date()));
+  if (over) cacheLife("max");
+  else cacheLife("hours");
+  return over;
 }
 
 /** The only columns the trail read selects: no payload, no subtype table and nothing marked (S). */

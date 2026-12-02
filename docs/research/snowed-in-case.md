@@ -223,13 +223,35 @@ Used on `/snowed-in` by T179, T185 and T186.
 
 - **Title:** The Snowed-In Case.
 - **Introduction (one paragraph):** Seven steps, one a day. Six are puzzles of a kind you may know from the show, and each gives John one fact about what happened in Room 12. The seventh asks you to put the facts together and name who killed Mrs Quill, how, and when. You don't need an account; sign in if you want your progress kept on every device. This is an unofficial fan piece with an original story, and it is free.
-- **A step not yet released:** "Opens {day}." where `{day}` is `formatDay(stepReleaseDate(n))`, for example "Opens 21 December." No title and no link.
+- **A step not yet released:** "Opens {day}." where `{day}` is `formatDay(stepReleaseDate(n))`, for example "Opens 22 December." No title and no link.
 - **A locked step:** "Solve step {n - 1} first." Title shown, no link.
 - **A finished trail** (shown when step 7 is solved, over the Solved stamp): "Case closed. You named Dr Nell Maddox, the old service lift and the hour between eleven and midnight, and you were right. The facts are in the case file, and the summing-up is on the accusation. Thank you for playing."
 
 ## Private preview (T181)
 
 The producers' link is a protected Vercel preview of the long-lived `trail-preview` branch, with `TRAIL_AIR_DATE` set (Preview environment, that branch only) to a past date so every built step is released. Production is unaffected. To refresh it as steps merge: `git checkout trail-preview && git merge --no-ff origin/main -m "chore(trail): refresh the producers' preview [preview]" && git push`. The head commit message must contain `[preview]`, because previews are opt-in and a push without it builds nothing. The build seeds the preview's Neon branch. Share links come from the Vercel `get_access_to_vercel_url` tool and expire.
+
+## Air-date runbook (T186)
+
+**Status.** The special airs at 9pm on Boxing Day, 26 December 2026 (confirmed by the user on 2026-12-02 from the listing; an aggregator citing Radio Times and Digital Spy, and ScreenRant, reported the same on 2026-12-01). `AIR_DATE` is `2026-12-26`; step 1 opens on 20 December and step 7 on the air date.
+
+**Where to check for a change.** The sources the README's M9 section accepts: BBC Media Centre, the BBC programme page or iPlayer listing, and the Radio Times listing. A press report citing one of them is a lead, not a source. Search at the start of any ticket that touches the trail and again before its PR.
+
+**Changing the date.** One line: `AIR_DATE` in `src/config/trail.ts`. Every release date, the teaser's "The first clue opens on...", the cards, the reminder email's send day and the 14-day deletion of reminder addresses follow from it. Update the unit tests that pin the dates (`src/config/trail.test.ts`, `src/components/trail/trail-slots.test.ts`, `src/components/trail/trail-teaser.test.tsx`, `src/lib/email/trail-reminder.test.ts`) and the dates quoted in SPEC section 7.7 and PLAN M9. Merge to `main`; the Vercel build seeds the new `published_at` values.
+
+**Checks on production after the deploy.**
+
+1. The seven release days, by Neon MCP `run_sql` on the default branch:
+   ```sql
+   select p.volume_position as step, to_char(p.published_at at time zone 'Europe/London', 'YYYY-MM-DD HH24:MI') as opens
+     from puzzles p join volumes v on v.id = p.volume_id and v.slug = 'the-snowed-in-case'
+    order by 1;
+   ```
+   Expect step 1 on the new air date minus six days and step 7 on the air date, each at 00:00 London time.
+2. The landing at `/snowed-in` (open it in a browser: production's bot protection challenges `curl`) shows "The first clue opens on {step 1's day}." and "Opens {day}." for each later unreleased step, and not the air date.
+3. The home page card says the same start date, or the count of open clues once step 1 has opened.
+
+**How late.** Step 1 releases six days before the air date, so the change must be merged and deployed before London midnight starting step 1's *current* release day; after that, a later date would move already-released steps back into the future (the seed rewrites `published_at`) and players would lose steps. A date that would release step 1 in the past or within two days is not a runbook change: stop and tell the user, because the daily release can no longer run as planned. The cards read cached data, so they can lag London midnight by up to an hour.
 
 ## Notes for the build
 

@@ -96,7 +96,7 @@ describe("generateDailies", () => {
     expect(mine).toEqual([]);
   });
 
-  it.each(["troix", "kakuro"])("regenerates a %s daily from its seed", async (typeKey) => {
+  it.each(["troix", "kakuro", "word-ladder"])("regenerates a %s daily from its seed", async (typeKey) => {
     const daily = { typeKey, from: "2099-05-01", days: 2 };
     expect(await generateDailies(db, registry, daily)).toEqual({ created: 2, skipped: 0 });
     const mine = (await verifyDailyRows()).failures.filter(({ slug }) =>

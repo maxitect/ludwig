@@ -556,7 +556,7 @@ function SolveBoard({
             tabIndex={-1}
             data-testid="solved-footer"
             className={cn(
-              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:max-h-[35dvh] touch:gap-x-4 touch:shrink-0 touch:gap-y-6 touch:overflow-y-auto",
+              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:max-h-[37dvh] touch:gap-x-4 touch:shrink-0 touch:gap-y-2 touch:py-3 touch:overflow-y-auto",
               caseFile &&
                 "panel:min-h-0 panel:panel-scroll panel:border-b-0 panel:pr-4 panel:pb-4",
               awaitingEpilogue && "panel:hidden touch:hidden",
@@ -565,7 +565,7 @@ function SolveBoard({
           >
             <div
               className={cn(
-                "relative isolate grid size-(--hole-size) shrink-0 place-items-center [--hole-size:264px] touch:[--hole-size:216px]",
+                "relative isolate grid size-(--hole-size) shrink-0 place-items-center [--hole-size:264px] touch:[--hole-size:168px]",
                 compactStamp ? "desk:[--hole-size:120px]" : "desk:[--hole-size:216px]",
               )}
             >
@@ -573,7 +573,10 @@ function SolveBoard({
               <SolvedStamp
                 delay={0.3}
                 data-testid="solved-stamp"
-                className={cn(compactStamp && "desk:border-2 desk:px-2 desk:text-3xl")}
+                className={cn(
+                  "touch:text-5xl",
+                  compactStamp && "desk:border-2 desk:px-2 desk:text-3xl",
+                )}
               />
             </div>
             <p>
@@ -605,7 +608,7 @@ function SolveBoard({
                 )}
               </div>
             ) : (
-              <>
+              <div className="flex flex-wrap gap-3 desk:basis-full">
                 {nextHref && (
                   <Button asChild variant="secondary">
                     <Link href={nextHref}>{nextLabel}</Link>
@@ -616,7 +619,7 @@ function SolveBoard({
                     {another.label}
                   </Link>
                 </Button>
-              </>
+              </div>
             )}
           </footer>
         )}

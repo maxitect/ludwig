@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { dailyPuzzles, puzzles } from "@/db/schema";
 import { dailyDifficulty, generateDailies } from "@/lib/data/daily-puzzles";
 import { registry } from "@/puzzles/registry";
+import { readDictionaryFile } from "@/puzzles/word-ladder/dictionary";
 import { londonMidnight } from "@/utils/london-time";
 import { parseOptions, UsageError } from "./generate-daily";
 import { seed } from "./seed";
@@ -34,7 +35,7 @@ const rows = () =>
 
 const contentDir = mkdtempSync(path.join(tmpdir(), "ludwig-empty-content-"));
 beforeAll(async () => {
-  await seed({ db, registry, contentDir });
+  await seed({ db, registry, contentDir, dictionary: readDictionaryFile() });
   await cleanUp();
 });
 afterAll(async () => {

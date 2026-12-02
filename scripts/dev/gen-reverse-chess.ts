@@ -12,6 +12,7 @@ import {
  *   tsx scripts/dev/gen-reverse-chess.ts random <seconds> <out.json> [seed]
  *   tsx scripts/dev/gen-reverse-chess.ts captures <seconds> <out.json> [seed]   (random play that prefers captures and promotions)
  *   tsx scripts/dev/gen-reverse-chess.ts lichess <seconds> <out.json> <games.pgn>
+ *   tsx scripts/dev/gen-reverse-chess.ts lichess-forcing <seconds> <out.json> <games.pgn>   (only captures and promotions that give check)
  */
 
 type Kept = {
@@ -22,10 +23,17 @@ type Kept = {
   mobile: number;
   trivial: boolean;
   pieces: number;
+  motif: string;
+  site?: string;
 };
 
 const [source, seconds, out, extra] = process.argv.slice(2);
 const budgetMs = Number(seconds) * 1000;
+const usage =
+  "usage: tsx scripts/dev/gen-reverse-chess.ts <random|captures|lichess|lichess-forcing> <seconds> <out.json> [seed | games.pgn]";
+if (!(budgetMs > 0) || !out || (source?.startsWith("lichess") && !extra)) {
+  throw new Error(usage);
+}
 
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -71,14 +79,38 @@ function mobilePieces(fen: string) {
   return count;
 }
 
-const stats = { tried: 0, kept: 0, ms: 0 };
+const stats = { tried: 0, kept: 0, ms: 0, games: 0 };
+let currentSite: string | undefined;
 const kept: Kept[] = [];
 const seen = new Set<string>();
 const histogram = {
   ply: {} as Record<string, number>,
   theme: {} as Record<string, number>,
   survivors: {} as Record<string, number>,
+  motif: {} as Record<string, number>,
 };
+
+/** Piece that moved, what it took or became, and whether the check is double or discovered. */
+function motifOf(fen: string, last: Move) {
+  const chess = new Chess(fen);
+  const king = chess
+    .board()
+    .flat()
+    .find((cell) => cell?.type === "k" && cell.color === chess.turn());
+  const checkers = king ? chess.attackers(king.square, last.color) : [];
+  const parts: string[] = [last.piece.toUpperCase()];
+  if (last.isEnPassant()) parts.push("en passant");
+  else if (last.captured) parts.push(`takes ${last.captured}`);
+  if (last.promotion) parts.push(`promotes to ${last.promotion}`);
+  if (last.isKingsideCastle() || last.isQueensideCastle()) parts.push("castles");
+  if (chess.inCheck()) {
+    const movedGivesCheck = checkers.includes(last.to);
+    if (checkers.length > 1) parts.push(movedGivesCheck ? "double check" : "double discovered check");
+    else if (!movedGivesCheck) parts.push("discovered check");
+    else parts.push("check");
+  }
+  return parts.join(" ");
+}
 
 function consider(fen: string, plyCount: number, last: Move) {
   stats.tried++;
@@ -103,7 +135,9 @@ function consider(fen: string, plyCount: number, last: Move) {
   const mobile = mobilePieces(fen);
   const epGiven = fen.split(" ")[3] !== "-";
   if (epGiven) themes.push("ep square shown");
-  const trivial = chess.inCheck() || mobile <= 1 || epGiven;
+  const quiet = !last.captured && !last.promotion;
+  const trivial = epGiven || mobile <= 1 || (quiet && chess.inCheck());
+  const motif = motifOf(fen, last);
   const pieces = fen.split(" ")[0].replace(/[^a-zA-Z]/g, "").length;
   stats.kept++;
   kept.push({
@@ -114,7 +148,10 @@ function consider(fen: string, plyCount: number, last: Move) {
     mobile,
     trivial,
     pieces,
+    motif,
+    site: currentSite,
   });
+  histogram.motif[motif] = (histogram.motif[motif] ?? 0) + 1;
   const band = `${Math.floor(plyCount / 10) * 10}-${Math.floor(plyCount / 10) * 10 + 9}`;
   histogram.ply[band] = (histogram.ply[band] ?? 0) + 1;
   for (const theme of themes.length ? themes : ["quiet"])
@@ -152,6 +189,7 @@ async function fromLichess(deadline: number) {
   let games = 0;
   for await (const line of lines) {
     if (performance.now() >= deadline) break;
+    if (line.startsWith("[Site ")) currentSite = line.slice(7, -2);
     if (!line.startsWith("1.")) continue;
     const chess = new Chess();
     try {
@@ -160,11 +198,14 @@ async function fromLichess(deadline: number) {
       continue;
     }
     games++;
+    stats.games = games;
     const moves = chess.history({ verbose: true });
     const replay = new Chess();
     moves.forEach((move, index) => {
       replay.move(move);
-      if (index >= 6 && index < moves.length - 1)
+      if (index < 6 || index === moves.length - 1) return;
+      const forcing = (move.captured || move.promotion) && replay.inCheck();
+      if (source === "lichess" || forcing)
         consider(fenAt(replay), index + 1, move);
     });
   }
@@ -175,8 +216,9 @@ async function main() {
   const started = performance.now();
   const deadline = started + budgetMs;
   if (source === "random" || source === "captures") fromRandomPlay(deadline);
-  else if (source === "lichess") await fromLichess(deadline);
-  else throw new Error("source must be random or lichess");
+  else if (source === "lichess" || source === "lichess-forcing")
+    await fromLichess(deadline);
+  else throw new Error(usage);
   stats.ms = performance.now() - started;
   const minutes = stats.ms / 60000;
   const nonTrivial = kept.filter((k) => !k.trivial).length;
@@ -185,6 +227,10 @@ async function main() {
       {
         source,
         seconds: Math.round(stats.ms / 1000),
+        games: stats.games,
+        keptPer1000Games: stats.games
+          ? Number(((stats.kept * 1000) / stats.games).toFixed(2))
+          : undefined,
         tried: stats.tried,
         kept: stats.kept,
         triedPerMin: Math.round(stats.tried / minutes),

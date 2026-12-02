@@ -271,3 +271,28 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T188](./done/T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |
 | [T194](./done/T194-trail-theme-pass.md) | Trail theme pass: every word a trail player sees fits the snowed-in hotel and the plot (rota site wording first) | T182, T183, T184 | | | done |
 | [T195](./done/T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | done |
+
+## M10: Quick play
+
+User request (2026-12-02): choosing from the library is too much thinking for a visitor who only wants to start; give them one button for any puzzle and shortcuts for the popular kinds. Research and design in [`docs/research/quick-play.md`](../research/quick-play.md) (PLAN §3 M10). Order: T202 first, then T203 and T204 in parallel.
+
+| ID | Title | Depends on | Mig | Human | Status |
+|---|---|---|---|---|---|
+| [T202](./T202-quick-play-picker-and-route.md) | Quick play: the picker, the `pickPuzzle` action and the `/play` route | — | | | todo |
+| [T203](./T203-quick-play-entry-points.md) | Quick play entry points: a Play button in the header, kinds on the Collection, type pages, the Desk and home-screen shortcuts | T202 | | | todo |
+| [T204](./T204-solved-footer-play-another.md) | Solved footer: "Another crossword", one press from a solve to the next puzzle of the kind | T202 | | | todo |
+
+## M11: Dailies for the popular types
+
+User request (2026-12-02): a daily for the popular types, with a year of puzzles ready and hidden until their dates. Background in [`docs/research/quick-play.md`](../research/quick-play.md) §8 (PLAN §3 M11). Order: T205 first (migration). T210, T211 and T212 need nothing and can start at once. T206, T208 and T209 follow T205. **T207 waits for the user's verdict on T206's 30 crosswords.**
+
+| ID | Title | Depends on | Mig | Human | Status |
+|---|---|---|---|---|---|
+| [T205](./T205-authored-dailies-plumbing.md) | Authored dailies: a content file can be the daily of a date, hidden until that day | — | ✔ | | todo |
+| [T206](./T206-mini-crossword-pipeline.md) | Daily Mini crossword: the authoring pipeline and the first 30, for the user to judge | T205 | | ✔ | todo |
+| [T207](./T207-mini-crossword-year.md) | Daily Mini crossword: the rest of the year (335 more), in reviewed batches | T206 | | ✔ | todo |
+| [T208](./T208-daily-anagrams.md) | Daily anagram: a year of dated anagrams | T205 | | ✔ | todo |
+| [T209](./T209-daily-chess-problems.md) | Daily chess problem: a year of mates from the Lichess puzzle database | T205 | | | todo |
+| [T210](./T210-word-ladder-generator-daily.md) | Word ladder generator, and a generated daily word ladder | — | | | todo |
+| [T211](./T211-gear-train-generator-daily.md) | Classic gear train generator, and a generated daily gear train | — | | | todo |
+| [T212](./T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | todo |

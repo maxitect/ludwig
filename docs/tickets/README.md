@@ -278,7 +278,7 @@ User request (2026-12-02): choosing from the library is too much thinking for a 
 
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
-| [T202](./T202-quick-play-picker-and-route.md) | Quick play: the picker, the `pickPuzzle` action and the `/play` route | — | | | todo |
+| [T202](./done/T202-quick-play-picker-and-route.md) | Quick play: the picker, the `pickPuzzle` action and the `/play` route | — | | | done |
 | [T203](./T203-quick-play-entry-points.md) | Quick play entry points: a Play button in the header, kinds on the Collection, type pages, the Desk and home-screen shortcuts | T202 | | | todo |
 | [T204](./T204-solved-footer-play-another.md) | Solved footer: "Another crossword", one press from a solve to the next puzzle of the kind | T202 | | | todo |
 
@@ -293,9 +293,10 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T207](./T207-mini-crossword-year.md) | Daily Mini crossword: the rest of the year (335 more), in reviewed batches | T206 | | ✔ | todo |
 | [T208](./T208-daily-anagrams.md) | Daily anagram: a year of dated anagrams | T205 | | ✔ | todo |
 | [T209](./T209-daily-chess-problems.md) | Daily chess problem: a year of mates from the Lichess puzzle database | T205 | | | todo |
-| [T210](./T210-word-ladder-generator-daily.md) | Word ladder generator, and a generated daily word ladder | — | | | todo |
-| [T211](./T211-gear-train-generator-daily.md) | Classic gear train generator, and a generated daily gear train | — | | | todo |
-| [T212](./T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | todo |
+| [T210](./done/T210-word-ladder-generator-daily.md) | Word ladder generator, and a generated daily word ladder | — | | | done |
+| [T211](./done/T211-gear-train-generator-daily.md) | Classic gear train generator, and a generated daily gear train | — | | | done |
+| [T212](./done/T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | done |
+| [T216](./T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | todo |
 
 ## M12: Desk restyle
 
@@ -304,5 +305,5 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
 | [T213](./T213-paper-cards-with-previews.md) | Puzzle cards: paper with the puzzle's preview, and the blue book cover retired | — | | | todo |
-| [T214](./T214-working-desk-spike.md) | Spike: a working Desk scene (previews on sheets, picking up and sifting a pile, props modelled properly) | — | | | todo |
+| [T214](./done/T214-working-desk-spike.md) | Spike: a working Desk scene (previews on sheets, picking up and sifting a pile, props modelled properly) | — | | | done |
 | [T215](./T215-working-desk-build.md) | The working Desk: the hero becomes the way into your puzzles | T213, T214 | | | todo |

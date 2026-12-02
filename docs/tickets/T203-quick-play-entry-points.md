@@ -46,6 +46,7 @@ Every entry point is a plain `<Link prefetch={false}>` to `/play` or `/play/<kin
 - This ticket touches the shell, so the ticket gate runs `landing-walls.spec.ts` and `desktop-layout.spec.ts` (INSTRUCTIONS §2.1). Both must be in the Gates line.
 - Design system: tokens only, no rounded corners (`.claude/rules/design-system.md`). Tap targets at least 44px under `touch` (T117).
 - Manifest shortcuts: `MetadataRoute.Manifest` in `node_modules/next/dist/docs/`; reuse the existing icons.
+- **Kind labels use the plain name** (user, 2026-12-02): a type-key kind is labelled from its key ("Word search", "Gears"), as T202 built it, not the type's display name ("The Fob-Off", "The Gear Puzzle"). Type-page Play buttons follow the same rule.
 
 ## Acceptance criteria
 

@@ -244,6 +244,30 @@ Plus **This Week**: the `weekly_pairs` seed and the `/this-week` page.
 
 **Exit criteria:** the whole trail can be played signed out on production from step 1's release date, and the accusation opens on the air date.
 
+### M10: Quick play
+
+**Goal.** A visitor starts a puzzle without choosing one: a Play button on every page, shortcuts for five kinds (crossword, sudoku, word games, chess, gears), and "Another crossword" after a solve. The pick is an unsolved puzzle near the player's level, from account or local progress, and nothing new is tracked. Research and design: `docs/research/quick-play.md`.
+
+**Decisions (2026-12-02).**
+
+- **Beside the library, not instead of it.** Choice overload is strongest for visitors with no preference; the Collection stays for the rest.
+- **A static `/play` page and a Server Action, not a redirecting route handler,** because a signed-out player's progress is in `localStorage`.
+- **A manual next, a visible end, no loss-framed prompts.** No auto-advance, and a finished kind says so.
+
+**Exit criteria:** on production, a signed-out visitor reaches a puzzle they have not solved in one press from any page, and in one press again after solving it.
+
+### M11: Dailies for the popular types
+
+**Goal.** A daily for the types people play most, with a year ready ahead and each puzzle hidden until its date: the Mini crossword, the anagram and the chess problem as dated content, the word ladder and the classic gear train from new generators, and a spike on whether Reverse Chess can be generated. Background in `docs/research/quick-play.md` §8.
+
+**Decisions (2026-12-02).**
+
+- **Generated where no text is needed, authored where it is.** Authored dailies are content files with a `daily` date and go through the same seed and verify as everything else.
+- **Thirty Minis before three hundred.** The user judges the first 30 crosswords before the rest are written.
+- **No model at build or run time.** Clues and hints are authored text in the repository.
+
+**Exit criteria:** on production, each of the five types shows today's daily on its shelf and on the Desk, and `daily_puzzles` holds at least 365 days ahead for each.
+
 **Exit criteria:** T118's acceptance criteria hold on production.
 
 ---
@@ -335,6 +359,8 @@ Each epic below becomes a set of tickets. The candidate tickets are only a start
 | **E11 Radio Times set** | M6 | Sudoku region variants. Chess problem. Railroad. Star battle. Troix. Circle9. Word wheel. Detective scene engine and UI. Detective scene artwork and content. Killer and XV sudoku. Nonogram. Kakuro. Fillomino. Norinori. Reflections. Generator research (KrazyDad blog). Deterministic generator pipeline |
 | **E12 Mobile and PWA** | M5, M7 | PWA baseline. Solve mode. `PuzzleKeyboard`. Crossword on phones. Keyboard for the other typed types. Touch pass. Service worker and offline |
 | **E13 Trails** | M9 | Teaser and reminder sign-up. Trail design. Air-date anchor, volume and landing. Accusation type. Clue-step content. Finale and case file. Private preview. Launch |
+| **E14 Quick play** | M10 | Picker, action and `/play` route. Entry points (header, Collection, type pages, Desk, manifest). Solved-footer "another" button |
+| **E15 Dailies for popular types** | M11 | Authored-daily plumbing. Mini crossword pipeline and first 30. Mini crossword year. Anagram year. Chess problems from Lichess. Word ladder generator. Gear train generator. Reverse Chess generation spike |
 
 **Ticket template:** context (with a link to the spec section), scope (in and out), acceptance criteria (testable), docs to read (Next, library), test plan, dependencies.
 

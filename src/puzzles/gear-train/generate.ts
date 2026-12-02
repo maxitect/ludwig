@@ -142,7 +142,13 @@ function generateV1(seed: string, difficulty: Difficulty) {
       const found = solve(board, 2);
       if (found.length === 0) return null;
       if (found.length === 1) {
-        return { content: { ...board, solution: found[0] }, difficulty };
+        const bolts = [...board.bolts].sort(
+          (a, b) => a.row - b.row || a.col - b.col,
+        );
+        return {
+          content: { ...board, bolts, solution: found[0] },
+          difficulty,
+        };
       }
       if (board.bolts.length >= level.maxBolts) return null;
       const rival =

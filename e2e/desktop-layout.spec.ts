@@ -173,7 +173,7 @@ const overlappingCells = (page: Page) =>
   });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`fits ${viewport.width}x${viewport.height}`, () => {
+  test.describe(`fits ${viewport.width}x${viewport.height}`, { tag: "@visual" }, () => {
     test.use({ viewport });
 
     for (const rep of REPRESENTATIVES) {
@@ -665,7 +665,7 @@ const measurePanel = (page: Page, checkLabel = "Check") =>
   }, checkLabel);
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`panel rules ${viewport.width}x${viewport.height}`, () => {
+  test.describe(`panel rules ${viewport.width}x${viewport.height}`, { tag: "@visual" }, () => {
     test.use({ viewport });
 
     for (const rep of [...REPRESENTATIVES, ...LARGE_CASES]) {
@@ -765,7 +765,7 @@ const inViewport = (page: Page, selector: string) =>
   }, selector);
 
 for (const viewport of [...VIEWPORTS, { width: 1440, height: 1000 }]) {
-  test.describe(`AC5: blocks open at first read without scrolling at ${viewport.width}x${viewport.height}`, () => {
+  test.describe(`AC5: blocks open at first read without scrolling at ${viewport.width}x${viewport.height}`, { tag: "@visual" }, () => {
     test.use({ viewport });
 
     test("rota canteen-queue: the incident sheet and the five headers", async ({ page }) => {
@@ -894,7 +894,7 @@ test.describe("AC6: a failed check opens the section with the wrong part", () =>
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`AC7: classic gears at ${viewport.width}x${viewport.height}`, () => {
+  test.describe(`AC7: classic gears at ${viewport.width}x${viewport.height}`, { tag: "@visual" }, () => {
     test.use({ viewport });
 
     const diagramMin = viewport.width === 1440 ? 576 : 474;
@@ -1028,7 +1028,7 @@ const measureSolved = (page: Page) =>
   });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`AC9: the solved footer at ${viewport.width}x${viewport.height}`, () => {
+  test.describe(`AC9: the solved footer at ${viewport.width}x${viewport.height}`, { tag: "@visual" }, () => {
     test.use({ viewport });
 
     test("every panel and board-only type shows its stamp, time and next link, and nothing scrolls", async ({ page }) => {

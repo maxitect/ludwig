@@ -146,6 +146,9 @@ export function PreviewRaster() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [palette, embed]);
 
+  useEffect(() => () => Object.values(textures).forEach((texture) => texture.dispose()), [textures]);
+  useEffect(() => () => probes.forEach((texture) => texture.dispose()), [probes]);
+
   async function measure() {
     setReport([]);
     for (const scale of [SCALE, 4]) {

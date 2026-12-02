@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { BasicShadowMap, type Camera } from "three";
 import { AZIMUTH, ELEVATION } from "@/components/three/iso";
 import type { Palette } from "@/components/three/palette";
@@ -19,21 +19,27 @@ export function place(camera: Camera, azimuth = AZIMUTH) {
   camera.lookAt(0, 0.3, 0);
 }
 
+const Zoom = createContext(100);
+
+/** Screen pixels per world unit under the fitted camera, so a line can be given a width in pixels. */
+export const useZoom = () => useContext(Zoom);
+
 /** Frames the Desk's fixed iso camera to a world width and height, re-fitting when the canvas resizes. */
-function Rig({ frame }: { frame: { width: number; height: number } }) {
+function Rig({ frame, children }: { frame: { width: number; height: number }; children: ReactNode }) {
   const get = useThree((state) => state.get);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
+  const zoom = Math.min(size.width / frame.width, size.height / frame.height);
   useEffect(() => {
     const { camera } = get();
-    camera.zoom = Math.min(size.width / frame.width, size.height / frame.height);
+    camera.zoom = zoom;
     camera.near = 0.1;
     camera.far = 80;
     camera.updateProjectionMatrix();
     place(camera);
     invalidate();
-  }, [get, size.width, size.height, frame.width, frame.height, invalidate]);
-  return null;
+  }, [get, zoom, invalidate]);
+  return <Zoom value={zoom}>{children}</Zoom>;
 }
 
 /** The desk mat, the one hard-shadow light and the shadow-catching plane every spike scene shares. */
@@ -94,8 +100,7 @@ export function SpikeCanvas({
       raycaster={{ params: { Line: { threshold: 0.01 }, Points: { threshold: 0.01 }, Mesh: {}, LOD: {}, Sprite: {} } }}
       {...rest}
     >
-      <Rig frame={frame} />
-      {children}
+      <Rig frame={frame}>{children}</Rig>
     </Canvas>
   );
 }

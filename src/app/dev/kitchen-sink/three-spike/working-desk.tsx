@@ -14,7 +14,7 @@ import { DeskBase, SpikeCanvas } from "./scene-kit";
 import { drawSheet } from "./sheet-art";
 import { textureOf } from "./rasterise";
 
-const SHEET = { width: 2.4, depth: 1.8, thickness: 0.03 } as const;
+const SHEET = { width: 2.4, depth: 1.8, thickness: 0.016 } as const;
 const PILE = { x: 0.2, z: 0.3 } as const;
 /** The measured hand: one sheet at this share of the canvas, tilted this far, in this long. */
 export const HAND = {
@@ -23,7 +23,11 @@ export const HAND = {
   tilt: (8 * Math.PI) / 180,
   roll: (1.5 * Math.PI) / 180,
   duration: 200,
-  peek: { right: 14, down: 10, depth: 0.08, visible: 3 },
+  /** The front sheet leads on the way up and lands last on the way down, each sheet this much apart, so the pile trails like paper and never passes through itself. */
+  stagger: 16,
+  peek: { right: 14, down: 10, depth: 0.08, visible: 3, fan: (0.9 * Math.PI) / 180 },
+  /** The hard offset shadow each held sheet throws on the one behind, in pixels: `paper-sheet`'s `3px 3px 0`. */
+  cast: 3,
 } as const;
 const COUNT = FIXTURES.length;
 
@@ -33,43 +37,51 @@ type Hold = { held: boolean; index: number };
 const ease = (u: number) => 1 - (1 - u) ** 3;
 const quarter = new Quaternion().setFromEuler(new Euler(Math.PI / 2, 0, 0));
 
-function deskPose(i: number, out: Pose) {
-  const yaw = Math.sin((i + 1) * 12.9898) * 0.09;
-  out.position.set(PILE.x, (COUNT - 1 - i + 0.5) * SHEET.thickness, PILE.z);
-  out.quaternion.setFromEuler(new Euler(0, yaw, 0));
+/** Where sheet `i` lies on the desk: the sheet last at the front is on top, the ones leafed past it at the bottom. */
+function deskPose(i: number, index: number, out: Pose) {
+  const seed = i + 1;
+  const rank = (i - index + COUNT) % COUNT;
+  out.position.set(
+    PILE.x + Math.sin(seed * 78.233) * 0.04,
+    (COUNT - 1 - rank + 0.5) * SHEET.thickness,
+    PILE.z + Math.sin(seed * 37.719) * 0.03,
+  );
+  out.quaternion.setFromEuler(euler.set(0, Math.sin(seed * 12.9898) * 0.09, 0));
   out.scale = 1;
 }
 
-/** Where sheet `i` goes when held: the front sheet faces the camera, the rest are stacked behind it or set aside to its left. */
+const right = new Vector3();
+const up = new Vector3();
+const forward = new Vector3();
+const euler = new Euler();
+const turn = new Quaternion();
+
+/** The held front sheet's width in pixels: `HAND`'s share of the canvas. */
+const heldWidth = (size: { width: number; height: number }) =>
+  Math.min(HAND.widthShare * size.width, HAND.heightShare * size.height * (SHEET.width / SHEET.depth));
+
+/** Where sheet `i` goes when held: the front sheet faces the camera, the rest fan out behind it or are set aside to its left. The fan as a whole is centred. */
 function heldPose(i: number, index: number, camera: Camera, size: { width: number; height: number }, zoom: number, out: Pose) {
-  const px =
-    Math.min(HAND.widthShare * size.width, HAND.heightShare * size.height * (SHEET.width / SHEET.depth));
+  const px = heldWidth(size);
   const unit = 1 / zoom;
-  const right = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-  const up = new Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
-  const forward = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-  out.position.copy(camera.position).addScaledVector(forward, 12);
+  const { peek } = HAND;
+  right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+  up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
+  const fanned = Math.min(COUNT - 1 - index, peek.visible);
+  const steps = Math.min(Math.abs(i - index), peek.visible);
+  const across = i < index ? -(px + 8) : peek.right * steps;
+  out.position
+    .copy(camera.position)
+    .addScaledVector(forward, 12 + peek.depth * steps)
+    .addScaledVector(right, (across - (peek.right * fanned) / 2) * unit)
+    .addScaledVector(up, (-peek.down * steps + (peek.down * fanned) / 2) * unit);
   out.scale = px / (SHEET.width * zoom);
-  const tilt = new Quaternion().setFromEuler(new Euler(-HAND.tilt, 0, HAND.roll + (i - index) * 0.01));
-  out.quaternion.copy(camera.quaternion).multiply(tilt).multiply(quarter);
-  if (i > index) {
-    const j = Math.min(i - index, HAND.peek.visible);
-    out.position
-      .addScaledVector(right, HAND.peek.right * j * unit)
-      .addScaledVector(up, -HAND.peek.down * j * unit)
-      .addScaledVector(forward, HAND.peek.depth * j);
-    out.quaternion.copy(camera.quaternion).multiply(new Quaternion().setFromEuler(new Euler(-HAND.tilt, 0, HAND.roll))).multiply(quarter);
-  } else if (i < index) {
-    const k = Math.min(index - i, HAND.peek.visible);
-    out.position
-      .addScaledVector(right, -(px + 8) * unit)
-      .addScaledVector(up, -HAND.peek.down * k * unit)
-      .addScaledVector(forward, HAND.peek.depth * k);
-    out.quaternion.copy(camera.quaternion).multiply(new Quaternion().setFromEuler(new Euler(-HAND.tilt, 0, HAND.roll + 0.1 * k))).multiply(quarter);
-  }
+  const roll = HAND.roll + (i < index ? 0.1 * steps : -peek.fan * steps);
+  out.quaternion.copy(camera.quaternion).multiply(turn.setFromEuler(euler.set(-HAND.tilt, 0, roll))).multiply(quarter);
 }
 
-type Anim = { from: Pose; at: number; key: string };
+type Anim = { from: Pose; at: number; key: string; held: boolean };
 
 /** The pile: six sheets that tween (about 200 ms, ease-out) between lying on the desk and being held, rendering on demand. */
 function Pile({
@@ -92,6 +104,7 @@ function Pile({
   const groups = useRef<(Group | null)[]>([]);
   const shadows = useRef<(Group | null)[]>([]);
   const anims = useRef<Anim[]>([]);
+  const casting = useRef<boolean[]>([]);
   const invalidate = useThree((state) => state.invalidate);
   const scratch = useMemo<Pose>(() => ({ position: new Vector3(), quaternion: new Quaternion(), scale: 1 }), []);
   const current = useRef<Pose[]>(
@@ -113,17 +126,20 @@ function Pile({
       if (!group) continue;
       const cur = current.current[i];
       if (hold.held) heldPose(i, hold.index, state.camera, state.size, zoom, scratch);
-      else deskPose(i, scratch);
+      else deskPose(i, hold.index, scratch);
       let anim = anims.current[i];
       if (!anim) {
-        anim = anims.current[i] = { from: { position: scratch.position.clone(), quaternion: scratch.quaternion.clone(), scale: scratch.scale }, at: -1e9, key };
+        anim = anims.current[i] = { from: { position: scratch.position.clone(), quaternion: scratch.quaternion.clone(), scale: scratch.scale }, at: -1e9, key, held: hold.held };
       }
       if (anim.key !== key) {
         anim.from = { position: cur.position.clone(), quaternion: cur.quaternion.clone(), scale: cur.scale };
-        anim.at = now;
+        const steps = Math.min(Math.abs(i - hold.index), HAND.peek.visible);
+        const order = hold.held ? steps : HAND.peek.visible - steps;
+        anim.at = now + (anim.held === hold.held || duration === 0 ? 0 : HAND.stagger * order);
         anim.key = key;
+        anim.held = hold.held;
       }
-      const u = duration === 0 ? 1 : Math.min(1, (now - anim.at) / duration);
+      const u = duration === 0 ? 1 : Math.min(1, Math.max(0, (now - anim.at) / duration));
       const e = ease(u);
       cur.position.lerpVectors(anim.from.position, scratch.position, e);
       cur.quaternion.slerpQuaternions(anim.from.quaternion, scratch.quaternion, e);
@@ -132,7 +148,18 @@ function Pile({
       group.quaternion.copy(cur.quaternion);
       group.scale.setScalar(cur.scale);
       const shadow = shadows.current[i];
-      if (shadow) shadow.scale.setScalar(hold.held && i === hold.index ? 1 : 0.0001);
+      if (shadow) {
+        const offset = HAND.cast / (zoom * cur.scale);
+        shadow.position.set(offset, -SHEET.thickness, offset);
+        shadow.visible = hold.held && u === 1;
+      }
+      const resting = !hold.held && u === 1;
+      if (casting.current[i] !== resting) {
+        casting.current[i] = resting;
+        group.traverse((node) => {
+          node.castShadow = resting;
+        });
+      }
       if (u < 1) moving = true;
     }
     if (moving) state.invalidate();
@@ -159,9 +186,9 @@ function Pile({
             ref={(node) => {
               shadows.current[i] = node;
             }}
-            scale={0.0001}
+            visible={false}
           >
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.05, -0.02, 0.05]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]}>
               <planeGeometry args={[SHEET.width, SHEET.depth]} />
               <meshBasicMaterial color={palette.cast} transparent opacity={palette.castOpacity} />
             </mesh>
@@ -202,25 +229,35 @@ export function WorkingDesk() {
     };
   }, [palette, textures.length]);
 
-  const pickUp = useCallback((index = 0) => setHold({ held: true, index }), []);
+  useEffect(() => () => textures.forEach((texture) => texture.dispose()), [textures]);
+
+  const pickUp = useCallback((index?: number) => setHold((state) => ({ held: true, index: index ?? state.index })), []);
   const putDown = useCallback(() => {
     setHold((state) => ({ ...state, held: false }));
   }, []);
   const flip = useCallback((step: 1 | -1) => setHold((state) => ({ ...state, index: Math.min(COUNT - 1, Math.max(0, state.index + step)) })), []);
 
+  /** In the link list the focused link is the front sheet, so an arrow key moves focus and focus does the sifting. */
+  const step = (by: 1 | -1) => {
+    const items = Array.from(links.current?.querySelectorAll("a") ?? []);
+    const at = items.findIndex((item) => item === document.activeElement);
+    if (at < 0) flip(by);
+    else items[at + by]?.focus();
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") putDown();
     else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
-      if (hold.held) flip(1);
-      else pickUp(0);
+      if (hold.held) step(1);
+      else pickUp();
     } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       event.preventDefault();
-      if (hold.held) flip(-1);
+      if (hold.held) step(-1);
     } else if ((event.key === "Enter" || event.key === " ") && event.target === event.currentTarget) {
       event.preventDefault();
       if (hold.held) putDown();
-      else pickUp(0);
+      else pickUp();
     }
   };
 
@@ -255,13 +292,13 @@ export function WorkingDesk() {
               <planeGeometry args={[40, 40]} />
               <meshBasicMaterial visible={false} />
             </mesh>
-            <Pencil palette={palette} position={[-2.6, 0.07, 1.4]} rotation={[0, 0.5, 0]} />
+            <Pencil palette={palette} position={[-2.6, 0, 1.4]} rotation={[0, 0.5, 0]} />
             <Pile
               palette={palette}
               textures={textures}
               hold={hold}
               duration={reduce ? 0 : HAND.duration}
-              onPress={() => pickUp(0)}
+              onPress={pickUp}
               onFlip={flip}
               onFrame={(ms) => frames.current.push(ms)}
             />
@@ -296,7 +333,7 @@ export function WorkingDesk() {
         </ul>
       </nav>
       <div className="flex flex-wrap gap-2 text-sm">
-        <button className="border-2 border-border px-2" onClick={() => pickUp(0)}>Pick up</button>
+        <button className="border-2 border-border px-2" onClick={() => pickUp()}>Pick up</button>
         <button className="border-2 border-border px-2" onClick={() => flip(-1)}>Previous</button>
         <button className="border-2 border-border px-2" onClick={() => flip(1)}>Next</button>
         <button className="border-2 border-border px-2" onClick={putDown}>Put down</button>

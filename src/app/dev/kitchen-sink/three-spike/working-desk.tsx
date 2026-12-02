@@ -81,7 +81,7 @@ function heldPose(i: number, index: number, camera: Camera, size: { width: numbe
   out.quaternion.copy(camera.quaternion).multiply(turn.setFromEuler(euler.set(-HAND.tilt, 0, roll))).multiply(quarter);
 }
 
-type Anim = { from: Pose; at: number; key: string; held: boolean };
+type Anim = { from: Pose; at: number; key: string; held: boolean; leafing: boolean };
 
 /** The pile: six sheets that tween (about 200 ms, ease-out) between lying on the desk and being held, rendering on demand. */
 function Pile({
@@ -129,13 +129,14 @@ function Pile({
       else deskPose(i, hold.index, scratch);
       let anim = anims.current[i];
       if (!anim) {
-        anim = anims.current[i] = { from: { position: scratch.position.clone(), quaternion: scratch.quaternion.clone(), scale: scratch.scale }, at: -1e9, key, held: hold.held };
+        anim = anims.current[i] = { from: { position: scratch.position.clone(), quaternion: scratch.quaternion.clone(), scale: scratch.scale }, at: -1e9, key, held: hold.held, leafing: false };
       }
       if (anim.key !== key) {
         anim.from = { position: cur.position.clone(), quaternion: cur.quaternion.clone(), scale: cur.scale };
         const steps = Math.min(Math.abs(i - hold.index), HAND.peek.visible);
         const order = hold.held ? steps : HAND.peek.visible - steps;
-        anim.at = now + (anim.held === hold.held || duration === 0 ? 0 : HAND.stagger * order);
+        anim.leafing = anim.held === hold.held;
+        anim.at = now + (anim.leafing || duration === 0 ? 0 : HAND.stagger * order);
         anim.key = key;
         anim.held = hold.held;
       }
@@ -151,7 +152,7 @@ function Pile({
       if (shadow) {
         const offset = HAND.cast / (zoom * cur.scale);
         shadow.position.set(offset, -SHEET.thickness, offset);
-        shadow.visible = hold.held && u === 1;
+        shadow.visible = hold.held && (u === 1 || anim.leafing);
       }
       const resting = !hold.held && u === 1;
       if (casting.current[i] !== resting) {

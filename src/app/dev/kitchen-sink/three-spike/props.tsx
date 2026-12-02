@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   BackSide,
   BoxGeometry,
@@ -185,6 +185,7 @@ export function Inked({ geometry, colour, line, outline = "both", receive = true
     () => (outline === "edges" ? null : hullGeometry(geometry, thickness, floor)),
     [geometry, outline, thickness, floor],
   );
+  useEffect(() => () => hull?.dispose(), [hull]);
   return (
     <group {...group}>
       <mesh geometry={geometry} castShadow receiveShadow={receive}>

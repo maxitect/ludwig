@@ -38,6 +38,17 @@ describe("gear train generator", () => {
     expect(cogs).toEqual([...cogs].sort((a, b) => a - b));
     expect(cogs[0]).toBeLessThan(cogs[4]);
   });
+
+  it("rarely repeats a board within a difficulty", () => {
+    for (const difficulty of difficulties) {
+      const boards = Array.from({ length: 100 }, (_, index) =>
+        JSON.stringify(
+          gearTrainGenerators[1](`variety-${index}`, difficulty).content,
+        ),
+      );
+      expect(new Set(boards).size).toBeGreaterThanOrEqual(85);
+    }
+  });
 });
 
 describe("gear train property", () => {

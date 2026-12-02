@@ -28,8 +28,16 @@ const right = (
   side: "kingside" | "queenside",
 ): PositionGoal => ({ kind: "castling_right", ...text, colour, side });
 
-/** The search `goalChains` replaced, without the goal: every chain of `length` retro moves with its last prior. */
+const chainCache = new Map<string, ReturnType<typeof computeChains>>();
 function allChains(fen: string, length: number) {
+  const key = `${fen}|${length}`;
+  const cached = chainCache.get(key) ?? computeChains(fen, length);
+  chainCache.set(key, cached);
+  return cached;
+}
+
+/** The search `goalChains` replaced, without the goal: every chain of `length` retro moves with its last prior. */
+function computeChains(fen: string, length: number) {
   const found: { chain: Retro[]; prior: string }[] = [];
   const walk = (position: string, chain: Retro[]) => {
     if (chain.length === length) {
@@ -124,15 +132,6 @@ const DEEP_CASES: [name: string, fen: string, goal: PositionGoal][] = [
   ["promoted pawn count", SMALL_PROMOTED, count("white", "pawn", 4)],
 ];
 
-const deepChains = (() => {
-  const cache = new Map<string, ReturnType<typeof allChains>>();
-  return (fen: string, depth: number) => {
-    const key = `${fen}|${depth}`;
-    if (!cache.has(key)) cache.set(key, allChains(fen, depth));
-    return cache.get(key) ?? [];
-  };
-})();
-
 describe("goalChains", () => {
   it.each(CASES)(
     "AC1: matches the exhaustive search: %s",
@@ -147,7 +146,7 @@ describe("goalChains", () => {
     { timeout: 30_000 },
     (_name, fen, goal) => {
       for (const depth of [1, 2, 3]) {
-        const exhaustive = deepChains(fen, depth)
+        const exhaustive = allChains(fen, depth)
           .filter(({ prior }) => satisfiesGoal(prior, goal))
           .map(({ chain }) => chain);
         expect(keys(goalChains(fen, depth, goal, Infinity))).toEqual(

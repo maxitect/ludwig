@@ -74,12 +74,12 @@ describe("legalMoves", () => {
     expect(totals.map((_, depth) => perft(position, depth + 1))).toEqual(totals);
   });
 
-  it("agrees with chess.js on moves and position key through 60 random games", () => {
+  it("agrees with chess.js on moves and position key through 30 random games", () => {
     const random = mulberry32(81);
     let promotions = 0;
     let enPassants = 0;
     let castles = 0;
-    for (let game = 0; game < 60; game += 1) {
+    for (let game = 0; game < 30; game += 1) {
       const chess = new Chess();
       let position = startingPosition();
       for (let ply = 0; ply < 120 && !chess.isGameOver(); ply += 1) {

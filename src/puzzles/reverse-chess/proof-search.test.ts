@@ -10,8 +10,15 @@ import {
 } from "./forward-moves";
 import { proofGames } from "./proof-search";
 
-/** Every distinct end position of a game of `plies` moves, with the number of games that reach it. No pruning is involved. */
+const exactCache = new Map<number, ReturnType<typeof computeExactCounts>>();
 function exactCounts(plies: number) {
+  const cached = exactCache.get(plies) ?? computeExactCounts(plies);
+  exactCache.set(plies, cached);
+  return cached;
+}
+
+/** Every distinct end position of a game of `plies` moves, with the number of games that reach it. No pruning is involved. */
+function computeExactCounts(plies: number) {
   let layer = new Map([[memoKey(startingPosition()), { position: startingPosition(), games: 1 }]]);
   for (let ply = 0; ply < plies; ply += 1) {
     const next = new Map<string, { position: Position; games: number }>();

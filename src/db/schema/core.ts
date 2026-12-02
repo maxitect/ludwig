@@ -145,7 +145,7 @@ export const dailyPuzzles = pgTable(
     typeKey: text("type_key").notNull(),
     date: date("date", { mode: "string" }).notNull(),
     puzzleId: uuid("puzzle_id").notNull(),
-    generatorVersion: smallint("generator_version").notNull(),
+    generatorVersion: smallint("generator_version"),
   },
   (table) => [
     primaryKey({ columns: [table.typeKey, table.date] }),

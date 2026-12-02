@@ -1,7 +1,7 @@
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
-import { and, count, eq, inArray, notExists, notInArray, or, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, notExists, notInArray, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as defaultLookups from "../content/lookups";
@@ -96,7 +96,7 @@ async function seedLookups(db: Db, lookups: Lookups) {
  * Upserts lookups, then every valid content file (supertype, subtype and children in one
  * transaction per puzzle), then removes puzzles of registered types that no longer have a file,
  * asking `confirmRemoval` first when any of them have attempts.
- * Generated daily diagrams (linked in `gear_daily`) have no file and are never removed.
+ * Generated dailies (`gear_daily` and `daily_puzzles` rows with a generator version) have no file and are never removed; an authored daily goes with its file.
  */
 export async function seed({
   db,
@@ -174,7 +174,10 @@ export async function seed({
         ),
         notInArray(
           puzzles.id,
-          db.select({ id: dailyPuzzles.puzzleId }).from(dailyPuzzles),
+          db
+            .select({ id: dailyPuzzles.puzzleId })
+            .from(dailyPuzzles)
+            .where(isNotNull(dailyPuzzles.generatorVersion)),
         ),
         or(
           ...Object.keys(registry).map((typeKey) => {

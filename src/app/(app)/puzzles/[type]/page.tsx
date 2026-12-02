@@ -221,6 +221,15 @@ async function PuzzleList({
                       <span className="mr-auto font-display text-lg font-semibold tracking-[0.04em] uppercase">
                         {puzzle.title}
                       </span>
+                      {puzzle.dailyDate &&
+                        !puzzle.title.includes(puzzle.dailyDate) && (
+                          <time
+                            dateTime={puzzle.dailyDate}
+                            className="text-sm text-muted-foreground"
+                          >
+                            {puzzle.dailyDate}
+                          </time>
+                        )}
                       <span className="flex items-center gap-3">
                         {puzzle.isNew && <Badge>New</Badge>}
                         <Suspense fallback={null}>

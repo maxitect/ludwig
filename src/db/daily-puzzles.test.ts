@@ -115,6 +115,24 @@ describe("daily_puzzles", () => {
     ).toBe("23514");
   });
 
+  it("accepts a null generator version (authored) and still holds one daily per (type, date)", async () => {
+    const row = {
+      typeKey: "futoshiki",
+      date: "2099-01-05",
+      puzzleId: futoshikiId,
+      generatorVersion: null,
+    };
+    await db.insert(dailyPuzzles).values(row);
+    const other = await insertPuzzle("futoshiki", SLUGS[1]);
+    expect(
+      await pgErrorCode(() =>
+        db
+          .insert(dailyPuzzles)
+          .values({ ...row, puzzleId: other, generatorVersion: 1 }),
+      ),
+    ).toBe("23505");
+  });
+
   it("is removed with its puzzle", async () => {
     await db.delete(puzzles).where(eq(puzzles.id, sudokuId));
     expect(

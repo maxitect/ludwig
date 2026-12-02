@@ -24,6 +24,10 @@ function firstInVolumeOrder<
 const DAILY_SHELF_SIZE = 14;
 const DAILY_STYLE = "Daily";
 
+function newest<T extends { date: string }>(dailies: T[], count: number) {
+  return dailies.toSorted((a, b) => b.date.localeCompare(a.date)).slice(0, count);
+}
+
 export async function getCatalogue() {
   "use cache";
   cacheLife("hours");
@@ -102,13 +106,15 @@ export async function getTypeCatalogue(typeKey: string) {
   const puzzles = rows.map(({ crossword, daily, gearDaily, publishedAt, ...puzzle }) => ({
     ...puzzle,
     isNew: !daily && !gearDaily && isNewlyPublished(publishedAt),
-    style: crossword?.style ?? (daily ? DAILY_STYLE : null),
+    dailyDate: daily?.date ?? null,
+    style: daily ? DAILY_STYLE : (crossword?.style ?? null),
   }));
-  // A daily's title carries its ISO date, so the query's title order is date order.
-  const dailies = puzzles
-    .filter(({ style }) => style === DAILY_STYLE)
-    .slice(-DAILY_SHELF_SIZE)
-    .reverse();
+  const dailies = newest(
+    puzzles.flatMap((puzzle) =>
+      puzzle.dailyDate ? [{ ...puzzle, date: puzzle.dailyDate }] : [],
+    ),
+    DAILY_SHELF_SIZE,
+  );
   const volumes = new Map(
     puzzles.flatMap(({ volume }) => (volume ? [[volume.id, volume]] : [])),
   );
@@ -170,10 +176,6 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
         ({ volumePosition }) => (volumePosition ?? 0) > position,
       ) ?? null,
   };
-}
-
-function newest<T extends { date: string }>(dailies: T[], count: number) {
-  return dailies.toSorted((a, b) => b.date.localeCompare(a.date)).slice(0, count);
 }
 
 /** Prerenders curated puzzles, each type's shelf dailies and today's gear daily. Other published dailies render on first request, and an unpublished one is never prerendered as a 404. */

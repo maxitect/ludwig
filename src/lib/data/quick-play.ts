@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { sql } from "drizzle-orm";
 import { TRAIL_VOLUME } from "@/config/trail";
 import { db } from "@/db";
-import { attemptsWithSavedState } from "@/lib/data/attempts";
+import { attemptsWithSavedState } from "@/lib/data/saved-state";
 import { isPublished } from "@/lib/data/puzzles";
 import type { QuickPlayCandidate } from "@/lib/quick-play";
 

@@ -176,6 +176,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T197](./done/T197-ci-merge-gate-and-apt-hang.md) | Merge only on a finished `all-checks`, and stop the apt install hanging a shard for 30 minutes | T196 | | | done |
 | [T198](./done/T198-ci-test-tiers.md) | Take slow visual and animation specs out of CI and run them locally | T197 | | | done |
 | [T199](./T199-local-traffic-archive.md) | Archive daily traffic into a local SQLite file with a launchd job (**extremely low priority**) | — | | ✔ | todo |
+| [T200](./T200-unit-shard-time.md) | Cut the unit job's time, which now sets every CI run's wall time | T198 | | | todo |
 
 ## M6: Radio Times set
 

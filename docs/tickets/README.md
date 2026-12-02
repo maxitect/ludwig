@@ -174,7 +174,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T177](./T177-campaign-links-and-funnel-events.md) | Campaign links and funnel events: which outreach brought a visit, and what the visitor did | T176 | | ✔ | blocked |
 | [T196](./T196-e2e-shard-time-audit.md) | Audit E2E shard time and cut the slow shard down (landing-walls first) | — | | | done |
 | [T197](./T197-ci-merge-gate-and-apt-hang.md) | Merge only on a finished `all-checks`, and stop the apt install hanging a shard for 30 minutes | T196 | | | todo |
-| [T198](./T198-ci-test-tiers.md) | Run slow visual and animation specs on a schedule, not on every PR and push | T197 | | | todo |
+| [T198](./T198-ci-test-tiers.md) | Take slow visual and animation specs out of CI and run them locally | T197 | | | todo |
 
 ## M6: Radio Times set
 

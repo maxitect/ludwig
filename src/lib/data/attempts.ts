@@ -70,14 +70,16 @@ export async function getAttemptState(userId: string, puzzleId: string) {
 }
 
 /** The epilogue of a puzzle the user has solved, from the state saved with the solve; null while it is unsolved. */
-export async function getSolvedEpilogue(
-  userId: string,
-  puzzleId: string,
-  typeKey: string,
-) {
-  if (!(await getCompletion(userId, puzzleId))) return null;
-  const state = await getAttemptState(userId, puzzleId);
-  return getEpilogueFromState(typeKey, puzzleId, state);
+export async function getSolvedEpilogue(userId: string, puzzleId: string) {
+  const solved = await db.query.attempts.findFirst({
+    where: { userId, puzzleId, completedAt: { isNotNull: true } },
+    columns: { id: true, typeKey: true },
+  });
+  if (!solved) return null;
+  const state = await getPuzzleModule(solved.typeKey).loadAttemptState(
+    solved.id,
+  );
+  return getEpilogueFromState(solved.typeKey, puzzleId, state);
 }
 
 export async function clearAttemptState(userId: string, puzzleId: string) {

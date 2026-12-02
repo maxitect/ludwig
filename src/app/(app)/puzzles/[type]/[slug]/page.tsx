@@ -93,7 +93,7 @@ async function Solve({
         getAttemptState(user.id, play.puzzle.id),
         getUserChessNotation(user.id),
         getCompletion(user.id, play.puzzle.id),
-        getSolvedEpilogue(user.id, play.puzzle.id, typeKey),
+        getSolvedEpilogue(user.id, play.puzzle.id),
       ])
     : [null, undefined, null, null];
 

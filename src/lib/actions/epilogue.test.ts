@@ -129,14 +129,14 @@ describe("the epilogue of a solved puzzle", () => {
       { who: who.optionId, how: how.optionId, when: when.optionId },
       full,
     );
-    const lines = await getSolvedEpilogue(userId, puzzleId, "accusation");
+    const lines = await getSolvedEpilogue(userId, puzzleId);
     expect(Array.isArray(lines)).toBe(true);
     expect(lines?.at(-1)).toBe(SUMMING_UP);
   });
 
   it("is null for an account that has not solved it, whatever it saved", async () => {
     await saveState(puzzleId, right());
-    expect(await getSolvedEpilogue(userId, puzzleId, "accusation")).toBeNull();
+    expect(await getSolvedEpilogue(userId, puzzleId)).toBeNull();
   });
 
   it("comes back to a signed-out player only for the right stored answer", async () => {

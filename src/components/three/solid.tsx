@@ -13,7 +13,7 @@ import {
 let gradient: DataTexture | null = null;
 
 /** Three hard light bands, no interpolation between them: this is what makes the shading flat. */
-function toonGradient() {
+export function toonGradient() {
   if (!gradient) {
     gradient = new DataTexture(new Uint8Array([110, 185, 255]), 3, 1, RedFormat);
     gradient.minFilter = NearestFilter;

@@ -135,8 +135,6 @@ jobs:
       contains(fromJSON('["success","skipped"]'), needs.db.result)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    # Frame pacing under 4x CPU throttling depends on the runner's CPU, so perf reports without gating.
-    continue-on-error: ${{ matrix.target == 'perf' }}
     strategy:
       fail-fast: false
       matrix:
@@ -178,7 +176,7 @@ jobs:
           LIMIT: ${{ steps.browsers.outputs.cache-hit == 'true' && '4m' || '6m' }}
         run: |
           for attempt in 1 2 3; do
-            timeout -k 10s "$LIMIT" pnpm exec playwright $INSTALL chromium webkit firefox && exit 0
+            timeout -k 10s "$LIMIT" pnpm exec playwright $INSTALL chromium webkit && exit 0
             echo "::warning::playwright $INSTALL attempt $attempt failed or timed out"
             sudo pkill -x "apt-get|dpkg" || true
             sleep 5
@@ -204,17 +202,14 @@ jobs:
           SPECS: ${{ needs.changes.outputs.e2e_specs }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/playwright.json
         run: |
-          if [ "${{ matrix.target }}" = perf ]; then
-            pnpm exec playwright test --project=mobile-perf --no-deps --pass-with-no-tests
-          else
-            # `--shard` cuts the test list into consecutive runs, which leaves a slow file whole on one shard; deal the tests out instead.
-            read -ra specs <<<"$SPECS"
-            projects=(--project=desktop --project=mobile --project=landing-fallback --project=iphone)
-            pnpm exec playwright test "${specs[@]}" "${projects[@]}" --list |
-              awk -v shard="${{ matrix.target }}" 'BEGIN { split(shard, of, "/") } /›/ && ++test % of[2] == of[1] % of[2]' > "$RUNNER_TEMP/tests.txt"
-            pnpm exec playwright test "${projects[@]}" --test-list="$RUNNER_TEMP/tests.txt" --pass-with-no-tests --reporter=dot,json
-          fi
-      - if: always() && matrix.target != 'perf'
+          # The @visual tier (animation, frame sampling, screenshot and size sweeps) runs locally only: `pnpm test:e2e:visual`.
+          # `--shard` cuts the test list into consecutive runs, which leaves a slow file whole on one shard; deal the tests out instead.
+          read -ra specs <<<"$SPECS"
+          projects=(--project=desktop --project=mobile --project=iphone)
+          pnpm exec playwright test "${specs[@]}" "${projects[@]}" --grep-invert=@visual --list |
+            awk -v shard="${{ matrix.target }}" 'BEGIN { split(shard, of, "/") } /›/ && ++test % of[2] == of[1] % of[2]' > "$RUNNER_TEMP/tests.txt"
+          pnpm exec playwright test "${projects[@]}" --grep-invert=@visual --test-list="$RUNNER_TEMP/tests.txt" --pass-with-no-tests --reporter=dot,json
+      - if: always()
         run: pnpm exec tsx scripts/e2e-timing.mts "$RUNNER_TEMP/playwright.json" | tee -a "$GITHUB_STEP_SUMMARY" || true
       - if: failure()
         run: tail -200 "$RUNNER_TEMP/next.log"

@@ -94,14 +94,28 @@ function selectSpecs() {
 
 const e2e = full || appFiles.length > 0;
 const selected = e2e ? selectSpecs() : [];
-const shards = selected.length ? Math.min(4, Math.ceil(selected.length / 10)) : 4;
-const perf = selected.length === 0 || selected.includes("landing-walls.spec.ts");
-const matrix = [
-  ...Array.from({ length: shards }, (_, index) => `${index + 1}/${shards}`),
-  ...(perf ? ["perf"] : []),
+const shards = selected.length ? Math.min(2, Math.ceil(selected.length / 10)) : 2;
+const matrix = Array.from({ length: shards }, (_, index) => `${index + 1}/${shards}`);
+
+/** The @visual specs run only locally (`pnpm test:e2e:visual`, and the ticket gate); a change to what they guard picks them. */
+const visualGuards: [spec: string, guard: RegExp[]][] = [
+  [
+    "landing-walls.spec.ts",
+    [/^src\/app\/\(marketing\)\//, /^src\/components\/shell\/site-header/, /^src\/app\/(globals\.css|layout\.tsx)$/],
+  ],
+  [
+    "desktop-layout.spec.ts",
+    [/^src\/components\/(puzzle|shell)\//, /^src\/puzzles\/_shared\//, /^src\/app\/\(app\)\//, /^src\/app\/globals\.css$/],
+  ],
 ];
+const visualSpecs = visualGuards
+  .filter(([spec, guard]) =>
+    files.some((file) => file === `e2e/${spec}` || guard.some((p) => p.test(file))),
+  )
+  .map(([spec]) => `e2e/${spec}`);
 
 const outputs = {
+  visual_specs: visualSpecs.join(" "),
   validate: full || relevant.length > 0,
   vitest: full || matching(vitestPaths).length > 0,
   vitest_full: full,

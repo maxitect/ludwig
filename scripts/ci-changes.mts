@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 
 /**
  * Decides which CI suites a change needs, from the files changed since `base`. `full` (a push to
@@ -96,11 +96,20 @@ const e2e = full || appFiles.length > 0;
 const selected = e2e ? selectSpecs() : [];
 const shards = selected.length ? Math.min(4, Math.ceil(selected.length / 10)) : 4;
 const perf = selected.length === 0 || selected.includes("landing-walls.spec.ts");
-/** Specs that need the trail released, so they run on their own build seeded with a past air date; the other shards skip them. */
+/**
+ * Specs that need the trail released: the shards skip them, and the `trail` target runs them on its own build
+ * seeded with a past air date. That is one more build, so it runs only for a change to the trail (its files,
+ * the accusation type, the epilogue or a step's content file) and on a push to main.
+ */
 const trailSpecs = specs.filter((spec) =>
   ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts"].includes(spec),
 );
-const trailSelected = selected.length ? trailSpecs.filter((spec) => selected.includes(spec)) : trailSpecs;
+const trailChanged = appFiles.some(
+  (file) =>
+    /trail|snowed-in|accusation|epilogue/.test(file) ||
+    (file.startsWith("content/") && existsSync(file) && readFileSync(file, "utf8").includes("stepPublishedAt")),
+);
+const trailSelected = e2e && (mode === "full" || trailChanged) ? trailSpecs : [];
 const matrix = [
   ...Array.from({ length: shards }, (_, index) => `${index + 1}/${shards}`),
   ...(trailSelected.length ? ["trail"] : []),

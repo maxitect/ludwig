@@ -196,6 +196,7 @@ These types come from the Radio Times special (section 1.2.1) and from KrazyDad'
 /puzzles                   The Collection: all categories
 /puzzles/[type]            Category index (volumes, daily shelf, difficulty filter)
 /puzzles/[type]/[slug]     Solve page
+/play  /play/[kind]        Quick play (section 4.7): picks a puzzle and replaces itself with its URL. A static shell, `noindex`, not in the sitemap. `[kind]` is one of five named kinds or any puzzle type key; anything else is 404
 /reverse-chess             Flagship hub (modes, intro "how it works")
 /gears                     Flagship hub (intro "how it works", daily diagram, curated diagrams, Mode B: Classic Gear Train)
 /this-week                 "Two puzzles a week": the current weekly pair
@@ -277,6 +278,21 @@ Every Monday two puzzles are published, nodding to the paper's "two puzzles a we
 - **Seeding.** `pnpm db:seed` upserts by `(type_key, slug)`. Each puzzle's supertype, subtype and child rows are written in a single transaction, so the deferred subtype trigger (section 7.4.2) passes. Content is updated in place by natural key (upsert, then delete only the child rows the file no longer contains), so content row ids such as gears and rota workers are stable and `db:seed` never writes a `*_attempt*` table. A content change that removes a row attempt data references fails the seed for that puzzle with an error naming it, and that puzzle is left unchanged. Puzzles whose file is gone are removed. If any of them have attempts, the removal needs confirmation, because the attempts cascade with the puzzle: an interactive terminal lists each `<type>/<slug>` with its attempt count and asks `y/N`, and without a TTY (Vercel build, CI) `SEED_CONFIRM_REMOVE` must list them (comma-separated `<type>/<slug>`, or `all`). Unconfirmed, the seed removes nothing and exits non-zero. Daily gears, which have no file, are never removed.
 - **Generated content.** Gears puzzles are produced by scripts and materialised through the same seeding path. Generated grid puzzles (sudoku, futoshiki, star battle, troix, railroad, norinori, reflections, kakuro, fillomino and later types) are committed content files: `pnpm puzzles:gen` writes `content/<type>/<slug>.ts` from a seed, a difficulty and a pinned generator version (a variant of a type registers its own generator, for example `sudoku-jigsaw`, chosen with `--variant`). The file exports its provenance (generator, version, seed) beside `meta` and `content`; it is never seeded, and the difficulty is `meta.difficulty`. `puzzles:verify` regenerates the puzzle from it and fails on any difference. Only daily puzzles, which have no author and no file, are materialised by the top-up script in every build: gears in `gear_daily`, grid types in `daily_puzzles` (T111).
 - **What this gives us.** Reviewable diffs, git history and rollbacks for content. Every Neon preview branch also gets real content.
+
+### 4.7 Quick play
+
+Research and reasoning: `docs/research/quick-play.md`. `/play` starts any puzzle and `/play/[kind]` one of a kind, with no choice made by the player.
+
+- **Kinds** (`src/config/quick-play.ts`): Crossword (`crossword`), Sudoku (`sudoku`), Word games (`anagram`, `word-ladder`, `word-search`, `word-wheel`, `acrostic`), Chess (`reverse-chess`, `chess-problem`) and Gears (`gears`, `gear-train`). A parameter resolves to a named kind first, then to any registered type key (`/play/kakuro`); no parameter means every type.
+- **The pick** (`src/lib/quick-play.ts`, a pure function):
+  1. Resume: an unfinished puzzle of the kind with saved state, last touched within 7 days, newest first.
+  2. Otherwise an unsolved puzzle: a type is chosen at random among the kind's types that still have one, avoiding the type offered last when another is available.
+  3. Within the type: today's daily if unsolved; else the unsolved curated puzzle whose difficulty is nearest the median of the player's solves in the kind (difficulty 1 with none), ties in authored volume order; else the newest unsolved earlier daily.
+  4. A puzzle already offered in this sitting is passed over while another remains.
+  5. With nothing left the kind is finished, and the page says so and links to the other kinds and the Collection. When `/play` itself is finished every kind is too, so it links to the Collection only.
+
+  Unpublished puzzles, dailies dated after today and The Snowed-In Case's volume are never picked.
+- **Never in a cached render.** The route is a static shell with no pick in it. After mount a client component reads the signed-out player's progress from `localStorage` and this sitting's offered ids from `sessionStorage` (the newest 500 of each, the action's limit), calls the `pickPuzzle` Server Action and replaces the history entry with the puzzle's URL (`router.replace`, so Back returns to the page the player pressed Play on). Signed in, the action reads the account's history and ignores the client's. The candidate list is the only cached read (tag `puzzles`); the action reads the session and writes nothing.
 
 ---
 

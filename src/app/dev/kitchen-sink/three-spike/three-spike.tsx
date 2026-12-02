@@ -8,6 +8,14 @@ import { deskStacks } from "@/components/desk/desk-scene/model";
 
 const BoardRoom = dynamic(() => import("./board-room"), { ssr: false });
 const GearDaily = dynamic(() => import("./gear-daily"), { ssr: false });
+const PropsCompare = dynamic(
+  () => import("./props").then((m) => m.PropsCompare),
+  { ssr: false },
+);
+const WorkingDesk = dynamic(
+  () => import("./working-desk").then((m) => m.WorkingDesk),
+  { ssr: false },
+);
 const PreviewRaster = dynamic(
   () => import("./preview-compare").then((m) => m.PreviewRaster),
   { ssr: false },
@@ -26,7 +34,7 @@ const SAMPLE = deskStacks([
   { key: "numbers", name: "Numbers", solved: 3 },
 ]);
 
-const CANDIDATES = ["desk", "board-room", "gear-daily", "preview-raster", "preview-css3d"] as const;
+const CANDIDATES = ["desk", "board-room", "gear-daily", "preview-raster", "preview-css3d", "props", "working-desk"] as const;
 
 /** The three.js spike: each candidate mounts only when chosen, so the page itself stays light. */
 export function ThreeSpike() {
@@ -49,6 +57,8 @@ export function ThreeSpike() {
       {candidate === "gear-daily" && <GearDaily />}
       {candidate === "preview-raster" && <PreviewRaster />}
       {candidate === "preview-css3d" && <PreviewCss3d />}
+      {candidate === "props" && <PropsCompare />}
+      {candidate === "working-desk" && <WorkingDesk />}
     </div>
   );
 }

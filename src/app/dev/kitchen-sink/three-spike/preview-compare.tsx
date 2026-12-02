@@ -18,12 +18,11 @@ import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import { Button } from "@/components/ui/button";
 import { FIXTURES, type Fixture } from "./preview-fixtures";
-import { rasterise, textureOf, type RasterTiming } from "./rasterise";
+import { textureOf, type RasterTiming } from "./rasterise";
 import { DeskBase, SpikeCanvas } from "./scene-kit";
+import { composeSheet, CSS } from "./sheet-art";
 
 const SHEET = { width: 2.4, depth: 1.8, thickness: 0.03 } as const;
-/** CSS pixels of a sheet at 1x; the textures are drawn at 2x. */
-const CSS = { width: 256, height: 192, pad: 8, title: 34 } as const;
 const SCALE = 2;
 
 const SLOTS = [
@@ -127,27 +126,7 @@ export function PreviewRaster() {
     const svg = host.current?.querySelector<SVGSVGElement>(`[data-key="${fixture.key}"] svg`);
     if (!svg || !palette) throw new Error("not mounted");
     const display = getComputedStyle(host.current!.querySelector("[data-title]")!).fontFamily;
-    await document.fonts.load(`700 ${18 * scale}px ${display}`);
-    const paper = `#${palette.sheet.getHexString()}`;
-    const ink = `#${palette.line.getHexString()}`;
-    const innerW = (CSS.width - 2 * CSS.pad - 4) * scale;
-    const innerH = (CSS.height - CSS.pad - CSS.title - 2) * scale;
-    const { canvas: art, timing } = await rasterise(svg, { width: innerW, height: innerH, embedFonts, paper });
-    const out = document.createElement("canvas");
-    out.width = CSS.width * scale;
-    out.height = CSS.height * scale;
-    const c = out.getContext("2d")!;
-    c.fillStyle = paper;
-    c.fillRect(0, 0, out.width, out.height);
-    c.strokeStyle = ink;
-    c.lineWidth = 2 * scale;
-    c.strokeRect(scale, scale, out.width - 2 * scale, out.height - 2 * scale);
-    c.fillStyle = ink;
-    c.font = `700 ${18 * scale}px ${display}`;
-    c.textBaseline = "top";
-    c.fillText(fixture.title.toUpperCase(), (CSS.pad + 2) * scale, (CSS.pad + 2) * scale);
-    c.drawImage(art, (CSS.pad + 2) * scale, (CSS.title + 2) * scale);
-    return { canvas: out, timing };
+    return composeSheet(svg, fixture, palette, { scale, embedFonts, display });
   }
 
   useEffect(() => {
@@ -257,11 +236,11 @@ export function PreviewRaster() {
 }
 
 /** Method 2: the real DOM node of each sheet under a transparent WebGL canvas; the sheet tops punch holes through it. */
-function Css3dLayer({ layer, onFrame, wake }: { layer: HTMLDivElement; onFrame: (ms: number) => void; wake: { current: () => void } }) {
+function Css3dLayer({ layer, onFrame, onWake }: { layer: HTMLDivElement; onFrame: (ms: number) => void; onWake: (wake: () => void) => void }) {
   const { scene, camera, size, invalidate } = useThree();
   useEffect(() => {
-    wake.current = invalidate;
-  }, [wake, invalidate]);
+    onWake(invalidate);
+  }, [onWake, invalidate]);
   const renderer = useMemo(() => new CSS3DRenderer({ element: layer }), [layer]);
   const objects = useRef<CSS3DObject[]>([]);
 
@@ -274,7 +253,7 @@ function Css3dLayer({ layer, onFrame, wake }: { layer: HTMLDivElement; onFrame: 
       const { x, z, yaw } = SLOTS[index];
       const pixel = SHEET.width / CSS.width;
       object.scale.setScalar(pixel);
-      requestAnimationFrame(() => requestAnimationFrame(() => wake.current()));
+      requestAnimationFrame(() => requestAnimationFrame(() => invalidate()));
       object.position.set(x, SHEET.thickness + 0.002, z);
       object.rotation.set(-Math.PI / 2, 0, yaw, "YXZ");
       scene.add(object);
@@ -287,7 +266,7 @@ function Css3dLayer({ layer, onFrame, wake }: { layer: HTMLDivElement; onFrame: 
         queueMicrotask(() => root.unmount());
       }
     };
-  }, [scene, wake]);
+  }, [scene, invalidate]);
 
   useEffect(() => renderer.setSize(size.width, size.height), [renderer, size.width, size.height]);
 
@@ -359,7 +338,7 @@ export function PreviewCss3d() {
             <DeskBase palette={palette} shadowY={SHEET.thickness + 0.004} />
             <HoleSheets />
             {props && <Props />}
-            <Css3dLayer layer={layer} wake={wake} onFrame={(ms) => samples.current.push(ms)} />
+            <Css3dLayer layer={layer} onWake={(fn) => (wake.current = fn)} onFrame={(ms) => samples.current.push(ms)} />
           </SpikeCanvas>
         )}
       </div>

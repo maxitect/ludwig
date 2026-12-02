@@ -21,15 +21,18 @@ export function place(camera: Camera, azimuth = AZIMUTH) {
 
 /** Frames the Desk's fixed iso camera to a world width and height, re-fitting when the canvas resizes. */
 function Rig({ frame }: { frame: { width: number; height: number } }) {
-  const { camera, size, invalidate } = useThree();
+  const get = useThree((state) => state.get);
+  const size = useThree((state) => state.size);
+  const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
+    const { camera } = get();
     camera.zoom = Math.min(size.width / frame.width, size.height / frame.height);
     camera.near = 0.1;
     camera.far = 80;
     camera.updateProjectionMatrix();
     place(camera);
     invalidate();
-  }, [camera, size.width, size.height, frame.width, frame.height, invalidate]);
+  }, [get, size.width, size.height, frame.width, frame.height, invalidate]);
   return null;
 }
 
@@ -49,6 +52,7 @@ export function DeskBase({ palette, shadowY = 0.004 }: { palette: Palette; shado
         shadow-camera-near={1}
         shadow-camera-far={30}
         shadow-bias={-0.0008}
+        shadow-normalBias={0.02}
       />
       <ambientLight intensity={1.1} />
       <Block
@@ -74,7 +78,9 @@ export function SpikeCanvas({
   frame?: { width: number; height: number };
   children: ReactNode;
   "aria-label"?: string;
+  "aria-hidden"?: boolean | "true";
   className?: string;
+  onPointerMissed?: () => void;
 }) {
   return (
     <Canvas
@@ -85,6 +91,7 @@ export function SpikeCanvas({
       gl={{ alpha: true, antialias: true }}
       camera={{ position: [10, 10, 10], zoom: 60 }}
       style={{ position: "absolute", inset: 0 }}
+      raycaster={{ params: { Line: { threshold: 0.01 }, Points: { threshold: 0.01 }, Mesh: {}, LOD: {}, Sprite: {} } }}
       {...rest}
     >
       <Rig frame={frame} />

@@ -197,3 +197,57 @@ for (const mode of ["os", "setting"]) {
     });
   });
 }
+
+const another = (page: Page, name: string | RegExp) =>
+  page.getByTestId("solved-footer").getByRole("link", { name });
+
+const SOLVE_URL = /\/puzzles\/[a-z-]+\/[a-z0-9-]+$/;
+
+test("a solve reached from the library offers another of the type", async ({
+  page,
+}) => {
+  await solve(page);
+  await expect(another(page, "Another anagram")).toHaveAttribute(
+    "href",
+    "/play/anagram",
+  );
+});
+
+test("a solve reached through a kind uses the kind's wording, a reload the default, and nothing advances", async ({
+  page,
+}) => {
+  await page.goto("/play/word-games");
+  await page.waitForURL(SOLVE_URL);
+  await solve(page);
+  const link = another(page, "Another word game");
+  await expect(link).toHaveAttribute("href", "/play/word-games");
+  const url = page.url();
+  await page.waitForTimeout(10_000);
+  expect(page.url()).toBe(url);
+  expect(
+    await page.evaluate(
+      () => document.activeElement?.getAttribute("data-testid") ?? "",
+    ),
+  ).toBe("solved-footer");
+
+  await link.click();
+  await page.waitForURL((next) => SOLVE_URL.test(next.pathname) && next.href !== url);
+
+  await page.goto(url);
+  await expect(another(page, "Another anagram")).toHaveAttribute(
+    "href",
+    "/play/anagram",
+  );
+});
+
+test("a solve reached through any puzzle offers another puzzle", async ({
+  page,
+}) => {
+  await page.goto("/play");
+  await page.waitForURL(SOLVE_URL);
+  await solve(page);
+  await expect(another(page, "Another puzzle")).toHaveAttribute(
+    "href",
+    "/play",
+  );
+});

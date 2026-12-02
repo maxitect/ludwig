@@ -1,13 +1,34 @@
 export const QUICK_PLAY_KINDS = [
-  { key: "crossword", label: "Crossword", typeKeys: ["crossword"] },
-  { key: "sudoku", label: "Sudoku", typeKeys: ["sudoku"] },
+  {
+    key: "crossword",
+    label: "Crossword",
+    another: "Another crossword",
+    typeKeys: ["crossword"],
+  },
+  {
+    key: "sudoku",
+    label: "Sudoku",
+    another: "Another sudoku",
+    typeKeys: ["sudoku"],
+  },
   {
     key: "word-games",
     label: "Word games",
+    another: "Another word game",
     typeKeys: ["anagram", "word-ladder", "word-search", "word-wheel", "acrostic"],
   },
-  { key: "chess", label: "Chess", typeKeys: ["reverse-chess", "chess-problem"] },
-  { key: "gears", label: "Gears", typeKeys: ["gears", "gear-train"] },
+  {
+    key: "chess",
+    label: "Chess",
+    another: "Another chess puzzle",
+    typeKeys: ["reverse-chess", "chess-problem"],
+  },
+  {
+    key: "gears",
+    label: "Gears",
+    another: "Another gear puzzle",
+    typeKeys: ["gears", "gear-train"],
+  },
 ] as const;
 
 /** An unfinished puzzle untouched for longer than this is treated as abandoned. */
@@ -45,5 +66,23 @@ export function resolveKind(
     key: param,
     label: words.charAt(0).toUpperCase() + words.slice(1),
     typeKeys: [param],
+  };
+}
+
+/** The solved footer's "Another ..." link: the kind the player arrived through when this type belongs to it, else the type itself. */
+export function anotherPuzzleLink(
+  typeKey: string,
+  arrivedThrough: string | null,
+): { href: string; label: string } {
+  if (arrivedThrough === ANY_KIND.key) {
+    return { href: "/play", label: "Another puzzle" };
+  }
+  const kind = QUICK_PLAY_KINDS.find(({ key }) => key === arrivedThrough);
+  if (kind && (kind.typeKeys as readonly string[]).includes(typeKey)) {
+    return { href: `/play/${kind.key}`, label: kind.another };
+  }
+  return {
+    href: `/play/${typeKey}`,
+    label: `Another ${typeKey.replaceAll("-", " ")}`,
   };
 }

@@ -23,7 +23,9 @@ import {
   narrowPanelSolveTypes,
   solveSlotReserve,
 } from "@/config/solve-layout";
+import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
+import { readQuickPlayKind } from "@/utils/quick-play-session";
 import {
   checkAnswer,
   clearState,
@@ -174,6 +176,7 @@ function SolveBoard({
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
   );
+  const [arrivedThrough, setArrivedThrough] = useState<string | null>(null);
   const [epilogue, setEpilogue] = useState<string | string[] | null>(
     solvedEpilogue,
   );
@@ -236,6 +239,7 @@ function SolveBoard({
   const solvedFooter = useRef<HTMLElement>(null);
   const focusSolvedFooter = useRef(false);
   const solved = solvedMs !== null;
+  const another = anotherPuzzleLink(typeKey, arrivedThrough);
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
   const epilogueUncut = Array.isArray(epilogue) && !hydrated;
@@ -320,6 +324,7 @@ function SolveBoard({
           epilogueSettled.current = true;
           setEpilogue(response.result.epilogue ?? null);
           focusSolvedFooter.current = true;
+          setArrivedThrough(readQuickPlayKind());
           setSolvedMs(durationMs);
         } else if (edits.current === checkedEdit) {
           setRungProblems(response.result.rungProblems);
@@ -599,11 +604,18 @@ function SolveBoard({
                 )}
               </div>
             ) : (
-              nextHref && (
+              <>
+                {nextHref && (
+                  <Button asChild variant="secondary">
+                    <Link href={nextHref}>{nextLabel}</Link>
+                  </Button>
+                )}
                 <Button asChild variant="secondary">
-                  <Link href={nextHref}>{nextLabel}</Link>
+                  <Link href={another.href} prefetch={false}>
+                    {another.label}
+                  </Link>
                 </Button>
-              )
+              </>
             )}
           </footer>
         )}

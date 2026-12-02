@@ -1,0 +1,45 @@
+export const QUICK_PLAY_KINDS = [
+  { key: "crossword", label: "Crossword", typeKeys: ["crossword"] },
+  { key: "sudoku", label: "Sudoku", typeKeys: ["sudoku"] },
+  {
+    key: "word-games",
+    label: "Word games",
+    typeKeys: ["anagram", "word-ladder", "word-search", "word-wheel", "acrostic"],
+  },
+  { key: "chess", label: "Chess", typeKeys: ["reverse-chess", "chess-problem"] },
+  { key: "gears", label: "Gears", typeKeys: ["gears", "gear-train"] },
+] as const;
+
+/** An unfinished puzzle untouched for longer than this is treated as abandoned. */
+export const RESUME_WINDOW_DAYS = 7;
+
+/** The difficulty a player with no solves in the kind starts at. */
+export const COLD_START_DIFFICULTY = 1;
+
+/** The most ids the client may send for each of solved, resumable and offered puzzles. */
+export const QUICK_PLAY_MAX_IDS = 500;
+
+export type QuickPlayKind = {
+  key: string;
+  label: string;
+  typeKeys: readonly string[] | null;
+};
+
+/** A named kind first, then any registered type key. No parameter means every type. Null when neither matches. */
+export function resolveKind(
+  param: string | undefined,
+  registeredTypeKeys: readonly string[],
+): QuickPlayKind | null {
+  if (param === undefined) {
+    return { key: "", label: "Any puzzle", typeKeys: null };
+  }
+  const named = QUICK_PLAY_KINDS.find(({ key }) => key === param);
+  if (named) return named;
+  if (!registeredTypeKeys.includes(param)) return null;
+  const words = param.replaceAll("-", " ");
+  return {
+    key: param,
+    label: words.charAt(0).toUpperCase() + words.slice(1),
+    typeKeys: [param],
+  };
+}

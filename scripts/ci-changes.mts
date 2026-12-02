@@ -94,8 +94,7 @@ function selectSpecs() {
 
 const e2e = full || appFiles.length > 0;
 const selected = e2e ? selectSpecs() : [];
-const shards = selected.length ? Math.min(4, Math.ceil(selected.length / 10)) : 4;
-const perf = selected.length === 0 || selected.includes("landing-walls.spec.ts");
+const shards = selected.length ? Math.min(2, Math.ceil(selected.length / 10)) : 2;
 /**
  * Specs that need the trail released: the shards skip them, and the `trail` target runs them on its own build
  * seeded with a past air date. That is one more build, so it runs only for a change to the trail (its files,
@@ -113,10 +112,38 @@ const trailSelected = e2e && (mode === "full" || trailChanged) ? trailSpecs : []
 const matrix = [
   ...Array.from({ length: shards }, (_, index) => `${index + 1}/${shards}`),
   ...(trailSelected.length ? ["trail"] : []),
-  ...(perf ? ["perf"] : []),
 ];
 
+/** The @visual specs run only locally (`pnpm test:e2e:visual`, and the ticket gate); a change to what they guard picks them. */
+const visualGuards: [spec: string, guard: RegExp[]][] = [
+  [
+    "landing-walls.spec.ts",
+    [
+      /^src\/app\/\(marketing\)\//,
+      /^src\/components\/(brand|shell|trail)\//,
+      /^src\/components\/ui\/button\.tsx$/,
+      /^src\/puzzles\/_shared\/chess-board\//,
+      /^src\/app\/(globals\.css|layout\.tsx)$/,
+    ],
+  ],
+  [
+    "desktop-layout.spec.ts",
+    [
+      /^src\/components\/(puzzle|shell|brand|ui)\//,
+      /^src\/puzzles\/_shared\//,
+      /^src\/app\/\(app\)\//,
+      /^src\/app\/(globals\.css|layout\.tsx)$/,
+    ],
+  ],
+];
+const visualSpecs = visualGuards
+  .filter(([spec, guard]) =>
+    files.some((file) => file === `e2e/${spec}` || guard.some((p) => p.test(file))),
+  )
+  .map(([spec]) => `e2e/${spec}`);
+
 const outputs = {
+  visual_specs: visualSpecs.join(" "),
   validate: full || relevant.length > 0,
   vitest: full || matching(vitestPaths).length > 0,
   vitest_full: full,

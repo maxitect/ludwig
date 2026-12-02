@@ -286,7 +286,7 @@ const steps = (from: number, to: number) =>
 const roomsInFrame = (shot: Ownership) =>
   shot.rooms.flatMap((count, index) => (count > 0 ? [index] : []));
 
-test.describe("landing walls", () => {
+test.describe("landing walls", { tag: "@visual" }, () => {
   test("AC1 every room is staged side by side and painted from the start", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await open(page, viewport);
@@ -831,7 +831,7 @@ for (const path of ["timeline", "fallback"] as const) {
   for (const size of SIZES) {
     const label = `${path} ${size.width}x${size.height}`;
 
-    test.describe(`one room per shot, ${label}`, () => {
+    test.describe(`one room per shot, ${label}`, { tag: "@visual" }, () => {
       test.skip(
         ({ isMobile }) => isMobile && size.width > 768,
         "the phone project's touch header only matters at phone and tablet sizes; the wider ones repeat the desktop run",
@@ -931,7 +931,7 @@ for (const path of ["timeline", "fallback"] as const) {
   }
 }
 
-test.describe("landing walls, three rooms", () => {
+test.describe("landing walls, three rooms", { tag: "@visual" }, () => {
   test("AC7 three rooms, two pans, no finale room", async ({ page }) => {
     test.setTimeout(120_000);
     await open(page, VIEWPORTS[2]);
@@ -950,7 +950,7 @@ test.describe("landing walls, three rooms", () => {
   });
 });
 
-test.describe("landing walls, what is written on them", () => {
+test.describe("landing walls, what is written on them", { tag: "@visual" }, () => {
   test("AC8 AC10 the words and the written digits fit on their walls at every size", async ({ page }) => {
     for (const size of SIZES) {
       await open(page, size);
@@ -969,7 +969,7 @@ test.describe("landing walls, what is written on them", () => {
   });
 });
 
-test.describe("landing walls, the Mirror ends the sequence", () => {
+test.describe("landing walls, the Mirror ends the sequence", { tag: "@visual" }, () => {
   test("AC8 the sequence ends on the Mirror, finished, before the closing section", async ({ page, browserName }) => {
     test.setTimeout(120_000);
     await openOn(page, VIEWPORTS[2], "timeline");

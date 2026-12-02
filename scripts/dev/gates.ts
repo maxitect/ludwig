@@ -48,19 +48,20 @@ function e2e(): Result {
   if (!selection.ok) return selection;
   const value = (key: string) =>
     new RegExp(`^${key}=(.*)$`, "m").exec(selection.out)?.[1]?.trim() ?? "";
-  if (value("e2e") !== "true") {
-    e2eStamp = "e2e: skipped (no app files changed)";
-    return pass;
-  }
-  const specs = value("e2e_specs").split(" ").filter(Boolean);
-  if (!specs.length) {
+  const visual = value("visual_specs").split(" ").filter(Boolean);
+  const ci = value("e2e") === "true" ? value("e2e_specs").split(" ").filter(Boolean) : [];
+  if (value("e2e") === "true" && !ci.length && !visual.length) {
     const reason = /^e2e runs every spec: (.*)$/m.exec(selection.out)?.[1] ?? "";
     console.log(`e2e skipped: CI runs every spec for this change (${reason}).`);
     e2eStamp = "e2e: skipped (CI runs every spec)";
     return pass;
   }
-  console.log(`e2e: ${specs.length} spec(s) on ${projects.join(", ")}: ${specs.join(" ")}`);
-
+  const specs = [...new Set([...ci, ...visual])];
+  if (!specs.length) {
+    e2eStamp = "e2e: skipped (no app files changed)";
+    return pass;
+  }
+  if (visual.length) console.log(`e2e: the change touches what the @visual specs guard, so they run here: ${visual.join(" ")}`);
   if (sh(`lsof -tiTCP:${devPort} -sTCP:LISTEN`).out.trim()) {
     return fail(`port ${devPort} is already in use: stop that server first`);
   }

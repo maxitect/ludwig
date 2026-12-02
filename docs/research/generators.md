@@ -246,6 +246,22 @@ Yes, for sudoku first, then Troix and star battle if they prove fun. Generation 
 - **Store the generator version in the row** (unlike `gear_daily` today), as spot-difference does with `generator_version`. A daily is never regenerated, so its version only matters for audit and for `puzzles:verify`'s regeneration check.
 - Daily grid puzzles should come from the same version-pinned registry as the committed ones, so one grader and one generator serve both.
 
+### 5.8 Gear train generator (T211)
+
+The Classic Gear Train has no technique grader: the exhaustive search in `engine.ts` (`solve`) is the only gate, so a generated board has exactly one placement and difficulty comes from the board's parameters, not a hardest technique.
+
+Version 1 plants a chain of cogs from a random driver to a target that meshes the chain's last cog (each cog meshes only its neighbour), stocks the tray with the chain plus decoys, then repeats `solve(board, 2)`: while two placements exist it bolts down one peg of a rival placement (never one that hits the planted chain) until one placement is left. The search stops at two placements, so only the kept board is searched to the end. A candidate that runs out of bolts, or finds none, is dropped; 200 candidates are drawn per seed.
+
+| Difficulty | Board | Teeth | Cogs to place | Decoys in the tray | Bolts at most |
+|---|---|---|---|---|---|
+| 1 | 5x7 or 6x8 | 8 | 1 | 1 | 2 |
+| 2 | 6x9 or 7x9 | 8, 16 | 2 | 2 | 3 |
+| 3 | 9x12 or 12x11 | 8, 16, 24 | 3 | 2 | 4 |
+| 4 | 11x12 or 12x11 | 8, 16, 24 | 3 | 4 | 4 |
+| 5 | 12x12 | 8, 16, 24 | 4 | 4 | 5 |
+
+The sizes are the ones the curated boards already use (largest 12x12), so the solver's layouts at 390px and in the desktop panel are unchanged. The target's direction follows from the chain's length.
+
 ## 6. Trial and error and our "Mr Todd" rule
 
 Our rule is "exactly one solution, built from the solution backwards, with false paths layered in". KrazyDad's rule is the same plus a human-solvable constraint. The two do not conflict. The change is that for generated grid puzzles the second constraint becomes machine-checked. For hand-written puzzles it remains a review point.

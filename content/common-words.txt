@@ -177,7 +177,6 @@ arrest
 arrive
 arrow
 arrows
-arse
 art
 artist
 arts
@@ -192,7 +191,6 @@ asking
 asks
 asleep
 aspect
-ass
 assert
 assess
 asset
@@ -287,7 +285,6 @@ batch
 bath
 baths
 battle
-baud
 bay
 beach
 beam
@@ -489,7 +486,6 @@ bucks
 budget
 buffer
 bug
-bugger
 bugs
 build
 builds
@@ -515,7 +511,6 @@ bury
 bus
 buses
 bush
-buss
 busses
 bust
 busy
@@ -788,7 +783,6 @@ cracks
 craft
 cramp
 cramps
-crap
 crash
 crass
 crawl
@@ -851,9 +845,6 @@ cynic
 daft
 daily
 damage
-damn
-damned
-damns
 damp
 dance
 danced
@@ -1353,7 +1344,6 @@ flaws
 fleet
 flesh
 flew
-flied
 flies
 flight
 flip
@@ -1703,12 +1693,10 @@ hero
 heroes
 heroic
 heroin
-hes
 hey
 hid
 hidden
 hide
-hided
 hides
 hiding
 high
@@ -2865,7 +2853,6 @@ ranks
 rant
 ranted
 rants
-rape
 rapid
 rare
 rarely
@@ -3186,11 +3173,8 @@ sets
 settle
 seven
 severe
-sex
-sexes
 sexist
 sexual
-sexy
 shade
 shades
 shadow
@@ -3306,11 +3290,8 @@ skips
 skirt
 skull
 sky
-slag
 slang
 slash
-slave
-slaves
 sleep
 sleeps
 slept
@@ -3364,7 +3345,6 @@ social
 sock
 socket
 socks
-sod
 soft
 soil
 solar
@@ -4025,7 +4005,6 @@ wait
 waited
 waits
 wake
-waked
 wakes
 waking
 walk
@@ -4157,7 +4136,6 @@ witch
 with
 within
 witty
-wive
 wives
 wizard
 woke

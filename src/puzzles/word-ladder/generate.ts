@@ -1,12 +1,10 @@
 import {
   type Difficulty,
-  generateGraded,
   type GeneratorVersions,
+  seedRng,
 } from "../_shared/generate/pipeline";
 import { readCommonWordsFile, readDictionaryFile } from "./dictionary";
 import type { Content } from "./schema";
-
-const MAX_CANDIDATES = 200;
 
 /** Word lengths and the steps (rungs plus one) of the shortest ladder, per difficulty. */
 export const ladderShape: Readonly<
@@ -19,14 +17,8 @@ export const ladderShape: Readonly<
   5: { lengths: [5, 6], steps: [7, 9] },
 };
 
-export type Graph = {
-  words: string[];
-  index: Map<string, number>;
-  next: number[][];
-};
-
 /** Words one letter apart, found by bucketing each word under every pattern with one letter masked. */
-function buildGraph(words: string[]): Graph {
+function buildGraph(words: string[]) {
   const sorted = [...new Set(words)].sort();
   const buckets = new Map<string, number[]>();
   sorted.forEach((word, i) => {
@@ -48,6 +40,35 @@ function buildGraph(words: string[]): Graph {
   };
 }
 
+type Graph = ReturnType<typeof buildGraph>;
+
+/** Breadth-first steps and parents from `from` (-1 where no ladder reaches), in index order so ties break the same way every run. */
+function bfs({ next }: Graph, from: number) {
+  const steps = new Int16Array(next.length).fill(-1);
+  const parent = new Int32Array(next.length).fill(-1);
+  steps[from] = 0;
+  const queue = [from];
+  for (let head = 0; head < queue.length; head++) {
+    const at = queue[head];
+    for (const to of next[at]) {
+      if (steps[to] >= 0) continue;
+      steps[to] = steps[at] + 1;
+      parent[to] = at;
+      queue.push(to);
+    }
+  }
+  return { steps, parent };
+}
+
+/** The steps of the shortest ladder between two words of one graph, or null when there is none. */
+export function shortestSteps(graph: Graph, from: string, to: string) {
+  const a = graph.index.get(from);
+  const b = graph.index.get(to);
+  if (a === undefined || b === undefined) return null;
+  const steps = bfs(graph, a).steps[b];
+  return steps < 0 ? null : steps;
+}
+
 const graphs = new Map<number, { common: Graph; full: Graph }>();
 
 /** Adjacency is computed once per word length and shared by every puzzle of the run. */
@@ -64,63 +85,73 @@ export function ladderGraphs(length: number) {
   return found;
 }
 
-/** Breadth-first distances and parents from `from`, in index order so ties break the same way every run. */
-function bfs({ next }: Graph, from: number, maxDepth = Infinity) {
-  const distance = new Map<number, number>([[from, 0]]);
-  const parent = new Map<number, number>();
-  const queue = [from];
-  for (let head = 0; head < queue.length; head++) {
-    const at = queue[head];
-    const depth = distance.get(at)!;
-    if (depth >= maxDepth) continue;
-    for (const to of next[at]) {
-      if (distance.has(to)) continue;
-      distance.set(to, depth + 1);
-      parent.set(to, at);
-      queue.push(to);
-    }
-  }
-  return { distance, parent };
+/**
+ * Every pair of common words a difficulty can draw: its shortest ladder through common words has
+ * the difficulty's steps and is also the shortest through the whole dictionary. In word order.
+ */
+function listFairPairs(difficulty: Difficulty) {
+  const { lengths, steps } = ladderShape[difficulty];
+  return lengths.flatMap((length) => {
+    const { common, full } = ladderGraphs(length);
+    const inFull = common.words.map((word) => full.index.get(word));
+    return common.words.flatMap((_, a) => {
+      const from = inFull[a];
+      if (from === undefined) return [];
+      const commonSteps = bfs(common, a).steps;
+      const fullSteps = bfs(full, from).steps;
+      const pairs: { common: Graph; a: number; b: number }[] = [];
+      for (let b = a + 1; b < common.words.length; b++) {
+        const to = inFull[b];
+        const count = commonSteps[b];
+        if (count < steps[0] || count > steps[1]) continue;
+        if (to !== undefined && fullSteps[to] === count) {
+          pairs.push({ common, a, b });
+        }
+      }
+      return pairs;
+    });
+  });
 }
 
-/** The steps of the shortest ladder between two words of one graph, or null when there is none. */
-export function shortestSteps(graph: Graph, from: string, to: string) {
-  const a = graph.index.get(from);
-  const b = graph.index.get(to);
-  if (a === undefined || b === undefined) return null;
-  return bfs(graph, a).distance.get(b) ?? null;
+const pools = new Map<Difficulty, ReturnType<typeof listFairPairs>>();
+
+/** The fair pairs of a difficulty, listed once per run. */
+export function fairPairs(difficulty: Difficulty) {
+  let pool = pools.get(difficulty);
+  if (!pool) {
+    pool = listFairPairs(difficulty);
+    pools.set(difficulty, pool);
+  }
+  return pool;
 }
 
 /**
- * Version 1: a start word, then a breadth-first search over the common words only, so every rung
- * is common. The end word is a common word whose shortest common ladder has the steps the
- * difficulty asks for, and the candidate is kept only when the whole dictionary has no shorter
- * ladder either.
+ * Version 1: one draw from the difficulty's fair pairs, each as likely as the next, so every seed
+ * yields a puzzle. The stored rungs are a shortest ladder through the common words, which no
+ * ladder through the whole dictionary beats.
+ *
+ * `content/words.txt` and `content/common-words.txt` are inputs: changing their 3 to 6 letter
+ * words changes what this version generates.
  */
 function generateV1(seed: string, difficulty: Difficulty) {
-  const { lengths, steps } = ladderShape[difficulty];
-  return generateGraded(seed, difficulty, MAX_CANDIDATES, (rng) => {
-    const length = lengths[Math.floor(rng() * lengths.length)];
-    const { common, full } = ladderGraphs(length);
-    const start = Math.floor(rng() * common.words.length);
-    const { distance, parent } = bfs(common, start, steps[1]);
-    const ends = [...distance]
-      .filter(([, away]) => away >= steps[0])
-      .map(([end]) => end)
-      .sort((a, b) => a - b);
-    if (!ends.length) return null;
-    const end = ends[Math.floor(rng() * ends.length)];
-    const startWord = common.words[start];
-    const endWord = common.words[end];
-    if (shortestSteps(full, startWord, endWord) !== distance.get(end)) {
-      return null;
-    }
-    const rungs: string[] = [];
-    for (let at = parent.get(end)!; at !== start; at = parent.get(at)!) {
-      rungs.unshift(common.words[at]);
-    }
-    return { content: { startWord, endWord, rungs } satisfies Content, difficulty };
-  });
+  const rng = seedRng(seed, difficulty);
+  const pool = fairPairs(difficulty);
+  if (!pool.length) {
+    throw new Error(`no difficulty ${difficulty} word ladder exists`);
+  }
+  const { common, a, b } = pool[Math.floor(rng() * pool.length)];
+  const [start, end] = rng() < 0.5 ? [a, b] : [b, a];
+  const { parent } = bfs(common, start);
+  const rungs: string[] = [];
+  for (let at = parent[end]; at !== start; at = parent[at]) {
+    rungs.unshift(common.words[at]);
+  }
+  const content: Content = {
+    startWord: common.words[start],
+    endWord: common.words[end],
+    rungs,
+  };
+  return { content, attempts: 1 };
 }
 
 /** Each version pins one generator. Never edit an entry: add a new version instead. */

@@ -42,7 +42,10 @@ const overlaps = (a: Cog, b: Cog) => dist2(a, b) < (radius(a) + radius(b)) ** 2;
 
 const hitsBolt = (cog: Cog, bolt: Bolt) => dist2(cog, bolt) <= radius(cog) ** 2;
 
-const offBoard = ({ rows, cols }: Board, cog: Cog) => {
+export const offBoard = (
+  { rows, cols }: Pick<Board, "rows" | "cols">,
+  cog: Cog,
+) => {
   const r = radius(cog);
   return (
     cog.row < r ||

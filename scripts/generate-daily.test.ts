@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { dailyPuzzles, puzzles } from "@/db/schema";
 import { dailyDifficulty, generateDailies } from "@/lib/data/daily-puzzles";
 import { registry } from "@/puzzles/registry";
+import { readDictionaryFile } from "@/puzzles/word-ladder/dictionary";
 import { londonMidnight } from "@/utils/london-time";
 import { parseOptions, UsageError } from "./generate-daily";
 import { seed } from "./seed";
@@ -34,7 +35,7 @@ const rows = () =>
 
 const contentDir = mkdtempSync(path.join(tmpdir(), "ludwig-empty-content-"));
 beforeAll(async () => {
-  await seed({ db, registry, contentDir });
+  await seed({ db, registry, contentDir, dictionary: readDictionaryFile() });
   await cleanUp();
 });
 afterAll(async () => {
@@ -96,7 +97,7 @@ describe("generateDailies", () => {
     expect(mine).toEqual([]);
   });
 
-  it.each(["troix", "kakuro", "word-ladder"])("regenerates a %s daily from its seed", async (typeKey) => {
+  it.each(["troix", "kakuro", "word-ladder", "gear-train"])("regenerates a %s daily from its seed", async (typeKey) => {
     const daily = { typeKey, from: "2099-05-01", days: 2 };
     expect(await generateDailies(db, registry, daily)).toEqual({ created: 2, skipped: 0 });
     const mine = (await verifyDailyRows()).failures.filter(({ slug }) =>

@@ -4,4 +4,5 @@ export const dailyTypes: readonly string[] = [
   "troix",
   "kakuro",
   "word-ladder",
+  "gear-train",
 ];

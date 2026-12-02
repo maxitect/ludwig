@@ -23,6 +23,7 @@ export const gearTrainModule = {
   loadSolution,
   check,
   verify: verifyGearTrain,
+  payloadFromContent: ({ solution: _solution, ...payload }) => payload,
   async upsertContent(
     tx,
     puzzleId,

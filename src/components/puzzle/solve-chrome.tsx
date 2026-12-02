@@ -172,8 +172,6 @@ function SolveBoard({
   caseFile,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const boardOnly = boardOnlySolveTypes.has(typeKey);
-  const compactStamp =
-    boardOnly || narrowPanelSolveTypes.has(typeKey) || Boolean(caseFile);
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
   );
@@ -244,6 +242,11 @@ function SolveBoard({
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
   const epilogueUncut = Array.isArray(epilogue) && !hydrated;
+  const compactStamp =
+    boardOnly ||
+    narrowPanelSolveTypes.has(typeKey) ||
+    Boolean(caseFile) ||
+    Array.isArray(epilogue);
   const deviceKeyboard = useDeviceKeyboard();
   const keyboardInset = useKeyboardInset(deviceKeyboard);
 
@@ -614,7 +617,11 @@ function SolveBoard({
                     <Link href={nextHref}>{nextLabel}</Link>
                   </Button>
                 )}
-                <Button asChild variant="secondary">
+                <Button
+                  asChild
+                  variant="secondary"
+                  className="h-auto min-h-10 max-w-full py-2 text-center whitespace-normal touch:h-auto touch:min-h-11"
+                >
                   <Link href={another.href} prefetch={false}>
                     {another.label}
                   </Link>

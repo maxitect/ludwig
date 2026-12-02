@@ -78,7 +78,7 @@ export function anotherPuzzleLink(
     return { href: "/play", label: "Another puzzle" };
   }
   const kind = QUICK_PLAY_KINDS.find(({ key }) => key === arrivedThrough);
-  if (kind && (kind.typeKeys as readonly string[]).includes(typeKey)) {
+  if (kind && kind.typeKeys.some((key) => key === typeKey)) {
     return { href: `/play/${kind.key}`, label: kind.another };
   }
   return {

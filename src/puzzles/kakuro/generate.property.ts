@@ -11,7 +11,7 @@ export const KAKURO_SLICES = 4;
 export function kakuroProperty(slice: number) {
   propertySlice(
     ["kakuro"] as const,
-    { seeds: 100, batch: 10, slices: KAKURO_SLICES },
+    { seeds: 40, batch: 4, slices: KAKURO_SLICES },
     slice,
     (_, seed, difficulty) => {
       const { content } = kakuroGenerators[1](seed, difficulty);

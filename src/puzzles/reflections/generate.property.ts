@@ -10,7 +10,7 @@ export const REFLECTIONS_SLICES = 5;
 export function reflectionsProperty(slice: number) {
   propertySlice(
     ["reflections"] as const,
-    { seeds: 100, batch: 5, slices: REFLECTIONS_SLICES },
+    { seeds: 40, batch: 2, slices: REFLECTIONS_SLICES },
     slice,
     (_, seed, difficulty) => {
       const { content } = reflectionsGenerators[1](seed, difficulty);

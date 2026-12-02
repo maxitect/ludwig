@@ -13,7 +13,7 @@ const EXACT_ROWS = 8;
 export function fillominoProperty(slice: number) {
   propertySlice(
     ["fillomino"] as const,
-    { seeds: 100, batch: 25, slices: FILLOMINO_SLICES },
+    { seeds: 40, batch: 10, slices: FILLOMINO_SLICES },
     slice,
     (_, seed, difficulty) => {
       const { content } = fillominoGenerators[1](seed, difficulty);

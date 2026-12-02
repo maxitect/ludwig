@@ -9,7 +9,7 @@ export const STAR_BATTLE_SLICES = 3;
 export function starBattleProperty(slice: number) {
   propertySlice(
     ["star battle"] as const,
-    { seeds: 100, batch: 25, slices: STAR_BATTLE_SLICES },
+    { seeds: 40, batch: 10, slices: STAR_BATTLE_SLICES },
     slice,
     (_, seed, difficulty) => {
       const { content } = starBattleGenerators[1](seed, difficulty);

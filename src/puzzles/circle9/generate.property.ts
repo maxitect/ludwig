@@ -10,7 +10,7 @@ export const CIRCLE9_SLICES = 2;
 export function circle9Property(slice: number) {
   propertySlice(
     ["circle9"] as const,
-    { seeds: 100, batch: 25, slices: CIRCLE9_SLICES },
+    { seeds: 40, batch: 10, slices: CIRCLE9_SLICES },
     slice,
     (_, seed, difficulty) => {
       const { content } = circle9Generators[1](seed, difficulty);

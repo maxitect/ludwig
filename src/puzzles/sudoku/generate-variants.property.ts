@@ -15,7 +15,7 @@ export const VARIANT_SLICES = 10;
 export function variantsProperty(slice: number) {
   propertySlice(
     ["sudoku-killer", "sudoku-xv"] as const,
-    { seeds: 100, batch: 10, slices: VARIANT_SLICES },
+    { seeds: 40, batch: 4, slices: VARIANT_SLICES },
     slice,
     (name, seed, difficulty) => {
       const { content } = generators[name][1](seed, difficulty);

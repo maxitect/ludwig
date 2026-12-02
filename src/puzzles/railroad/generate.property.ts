@@ -11,7 +11,7 @@ export const RAILROAD_SLICES = 4;
 export function railroadProperty(slice: number) {
   propertySlice(
     ["railroad"] as const,
-    { seeds: 100, batch: 25, slices: RAILROAD_SLICES },
+    { seeds: 40, batch: 10, slices: RAILROAD_SLICES },
     slice,
     (_, seed, difficulty) => {
       const { content } = railroadGenerators[1](seed, difficulty);

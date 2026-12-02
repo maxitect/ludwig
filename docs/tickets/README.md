@@ -172,7 +172,9 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T175](./done/T175-desktop-solve-panel-remediation.md) | Desktop solve panel, second pass: sections that fold instead of scrollbars, even spacing, and classic gears in the layout (built from T174's audit) | T174 | | | done |
 | [T176](./done/T176-vercel-web-analytics-and-speed-insights.md) | Vercel Web Analytics and Speed Insights on production | — | | ✔ | done |
 | [T177](./T177-campaign-links-and-funnel-events.md) | Campaign links and funnel events: which outreach brought a visit, and what the visitor did | T176 | | ✔ | blocked |
-| [T196](./T196-e2e-shard-time-audit.md) | Audit E2E shard time and cut the slow shard down (landing-walls first; **top priority, run first, alone**) | — | | | todo |
+| [T196](./T196-e2e-shard-time-audit.md) | Audit E2E shard time and cut the slow shard down (landing-walls first) | — | | | done |
+| [T197](./T197-ci-merge-gate-and-apt-hang.md) | Merge only on a finished `all-checks`, and stop the apt install hanging a shard for 30 minutes | T196 | | | todo |
+| [T198](./T198-ci-test-tiers.md) | Run slow visual and animation specs on a schedule, not on every PR and push | T197 | | | todo |
 
 ## M6: Radio Times set
 
@@ -261,8 +263,8 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T183](./done/T183-trail-steps-3-4.md) | Trail content: step 3 (spot the difference) and step 4 (gear train) | T178, T179, T187 | | | done |
 | [T184](./done/T184-trail-steps-5-6.md) | Trail content: step 5 (reverse chess) and step 6 (the staff rota) | T178, T179 | | | done |
 | [T185](./done/T185-trail-accusation-and-case-file.md) | Trail finale: the accusation content, the case file and the finished trail | T179, T180, T182, T183, T184 | ✔ | | done |
-| [T186](./T186-trail-launch.md) | Trail launch: live cards, end-to-end spec, air-date runbook and traffic baseline | T185, T188, T195 | | | todo |
+| [T186](./T186-trail-launch.md) | Trail launch: live cards, end-to-end spec, air-date runbook and traffic baseline | T185, T188, T195 | | | in-progress |
 | [T187](./done/T187-trail-teaser.md) | Trail teaser: a public `/snowed-in` page with the premise, the suspects and the Room 12 engraving | — | | | done |
 | [T188](./done/T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |
 | [T194](./done/T194-trail-theme-pass.md) | Trail theme pass: every word a trail player sees fits the snowed-in hotel and the plot (rota site wording first) | T182, T183, T184 | | | done |
-| [T195](./T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | todo |
+| [T195](./T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | done |

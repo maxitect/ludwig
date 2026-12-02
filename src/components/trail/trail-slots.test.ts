@@ -23,16 +23,16 @@ describe("trailSlots", () => {
     expect(slots[0]).toEqual({
       position: 1,
       released: false,
-      opens: "19 December",
+      opens: "20 December",
     });
-    expect(slots[5]).toMatchObject({ opens: "24 December" });
+    expect(slots[5]).toMatchObject({ opens: "25 December" });
   });
 
   it("reads a step whose date has passed as not released, not as opening in the past", () => {
     const slots = trailSlots([], "2026-12-21");
     expect(slots[0]).toMatchObject({ released: false, opens: null });
     expect(slots[1]).toMatchObject({ opens: null });
-    expect(slots[5]).toMatchObject({ opens: "24 December" });
+    expect(slots[5]).toMatchObject({ opens: "25 December" });
   });
 
   it("never prints the air date on the last step, seeded or not", () => {

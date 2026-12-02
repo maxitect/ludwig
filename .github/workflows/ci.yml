@@ -35,6 +35,7 @@ jobs:
       verify: ${{ steps.paths.outputs.verify }}
       e2e: ${{ steps.paths.outputs.e2e }}
       e2e_specs: ${{ steps.paths.outputs.e2e_specs }}
+      e2e_trail_specs: ${{ steps.paths.outputs.e2e_trail_specs }}
       e2e_matrix: ${{ steps.paths.outputs.e2e_matrix }}
     steps:
       # Depth 2: a pull request checks out its merge commit, whose first parent is the base branch.
@@ -144,6 +145,8 @@ jobs:
     # Runs the app as a preview, so sign-ups on the E2E email domain skip verification.
     env:
       VERCEL_ENV: preview
+      # The trail target seeds, builds and runs with every step released.
+      TRAIL_AIR_DATE: ${{ matrix.target == 'trail' && '2020-01-07' || '' }}
     services:
       postgres: *postgres
     steps:
@@ -189,10 +192,14 @@ jobs:
       - name: Playwright
         env:
           SPECS: ${{ needs.changes.outputs.e2e_specs }}
+          TRAIL_SPECS: ${{ needs.changes.outputs.e2e_trail_specs }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/playwright.json
         run: |
           if [ "${{ matrix.target }}" = perf ]; then
             pnpm exec playwright test --project=mobile-perf --no-deps --pass-with-no-tests
+          elif [ "${{ matrix.target }}" = trail ]; then
+            read -ra specs <<<"$TRAIL_SPECS"
+            pnpm exec playwright test "${specs[@]}" --project=desktop --project=mobile --pass-with-no-tests --reporter=dot,json
           else
             # `--shard` cuts the test list into consecutive runs, which leaves a slow file whole on one shard; deal the tests out instead.
             read -ra specs <<<"$SPECS"

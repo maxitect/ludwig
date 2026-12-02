@@ -96,8 +96,14 @@ const e2e = full || appFiles.length > 0;
 const selected = e2e ? selectSpecs() : [];
 const shards = selected.length ? Math.min(4, Math.ceil(selected.length / 10)) : 4;
 const perf = selected.length === 0 || selected.includes("landing-walls.spec.ts");
+/** Specs that need the trail released, so they run on their own build seeded with a past air date; the other shards skip them. */
+const trailSpecs = specs.filter((spec) =>
+  ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts"].includes(spec),
+);
+const trailSelected = selected.length ? trailSpecs.filter((spec) => selected.includes(spec)) : trailSpecs;
 const matrix = [
   ...Array.from({ length: shards }, (_, index) => `${index + 1}/${shards}`),
+  ...(trailSelected.length ? ["trail"] : []),
   ...(perf ? ["perf"] : []),
 ];
 
@@ -109,6 +115,7 @@ const outputs = {
   verify: full || matching(verifyPaths).length > 0,
   e2e,
   e2e_specs: selected.map((spec) => `e2e/${spec}`).join(" "),
+  e2e_trail_specs: trailSelected.map((spec) => `e2e/${spec}`).join(" "),
   e2e_matrix: JSON.stringify(matrix),
 };
 

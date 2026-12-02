@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { firstClueLine, TrailTeaser } from "./trail-teaser";
 
 describe("TrailTeaser", () => {
-  it("opens the first clue on 19 December for the tentative air date", () => {
+  it("opens the first clue on 20 December for the tentative air date", () => {
     expect(renderToStaticMarkup(<TrailTeaser />)).toContain(
-      "The first clue opens on 19 December.",
+      "The first clue opens on 20 December.",
     );
   });
 
@@ -19,6 +19,6 @@ describe("TrailTeaser", () => {
   });
 
   it("never prints the air date", () => {
-    expect(renderToStaticMarkup(<TrailTeaser />)).not.toContain("25 December");
+    expect(renderToStaticMarkup(<TrailTeaser />)).not.toContain("26 December");
   });
 });

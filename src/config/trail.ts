@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { addDays, londonMidnight } from "@/utils/london-time";
 
-/** Tentative until the BBC confirms the broadcast date. Every release date in the trail follows from it. */
-export const AIR_DATE = "2026-12-25";
+/** The special airs at 9pm on this day (Boxing Day 2026). Every release date in the trail follows from it. */
+export const AIR_DATE = "2026-12-26";
 
 /** The day the teaser becomes public on production; previews and development always show it. */
 export const TEASER_DATE = "2026-12-05";
@@ -43,7 +43,7 @@ export function stepPublishedAt(step: number, airDate = currentAirDate()) {
   return londonMidnight(stepReleaseDate(step, airDate));
 }
 
-/** A `YYYY-MM-DD` as "19 December". */
+/** A `YYYY-MM-DD` as "20 December". */
 export function formatDay(date: string) {
   return dayFormat.format(new Date(`${date}T00:00:00Z`));
 }

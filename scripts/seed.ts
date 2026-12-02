@@ -1,13 +1,14 @@
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
-import { and, count, eq, inArray, isNotNull, notExists, notInArray, or, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, isNull, notExists, notInArray, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { DatabaseError, Pool } from "pg";
 import * as defaultLookups from "../content/lookups";
 import { bookTexts as defaultBookTexts } from "../content/book-texts";
 import { weekly } from "../content/weekly";
 import type { db as appDb } from "../src/db";
+import { londonMidnight } from "../src/utils/london-time";
 import { verifyFullSsl } from "../src/utils/verify-full-ssl";
 import { relations } from "../src/db/relations";
 import { attempts } from "../src/db/schema/progress";
@@ -23,6 +24,7 @@ import { gearDaily } from "../src/puzzles/gears/tables";
 import type { PuzzleRegistry } from "../src/puzzles/registry";
 import {
   type ContentFailure,
+  type ContentFile,
   loadContentFiles,
   resolveCliOptions,
 } from "./content-files";
@@ -93,6 +95,55 @@ async function seedLookups(db: Db, lookups: Lookups) {
 }
 
 /**
+ * Moves every authored daily whose file has a new date in one transaction, release instant included,
+ * so a run of dates can be shifted or swapped: file by file, a move would meet its neighbour's old date.
+ * A date that is still taken rolls the whole move back, and the file's own upsert then reports it.
+ */
+async function moveAuthoredDailies(db: Db, files: ContentFile[]) {
+  const wanted = new Map(
+    files.flatMap(({ typeKey, slug, meta }) =>
+      meta.daily ? [[`${typeKey}/${slug}`, meta.daily]] : [],
+    ),
+  );
+  if (wanted.size === 0) return;
+  const rows = await db
+    .select({
+      puzzleId: dailyPuzzles.puzzleId,
+      typeKey: dailyPuzzles.typeKey,
+      slug: puzzles.slug,
+      date: dailyPuzzles.date,
+    })
+    .from(dailyPuzzles)
+    .innerJoin(puzzles, eq(puzzles.id, dailyPuzzles.puzzleId))
+    .where(isNull(dailyPuzzles.generatorVersion));
+  const moves = rows.flatMap(({ puzzleId, typeKey, slug, date }) => {
+    const next = wanted.get(`${typeKey}/${slug}`);
+    return next && next !== date ? [{ puzzleId, typeKey, date: next }] : [];
+  });
+  if (moves.length === 0) return;
+  try {
+    await db.transaction(async (tx) => {
+      await tx.delete(dailyPuzzles).where(
+        inArray(
+          dailyPuzzles.puzzleId,
+          moves.map(({ puzzleId }) => puzzleId),
+        ),
+      );
+      await tx.insert(dailyPuzzles).values(moves);
+      for (const { puzzleId, date } of moves) {
+        await tx
+          .update(puzzles)
+          .set({ publishedAt: londonMidnight(date) })
+          .where(eq(puzzles.id, puzzleId));
+      }
+    });
+  } catch (error) {
+    const cause = error instanceof Error && error.cause ? error.cause : error;
+    if (!(cause instanceof DatabaseError && cause.code === "23505")) throw error;
+  }
+}
+
+/**
  * Upserts lookups, then every valid content file (supertype, subtype and children in one
  * transaction per puzzle), then removes puzzles of registered types that no longer have a file,
  * asking `confirmRemoval` first when any of them have attempts.
@@ -133,6 +184,7 @@ export async function seed({
     ]),
   );
 
+  await moveAuthoredDailies(db, files);
   for (const { typeKey, slug, file, meta, content } of files) {
     try {
       const { inserted } = await upsertPuzzle(db, registry, {

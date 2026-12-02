@@ -872,6 +872,47 @@ export const content = { note: "note-${slug}", items: ${JSON.stringify(items)} }
     ).toHaveLength(1);
   });
 
+  it("shifts a run of dates and swaps two in one seed", async () => {
+    const dates = async () =>
+      Object.fromEntries(
+        await Promise.all(
+          ["a", "b", "c"].map(async (slug) => [slug, (await rowFor(slug)).date]),
+        ),
+      );
+    write("a", dailyFile("a", "2099-06-01"));
+    write("b", dailyFile("b", "2099-06-02"));
+    write("c", dailyFile("c", "2099-06-03"));
+    await run();
+
+    freshDir();
+    write("a", dailyFile("a", "2099-06-02"));
+    write("b", dailyFile("b", "2099-06-03"));
+    write("c", dailyFile("c", "2099-06-04"));
+    expect((await run()).failures).toEqual([]);
+    expect(await dates()).toEqual({ a: "2099-06-02", b: "2099-06-03", c: "2099-06-04" });
+    expect(await rowFor("a")).toMatchObject({ publishedAt: londonMidnight("2099-06-02") });
+
+    freshDir();
+    write("a", dailyFile("a", "2099-06-03"));
+    write("b", dailyFile("b", "2099-06-02"));
+    write("c", dailyFile("c", "2099-06-04"));
+    expect((await run()).failures).toEqual([]);
+    expect(await dates()).toEqual({ a: "2099-06-03", b: "2099-06-02", c: "2099-06-04" });
+  });
+
+  it("moves nothing when a wanted date is still taken, and names the file", async () => {
+    write("a", dailyFile("a", "2099-07-01"));
+    write("b", dailyFile("b", "2099-07-02"));
+    await run();
+    freshDir();
+    write("a", dailyFile("a", "2099-07-02"));
+    write("b", dailyFile("b", "2099-07-02"));
+    const { failures } = await run();
+    expect(failures.map(({ slug }) => slug)).toEqual(["a"]);
+    expect(await rowFor("a")).toMatchObject({ date: "2099-07-01" });
+    expect(await rowFor("b")).toMatchObject({ date: "2099-07-02" });
+  });
+
   it("drops the row when the file drops its date, and removes the puzzle with its file", async () => {
     write("d", dailyFile("d", "2099-05-01"));
     await run();

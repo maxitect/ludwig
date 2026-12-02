@@ -101,11 +101,22 @@ const matrix = Array.from({ length: shards }, (_, index) => `${index + 1}/${shar
 const visualGuards: [spec: string, guard: RegExp[]][] = [
   [
     "landing-walls.spec.ts",
-    [/^src\/app\/\(marketing\)\//, /^src\/components\/shell\/site-header/, /^src\/app\/(globals\.css|layout\.tsx)$/],
+    [
+      /^src\/app\/\(marketing\)\//,
+      /^src\/components\/(brand|shell|trail)\//,
+      /^src\/components\/ui\/button\.tsx$/,
+      /^src\/puzzles\/_shared\/chess-board\//,
+      /^src\/app\/(globals\.css|layout\.tsx)$/,
+    ],
   ],
   [
     "desktop-layout.spec.ts",
-    [/^src\/components\/(puzzle|shell)\//, /^src\/puzzles\/_shared\//, /^src\/app\/\(app\)\//, /^src\/app\/globals\.css$/],
+    [
+      /^src\/components\/(puzzle|shell|brand|ui)\//,
+      /^src\/puzzles\/_shared\//,
+      /^src\/app\/\(app\)\//,
+      /^src\/app\/(globals\.css|layout\.tsx)$/,
+    ],
   ],
 ];
 const visualSpecs = visualGuards

@@ -57,3 +57,14 @@ Never select the `email` column for reporting.
 ## Baseline
 
 The baseline week is 7 to 13 December. Run the queries once it has passed. This repository is public: never commit the figures, in this file, a ticket report or anywhere else. Keep them in a private report outside the repo.
+
+## Local traffic archive (T199)
+
+Vercel Web Analytics on the Hobby plan only serves the latest 31 days. `scripts/dev/traffic-archive.mts` copies each complete day (page views and visitors, site-wide and per path) into `.private/traffic.sqlite` in the main checkout, which is excluded from git. The file holds real figures: never commit it or quote numbers from it in the repo.
+
+- Source: `GET /v1/query/web-analytics/visits/aggregate` via `vercel api` (the endpoint behind the Vercel MCP's `aggregate_pageviews`), production only, so it uses the Vercel CLI's own login. Days are the API's UTC buckets, stored once complete in both UTC and Europe/London. Per-path rows are each day's top 100 paths (the API's limit).
+- Run now: `pnpm traffic:archive`. It resumes after the last stored day (or 31 days back on first run), upserts by day and path, and is safe to re-run.
+- Install the daily job (06:15, catches up after sleep): `pnpm traffic:install`. It writes `.private/com.ludwig.traffic-archive.plist` and runs `launchctl bootstrap gui/$(id -u)`. Check with `launchctl print gui/$(id -u)/com.ludwig.traffic-archive`, run now with `launchctl kickstart -k gui/$(id -u)/com.ludwig.traffic-archive`, log at `.private/traffic-archive.log`. Remove with `launchctl bootout gui/$(id -u)/com.ludwig.traffic-archive`. Run it from the main checkout: the plist pins the main checkout's script and the `node` binary that ran the install, so re-run it after switching Node versions.
+- Query: `sqlite3 .private/traffic.sqlite "select day, visitors, pageviews from daily_total order by day"`; per path, `select path, sum(pageviews) from daily_path where day >= '…' group by 1 order by 2 desc`. Tables: `daily_total(day, visitors, pageviews)` and `daily_path(day, path, visitors, pageviews)`.
+
+Daily visitors are not additive across days or paths.

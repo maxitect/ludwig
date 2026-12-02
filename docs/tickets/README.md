@@ -296,3 +296,13 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T210](./T210-word-ladder-generator-daily.md) | Word ladder generator, and a generated daily word ladder | — | | | todo |
 | [T211](./T211-gear-train-generator-daily.md) | Classic gear train generator, and a generated daily gear train | — | | | todo |
 | [T212](./T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | todo |
+
+## M12: Desk restyle
+
+User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both let the page down. Cards become paper with the puzzle's preview; the hero becomes a working desk whose piles of paper are the puzzle cards, picked up and sifted (PLAN §3 M12). Order: T213 and T214 in parallel, then T215.
+
+| ID | Title | Depends on | Mig | Human | Status |
+|---|---|---|---|---|---|
+| [T213](./T213-paper-cards-with-previews.md) | Puzzle cards: paper with the puzzle's preview, and the blue book cover retired | — | | | todo |
+| [T214](./T214-working-desk-spike.md) | Spike: a working Desk scene (previews on sheets, picking up and sifting a pile, props modelled properly) | — | | | todo |
+| [T215](./T215-working-desk-build.md) | The working Desk: the hero becomes the way into your puzzles | T213, T214 | | | todo |

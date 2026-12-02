@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { eq, inArray, like } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
@@ -11,7 +14,9 @@ import {
   userSettings,
 } from "@/db/schema";
 import { createTestUser, deleteTestUsers } from "@/db/integrity/harness";
+import { registry } from "@/puzzles/registry";
 import { addDays, londonDate, londonMidnight } from "@/utils/london-time";
+import { seed } from "../../../scripts/seed";
 import {
   selectFavouriteDigests,
   selectStreakNudges,
@@ -89,9 +94,16 @@ async function solveOn(userId: string, daysBack: number[]) {
 const idsOf = (rows: { userId: string }[], ids: string[]) =>
   rows.map((row) => row.userId).filter((id) => ids.includes(id));
 
+const contentDir = mkdtempSync(path.join(tmpdir(), "ludwig-empty-content-"));
+
+beforeAll(async () => {
+  await seed({ db, registry, contentDir });
+});
+
 afterAll(async () => {
   await db.delete(puzzles).where(like(puzzles.slug, `${PREFIX}%`));
   await deleteTestUsers();
+  rmSync(contentDir, { recursive: true, force: true });
 });
 
 describe("favourite digest selection", () => {

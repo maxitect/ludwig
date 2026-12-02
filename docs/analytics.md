@@ -68,3 +68,18 @@ Vercel Web Analytics on the Hobby plan only serves the latest 31 days. `scripts/
 - Query: `sqlite3 .private/traffic.sqlite "select day, visitors, pageviews from daily_total order by day"`; per path, `select path, sum(pageviews) from daily_path where day >= '…' group by 1 order by 2 desc`. Tables: `daily_total(day, visitors, pageviews)` and `daily_path(day, path, visitors, pageviews)`.
 
 Daily visitors are not additive across days or paths.
+
+## Popularity by puzzle type
+
+Accounts only (signed-out play has no attempt rows); set it beside page views by `requestPath` for everyone. Read-only, on production `main`.
+
+```sql
+select p.type_key,
+       count(*) as attempts,
+       count(a.completed_at) as solves,
+       count(distinct a.user_id) as players
+  from attempts a
+  join puzzles p on p.id = a.puzzle_id
+ group by 1
+ order by players desc, attempts desc;
+```

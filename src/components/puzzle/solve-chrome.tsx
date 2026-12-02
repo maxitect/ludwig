@@ -608,7 +608,7 @@ function SolveBoard({
                 )}
               </div>
             ) : (
-              <div className="flex flex-wrap gap-3 desk:basis-full">
+              <div className="flex flex-wrap gap-3">
                 {nextHref && (
                   <Button asChild variant="secondary">
                     <Link href={nextHref}>{nextLabel}</Link>

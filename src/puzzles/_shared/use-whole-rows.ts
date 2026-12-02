@@ -9,10 +9,11 @@ function cutAtWholeRow(
   rowSelector: string,
   panel: boolean,
   inset: number,
-  keepEnd: boolean,
 ) {
+  // Only an area that is already cut can have been scrolled to its end; one cut for the first time stays at its start.
   const atEnd =
-    keepEnd && area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
+    area.style.height !== "" &&
+    area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
   area.style.flex = "";
   area.style.height = "";
   if (!panel) return;
@@ -51,12 +52,7 @@ export function useWholeRows(
     )
       return;
     const panel = window.matchMedia(PANEL_QUERY);
-    let cut = false;
-    const snap = () => {
-      // A first cut shrinks an area that was uncut, so it was never scrolled to its end: keep it at the top.
-      cutAtWholeRow(area, limit, rowSelector, panel.matches, inset, cut);
-      cut = true;
-    };
+    const snap = () => cutAtWholeRow(area, limit, rowSelector, panel.matches, inset);
 
     snap();
     const observer = new ResizeObserver(snap);

@@ -10,6 +10,41 @@ const rota = { typeKey: "rota", slug: "the-building-site" };
 const visible = (page: Page) =>
   page.getByTestId("epilogue").filter({ visible: true });
 
+type Shifts = { value: number };
+type LayoutShift = PerformanceEntry & { value: number; hadRecentInput: boolean };
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const shifts: Shifts = { value: 0 };
+    Object.assign(window, { __shifts: shifts });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as LayoutShift[]) {
+        if (!entry.hadRecentInput) shifts.value += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+});
+
+/** Reloads with every action answered late, as on a real connection, so a late epilogue cannot hide in the first frame. */
+async function revisit(page: Page) {
+  await page.route("**/puzzles/**", async (route) => {
+    if (route.request().method() === "POST") {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
+    await route.continue();
+  });
+  await page.reload();
+}
+
+async function expectNoShift(page: Page) {
+  await page.waitForTimeout(1000);
+  expect(
+    await page.evaluate(
+      () => (window as Window & { __shifts?: Shifts }).__shifts?.value,
+    ),
+  ).toBeLessThan(0.01);
+}
+
 async function skipUnlessReleased(page: Page) {
   test.skip(
     (await page.request.get("/puzzles/accusation/the-accusation")).status() ===
@@ -63,9 +98,10 @@ test("signed in: the solved accusation shows its summing-up again, and an unsolv
   expect(await rsc.text()).not.toContain(SUMMING_UP);
 
   await accuse(page);
-  await page.reload();
+  expect(await visible(page).evaluate((list) => list.scrollTop)).toBe(0);
+  await revisit(page);
   await expect(visible(page)).toContainText(SUMMING_UP);
-  await page.waitForTimeout(800);
+  await expectNoShift(page);
   expect(await visible(page).evaluate((list) => list.scrollTop)).toBe(0);
   await shoot(page, "accusation-signed-in", project.name);
 });
@@ -75,9 +111,10 @@ test("signed out: the solved accusation shows its summing-up again, a tampered a
 }, { project }) => {
   await skipUnlessReleased(page);
   await accuse(page);
-  await page.reload();
+  await revisit(page);
   await expect(visible(page)).toContainText(SUMMING_UP);
-  await page.waitForTimeout(800);
+  await expectNoShift(page);
+  expect(await visible(page).evaluate((list) => list.scrollTop)).toBe(0);
   await shoot(page, "accusation-signed-out", project.name);
 
   await page.evaluate(() => {
@@ -91,7 +128,7 @@ test("signed out: the solved accusation shows its summing-up again, a tampered a
   });
   await page.reload();
   await expect(page.getByText(/Solved in/).filter({ visible: true })).toBeVisible();
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1500);
   await expect(page.getByTestId("epilogue")).toHaveCount(0);
 });
 
@@ -116,11 +153,12 @@ for (const signedIn of [true, false]) {
   }) => {
     if (signedIn) await signUp(page, uniqueEmail("epilogue-rota"));
     await solveRota(page);
-    await page.reload();
+    await revisit(page);
     const timeline = visible(page).locator("li");
     await expect(timeline).toHaveCount(content.solution.swaps.length + 1);
     await expect(timeline.last()).toContainText(
       `${content.solution.instigatorName} insisted on the first swap`,
     );
+    await expectNoShift(page);
   });
 }

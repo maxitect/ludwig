@@ -11,6 +11,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
 } from "react";
 import { BulletHole, Credit } from "@/components/brand";
@@ -121,15 +122,14 @@ const EPILOGUE_INSET = 28;
  * A summing-up in lines: the solved footer's one scroll area on desktop. It takes what the section has left
  * under the rest of the footer, whatever that holds (a lead-in, a fact, a second link), cut at a whole line.
  */
-function EpilogueLines({ lines }: { lines: string[] }) {
+function EpilogueLines({ lines, shown }: { lines: string[]; shown: boolean }) {
   const list = useRef<HTMLOListElement>(null);
   const section = useRef<HTMLElement>(null);
   // Found from the list: a ref the chrome holds is still detached when this effect runs after a suspended reveal.
   useLayoutEffect(() => {
-    section.current =
-      list.current?.closest<HTMLElement>("[data-solve-mode]") ?? null;
+    section.current = list.current?.closest<HTMLElement>("section") ?? null;
   }, []);
-  useWholeRows(list, section, "li", EPILOGUE_INSET);
+  useWholeRows(list, section, shown ? "li" : undefined, EPILOGUE_INSET);
   return (
     <div className="contents panel:order-last panel:block panel:basis-full">
       <ol
@@ -146,6 +146,8 @@ function EpilogueLines({ lines }: { lines: string[] }) {
     </div>
   );
 }
+
+const neverChanges = () => () => {};
 
 function SolveBoard({
   puzzleId,
@@ -175,6 +177,14 @@ function SolveBoard({
   const [epilogue, setEpilogue] = useState<string | string[] | null>(
     solvedEpilogue,
   );
+  const [awaitingEpilogue, setAwaitingEpilogue] = useState(false);
+  // This effect runs again when the solved footer suspends and shows; the epilogue is asked for once, and never after a solve here.
+  const epilogueSettled = useRef(false);
+  const hydrated = useSyncExternalStore(
+    neverChanges,
+    () => true,
+    () => false,
+  );
   const [rungProblems, setRungProblems] = useState<RungProblem[]>();
   const [wrongParts, setWrongParts] = useState<WrongPart[]>();
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -197,19 +207,22 @@ function SolveBoard({
       setLocalState(entry?.state ?? null);
       if (entry?.completedAt !== undefined) {
         setSolvedMs((current) => current ?? entry.durationMs ?? 0);
-        if (!signedIn && !completion) {
+        if (!signedIn && !epilogueSettled.current) {
+          epilogueSettled.current = true;
+          setAwaitingEpilogue(true);
           revealEpilogue(puzzleId, entry.state)
+            .catch(() => null)
             .then((lines) => {
-              if (current && lines) setEpilogue((shown) => shown ?? lines);
-            })
-            .catch(() => {});
+              if (lines) setEpilogue((shown) => shown ?? lines);
+              setAwaitingEpilogue(false);
+            });
         }
       }
     });
     return () => {
       current = false;
     };
-  }, [puzzleId, signedIn, completion]);
+  }, [puzzleId, signedIn]);
   const resumeLocal = initialState === null && localState != null;
   const [pending, startTransition] = useTransition();
   const timer = usePuzzleTimer(solvedMs === null);
@@ -223,6 +236,9 @@ function SolveBoard({
   const solvedFooter = useRef<HTMLElement>(null);
   const focusSolvedFooter = useRef(false);
   const solved = solvedMs !== null;
+  // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
+  // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
+  const epilogueUncut = Array.isArray(epilogue) && !hydrated;
   const deviceKeyboard = useDeviceKeyboard();
   const keyboardInset = useKeyboardInset(deviceKeyboard);
 
@@ -301,6 +317,7 @@ function SolveBoard({
         if (response.result.correct) {
           if (!signedIn) completeProgress(puzzleId, durationMs);
           setNotice(null);
+          epilogueSettled.current = true;
           setEpilogue(response.result.epilogue ?? null);
           focusSolvedFooter.current = true;
           setSolvedMs(durationMs);
@@ -536,6 +553,8 @@ function SolveBoard({
               "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:max-h-[35dvh] touch:gap-x-4 touch:shrink-0 touch:gap-y-6 touch:overflow-y-auto",
               caseFile &&
                 "panel:min-h-0 panel:panel-scroll panel:border-b-0 panel:pr-4 panel:pb-4",
+              awaitingEpilogue && "panel:hidden touch:hidden",
+              epilogueUncut && "panel:hidden",
             )}
           >
             <div
@@ -560,7 +579,9 @@ function SolveBoard({
             {typeof epilogue === "string" && (
               <p data-testid="epilogue">{epilogue}</p>
             )}
-            {Array.isArray(epilogue) && <EpilogueLines lines={epilogue} />}
+            {Array.isArray(epilogue) && (
+              <EpilogueLines lines={epilogue} shown={!awaitingEpilogue && !epilogueUncut} />
+            )}
             {caseFile?.fact && (
               <p data-testid="trail-fact" className="m-0 max-w-prose basis-full">
                 For the case file: {caseFile.fact}

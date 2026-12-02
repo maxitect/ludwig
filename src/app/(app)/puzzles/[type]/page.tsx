@@ -225,7 +225,7 @@ async function PuzzleList({
                         !puzzle.title.includes(puzzle.dailyDate) && (
                           <time
                             dateTime={puzzle.dailyDate}
-                            className="text-sm text-muted-foreground"
+                            className="shrink-0 text-sm whitespace-nowrap text-muted-foreground"
                           >
                             {puzzle.dailyDate}
                           </time>

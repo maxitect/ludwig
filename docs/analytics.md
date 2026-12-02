@@ -56,4 +56,4 @@ Never select the `email` column for reporting.
 
 ## Baseline
 
-The baseline week is 7 to 13 December. It is recorded in `docs/tickets/reports/T186.md` for the days available when the ticket was written (to 2 December), and should be re-run for the full week once it has passed.
+The baseline week is 7 to 13 December. Run the queries once it has passed. This repository is public: never commit the figures, in this file, a ticket report or anywhere else. Keep them in a private report outside the repo.

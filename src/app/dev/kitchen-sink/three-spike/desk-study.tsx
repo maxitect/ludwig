@@ -54,7 +54,7 @@ export function KeyLight({ soft }: { soft: boolean }) {
   return (
     <>
       <directionalLight
-        position={[0, 3, 0.95]}
+        position={[0, 2.5, 1.3]}
         intensity={soft ? 2.1 : 2.3}
         castShadow
         shadow-mapSize={[2048, 2048]}

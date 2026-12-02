@@ -130,6 +130,7 @@ export function Board({
   r = 0.003,
   hull = true,
   crease = true,
+  receive = true,
 }: {
   size: readonly [number, number, number];
   at: readonly [number, number, number];
@@ -138,11 +139,12 @@ export function Board({
   r?: number;
   hull?: boolean;
   crease?: boolean;
+  receive?: boolean;
 }) {
   const [w, h, d] = size;
   const geometry = useMemo(() => grainUV(rounded(w, h, d, r), AXIS[grain], { origin: at, shift }), [w, h, d, r, grain, at, shift]);
   const lines = useMemo(() => (crease ? creaseBox(w, h, d, r) : undefined), [crease, w, h, d, r]);
-  return <Part geometry={geometry} crease={lines} hull={hull} position={at} />;
+  return <Part geometry={geometry} crease={lines} hull={hull} receive={receive} position={at} />;
 }
 
 const stadium = (path: Path, width: number, height: number, cy: number) => {
@@ -288,7 +290,7 @@ function Pedestal({ side, open }: { side: 1 | -1; open: number | null }) {
   );
 }
 
-/** A leg and its partner joined by a stretcher, under one pedestal. Front legs rake forward, rear legs back, both splay out. */
+/** A leg and its partner joined by a stretcher, under one pedestal. Front legs rake forward, rear legs back, both splay out. Legs do not receive shadows: the pedestal's hard shadow cut each leg into two tones. */
 function LegPair({ side }: { side: 1 | -1 }) {
   const L = DESK.leg;
   const x = side * PLANES.pedestalX;
@@ -314,12 +316,13 @@ function LegPair({ side }: { side: 1 | -1 }) {
   return (
     <group>
       {legs.map(({ end, at, rotation }, i) => (
-        <Part key={end} geometry={uv[i]} crease={geometry.crease} floor={-length} position={at} rotation={rotation} />
+        <Part key={end} geometry={uv[i]} crease={geometry.crease} floor={-length} receive={false} position={at} rotation={rotation} />
       ))}
       <Board
         size={[S.width, S.depth, spread]}
         at={[stretcherX, S.height, (PLANES.front + PLANES.back) / 2]}
         grain="z"
+        receive={false}
       />
     </group>
   );

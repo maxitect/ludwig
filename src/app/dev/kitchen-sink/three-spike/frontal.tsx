@@ -55,8 +55,6 @@ const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2
 
 /** Moves the camera to `shot`, easing pitch, lens and framing together over `duration` ms, and publishes pixels per metre. */
 function Rig({ shot, duration, children }: { shot: Shot; duration: number; children: ReactNode }) {
-  const camera = useThree((state) => state.camera) as PerspectiveCamera;
-  const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   const from = useRef<Shot>(shot);
   const shown = useRef<Shot>(shot);
@@ -67,7 +65,9 @@ function Rig({ shot, duration, children }: { shot: Shot; duration: number; child
     started.current = performance.now();
     invalidate();
   }, [shot, invalidate]);
-  useFrame(() => {
+  useFrame((state) => {
+    const camera = state.camera as PerspectiveCamera;
+    const { size } = state;
     const u = duration === 0 ? 1 : Math.min(1, (performance.now() - started.current) / duration);
     const e = ease(u);
     const a = from.current;
@@ -88,7 +88,7 @@ function Rig({ shot, duration, children }: { shot: Shot; duration: number; child
     camera.updateProjectionMatrix();
     const perMetre = size.height / (2 * framed.distance * framed.tan);
     const stepped = 2 ** (Math.round(Math.log2(perMetre) * 12) / 12);
-    if (stepped !== zoom) setZoom(stepped);
+    setZoom(stepped);
     if (u < 1) invalidate();
   });
   return <Zoom value={zoom}>{children}</Zoom>;

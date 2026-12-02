@@ -159,10 +159,13 @@ export function endGrain(long: Texture) {
 
 let ramp: DataTexture | null = null;
 
-/** Three hard bands for wood: lit top, a mid front, a dark side and underside. Deeper than the props' ramp so planes separate. */
+/**
+ * Hard bands for wood, one per plane under the frontal key light: underside, side, front, top. Three bands put the
+ * front and the top in one tone; this ramp keeps four planes apart with no interpolation.
+ */
 export function woodRamp() {
   if (!ramp) {
-    ramp = new DataTexture(new Uint8Array([50, 150, 255]), 3, 1, RedFormat);
+    ramp = new DataTexture(new Uint8Array([50, 50, 120, 175, 255]), 5, 1, RedFormat);
     ramp.minFilter = NearestFilter;
     ramp.magFilter = NearestFilter;
     ramp.needsUpdate = true;

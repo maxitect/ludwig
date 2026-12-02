@@ -157,7 +157,7 @@ function Cards({
   const casts = useRef<(Group | null)[]>([]);
   const anims = useRef<(Anim | undefined)[]>([]);
   const current = useRef<Pose[]>(Array.from({ length: COUNT }, newPose));
-  const target = useMemo(newPose, []);
+  const target = useMemo(() => newPose(), []);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => invalidate(), [held, invalidate]);
 
@@ -269,7 +269,7 @@ function Post({ from, to, top, foot, shift }: { from: Vector3; to: Vector3; top:
   );
   return (
     <group position={from} quaternion={quaternion}>
-      <Part geometry={geometry} floor={-length} />
+      <Part geometry={geometry} floor={-length} receive={false} />
     </group>
   );
 }

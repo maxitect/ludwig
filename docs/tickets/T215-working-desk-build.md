@@ -1,0 +1,78 @@
+---
+id: T215
+title: "The working Desk: the hero becomes the way into your puzzles"
+milestone: M12
+epic: E16
+depends_on: [T213, T214]
+migrations: false
+requires_human: false
+preview: true
+spec: ["SPEC §3", "SPEC §6.3", "docs/research/three-js-set-pieces.md"]
+skills: []
+---
+
+# T215: The working Desk
+
+## Context
+
+The Desk hero is decoration (T214's context). This ticket rebuilds it as the thing the page is for: the player's desk, with their puzzles on it. The papers on it are the puzzle cards: the player picks up a pile, leafs through it and opens a sheet. T214 chose how previews are drawn on sheets and how props are modelled; build to its recommendation.
+
+## Scope
+
+**In**
+
+- **Piles of paper, and each sheet is a puzzle card.** Every shelf of puzzles becomes a pile on the desk, labelled by a tab or a paperweight: Continue, Today, This week, Recommended. A sheet carries what T213's card carries: the preview, the title, the type, the difficulty, and a red tick when solved. Favourites are type cards and stay a shelf.
+- **Pick up and sift.** Pressing a pile picks it up: its sheets rise off the desk and come to the camera as a hand of paper, the top sheet facing the player and readable, the rest fanned behind it. Next and previous move the top sheet to the back or bring the last one forward, so the player leafs through the pile one sheet at a time. Pressing the front sheet opens that puzzle. Pressing the desk, or Escape, puts the pile back. One pile is held at a time.
+  - Pointer: click a pile to pick up, click the front sheet to open, click a sheet behind it or drag sideways to sift, wheel sifts while a pile is held.
+  - Touch (tablet): tap, and swipe sideways to sift.
+  - Keyboard: see "Real links" below.
+- **The rest of the desk.**
+  - The casebook: a closed book. Pressing it opens `/casebook`.
+  - The solved pile: an out-tray whose stack grows with the player's solved count (capped, as `MAX_SHEETS` is now). Not pressable.
+  - The streak: a tear-off calendar pad showing the current streak number.
+  - Dressing that carries no link: a pencil, and one or two chess pieces, modelled to T214's standard.
+  - An empty pile is not drawn. A desk with no piles at all has one blank sheet with the pencil on it, leading to `/play` if T203 has landed, otherwise `/puzzles`.
+- **Real links.** The hero renders one labelled list per pile, of ordinary `<Link>`s named by the puzzle's title and type. The canvas is their presentation. Tab moves through every link in pile order; focusing a link picks up its pile and brings that sheet to the front, so sifting by keyboard is Tab and Shift+Tab, and Enter opens. Arrow keys also sift within the held pile; Escape puts it down and returns focus to the pile's first link. The orbit on arrow keys applies only when no pile is held.
+- **Fallback is the shelves.** With reduced motion, without WebGL, without JavaScript, and under the `sm` breakpoint, the hero is not rendered and the four shelves show as T213's cards. When the scene is showing, those shelves are hidden. With reduced motion allowed but the user mid-sift, nothing animates on its own: sheets move only in answer to input. Delete `desk-static.tsx` and its SVG twin of the scene; `iso.ts` goes if nothing else uses it.
+- **Model.** Replace `deskStacks` in `desk-scene/model.ts` with a pure function from `DeskData` to the desk's piles, sheets and positions, and a pure reducer for the held pile (pick up, next, previous, put down), both unit-tested. `describeDesk` and the per-category stacks go.
+- **Docs.** SPEC §3 (the Desk), §6.3, `design-system.md` §Three.js scenes (the fallback rule changes from "a static SVG of the same composition" to "the shelves"), and the research document's "Shipped piece" section.
+- **Tests.** Rewrite `e2e/desk-scene.spec.ts`: pick up, sift, open and put down work by pointer and by keyboard; the fallback cases show the shelves; no `three` request before hydration.
+
+**Out**
+
+- Favourites, the trail card and the stats stay below the hero.
+- Sound, dragging sheets to rearrange the desk, saving the desk's layout, physics.
+- A phone version of the scene.
+
+## Notes
+
+- The scene stays a lazy chunk loaded after hydration (`desk-hero.tsx` does this now). The shelves are server-rendered first, so the page is usable before the chunk arrives; swap to the scene only when its first frame is drawn, and do not shift the layout when it swaps (reserve the hero's height, `e2e/footer-layout-shift.spec.ts`).
+- Under `sm` the chunk must not be requested at all.
+- Piles need a hit area of at least 44px at 640px wide. The held front sheet must be large enough to read its title and see its preview at 640px; size the held hand to the canvas, not to the desk.
+- Sift motion is short (about 200 ms) and hard-edged: a sheet slides and drops, no blur or fade. Animate only while moving, then stop requesting frames (`frameloop="demand"`).
+- A pile draws at most `MAX_SHEETS` sheets on the desk however many it holds; the held hand shows the front sheet and up to four behind it.
+- Sheets keep their T162 jitter so a pile looks handled, seeded so it is stable between renders.
+- Paper sheets stay paper on Ink; the desk surface is the `card` colour; the cast is the `--cast` token.
+- Remove the palette's `book` entry and the blue notebook: the casebook's cover is `blood`.
+- Visual sign-off is the agent's own, from screenshots, then the user reviews the preview. No human-approval criterion.
+
+## Acceptance criteria
+
+- [ ] **AC1**: Each shelf's puzzles are a pile on the desk, and a pile can be picked up, sifted and put down by pointer.
+  - _Verify (browser):_ as a user with two puzzles in progress on a day with dailies, at 1280px: clicking the Continue pile raises it and the front sheet shows the most recent puzzle's preview and title; clicking the sheet behind brings it to the front; clicking the desk puts the pile back. Clicking the front sheet navigates to that puzzle's solve page. Repeat for Today, This week and Recommended. Screenshots of the desk at rest and with a pile held, in Paper and Ink at 1280px and 768px.
+- [ ] **AC2**: The same works by keyboard alone, and by touch.
+  - _Verify (browser):_ Tab to a pile's first link picks the pile up (screenshot); Tab and the arrow keys sift; Enter opens; Escape puts it down and focus is on the pile's first link. With touch emulation at 768px, tap picks up and a sideways swipe sifts. `e2e/a11y.spec.ts` passes on `/desk`.
+- [ ] **AC3**: The casebook, solved pile and streak pad reflect the account.
+  - _Verify (browser):_ a fresh account shows an empty tray and a pad reading 0; after one solve the tray holds one sheet and the pad reads 1. The casebook's link is `/casebook`.
+- [ ] **AC4**: Reduced motion, no WebGL, no JavaScript and 390px all show the four shelves as cards and never request the three.js chunk.
+  - _Verify (browser):_ in each case the shelves are visible, `[data-desk-scene]` is absent or `static`, and the network log has no chunk containing `three`.
+- [ ] **AC5**: With the scene showing, each puzzle appears once, not twice.
+  - _Verify (browser):_ at 1280px with the scene ready, the four shelves are not visible and are not in the accessibility tree; the hero's links are.
+- [ ] **AC6**: The props meet T214's standard and the scene keeps the rules.
+  - _Verify (browser):_ screenshots beside T214's kitchen-sink props; `src/config/raw-tokens.test.ts` passes; no hex in `src/components/desk/desk-scene/` or `src/components/three/`.
+- [ ] **AC7**: The Desk is not slower and does not shift.
+  - _Verify (cli):_ `pnpm perf:lighthouse` on the signed-in Desk within noise of `main` (median of five, devtools throttling as in T162); `e2e/footer-layout-shift.spec.ts` passes.
+- [ ] **AC8**: The behaviour holds on the PR's preview.
+  - _Verify (deploy):_ a share link to the preview's `/desk` with an `@e2e.test` account holding an attempt; screenshots in both themes; one pile picked up, sifted and a sheet opened.
+- [ ] **AC9**: Gates and the PLAN §5.3 definition of done pass.
+  - _Verify (cli):_ `pnpm ticket:gates` prints `PASS`, with `pnpm test:e2e:visual` run if the gate selects it.

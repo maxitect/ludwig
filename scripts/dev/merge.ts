@@ -8,7 +8,6 @@ import {
   normaliseId,
   openLog,
   pass,
-  prChecks,
   prsForTicket,
   readStamp,
   type Result,
@@ -17,6 +16,7 @@ import {
   text,
   worktrees,
 } from "./lib";
+import { allChecksVerdict, type GateVerdict } from "./merge-gate";
 import { sweep } from "./sweep";
 
 const id = normaliseId(process.argv[2]);
@@ -32,7 +32,6 @@ const notes: string[] = [];
 
 const migrationPaths = ["drizzle/"];
 const seedPaths = ["drizzle/", "content/"];
-const previewPaths = ["drizzle/", "content/", "e2e/"];
 const prodPaths = [
   "drizzle/",
   "content/",
@@ -47,6 +46,7 @@ const prodPaths = [
 
 let prFiles: string[] = [];
 let unpushedDocs: string[] = [];
+let checkedSha = "";
 const touches = (prefixes: string[], files = prFiles) =>
   files.filter((f) => prefixes.some((p) => f.startsWith(p)));
 
@@ -131,19 +131,21 @@ function mergeable(): Result {
 }
 
 function checksGreen(): Result {
-  const wait = touches(previewPaths).length > 0;
-  const deadline = Date.now() + 30 * 60 * 1000;
+  const deadline = Date.now() + 45 * 60 * 1000;
   for (;;) {
-    const checks = prChecks(pr!.number);
-    const failed = checks.filter((c) => c.bucket === "fail");
-    if (failed.length) return fail(`failed checks: ${failed.map((c) => c.name).join(", ")}`);
-    const pending = checks.some((c) => c.bucket === "pending") || (wait && !checks.length);
-    if (!pending) return pass;
-    if (!wait) {
-      notes.push("merged with checks still running (no migration, content or e2e changes)");
+    const sha = text(`gh pr view ${pr!.number} --json headRefOid --jq .headRefOid`);
+    const runs = sh(
+      `gh api "repos/{owner}/{repo}/commits/${sha}/check-runs?filter=latest&per_page=100" --jq '[.check_runs[] | {name, status, conclusion}]'`,
+    );
+    const verdict: GateVerdict = runs.ok
+      ? allChecksVerdict(JSON.parse(runs.out))
+      : { state: "pending", detail: `could not read the check runs of ${sha.slice(0, 7)}` };
+    if (verdict.state === "pass") {
+      checkedSha = sha;
       return pass;
     }
-    if (Date.now() > deadline) return fail("checks still pending after 30 minutes; rerun later");
+    if (verdict.state === "fail") return fail(`${verdict.detail} on ${sha.slice(0, 7)}: fix or rerun`);
+    if (Date.now() > deadline) return fail(`${verdict.detail} after 45 minutes; rerun later`);
     spawnSync("sleep", ["30"]);
   }
 }
@@ -152,7 +154,18 @@ function squashMerge(): Result {
   const subject = `${pr!.title} (#${pr!.number})`;
   const res = spawnSync(
     "gh",
-    ["pr", "merge", String(pr!.number), "--squash", "--subject", subject, "--body", ""],
+    [
+      "pr",
+      "merge",
+      String(pr!.number),
+      "--squash",
+      "--match-head-commit",
+      checkedSha,
+      "--subject",
+      subject,
+      "--body",
+      "",
+    ],
     { encoding: "utf8" },
   );
   if (res.status !== 0) return fail(`${res.stdout}${res.stderr}`);

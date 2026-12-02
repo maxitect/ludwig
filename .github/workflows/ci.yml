@@ -169,13 +169,26 @@ jobs:
         with:
           path: ~/apt-archives
           key: playwright-apt-${{ steps.playwright.outputs.version }}
+      # A slow mirror stalled this step for 20+ minutes (a hit normally takes under a minute), so cap each
+      # attempt, make apt itself give up on a stalled connection, and retry. A kill that lands while dpkg
+      # is unpacking leaves it interrupted and every later apt-get refuses to run, hence the repair.
       - run: |
           mkdir -p ~/apt-archives/partial
-          echo "Dir::Cache::Archives \"$HOME/apt-archives\";" | sudo tee /etc/apt/apt.conf.d/99-ci-archives
-      - if: steps.browsers.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium webkit firefox
-      - if: steps.browsers.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium webkit firefox
+          printf '%s\n' 'Dir::Cache::Archives "'"$HOME"'/apt-archives";' 'Acquire::Retries "3";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/99-ci-archives
+      - timeout-minutes: 20
+        env:
+          INSTALL: ${{ steps.browsers.outputs.cache-hit == 'true' && 'install-deps' || 'install --with-deps' }}
+          LIMIT: ${{ steps.browsers.outputs.cache-hit == 'true' && '4m' || '6m' }}
+        run: |
+          for attempt in 1 2 3; do
+            timeout -k 10s "$LIMIT" pnpm exec playwright $INSTALL chromium webkit firefox && exit 0
+            echo "::warning::playwright $INSTALL attempt $attempt failed or timed out"
+            sudo pkill -x "apt-get|dpkg" || true
+            sleep 5
+            sudo pkill -KILL -x "apt-get|dpkg" || true
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       - run: sudo chown -R "$USER" ~/apt-archives
       - run: pnpm db:migrate
       - run: pnpm db:seed

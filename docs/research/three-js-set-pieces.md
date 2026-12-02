@@ -90,19 +90,23 @@ How T215 gets the SVG: the Desk server component renders each sheet's `PuzzleThu
 
 ## Props and outlines
 
-Screenshots: `props-paper-1280.png`, `props-ink-1280.png`. The left column is today's prop (extruded pawn, plain hex cylinder, blue box). To its right are the modelled props, with three outline methods on the turned pieces: crease edges only, inverted hull only, both.
+Screenshots: `props-paper-1280.png`, `props-ink-1280.png` (the implementer's first pass) and `review/final-props-*.png` (after review). The left column is today's prop (extruded pawn, plain hex cylinder, blue box). To its right are the modelled props, with three outline methods on the turned pieces: crease edges only, inverted hull only, both.
 
 | Outline | Result |
 |---|---|
-| `EdgesGeometry` at 30 degrees alone | Draws the profile creases (rings at the collar and base) and nothing at the silhouette: a lathe has no sharp edge down its side, so the piece looks unoutlined from the side. Right for hex pencils, boxes and books |
-| Inverted hull alone (copy pushed out 0.025 units along smooth normals, back faces only, in ink) | A continuous silhouette from every angle, constant width. Loses the crease rings inside the piece. Gaps at the corners of flat-shaded solids, so not for boxes |
-| Both | The pawn and bishop read as inked drawings. **Chosen** for turned pieces; edges only for everything with flat faces |
+| `EdgesGeometry` at 30 degrees alone | Draws the profile creases (rings at the collar and foot) and nothing at the silhouette: a lathe has no sharp edge down its side, so the piece looks unoutlined from the side. On flat-faced solids it draws every edge, but at one hairline weight |
+| Inverted hull alone (a grown copy, back faces only, in ink) | A continuous silhouette from every angle, constant width. Loses the crease rings inside the piece |
+| Both | A 2 px silhouette with hairline creases inside it: the line hierarchy of an inked drawing. **Chosen for every prop.** Paper and the mat keep hairlines only |
 
-- Hull width is in world units, so about 2.5 px at the Desk's zoom and it scales with zoom: fix it for the fixed camera, or derive it from `camera.zoom`.
-- Lathe segments: 40 is smooth at this size. Lathe normals are smooth, so the hull has no gaps.
-- A lathe self-shadows in streaks under `BasicShadowMap`: `shadow-normalBias={0.02}` on the directional light fixes it. T215 must add it to the Desk light.
-- On Ink the ink hull vanishes against the dark mat, so a light piece reads by its fill; the outline still separates overlapping pieces. No change recommended.
-- The pencil (hex shaft, ferrule, painted red band, faceted wood cone, graphite point), the book (two boards, spine, inset page block with ruled page edges) and the pawn and bishop are in `props.tsx` as `Pencil`, `Book`, `PAWN_PROFILE`, `BISHOP_PROFILE`, `turned` and `hullGeometry`; T215 moves them into `src/components/three/`.
+- The first pass hulled only the turned pieces (2.5 px) and left the pencil and book with hairlines. Side by side that read as two drawings by two hands. The review gave every prop the same silhouette weight.
+- The hull is grown by a mitre, not along vertex normals: each corner moves to where its faces meet once every face has moved out by the line width (`hullGeometry`). A box keeps closed corners, a hex prism keeps its hexagon and a lathe keeps a smooth rim, so one helper serves every solid. Sharp points (the pencil lead) are clamped to 2.5 widths.
+- The hull stops just above the surface the prop stands on (`floor`). Without that the desk hides the hull along the near side of the foot, and the piece has a line everywhere except where it meets the desk.
+- Hull width is `OUTLINE_PX / zoom`, so it is 2 px at any canvas size (`useZoom` in `scene-kit.tsx`). A fixed world width goes to under 1 px on a small canvas.
+- Profiles are curves. The first pass turned a polyline with straight tapers, which reads as a traffic cone with a ball on it. The pawn and bishop now have a rounded foot and bead, a concave stem (`SplineCurve`), a rounded collar and a 16-step head; the bishop's mitre is an ogive with a finial, and its cut is a ribbon laid on the surface where a tilted plane meets the mitre (`mitreSlit`), since a lathe cannot carve one. 48 lathe segments.
+- Form shading: the shared ramp (110, 185, 255) under the Desk's lights (ambient 1.1, directional 2.2) puts the three bands at about 0.65, 0.86 and 1.0 of the base colour, which on a curved solid reads as one tone. Turned pieces use a deeper ramp (40, 150, 255) so the head and mitre show a core shadow.
+- Self-shadow: under `BasicShadowMap` a lathe's terminator breaks into texel-sized teeth and a hex pencil's shaded facet shows diagonal acne, even with `shadow-normalBias={0.02}`. Turned pieces and the pencil cast shadows but do not receive them. `shadow-normalBias={0.02}` stays on the light for the flat solids.
+- On Ink the ink hull is dark on a dark mat, so a light piece reads by its fill; the outline still separates overlapping pieces. No change recommended.
+- The pencil lies on a flat: dipped end, painted red band, hex shaft, a cut cone of wood and a graphite point that meets it (the first pass's lead floated off a pointed cone). The book has two boards, a spine down the long edge, an inset page block with ruled page edges and a paper label. All are in `props.tsx` as `Pencil`, `Book`, `Pawn`, `Bishop`, `Inked`, `turned`, `mitreSlit` and `hullGeometry`; T215 moves them into `src/components/three/`.
 
 **Which pieces to model.** Lathe: pawn, bishop, queen (turned body and a crown ball), king (turned body and an extruded cross). Rook: a lathe body and a ring of box merlons. Knight: not turnable; extrude the cburnett knight path onto a turned base. Only the pawn and bishop were prototyped. The Desk needs only a pawn (toppled flagship) and one or two dressing pieces, so use pawn and bishop. The design rule is changed in this PR: pieces are turned on a lathe, with the knight the extrusion exception.
 
@@ -114,9 +118,13 @@ Screenshots: `props-paper-1280.png`, `props-ink-1280.png`. The left column is to
 |---|---|
 | Held sheet size | 0.8 of the smaller of canvas width and 4/3 of canvas height: 678 px wide at 1280 (canvas 988 x 636), 486 px at 640 (canvas 608 x 460) |
 | Held angle | Faces the camera, top edge tilted away 8 degrees, rolled 1.5 degrees, 12 units in front of the camera on the view axis. That is outside the shadow frustum, so it casts no real shadow: a hard offset plane in `--cast` stands in |
-| Behind the front sheet | The next three (any more share the third's pose), each +14 px right, -10 px down and 0.08 units back, so their edges stack on the right |
+| Behind the front sheet | The next three (any more share the third's pose), each +14 px right, -10 px down, 0.08 units back and fanned 0.9 degrees, so their edges stack on the right like a held sheaf. The fan is centred as a whole, or its last sheet is cut off at 390 |
+| Depth in the hand | Each held sheet throws a hard 3 px offset shadow in `--cast` on the one behind (`paper-sheet`'s `3px 3px 0`). On Ink that cast is light, so the sheets separate by their ink borders there |
+| Paper | Sheets are 0.016 units thick (0.03 read as card) and each lies a few hundredths off the pile's centre as well as turned. The printed border is 1.25 sheet px: about 1 px on the desk and 3 px held |
 | Already leafed | Slide one sheet width plus 8 px to the left of the hand: about 190 px of them shows at 1280 and 35 px at 640. Pressing a visible set-aside or behind sheet leafs to it |
-| Motion | 200 ms ease-out cubic (`1 - (1 - t)^3`) on position, orientation and scale; no blur, no fade. 0 ms under reduced motion. About 9 to 12 frames per move at 60 Hz |
+| Motion | 200 ms ease-out cubic (`1 - (1 - t)^3`) on position, orientation and scale; no blur, no fade. 0 ms under reduced motion. About 9 to 12 frames per move at 60 Hz. On pick-up and put-down each sheet starts 16 ms after the one before: the front sheet leads on the way up and lands last on the way down, so the pile trails like paper and never passes through itself. Moved as one rigid slab it reads as a card |
+| Put down | The sheet that was at the front lands on top and the pile is picked up again at that sheet. Returning to the first sheet made the sheets swap through each other as they landed |
+| Shadows in flight | Sheets cast into the shadow map only at rest. In flight they threw a large hard shape on the far corner of the mat for two or three frames |
 | `frameloop="demand"` | Works: `invalidate()` while any sheet is still moving, none after. 2.5 s idle drew 1 frame (the report button's own); 135 frames over 15 interactions |
 | Frame cost | `useFrame` body for six sheets: median under 0.1 ms, p95 0.2 ms (the timer's resolution), one 2.7 ms outlier at the first pick-up |
 | Title at 640 | The 18 px CSS title is about 34 px held at 640 and 48 px at 1280; the crossword, sudoku and chess previews read at both (`hand-held-<theme>-<width>.png`, `hand-sifted-...`) |
@@ -125,7 +133,7 @@ Input, all driven headless in Paper and Ink at 1280 and 640:
 
 - Pointer: click the pile to pick up; click the right half of the front sheet to go forward and the left half to go back, or click a visible sheet behind or beside it; click the desk (mat or page) to put it down.
 - Touch: tap picks up; a sideways drag of more than 40 px sifts (a left drag is next). r3f still emits `click` after a drag, so ignore it when `event.delta > 6`.
-- Keyboard: on the focusable desk group Enter picks up or puts down, arrows sift, Escape puts down. In the link list, focus on a link picks its sheet up and to the front, Tab sifts, Escape puts down, and focus leaving the list puts down.
+- Keyboard: on the focusable desk group Enter picks up or puts down, arrows sift, Escape puts down. In the link list, focus on a link picks its sheet up and to the front, Tab sifts, the arrow keys move focus to the next or previous link (so focus and the front sheet never disagree), Escape puts down, and focus leaving the list puts down.
 
 Gotchas for T215:
 
@@ -133,3 +141,15 @@ Gotchas for T215:
 - Putting down needs a hit target behind everything: the mat, plus `onPointerMissed` for the page around the canvas.
 - At 640 the held sheet leaves almost no desk around it. Add a visible "Put down" control and keep Escape; do not rely on clicking the desk at tablet widths.
 - The kitchen sink's sticky header overlaps the top of a tall canvas in full-page screenshots. That is the page, not the scene.
+
+## Review notes for T215
+
+What the spike does not prove, from the reviewer's own screenshots (`.verification/T214/review/`):
+
+- A whole desk. The prototypes show one pile, one pencil and a row of props on an otherwise empty mat. Composition, the scale of piles against props and how four piles, a casebook, a tray and a pad share the mat are all T215's.
+- Previews at desk size. At about 230 px a crossword reads; the chess board, the gears and the sudoku givens are a grey texture under a legible title. Held, every preview is crisp. If the desk must show the puzzle and not just name it, draw the desk-size texture with heavier strokes or bring the camera closer to the piles.
+- Set aside or cycle. The spike sets leafed sheets aside to the left and stops at the ends. T215's scope describes cycling the top sheet to the back. Neither was compared.
+- Flat-faced solids take the shared ramp, whose bands are faint. The book and pencil read by line and colour, not by light. If the Desk is to look lit, lower the ambient or deepen the ramp for every solid, and check the paper stays legible.
+- Shadow edges show 1 px stair-steps at 2x (2048 map over a 14 unit frustum). Tighten the frustum to the mat before raising the map size.
+- The held hand is flat paper facing the camera under an orthographic lens: the 8 degree tilt is barely visible. It reads as a clean sheaf, not as paper with curl or weight. That is in keeping with the flat style; do not expect more from it.
+

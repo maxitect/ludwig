@@ -16,6 +16,7 @@ import { contentSchema as fillominoContent } from "./fillomino/schema";
 import { futoshikiGenerators } from "./futoshiki/generate";
 import { gradeFutoshiki } from "./futoshiki/grade";
 import { contentSchema as futoshikiContent } from "./futoshiki/schema";
+import { gearTrainGenerators } from "./gear-train/generate";
 import { kakuroGenerators } from "./kakuro/generate";
 import { gradeKakuro } from "./kakuro/grade";
 import { contentSchema as kakuroContent } from "./kakuro/schema";
@@ -56,6 +57,7 @@ export const generators: Readonly<Record<string, GeneratorVersions<object>>> =
     circle9: circle9Generators,
     fillomino: fillominoGenerators,
     futoshiki: futoshikiGenerators,
+    "gear-train": gearTrainGenerators,
     kakuro: kakuroGenerators,
     norinori: norinoriGenerators,
     railroad: railroadGenerators,

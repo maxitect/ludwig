@@ -148,7 +148,7 @@ What the spike does not prove, from the reviewer's own screenshots (`.verificati
 
 - A whole desk. The prototypes show one pile, one pencil and a row of props on an otherwise empty mat. Composition, the scale of piles against props and how four piles, a casebook, a tray and a pad share the mat are all T215's.
 - Previews at desk size. At about 230 px a crossword reads; the chess board, the gears and the sudoku givens are a grey texture under a legible title. Held, every preview is crisp. If the desk must show the puzzle and not just name it, draw the desk-size texture with heavier strokes or bring the camera closer to the piles.
-- Set aside or cycle. The spike sets leafed sheets aside to the left and stops at the ends. T215's scope describes cycling the top sheet to the back. Neither was compared.
+- Set aside or cycle. The spike sets leafed sheets aside to the left and stops at the ends; cycling the top sheet to the back was not prototyped. The owner chose set aside (2026-12-02) and T215's scope says so.
 - Flat-faced solids take the shared ramp, whose bands are faint. The book and pencil read by line and colour, not by light. If the Desk is to look lit, lower the ambient or deepen the ramp for every solid, and check the paper stays legible.
 - Shadow edges show 1 px stair-steps at 2x (2048 map over a 14 unit frustum). Tighten the frustum to the mat before raising the map size.
 - The held hand is flat paper facing the camera under an orthographic lens: the 8 degree tilt is barely visible. It reads as a clean sheaf, not as paper with curl or weight. That is in keeping with the flat style; do not expect more from it.

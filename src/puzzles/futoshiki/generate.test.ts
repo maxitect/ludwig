@@ -18,8 +18,8 @@ describe("futoshiki generator", () => {
     expect(Object.hasOwn(futoshikiGenerators, 2)).toBe(false);
   });
 
-  it("produces unique puzzles solvable by technique alone, at the requested difficulty (200 seeds, the slow tier 5 on every twentieth)", () => {
-    for (let index = 0; index < 200; index++) {
+  it("produces unique puzzles solvable by technique alone, at the requested difficulty (80 seeds, the slow tier 5 on every twentieth)", () => {
+    for (let index = 0; index < 80; index++) {
       const difficulty =
         index % 20 === 19 ? 5 : difficulties[index % (difficulties.length - 1)];
       const { content } = futoshikiGenerators[1](

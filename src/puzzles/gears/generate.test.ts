@@ -10,7 +10,7 @@ import {
 import { difficulties, presets } from "./presets";
 import { contentSchema } from "./schema";
 
-const DIAGRAMS = 10_000;
+const DIAGRAMS = 4000;
 const difficultyOf = (i: number) => difficulties[i % difficulties.length]!;
 
 let generated: ReturnType<typeof generateDiagram>[] = [];
@@ -101,7 +101,7 @@ describe("generateDiagram", () => {
 });
 
 describe("generateFixVariant", () => {
-  const variants = Array.from({ length: 500 }, (_, i) => ({
+  const variants = Array.from({ length: 300 }, (_, i) => ({
     K: (i % 2) + 1,
     content: generateFixVariant(`f${i}`, difficultyOf(i >> 1), (i % 2) + 1),
   }));

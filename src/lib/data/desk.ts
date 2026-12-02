@@ -3,25 +3,16 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { userSolves, userStreaks } from "@/db/schema";
 import { dailyTypes } from "@/config/daily-types";
-import { getSolvedPuzzleIds } from "@/lib/data/attempts";
+import { attemptsWithSavedState, getSolvedPuzzleIds } from "@/lib/data/attempts";
 import { getDeskCharts } from "@/lib/data/desk-charts";
 import { getFavouriteShelf } from "@/lib/data/favourites";
 import { isPublished } from "@/lib/data/puzzles";
 import { getRecommendations } from "@/lib/data/recommendations";
 import { requireUser } from "@/lib/data/user";
 import { getWeeklySchedule } from "@/lib/data/weekly";
-import { registry } from "@/puzzles/registry";
 import { londonDate, londonMidnight, londonWeekStart } from "@/utils/london-time";
 
 const CONTINUE_LIMIT = 8;
-
-/** An attempt has saved state exactly when its type's `<type>_attempts` root row exists. */
-const attemptsWithSavedState = sql.join(
-  Object.values(registry).map(
-    ({ attemptRoot }) => sql`select ${attemptRoot.attemptId} from ${attemptRoot}`,
-  ),
-  sql` union all `,
-);
 
 /**
  * Everything the signed-in home shows. Reads the session itself, so it is never cached across users.

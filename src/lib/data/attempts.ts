@@ -5,7 +5,15 @@ import { attemptHints, attempts } from "@/db/schema";
 import { getEpilogueFromState, getPublishedTypeKey } from "@/lib/data/puzzles";
 import { getCurrentUser, requireUser } from "@/lib/data/user";
 import type { MergeEntry } from "@/lib/forms/local-progress";
-import { getPuzzleModule } from "@/puzzles/registry";
+import { getPuzzleModule, registry } from "@/puzzles/registry";
+
+/** An attempt has saved state exactly when its type's `<type>_attempts` root row exists. */
+export const attemptsWithSavedState = sql.join(
+  Object.values(registry).map(
+    ({ attemptRoot }) => sql`select ${attemptRoot.attemptId} from ${attemptRoot}`,
+  ),
+  sql` union all `,
+);
 
 type HintKind = typeof attemptHints.$inferInsert.kind;
 

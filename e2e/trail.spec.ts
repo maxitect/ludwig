@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-
-test.describe.configure({ mode: "default" });
+import { currentAirDate, isCardWindowOver } from "../src/config/trail";
+import { londonDate } from "../src/utils/london-time";
+import { openPuzzle } from "./helpers/solve";
 
 const solved = (page: Page) =>
   expect(page.getByText(/Solved in/).filter({ visible: true })).toBeVisible();
@@ -48,8 +49,7 @@ test("the landing, the soft lock, the case file and the accusation, signed out",
   await expect(facts(page)).toHaveCount(1);
   await expect(facts(page)).toContainText("Ines Bell went on leave");
 
-  await page.goto("/puzzles/accusation/the-accusation");
-  await page.waitForLoadState("networkidle");
+  await openPuzzle(page, { typeKey: "accusation", slug: "the-accusation" });
   const accuse = page.getByRole("button", { name: "Accuse" });
   await page.getByRole("radio", { name: "Jasper Thorne" }).check({ force: true });
   await page.getByRole("radio", { name: "By the old service lift" }).check({ force: true });
@@ -66,15 +66,12 @@ test("the landing, the soft lock, the case file and the accusation, signed out",
   );
 });
 
-test("the home page card is gone when the air date is long past, and the route remains", async ({
+/** Reads the air date as the server does, so run it with the server's `TRAIL_AIR_DATE`. */
+test("the home page card shows until 14 days past the air date, and the route remains", async ({
   page,
 }) => {
-  test.skip(
-    (await page.request.get("/puzzles/accusation/the-accusation")).status() ===
-      404,
-    "the trail is not released here (seed with TRAIL_AIR_DATE in the past)",
-  );
+  const over = isCardWindowOver(londonDate(new Date()), currentAirDate());
   await page.goto("/");
-  await expect(page.getByTestId("trail-card-status")).toHaveCount(0);
+  await expect(page.getByTestId("trail-card-status")).toHaveCount(over ? 0 : 1);
   expect((await page.request.get("/snowed-in")).status()).toBe(200);
 });

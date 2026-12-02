@@ -113,3 +113,23 @@ export async function readAllProgress(): Promise<MergeEntry[]> {
   );
   return entries.flat();
 }
+
+/** The stored puzzle ids with their start and completion times, by the cheap shape check only. */
+export function readProgressSummary() {
+  const keys = guarded(
+    () => Object.keys(localStorage).filter((key) => key.startsWith(PREFIX)),
+    [],
+  );
+  return keys.flatMap((key) => {
+    const entry = readEntry(key);
+    return entry
+      ? [
+          {
+            puzzleId: key.slice(PREFIX.length),
+            startedAt: entry.startedAt,
+            completedAt: entry.completedAt,
+          },
+        ]
+      : [];
+  });
+}

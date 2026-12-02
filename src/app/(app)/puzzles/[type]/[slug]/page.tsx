@@ -9,7 +9,11 @@ import {
   getPuzzleStaticParams,
   getPuzzleSummary,
 } from "@/lib/data/catalogue";
-import { getAttemptState, getCompletion } from "@/lib/data/attempts";
+import {
+  getAttemptState,
+  getCompletion,
+  getSolvedEpilogue,
+} from "@/lib/data/attempts";
 import { isTrailStep, TRAIL_VOLUME } from "@/config/trail";
 import { getTrailFacts } from "@/lib/data/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
@@ -84,13 +88,14 @@ async function Solve({
     : summary.next && isTrailStep(summary.next.slug)
       ? "Next clue"
       : "Make the accusation";
-  const [initialState, chessNotation, completion] = user
+  const [initialState, chessNotation, completion, epilogue] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
         getUserChessNotation(user.id),
         getCompletion(user.id, play.puzzle.id),
+        getSolvedEpilogue(user.id, play.puzzle.id),
       ])
-    : [null, undefined, null];
+    : [null, undefined, null, null];
 
   return (
     <SolveChrome
@@ -103,6 +108,7 @@ async function Solve({
       payload={play.payload}
       initialState={initialState}
       completion={completion}
+      epilogue={epilogue}
       signedIn={user !== null}
       chessNotation={chessNotation}
       trail={isTrailStep(slug)}

@@ -9,6 +9,7 @@ const actions = vi.hoisted(() => ({
   checkAnswer: vi.fn(),
   clearState: vi.fn(),
   revealCell: vi.fn(),
+  revealEpilogue: vi.fn(),
   saveState: vi.fn(),
 }));
 vi.mock("@/lib/actions/puzzles", () => actions);
@@ -31,6 +32,7 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  actions.revealEpilogue.mockResolvedValue(null);
   actions.checkAnswer.mockResolvedValue({
     ok: true,
     result: { correct: true },
@@ -229,9 +231,49 @@ describe("SolveChrome already solved", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Place" }));
     await userEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
     await screen.findByText(/Solved in/);
+    expect(actions.revealEpilogue).not.toHaveBeenCalled();
     cleanup();
+    const reveal = Promise.withResolvers<string>();
+    actions.revealEpilogue.mockReturnValue(reveal.promise);
     renderChrome(false);
     await screen.findByText(/Solved in/);
+    const held = () =>
+      screen.getByTestId("solved-footer").className.includes("panel:hidden");
+    expect(held()).toBe(true);
+    reveal.resolve("Back again.");
+    expect((await screen.findByTestId("epilogue")).textContent).toBe(
+      "Back again.",
+    );
+    expect(held()).toBe(false);
+    expect(actions.revealEpilogue).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the solved footer when the stored answer earns no epilogue or the request fails", async () => {
+    renderChrome(false);
+    await userEvent.click(await screen.findByRole("button", { name: "Place" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
+    await screen.findByText(/Solved in/);
+    for (const outcome of [
+      () => Promise.resolve(null),
+      () => Promise.reject(new Error("offline")),
+    ]) {
+      cleanup();
+      actions.revealEpilogue.mockImplementation(outcome);
+      renderChrome(false);
+      await screen.findByText(/Solved in/);
+      await waitFor(() =>
+        expect(
+          screen.getByTestId("solved-footer").className,
+        ).not.toContain("panel:hidden"),
+      );
+      expect(screen.queryByTestId("epilogue")).toBeNull();
+    }
+  });
+
+  it("asks nothing of the server for an epilogue when signed in", async () => {
+    renderChrome(true, { answer: "x" }, { durationMs: 83_000 });
+    await screen.findByTestId("solved-stamp");
+    expect(actions.revealEpilogue).not.toHaveBeenCalled();
   });
 
   it("saves no edit made after solving", async () => {

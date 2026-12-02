@@ -2,6 +2,7 @@ import { and, eq, gte, notInArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { puzzles } from "@/db/schema/core";
 import type { PuzzleTypeModule } from "../registry";
+import { answerFromAttempt } from "./answer";
 import { check } from "./check";
 import { load } from "./load";
 import { loadSolution } from "./load-solution";
@@ -25,6 +26,7 @@ export const accusationModule = {
   load,
   loadSolution,
   check,
+  answerFromAttempt,
   verify: verifyAccusation,
   async upsertContent(tx, puzzleId, { brief, summingUp = null, options, facts }) {
     await tx

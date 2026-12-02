@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { attemptHints, attempts } from "@/db/schema";
-import { getPublishedTypeKey } from "@/lib/data/puzzles";
+import { getEpilogueFromState, getPublishedTypeKey } from "@/lib/data/puzzles";
 import { getCurrentUser, requireUser } from "@/lib/data/user";
 import type { MergeEntry } from "@/lib/forms/local-progress";
 import { getPuzzleModule } from "@/puzzles/registry";
@@ -67,6 +67,19 @@ export async function getAttemptState(userId: string, puzzleId: string) {
   const attempt = await findAttempt(userId, puzzleId);
   if (!attempt) return null;
   return getPuzzleModule(attempt.typeKey).loadAttemptState(attempt.id);
+}
+
+/** The epilogue of a puzzle the user has solved, from the state saved with the solve; null while it is unsolved. */
+export async function getSolvedEpilogue(userId: string, puzzleId: string) {
+  const solved = await db.query.attempts.findFirst({
+    where: { userId, puzzleId, completedAt: { isNotNull: true } },
+    columns: { id: true, typeKey: true },
+  });
+  if (!solved) return null;
+  const state = await getPuzzleModule(solved.typeKey).loadAttemptState(
+    solved.id,
+  );
+  return getEpilogueFromState(solved.typeKey, puzzleId, state);
 }
 
 export async function clearAttemptState(userId: string, puzzleId: string) {

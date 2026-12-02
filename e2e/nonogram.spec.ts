@@ -112,6 +112,9 @@ test("solve by keyboard, hear each clue, keep the marks across a reload", async 
   expect((await nonogramMarks(email)).find((m) => m.mark === "fill")?.count).toBe(
     total,
   );
+
+  await page.reload();
+  await expect(page.getByTestId("epilogue")).toHaveText(inkWell.caption);
 });
 
 test("taps cycle a cell, a drag paints a run, and the picture shows in both themes", async ({

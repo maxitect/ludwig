@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { getCaseClosing } from "@/lib/data/trail";
+import { answerFromAttempt } from "@/puzzles/accusation/answer";
 import { answerSchema, attemptSchema } from "@/puzzles/accusation/schema";
 
 const puzzleIdSchema = z.uuid();
@@ -19,11 +20,7 @@ export async function revealCaseClosing(
   if (!puzzleIdSchema.safeParse(puzzleId).success || !attempt.success) {
     return null;
   }
-  const answer = answerSchema.safeParse(
-    Object.fromEntries(
-      attempt.data.choices.map(({ kind, optionId }) => [kind, optionId]),
-    ),
-  );
+  const answer = answerSchema.safeParse(answerFromAttempt(attempt.data));
   if (!answer.success) return null;
   return getCaseClosing(puzzleId, answer.data);
 }

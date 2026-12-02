@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import type { PuzzleTypeModule } from "../registry";
+import { answerFromAttempt } from "./answer";
 import { check } from "./check";
 import { load } from "./load";
 import { loadSolution } from "./load-solution";
@@ -19,6 +20,7 @@ export const nonogramModule = {
   load,
   loadSolution,
   check,
+  answerFromAttempt,
   verify: verifyNonogram,
   async upsertContent(tx, puzzleId, content) {
     const { rows, cols, caption } = content;

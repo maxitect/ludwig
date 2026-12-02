@@ -10,7 +10,10 @@ function cutAtWholeRow(
   panel: boolean,
   inset: number,
 ) {
-  const atEnd = area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
+  // Only an area that is already cut can have been scrolled to its end; one cut for the first time stays at its start.
+  const atEnd =
+    area.style.height !== "" &&
+    area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
   area.style.flex = "";
   area.style.height = "";
   if (!panel) return;

@@ -35,9 +35,9 @@ Spike and decision: `docs/research/three-js-set-pieces.md`. The Desk hero (`src/
 - A scene is a lazy chunk: nothing from `three` or `@react-three/fiber` is imported statically by a page, and it loads only after hydration and the first shelves have painted. Without JavaScript, with reduced motion (`useReduceMotion()`), or if WebGL fails, the page shows a static SVG of the same composition.
 - Materials are flat or toon only: `MeshToonMaterial` with a three-band `NearestFilter` gradient map (`Solid`, `Block`). No PBR, no environment maps, no bloom, fog, glow or post-processing.
 - One directional light with a hard shadow: `BasicShadowMap`, never a blurred or soft shadow type. The ground shadow is a `ShadowMaterial` in the `--cast` token, so it is blue-grey on Paper and light on Ink.
-- Every solid has an ink outline (`EdgesGeometry` lines in `--color-ink`; `--border` for the desk mat).
+- Every solid has an ink outline in `--color-ink` (`--border` for the desk mat): `EdgesGeometry` lines for solids with flat faces, and for solids turned on a lathe an inverted hull (back faces of a copy pushed out along its smooth normals) as well, because creases alone leave no silhouette. T214 measured both.
 - Colours are read from the CSS variables at mount with `readPalette()` / `usePalette()` and re-read when the theme changes. Never write hex or `new Color("#...")`.
-- Render on demand (`frameloop="demand"`), cap `dpr` at 2, and keep keyboard and pointer control with an accessible name and a hidden text description. Pieces are extruded from the shared cburnett paths (`piece-paths.ts`), never imported as models.
+- Render on demand (`frameloop="demand"`), cap `dpr` at 2, and keep keyboard and pointer control with an accessible name and a hidden text description. Chess pieces are turned on a lathe from a profile (`LatheGeometry`), except the knight, which is the cburnett path (`piece-paths.ts`) extruded onto a turned base; never import models. Set `shadow-normalBias` on the light (a lathe self-shadows otherwise) and a small `Line` raycast threshold on the `Canvas` (outlines otherwise catch clicks a world unit away). Previews on sheets are rasterised to a `CanvasTexture` with embedded fonts (see the research document's "Working desk (T214)").
 
 ## Typography
 

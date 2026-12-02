@@ -54,6 +54,12 @@ The Desk hero is decoration (T214's context). This ticket rebuilds it as the thi
 - Sheets keep their T162 jitter so a pile looks handled, seeded so it is stable between renders.
 - Paper sheets stay paper on Ink; the desk surface is the `card` colour; the cast is the `--cast` token.
 - Remove the palette's `book` entry and the blue notebook: the casebook's cover is `blood`.
+- T214's findings (`docs/research/three-js-set-pieces.md`, "Working desk (T214)") decide the build, and the kitchen-sink prototypes in `src/app/dev/kitchen-sink/three-spike/` are the starting code:
+  - Previews: rasterise the server-rendered `PuzzleThumbnail` SVGs to `CanvasTexture`s (`rasterise.ts`, `sheet-art.tsx`) with embedded fonts; 512 x 384 on the desk, redraw the front sheets at 1024 x 768 (1280 x 960 on a 2x display) on pick-up. Render those previews off-screen on the server; do not import `previews` into the client. About 1 ms and 1 MB per sheet. Sheets use the paper ramp (200, 228, 255), not the Desk's.
+  - Props: `Pencil`, `Book`, the lathe pawn and bishop and the outline helper are in `props.tsx`; move them into `src/components/three/`. Turned pieces use the inverted hull with crease edges; flat-faced solids use edges only. Add `shadow-normalBias={0.02}` to the Desk light.
+  - Hand: 0.8 of min(canvas width, 4/3 canvas height), tilt 8 degrees, roll 1.5 degrees, three sheets behind at +14/-10 px and 0.08 units, leafed sheets one width to the left, 200 ms ease-out cubic (`working-desk.tsx`, `HAND`). The hand shows the front sheet and up to three behind it, not four.
+  - Gotchas: set the `Line` raycast threshold to 0.01 on the `Canvas`; ignore `click` after a drag (`event.delta > 6`); at 640 the held sheet leaves no desk to press, so add a visible "Put down" control.
+  - The design rule for pieces changed in T214 (lathe, knight extruded); the Desk's toppled pawns become lathe pawns.
 - Visual sign-off is the agent's own, from screenshots, then the user reviews the preview. No human-approval criterion.
 
 ## Acceptance criteria

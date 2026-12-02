@@ -34,6 +34,7 @@ pnpm typecheck        # tsc --noEmit
 pnpm test             # Vitest: `unit` project in parallel, `db` project serially
 pnpm test --project unit --changed origin/main  # Only tests importing a changed file
 pnpm test:e2e         # Playwright
+pnpm test:e2e:visual  # @visual specs (local only, never in CI)
 
 docker compose up -d  # Local Postgres 17
 pnpm db:generate      # drizzle-kit generate (schema → migration)
@@ -62,7 +63,7 @@ IDs, the full rules and which method to verify with are in `docs/tickets/INSTRUC
 
 ## CI
 
-`.github/workflows/ci.yml` runs `changes`, then `validate` (typecheck, lint), then `unit` and `db` (migrate, Vitest `db` project, `puzzles:verify`) in parallel, then the `e2e` shards and a `perf` runner, each against its own seeded Postgres and `next start`. `scripts/ci-changes.mts` gates each job on the paths a change touches. On pull requests Vitest runs with `--changed` (import graph) and Playwright runs only the specs for the puzzle types touched, plus specs tied to no type. Shared code, CI or dependency changes run everything, and a push to `main` runs everything. `all-checks` is the single result to read.
+`.github/workflows/ci.yml` runs `changes`, then `validate` (typecheck, lint), then `unit` and `db` (migrate, Vitest `db` project, `puzzles:verify`) in parallel, then two `e2e` shards (plus a `trail` runner with the trail released, for trail changes and pushes to `main`), each against its own seeded Postgres and `next start`. Specs tagged `@visual` (landing animation, size sweeps) never run in CI: run them locally with `pnpm test:e2e:visual`; `pnpm ticket:gates` runs them when a branch touches what they guard. `scripts/ci-changes.mts` gates each job on the paths a change touches. On pull requests Vitest runs with `--changed` (import graph) and Playwright runs only the specs for the puzzle types touched, plus specs tied to no type. Shared code, CI or dependency changes run everything, and a push to `main` runs everything. `all-checks` is the single result to read.
 
 - A Vitest file that touches the database belongs in the `db` project (see `dbTests` in `vitest.config.ts`). The `unit` project runs files in parallel and must not need Postgres.
 - A new E2E spec for a puzzle type should start with the type key (`<type>-*.spec.ts`) or name the type in its source, so selection can find it.

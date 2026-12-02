@@ -172,9 +172,10 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T175](./done/T175-desktop-solve-panel-remediation.md) | Desktop solve panel, second pass: sections that fold instead of scrollbars, even spacing, and classic gears in the layout (built from T174's audit) | T174 | | | done |
 | [T176](./done/T176-vercel-web-analytics-and-speed-insights.md) | Vercel Web Analytics and Speed Insights on production | — | | ✔ | done |
 | [T177](./T177-campaign-links-and-funnel-events.md) | Campaign links and funnel events: which outreach brought a visit, and what the visitor did | T176 | | ✔ | blocked |
-| [T196](./T196-e2e-shard-time-audit.md) | Audit E2E shard time and cut the slow shard down (landing-walls first) | — | | | done |
-| [T197](./T197-ci-merge-gate-and-apt-hang.md) | Merge only on a finished `all-checks`, and stop the apt install hanging a shard for 30 minutes | T196 | | | todo |
-| [T198](./T198-ci-test-tiers.md) | Take slow visual and animation specs out of CI and run them locally | T197 | | | todo |
+| [T196](./done/T196-e2e-shard-time-audit.md) | Audit E2E shard time and cut the slow shard down (landing-walls first) | — | | | done |
+| [T197](./done/T197-ci-merge-gate-and-apt-hang.md) | Merge only on a finished `all-checks`, and stop the apt install hanging a shard for 30 minutes | T196 | | | done |
+| [T198](./done/T198-ci-test-tiers.md) | Take slow visual and animation specs out of CI and run them locally | T197 | | | done |
+| [T199](./T199-local-traffic-archive.md) | Archive daily traffic into a local SQLite file with a launchd job (**extremely low priority**) | — | | ✔ | todo |
 
 ## M6: Radio Times set
 
@@ -249,9 +250,9 @@ User feedback after launch testing (2026-11-07): the Rota "is adding names to pe
 
 ## M9: The Snowed-In Case (Christmas trail)
 
-A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9). **T187 comes first:** it builds the teaser and creates the air-date constant, the route and the engraving. The teaser is public on production from 5 December (a date in the config) and visible on previews at once. Critical path for the private preview, which the user wants to send from 2 December: T187, T178, T179, T180, T181. T188 (the reminder sign-up) must merge before 5 December and does not block the preview. T182 can run alongside T179, after T188 (both have migrations); T183 and T184 run in parallel once T179 is done. Step 1 releases six days before the air date (19 December with the tentative date).
+A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9). **T187 comes first:** it builds the teaser and creates the air-date constant, the route and the engraving. The teaser is public on production from 5 December (a date in the config) and visible on previews at once. Critical path for the private preview, which the user wants to send from 2 December: T187, T178, T179, T180, T181. T188 (the reminder sign-up) must merge before 5 December and does not block the preview. T182 can run alongside T179, after T188 (both have migrations); T183 and T184 run in parallel once T179 is done. Step 1 releases six days before the air date (20 December).
 
-**Air date: every M9 ticket checks.** The BBC has not announced when the special airs, and `src/config/trail.ts` holds a tentative 25 December 2026. At the start of each M9 ticket, and again before opening its PR, search the web for the date. Accept only the BBC's own word (BBC Media Centre, the BBC programme page or iPlayer listing) or the Radio Times listing; a press report that cites one of those is a lead to follow, not a source. If a date is confirmed and differs from the constant, change the constant in that ticket's PR (before T179 has merged, record it at the top of `docs/research/snowed-in-case.md` instead), and put the source URL, the date found and the date of the check in the report. If nothing is confirmed, say so in the report in one line. The user has approved this change in advance (2026-11-30); do not ask first. If a confirmed date would release step 1 in the past or within two days, stop and tell the user, because the daily release can no longer run as planned.
+**Air date: 26 December 2026, 9pm, BBC One** (confirmed by the user on 2026-12-02 from the listing; `AIR_DATE` in `src/config/trail.ts`, step 1 opens 20 December). Changing it is one constant; the runbook is in `docs/research/snowed-in-case.md`.
 
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
@@ -263,8 +264,8 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T183](./done/T183-trail-steps-3-4.md) | Trail content: step 3 (spot the difference) and step 4 (gear train) | T178, T179, T187 | | | done |
 | [T184](./done/T184-trail-steps-5-6.md) | Trail content: step 5 (reverse chess) and step 6 (the staff rota) | T178, T179 | | | done |
 | [T185](./done/T185-trail-accusation-and-case-file.md) | Trail finale: the accusation content, the case file and the finished trail | T179, T180, T182, T183, T184 | ✔ | | done |
-| [T186](./T186-trail-launch.md) | Trail launch: live cards, end-to-end spec, air-date runbook and traffic baseline | T185, T188, T195 | | | in-progress |
+| [T186](./done/T186-trail-launch.md) | Trail launch: live cards, end-to-end spec, air-date runbook and traffic baseline | T185, T188, T195 | | | done |
 | [T187](./done/T187-trail-teaser.md) | Trail teaser: a public `/snowed-in` page with the premise, the suspects and the Room 12 engraving | — | | | done |
 | [T188](./done/T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |
 | [T194](./done/T194-trail-theme-pass.md) | Trail theme pass: every word a trail player sees fits the snowed-in hotel and the plot (rota site wording first) | T182, T183, T184 | | | done |
-| [T195](./T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | done |
+| [T195](./done/T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | done |

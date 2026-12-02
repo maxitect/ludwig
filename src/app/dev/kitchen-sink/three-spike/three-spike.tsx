@@ -41,7 +41,7 @@ export function ThreeSpike() {
   const [candidate, setCandidate] = useState<(typeof CANDIDATES)[number] | null>(null);
   return (
     <div data-dev="three-spike" className="flex flex-col gap-4">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {CANDIDATES.map((key) => (
           <Button
             key={key}

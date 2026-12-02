@@ -172,7 +172,8 @@ function SolveBoard({
   caseFile,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const boardOnly = boardOnlySolveTypes.has(typeKey);
-  const compactStamp = boardOnly || Boolean(caseFile);
+  const compactStamp =
+    boardOnly || narrowPanelSolveTypes.has(typeKey) || Boolean(caseFile);
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
   );

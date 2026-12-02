@@ -1015,7 +1015,7 @@ const measureSolved = (page: Page) =>
       past: {
         stamp: below(section.querySelector("[data-testid=solved-stamp]")),
         time: below([...footer.querySelectorAll("p")].find((p) => /Solved in/.test(p.textContent ?? "")) ?? null),
-        next: below(footer.querySelector("a")),
+        next: below([...footer.querySelectorAll("a")].at(-1) ?? null),
       },
       scrollY: window.scrollY,
       halfCutLines: epilogue && area

@@ -18,6 +18,8 @@
     "ticket:merge": "tsx scripts/dev/merge.ts",
     "ticket:archive": "tsx scripts/dev/archive.ts",
     "ticket:cleanup": "tsx scripts/dev/cleanup.ts",
+    "traffic:archive": "node --no-warnings scripts/dev/traffic-archive.mts",
+    "traffic:install": "node --no-warnings scripts/dev/traffic-archive.mts --install",
     "ticket:stop-check": "tsx scripts/dev/stop-check.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

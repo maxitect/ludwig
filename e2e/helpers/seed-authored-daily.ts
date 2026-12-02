@@ -8,11 +8,13 @@ import { content } from "../../content/crossword/fresh-ink";
 
 const [slug, offset] = process.argv.slice(2);
 
-if (offset === "remove") {
-  await db
-    .delete(puzzles)
-    .where(and(eq(puzzles.typeKey, "crossword"), eq(puzzles.slug, slug)));
-} else {
+async function main() {
+  if (offset === "remove") {
+    await db
+      .delete(puzzles)
+      .where(and(eq(puzzles.typeKey, "crossword"), eq(puzzles.slug, slug)));
+    return;
+  }
   await upsertPuzzle(db, registry, {
     typeKey: "crossword",
     meta: {
@@ -24,4 +26,11 @@ if (offset === "remove") {
     content,
   });
 }
-process.exit(0);
+
+main().then(
+  () => process.exit(0),
+  (error) => {
+    console.error(error);
+    process.exit(1);
+  },
+);

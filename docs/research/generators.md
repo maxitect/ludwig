@@ -286,3 +286,11 @@ Not recommended: nonogram, chess problem, crossword, logic grid, knights and kna
 - Fetching first used a summarising tool. At review, every cited page was re-read as plain text, including the X-wing post (#3) and the 2005 to 2008 posts cited here (Dancing Links, Krazy Kakuro, Krypto Kakuros, Slitherlink, the kakuro-books post and Killer Sudoku), and three claims were corrected against them. The rest of the 2005 to 2008 archive was not read; nothing read contradicts the recommendations.
 - Section 4.3's sudoku grading uses a minimal solver. T100's grader is the authority.
 - No KrazyDad puzzle, grid, layout or code was copied (SPEC §10, decision 6). Tatham's puzzle collection is open-source, but its licence has not been checked and no code is proposed for reuse.
+
+## 9. Word ladder (T210)
+
+The word ladder is generated and has a daily. It is the one type without a single-solution rule: the checker accepts any valid dictionary ladder of the stored length.
+
+- **Common words.** T206 is not merged, so fair words come from a frequency filter. `content/common-words.txt` is the SCOWL (`wordlist-english` 1.2.1) `english` and `british` lists at sizes 10 and 20, kept to lowercase a to z words of 3 to 6 letters that are in `content/words.txt`: 4,230 words (3 letters 276, 4: 929, 5: 1,364, 6: 1,661). SCOWL's size is its frequency tier, so 10 and 20 are the words in nearly every dictionary. Size 35 was tried and rejected for obscure entries ("quip", "wiz", "unwary"). SCOWL's notices are in `content/words.COPYRIGHT`. Players may still use any dictionary word.
+- **Generator** (`src/puzzles/word-ladder/generate.ts`, v1). Adjacency over the common words is built once per word length. A seeded start word, then breadth-first search over the common graph only, so every rung is common. The end word is drawn from the common words whose shortest common ladder has the difficulty's number of steps. The candidate is kept only if the full dictionary has no shorter ladder (a second search), so the stored ladder is shortest overall.
+- **Difficulty** (word length, steps = rungs + 1): 1: 3 or 4 letters, 3 to 4 steps. 2: 4 letters, 4 to 5. 3: 4 or 5 letters, 5 to 6. 4: 5 letters, 6 to 8. 5: 5 or 6 letters, 7 to 9. The daily difficulty still cycles by date.

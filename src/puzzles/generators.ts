@@ -46,6 +46,7 @@ import { contentSchema as sudokuContent } from "./sudoku/schema";
 import { troixGenerators } from "./troix/generate";
 import { gradeTroix } from "./troix/grade";
 import { contentSchema as troixContent } from "./troix/schema";
+import { wordLadderGenerators } from "./word-ladder/generate";
 
 /**
  * Generators by name, then by frozen version. A name is not always a type key: a variant of a type
@@ -67,6 +68,7 @@ export const generators: Readonly<Record<string, GeneratorVersions<object>>> =
     "sudoku-rainbow": sudokuRainbowGenerators,
     "sudoku-xv": sudokuXvGenerators,
     troix: troixGenerators,
+    "word-ladder": wordLadderGenerators,
   };
 
 /** Provenance a generated content file exports beside `meta` and `content`. Read by `puzzles:verify`, never seeded. */

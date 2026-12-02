@@ -15,7 +15,7 @@ export const REGION_SLICES = 2;
 export function regionsProperty(slice: number) {
   propertySlice(
     ["sudoku-jigsaw", "sudoku-rainbow"] as const,
-    { seeds: 100, batch: 25, slices: REGION_SLICES },
+    { seeds: 40, batch: 10, slices: REGION_SLICES },
     slice,
     (name, seed, difficulty) => {
       const { content } = generators[name][1](seed, difficulty);

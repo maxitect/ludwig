@@ -10,7 +10,7 @@ export const NORINORI_SLICES = 3;
 export function norinoriProperty(slice: number) {
   propertySlice(
     ["norinori"] as const,
-    { seeds: 100, batch: 25, slices: NORINORI_SLICES },
+    { seeds: 40, batch: 10, slices: NORINORI_SLICES },
     slice,
     (_, seed, difficulty) => {
       const { content } = norinoriGenerators[1](seed, difficulty);

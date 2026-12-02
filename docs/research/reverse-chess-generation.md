@@ -4,14 +4,14 @@ Research only. The search tool is `scripts/dev/gen-reverse-chess.ts`; nothing he
 
 ## 1. Recommendation
 
-**Curate from filtered real games, for a set of about a hundred. Do not generate dailies, and do not promise a 400-day window from this source.** The follow-up build ticket is drafted as `docs/tickets/T216-reverse-chess-curated-from-games.md`.
+**Curate from filtered real games: a first set of about 40, and more only if a larger and more recent sample keeps giving new ideas. Do not generate dailies, and do not promise a 400-day window from this source.** The follow-up build ticket is drafted as `docs/tickets/T216-reverse-chess-curated-from-games.md`.
 
 The evidence, in four lines:
 
 - **Blind search fails.** About 26,000 positions from random play, capture-biased play and real games gave 112 unique positions, all quiet pawn moves where the answer is written in the FEN (an en passant square) or is a pawn check. No capture or promotion was ever unique (section 3).
 - **Filtering real games to captures and promotions that give check works.** About 66,000 games from three January to March 2013 Lichess files gave 66 distinct positions with exactly one last move, all sound by construction: about 1 per 1,000 games, about 2 per CPU-minute (section 3).
-- **A fifth to a quarter of them are good puzzles.** Playing the solver over 50 of the 66, 12 are good, 32 weak and 6 reject (section 6). The weak ones are the same idea on a thinner board, or a repeat of an earlier position's structure.
-- **Variety is real but narrow.** The pool is three families (bishop takes a knight with check in an opening, a queen promotion that uncovers a second check, and a handful of pawn captures, underpromotions and en passant captures), so a daily drawn from it would repeat. A hundred is feasible; four hundred is not (section 5).
+- **About a fifth of them are good puzzles.** Playing the solver over 50 of the 66, 12 are good, 32 weak and 6 reject (section 6); the 16 not reviewed are bishop captures of the structure already seen. The weak ones are the same idea on a thinner board, or a repeat of an earlier position's structure.
+- **Variety is real but narrow.** The pool is three families (bishop takes a knight with check in an opening, a queen promotion that uncovers a second check, and a handful of pawn captures, underpromotions and en passant captures), so a daily drawn from it would repeat. The 12 good positions hold about 8 different deductions. Because "good" excludes repeats, the good rate will fall as a set grows, and how fast is not measured: 40 is a fair target for about 200,000 to 500,000 games, a hundred is unproven, and four hundred is not supported (section 5).
 
 What would change the answer: a constructive generator (plant a capture or promotion with check, then delete pieces while `enumerateRetro` still gives one survivor) might give variety that real games do not. It is untested, and is the alternative if curation proves too repetitive.
 
@@ -37,7 +37,7 @@ Lichess licence (checked on <https://database.lichess.org/> during the ticket): 
 
 ## 3. Measurements
 
-Each run was 120 to 240 s on a laptop with other jobs running. Commands and raw output are in the T212 report.
+Each run was 120 to 780 s on a laptop with other jobs running. Commands and raw output are in the T212 report.
 
 | Source | Tried | Kept (unique) | Tried / min | Kept / min | Trivial of kept | Non-trivial |
 |---|---|---|---|---|---|---|
@@ -67,13 +67,13 @@ All twenty are in `src/puzzles/reverse-chess/fixtures/generated-spike.ts`, and `
 | # | Source, ply | Position (FEN) | Answer | Why it is or is not a good puzzle |
 |---|---|---|---|---|
 | 1 | lichess-forcing, 15 | `r1b1kb1r/1p2nppp/pqB1p3/2ppP3/Q2P4/2P5/PP2NPPP/RNB1K2R b KQkq - 0 8` | Bxc6+, taking a knight | Good: with the queen on a4, b5 is the only origin from which the bishop was not already giving check, and Black, with eight pawns and every other piece, can only have lost a knight |
-| 2 | lichess-forcing, 15 | `r1b1kb1r/1p2nppp/p1B1p3/q1ppP3/P2P4/2P2N2/1P3PPP/RNBQK2R b KQkq - 0 8` | Bxc6+, taking a knight | Good, but the same idea as 1 with a pawn on a4; this motif will repeat |
+| 2 | lichess-forcing, 15 | `r1b1kb1r/1p2nppp/p1B1p3/q1ppP3/P2P4/2P2N2/1P3PPP/RNBQK2R b KQkq - 0 8` | Bxc6+, taking a knight | Weak: the same idea as 1 with a pawn on a4; this motif repeats |
 | 3 | lichess-forcing, 22 | `r1bqk2r/pp3ppp/4p3/3pPn2/3p1P2/3P1Qb1/PPPB2PP/R3KB1R w KQkq - 0 12` | Bxg3+, taking a knight | Good: from f2 the bishop was already giving check, and from h4 too unless g3 was occupied, and White, with eight pawns, can only be missing a knight |
 | 4 | lichess-forcing, 65 | `1Q2q3/Q1k5/p6r/2B1P2p/2P5/1P3p2/P6P/3R2K1 b - - 0 33` | b8=Q+ | Good: the queen on a7 also gives check along the rank, so b7 held a pawn a move ago; the second queen is a hint |
 | 5 | lichess-forcing, 73 | `1Q6/R1k2pp1/4p1bp/1r6/1P6/7P/5PP1/6K1 b - - 0 37` | b8=Q+ | Good: double check from the rook on a7, so the queen was a pawn on b7 |
-| 6 | lichess-forcing, 83 | `4Q3/3k1R2/p2N4/1pp5/6P1/2PK4/6r1/8 b - - 0 42` | e8=Q+ | Fair: the same uncovered rook check as 5 |
-| 7 | lichess-forcing, 116 | `8/3k4/3P3R/8/7P/8/r1K5/1q6 w - - 0 59` | b1=Q+ | Fair: the same idea again with seven pieces on the board, so quick |
-| 8 | lichess-forcing, 133 | `7B/5nk1/6p1/8/6K1/8/8/8 b - - 0 67` | h8=B+ | Fair: a bishop in the corner behind the king it checks cannot have walked there; five pieces, so slight |
+| 6 | lichess-forcing, 83 | `4Q3/3k1R2/p2N4/1pp5/6P1/2PK4/6r1/8 b - - 0 42` | e8=Q+ | Weak: the same uncovered rook check as 5 |
+| 7 | lichess-forcing, 116 | `8/3k4/3P3R/8/7P/8/r1K5/1q6 w - - 0 59` | b1=Q+ | Weak: the same idea again with seven pieces on the board, so quick |
+| 8 | lichess-forcing, 133 | `7B/5nk1/6p1/8/6K1/8/8/8 b - - 0 67` | h8=B+ | Weak: a bishop in the corner behind the king it checks cannot have walked there; five pieces, so slight |
 | 9 | random, 22 | `rn3bnr/1pq1p2p/2kp1pp1/p4bN1/1Pp1PP1P/3K2P1/P1PP4/RNBQ1B1R w - - 0 12` | c4+ (Black pawn to c4 gives check) | Not good: the check names the pawn at once |
 | 10 | random, 34 | `2bq1b1r/1Pp1nk2/2n1p2p/p2p4/3P1p2/2N1KPBP/P1P1P1P1/R3QBNR w - - 0 18` | f4+ | Weak: a pawn check again, but more of the board is tangled |
 | 11 | lichess, 47 | `r6r/pk1b2pp/P4n2/1p1p4/1P3B2/2N5/5PPP/R3R1K1 b - - 0 24` | a6+ | Not good: the checking pawn is plain |
@@ -103,8 +103,9 @@ Rows 9 to 20 are what blind search gives and none can be made a puzzle. Rows 1 t
 | All | 65,919 | 106,980 | 66 | 1.00 | 2.2 |
 
   Each file holds 120,000 to 160,000 games, so a full 2013 file would give about 120 to 160 kept positions in about an hour of one core. A recent month has tens of millions of games, so volume is a matter of choosing how much to read, not of yield. These are 2013 games: the openings and the play are of that era, and a recent month will differ (stronger play, more engine-like endings), which no run here measured.
-- **Quality is the limit, not volume.** 12 of 50 reviewed are good (section 6). Reviewing a hundred accepted puzzles at that rate means about 420 positions, which is about 21 hours at an estimated 3 minutes each. Filters that remove the known weak cases (fewer than 12 pieces, a repeat of an already accepted structure) should raise the accept rate to about half, which is about 10 hours per hundred (an estimate; see section 6 for what was measured and what was not).
-- **A 400-day daily would need about 1,400 reviewed positions, about 70 hours**, with the repetition risk growing as the set grows. That is not recommended; a set of a hundred is, as the curated Mode A shelf, and the daily can draw from it or stay a different type.
+- **Quality is the limit, not volume.** 12 of 50 reviewed are good (section 6), which is 12 good positions from about 66,000 games, or one per 5,500 games. Two filters remove most of the rest before review: dropping positions with fewer than 12 pieces and repeats of a structure already seen leaves 15 of the 50, of which 12 are good.
+- **What a set costs, as estimates.** If new ideas kept arriving at the rate of this sample, 40 good positions would need about 220,000 games (about 1.7 core-hours) and a review of about 50 filtered candidates, which is about 2.5 hours at an estimated 3 minutes each. A hundred would need about 550,000 games and about 6 hours. Without the filters the review is about 420 positions for a hundred, about 21 hours. The rate will not hold: a position counts as good only if it is not a repeat, the sample showed about 8 different deductions in 12 good positions, and each further position is more likely to repeat one. Nothing here measures how fast that happens, so these figures are lower bounds on cost, and the 3 minutes is not measured on a person (section 6).
+- **A 400-day daily is not supported.** It would need 400 good positions that do not repeat, from a source that showed about 8 ideas in three months of games. A first set of about 40 is a fair target for the curated Mode A shelf, and the daily can draw from it or stay a different type.
 - The trivial cases are cheap to detect and are already filters (`ep square shown`, a quiet check, one mobile piece).
 
 ## 6. Motifs, plies and a quality review
@@ -120,7 +121,7 @@ By kind of last move:
 | Bishop takes with check | 30 |
 | Pawn takes with check | 5 (of which 3 en passant) |
 
-Bishop captures are 30 of 66 and almost all one structure: a bishop takes a knight on c6, c3 or g3 in an opening, with the other side still having its eight pawns. By motif of the check (the 58 positions of the larger runs; the first 8 predate the motif count): promotion to a queen with double check 21, bishop takes a knight with check 26, en passant with a double discovered check 3, promotion to a queen with a single check 3, promotion to a bishop with check 2, and a pawn takes a bishop or knight with check 2, a bishop takes a bishop with check 1. There is **no** castling, no rook, queen or knight capture, no knight promotion, and no quiet move.
+Bishop captures are 30 of 66 and almost all one structure: a bishop takes a knight on c6, c3 or g3 in an opening, with the other side still having its eight pawns. By motif of the check (the 58 positions of the larger runs; the first 8 predate the motif count): promotion to a queen with double check 21, bishop takes a knight with check 26, en passant with a double discovered check 3, promotion to a queen with a single check 3, promotion to a bishop with check 2, and a pawn takes a bishop or knight with check 2, a bishop takes a bishop with check 1. The filter admits only captures and promotions, so castling and quiet moves cannot appear. Of what it admits there is **no** rook, queen or knight capture and no knight promotion.
 
 By ply (twenty-ply bands): 0 to 19: 25, 20 to 39: 9, 40 to 59: 6, 60 to 79: 6, 80 to 99: 7, 100 to 119: 7, 120 to 139: 3, 140 to 159: 3. By pieces on the board: 25 to 32: 33, 17 to 24: 5, 9 to 16: 17, 8 or fewer: 11. So the pool is two clusters: opening positions with a bishop capture (ply under 25, nearly all pieces), and long endings with a queen promotion (ply over 60, few pieces), with little between.
 
@@ -132,12 +133,12 @@ How: the solver's role was played by the author of this section, who read each p
 
 Result: **12 good, 32 weak, 6 reject**; reject 12%, accept-good 24%, accept-good-or-weak 88%.
 
-Time: the 50 verdicts were written in about 2 minutes by the reviewing agent from the engine's outputs, and about 5 minutes with the probes. That is not a proxy for a person, who has no engine to hand and must work each deduction. The estimate for a person is **3 minutes a position** (find the check, list the candidate origins, test the material), so 50 positions is about 2.5 hours, and about **21 hours per hundred accepted** if only "good" is accepted, about 10 hours with the filters in section 5. These are estimates and the person who curates should time the first twenty.
+Time: the 50 verdicts were written in about 2 minutes by the reviewing agent from the engine's outputs, and about 5 minutes with the probes. That is not a proxy for a person, who has no engine to hand and must work each deduction. The estimate for a person is **3 minutes a position** (find the check, list the candidate origins, test the material), so 50 positions is about 2.5 hours, and about **21 hours per hundred accepted** if only "good" is accepted and nothing is filtered first, about 6 hours with the filters in section 5, both assuming the good rate holds as the set grows, which it will not fully. These are estimates, not measurements on a person.
 
 | # | Ply | Position (FEN) | Answer | Verdict | Why |
 |---|---|---|---|---|---|
 | 1 | 73 | `1Q6/R1k2pp1/4p1bp/1r6/1P6/7P/5PP1/6K1 b - - 0 37` | b8=Q+ | good | rook on a7 already checks through b7, so the pawn on b7 was the blocker; the first queen-uncover, 14 pieces |
-| 2 | 22 | `r1bqk2r/pp3ppp/4p3/3pPn2/3p1P2/3P1Qb1/PPPB2PP/R3KB1R w KQkq - 0 12` | Bxg3+ | good | Bishop from h4 or d6 would already check or be blocked; White's eight pawns leave only a knight to have been taken |
+| 2 | 22 | `r1bqk2r/pp3ppp/4p3/3pPn2/3p1P2/3P1Qb1/PPPB2PP/R3KB1R w KQkq - 0 12` | Bxg3+ | good | from f2 the bishop was already giving check, and from h4 too unless g3 was occupied; White's eight pawns leave only a knight to have been taken |
 | 3 | 83 | `4Q3/3k1R2/p2N4/1pp5/6P1/2PK4/6r1/8 b - - 0 42` | e8=Q+ | weak | Rf7 behind e7, same uncovering idea as 1 on a thinner board |
 | 4 | 15 | `r1b1kb1r/1p2nppp/pqB1p3/2ppP3/Q2P4/2P5/PP2NPPP/RNB1K2R b KQkq - 0 8` | Bxc6+ | good | b5 is the only origin that was not already checking, a4 holds the queen, and Black can only have lost a knight |
 | 5 | 116 | `8/3k4/3P3R/8/7P/8/r1K5/1q6 w - - 0 59` | b1=Q+ | weak | seven pieces; the uncovered rook check is plain |
@@ -183,6 +184,6 @@ Time: the 50 verdicts were written in about 2 minutes by the reviewing agent fro
 | 45 | 14 | `rnb1k2r/pp1p1ppp/4p3/q1p3B1/2PPQ3/2b1P3/PP3PPP/R3KBNR w KQkq - 0 8` | Bxc3+ | weak | repeat of 13 |
 | 46 | 47 | `1B1r1b1r/p1k2pp1/6n1/2pPp1Pp/Q2qP3/7P/5PB1/R1R3K1 b - - 0 24` | b8=B+ | good | underpromotion with 23 pieces: the bishop on b8 gives the only check, so it arrived by promotion from b7 |
 | 47 | 55 | `r3Q3/pp1k1Rpp/8/8/3q4/7P/1P4P1/7K b - - 0 28` | e8=Q+ | weak | 13 pieces, same device as 1 |
-| 48 | 25 | `rnbq1rk1/1p4pP/p2p1p1p/3p4/3P1p1P/P4P2/1PPQP3/R3KBNR b KQ - 0 13` | gxh7+ | weak | repeat of 43 |
+| 48 | 25 | `rnbq1rk1/1p4pP/p2p1p1p/3p4/3P1p1P/P4P2/1PPQP3/R3KBNR b KQ - 0 13` | gxh7+ | weak | repeat of 34, taking a knight |
 | 49 | 104 | `8/8/3Npk2/7p/5P2/6P1/2r1K2P/1R1q4 w - - 0 53` | d1=Q+ | weak | 11 pieces, one queen already on the first rank |
-| 50 | 43 | `2r4r/p1R4p/2p2pPk/2n5/2B5/1P3P2/P1PB1b2/2K4R b - - 0 22` | hxg6+ | good | en passant with a double discovered check, the same shape as 25 with a bishop on d2 |
+| 50 | 43 | `2r4r/p1R4p/2p2pPk/2n5/2B5/1P3P2/P1PB1b2/2K4R b - - 0 22` | hxg6+ | good | en passant with a double discovered check, the same shape as 22 with a bishop on d2 |

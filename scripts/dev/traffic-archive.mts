@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { z } from "zod";
 
 /**
  * Daily traffic archive (T199): copies complete days of Vercel Web Analytics page views and visitors, site-wide
@@ -21,12 +22,16 @@ const LABEL = "com.ludwig.traffic-archive";
 const WINDOW_DAYS = 31;
 const DAY_MS = 86_400_000;
 
-type Row = {
-  timestamp: string;
-  visitors: number;
-  pageviews: number;
-  requestPath?: string;
-};
+const responseSchema = z.object({
+  data: z.array(
+    z.object({
+      visitors: z.number(),
+      pageviews: z.number(),
+      requestPath: z.string().optional(),
+    }),
+  ),
+});
+const lastDaySchema = z.object({ day: z.string().nullable() });
 
 const git = (...args: string[]) =>
   execFileSync("git", args, { encoding: "utf8" }).trim();
@@ -38,7 +43,7 @@ const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const londonDay = (ms: number) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(ms);
 
-function query(day: string, by: "day" | "requestPath"): Row[] {
+function query(day: string, by: "day" | "requestPath") {
   const params = new URLSearchParams({
     projectId: PROJECT_ID,
     teamId: TEAM_ID,
@@ -63,7 +68,7 @@ function query(day: string, by: "day" | "requestPath"): Row[] {
       if (attempt === 3) throw error;
     }
   }
-  return (JSON.parse(out) as { data: Row[] }).data;
+  return responseSchema.parse(JSON.parse(out)).data;
 }
 
 function archive() {
@@ -81,10 +86,8 @@ function archive() {
 
   const now = Date.now();
   const lastComplete = [londonDay(now - DAY_MS), isoDay(now - DAY_MS)].sort()[0];
-  const last = (
-    db.prepare("select max(day) as day from daily_total").get() as {
-      day: string | null;
-    }
+  const last = lastDaySchema.parse(
+    db.prepare("select max(day) as day from daily_total").get(),
   ).day;
   const windowStart = isoDay(now - (WINDOW_DAYS - 1) * DAY_MS);
   let day = last ? isoDay(Date.parse(last) + DAY_MS) : windowStart;

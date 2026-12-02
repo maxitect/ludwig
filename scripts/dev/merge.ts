@@ -8,7 +8,6 @@ import {
   normaliseId,
   openLog,
   pass,
-  prChecks,
   prsForTicket,
   readStamp,
   type Result,
@@ -17,6 +16,7 @@ import {
   text,
   worktrees,
 } from "./lib";
+import { allChecksVerdict, type CheckRun } from "./merge-gate";
 import { sweep } from "./sweep";
 
 const id = normaliseId(process.argv[2]);
@@ -32,7 +32,6 @@ const notes: string[] = [];
 
 const migrationPaths = ["drizzle/"];
 const seedPaths = ["drizzle/", "content/"];
-const previewPaths = ["drizzle/", "content/", "e2e/"];
 const prodPaths = [
   "drizzle/",
   "content/",
@@ -131,19 +130,18 @@ function mergeable(): Result {
 }
 
 function checksGreen(): Result {
-  const wait = touches(previewPaths).length > 0;
-  const deadline = Date.now() + 30 * 60 * 1000;
+  const deadline = Date.now() + 45 * 60 * 1000;
   for (;;) {
-    const checks = prChecks(pr!.number);
-    const failed = checks.filter((c) => c.bucket === "fail");
-    if (failed.length) return fail(`failed checks: ${failed.map((c) => c.name).join(", ")}`);
-    const pending = checks.some((c) => c.bucket === "pending") || (wait && !checks.length);
-    if (!pending) return pass;
-    if (!wait) {
-      notes.push("merged with checks still running (no migration, content or e2e changes)");
-      return pass;
-    }
-    if (Date.now() > deadline) return fail("checks still pending after 30 minutes; rerun later");
+    const sha = text(`gh pr view ${pr!.number} --json headRefOid --jq .headRefOid`);
+    const runs: CheckRun[] = JSON.parse(
+      text(
+        `gh api "repos/{owner}/{repo}/commits/${sha}/check-runs?filter=latest&per_page=100" --jq '[.check_runs[] | {name, status, conclusion}]'`,
+      ) || "[]",
+    );
+    const verdict = allChecksVerdict(runs);
+    if (verdict.state === "pass") return pass;
+    if (verdict.state === "fail") return fail(`${verdict.detail} on ${sha.slice(0, 7)}: fix or rerun`);
+    if (Date.now() > deadline) return fail(`${verdict.detail} after 45 minutes; rerun later`);
     spawnSync("sleep", ["30"]);
   }
 }

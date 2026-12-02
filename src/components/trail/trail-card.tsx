@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card";
 import {
   getTrailSteps,
-  getTrailToday,
+  isTrailCardOver,
   isTrailTeaserOpen,
 } from "@/lib/data/trail";
 import { cn } from "@/utils/cn";
@@ -16,13 +16,9 @@ import { trailCardState } from "./trail-card-state";
 
 /** Links to the trail while it is public: a teaser before step 1, the open count after, gone 14 days past the air date. Identical for every visitor, so it adds no cache variant. */
 export async function TrailCard({ className }: { className?: string }) {
-  if (!(await isTrailTeaserOpen())) return null;
+  if (!(await isTrailTeaserOpen()) || (await isTrailCardOver())) return null;
   const steps = await getTrailSteps();
-  const state = trailCardState(
-    steps.filter((step) => step.released).length,
-    await getTrailToday(),
-  );
-  if (state.kind === "gone") return null;
+  const state = trailCardState(steps.filter((step) => step.released).length);
   return (
     <Card className={cn("max-w-2xl", className)}>
       <CardHeader>
@@ -42,7 +38,7 @@ export async function TrailCard({ className }: { className?: string }) {
           prefetch={false}
           className="self-start font-display text-sm font-semibold tracking-[0.04em] uppercase underline underline-offset-4 after:absolute after:inset-0 focus-visible:outline-none"
         >
-          {state.kind === "open" ? "Open the case" : "Meet the suspects"}
+          {state.open ? "Open the case" : "Meet the suspects"}
         </Link>
       </CardContent>
     </Card>

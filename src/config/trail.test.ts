@@ -3,6 +3,7 @@ import {
   AIR_DATE,
   currentAirDate,
   formatDay,
+  isCardWindowOver,
   isTeaserVisible,
   isTrailStep,
   LEAD_INS,
@@ -100,6 +101,14 @@ describe("the air-date override", () => {
   it("publishes a step at London midnight of its day", () => {
     expect(stepPublishedAt(1, "2026-12-26").toISOString()).toBe("2026-12-20T00:00:00.000Z");
     expect(stepPublishedAt(1, "2026-06-25").toISOString()).toBe("2026-06-18T23:00:00.000Z");
+  });
+});
+
+describe("isCardWindowOver", () => {
+  it("keeps the cards for 14 days after the air date, then ends", () => {
+    expect(isCardWindowOver("2026-12-10", "2026-12-26")).toBe(false);
+    expect(isCardWindowOver("2027-01-09", "2026-12-26")).toBe(false);
+    expect(isCardWindowOver("2027-01-10", "2026-12-26")).toBe(true);
   });
 });
 

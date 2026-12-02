@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { firstClueLine, TrailTeaser } from "./trail-teaser";
 
 describe("TrailTeaser", () => {
-  it("opens the first clue on 20 December for the tentative air date", () => {
+  it("opens the first clue on 20 December for the air date", () => {
     expect(renderToStaticMarkup(<TrailTeaser />)).toContain(
       "The first clue opens on 20 December.",
     );

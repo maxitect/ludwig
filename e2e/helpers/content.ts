@@ -116,6 +116,19 @@ export async function quickCrosswordPuzzle() {
   };
 }
 
+/** A published crossword by slug, with its solution cells from the content file. */
+export async function crosswordBySlug(slug: string) {
+  const all = await loadPublished<CrosswordContent>("crossword");
+  const found = all.find(({ meta }) => meta.slug === slug);
+  if (!found) throw new Error(`No published crossword ${slug}`);
+  return {
+    typeKey: "crossword",
+    slug,
+    title: found.meta.title,
+    cells: found.content.cells,
+  };
+}
+
 /** The largest published cryptic crossword, with its entry count. */
 export async function largestCrypticCrosswordPuzzle() {
   const all = await loadPublished<CrosswordContent>("crossword");

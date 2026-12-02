@@ -173,7 +173,7 @@ export type Pr = {
 
 export function prsForTicket(id: string, cwd?: string): Pr[] {
   const res = sh(
-    `gh pr list --state all --search "head:ticket/${id}-" --json number,state,headRefName,title`,
+    `gh pr list --state all --limit 100 --json number,state,headRefName,title`,
     cwd,
   );
   if (!res.ok) return [];

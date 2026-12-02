@@ -3,7 +3,7 @@ id: T215
 title: "The working Desk: the hero becomes the way into your puzzles"
 milestone: M12
 epic: E16
-depends_on: [T213, T214]
+depends_on: [T213, T214, T217]
 migrations: false
 requires_human: false
 preview: true
@@ -15,7 +15,7 @@ skills: []
 
 ## Context
 
-The Desk hero is decoration (T214's context). This ticket rebuilds it as the thing the page is for: the player's desk, with their puzzles on it. The papers on it are the puzzle cards: the player picks up a pile, leafs through it and opens a sheet. T214 chose how previews are drawn on sheets and how props are modelled; build to its recommendation.
+The Desk hero is decoration (T214's context). This ticket rebuilds it as the thing the page is for: the player's desk, with their puzzles on it. The papers on it are the puzzle cards: the player picks up a pile, leafs through it and opens a sheet. T214 chose how previews are drawn on sheets and how props are modelled; T217 chose the desk itself (a mid-century walnut writing desk after the user's reference), the frontal camera and the wood. Build to both.
 
 ## Scope
 
@@ -26,13 +26,14 @@ The Desk hero is decoration (T214's context). This ticket rebuilds it as the thi
   - Pointer: click a pile to pick up, click the front sheet to open, click a sheet behind it or drag sideways to sift, wheel sifts while a pile is held.
   - Touch (tablet): tap, and swipe sideways to sift.
   - Keyboard: see "Real links" below.
+- **The desk and the camera (T217).** The mid-century desk model, wood-textured (walnut on Paper, the light wood T217 chose on Ink), seen frontally from T217's camera: on the desk's centre line, raised and looking down, no yaw and no roll. Replace T162's orbit: the only camera move is a small vertical (pitch) change. The drawers are closed and modelled with their keyholes; opening them is T219.
 - **The rest of the desk.**
   - The casebook: a closed book. Pressing it opens `/casebook`.
   - The solved pile: an out-tray whose stack grows with the player's solved count (capped, as `MAX_SHEETS` is now). Not pressable.
   - The streak: a tear-off calendar pad showing the current streak number.
   - Dressing that carries no link: a pencil, and one or two chess pieces, modelled to T214's standard.
   - An empty pile is not drawn. A desk with no piles at all has one blank sheet with the pencil on it, leading to `/play` if T203 has landed, otherwise `/puzzles`.
-- **Real links.** The hero renders one labelled list per pile, of ordinary `<Link>`s named by the puzzle's title and type. The canvas is their presentation. Tab moves through every link in pile order; focusing a link picks up its pile and brings that sheet to the front, so sifting by keyboard is Tab and Shift+Tab, and Enter opens. Arrow keys also sift within the held pile; Escape puts it down and returns focus to the pile's first link. The orbit on arrow keys applies only when no pile is held.
+- **Real links.** The hero renders one labelled list per pile, of ordinary `<Link>`s named by the puzzle's title and type. The canvas is their presentation. Tab moves through every link in pile order; focusing a link picks up its pile and brings that sheet to the front, so sifting by keyboard is Tab and Shift+Tab, and Enter opens. Arrow keys also sift within the held pile; Escape puts it down and returns focus to the pile's first link. There is no orbit.
 - **Fallback is the shelves.** With reduced motion, without WebGL, without JavaScript, and under the `sm` breakpoint, the hero is not rendered and the four shelves show as T213's cards. When the scene is showing, those shelves are hidden. With reduced motion allowed but the user mid-sift, nothing animates on its own: sheets move only in answer to input. Delete `desk-static.tsx` and its SVG twin of the scene; `iso.ts` goes if nothing else uses it.
 - **Model.** Replace `deskStacks` in `desk-scene/model.ts` with a pure function from `DeskData` to the desk's piles, sheets and positions, and a pure reducer for the held pile (pick up, next, previous, put down), both unit-tested. `describeDesk` and the per-category stacks go.
 - **Docs.** SPEC §3 (the Desk), §6.3, `design-system.md` §Three.js scenes (the fallback rule changes from "a static SVG of the same composition" to "the shelves"), and the research document's "Shipped piece" section.
@@ -42,17 +43,20 @@ The Desk hero is decoration (T214's context). This ticket rebuilds it as the thi
 
 - Favourites, the trail card and the stats stay below the hero.
 - Sound, dragging sheets to rearrange the desk, saving the desk's layout, physics.
-- A phone version of the scene.
+- The phone drawing board (T218): under `sm` this ticket keeps the shelves.
+- Drawer contents, hidden puzzles and locks (T219).
 
 ## Notes
 
+- **Implementer model: Opus** (user, 2026-12-02); **review: brutal art-director review** (memory `brutal-art-review-for-3d`): render, screenshot sizes, themes and motion, compare with T217's stills and the reference desk; crude is NOT CLEAR.
+- T217's numbers (camera pitch and lens, wood treatment and budget, desk parts) are in `docs/research/three-js-set-pieces.md`, "Desk and drawing board (T217)"; T217 adds them here.
 - The scene stays a lazy chunk loaded after hydration (`desk-hero.tsx` does this now). The shelves are server-rendered first, so the page is usable before the chunk arrives; swap to the scene only when its first frame is drawn, and do not shift the layout when it swaps (reserve the hero's height, `e2e/footer-layout-shift.spec.ts`).
 - Under `sm` the chunk must not be requested at all.
 - Piles need a hit area of at least 44px at 640px wide. The held front sheet must be large enough to read its title and see its preview at 640px; size the held hand to the canvas, not to the desk.
 - Sift motion is short (about 200 ms) and hard-edged: a sheet slides and drops, no blur or fade. Animate only while moving, then stop requesting frames (`frameloop="demand"`).
 - A pile draws at most `MAX_SHEETS` sheets on the desk however many it holds; the held hand shows the front sheet and up to four behind it.
 - Sheets keep their T162 jitter so a pile looks handled, seeded so it is stable between renders.
-- Paper sheets stay paper on Ink; the desk surface is the `card` colour; the cast is the `--cast` token.
+- Paper sheets stay paper on Ink; the desk is wood (T217), the room is the `card` colour; the cast is the `--cast` token.
 - Remove the palette's `book` entry and the blue notebook: the casebook's cover is `blood`.
 - T214's findings (`docs/research/three-js-set-pieces.md`, "Working desk (T214)") decide the build, and the kitchen-sink prototypes in `src/app/dev/kitchen-sink/three-spike/` are the starting code:
   - Previews: rasterise the server-rendered `PuzzleThumbnail` SVGs to `CanvasTexture`s (`rasterise.ts`, `sheet-art.tsx`) with embedded fonts; 512 x 384 on the desk, redraw the front sheets at 1024 x 768 (1280 x 960 on a 2x display) on pick-up. Render those previews off-screen on the server; do not import `previews` into the client. About 1 ms and 1 MB per sheet. Sheets use the paper ramp (200, 228, 255), not the Desk's.

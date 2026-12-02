@@ -277,8 +277,12 @@ Plus **This Week**: the `weekly_pairs` seed and the `/this-week` page.
 - **No blue surfaces.** Cards follow the Collection's type cards; red appears only on hover and focus. `book-blue` remains for focus rings until a separate contrast pass.
 - **Keep three.js, make it useful.** Chosen over a CSS 3D version and over removing the hero. Every pressable object is a real link; the fallback is the ordinary shelves, not a second SVG drawing of the scene.
 - **Spike before build.** How a preview gets onto a sheet, how picking up and sifting feels, and how good props can look in the flat style, are settled in T214 first.
+- **A real desk, seen head-on (user, 2026-12-02).** The desk is a mid-century modern writing desk (floating top, two three-drawer pedestals with keyholes, tapered splayed legs), wood-textured (walnut on Paper, a light wood on Ink), seen from a frontal, symmetrical, raised camera whose only move is vertical. T217 spikes it before T215 builds it.
+- **Phones get a drawing board,** like Ludwig's in episode 1: puzzle slide cards on an easel, picked up and browsed (T218). No drawers or extras on phones.
+- **Drawers hold extras (T219):** case files, hidden puzzles and locked drawers opened by progress; some locks visible, some puzzles only found by looking. Unlock state is derived from attempts, never stored.
+- **Three.js tickets are built by an Opus implementer** and reviewed by an art-director-level review.
 
-**Exit criteria:** on production, no card has a blue fill, and a signed-in player at 1280px can pick up a pile on the desk hero, sift through it and open a puzzle, by pointer and by keyboard.
+**Exit criteria:** on production, no card has a blue fill, and a signed-in player at 1280px can pick up a pile on the desk hero, sift through it and open a puzzle, by pointer and by keyboard; at 390px the drawing board does the same; a locked drawer opens once its condition is met.
 
 **Exit criteria:** T118's acceptance criteria hold on production.
 
@@ -373,7 +377,7 @@ Each epic below becomes a set of tickets. The candidate tickets are only a start
 | **E13 Trails** | M9 | Teaser and reminder sign-up. Trail design. Air-date anchor, volume and landing. Accusation type. Clue-step content. Finale and case file. Private preview. Launch |
 | **E14 Quick play** | M10 | Picker, action and `/play` route. Entry points (header, Collection, type pages, Desk, manifest). Solved-footer "another" button |
 | **E15 Dailies for popular types** | M11 | Authored-daily plumbing. Mini crossword pipeline and first 30. Mini crossword year. Anagram year. Chess problems from Lichess. Word ladder generator. Gear train generator. Reverse Chess generation spike |
-| **E16 Desk restyle** | M12 | Paper puzzle cards with previews. Working-desk spike (previews on sheets, pick up and sift, prop modelling). Working-desk build |
+| **E16 Desk restyle** | M12 | Paper puzzle cards with previews. Working-desk spike (previews on sheets, pick up and sift, prop modelling). Desk and camera spike. Working-desk build. Phone drawing board. Drawers and unlocks |
 
 **Ticket template:** context (with a link to the spec section), scope (in and out), acceptance criteria (testable), docs to read (Next, library), test plan, dependencies.
 

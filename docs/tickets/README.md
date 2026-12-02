@@ -300,10 +300,13 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 
 ## M12: Desk restyle
 
-User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both let the page down. Cards become paper with the puzzle's preview; the hero becomes a working desk whose piles of paper are the puzzle cards, picked up and sifted (PLAN §3 M12). Order: T213 and T214 in parallel, then T215.
+User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both let the page down. Cards become paper with the puzzle's preview; the hero becomes a working desk whose piles of paper are the puzzle cards, picked up and sifted (PLAN §3 M12). After T214 the user asked (2026-12-02) for a real mid-century desk seen head-on, a drawing board on phones, and drawers with hidden and locked puzzles. Order: T213 and T217 in parallel, then T215, then T218 and T219. **Three.js tickets (T215, T217, T218, T219) are built by an Opus implementer and get a brutal art-director review.**
 
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
 | [T213](./T213-paper-cards-with-previews.md) | Puzzle cards: paper with the puzzle's preview, and the blue book cover retired | — | | | todo |
 | [T214](./done/T214-working-desk-spike.md) | Spike: a working Desk scene (previews on sheets, picking up and sifting a pile, props modelled properly) | — | | | done |
-| [T215](./T215-working-desk-build.md) | The working Desk: the hero becomes the way into your puzzles | T213, T214 | | | todo |
+| [T215](./T215-working-desk-build.md) | The working Desk: the hero becomes the way into your puzzles | T213, T214, T217 | | | todo |
+| [T217](./T217-desk-and-camera-spike.md) | Spike: the mid-century desk, the frontal camera, wood textures and the phone drawing board | T214 | | | todo |
+| [T218](./T218-phone-drawing-board.md) | The Desk on phones: a drawing board of puzzle slide cards | T215, T217 | | | todo |
+| [T219](./T219-desk-drawers-and-unlocks.md) | Desk drawers: case files, hidden puzzles and locked drawers that open with progress | T215 | ✔ | | todo |

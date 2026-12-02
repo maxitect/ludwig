@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { QuickPlay } from "@/components/play/quick-play";
+import { ANY_KIND } from "@/config/quick-play";
 
 export const metadata: Metadata = {
   title: "Play | Ludwig.",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PlayPage() {
-  return <QuickPlay />;
+  return <QuickPlay label={ANY_KIND.label} />;
 }

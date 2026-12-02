@@ -114,10 +114,17 @@ export async function readAllProgress(): Promise<MergeEntry[]> {
   return entries.flat();
 }
 
+const UUID_KEY =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** The stored puzzle ids with their start and completion times, by the cheap shape check only. */
 export function readProgressSummary() {
   const keys = guarded(
-    () => Object.keys(localStorage).filter((key) => key.startsWith(PREFIX)),
+    () =>
+      Object.keys(localStorage).filter(
+        (key) =>
+          key.startsWith(PREFIX) && UUID_KEY.test(key.slice(PREFIX.length)),
+      ),
     [],
   );
   return keys.flatMap((key) => {

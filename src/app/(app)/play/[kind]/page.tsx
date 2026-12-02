@@ -18,6 +18,7 @@ export default async function PlayKindPage({
   params,
 }: PageProps<"/play/[kind]">) {
   const { kind } = await params;
-  if (!resolveKind(kind, Object.keys(registry))) notFound();
-  return <QuickPlay kind={kind} />;
+  const resolved = resolveKind(kind, Object.keys(registry));
+  if (!resolved) notFound();
+  return <QuickPlay kind={resolved.key} label={resolved.label} />;
 }

@@ -25,14 +25,18 @@ export type QuickPlayKind = {
   typeKeys: readonly string[] | null;
 };
 
+export const ANY_KIND: QuickPlayKind = {
+  key: "",
+  label: "Any puzzle",
+  typeKeys: null,
+};
+
 /** A named kind first, then any registered type key. No parameter means every type. Null when neither matches. */
 export function resolveKind(
   param: string | undefined,
   registeredTypeKeys: readonly string[],
 ): QuickPlayKind | null {
-  if (param === undefined) {
-    return { key: "", label: "Any puzzle", typeKeys: null };
-  }
+  if (param === undefined) return ANY_KIND;
   const named = QUICK_PLAY_KINDS.find(({ key }) => key === param);
   if (named) return named;
   if (!registeredTypeKeys.includes(param)) return null;

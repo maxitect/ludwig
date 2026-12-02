@@ -289,10 +289,10 @@ Research and reasoning: `docs/research/quick-play.md`. `/play` starts any puzzle
   2. Otherwise an unsolved puzzle: a type is chosen at random among the kind's types that still have one, avoiding the type offered last when another is available.
   3. Within the type: today's daily if unsolved; else the unsolved curated puzzle whose difficulty is nearest the median of the player's solves in the kind (difficulty 1 with none), ties in authored volume order; else the newest unsolved earlier daily.
   4. A puzzle already offered in this sitting is passed over while another remains.
-  5. With nothing left the kind is finished, and the page says so and links to the other kinds and the Collection.
+  5. With nothing left the kind is finished, and the page says so and links to the other kinds and the Collection. When `/play` itself is finished every kind is too, so it links to the Collection only.
 
   Unpublished puzzles, dailies dated after today and The Snowed-In Case's volume are never picked.
-- **Never in a cached render.** The route is a static shell with no pick in it. After mount a client component reads the signed-out player's progress from `localStorage` and this sitting's offered ids from `sessionStorage`, calls the `pickPuzzle` Server Action and replaces the history entry with the puzzle's URL (`router.replace`, so Back returns to the page the player pressed Play on). Signed in, the action reads the account's history and ignores the client's. The candidate list is the only cached read (tag `puzzles`); the action reads the session and writes nothing.
+- **Never in a cached render.** The route is a static shell with no pick in it. After mount a client component reads the signed-out player's progress from `localStorage` and this sitting's offered ids from `sessionStorage` (the newest 500 of each, the action's limit), calls the `pickPuzzle` Server Action and replaces the history entry with the puzzle's URL (`router.replace`, so Back returns to the page the player pressed Play on). Signed in, the action reads the account's history and ignores the client's. The candidate list is the only cached read (tag `puzzles`); the action reads the session and writes nothing.
 
 ---
 

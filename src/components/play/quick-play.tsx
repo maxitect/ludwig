@@ -7,8 +7,8 @@ import { Credit, Walker } from "@/components/brand";
 import { buttonVariants } from "@/components/ui/button";
 import {
   QUICK_PLAY_KINDS,
+  QUICK_PLAY_MAX_IDS,
   RESUME_WINDOW_DAYS,
-  resolveKind,
 } from "@/config/quick-play";
 import { pickPuzzle } from "@/lib/actions/quick-play";
 import { readProgressSummary } from "@/utils/local-progress";
@@ -19,12 +19,15 @@ const linkClass =
 
 const DAY_MS = 86_400_000;
 
+/** What this browser holds, newest first and within the action's limits, so a long history never fails the pick. */
 function localHistory() {
   const entries = readProgressSummary();
   const cutoff = Date.now() - RESUME_WINDOW_DAYS * DAY_MS;
   return {
     solvedIds: entries
       .filter(({ completedAt }) => completedAt !== undefined)
+      .toSorted((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0))
+      .slice(0, QUICK_PLAY_MAX_IDS)
       .map(({ puzzleId }) => puzzleId),
     resumeIds: entries
       .filter(
@@ -32,6 +35,7 @@ function localHistory() {
           completedAt === undefined && startedAt >= cutoff,
       )
       .toSorted((a, b) => b.startedAt - a.startedAt)
+      .slice(0, QUICK_PLAY_MAX_IDS)
       .map(({ puzzleId }) => puzzleId),
   };
 }
@@ -39,12 +43,11 @@ function localHistory() {
 type State = "picking" | "finished" | "failed";
 
 /** Picks after mount, because a signed-out player's progress is only in this browser, then replaces itself with the puzzle's URL. */
-export function QuickPlay({ kind }: { kind?: string }) {
+export function QuickPlay({ kind, label }: { kind?: string; label: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>("picking");
   const [attempt, setAttempt] = useState(0);
   const started = useRef(-1);
-  const label = resolveKind(kind, kind ? [kind] : [])?.label ?? "Any puzzle";
 
   useEffect(() => {
     if (started.current === attempt) return;
@@ -70,21 +73,24 @@ export function QuickPlay({ kind }: { kind?: string }) {
       {state === "finished" && (
         <>
           <p className="max-w-prose text-lg">
-            You have solved every {label.toLowerCase()} puzzle there is. Try
-            another kind, or browse the Collection.
+            {kind
+              ? `You have solved every ${label.toLowerCase()} puzzle there is. Try another kind, or browse the Collection.`
+              : "You have solved every puzzle there is."}
           </p>
-          <ul className="flex flex-wrap gap-3">
-            {others.map(({ key, label: otherLabel }) => (
-              <li key={key}>
-                <Link
-                  href={`/play/${key}`}
-                  className={buttonVariants({ variant: "secondary" })}
-                >
-                  {otherLabel}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {kind && (
+            <ul className="flex flex-wrap gap-3">
+              {others.map(({ key, label: otherLabel }) => (
+                <li key={key}>
+                  <Link
+                    href={`/play/${key}`}
+                    className={buttonVariants({ variant: "secondary" })}
+                  >
+                    {otherLabel}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
           <Link href="/puzzles" className={linkClass}>
             Back to the Collection
           </Link>

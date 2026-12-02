@@ -1,3 +1,5 @@
+import { QUICK_PLAY_MAX_IDS } from "@/config/quick-play";
+
 const OFFERED_KEY = "ludwig:quick-play:offered";
 const KIND_KEY = "ludwig:quick-play:kind";
 
@@ -9,13 +11,15 @@ function guarded<T>(access: () => T, fallback: T): T {
   }
 }
 
-/** The puzzle ids quick play offered in this sitting (this tab), oldest first. */
+/** The puzzle ids quick play offered in this sitting (this tab), oldest first, the newest kept when there are more than the action takes. */
 export function readOfferedIds(): string[] {
   const raw = guarded(() => sessionStorage.getItem(OFFERED_KEY), null);
   try {
     const parsed: unknown = raw === null ? [] : JSON.parse(raw);
     return Array.isArray(parsed)
-      ? parsed.filter((id): id is string => typeof id === "string")
+      ? parsed
+          .filter((id): id is string => typeof id === "string")
+          .slice(-QUICK_PLAY_MAX_IDS)
       : [];
   } catch {
     return [];

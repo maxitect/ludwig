@@ -66,9 +66,9 @@ function pickInType(
         inVolumeOrder(a, b),
     );
   if (curated.length > 0) return curated[0];
-  return unsolved
-    .filter(({ dailyDate }) => dailyDate !== null)
-    .toSorted((a, b) => b.dailyDate!.localeCompare(a.dailyDate!))[0];
+  return unsolved.toSorted((a, b) =>
+    (b.dailyDate ?? "").localeCompare(a.dailyDate ?? ""),
+  )[0];
 }
 
 export function pickQuickPlay({

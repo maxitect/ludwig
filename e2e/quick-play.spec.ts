@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { crosswordBySlug, sudokuPuzzle } from "./helpers/content";
+import { databaseAvailable, publishedPuzzles, puzzleIdFor } from "./helpers/db";
 import { checkSolved, fillCrossword, hydrated } from "./helpers/solve";
 
 const SIZE = 9;
@@ -125,4 +126,28 @@ test("any puzzle, a type key and an unknown kind", async ({ page, request }) => 
 
   const response = await request.get("/play/not-a-kind");
   expect(response.status()).toBe(404);
+});
+
+test("a finished kind says so, and one of its links picks from another kind", async ({ page }) => {
+  test.skip(!databaseAvailable, "needs the puzzle ids from the database");
+  const ladders = (await publishedPuzzles()).filter(
+    ({ typeKey }) => typeKey === "word-ladder",
+  );
+  const ids = await Promise.all(
+    ladders.map(({ slug }) => puzzleIdFor("word-ladder", slug)),
+  );
+  await page.goto("/puzzles");
+  await page.evaluate((solved) => {
+    for (const id of solved) {
+      localStorage.setItem(
+        `ludwig:progress:${id}`,
+        JSON.stringify({ typeKey: "word-ladder", startedAt: 1, completedAt: 2 }),
+      );
+    }
+  }, ids);
+
+  await page.goto("/play/word-ladder");
+  await expect(page.getByText(/solved every word ladder/i)).toBeVisible();
+  await page.getByRole("link", { name: "Sudoku" }).click();
+  await page.waitForURL(/\/puzzles\/sudoku\//);
 });

@@ -90,7 +90,9 @@ jobs:
           path: node_modules/.vite/vitest
           key: vitest-unit-${{ matrix.shard }}-${{ github.sha }}
           restore-keys: vitest-unit-${{ matrix.shard }}-
-      - run: pnpm test --project unit --shard ${{ matrix.shard }}/3 --passWithNoTests ${{ needs.changes.outputs.vitest_full != 'true' && '--changed HEAD^1' || '' }}
+      - run: pnpm test --project unit --shard ${{ matrix.shard }}/3 --passWithNoTests --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/vitest.json" ${{ needs.changes.outputs.vitest_full != 'true' && '--changed HEAD^1' || '' }}
+      - if: always()
+        run: test -s "$RUNNER_TEMP/vitest.json" && pnpm exec tsx scripts/unit-timing.mts "$RUNNER_TEMP/vitest.json" | tee -a "$GITHUB_STEP_SUMMARY" || true
 
   db:
     needs: [changes, validate]

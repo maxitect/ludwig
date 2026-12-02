@@ -116,7 +116,7 @@ function listFairPairs(difficulty: Difficulty) {
 const pools = new Map<Difficulty, ReturnType<typeof listFairPairs>>();
 
 /** The fair pairs of a difficulty, listed once per run. */
-export function fairPairs(difficulty: Difficulty) {
+function fairPairs(difficulty: Difficulty) {
   let pool = pools.get(difficulty);
   if (!pool) {
     pool = listFairPairs(difficulty);

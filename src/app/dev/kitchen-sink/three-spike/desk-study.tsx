@@ -131,7 +131,6 @@ export function DeskStudy() {
   const [pitch, setPitch] = useState<number>(40);
   const [lens, setLens] = useState<number>(50);
   const [view, setView] = useState<View>("desk");
-  const [species, setSpecies] = useState<Species | "auto">("auto");
   const [treatment, setTreatment] = useState<Treatment>("toon");
   const [drawer, setDrawer] = useState<"closed" | "open">("closed");
   const [props, setProps] = useState<"on" | "off">("on");
@@ -161,12 +160,12 @@ export function DeskStudy() {
   );
   const settings = useMemo<DeskSettings>(
     () => ({
-      species: species === "auto" ? "walnut" : species,
+      species: "walnut",
       treatment,
       open: drawer === "open" ? [-1, 0] : null,
       props: props === "on",
     }),
-    [species, treatment, drawer, props],
+    [treatment, drawer, props],
   );
 
   return (
@@ -175,7 +174,6 @@ export function DeskStudy() {
         <Choice label="pitch" options={PITCHES} value={pitch as (typeof PITCHES)[number]} onChange={setPitch} />
         <Choice label="lens" options={LENSES} value={lens as (typeof LENSES)[number]} onChange={setLens} />
         <Choice label="view" options={["desk", "drawers"] as const} value={view} onChange={setView} />
-        <Choice label="wood" options={["auto", "walnut"] as const} value={species} onChange={setSpecies} />
         <Choice label="treatment" options={["toon", "soft", "flat"] as const} value={treatment} onChange={setTreatment} />
         <Choice label="drawer" options={["closed", "open"] as const} value={drawer} onChange={setDrawer} />
         <Choice label="props" options={["on", "off"] as const} value={props} onChange={setProps} />

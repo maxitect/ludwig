@@ -54,7 +54,6 @@ const FILE_AT: [number, number, number] = [0.525, TOP, 0.155];
 
 type Textures = Map<string, CanvasTexture>;
 
-/** Publishes where the trail's file is on screen once a frame is drawn, so a test can press it. */
 /** Publishes the last frame's triangle and draw-call counts, for the write-up's budget. */
 function FrameInfo({ onInfo }: { onInfo: (info: string) => void }) {
   const last = useRef("");
@@ -70,6 +69,7 @@ function FrameInfo({ onInfo }: { onInfo: (info: string) => void }) {
   return null;
 }
 
+/** Publishes where the trail's file is on screen once a frame is drawn, so a test can press it. */
 function FileAnchor({ target, onAnchor }: { target: React.RefObject<Group | null>; onAnchor: (at: string) => void }) {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
@@ -295,7 +295,7 @@ async function drawAll(palette: Palette, faces: Faces) {
   made.set("nameplate", textureOf(await drawNameplate(palette, faces, "John Taylor", NAMEPLATE.plate)));
   for (const state of Object.keys(TRAIL_STATES) as TrailState[]) made.set(`trail:${state}`, textureOf(await drawTrailCover(palette, faces, state)));
   made.set("tag", textureOf(await drawTag(palette, faces)));
-  const wrapping = textureOf(drawWrapping(palette));
+  const wrapping = textureOf(await drawWrapping(palette, faces));
   wrapping.wrapS = wrapping.wrapT = RepeatWrapping;
   made.set("wrapping", wrapping);
   return made;

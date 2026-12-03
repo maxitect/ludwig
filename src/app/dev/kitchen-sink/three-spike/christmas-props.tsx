@@ -8,6 +8,7 @@ import {
   type CanvasTexture,
   CylinderGeometry,
   ExtrudeGeometry,
+  PlaneGeometry,
   Shape,
   SphereGeometry,
   TorusGeometry,
@@ -57,7 +58,7 @@ export async function drawTrailCover(palette: Palette, faces: Faces, state: Trai
   const paper = palette.sheet.getStyle();
   c.fillStyle = palette.sheetShade.getStyle();
   c.fillRect(0, 0, width, height);
-  const label = { x: 40, y: 40, w: 560, h: 400 };
+  const label = { x: 32, y: 40, w: 512, h: 400 };
   c.fillStyle = paper;
   c.fillRect(label.x, label.y, label.w, label.h);
   c.strokeStyle = ink;
@@ -108,12 +109,17 @@ export async function drawTrailCover(palette: Palette, faces: Faces, state: Trai
     }
   }
   c.fillStyle = ink;
-  c.font = `700 32px ${faces.display}`;
+  let lineSize = 32;
+  c.font = `700 ${lineSize}px ${faces.display}`;
+  while (c.measureText(line).width > label.w - 52) {
+    lineSize -= 1;
+    c.font = `700 ${lineSize}px ${faces.display}`;
+  }
   c.fillText(line, label.x + 26, top + box + 26);
 
   if (state === "closed") {
     c.save();
-    c.translate(452, 408);
+    c.translate(400, 408);
     c.rotate(-0.12);
     c.scale(0.8, 0.8);
     c.strokeStyle = red;
@@ -176,22 +182,26 @@ function cordBetween(a: At, b: At, radius: number) {
 }
 
 /**
- * Red cord tied round a box `w x h x d` standing on y = 0: once each way across the top and down the four sides, with
- * a flat bow at the crossing (`at`, on the top, in the box's x and z).
+ * Red cord tied round a box `w x h x d` standing on y = 0, across the top and down the sides, with a flat bow at
+ * (`x`, `z`) on the top. `once` ties it one way only, front to back, as a document wallet is tied.
  */
-function Tied({ palette, w, h, d, at = [0, 0], bow = 1 }: { palette: Palette; w: number; h: number; d: number; at?: [number, number]; bow?: number }) {
+function Tied({ palette, w, h, d, x = 0, z = 0, bow = 1, once = false }: { palette: Palette; w: number; h: number; d: number; x?: number; z?: number; bow?: number; once?: boolean }) {
   const r = TRAIL_FILE.cord;
   const parts = useMemo(() => {
-    const [cx, cz] = at;
+    const [cx, cz] = [x, z];
     const lift = h + r;
     const out = r * 0.9;
     const pieces = [
-      cordBetween([-w / 2 - out, lift, cz], [w / 2 + out, lift, cz], r),
       cordBetween([cx, lift, -d / 2 - out], [cx, lift, d / 2 + out], r),
-      cordBetween([-w / 2 - out, 0, cz], [-w / 2 - out, lift, cz], r),
-      cordBetween([w / 2 + out, 0, cz], [w / 2 + out, lift, cz], r),
       cordBetween([cx, 0, -d / 2 - out], [cx, lift, -d / 2 - out], r),
       cordBetween([cx, 0, d / 2 + out], [cx, lift, d / 2 + out], r),
+      ...(once
+        ? []
+        : [
+            cordBetween([-w / 2 - out, lift, cz], [w / 2 + out, lift, cz], r),
+            cordBetween([-w / 2 - out, 0, cz], [-w / 2 - out, lift, cz], r),
+            cordBetween([w / 2 + out, 0, cz], [w / 2 + out, lift, cz], r),
+          ]),
     ];
     const loop = (turn: number) => {
       const geometry = new TorusGeometry(0.014 * bow, r, 6, 24);
@@ -216,7 +226,7 @@ function Tied({ palette, w, h, d, at = [0, 0], bow = 1 }: { palette: Palette; w:
       tailB: tail(Math.PI * 0.3),
       knot: new SphereGeometry(r * 2.2, 10, 8).translate(cx, lift + r, cz),
     };
-  }, [w, h, d, at, r, bow]);
+  }, [w, h, d, x, z, r, bow, once]);
   useDisposeAll(parts);
   return (
     <>
@@ -257,72 +267,80 @@ export function TrailFile({ palette, cover, solved, closed, position, rotation }
           <meshToonMaterial map={cover} gradientMap={paperRamp()} />
         </mesh>
       )}
-      {!closed && <Tied palette={palette} w={w} h={height} d={d} at={[w * 0.4, d * 0.4]} />}
+      {!closed && <Tied palette={palette} w={w} h={height} d={d} x={w * 0.4} once />}
     </group>
   );
 }
 
-/** A holly leaf's outline, `length` long along +x from its stalk at the origin: four prickles a side. */
+/**
+ * A holly leaf, `length` long along +x from its stalk at the origin: an elliptical blade whose edge runs in concave
+ * scallops between four spines a side, each spine pushed out past the blade.
+ */
 function hollyLeaf(length: number) {
-  const half = length * 0.24;
+  const half = length * 0.25;
+  const spines = 4;
+  const blade = (t: number) => Math.sin(Math.PI * t) * half;
+  const ts = Array.from({ length: spines }, (_, i) => 0.14 + (i * 0.74) / (spines - 1));
+  const upper: [number, number][] = [[0, 0], ...ts.map((t): [number, number] => [length * t, blade(t) * 1.18]), [length, 0]];
+  const lower = upper.map(([x, y]): [number, number] => [x, -y]).reverse();
   const shape = new Shape();
   shape.moveTo(0, 0);
-  const points = 9;
-  const edge = (side: 1 | -1) => {
-    for (let i = 1; i <= points; i++) {
-      const t = i / (points + 1);
-      const swell = Math.sin(Math.PI * t) * half;
-      const inset = i % 2 === 0 ? 0.55 : 1.08;
-      const x = length * t;
-      const y = side * swell * inset;
-      shape.lineTo(x, y);
+  for (const [run, sign] of [[upper, 1], [lower, -1]] as const) {
+    for (let i = 1; i < run.length; i++) {
+      const mx = (run[i - 1][0] + run[i][0]) / 2;
+      shape.quadraticCurveTo(mx, sign * blade(mx / length) * 0.62, run[i][0], run[i][1]);
     }
-  };
-  edge(1);
-  shape.lineTo(length, 0);
-  const back: [number, number][] = [];
-  for (let i = points; i >= 1; i--) {
-    const t = i / (points + 1);
-    const swell = Math.sin(Math.PI * t) * half;
-    const inset = i % 2 === 0 ? 0.55 : 1.08;
-    back.push([length * t, -swell * inset]);
   }
-  back.forEach(([x, y]) => shape.lineTo(x, y));
-  shape.closePath();
-  const geometry = new ExtrudeGeometry(shape, { depth: 0.0009, bevelEnabled: false });
+  const geometry = new ExtrudeGeometry(shape, { depth: 0.0009, bevelEnabled: false, curveSegments: 6 });
   geometry.rotateX(-Math.PI / 2);
   return geometry;
 }
 
+/** A leaf's midrib: a paper-shade hairline from the stalk most of the way to the tip, on the leaf's top face. */
+function midrib(length: number) {
+  const geometry = new PlaneGeometry(length * 0.82, length * 0.035);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(length * 0.46, 0.0009 + 0.0002, 0);
+  return geometry;
+}
+
 /**
- * A sprig of holly lying flat: three leaves in ink (an engraving's leaf, not a painted green) and a cluster of three
- * berries in the one red.
+ * A sprig of holly: three leaves fanned from one node, each lifted at the tip and turned on its midrib so the light
+ * finds a different band on each, in ink with a paper-shade edge and midrib (an engraving's leaf, not a painted
+ * green), and three berries in the one red at the node, apart enough to read as three.
  */
 export function Holly({ palette, position, rotation, size = 1 }: { palette: Palette; position: At; rotation?: At; size?: number }) {
   const parts = useMemo(
     () => ({
       leaf: hollyLeaf(0.05 * size),
       small: hollyLeaf(0.04 * size),
-      berry: new SphereGeometry(0.0055 * size, 14, 10),
+      leafRib: midrib(0.05 * size),
+      smallRib: midrib(0.04 * size),
+      berry: new SphereGeometry(0.0042 * size, 14, 10),
     }),
     [size],
   );
   useDisposeAll(parts);
-  const leaves: { geometry: "leaf" | "small"; turn: number; tilt: number }[] = [
-    { geometry: "leaf", turn: 0.2, tilt: 0.06 },
-    { geometry: "leaf", turn: Math.PI - 0.3, tilt: -0.05 },
-    { geometry: "small", turn: -1.25, tilt: 0.08 },
+  const leaves: { geometry: "leaf" | "small"; turn: number; lift: number; twist: number }[] = [
+    { geometry: "leaf", turn: 0.12, lift: 0.16, twist: 0.22 },
+    { geometry: "leaf", turn: 1.35, lift: 0.1, twist: -0.18 },
+    { geometry: "small", turn: 2.75, lift: 0.2, twist: 0.3 },
   ];
   const berries: At[] = [
-    [0.004, 0.006, -0.003],
-    [-0.006, 0.006, 0.002],
-    [0.003, 0.0065, 0.008],
+    [0.0052, 0.0052, -0.0025],
+    [-0.0052, 0.0052, 0],
+    [0, 0.0056, 0.0072],
   ];
   return (
     <group position={position} rotation={rotation}>
       {leaves.map((leaf, index) => (
-        <group key={index} rotation={[leaf.tilt, leaf.turn, 0]} position={[0, 0.001 + index * 0.0006, 0]}>
-          <Inked geometry={parts[leaf.geometry]} colour={palette.line} line={palette.sheetShade} outline="edges" receive={false} />
+        <group key={index} rotation={[0, leaf.turn, 0]} position={[0, 0.001 + index * 0.0006, 0]}>
+          <group rotation={[leaf.twist, 0, leaf.lift]}>
+            <Inked geometry={parts[leaf.geometry]} colour={palette.line} line={palette.sheetShade} outline="edges" receive={false} />
+            <mesh geometry={parts[leaf.geometry === "leaf" ? "leafRib" : "smallRib"]}>
+              <meshBasicMaterial color={palette.sheetShade} />
+            </mesh>
+          </group>
         </group>
       ))}
       {berries.map((at, index) => (
@@ -333,38 +351,93 @@ export function Holly({ palette, position, rotation, size = 1 }: { palette: Pale
 }
 
 /**
- * Wrapping paper cut from a crossword page: paper, a ruled grid and the black squares of a symmetric pattern. One tile
- * is `GRID_CELLS` cells; `boxUV` lays it on a box at `TILE` metres so every face has the same cell.
+ * Wrapping paper cut from a newspaper's crossword page: a blocked 15 x 15 grid (black where odd rows meet odd columns,
+ * and a few where two lights cross, in rotational symmetry, no light shorter than three) with its clue numbers, and the
+ * clues in columns beside and below it. One tile is a page; `boxUV` lays it on a box at `TILE` metres, so a cell is
+ * about 12 mm, a little large for newsprint so the grid survives the distance.
  */
-const GRID_CELLS = 13;
-const TILE = 0.22;
-export function drawWrapping(palette: Palette) {
-  const size = 600;
-  const cell = size / GRID_CELLS;
+const GRID_CELLS = 15;
+const TILE = 0.3;
+const EXTRA_BLACK: [number, number][] = [[0, 6], [4, 6], [6, 4], [4, 10]];
+const CLUES = [
+  "Bird found in a pigeonhole (5)",
+  "Sailor turns up for a drink (3)",
+  "Composer's work, nothing less (4)",
+  "Quiet river runs through Kent (7)",
+  "Chess piece in the open (4)",
+  "Rising star in a cold month (6)",
+  "Turn over a new leaf (5)",
+  "Gear changes, as does rage (4)",
+  "Paper round finished early (5)",
+  "Ink spilt on a bishop's sleeve (6)",
+];
+export async function drawWrapping(palette: Palette, faces: Faces) {
+  await Promise.all([loadFace(700, 22, faces.display), loadFace(400, 17, faces.sans)]);
+  const size = 1024;
+  const margin = 32;
+  const cell = 40;
+  const grid = cell * GRID_CELLS;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const c = canvas.getContext("2d");
   if (!c) throw new Error("no 2d context");
+  const ink = palette.line.getStyle();
   c.fillStyle = palette.sheet.getStyle();
   c.fillRect(0, 0, size, size);
-  c.fillStyle = palette.line.getStyle();
-  for (let row = 0; row < GRID_CELLS; row++)
-    for (let col = 0; col < GRID_CELLS; col++) {
-      const [r, k] = [Math.min(row, GRID_CELLS - 1 - row), Math.min(col, GRID_CELLS - 1 - col)];
-      const noise = Math.abs(Math.sin(r * 12.9898 + k * 78.233) * 43758.5453) % 1;
-      if ((r % 2 === 1 && k % 2 === 1) || noise > 0.93) c.fillRect(col * cell, row * cell, cell, cell);
+
+  const last = GRID_CELLS - 1;
+  const extra = new Set(EXTRA_BLACK.flatMap(([r, k]) => [`${r},${k}`, `${last - r},${last - k}`]));
+  const black = (r: number, k: number) => (r % 2 === 1 && k % 2 === 1) || extra.has(`${r},${k}`);
+  const white = (r: number, k: number) => r >= 0 && k >= 0 && r <= last && k <= last && !black(r, k);
+  c.fillStyle = ink;
+  c.textBaseline = "top";
+  c.font = `400 11px ${faces.sans}`;
+  let number = 0;
+  for (let r = 0; r <= last; r++)
+    for (let k = 0; k <= last; k++) {
+      const [x, y] = [margin + k * cell, margin + r * cell];
+      if (black(r, k)) {
+        c.fillRect(x, y, cell, cell);
+        continue;
+      }
+      const across = !white(r, k - 1) && white(r, k + 1);
+      const down = !white(r - 1, k) && white(r + 1, k);
+      if (across || down) c.fillText(String(++number), x + 3, y + 3);
     }
-  c.strokeStyle = palette.line.getStyle();
+  c.strokeStyle = ink;
   c.lineWidth = 3;
   for (let i = 0; i <= GRID_CELLS; i++) {
     c.beginPath();
-    c.moveTo(i * cell, 0);
-    c.lineTo(i * cell, size);
-    c.moveTo(0, i * cell);
-    c.lineTo(size, i * cell);
+    c.moveTo(margin + i * cell, margin);
+    c.lineTo(margin + i * cell, margin + grid);
+    c.moveTo(margin, margin + i * cell);
+    c.lineTo(margin + grid, margin + i * cell);
     c.stroke();
   }
+  c.lineWidth = 6;
+  c.strokeRect(margin, margin, grid, grid);
+
+  const column = (heading: string, x: number, top: number, bottom: number, from: number) => {
+    c.font = `700 22px ${faces.display}`;
+    c.fillText(heading, x, top);
+    c.font = `400 17px ${faces.sans}`;
+    let n = from;
+    for (let y = top + 36; y < bottom; y += 26) {
+      c.fillText(`${n} ${CLUES[n % CLUES.length]}`, x, y);
+      n += 2;
+    }
+  };
+  c.save();
+  c.beginPath();
+  c.rect(margin + grid + 24, 0, size - (margin + grid + 24), size);
+  c.rect(0, margin + grid + 20, size, size);
+  c.clip();
+  column("ACROSS", margin + grid + 24, margin, margin + grid, 1);
+  column("DOWN", margin, margin + grid + 28, size - 10, 2);
+  column("", margin + grid / 2 + 12, margin + grid + 28, size - 10, 13);
+  c.restore();
+  c.fillRect(margin + grid / 2, margin + grid + 28, 2, size - margin - grid - 40);
   return canvas;
 }
 
@@ -401,7 +474,7 @@ export function Parcel({ palette, size, wrapping, tag, position, rotation, knot 
           <meshBasicMaterial color={palette.line} side={BackSide} />
         </mesh>
       </group>
-      <Tied palette={palette} w={w} h={h} d={d} at={knot} bow={1.3} />
+      <Tied palette={palette} w={w} h={h} d={d} x={knot[0]} z={knot[1]} bow={1.3} />
       {tag && (
         <mesh rotation={[-Math.PI / 2, 0, -0.5]} position={[knot[0] + 0.035, h + 0.004, knot[1] + 0.03]}>
           <planeGeometry args={[0.05, 0.03]} />

@@ -109,9 +109,15 @@ describe("untilLondonMidnight", () => {
     expect(life.revalidate).toBe(86_400);
   });
 
-  it("never lets the client keep a list past midnight", () => {
-    const life = untilLondonMidnight(new Date("2026-12-03T23:59:30Z"));
-    expect(life.stale).toBe(30);
+  it("never lets the client keep a list past midnight by more than the router's 30-second minimum", () => {
+    expect(untilLondonMidnight(new Date("2026-12-03T23:59:30Z")).stale).toBe(30);
+    expect(untilLondonMidnight(new Date("2026-12-03T23:59:50Z")).stale).toBe(30);
+  });
+
+  it("stays in the prerender when built in the last five minutes before midnight", () => {
+    const life = untilLondonMidnight(new Date("2026-12-03T23:58:00Z"));
+    expect(life.revalidate).toBe(120);
+    expect(life.expire).toBe(300);
   });
 });
 

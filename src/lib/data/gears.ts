@@ -54,10 +54,10 @@ export async function getDailyDiagram(date: string) {
   return daily?.puzzle ?? null;
 }
 
-/** Published classic gear trains (Mode B), easiest first. */
+/** Published classic gear trains (Mode B), easiest first. Includes the generated dailies. */
 export async function getGearTrainCatalogue() {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   return db.query.puzzles.findMany({
     where: { typeKey: "gear-train", RAW: isListed },

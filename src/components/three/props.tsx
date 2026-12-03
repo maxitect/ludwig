@@ -178,6 +178,7 @@ type PartProps = {
   line: Color;
   outline?: Outline;
   receive?: boolean;
+  cast?: boolean;
   floor?: number;
   ramp?: DataTexture;
   position?: [number, number, number];
@@ -185,7 +186,7 @@ type PartProps = {
 };
 
 /** A toon solid with a chosen outline: crease edges (`EdgesGeometry`), an inverted-hull silhouette, or both. */
-export function Inked({ geometry, colour, line, outline = "both", receive = true, floor, ramp = toonGradient(), ...group }: PartProps) {
+export function Inked({ geometry, colour, line, outline = "both", receive = true, cast = true, floor, ramp = toonGradient(), ...group }: PartProps) {
   const thickness = OUTLINE_PX / useZoom();
   const hull = useMemo(
     () => (outline === "edges" ? null : hullGeometry(geometry, thickness, floor)),
@@ -196,7 +197,7 @@ export function Inked({ geometry, colour, line, outline = "both", receive = true
   useEffect(() => () => edges?.dispose(), [edges]);
   return (
     <group {...group}>
-      <mesh geometry={geometry} castShadow receiveShadow={receive}>
+      <mesh geometry={geometry} castShadow={cast} receiveShadow={receive}>
         <meshToonMaterial color={colour} gradientMap={ramp} />
       </mesh>
       {edges && (

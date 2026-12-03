@@ -229,8 +229,9 @@ export async function drawFolder(palette: Palette, faces: Faces, { title, number
     .slice(0, 3)
     .forEach((line, index) => c.fillText(line, label.x + 18, label.y + 100 + index * 40));
   c.save();
-  c.translate(450, 370);
-  c.rotate(-0.14);
+  c.translate(492, 296);
+  c.rotate(-0.16);
+  c.scale(0.82, 0.82);
   c.strokeStyle = red;
   c.lineWidth = 6;
   c.strokeRect(-118, -40, 236, 80);

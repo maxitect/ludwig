@@ -258,7 +258,7 @@ function keyholeGeometry() {
   return new ExtrudeGeometry(shape, { depth: 0.0003, bevelEnabled: false, curveSegments: 16 });
 }
 
-const RATTLE = { seconds: 0.36, travel: 0.004, shakes: 3 } as const;
+const RATTLE = { seconds: 0.4, travel: 0.006, shakes: 3 } as const;
 
 /** A drawer: front, pull, escutcheon (`keyhole` gives its side), and a box behind with sides, back and bottom. */
 function Drawer({
@@ -355,12 +355,12 @@ function Key({ palette }: { palette: Palette }) {
     () => ({
       shank: new CylinderGeometry(0.0021, 0.0021, 0.018, 12).rotateX(Math.PI / 2).translate(0, 0.002, 0.009),
       collar: new CylinderGeometry(0.0034, 0.0034, 0.003, 16).rotateX(Math.PI / 2).translate(0, 0.002, 0.0175),
-      bow: new TorusGeometry(0.0075, 0.0024, 10, 28).translate(0, 0.0115, 0.0185),
+      bow: new TorusGeometry(0.0082, 0.002, 10, 32).translate(0, 0.0125, 0.0185),
     }),
     [],
   );
   useEffect(() => () => Object.values(parts).forEach((geometry) => geometry.dispose()), [parts]);
-  const common = { colour: palette.sheetShade, line: palette.line, receive: false, outline: "hull" as const };
+  const common = { colour: palette.sheetShade, line: palette.line, receive: false, cast: false, outline: "hull" as const };
   return (
     <group>
       <Inked {...common} geometry={parts.shank} />

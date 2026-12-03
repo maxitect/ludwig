@@ -508,7 +508,7 @@ function BlankSheet({ palette, texture, onPress }: { palette: Palette; texture?:
 }
 
 /** One drawer's things lying on its floor, a little offset so each shows an edge to press: case files under sheets. */
-function DrawerContents({ drawer, palette, textures, handlers, items }: { drawer: OpenDrawer; palette: Palette; textures: Map<string, CanvasTexture>; handlers: Handlers; items: RefObject<Map<string, Group>> }) {
+function DrawerContents({ drawer, open, palette, textures, handlers, items }: { drawer: OpenDrawer; open: boolean; palette: Palette; textures: Map<string, CanvasTexture>; handlers: Handlers; items: RefObject<Map<string, Group>> }) {
   const things = [
     ...drawer.caseFiles.map((caseFile) => ({ key: caseKey(caseFile.slug), press: () => handlers.onRead(caseFile.slug), folder: true })),
     ...drawer.sheets.map((sheet) => ({ key: findKey(sheet.id), press: () => handlers.onFollow(findKey(sheet.id)), folder: false })),
@@ -524,7 +524,7 @@ function DrawerContents({ drawer, palette, textures, handlers, items }: { drawer
           <group
             key={thing.key}
             ref={(node) => {
-              if (node) items.current.set(thing.key, node);
+              if (node && open) items.current.set(thing.key, node);
               else items.current.delete(thing.key);
             }}
             position={[index * 0.004 - (things.length - 1) * 0.002, y, -index * 0.026]}
@@ -593,9 +593,13 @@ function SlidingPad({ palette, page, open, onPress, onHover }: { palette: Palett
   );
 }
 
+/** How long the frame loop must stay idle before the scene counts as at rest. */
+const ANCHORS_REST_MS = 250;
+
 /**
  * Publishes where things are on screen once the frames stop: the piles (from `Piles`), the Casebook, the pad, each
- * drawer front, and whatever is open. Debounced, so a moving camera does not re-render the hero every frame.
+ * drawer front, and whatever is open. Only after the demand loop has drawn nothing for a while, so a moving camera
+ * neither re-renders the hero every frame nor publishes a position it is still passing through.
  */
 function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string>; items: RefObject<Map<string, Group>>; drawers: Drawers; onAnchors: (anchors: string) => void }) {
   const published = useRef("");
@@ -623,10 +627,12 @@ function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string
       list.push(at(key, group.localToWorld(projected.set(0, 0, 0))));
     });
     const next = list.filter(Boolean).join(" ");
-    if (next === published.current) return;
-    published.current = next;
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => onAnchors(published.current), 120);
+    timer.current = window.setTimeout(() => {
+      if (next === published.current) return;
+      published.current = next;
+      onAnchors(next);
+    }, ANCHORS_REST_MS);
   });
   return null;
 }
@@ -659,8 +665,8 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
           if (event.delta <= 6) onPress(place, locked);
         },
         contents:
-          drawer && !drawer.locked && drawers.open === place ? (
-            <DrawerContents drawer={drawer} palette={palette} textures={textures} handlers={handlers} items={items} />
+          drawer && !drawer.locked ? (
+            <DrawerContents drawer={drawer} open={drawers.open === place} palette={palette} textures={textures} handlers={handlers} items={items} />
           ) : undefined,
       };
     },
@@ -683,7 +689,6 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
       <KeyLight />
       <Room palette={palette} />
       <MidCenturyDesk palette={palette} wood={wood} open={openDrawer ?? null} dressing={dressing} />
-      <Anchors piles={pileAnchors} items={items} drawers={drawers} onAnchors={handlers.onAnchors} />
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, TOP + 0.0001, 0]}
@@ -722,6 +727,8 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
             event.stopPropagation();
             onHover(true);
           }}
+          position={[...DRESSING.note]}
+          rotation={[0, 0.22, 0]}
           onPointerOut={() => onHover(false)}
           onClick={(event) => {
             event.stopPropagation();
@@ -733,8 +740,7 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
           <FoundNote
             palette={palette}
             face={textures.get(findKey(underPad.sheets[0].id))}
-            position={[DRESSING.note[0], DRESSING.note[1], DRESSING.note[2]]}
-            rotation={[0, 0.22, 0]}
+            position={[0, 0, 0]}
           />
         </group>
       )}
@@ -755,6 +761,8 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
           <Piles desk={desk} hold={hold} palette={palette} textures={textures} sharp={sharp} handlers={handlers} anchorsRef={pileAnchors} />
         </>
       )}
+      {/* Last, so its frame callback reads the piles' anchors after they are posed. */}
+      <Anchors piles={pileAnchors} items={items} drawers={drawers} onAnchors={handlers.onAnchors} />
     </>
   );
 }

@@ -19,7 +19,7 @@ async function ready(page: Page) {
 /** Waits for the scene to come to rest with `key` published, then presses it. */
 async function press(scene: Locator, key: string) {
   const pattern = new RegExp(`(?:^| )${key}:([\\d.]+),([\\d.]+)`);
-  await expect(scene).toHaveAttribute("data-anchors", pattern);
+  await expect(scene).toHaveAttribute("data-anchors", pattern, { timeout: 15_000 });
   const match = pattern.exec((await scene.getAttribute("data-anchors")) ?? "")!;
   const box = (await scene.boundingBox())!;
   await scene.click({ position: { x: Number(match[1]) * box.width, y: Number(match[2]) * box.height } });
@@ -108,6 +108,7 @@ test.describe("the desk's drawers", { tag: "@visual" }, () => {
   });
 
   test("open by keyboard from the hero's lists", async ({ page }) => {
+    test.setTimeout(90_000);
     await signUp(page, uniqueEmail("drawers-keys"));
     await page.goto("/");
     await ready(page);

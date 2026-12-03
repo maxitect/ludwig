@@ -598,20 +598,23 @@ const ANCHORS_REST_MS = 250;
 
 /**
  * Publishes where things are on screen once the frames stop: the piles (from `Piles`), the Casebook, the pad, each
- * drawer front, and whatever is open. Only after the demand loop has drawn nothing for a while, so a moving camera
- * neither re-renders the hero every frame nor publishes a position it is still passing through.
+ * drawer front, and whatever is open. Only once two frames in a row agree (a changed frame asks for one more) and the
+ * demand loop has then drawn nothing for a while, so a moving camera neither re-renders the hero every frame nor
+ * publishes a position it is still passing through, even when a frame stalls mid-move.
  */
 function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string>; items: RefObject<Map<string, Group>>; drawers: Drawers; onAnchors: (anchors: string) => void }) {
   const published = useRef("");
+  const previous = useRef("");
   const timer = useRef(0);
   const settle = `${drawers.view}:${drawers.open}:${drawers.tried}`;
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
     window.clearTimeout(timer.current);
     published.current = "";
+    previous.current = "";
     onAnchors("");
   }, [settle, onAnchors]);
-  useFrame(({ camera }) => {
+  useFrame(({ camera, invalidate }) => {
     const at = anchorAt(camera as PerspectiveCamera);
     const list = [
       piles.current,
@@ -628,6 +631,12 @@ function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string
     });
     const next = list.filter(Boolean).join(" ");
     window.clearTimeout(timer.current);
+    const still = next === previous.current;
+    previous.current = next;
+    if (!still) {
+      invalidate();
+      return;
+    }
     timer.current = window.setTimeout(() => {
       if (next === published.current) return;
       published.current = next;

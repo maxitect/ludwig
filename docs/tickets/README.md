@@ -179,6 +179,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T200](./done/T200-unit-shard-time.md) | Cut the unit job's time, which now sets every CI run's wall time | T198 | | | done |
 | [T201](./done/T201-slow-unit-files.md) | Speed up the slowest non-property unit test files | T200 | | | done |
 | [T220](./done/T220-unwind-layout-test-flake.md) | Make the Reverse Chess unwind layout test reliable under load | — | | | done |
+| [T228](./T228-unwind-layout-test-flake-again.md) | The Reverse Chess unwind layout test still fails under gate load after T220 | — | | | todo |
 
 ## M6: Radio Times set
 
@@ -317,4 +318,4 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T222](./done/T222-desk-firefox-cards-and-visual-specs.md) | Desk fixes: Firefox, smaller held sheets, walnut on Ink, scene specs out of CI, and "Another <type> puzzle" | T215 | | | done |
 | [T225](./done/T225-sheet-preview-fonts.md) | Puzzle previews drawn on the Desk's sheets embed their fonts | — | | | done |
 | [T226](./done/T226-desk-webgl-context-loss.md) | The 3D Desk survives a lost WebGL context, and stops losing it in the user's Firefox | T222 | | ✔ | done |
-| [T227](./T227-desk-nameplate-key-and-fit.md) | Desk polish: the name on a nameplate, a real key in the lock, no Locked tag, and the scene fits under the header | T226 | | | todo |
+| [T227](./done/T227-desk-nameplate-key-and-fit.md) | Desk polish: the name on a nameplate, a real key in the lock, no Locked tag, and the scene fits under the header | T226 | | | done |

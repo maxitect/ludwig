@@ -51,7 +51,7 @@ export const content = {
     { direction: "across", row: 2, col: 0, clueText: "Emptied of liquid", segments: [7] },
     { direction: "down", row: 2, col: 3, clueText: "Charged particle", segments: [3] },
     { direction: "down", row: 2, col: 4, clueText: "Worthy of note", segments: [7] },
-    { direction: "down", row: 2, col: 6, clueText: "American money", segments: [7] },
+    { direction: "down", row: 2, col: 6, clueText: "US banknotes", segments: [7] },
     { direction: "across", row: 3, col: 2, clueText: "Excessively", segments: [3] },
     { direction: "across", row: 3, col: 6, clueText: "Command", segments: [5] },
     { direction: "down", row: 3, col: 8, clueText: "Absence of light", segments: [8] },

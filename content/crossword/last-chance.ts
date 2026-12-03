@@ -61,7 +61,7 @@ export const content = {
     { direction: "down", row: 4, col: 10, clueText: "Delicate and hard to notice", segments: [6] },
     { direction: "across", row: 5, col: 2, clueText: "Before now", segments: [7] },
     { direction: "down", row: 5, col: 3, clueText: "Reach by effort", segments: [6] },
-    { direction: "across", row: 6, col: 0, clueText: "Gentle strokes on the green", segments: [5] },
+    { direction: "across", row: 6, col: 0, clueText: "Short strokes on the green", segments: [5] },
     { direction: "down", row: 6, col: 1, clueText: "Distressed", segments: [5] },
     { direction: "across", row: 7, col: 5, clueText: "Most sensible", segments: [6] },
     { direction: "down", row: 7, col: 5, clueText: "Pay for work", segments: [4] },

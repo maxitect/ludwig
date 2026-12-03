@@ -45,7 +45,7 @@ export const content = {
   ],
   clues: [
     { direction: "down", row: 0, col: 0, clueText: "Worn round the neck", segments: [5] },
-    { direction: "down", row: 0, col: 2, clueText: "Fixed limit or variable", segments: [9] },
+    { direction: "down", row: 0, col: 2, clueText: "Limit that sets the scope", segments: [9] },
     { direction: "down", row: 0, col: 5, clueText: "Related a story", segments: [4] },
     { direction: "across", row: 0, col: 7, clueText: "One time", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "Got hold of", segments: [8] },
@@ -70,7 +70,7 @@ export const content = {
     { direction: "across", row: 7, col: 2, clueText: "Omelette ingredients", segments: [4] },
     { direction: "down", row: 7, col: 5, clueText: "Single stair", segments: [4] },
     { direction: "across", row: 7, col: 7, clueText: "Terrible", segments: [4] },
-    { direction: "across", row: 8, col: 0, clueText: "Car sounder", segments: [4] },
+    { direction: "across", row: 8, col: 0, clueText: "Hooter on a car", segments: [4] },
     { direction: "across", row: 9, col: 3, clueText: "One more than ten", segments: [6] },
     { direction: "across", row: 10, col: 0, clueText: "Equipment", segments: [4] },
   ],

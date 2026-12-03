@@ -57,7 +57,7 @@ export const content = {
     { direction: "down", row: 3, col: 5, clueText: "Normal", segments: [5] },
     { direction: "across", row: 4, col: 0, clueText: "Goes up", segments: [6] },
     { direction: "down", row: 4, col: 1, clueText: "Not tight", segments: [5] },
-    { direction: "across", row: 4, col: 8, clueText: "Jog fast", segments: [3] },
+    { direction: "across", row: 4, col: 8, clueText: "Ladder in a stocking", segments: [3] },
     { direction: "across", row: 6, col: 0, clueText: "Noisy argument", segments: [3] },
     { direction: "down", row: 6, col: 2, clueText: "Walked through water", segments: [5] },
     { direction: "across", row: 6, col: 5, clueText: "At all times", segments: [6] },

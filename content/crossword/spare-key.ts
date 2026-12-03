@@ -42,7 +42,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 1, clueText: "Facts and figures", segments: [4] },
-    { direction: "down", row: 0, col: 1, clueText: "Unable to speak", segments: [4] },
+    { direction: "down", row: 0, col: 1, clueText: "Food lift, ___ waiter", segments: [4] },
     { direction: "down", row: 0, col: 2, clueText: "Get up", segments: [5] },
     { direction: "down", row: 0, col: 3, clueText: "Written words", segments: [4] },
     { direction: "across", row: 0, col: 7, clueText: "Bottom or foundation", segments: [4] },

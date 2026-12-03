@@ -64,7 +64,7 @@ export const content = {
     { direction: "down", row: 6, col: 4, clueText: "Set of rules", segments: [4] },
     { direction: "across", row: 7, col: 2, clueText: "Narrow opening", segments: [4] },
     { direction: "down", row: 7, col: 2, clueText: "Pleased with oneself", segments: [4] },
-    { direction: "down", row: 7, col: 3, clueText: "Plenty, as in \"a ___\"", segments: [3] },
+    { direction: "down", row: 7, col: 3, clueText: "Fate in life", segments: [3] },
     { direction: "across", row: 7, col: 7, clueText: "Loud noise", segments: [4] },
     { direction: "down", row: 7, col: 7, clueText: "Wager", segments: [3] },
     { direction: "down", row: 8, col: 0, clueText: "Not wet", segments: [3] },

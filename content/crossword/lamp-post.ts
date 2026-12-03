@@ -59,7 +59,7 @@ export const content = {
     { direction: "down", row: 3, col: 10, clueText: "The whole", segments: [8] },
     { direction: "down", row: 4, col: 4, clueText: "Footwear", segments: [4] },
     { direction: "across", row: 5, col: 4, clueText: "Possesses", segments: [3] },
-    { direction: "across", row: 7, col: 0, clueText: "Book of the New Testament", segments: [6] },
+    { direction: "across", row: 7, col: 0, clueText: "Matthew, Mark, Luke or John", segments: [6] },
     { direction: "down", row: 7, col: 1, clueText: "Finished", segments: [4] },
     { direction: "down", row: 7, col: 2, clueText: "Title for a knight", segments: [3] },
     { direction: "down", row: 7, col: 3, clueText: "Piece", segments: [4] },

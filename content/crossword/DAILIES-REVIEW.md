@@ -40,7 +40,7 @@ Down
 
 - 1. Male child (3): **SON**
 - 2. Went at a sprint (3): **RAN**
-- 4. Free of, as a nuisance (3): **RID**
+- 4. Free (of) (3): **RID**
 - 5. Not at any time (5): **NEVER**
 - 6. Put into words (9): **EXPRESSED**
 - 8. Almost (6): **NEARLY**
@@ -77,7 +77,7 @@ D # # L A W # # T H E
 Across
 
 - 1. Cease to live (3): **DIE**
-- 3. Make work of (3): **USE**
+- 3. Put to work (3): **USE**
 - 5. Metal used to coat cans (3): **TIN**
 - 7. Fetching back again (9): **RETRIEVAL**
 - 9. Had a meal (3): **ATE**
@@ -190,7 +190,7 @@ Across
 - 13. Work a machine (7): **OPERATE**
 - 16. Fitting (3): **APT**
 - 18. What we breathe (3): **AIR**
-- 19. Operated, as a business (3): **RAN**
+- 19. Managed, as a shop (3): **RAN**
 - 20. Easier to see through (7): **CLEARER**
 - 21. Hearing organ (3): **EAR**
 - 22. Rent out (3): **LET**
@@ -205,12 +205,12 @@ Down
 - 4. What is passed down through generations (8): **HERITAGE**
 - 5. Paid work (3): **JOB**
 - 7. Aircraft tracking system (5): **RADAR**
-- 10. Makes clear (8): **EXPLAINS**
+- 10. Accounts for (8): **EXPLAINS**
 - 12. Writing tool (3): **PEN**
 - 13. Rowing blade (3): **OAR**
 - 14. Fruit-filled pastry (3): **PIE**
 - 15. Go wrong (3): **ERR**
-- 16. Top card (3): **ACE**
+- 16. Star performer (3): **ACE**
 - 17. Brief and to the point (5): **TERSE**
 - 23. Highest point (3): **TOP**
 - 25. Be in debt for (3): **OWE**
@@ -311,7 +311,7 @@ Down
 - 7. Talked into it (9): **PERSUADED**
 - 8. Opposite of con (3): **PRO**
 - 10. Give off (4): **EMIT**
-- 12. Go out (4): **EXIT**
+- 12. Leave the stage (4): **EXIT**
 - 13. Celebrity or night light (4): **STAR**
 - 14. Spotted (4): **SEEN**
 - 16. Excellent (5): **SUPER**
@@ -352,14 +352,14 @@ Across
 - 21. Iron or copper (5): **METAL**
 - 23. Omelette ingredients (4): **EGGS**
 - 25. Terrible (4): **DIRE**
-- 26. Car sounder (4): **HORN**
+- 26. Hooter on a car (4): **HORN**
 - 27. One more than ten (6): **ELEVEN**
 - 28. Equipment (4): **GEAR**
 
 Down
 
 - 1. Worn round the neck (5): **SCARF**
-- 2. Fixed limit or variable (9): **PARAMETER**
+- 2. Limit that sets the scope (9): **PARAMETER**
 - 3. Related a story (4): **TOLD**
 - 4. Got hold of (8): **OBTAINED**
 - 7. Votes for a government (9): **ELECTIONS**
@@ -430,7 +430,7 @@ Down
 Difficulty 2, 29 entries, 63% of letters checked.
 
 ```
-# F # L # B # W # # #
+# F # C # B # W # # #
 A U T O M A T I C # C
 # L O W E R E D # # L
 F L Y # N # N E W # O
@@ -460,13 +460,13 @@ Across
 Down
 
 - 1. Not empty (4): **FULL**
-- 2. Not high (3): **LOW**
+- 2. Dairy animal (3): **COW**
 - 3. Slab of chocolate (3): **BAR**
 - 4. Broader (5): **WIDER**
 - 6. Plaything (3): **TOY**
 - 7. Gentlemen (3): **MEN**
 - 8. Looks after (5): **TENDS**
-- 9. Carefully, as in watching (7): **CLOSELY**
+- 9. With great attention (7): **CLOSELY**
 - 11. Turned over (7): **FLIPPED**
 - 13. Cry of amazement (3): **WOW**
 - 15. Barking pet (3): **DOG**
@@ -608,7 +608,7 @@ Across
 - 9. Sight or smell, say (5): **SENSE**
 - 11. Very start (6): **OUTSET**
 - 13. Goes up (6): **CLIMBS**
-- 15. Jog fast (3): **RUN**
+- 15. Ladder in a stocking (3): **RUN**
 - 16. Noisy argument (3): **ROW**
 - 18. At all times (6): **ALWAYS**
 - 20. Small taste or specimen (6): **SAMPLE**
@@ -668,7 +668,7 @@ Across
 - 24. First Greek letter (5): **ALPHA**
 - 26. Sum (5): **TOTAL**
 - 27. Joining word (3): **AND**
-- 28. Question of a cause (3): **WHY**
+- 28. For what reason? (3): **WHY**
 
 Down
 
@@ -732,7 +732,7 @@ Down
 - 5. Rate of walking (4): **PACE**
 - 7. Charged particle (3): **ION**
 - 8. Worthy of note (7): **NOTABLE**
-- 9. American money (7): **DOLLARS**
+- 9. US banknotes (7): **DOLLARS**
 - 12. Absence of light (8): **DARKNESS**
 - 13. Large rodent (3): **RAT**
 - 15. Sick (3): **ILL**
@@ -833,7 +833,7 @@ Across
 
 Down
 
-- 1. Unable to speak (4): **DUMB**
+- 1. Food lift, ___ waiter (4): **DUMB**
 - 2. Get up (5): **ARISE**
 - 3. Written words (4): **TEXT**
 - 4. Spread for toast (6): **BUTTER**
@@ -873,7 +873,7 @@ Across
 - 7. Unfriendly (7): **HOSTILE**
 - 9. Ship's company (4): **CREW**
 - 10. Put pen to paper (5): **WRITE**
-- 11. Secret systems of writing (5): **CODES**
+- 11. Ciphers (5): **CODES**
 - 12. By way of (3): **VIA**
 - 15. Down in the dumps (3): **SAD**
 - 16. Sticky glue (5): **PASTE**
@@ -999,7 +999,7 @@ Down
 - 5. Engines and gears (9): **MACHINERY**
 - 6. Breathed one's last (4): **DIED**
 - 8. Aged (3): **OLD**
-- 10. Sung drama (5): **OPERA**
+- 10. Work at Covent Garden, perhaps (5): **OPERA**
 - 11. Cricket series between England and Australia (5): **ASHES**
 - 12. Throws (5): **CASTS**
 - 14. Play on stage (5): **DRAMA**
@@ -1048,7 +1048,7 @@ Down
 - 2. Notice on a road (4): **SIGN**
 - 3. Chunk of firewood (3): **LOG**
 - 4. Young female (4): **GIRL**
-- 5. The one here (4): **THIS**
+- 5. Not that (4): **THIS**
 - 7. Curved line (3): **ARC**
 - 8. Rings up on the phone (5): **DIALS**
 - 9. Blue above (3): **SKY**
@@ -1059,7 +1059,7 @@ Down
 - 19. Weapons (4): **ARMS**
 - 20. Money paid for a flat (4): **RENT**
 - 21. Snooker stick (3): **CUE**
-- 22. In this place (4): **HERE**
+- 22. Present, at roll call (4): **HERE**
 - 25. Delivery vehicle (3): **VAN**
 
 ## 2026-12-27: Coat Hook
@@ -1142,7 +1142,7 @@ Across
 - 11. Go to law against (3): **SUE**
 - 12. Come to rest (6): **SETTLE**
 - 16. Possesses (3): **HAS**
-- 17. Book of the New Testament (6): **GOSPEL**
+- 17. Matthew, Mark, Luke or John (6): **GOSPEL**
 - 23. Through (3): **VIA**
 - 24. Risky (6): **UNSAFE**
 - 26. Mistake (5): **ERROR**
@@ -1193,7 +1193,7 @@ Across
 - 7. Gang of criminals (3): **MOB**
 - 8. Sympathy (4): **PITY**
 - 9. Nothing (4): **ZERO**
-- 10. Not telling the truth (5): **LYING**
+- 10. Telling fibs (5): **LYING**
 - 13. Stage in a journey (3): **LEG**
 - 15. Examine in detail (7): **ANALYSE**
 - 18. Record of a voyage (3): **LOG**
@@ -1202,7 +1202,7 @@ Across
 - 23. Violent disturbance (4): **RIOT**
 - 24. Crazy (3): **MAD**
 - 25. Reach across (4): **SPAN**
-- 26. Not asleep (5): **AWAKE**
+- 26. Conscious (5): **AWAKE**
 
 Down
 
@@ -1210,7 +1210,7 @@ Down
 - 2. On top of (4): **ONTO**
 - 3. Pongy (6): **SMELLY**
 - 4. Do a favour for (6): **OBLIGE**
-- 6. Not shut (4): **OPEN**
+- 6. Ajar (4): **OPEN**
 - 11. Word of agreement (3): **YES**
 - 12. Pistol (3): **GUN**
 - 14. Owns (3): **HAS**
@@ -1218,7 +1218,7 @@ Down
 - 16. Negative word (3): **NOT**
 - 17. List of items for a meeting (6): **AGENDA**
 - 19. Second Greek letter (4): **BETA**
-- 21. Round flat object (4): **DISK**
+- 21. Computer's hard ___ (4): **DISK**
 - 22. Thick cord (4): **ROPE**
 
 ## 2026-12-30: Night Shift
@@ -1349,7 +1349,7 @@ Across
 
 - 2. Rubbish tip (4): **DUMP**
 - 5. Shop's cash register (4): **TILL**
-- 7. Movement (6): **MOTION**
+- 7. Proposal put to a debate (6): **MOTION**
 - 8. Have to (4): **MUST**
 - 10. Round object kicked in football (4): **BALL**
 - 13. Destiny (4): **FATE**
@@ -1369,7 +1369,7 @@ Down
 - 5. Red salad fruits (8): **TOMATOES**
 - 6. Item at an auction (3): **LOT**
 - 7. Many (8): **MULTIPLE**
-- 9. Periods of activity, such as meetings (8): **SESSIONS**
+- 9. Sittings of a court (8): **SESSIONS**
 - 11. Accomplish (7): **ACHIEVE**
 - 12. Edge of a cup (3): **LIP**
 - 13. Plump (3): **FAT**
@@ -1409,7 +1409,7 @@ Across
 - 20. Shouts of encouragement (6): **CHEERS**
 - 22. Regions (5): **AREAS**
 - 23. Vehicle for removals (3): **VAN**
-- 24. As in "miles ___ hour" (3): **PER**
+- 24. For every (3): **PER**
 - 25. Not many (3): **FEW**
 
 Down
@@ -1478,7 +1478,7 @@ Down
 - 16. Break down food (6): **DIGEST**
 - 17. Set of rules (4): **CODE**
 - 18. Pleased with oneself (4): **SMUG**
-- 19. Plenty, as in "a ___" (3): **LOT**
+- 19. Fate in life (3): **LOT**
 - 20. Wager (3): **BET**
 - 21. Not wet (3): **DRY**
 
@@ -1496,7 +1496,7 @@ L O G O # S # B O W #
 B E T # P L O Y # T #
 # D I M # E # T H E Y
 M E R I T S # H I D E
-# # E X I S T # D # A
+# # E X I S T # P # A
 # # # # P # # # # # R
 ```
 
@@ -1531,7 +1531,7 @@ Down
 - 17. Ancient legend (4): **MYTH**
 - 19. Grow weary (4): **TIRE**
 - 22. Blend (3): **MIX**
-- 24. Kept out of sight (3): **HID**
+- 24. Joint at the top of the leg (3): **HIP**
 - 25. Twelve months (4): **YEAR**
 - 27. Gratuity (3): **TIP**
 
@@ -1561,7 +1561,7 @@ Across
 - 9. Small river (6): **STREAM**
 - 10. Insensitive and stupid (5): **CRASS**
 - 13. Before now (7): **EARLIER**
-- 15. Gentle strokes on the green (5): **PUTTS**
+- 15. Short strokes on the green (5): **PUTTS**
 - 17. Most sensible (6): **WISEST**
 - 19. Astonishes (6): **AMAZES**
 - 20. Mild and kind (6): **GENTLE**

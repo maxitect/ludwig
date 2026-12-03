@@ -50,7 +50,7 @@ export const content = {
     { direction: "across", row: 2, col: 0, clueText: "The reader, say", segments: [3] },
     { direction: "down", row: 2, col: 1, clueText: "Aged", segments: [3] },
     { direction: "across", row: 2, col: 7, clueText: "Atom with a charge", segments: [3] },
-    { direction: "down", row: 2, col: 8, clueText: "Sung drama", segments: [5] },
+    { direction: "down", row: 2, col: 8, clueText: "Work at Covent Garden, perhaps", segments: [5] },
     { direction: "across", row: 3, col: 4, clueText: "Take what is offered", segments: [6] },
     { direction: "down", row: 3, col: 4, clueText: "Cricket series between England and Australia", segments: [5] },
     { direction: "down", row: 3, col: 6, clueText: "Throws", segments: [5] },

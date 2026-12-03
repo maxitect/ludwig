@@ -45,7 +45,7 @@ export const content = {
     { direction: "down", row: 0, col: 0, clueText: "Male child", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Went at a sprint", segments: [3] },
     { direction: "across", row: 1, col: 0, clueText: "Citrus fruit", segments: [6] },
-    { direction: "down", row: 1, col: 1, clueText: "Free of, as a nuisance", segments: [3] },
+    { direction: "down", row: 1, col: 1, clueText: "Free (of)", segments: [3] },
     { direction: "down", row: 1, col: 3, clueText: "Not at any time", segments: [5] },
     { direction: "down", row: 1, col: 5, clueText: "Put into words", segments: [9] },
     { direction: "across", row: 1, col: 7, clueText: "Hidden problem", segments: [4] },

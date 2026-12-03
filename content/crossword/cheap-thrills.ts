@@ -70,7 +70,7 @@ export const content = {
     { direction: "down", row: 8, col: 9, clueText: "Observed", segments: [3] },
     { direction: "across", row: 9, col: 2, clueText: "Regions", segments: [5] },
     { direction: "across", row: 9, col: 8, clueText: "Vehicle for removals", segments: [3] },
-    { direction: "across", row: 10, col: 0, clueText: "As in \"miles ___ hour\"", segments: [3] },
+    { direction: "across", row: 10, col: 0, clueText: "For every", segments: [3] },
     { direction: "across", row: 10, col: 7, clueText: "Not many", segments: [3] },
   ],
 } satisfies Content;

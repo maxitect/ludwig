@@ -52,7 +52,7 @@ export const content = {
     { direction: "down", row: 1, col: 6, clueText: "Couple", segments: [3] },
     { direction: "across", row: 2, col: 1, clueText: "Ship's company", segments: [4] },
     { direction: "across", row: 2, col: 6, clueText: "Put pen to paper", segments: [5] },
-    { direction: "across", row: 3, col: 5, clueText: "Secret systems of writing", segments: [5] },
+    { direction: "across", row: 3, col: 5, clueText: "Ciphers", segments: [5] },
     { direction: "down", row: 3, col: 5, clueText: "Reason for something", segments: [5] },
     { direction: "across", row: 4, col: 3, clueText: "By way of", segments: [3] },
     { direction: "down", row: 5, col: 7, clueText: "In a peculiar way", segments: [5] },

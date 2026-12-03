@@ -73,6 +73,6 @@ export const content = {
     { direction: "down", row: 8, col: 9, clueText: "Dried grass", segments: [3] },
     { direction: "across", row: 9, col: 6, clueText: "Sum", segments: [5] },
     { direction: "across", row: 10, col: 3, clueText: "Joining word", segments: [3] },
-    { direction: "across", row: 10, col: 7, clueText: "Question of a cause", segments: [3] },
+    { direction: "across", row: 10, col: 7, clueText: "For what reason?", segments: [3] },
   ],
 } satisfies Content;

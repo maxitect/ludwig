@@ -36,7 +36,7 @@ export const content = {
     { row: 8, col: 4, letter: "T" }, { row: 8, col: 5, letter: "S" }, { row: 8, col: 7, letter: "H" },
     { row: 8, col: 8, letter: "I" }, { row: 8, col: 9, letter: "D" }, { row: 8, col: 10, letter: "E" },
     { row: 9, col: 2, letter: "E" }, { row: 9, col: 3, letter: "X" }, { row: 9, col: 4, letter: "I" },
-    { row: 9, col: 5, letter: "S" }, { row: 9, col: 6, letter: "T" }, { row: 9, col: 8, letter: "D" },
+    { row: 9, col: 5, letter: "S" }, { row: 9, col: 6, letter: "T" }, { row: 9, col: 8, letter: "P" },
     { row: 9, col: 10, letter: "A" }, { row: 10, col: 4, letter: "P" }, { row: 10, col: 10, letter: "R" },
   ],
   clues: [
@@ -63,7 +63,7 @@ export const content = {
     { direction: "across", row: 7, col: 1, clueText: "Fade, as lights", segments: [3] },
     { direction: "down", row: 7, col: 3, clueText: "Blend", segments: [3] },
     { direction: "across", row: 7, col: 7, clueText: "Pronoun for several people", segments: [4] },
-    { direction: "down", row: 7, col: 8, clueText: "Kept out of sight", segments: [3] },
+    { direction: "down", row: 7, col: 8, clueText: "Joint at the top of the leg", segments: [3] },
     { direction: "down", row: 7, col: 10, clueText: "Twelve months", segments: [4] },
     { direction: "across", row: 8, col: 0, clueText: "Good points", segments: [6] },
     { direction: "down", row: 8, col: 4, clueText: "Gratuity", segments: [3] },

@@ -55,7 +55,7 @@ export const content = {
     { direction: "across", row: 2, col: 0, clueText: "Person who tidies offices", segments: [7] },
     { direction: "down", row: 2, col: 2, clueText: "Give off", segments: [4] },
     { direction: "across", row: 3, col: 2, clueText: "Quick oven", segments: [9] },
-    { direction: "down", row: 3, col: 10, clueText: "Go out", segments: [4] },
+    { direction: "down", row: 3, col: 10, clueText: "Leave the stage", segments: [4] },
     { direction: "across", row: 4, col: 0, clueText: "Happy expressions", segments: [6] },
     { direction: "down", row: 4, col: 0, clueText: "Celebrity or night light", segments: [4] },
     { direction: "down", row: 5, col: 8, clueText: "Spotted", segments: [4] },

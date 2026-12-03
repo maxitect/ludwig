@@ -15,6 +15,8 @@ import {
   railroadRowCounts,
 } from "./tables";
 import { verifyRailroad } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const railroadModule = {
   schema,
@@ -97,6 +99,68 @@ export const railroadModule = {
           set: { piece: sql`excluded.piece` },
         });
     }
+  },
+  async readContent(database) {
+    const [heads, rowCounts, colCounts, given] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: railroadPuzzles.puzzleId,
+          rows: railroadPuzzles.rows,
+          cols: railroadPuzzles.cols,
+          entryRow: railroadPuzzles.entryRow,
+          entryCol: railroadPuzzles.entryCol,
+          entrySide: railroadPuzzles.entrySide,
+          exitRow: railroadPuzzles.exitRow,
+          exitCol: railroadPuzzles.exitCol,
+          exitSide: railroadPuzzles.exitSide,
+        })
+        .from(railroadPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, railroadPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: railroadRowCounts.puzzleId,
+          count: railroadRowCounts.count,
+        })
+        .from(railroadRowCounts)
+        .orderBy(railroadRowCounts.row),
+      database
+        .select({
+          puzzleId: railroadColCounts.puzzleId,
+          count: railroadColCounts.count,
+        })
+        .from(railroadColCounts)
+        .orderBy(railroadColCounts.col),
+      database
+        .select({
+          puzzleId: railroadGivenPieces.puzzleId,
+          row: railroadGivenPieces.row,
+          col: railroadGivenPieces.col,
+          piece: railroadGivenPieces.piece,
+        })
+        .from(railroadGivenPieces),
+    ]);
+    const rowCountsOf = groupBy(rowCounts, ({ puzzleId }) => puzzleId);
+    const colCountsOf = groupBy(colCounts, ({ puzzleId }) => puzzleId);
+    const givenOf = groupBy(given, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map((head) => [
+        head.slug,
+        schema.contentSchema.parse({
+          rows: head.rows,
+          cols: head.cols,
+          entry: { row: head.entryRow, col: head.entryCol, side: head.entrySide },
+          exit: { row: head.exitRow, col: head.exitCol, side: head.exitSide },
+          rowCounts: (rowCountsOf.get(head.puzzleId) ?? []).map(({ count }) => count),
+          colCounts: (colCountsOf.get(head.puzzleId) ?? []).map(({ count }) => count),
+          given: (givenOf.get(head.puzzleId) ?? []).map(({ row, col, piece }) => ({
+            row,
+            col,
+            piece,
+          })),
+        }),
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { pieces, crosses }) {
     await tx

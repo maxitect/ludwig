@@ -12,6 +12,8 @@ import {
   starBattleRegionCells,
 } from "./tables";
 import { regionCells, verifyStarBattle } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const starBattleModule = {
   schema,
@@ -50,6 +52,49 @@ export const starBattleModule = {
         ],
         set: { region: sql`excluded.region` },
       });
+  },
+  async readContent(database) {
+    const [heads, cells] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: starBattlePuzzles.puzzleId,
+          size: starBattlePuzzles.size,
+          stars: starBattlePuzzles.stars,
+        })
+        .from(starBattlePuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, starBattlePuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: starBattleRegionCells.puzzleId,
+          row: starBattleRegionCells.row,
+          col: starBattleRegionCells.col,
+          region: starBattleRegionCells.region,
+        })
+        .from(starBattleRegionCells),
+    ]);
+    const cellsOf = groupBy(cells, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, ...head }) => {
+        const regions = new Map(
+          (cellsOf.get(puzzleId) ?? []).map(({ row, col, region }) => [
+            `${row},${col}`,
+            region,
+          ]),
+        );
+        return [
+          slug,
+          {
+            ...head,
+            grid: Array.from({ length: head.size }, (_, row) =>
+              Array.from({ length: head.size }, (_, col) =>
+                String(regions.get(`${row},${col}`) ?? 0),
+              ).join(""),
+            ),
+          },
+        ];
+      }),
+    );
   },
   async replaceAttemptState(tx, attemptId, { marks }) {
     await tx

@@ -12,6 +12,8 @@ import {
   spotDifferencePuzzles,
 } from "./tables";
 import { verifySpotDifference } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const spotDifferenceModule = {
   schema,
@@ -59,6 +61,53 @@ export const spotDifferenceModule = {
         },
       });
   },
+  async readContent(database) {
+    const [heads, differences] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: spotDifferencePuzzles.puzzleId,
+          sceneKey: spotDifferencePuzzles.sceneKey,
+        })
+        .from(spotDifferencePuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, spotDifferencePuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: spotDifferenceDifferences.puzzleId,
+          differenceIndex: spotDifferenceDifferences.differenceIndex,
+          x: spotDifferenceDifferences.x,
+          y: spotDifferenceDifferences.y,
+          width: spotDifferenceDifferences.width,
+          height: spotDifferenceDifferences.height,
+        })
+        .from(spotDifferenceDifferences),
+    ]);
+    const differencesOf = groupBy(differences, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, sceneKey }) => [
+        slug,
+        {
+          sceneKey,
+          differences: (differencesOf.get(puzzleId) ?? []).map(
+            ({ differenceIndex, x, y, width, height }) => ({
+              differenceIndex,
+              x,
+              y,
+              width,
+              height,
+            }),
+          ),
+        },
+      ]),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    differences: content.differences.map((region, differenceIndex) => ({
+      ...region,
+      differenceIndex,
+    })),
+  }),
   async replaceAttemptState(tx, attemptId, { found }) {
     await tx
       .delete(spotDifferenceAttempts)

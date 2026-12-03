@@ -5,12 +5,13 @@ import { TRAIL_VOLUME } from "@/config/trail";
 import { db } from "@/db";
 import { attemptsWithSavedState } from "@/lib/data/saved-state";
 import { isListed } from "@/lib/data/puzzles";
+import { untilLondonMidnight } from "@/utils/london-time";
 import type { QuickPlayCandidate } from "@/lib/quick-play";
 
 /** Every published puzzle outside The Snowed-In Case, with only what the picker reads. */
 export async function getQuickPlayCandidates(): Promise<QuickPlayCandidate[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   const rows = await db.query.puzzles.findMany({
     columns: {

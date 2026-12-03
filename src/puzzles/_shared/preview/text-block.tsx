@@ -1,18 +1,13 @@
+import { fitLine, lineWidth } from "./fit-line";
+
 const TILE = 11;
+const MARGIN = 4;
+const ROOM = 100 - 2 * MARGIN;
 
 type Line = { text: string; heading?: boolean; accent?: string };
 
-const clip = (text: string, length: number) =>
-  text.length > length ? `${text.slice(0, length - 1)}...` : text;
-
-/** Short lines of text on a sheet. `accent` is a lead-in drawn in red before the text. */
-export function TextLines({
-  lines,
-  width = 26,
-}: {
-  lines: readonly Line[];
-  width?: number;
-}) {
+/** Short lines of text on a sheet, each cut at a word to fit its width. `accent` is a lead-in drawn in red before the text. */
+export function TextLines({ lines }: { lines: readonly Line[] }) {
   return (
     <svg
       viewBox={`0 0 100 ${lines.length * 13 + 4}`}
@@ -22,19 +17,21 @@ export function TextLines({
       {lines.map(({ text, heading, accent }, i) => (
         <text
           key={i}
-          x={4}
+          x={MARGIN}
           y={12 + i * 13}
           fontSize={heading ? 9 : 8}
           className={
             heading
-              ? "fill-ink font-display font-bold uppercase"
+              ? "fill-ink font-display font-bold"
               : "fill-ink font-sans"
           }
         >
           {accent && (
             <tspan className="fill-ludwig-red font-bold">{accent}</tspan>
           )}
-          {clip(text, (heading ? width - 8 : width) - (accent?.length ?? 0))}
+          {heading
+            ? fitLine(text.toUpperCase(), ROOM / 9, "display")
+            : fitLine(text, ROOM / 8 - lineWidth(accent ?? "", "bold"), "regular")}
         </text>
       ))}
     </svg>

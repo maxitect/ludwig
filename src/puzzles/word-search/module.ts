@@ -13,6 +13,8 @@ import {
   wordSearchWords,
 } from "./tables";
 import { verifyWordSearch } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const wordSearchModule = {
   schema,
@@ -65,6 +67,61 @@ export const wordSearchModule = {
       .values(words.map((word) => ({ puzzleId, word })))
       .onConflictDoNothing();
   },
+  async readContent(database) {
+    const [heads, cells, words] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: wordSearchPuzzles.puzzleId,
+          rows: wordSearchPuzzles.rows,
+          cols: wordSearchPuzzles.cols,
+        })
+        .from(wordSearchPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, wordSearchPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: wordSearchCells.puzzleId,
+          row: wordSearchCells.row,
+          col: wordSearchCells.col,
+          letter: wordSearchCells.letter,
+        })
+        .from(wordSearchCells),
+      database
+        .select({
+          puzzleId: wordSearchWords.puzzleId,
+          word: wordSearchWords.word,
+        })
+        .from(wordSearchWords),
+    ]);
+    const cellsOf = groupBy(cells, ({ puzzleId }) => puzzleId);
+    const wordsOf = groupBy(words, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, rows, cols }) => {
+        const letters = new Map(
+          (cellsOf.get(puzzleId) ?? []).map(({ row, col, letter }) => [
+            `${row},${col}`,
+            letter,
+          ]),
+        );
+        return [
+          slug,
+          {
+            grid: Array.from({ length: rows }, (_, row) =>
+              Array.from(
+                { length: cols },
+                (_, col) => letters.get(`${row},${col}`) ?? "?",
+              ).join(""),
+            ),
+            words: (wordsOf.get(puzzleId) ?? []).map(({ word }) => word).sort(),
+          },
+        ];
+      }),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    words: [...content.words].sort(),
+  }),
   async replaceAttemptState(tx, attemptId, { found }) {
     await tx
       .delete(wordSearchAttempts)

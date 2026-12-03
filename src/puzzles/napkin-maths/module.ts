@@ -11,6 +11,8 @@ import {
   napkinMathsPuzzles,
 } from "./tables";
 import { verifyNapkinMaths } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const napkinMathsModule = {
   schema,
@@ -42,6 +44,41 @@ export const napkinMathsModule = {
           gte(napkinMathsLines.position, lines.length),
         ),
       );
+  },
+  async readContent(database) {
+    const [heads, lines] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: napkinMathsPuzzles.puzzleId,
+          questionText: napkinMathsPuzzles.questionText,
+          answer: napkinMathsPuzzles.answer,
+        })
+        .from(napkinMathsPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, napkinMathsPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: napkinMathsLines.puzzleId,
+          content: napkinMathsLines.content,
+        })
+        .from(napkinMathsLines)
+        .orderBy(napkinMathsLines.position),
+    ]);
+    const linesOf = groupBy(lines, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, questionText, answer }) => [
+        slug,
+        {
+          questionText,
+          answer,
+          lines: (linesOf.get(puzzleId) ?? []).map(({ content }) => content),
+        },
+      ]),
+    );
+  },
+  canonicalContent: (content) => {
+    const [whole, fraction = ""] = content.answer.split(".");
+    return { ...content, answer: `${whole}.${fraction.padEnd(6, "0")}` };
   },
   async replaceAttemptState(tx, attemptId, { answer }) {
     await tx

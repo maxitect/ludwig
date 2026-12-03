@@ -13,6 +13,8 @@ import {
   cctvMazeWalls,
 } from "./tables";
 import { verifyCctvMaze } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const cctvMazeModule = {
   schema,
@@ -42,6 +44,66 @@ export const cctvMazeModule = {
         .insert(cctvMazeCameras)
         .values(cameras.map((camera) => ({ ...camera, puzzleId })));
     }
+  },
+  async readContent(database) {
+    const [heads, walls, cameras] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: cctvMazePuzzles.puzzleId,
+          rows: cctvMazePuzzles.rows,
+          cols: cctvMazePuzzles.cols,
+          startRow: cctvMazePuzzles.startRow,
+          startCol: cctvMazePuzzles.startCol,
+          exitRow: cctvMazePuzzles.exitRow,
+          exitCol: cctvMazePuzzles.exitCol,
+          brief: cctvMazePuzzles.brief,
+        })
+        .from(cctvMazePuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, cctvMazePuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: cctvMazeWalls.puzzleId,
+          row: cctvMazeWalls.row,
+          col: cctvMazeWalls.col,
+          side: cctvMazeWalls.side,
+        })
+        .from(cctvMazeWalls),
+      database
+        .select({
+          puzzleId: cctvMazeCameras.puzzleId,
+          row: cctvMazeCameras.row,
+          col: cctvMazeCameras.col,
+          facing: cctvMazeCameras.facing,
+          fovDeg: cctvMazeCameras.fovDeg,
+          rangeCells: cctvMazeCameras.rangeCells,
+        })
+        .from(cctvMazeCameras),
+    ]);
+    const wallsOf = groupBy(walls, ({ puzzleId }) => puzzleId);
+    const camerasOf = groupBy(cameras, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, ...layout }) => [
+        slug,
+        {
+          ...layout,
+          walls: (wallsOf.get(puzzleId) ?? []).map(({ row, col, side }) => ({
+            row,
+            col,
+            side,
+          })),
+          cameras: (camerasOf.get(puzzleId) ?? []).map(
+            ({ row, col, facing, fovDeg, rangeCells }) => ({
+              row,
+              col,
+              facing,
+              fovDeg,
+              rangeCells,
+            }),
+          ),
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { path }) {
     await tx

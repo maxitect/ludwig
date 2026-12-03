@@ -14,6 +14,8 @@ import {
   pictogramGlyphs,
 } from "./tables";
 import { verifyPictogramCipher } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 async function glyphIdsBy<K extends "letter" | "assetKey">(
   tx: Tx,
@@ -72,6 +74,57 @@ export const pictogramCipherModule = {
       given.map((letter) => ({ puzzleId, glyphId: glyphId(letter) })),
     );
   },
+  async readContent(database) {
+    const [heads, symbols, given] = await Promise.all([
+      database
+        .select({ slug: puzzles.slug, puzzleId: pictogramCipherPuzzles.puzzleId })
+        .from(pictogramCipherPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, pictogramCipherPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: pictogramCipherSymbols.puzzleId,
+          wordIndex: pictogramCipherSymbols.wordIndex,
+          position: pictogramCipherSymbols.position,
+          letter: pictogramGlyphs.letter,
+        })
+        .from(pictogramCipherSymbols)
+        .innerJoin(
+          pictogramGlyphs,
+          eq(pictogramGlyphs.id, pictogramCipherSymbols.glyphId),
+        )
+        .orderBy(pictogramCipherSymbols.wordIndex, pictogramCipherSymbols.position),
+      database
+        .select({
+          puzzleId: pictogramCipherGivenGlyphs.puzzleId,
+          letter: pictogramGlyphs.letter,
+        })
+        .from(pictogramCipherGivenGlyphs)
+        .innerJoin(
+          pictogramGlyphs,
+          eq(pictogramGlyphs.id, pictogramCipherGivenGlyphs.glyphId),
+        ),
+    ]);
+    const symbolsOf = groupBy(symbols, ({ puzzleId }) => puzzleId);
+    const givenOf = groupBy(given, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId }) => {
+        const words = groupBy(symbolsOf.get(puzzleId) ?? [], ({ wordIndex }) => wordIndex);
+        return [
+          slug,
+          {
+            plaintext: [...words.values()]
+              .map((word) => word.map(({ letter }) => letter).join(""))
+              .join(" "),
+            given: (givenOf.get(puzzleId) ?? []).map(({ letter }) => letter).sort(),
+          },
+        ];
+      }),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    given: [...content.given].sort(),
+  }),
   async replaceAttemptState(tx, attemptId, { guesses }) {
     await tx
       .delete(pictogramCipherAttempts)

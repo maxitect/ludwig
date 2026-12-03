@@ -55,3 +55,23 @@ export function addDays(date: string, days: number) {
 export function daysSinceEpoch(date: string) {
   return new Date(`${date}T00:00:00Z`).getTime() / DAY_MS;
 }
+
+/** Next.js leaves a cache out of prerenders when its `expire` is under 5 minutes or its `stale` under 30 seconds. */
+const PRERENDER_MIN_EXPIRE = 300;
+const PRERENDER_MIN_STALE = 30;
+const CLIENT_STALE_SECONDS = 300;
+
+/**
+ * A `cacheLife` profile that ends at the next London midnight, so a list that includes dailies shows the new day's
+ * from 00:00 and is rebuilt once a day. Built in the last five minutes before midnight, it is served once more after
+ * midnight while it rebuilds, so it stays in the prerender.
+ */
+export function untilLondonMidnight(now: Date) {
+  const midnight = londonMidnight(addDays(londonDate(now), 1));
+  const revalidate = Math.max(1, Math.ceil((midnight.getTime() - now.getTime()) / 1000));
+  return {
+    stale: Math.max(PRERENDER_MIN_STALE, Math.min(CLIENT_STALE_SECONDS, revalidate)),
+    revalidate,
+    expire: Math.max(PRERENDER_MIN_EXPIRE, revalidate + 1),
+  };
+}

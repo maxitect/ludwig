@@ -214,6 +214,30 @@ test.describe("a lost WebGL context", { tag: "@visual" }, () => {
     await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
     await expect(page.locator("[data-desk-scene] canvas")).toHaveCount(0);
   });
+
+  test("that is lost a third time brings the shelves back however fast it returns", async ({ page }) => {
+    const desk: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().startsWith("Desk:")) desk.push(message.text());
+    });
+    await signUp(page, uniqueEmail("desk-thrice"));
+    await page.goto("/");
+    await ready(page);
+    const scene = hero(page);
+    for (let loss = 1; loss <= 2; loss++) {
+      await forceContext(scene, "lose");
+      await forceContext(scene, "restore");
+      await expect(scene).toHaveAttribute("data-desk-scene", "webgl");
+    }
+    await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
+    await forceContext(scene, "lose");
+    await expect(page.locator("[data-desk-failed]")).toHaveAttribute("data-desk-failed", "context-lost");
+    await page.waitForTimeout(5000);
+    expect(desk).toEqual([
+      "Desk: WebGL context lost; waiting for it to come back.",
+      "Desk: WebGL context lost 3 times; showing the shelves.",
+    ]);
+  });
 });
 
 test.describe("touch at tablet width", { tag: "@visual" }, () => {

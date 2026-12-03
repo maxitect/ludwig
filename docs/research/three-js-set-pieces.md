@@ -31,7 +31,25 @@ Candidate 2 is the strongest future piece for spectacle, but it replaces a worki
 
 If the 240 KB gz ever matters, drop `@react-three/fiber` and drive `three` directly (a `WebGLRenderer`, one camera, the same `Solid` meshes): the scene is small enough, and it would save roughly the r3f reconciler and event system. Not done here because the ticket asks for r3f.
 
-## Shipped piece: Desk hero
+## Shipped piece: the working Desk (T215)
+
+T162's hero (below, kept for its measurements) was replaced by T215: the player's desk. `src/components/desk/desk-scene/` holds the hero (`desk-hero.tsx`: link lists, hold state, keyboard, wheel and swipe), the model (`model.ts`: `deskLayout` from the Desk's data to piles and positions, and `holdReducer`, both unit-tested), the lazy scene (`desk-canvas.tsx`), the sheet art (`sheet-art.ts`) and the new props (`desk-props.tsx`: index tabs, the Casebook, the out-tray, the calendar pad). T214's and T217's prototypes moved into `src/components/three/` (`desk-model.tsx`, `frontal.tsx`, `wood.ts`, `room.tsx`, `props.tsx`, `rasterise.ts`, `zoom.ts`); the kitchen-sink spike imports them from there. `desk-static.tsx`, its SVG and `iso.ts` are gone, and so is `pine.jpg`.
+
+Decisions made in the build (the owner was asleep; each is the recommended option):
+
+- **Fallback is CSS, not a swap.** The `scene:` variant (from `sm`, `scripting: enabled`, motion allowed by the OS and the account, and no `[data-desk-failed]` on the page) shows the hero and hides the four shelves from first paint, so the scene's arrival never shifts the layout. Until the first frame the hero shows its link lists as four paper index cards, so the page is usable before the chunk arrives. If WebGL is missing (checked before the chunk is fetched), the chunk fails or the context is lost, the hero marks itself failed and the shelves return.
+- **The hero is full-bleed**, a band of room across the page between 2 px rules, `clamp(22rem, 62.5vw, 100svh - 7rem)` tall. Inside the 1024 px column the desk was 826 px wide; full-bleed it is about 1000 px at 1280 x 800.
+- **Piles are labelled by index tabs** (paper-shade card under the pile, printed with its name in the display face), not paperweights: a tab is readable from the camera and stays on the desk when its pile is held.
+- **Composition:** the piles are a knolled 2 x 2 block in the middle of the top (one row for two, two plus one centred for three); the Casebook and the streak pad on the left, the out-tray, the pencil and the two pieces on the right.
+- **Shadow on Ink is ink.** T217 left open that `--cast` on Ink is lighter than the floor; under the whole desk it read as a pool of light. In the room on Ink the shadow catchers use the ink colour at 0.55 of the room strength. On Paper nothing changed.
+- **Props' shadows.** Under the frontal key light the props' shadows fall behind them and are mostly hidden. A side light would break the symmetry, so it stays; the props sit by their ink hulls and the tabs and folders give the piles a base.
+- **Previews at desk size** are drawn with strokes 1.6 times as heavy (`rasterise`'s `weight`). At 1280 the crossword, anagram, star battle and gears read; the sudoku is a grid of small digits and its title does the work. The held sheets are redrawn sharp (1024 x 768, 1280 x 960 at 2x) for the front sheet and its neighbours, and freed when they leave that window.
+- **Hand:** T214's numbers, with the fan widened to 24 px right and 14 px down (at 14 px the sheet behind showed only 5 px under perspective, too little to click) and the hand at 0.78 of the canvas, lifted 3 %, so the Put down / Previous / Next bar fits below it at 640.
+- **Shadow bias** -0.0005 with normal bias 0.001 (m): the hairline between a foot and its cast is down to a pixel at 2x.
+
+Tests: `model.test.ts` (layout, jitter, reducer), `e2e/desk-scene.spec.ts` (pointer through the published `data-anchors`, keyboard, touch with CDP, Casebook, out-tray and streak, no `three` in the first scripts, fallbacks without a `three` request), and a held-pile axe audit in `e2e/a11y.spec.ts`.
+
+## Shipped piece: Desk hero (T162, replaced)
 
 `src/components/desk/desk-scene/`. Server renders the static SVG; after hydration plus 250 ms the client imports `desk-canvas.tsx` (never earlier, never on reduced motion), and swaps SVG for canvas once the first frame is drawn. Arrow keys orbit up to 16 degrees in 4-degree steps; the mouse maps horizontal position to the same orbit, touch drags. The figure has an accessible name and a hidden list of what is on the desk.
 

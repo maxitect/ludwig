@@ -265,8 +265,8 @@ export function DeskHero({ desk }: { desk: Desk }) {
                         if (live) dispatch({ type: "pickUp", pile: p, sheet: s });
                       }}
                     >
-                      {sheet.title}
-                      <span className="text-muted-foreground">
+                      <span className="font-semibold">{sheet.title}</span>
+                      <span>
                         , {sheet.typeName}
                         {sheet.solved ? ", solved" : ""}
                       </span>

@@ -2,6 +2,9 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 type CrosswordCell = { row: number; col: number; letter: string };
 
+/** Any solve page. Type keys may hold digits (`circle9`). */
+export const SOLVE_URL = /\/puzzles\/[a-z0-9-]+\/[a-z0-9-]+$/;
+
 /** The solver renders on the server and its chunk loads on demand, so wait for it to hydrate before any input. */
 export async function openPuzzle(
   page: Page,

@@ -41,10 +41,10 @@ const linkKey = (pile: number, sheet: number) => `${pile}:${sheet}`;
 const listLinkClass =
   "block truncate py-0.5 text-sm underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/** Whether this browser can draw WebGL at all, asked before the scene's chunk is fetched. */
-function webgl() {
+/** Whether this browser can draw WebGL 2, which three.js needs, asked before the scene's chunk is fetched. */
+function webgl2() {
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+  const context = canvas.getContext("webgl2");
   context?.getExtension("WEBGL_lose_context")?.loseContext();
   return context !== null;
 }
@@ -58,7 +58,8 @@ const WHEEL = { travel: 40, rest: 160 } as const;
  * The Desk's hero: the player's piles on a 3D desk. It renders a labelled list of real links per pile, which the
  * scene presents; the WebGL chunk loads only once the hero is displayed (from `sm`, with scripting and motion,
  * `scene:` in `globals.css`), after hydration. Until its first frame is drawn the lists show instead. If WebGL fails
- * the hero marks itself failed and the page's shelves come back.
+ * the hero marks itself failed, with the reason (`webgl2`, `chunk`, `scene` or `context-lost`) in `data-desk-failed`,
+ * and the page's shelves come back.
  */
 export function DeskHero({ desk }: { desk: Desk }) {
   const reduceMotion = useReduceMotion();
@@ -69,7 +70,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
   const swipe = useRef<number | null>(null);
   const [Scene, setScene] = useState<ComponentType<CanvasProps> | null>(null);
   const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
   const [anchors, setAnchors] = useState("");
@@ -85,8 +86,8 @@ export function DeskHero({ desk }: { desk: Desk }) {
     let current = true;
     let timer = 0;
     const start = () => {
-      if (!webgl()) {
-        setFailed(true);
+      if (!webgl2()) {
+        setFailed("webgl2");
         return;
       }
       return import("./desk-canvas").then(
@@ -94,7 +95,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
           if (current) setScene(() => module.default);
         },
         () => {
-          if (current) setFailed(true);
+          if (current) setFailed("chunk");
         },
       );
     };
@@ -114,7 +115,8 @@ export function DeskHero({ desk }: { desk: Desk }) {
   }, [reduceMotion, Scene, failed]);
 
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const sceneFailed = useCallback(() => setFailed("scene"), []);
+  const contextLost = useCallback(() => setFailed("context-lost"), []);
   const pickUp = useCallback(
     (pile: number) => dispatch({ type: "pickUp", pile }),
     [],
@@ -193,7 +195,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
     <section
       aria-labelledby="desk-hero-title"
       className="hidden scene:block"
-      data-desk-failed={failed ? "" : undefined}
+      data-desk-failed={failed ?? undefined}
     >
       <h2 id="desk-hero-title" className="sr-only">
         On your desk
@@ -317,12 +319,12 @@ export function DeskHero({ desk }: { desk: Desk }) {
             aria-hidden="true"
             className={cn("absolute inset-0", !ready && "invisible")}
           >
-            <SceneBoundary onError={markFailed}>
+            <SceneBoundary onError={sceneFailed}>
               <Scene
                 desk={desk}
                 hold={hold}
                 onReady={markReady}
-                onFailed={markFailed}
+                onFailed={contextLost}
                 onPickUp={pickUp}
                 onNext={next}
                 onPrevious={previous}

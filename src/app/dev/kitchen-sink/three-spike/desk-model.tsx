@@ -30,13 +30,13 @@ export const DESK = {
   top: { width: 1.4, depth: 0.7, thickness: 0.032, radius: 0.005 },
   gap: 0.03,
   rail: { inset: 0.085, width: 1.24, depth: 0.5 },
-  pedestal: { width: 0.38, height: 0.28, depth: 0.6, end: 0.045, front: 0.03, panel: 0.018 },
+  pedestal: { width: 0.42, height: 0.28, depth: 0.6, end: 0.045, front: 0.03, panel: 0.018 },
   drawer: { gap: 0.003, front: 0.018, length: 0.5, side: 0.011, open: 0.3 },
-  pull: { width: 0.11, height: 0.024, rise: 0.004 },
-  escutcheon: { width: 0.015, height: 0.026, from: 0.118 },
+  pull: { width: 0.12, height: 0.024, rise: 0.004 },
+  escutcheon: { width: 0.015, height: 0.026, from: 0.127 },
   modesty: { recess: 0.045, bottom: 0.405, thickness: 0.018 },
-  leg: { top: 0.06, foot: 0.03, inset: 0.1, rake: (7 * Math.PI) / 180, splay: (2.5 * Math.PI) / 180 },
-  stretcher: { height: 0.14, width: 0.024, depth: 0.036 },
+  leg: { top: 0.082, foot: 0.04, inset: 0.1, rake: (7 * Math.PI) / 180, splay: (2.5 * Math.PI) / 180 },
+  stretcher: { height: 0.14, width: 0.026, depth: 0.042 },
 } as const;
 
 const T = DESK.top;
@@ -66,6 +66,11 @@ function useKit() {
   const kit = useContext(Kit);
   if (!kit) throw new Error("desk parts need a Kit");
   return kit;
+}
+
+/** Frees a geometry this component built when it is replaced or the component unmounts. */
+function useDispose(geometry: BufferGeometry | undefined) {
+  useEffect(() => () => geometry?.dispose(), [geometry]);
 }
 
 const rounded = (w: number, h: number, d: number, r = 0.003) => new RoundedBoxGeometry(w, h, d, 2, r);
@@ -142,8 +147,15 @@ export function Board({
   receive?: boolean;
 }) {
   const [w, h, d] = size;
-  const geometry = useMemo(() => grainUV(rounded(w, h, d, r), AXIS[grain], { origin: at, shift }), [w, h, d, r, grain, at, shift]);
+  const [x, y, z] = at;
+  const [su, sv] = shift ?? [0, 0];
+  const geometry = useMemo(
+    () => grainUV(rounded(w, h, d, r), AXIS[grain], { origin: [x, y, z], shift: [su, sv] }),
+    [w, h, d, r, grain, x, y, z, su, sv],
+  );
   const lines = useMemo(() => (crease ? creaseBox(w, h, d, r) : undefined), [crease, w, h, d, r]);
+  useDispose(geometry);
+  useDispose(lines);
   return <Part geometry={geometry} crease={lines} hull={hull} receive={receive} position={at} />;
 }
 
@@ -159,6 +171,8 @@ const stadium = (path: Path, width: number, height: number, cy: number) => {
 };
 
 const BEVEL = 0.0025;
+/** The longest step a slide takes in one frame: the demand loop's first frame after a rest reports the whole rest as its delta, which would snap the drawer open. */
+const MAX_STEP = 1 / 30;
 
 /** A drawer front: a slab with rounded edges and a routed oval finger pull cut into it, front face at z = 0. */
 function frontGeometry() {
@@ -214,19 +228,25 @@ function Drawer({ at, keyhole, open }: { at: readonly [number, number, number]; 
   const { palette } = useKit();
   const group = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
-  const front = useMemo(() => grainUV(frontGeometry(), AXIS.y, { origin: at }), [at]);
-  const pullFloor = useMemo(() => grainUV(pullFloorGeometry(), AXIS.y, { origin: at }), [at]);
+  const [x, y, z] = at;
+  const front = useMemo(() => grainUV(frontGeometry(), AXIS.y, { origin: [x, y, z] }), [x, y, z]);
+  const pullFloor = useMemo(() => grainUV(pullFloorGeometry(), AXIS.y, { origin: [x, y, z] }), [x, y, z]);
   const plate = useMemo(() => escutcheonGeometry(), []);
   const key = useMemo(() => keyholeGeometry(), []);
+  useDispose(front);
+  useDispose(pullFloor);
+  useDispose(plate);
+  useDispose(key);
   const { width: w, height: h } = FRONT;
   const boxH = h - 0.016;
   const boxY = -h / 2 + 0.006 + boxH / 2;
   const target = open * D.open;
   const shown = useRef(target);
+  useEffect(() => invalidate(), [target, invalidate]);
   useFrame((_, delta) => {
     const node = group.current;
     if (!node) return;
-    const next = shown.current + (target - shown.current) * Math.min(1, delta * 9);
+    const next = shown.current + (target - shown.current) * Math.min(1, Math.min(delta, MAX_STEP) * 9);
     shown.current = Math.abs(target - next) < 0.0005 ? target : next;
     node.position.z = at[2] + shown.current;
     if (shown.current !== target) invalidate();
@@ -234,7 +254,7 @@ function Drawer({ at, keyhole, open }: { at: readonly [number, number, number]; 
   const side = (x: number) => [x, boxY, -D.front - D.length / 2] as const;
   return (
     <group ref={group} position={at as [number, number, number]}>
-      <Part geometry={front} hull={false} />
+      <Part geometry={front} />
       <Part geometry={pullFloor} hull={false} />
       <Board size={[D.side, boxH, D.length]} at={side(-w / 2 + 0.012 + D.side / 2)} grain="z" crease={false} />
       <Board size={[D.side, boxH, D.length]} at={side(w / 2 - 0.012 - D.side / 2)} grain="z" crease={false} />
@@ -296,27 +316,31 @@ function LegPair({ side }: { side: 1 | -1 }) {
   const x = side * PLANES.pedestalX;
   const y = PLANES.pedestalBottom;
   const length = y / (Math.cos(L.rake) * Math.cos(L.splay));
-  const geometry = useMemo(() => {
+  const crease = useMemo(() => new EdgesGeometry(taperedPost(L.top - 0.002, L.foot - 0.002, length, 0, false)), [L.top, L.foot, length]);
+  const legs = useMemo(() => {
     const post = taperedPost(L.top, L.foot, length, 0.004);
-    return { post, crease: new EdgesGeometry(taperedPost(L.top - 0.002, L.foot - 0.002, length, 0, false)) };
-  }, [L.top, L.foot, length]);
-  const legs = ([1, -1] as const).map((end) => {
-    const z = end === 1 ? PLANES.front - L.inset : PLANES.back + L.inset;
-    return { end, at: [x, y, z] as const, rotation: [-end * L.rake, 0, side * L.splay] as const };
-  });
-  const uv = useMemo(
-    () => legs.map(({ at }) => grainUV(geometry.post, AXIS.y, { origin: at, shift: [0.2 * side, 0.4] })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [geometry.post, side],
-  );
+    const made = ([1, -1] as const).map((end) => {
+      const at = [x, y, end === 1 ? PLANES.front - L.inset : PLANES.back + L.inset] as const;
+      return {
+        end,
+        at,
+        rotation: [-end * L.rake, 0, side * L.splay] as const,
+        geometry: grainUV(post, AXIS.y, { origin: at, shift: [0.2 * side, 0.4] }),
+      };
+    });
+    post.dispose();
+    return made;
+  }, [L.top, L.foot, L.inset, L.rake, L.splay, length, x, y, side]);
+  useEffect(() => () => legs.forEach(({ geometry }) => geometry.dispose()), [legs]);
+  useDispose(crease);
   const S = DESK.stretcher;
   const rise = y - S.height;
   const spread = (PLANES.front - L.inset - (PLANES.back + L.inset)) + 2 * rise * Math.tan(L.rake);
   const stretcherX = x + side * rise * Math.tan(L.splay);
   return (
     <group>
-      {legs.map(({ end, at, rotation }, i) => (
-        <Part key={end} geometry={uv[i]} crease={geometry.crease} floor={-length} receive={false} position={at} rotation={rotation} />
+      {legs.map(({ end, at, rotation, geometry }) => (
+        <Part key={end} geometry={geometry} crease={crease} floor={-length} receive={false} position={at} rotation={rotation} />
       ))}
       <Board
         size={[S.width, S.depth, spread]}

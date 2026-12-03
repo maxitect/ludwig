@@ -315,7 +315,7 @@ function Scene({ palette, textures, held, duration, onPick }: { palette: Palette
     <>
       <KeyLight soft={false} />
       <Room palette={palette} wall={-0.75} />
-      {wood && <Easel palette={palette} wood={wood as [Material, Material]} />}
+      {wood && <Easel palette={palette} wood={wood} />}
       <Cards palette={palette} textures={textures} held={held} duration={duration} onPick={onPick} />
     </>
   );

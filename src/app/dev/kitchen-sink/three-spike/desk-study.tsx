@@ -2,7 +2,7 @@
 
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { CanvasTexture, Material, Texture } from "three";
+import type { CanvasTexture, Texture } from "three";
 import type { Palette } from "@/components/three/palette";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
@@ -23,6 +23,7 @@ export const SHEET = { width: 0.297, depth: 0.223, thickness: 0.0009 } as const;
 
 /** The room's cast is the `--cast` colour at part strength: at full strength the desk's shadow is a navy slab that outweighs the desk. Still hard-edged. */
 const FLOOR_CAST = 0.45;
+const SKIRTING = 0.075;
 
 /** The plain room: floor and wall in the house palette, a skirting board, and shadow catchers in `--cast`. */
 export function Room({ palette, wall = -0.62 }: { palette: Palette; wall?: number }) {
@@ -44,7 +45,11 @@ export function Room({ palette, wall = -0.62 }: { palette: Palette; wall?: numbe
         <planeGeometry args={[16, 6]} />
         <shadowMaterial color={palette.cast} opacity={palette.castOpacity * FLOOR_CAST} />
       </mesh>
-      <Block size={[16, 0.075, 0.014]} colour={palette.room} line={palette.edge} position={[0, 0.0375, wall + 0.007]} />
+      <Block size={[16, SKIRTING, 0.014]} colour={palette.room} line={palette.edge} receive={false} position={[0, SKIRTING / 2, wall + 0.007]} />
+      <mesh position={[0, SKIRTING / 2, wall + 0.0145]} receiveShadow>
+        <planeGeometry args={[16, SKIRTING]} />
+        <shadowMaterial color={palette.cast} opacity={palette.castOpacity * FLOOR_CAST} />
+      </mesh>
     </group>
   );
 }
@@ -151,6 +156,7 @@ export function useWood(species: Species, treatment: Treatment) {
       live = false;
     };
   }, [species, gl]);
+  useEffect(() => () => maps?.end.dispose(), [maps]);
   const materials = useMemo(() => (maps ? woodMaterials(maps.long, maps.end, treatment) : null), [maps, treatment]);
   useEffect(() => {
     invalidate();
@@ -172,7 +178,7 @@ function Scene({ palette, settings, textures }: { palette: Palette; settings: De
     <>
       <KeyLight soft={settings.treatment === "soft"} />
       <Room palette={palette} />
-      {wood && <MidCenturyDesk palette={palette} wood={wood as [Material, Material]} open={settings.open} />}
+      {wood && <MidCenturyDesk palette={palette} wood={wood} open={settings.open} />}
       {settings.props && <Dressing palette={palette} textures={textures} />}
     </>
   );

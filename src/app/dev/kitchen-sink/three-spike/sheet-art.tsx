@@ -40,6 +40,19 @@ export async function composeSheet(
   return { canvas: out, timing };
 }
 
+/** Waits for React to commit the preview: at least two frames, and up to two seconds on a busy page (two frames alone sometimes came back empty). */
+function mounted(box: HTMLElement) {
+  return new Promise<SVGSVGElement | null>((resolve) => {
+    const started = performance.now();
+    const look = () => {
+      const svg = box.querySelector("svg");
+      if (svg || performance.now() - started > 2000) resolve(svg);
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(look));
+  });
+}
+
 /** Mounts a fixture's preview off-screen, draws its sheet and unmounts it. */
 export async function drawSheet(fixture: Fixture, palette: Palette, scale: number) {
   const host = document.createElement("div");
@@ -54,9 +67,8 @@ export async function drawSheet(fixture: Fixture, palette: Palette, scale: numbe
   document.body.append(host);
   const root = createRoot(box);
   root.render(fixture.preview());
-  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   try {
-    const svg = box.querySelector("svg");
+    const svg = await mounted(box);
     if (!svg) throw new Error(`no preview svg for ${fixture.key}`);
     return await composeSheet(svg, fixture, palette, {
       scale,

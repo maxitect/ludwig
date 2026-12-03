@@ -14,7 +14,7 @@ export const desk = {
         "A folded note was found under the till drawer, written in a simple shift of the alphabet. Mr Hart could not read it. Mr J. Taylor, a puzzle setter assisting the inquiry, read it at the counter.",
         "The statements taken that evening were set side by side. Only one account could not stand with the others.",
         "The pawn book showed what was lent on each watch that week. The sum lent on the missing watch matched a loan entered that morning, under a false name, at Mr Hart's other shop.",
-        "Mr Edwin Hart was spoken to at 2.15 pm and the watch recovered from his lodgings. Case closed.",
+        "An arrest was made at 2.15 pm and the watch recovered from the culprit's lodgings. Case closed.",
       ],
     },
   ],

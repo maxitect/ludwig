@@ -31,7 +31,7 @@ Seed `T209`, from `2026-12-04`, 365 days. Reproduce with a decompressed `lichess
 tsx scripts/dev/import-lichess-mates.ts <puzzles.csv> --seed T209 --from 2026-12-04
 ```
 
-No two files share a game. In the sample the checks were run on, every candidate passed `verifyChessProblem`: Lichess's "only move" rule already gives a unique key.
+No two files share a game. `verifyChessProblem` is a working filter, not a formality: Lichess accepts any mating move on the last move of a line, so a mate in 1 can have more than one key. Over every 40th candidate of the pool (4,714 positions), it rejected 29, all of them mates in 1 with two or more mating moves (2.4% of the 1,195 mates in 1 sampled, for example a pawn that mates as a queen or as a rook); none of the 3,519 mates in 2 failed, and every accepted key equalled the Lichess solution's first move. An independent search (chess.js `isCheckmate`, not this type's engine) over the 365 files found one key and no shorter mate in each.
 
 | Mate in | Difficulty | Files |
 | --- | --- | --- |

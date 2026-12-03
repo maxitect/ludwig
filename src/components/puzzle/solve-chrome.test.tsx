@@ -160,6 +160,64 @@ describe("SolveChrome trail footer", () => {
   });
 });
 
+describe("SolveChrome another puzzle", () => {
+  const clickCheck = async () =>
+    userEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
+
+  afterEach(() => sessionStorage.clear());
+
+  it("offers another of the type after a solve with no kind, after Next in volume", async () => {
+    renderChrome(false, null, null, "kakuro", null, {
+      nextHref: "/puzzles/kakuro/next",
+    });
+    await clickCheck();
+    const link = await screen.findByRole("link", { name: "Another kakuro" });
+    expect(link.getAttribute("href")).toBe("/play/kakuro");
+    const links = screen.getAllByRole("link").map((l) => l.textContent);
+    expect(links.indexOf("Next in volume")).toBeLessThan(
+      links.indexOf("Another kakuro"),
+    );
+  });
+
+  it("uses the kind's wording when the player came through it and the type belongs", async () => {
+    sessionStorage.setItem("ludwig:quick-play:kind", "word-games");
+    renderChrome(false);
+    await clickCheck();
+    const link = await screen.findByRole("link", { name: "Another word game" });
+    expect(link.getAttribute("href")).toBe("/play/word-games");
+    cleanup();
+    sessionStorage.setItem("ludwig:quick-play:kind", "");
+    renderChrome(false);
+    await clickCheck();
+    const any = await screen.findByRole("link", { name: "Another puzzle" });
+    expect(any.getAttribute("href")).toBe("/play");
+  });
+
+  it("ignores a kind the type does not belong to", async () => {
+    sessionStorage.setItem("ludwig:quick-play:kind", "sudoku");
+    renderChrome(false);
+    await clickCheck();
+    const link = await screen.findByRole("link", { name: "Another anagram" });
+    expect(link.getAttribute("href")).toBe("/play/anagram");
+  });
+
+  it("shows the default wording on a reopened puzzle whatever the kind", () => {
+    sessionStorage.setItem("ludwig:quick-play:kind", "word-games");
+    renderChrome(true, null, { durationMs: 1000 });
+    expect(screen.getByRole("link", { name: "Another anagram" })).toBeTruthy();
+  });
+
+  it("offers nothing on a trail step", () => {
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", { fact: null }, {
+      nextHref: "/puzzles/caesar/next",
+      nextLabel: "Next clue",
+    });
+    expect(screen.getByRole("link", { name: "The case file" })).toBeTruthy();
+    const hrefs = screen.getAllByRole("link").map((l) => l.getAttribute("href"));
+    expect(hrefs.some((h) => h?.startsWith("/play"))).toBe(false);
+  });
+});
+
 describe("SolveChrome check button", () => {
   it("leaves Check to a solver that draws its own, and keeps Reset", () => {
     renderChrome(true, null, null, "accusation");

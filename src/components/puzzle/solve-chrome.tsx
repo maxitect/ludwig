@@ -23,7 +23,9 @@ import {
   narrowPanelSolveTypes,
   solveSlotReserve,
 } from "@/config/solve-layout";
+import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
+import { readQuickPlayKind } from "@/utils/quick-play-session";
 import {
   checkAnswer,
   clearState,
@@ -170,10 +172,10 @@ function SolveBoard({
   caseFile,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const boardOnly = boardOnlySolveTypes.has(typeKey);
-  const compactStamp = boardOnly || Boolean(caseFile);
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
   );
+  const [arrivedThrough, setArrivedThrough] = useState<string | null>(null);
   const [epilogue, setEpilogue] = useState<string | string[] | null>(
     solvedEpilogue,
   );
@@ -236,9 +238,15 @@ function SolveBoard({
   const solvedFooter = useRef<HTMLElement>(null);
   const focusSolvedFooter = useRef(false);
   const solved = solvedMs !== null;
+  const another = anotherPuzzleLink(typeKey, arrivedThrough);
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
   const epilogueUncut = Array.isArray(epilogue) && !hydrated;
+  const compactStamp =
+    boardOnly ||
+    narrowPanelSolveTypes.has(typeKey) ||
+    Boolean(caseFile) ||
+    Array.isArray(epilogue);
   const deviceKeyboard = useDeviceKeyboard();
   const keyboardInset = useKeyboardInset(deviceKeyboard);
 
@@ -320,6 +328,7 @@ function SolveBoard({
           epilogueSettled.current = true;
           setEpilogue(response.result.epilogue ?? null);
           focusSolvedFooter.current = true;
+          setArrivedThrough(readQuickPlayKind());
           setSolvedMs(durationMs);
         } else if (edits.current === checkedEdit) {
           setRungProblems(response.result.rungProblems);
@@ -550,7 +559,7 @@ function SolveBoard({
             tabIndex={-1}
             data-testid="solved-footer"
             className={cn(
-              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:max-h-[35dvh] touch:gap-x-4 touch:shrink-0 touch:gap-y-6 touch:overflow-y-auto",
+              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:max-h-[37dvh] touch:gap-x-4 touch:shrink-0 touch:gap-y-2 touch:py-3 touch:overflow-y-auto",
               caseFile &&
                 "panel:min-h-0 panel:panel-scroll panel:border-b-0 panel:pr-4 panel:pb-4",
               awaitingEpilogue && "panel:hidden touch:hidden",
@@ -559,7 +568,7 @@ function SolveBoard({
           >
             <div
               className={cn(
-                "relative isolate grid size-(--hole-size) shrink-0 place-items-center [--hole-size:264px] touch:[--hole-size:216px]",
+                "relative isolate grid size-(--hole-size) shrink-0 place-items-center [--hole-size:264px] touch:[--hole-size:168px]",
                 compactStamp ? "desk:[--hole-size:120px]" : "desk:[--hole-size:216px]",
               )}
             >
@@ -567,7 +576,10 @@ function SolveBoard({
               <SolvedStamp
                 delay={0.3}
                 data-testid="solved-stamp"
-                className={cn(compactStamp && "desk:border-2 desk:px-2 desk:text-3xl")}
+                className={cn(
+                  "touch:text-5xl",
+                  compactStamp && "desk:border-2 desk:px-2 desk:text-3xl",
+                )}
               />
             </div>
             <p>
@@ -599,11 +611,22 @@ function SolveBoard({
                 )}
               </div>
             ) : (
-              nextHref && (
-                <Button asChild variant="secondary">
-                  <Link href={nextHref}>{nextLabel}</Link>
+              <div className="flex flex-wrap gap-3">
+                {nextHref && (
+                  <Button asChild variant="secondary">
+                    <Link href={nextHref}>{nextLabel}</Link>
+                  </Button>
+                )}
+                <Button
+                  asChild
+                  variant="secondary"
+                  className="h-auto min-h-10 max-w-full py-2 text-center whitespace-normal touch:h-auto touch:min-h-11"
+                >
+                  <Link href={another.href} prefetch={false}>
+                    {another.label}
+                  </Link>
                 </Button>
-              )
+              </div>
             )}
           </footer>
         )}

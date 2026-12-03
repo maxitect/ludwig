@@ -1015,8 +1015,14 @@ const measureSolved = (page: Page) =>
       past: {
         stamp: below(section.querySelector("[data-testid=solved-stamp]")),
         time: below([...footer.querySelectorAll("p")].find((p) => /Solved in/.test(p.textContent ?? "")) ?? null),
-        next: below(footer.querySelector("a")),
+        next: below([...footer.querySelectorAll("a")].at(-1) ?? null),
       },
+      linksPastSide: Math.max(
+        0,
+        ...[...footer.querySelectorAll("a")].map((a) =>
+          Math.round(a.getBoundingClientRect().right - footer.getBoundingClientRect().right),
+        ),
+      ),
       scrollY: window.scrollY,
       halfCutLines: epilogue && area
         ? [...epilogue.children].filter((line) => {
@@ -1055,6 +1061,7 @@ for (const viewport of VIEWPORTS) {
         if (m.past.next !== null) {
           expect(m.past.next, `${type} ${slug}: Next in volume past the fold`).toBeLessThanOrEqual(0);
         }
+        expect(m.linksPastSide, `${type} ${slug}: a footer link runs past the panel`).toBe(0);
         expect(
           m.scrollers.filter((name) => name !== "Page text"),
           `${type} ${slug}: scroll areas when solved`,

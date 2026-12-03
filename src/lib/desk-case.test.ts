@@ -9,9 +9,9 @@ const paragraphs = [
   { body: "closed", revealPosition: null, closesCase: true },
 ];
 const puzzles = [
-  { id: "a", casePosition: 1 },
-  { id: "b", casePosition: 2 },
-  { id: "c", casePosition: 3 },
+  { puzzleId: "a", casePosition: 1 },
+  { puzzleId: "b", casePosition: 2 },
+  { puzzleId: "c", casePosition: 3 },
 ];
 const read = (...ids: string[]) => openReport(paragraphs, puzzles, new Set(ids));
 

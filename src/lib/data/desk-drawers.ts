@@ -126,11 +126,7 @@ export async function getDeskDrawers(userId: string) {
         .map(({ slug, title, paragraphs, puzzles }) => ({
           slug,
           title,
-          ...openReport(
-            paragraphs,
-            puzzles.map(({ puzzleId, casePosition }) => ({ id: puzzleId, casePosition })),
-            progress.solved,
-          ),
+          ...openReport(paragraphs, puzzles, progress.solved),
           sheets: puzzles.map(({ puzzle }) => sheet(puzzle)),
         })),
     };

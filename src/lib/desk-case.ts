@@ -7,10 +7,10 @@
 import type { caseFileParagraphs, hiddenPuzzles } from "@/db/schema";
 
 type Paragraph = Pick<typeof caseFileParagraphs.$inferSelect, "body" | "revealPosition" | "closesCase">;
-type CasePuzzle = Pick<typeof hiddenPuzzles.$inferSelect, "casePosition"> & { id: string };
+type CasePuzzle = Pick<typeof hiddenPuzzles.$inferSelect, "puzzleId" | "casePosition">;
 
 export function openReport(paragraphs: Paragraph[], puzzles: CasePuzzle[], solved: ReadonlySet<string>) {
-  const solvedPositions = new Set(puzzles.filter(({ id }) => solved.has(id)).map(({ casePosition }) => casePosition));
+  const solvedPositions = new Set(puzzles.filter(({ puzzleId }) => solved.has(puzzleId)).map(({ casePosition }) => casePosition));
   const closed = puzzles.length > 0 && solvedPositions.size === puzzles.length;
   const report = paragraphs
     .filter(({ revealPosition, closesCase }) =>

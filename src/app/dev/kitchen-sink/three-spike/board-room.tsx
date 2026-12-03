@@ -55,7 +55,7 @@ function Room({ palette }: { palette: Palette }) {
       ))}
       <Block size={[8, 4, 0.2]} colour={palette.sheet} line={palette.line} position={[0, 2, -4.1]} />
       <Block size={[1.4, 1.6, 0.1]} colour={palette.mat} line={palette.line} position={[-2, 2.4, -3.95]} />
-      <Block size={[2.4, 0.8, 1.2]} colour={palette.book} line={palette.line} position={[0.5, 0.4, -1]} />
+      <Block size={[2.4, 0.8, 1.2]} colour={palette.sheetShade} line={palette.line} position={[0.5, 0.4, -1]} />
       <Block size={[0.5, 0.5, 0.5]} colour={palette.red} line={palette.line} position={[1.3, 1.05, -1]} />
     </>
   );

@@ -31,6 +31,9 @@ const collectionCard = (page: Page) =>
     .filter({ hasText: "Troix" })
     .getByRole("button", { name: "Favourite" });
 
+/** The Desk checks here read its shelves, which the 3D hero replaces from `sm` up when motion is allowed. */
+test.use({ reducedMotion: "reduce" });
+
 test("signed out, Favourite sends you to sign in and back", async ({ page }) => {
   await page.goto("/puzzles/troix");
   await page.getByRole("link", { name: "Favourite" }).click();

@@ -1,11 +1,14 @@
 "use client";
 
 import { Canvas, useThree } from "@react-three/fiber";
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { BasicShadowMap, type Camera } from "three";
-import { AZIMUTH, ELEVATION } from "@/components/three/iso";
 import type { Palette } from "@/components/three/palette";
 import { Block } from "@/components/three/solid";
+import { Zoom } from "@/components/three/zoom";
+
+const ELEVATION = (32 * Math.PI) / 180;
+const AZIMUTH = (45 * Math.PI) / 180;
 
 export const LIGHT = [-5, 9, -2.5] as const;
 export const MAT = { width: 8.6, depth: 5.2, thickness: 0.12 } as const;
@@ -18,11 +21,6 @@ export function place(camera: Camera, azimuth = AZIMUTH) {
   );
   camera.lookAt(0, 0.3, 0);
 }
-
-export const Zoom = createContext(100);
-
-/** Screen pixels per world unit under the fitted camera, so a line can be given a width in pixels. */
-export const useZoom = () => useContext(Zoom);
 
 /** Frames the Desk's fixed iso camera to a world width and height, re-fitting when the canvas resizes. */
 function Rig({ frame, children }: { frame: { width: number; height: number }; children: ReactNode }) {

@@ -20,16 +20,22 @@ const INLINED = [
 ] as const;
 
 /** Copies the computed paint of every node onto the clone, since an SVG drawn as an image sees no stylesheet. */
-function inlineStyles(source: Element, target: Element) {
+function inlineStyles(source: Element, target: Element, weight: number) {
   const computed = getComputedStyle(source);
+  const value = (name: (typeof INLINED)[number]) => {
+    const raw = computed.getPropertyValue(name);
+    if (name !== "stroke-width" || weight === 1) return raw;
+    const width = parseFloat(raw);
+    return Number.isNaN(width) ? raw : `${width * weight}px`;
+  };
   target.setAttribute(
     "style",
-    INLINED.map((name) => `${name}:${computed.getPropertyValue(name)}`).join(";"),
+    INLINED.map((name) => `${name}:${value(name)}`).join(";"),
   );
   target.removeAttribute("class");
   Array.from(source.children).forEach((child, index) => {
     const twin = target.children[index];
-    if (twin) inlineStyles(child, twin);
+    if (twin) inlineStyles(child, twin, weight);
   });
 }
 
@@ -77,14 +83,17 @@ let runs = 0;
 
 export type RasterTiming = { inline: number; decode: number; draw: number };
 
-/** Rasterises a mounted preview `<svg>` to a canvas of `width x height` with the paper fill behind it. */
+/**
+ * Rasterises a mounted preview `<svg>` to a canvas of `width x height` with the paper fill behind it. `weight`
+ * multiplies every stroke, so a preview drawn small keeps lines that read.
+ */
 export async function rasterise(
   svg: SVGSVGElement,
-  { width, height, embedFonts, paper }: { width: number; height: number; embedFonts: boolean; paper: string },
+  { width, height, embedFonts, paper, weight = 1 }: { width: number; height: number; embedFonts: boolean; paper: string; weight?: number },
 ) {
   const t0 = performance.now();
   const clone = svg.cloneNode(true) as SVGSVGElement;
-  inlineStyles(svg, clone);
+  inlineStyles(svg, clone, weight);
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
@@ -124,6 +133,6 @@ export async function rasterise(
 export function textureOf(canvas: HTMLCanvasElement) {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   return texture;
 }

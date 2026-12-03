@@ -1,22 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import {
   Component,
   useCallback,
   useEffect,
-  useId,
+  useReducer,
   useRef,
   useState,
   type ComponentType,
-  type KeyboardEvent,
-  type PointerEvent,
   type ReactNode,
 } from "react";
-import { MAX_ORBIT, ORBIT_STEP } from "@/components/three/iso";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import type { Orbit } from "./desk-canvas";
-import { DeskStatic } from "./desk-static";
-import { describeDesk, HERO_HEIGHT, type Stack } from "./model";
+import { BLANK, CASEBOOK, holdReducer, initialHold, type Desk } from "./model";
 
 type CanvasProps = React.ComponentProps<
   typeof import("./desk-canvas").default
@@ -38,102 +36,343 @@ class SceneBoundary extends Component<
   }
 }
 
-const clamp = (value: number) => Math.max(-MAX_ORBIT, Math.min(MAX_ORBIT, value));
+const linkKey = (pile: number, sheet: number) => `${pile}:${sheet}`;
+
+const listLinkClass =
+  "block truncate py-0.5 text-sm underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+/** Whether this browser can draw WebGL at all, asked before the scene's chunk is fetched. */
+function webgl() {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  return context !== null;
+}
+
+/** A sideways drag longer than this sifts the held pile; a left drag is next. */
+const SWIPE_PX = 40;
+/** Wheel travel per sheet, and the pause before the next sheet can go, so one flick leafs one sheet. */
+const WHEEL = { travel: 40, rest: 160 } as const;
 
 /**
- * The Desk's hero. The server renders the static SVG; once the page is hydrated, painted and idle, and
- * motion is allowed, the WebGL chunk loads and takes over. Nothing three.js is imported until then.
+ * The Desk's hero: the player's piles on a 3D desk. It renders a labelled list of real links per pile, which the
+ * scene presents; the WebGL chunk loads only once the hero is displayed (from `sm`, with scripting and motion,
+ * `scene:` in `globals.css`), after hydration. Until its first frame is drawn the lists show instead. If WebGL fails
+ * the hero marks itself failed and the page's shelves come back.
  */
-export function DeskHero({ stacks }: { stacks: Stack[] }) {
+export function DeskHero({ desk }: { desk: Desk }) {
   const reduceMotion = useReduceMotion();
-  const descriptionId = useId();
-  const orbit = useRef<Orbit>({ target: 0 });
-  const wake = useRef(() => {});
-  const onWake = useCallback((next: () => void) => {
-    wake.current = next;
-  }, []);
+  const hero = useRef<HTMLDivElement>(null);
+  const lists = useRef<HTMLDivElement>(null);
+  const links = useRef(new Map<string, HTMLAnchorElement>());
+  const quietFocus = useRef(false);
+  const swipe = useRef<number | null>(null);
   const [Scene, setScene] = useState<ComponentType<CanvasProps> | null>(null);
   const [ready, setReady] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [anchors, setAnchors] = useState("");
+  const [hold, dispatch] = useReducer(holdReducer, desk, initialHold);
+  const showScene = Scene !== null && !reduceMotion && !failed;
+  const live = showScene && ready;
+  const held = hold.pile === null ? null : desk.piles[hold.pile];
+  const front = hold.pile === null ? 0 : hold.fronts[hold.pile];
 
   useEffect(() => {
-    if (reduceMotion) return;
+    const node = hero.current;
+    if (reduceMotion || Scene || failed || !node) return;
     let current = true;
-    const start = () =>
-      import("./desk-canvas").then(
+    let timer = 0;
+    const start = () => {
+      if (!webgl()) {
+        setFailed(true);
+        return;
+      }
+      return import("./desk-canvas").then(
         (module) => {
           if (current) setScene(() => module.default);
         },
-        () => {},
+        () => {
+          if (current) setFailed(true);
+        },
       );
-    const handle = window.setTimeout(start, 250);
+    };
+    const check = () => {
+      if (!timer && node.getClientRects().length > 0) {
+        timer = window.setTimeout(start, 250);
+      }
+    };
+    const observer = new ResizeObserver(check);
+    observer.observe(node);
+    check();
     return () => {
       current = false;
-      window.clearTimeout(handle);
+      observer.disconnect();
+      window.clearTimeout(timer);
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, Scene, failed]);
 
   const markReady = useCallback(() => setReady(true), []);
-  const showScene = Scene !== null && !reduceMotion;
+  const markFailed = useCallback(() => setFailed(true), []);
+  const pickUp = useCallback(
+    (pile: number) => dispatch({ type: "pickUp", pile }),
+    [],
+  );
+  const next = useCallback(() => dispatch({ type: "next" }), []);
+  const previous = useCallback(() => dispatch({ type: "previous" }), []);
+  const putDown = useCallback(() => dispatch({ type: "putDown" }), []);
+  const follow = useCallback(
+    (key: string) => links.current.get(key)?.click(),
+    [],
+  );
+  const open = useCallback(
+    (pile: number, sheet: number) => follow(linkKey(pile, sheet)),
+    [follow],
+  );
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    const direction =
-      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!direction) return;
-    event.preventDefault();
-    orbit.current.target = clamp(orbit.current.target + direction * ORBIT_STEP);
-    wake.current();
-  };
+  /** Within the link lists focus is the front sheet, so sifting there moves focus and focus does the sifting. */
+  const sift = useCallback(
+    (by: 1 | -1) => {
+      if (hold.pile === null) return;
+      if (lists.current?.contains(document.activeElement)) {
+        links.current.get(linkKey(hold.pile, front + by))?.focus();
+      } else dispatch({ type: by === 1 ? "next" : "previous" });
+    },
+    [hold.pile, front],
+  );
 
-  const aim = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    orbit.current.target = clamp(
-      ((event.clientX - box.left) / box.width - 0.5) * 2 * MAX_ORBIT,
-    );
-    wake.current();
-  };
+  useEffect(() => {
+    if (hold.pile === null || !live) return;
+    const pile = hold.pile;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (lists.current?.contains(document.activeElement)) {
+          quietFocus.current = true;
+          links.current.get(linkKey(pile, 0))?.focus();
+        }
+        putDown();
+      } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        event.preventDefault();
+        sift(1);
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        event.preventDefault();
+        sift(-1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hold.pile, live, putDown, sift]);
+
+  useEffect(() => {
+    const node = hero.current;
+    if (hold.pile === null || !live || !node) return;
+    let travel = 0;
+    let resting = 0;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const now = performance.now();
+      if (now < resting) return;
+      travel += event.deltaY + event.deltaX;
+      if (Math.abs(travel) < WHEEL.travel) return;
+      sift(travel > 0 ? 1 : -1);
+      travel = 0;
+      resting = now + WHEEL.rest;
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [hold.pile, live, sift]);
+
+  const status = held
+    ? `Holding ${held.label}: ${held.sheets[front].title}, sheet ${front + 1} of ${held.sheets.length}.`
+    : live
+      ? "The piles are on the desk."
+      : "";
 
   return (
-    <figure className="m-0">
+    <section
+      aria-labelledby="desk-hero-title"
+      className="hidden scene:block"
+      data-desk-failed={failed ? "" : undefined}
+    >
+      <h2 id="desk-hero-title" className="sr-only">
+        On your desk
+      </h2>
       <div
-        role="group"
-        aria-label={`Your desk in three dimensions.${showScene ? " Left and right arrow keys turn it." : ""}`}
-        aria-describedby={descriptionId}
-        tabIndex={showScene ? 0 : -1}
-        data-desk-scene={showScene && ready ? "webgl" : "static"}
-        onKeyDown={showScene ? onKeyDown : undefined}
+        ref={hero}
+        data-desk-scene={live ? "webgl" : "static"}
+        data-held={held?.key}
+        data-anchors={live ? anchors : undefined}
+        className={cn(
+          "relative ml-[calc(50%-50vw)] h-[clamp(22rem,62.5vw,calc(100svh-7rem))] w-screen touch-pan-y overflow-hidden border-y-2 border-border bg-card text-card-foreground",
+          hover && live && "cursor-pointer",
+        )}
         onPointerDown={(event) => {
-          if (!showScene || event.pointerType === "mouse") return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          setDragging(true);
-          aim(event);
+          swipe.current = event.clientX;
         }}
-        onPointerMove={(event) => {
-          if (!showScene) return;
-          if (event.pointerType === "mouse" || dragging) aim(event);
+        onPointerUp={(event) => {
+          if (swipe.current === null || hold.pile === null) return;
+          const dx = event.clientX - swipe.current;
+          swipe.current = null;
+          if (Math.abs(dx) > SWIPE_PX) sift(dx < 0 ? 1 : -1);
         }}
-        onPointerUp={() => setDragging(false)}
-        onPointerCancel={() => setDragging(false)}
-        className={`relative ${HERO_HEIGHT} touch-pan-y focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring`}
       >
-        <DeskStatic
-          stacks={stacks}
-          className={showScene && ready ? "invisible" : ""}
-        />
+        <div
+          ref={lists}
+          className={cn(
+            "mx-auto grid h-full max-w-5xl content-center gap-4 px-4 sm:grid-cols-2 sm:px-8 lg:grid-cols-4",
+            live && "pointer-events-none opacity-0",
+          )}
+          onFocus={() => setFocused(true)}
+          onBlur={(event) => {
+            const to = event.relatedTarget;
+            if (lists.current?.contains(to)) return;
+            setFocused(false);
+            if (to && !hero.current?.contains(to)) putDown();
+          }}
+        >
+          {desk.piles.map((pile, p) => (
+            <nav
+              key={pile.key}
+              aria-labelledby={`desk-pile-${pile.key}`}
+              className="paper-sheet min-w-0 p-3"
+            >
+              <h3
+                id={`desk-pile-${pile.key}`}
+                className="font-display text-sm font-bold tracking-[0.04em] uppercase"
+              >
+                {pile.label}
+              </h3>
+              <ul>
+                {pile.sheets.map((sheet, s) => (
+                  <li key={sheet.id}>
+                    <Link
+                      href={sheet.href}
+                      prefetch={false}
+                      className={listLinkClass}
+                      aria-current={
+                        hold.pile === p && front === s ? "true" : undefined
+                      }
+                      ref={(node) => {
+                        if (node) links.current.set(linkKey(p, s), node);
+                        else links.current.delete(linkKey(p, s));
+                      }}
+                      onFocus={() => {
+                        if (quietFocus.current) {
+                          quietFocus.current = false;
+                          return;
+                        }
+                        if (live) dispatch({ type: "pickUp", pile: p, sheet: s });
+                      }}
+                    >
+                      <span className="font-semibold">{sheet.title}</span>
+                      <span>
+                        , {sheet.typeName}
+                        {sheet.solved ? ", solved" : ""}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <nav aria-label="Also on the desk" className="paper-sheet min-w-0 p-3">
+            <ul>
+              {desk.piles.length === 0 && (
+                <li>
+                  <Link
+                    href="/play"
+                    prefetch={false}
+                    className={listLinkClass}
+                    ref={(node) => {
+                      if (node) links.current.set(BLANK, node);
+                    }}
+                    onFocus={putDown}
+                  >
+                    A blank sheet: start a puzzle
+                  </Link>
+                </li>
+              )}
+              <li>
+                <Link
+                  href="/casebook"
+                  prefetch={false}
+                  className={listLinkClass}
+                  ref={(node) => {
+                    if (node) links.current.set(CASEBOOK, node);
+                  }}
+                  onFocus={putDown}
+                >
+                  The Casebook
+                </Link>
+              </li>
+            </ul>
+            <p className="pt-1 text-sm">
+              {desk.solved} solved · streak {desk.streak}
+            </p>
+          </nav>
+        </div>
         {showScene && (
-          <SceneBoundary onError={() => setScene(null)}>
-            <Scene stacks={stacks} orbit={orbit} onReady={markReady} onWake={onWake} />
-          </SceneBoundary>
+          <div
+            aria-hidden="true"
+            className={cn("absolute inset-0", !ready && "invisible")}
+          >
+            <SceneBoundary onError={markFailed}>
+              <Scene
+                desk={desk}
+                hold={hold}
+                onReady={markReady}
+                onFailed={markFailed}
+                onPickUp={pickUp}
+                onNext={next}
+                onPrevious={previous}
+                onPutDown={putDown}
+                onOpen={open}
+                onFollow={follow}
+                onHover={setHover}
+                onAnchors={setAnchors}
+              />
+            </SceneBoundary>
+          </div>
+        )}
+        {live && focused && held && (
+          <p
+            aria-hidden="true"
+            className="paper-sheet absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate px-3 py-2 text-sm outline-3 outline-offset-2 outline-ring outline-solid sm:max-w-[50%]"
+          >
+            <span className="font-display font-bold tracking-[0.04em] uppercase">
+              {held.label} {front + 1}/{held.sheets.length}
+            </span>{" "}
+            {held.sheets[front].title}. Enter opens it.
+          </p>
+        )}
+        {live && held && (
+          <div className="absolute right-3 bottom-3 flex gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={front === 0}
+              onClick={previous}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={front === held.sheets.length - 1}
+              onClick={next}
+            >
+              Next
+            </Button>
+            <Button variant="secondary" size="sm" onClick={putDown}>
+              Put down
+            </Button>
+          </div>
         )}
       </div>
-      <figcaption id={descriptionId} className="sr-only">
-        <p>A desk with one stack of paper for each kind of puzzle. Each solve adds a sheet.</p>
-        <ul>
-          {describeDesk(stacks).map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </figcaption>
-    </figure>
+      <p role="status" data-desk-status className="sr-only">
+        {status}
+      </p>
+    </section>
   );
 }

@@ -157,5 +157,32 @@ test.describe("axe, signed in", () => {
         await audit(page, theme, path, true);
       });
     }
+
+    test(`${theme} / with the Desk's scene drawn and a pile held`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, "phones keep the shelves");
+      await signUp(page, uniqueEmail("a11y-desk"));
+      await audit(page, theme, "/", true);
+      const scene = page.locator("[data-desk-scene]");
+      await expect(scene).toHaveAttribute("data-desk-scene", "webgl", {
+        timeout: 45_000,
+      });
+      await page
+        .getByRole("navigation", { name: "Recommended", exact: true })
+        .getByRole("link")
+        .first()
+        .focus();
+      await expect(scene).toHaveAttribute("data-held", "recommended");
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(WCAG_TAGS)
+        .analyze();
+      expect(
+        violations
+          .filter(({ impact }) => impact === "serious" || impact === "critical")
+          .map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target.join(" ")) })),
+      ).toEqual([]);
+    });
   }
 });

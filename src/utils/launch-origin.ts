@@ -23,7 +23,7 @@ function guarded<T>(access: () => T, fallback: T): T {
 
 /** A page a puzzle is opened from: only these routes are ever stored or linked back to. */
 function isLaunchPage(path: string) {
-  return path in hubLabels || TYPE_PAGE.test(path);
+  return Object.hasOwn(hubLabels, path) || TYPE_PAGE.test(path);
 }
 
 function write(path: string | null) {
@@ -77,8 +77,11 @@ export function backTarget(
 ) {
   const own = { href: `/puzzles/${typeKey}`, label: `Back to ${typeName}` };
   if (origin === null) return own;
-  const hub = hubLabels[origin];
-  if (hub) return { href: origin, label: `Back to ${hub}` };
-  const name = typeNames[origin.slice("/puzzles/".length)];
-  return name ? { href: origin, label: `Back to ${name}` } : own;
+  if (Object.hasOwn(hubLabels, origin)) {
+    return { href: origin, label: `Back to ${hubLabels[origin]}` };
+  }
+  const key = origin.slice("/puzzles/".length);
+  return TYPE_PAGE.test(origin) && Object.hasOwn(typeNames, key)
+    ? { href: origin, label: `Back to ${typeNames[key]}` }
+    : own;
 }

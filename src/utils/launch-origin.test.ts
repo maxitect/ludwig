@@ -23,4 +23,10 @@ describe("backTarget", () => {
     expect(backTarget(null, "sudoku", "Sudoku", names)).toEqual(own);
     expect(backTarget("/puzzles/not-a-type", "sudoku", "Sudoku", names)).toEqual(own);
   });
+
+  it("never links a crafted origin that names an object property", () => {
+    const own = { href: "/puzzles/sudoku", label: "Back to Sudoku" };
+    expect(backTarget("toString", "sudoku", "Sudoku", names)).toEqual(own);
+    expect(backTarget("/puzzles/constructor", "sudoku", "Sudoku", names)).toEqual(own);
+  });
 });

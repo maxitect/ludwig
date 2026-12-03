@@ -181,6 +181,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T220](./done/T220-unwind-layout-test-flake.md) | Make the Reverse Chess unwind layout test reliable under load | — | | | done |
 | [T228](./T228-unwind-layout-test-flake-again.md) | The Reverse Chess unwind layout test still fails under gate load after T220 | — | | | todo |
 | [T237](./T237-account-menu-settings-link.md) | A Settings item in the account menu | — | | | todo |
+| [T240](./T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | todo |
 
 ## M6: Radio Times set
 

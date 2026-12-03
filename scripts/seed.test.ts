@@ -34,7 +34,7 @@ import * as defaultLookups from "../content/lookups";
 import { upsertPuzzle } from "@/lib/data/puzzle-upsert";
 import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
 import { createConfirmRemoval, seed } from "./seed";
-import { findUnchanged } from "./seed-unchanged";
+import { findUnchanged, sameContent } from "./seed-unchanged";
 import { verifyPuzzles } from "./verify-puzzles";
 
 const lookups = {
@@ -1019,6 +1019,14 @@ describe("seed skips unchanged files", () => {
     expect(summary.failures).toEqual([]);
     expect(summary.types.__fixture).toEqual({ inserted: 0, updated: 1, skipped: 1, removed: 0 });
     expect((await run()).types.__fixture.skipped).toBe(2);
+  });
+
+  it("compares objects as unordered sets but keeps the order of every other array", () => {
+    expect(sameContent({ items: [{ a: 1 }, { a: 2 }] }, { items: [{ a: 2 }, { a: 1 }] })).toBe(true);
+    expect(sameContent({ hint: undefined }, { hint: null })).toBe(true);
+    expect(sameContent({ grid: [[1, 2], [3, 4]] }, { grid: [[3, 4], [1, 2]] })).toBe(false);
+    expect(sameContent({ lines: ["a", "b"] }, { lines: ["b", "a"] })).toBe(false);
+    expect(sameContent({ at: new Date(0) }, { at: new Date(1) })).toBe(false);
   });
 
   it("repairs a stored row edited outside the seed", async () => {

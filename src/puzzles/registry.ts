@@ -117,8 +117,8 @@ export type PuzzleTypeModule<
   /**
    * Opt-in: lets `db:seed` skip a file whose puzzle is already stored. Reads every stored puzzle of
    * the type in one batch, by slug, in the shape of `contentSchema`. The seed compares it with the
-   * file in memory, treating undefined as null and arrays of objects as unordered, so a type whose
-   * object order carries meaning must put the order in a field. Without it every file is upserted.
+   * file in memory, treating undefined as null and arrays of objects as unordered (other arrays keep their
+   * order), so a type whose object order carries meaning must put the order in a field. Without it every file is upserted.
    */
   readContent?(
     database: typeof db,

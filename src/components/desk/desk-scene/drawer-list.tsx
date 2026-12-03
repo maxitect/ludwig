@@ -120,7 +120,7 @@ export function CaseFileDialog({ caseFile, onClose }: { caseFile: CaseFile | nul
           <DialogHeader>
             <p className="font-display text-sm tracking-[0.04em] uppercase">Case file</p>
             <DialogTitle className="text-2xl">{caseFile.title}</DialogTitle>
-            <DialogDescription className={cn("text-sm", caseFile.closed && "sr-only")}>
+            <DialogDescription className={cn("text-current", caseFile.closed && "sr-only")}>
               {caseFile.closed
                 ? "The police report, and the puzzles that cracked the case."
                 : "This case is open. The police report so far, and the puzzles that are leads still to follow."}

@@ -46,11 +46,17 @@ const crosswords = files
 const curated = crosswords.filter(({ daily }) => !daily).flatMap(({ answers }) => answers);
 const dailies = crosswords.flatMap(({ daily, answers }) => (daily ? [{ daily, answers }] : []));
 const anagrams = files
-  .filter(({ typeKey, meta }) => typeKey === "anagram" && meta.daily)
-  .map(({ meta, content }) => ({
-    daily: meta.daily ?? "",
-    answer: anagramContent.parse(content).answer.toUpperCase().replace(/[^A-Z]/g, ""),
-  }));
+  .filter(({ typeKey }) => typeKey === "anagram")
+  .flatMap(({ meta, content }) =>
+    meta.daily
+      ? [
+          {
+            daily: meta.daily,
+            answer: anagramContent.parse(content).answer.toUpperCase().replace(/[^A-Z]/g, ""),
+          },
+        ]
+      : [],
+  );
 
 const within = (date: string, other: string, days: number) =>
   other >= addDays(date, -days) && other <= addDays(date, days);

@@ -8,7 +8,8 @@ export class SceneBoundary extends Component<{ onError: () => void; children: Re
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
+  componentDidCatch(error: unknown) {
+    console.warn(`Desk: the scene failed (${error instanceof Error ? error.message : String(error)}); showing the shelves.`);
     this.props.onError();
   }
   render() {

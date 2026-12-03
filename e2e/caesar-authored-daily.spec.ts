@@ -3,6 +3,9 @@ import { signUp, uniqueEmail } from "./helpers/auth";
 import { setAuthoredDaily } from "./helpers/authored-daily";
 import { databaseAvailable } from "./helpers/db";
 
+/** These check the Desk's shelves, which the 3D hero replaces from `sm` up when motion is allowed. */
+test.use({ reducedMotion: "reduce" });
+
 /**
  * Two fixtures, because the catalogue and 404 reads are cached for an hour and a minute:
  * a puzzle seen as hidden would stay hidden after its date moved, so each is only ever read in one state.

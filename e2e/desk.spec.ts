@@ -8,6 +8,9 @@ import {
   typeAnagram,
 } from "./helpers/solve";
 
+/** These check the Desk's shelves, which the 3D hero replaces from `sm` up when motion is allowed. */
+test.use({ reducedMotion: "reduce" });
+
 test("the Desk lists an unfinished puzzle until it is solved", async ({
   page,
 }) => {

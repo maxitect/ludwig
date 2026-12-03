@@ -47,7 +47,7 @@ const HAND = {
   roll: (1.5 * Math.PI) / 180,
   duration: 200,
   stagger: 16,
-  peek: { right: 14, down: 10, depth: 0.004, visible: 3, fan: (0.9 * Math.PI) / 180 },
+  peek: { right: 24, down: 14, depth: 0.002, visible: 3, fan: (0.9 * Math.PI) / 180 },
   cast: 3,
 } as const;
 
@@ -115,7 +115,41 @@ type Handlers = {
   onOpen: (pile: number, sheet: number) => void;
   onFollow: (key: string) => void;
   onHover: (on: boolean) => void;
+  /** Where the piles and the held sheets are on screen (`anchorsOf`), for tests and tooling. */
+  onAnchors: (anchors: string) => void;
 };
+
+const projected = new Vector3();
+/** The held sheets' offset casts are drawing only: a press on one belongs to the sheet it falls on. */
+const noHit = () => null;
+
+/**
+ * Where the piles, the Casebook and, while a pile is held, its front sheet and the sheets either side of it are on
+ * screen, as fractions of the canvas (`key:x,y`, space-separated). Published when the scene comes to rest.
+ */
+function anchorsOf(desk: Desk, hold: Hold, groups: Map<string, Group>, camera: PerspectiveCamera) {
+  const at = (key: string, point: Vector3) => {
+    point.project(camera);
+    return `${key}:${((point.x + 1) / 2).toFixed(3)},${((1 - point.y) / 2).toFixed(3)}`;
+  };
+  const anchors = [
+    ...desk.piles.map(({ key, x, z }) => at(key, projected.set(x, TOP, z))),
+    at(CASEBOOK, projected.set(DRESSING.casebook[0], TOP + 0.04, DRESSING.casebook[2])),
+  ];
+  if (hold.pile !== null) {
+    const front = hold.fronts[hold.pile];
+    const sheet = (key: string, s: number, x: number) => {
+      const group = groups.get(`${hold.pile}:${s}`);
+      if (!group?.visible) return;
+      group.updateWorldMatrix(true, false);
+      anchors.push(at(key, group.localToWorld(projected.set(x, 0, 0))));
+    };
+    sheet("front", front, 0);
+    sheet("next", front + 1, SHEET.width / 2 - 0.004);
+    sheet("previous", front - 1, SHEET.width / 2 - 0.03);
+  }
+  return anchors.join(" ");
+}
 
 /** Every pile's sheets, posed each frame from the hold: on the desk, or in the hand. Renders only while one moves. */
 function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk; hold: Hold; palette: Palette; textures: Map<string, CanvasTexture>; sharp: Map<string, CanvasTexture>; handlers: Handlers }) {
@@ -126,6 +160,7 @@ function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk;
   const current = useRef(new Map<string, Pose>());
   const casting = useRef(new Map<string, boolean>());
   const target = useMemo(() => newPose(), []);
+  const published = useRef("");
   const holdKey = `${hold.pile}:${hold.fronts.join(",")}`;
 
   useEffect(() => {
@@ -191,6 +226,13 @@ function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk;
       });
     });
     if (moving) state.invalidate();
+    else {
+      const anchors = anchorsOf(desk, hold, groups.current, camera);
+      if (anchors !== published.current) {
+        published.current = anchors;
+        handlers.onAnchors(anchors);
+      }
+    }
   });
 
   const point = handlers.onHover;
@@ -240,7 +282,7 @@ function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk;
                   }}
                   visible={false}
                 >
-                  <mesh rotation={[-Math.PI / 2, 0, 0]}>
+                  <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={noHit}>
                     <planeGeometry args={[SHEET.width, SHEET.depth]} />
                     <meshBasicMaterial color={palette.cast} transparent opacity={palette.castOpacity} />
                   </mesh>

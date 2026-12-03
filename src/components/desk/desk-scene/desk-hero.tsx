@@ -41,6 +41,14 @@ const linkKey = (pile: number, sheet: number) => `${pile}:${sheet}`;
 const listLinkClass =
   "block truncate py-0.5 text-sm underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
+/** Whether this browser can draw WebGL at all, asked before the scene's chunk is fetched. */
+function webgl() {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  return context !== null;
+}
+
 /** A sideways drag longer than this sifts the held pile; a left drag is next. */
 const SWIPE_PX = 40;
 /** Wheel travel per sheet, and the pause before the next sheet can go, so one flick leafs one sheet. */
@@ -64,6 +72,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
   const [failed, setFailed] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
+  const [anchors, setAnchors] = useState("");
   const [hold, dispatch] = useReducer(holdReducer, desk, initialHold);
   const showScene = Scene !== null && !reduceMotion && !failed;
   const live = showScene && ready;
@@ -75,8 +84,12 @@ export function DeskHero({ desk }: { desk: Desk }) {
     if (reduceMotion || Scene || failed || !node) return;
     let current = true;
     let timer = 0;
-    const start = () =>
-      import("./desk-canvas").then(
+    const start = () => {
+      if (!webgl()) {
+        setFailed(true);
+        return;
+      }
+      return import("./desk-canvas").then(
         (module) => {
           if (current) setScene(() => module.default);
         },
@@ -84,8 +97,9 @@ export function DeskHero({ desk }: { desk: Desk }) {
           if (current) setFailed(true);
         },
       );
+    };
     const check = () => {
-      if (!timer && getComputedStyle(node).display !== "none") {
+      if (!timer && node.getClientRects().length > 0) {
         timer = window.setTimeout(start, 250);
       }
     };
@@ -188,6 +202,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
         ref={hero}
         data-desk-scene={live ? "webgl" : "static"}
         data-held={held?.key}
+        data-anchors={live ? anchors : undefined}
         className={cn(
           "relative ml-[calc(50%-50vw)] h-[clamp(22rem,62.5vw,calc(100svh-7rem))] w-screen touch-pan-y overflow-hidden border-y-2 border-border bg-card text-card-foreground",
           hover && live && "cursor-pointer",
@@ -315,6 +330,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
                 onOpen={open}
                 onFollow={follow}
                 onHover={setHover}
+                onAnchors={setAnchors}
               />
             </SceneBoundary>
           </div>
@@ -354,7 +370,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
           </div>
         )}
       </div>
-      <p role="status" className="sr-only">
+      <p role="status" data-desk-status className="sr-only">
         {status}
       </p>
     </section>

@@ -18,7 +18,7 @@ const loadScene = () => import("./board-canvas");
 const linkKey = (group: number, card: number) => `${group}:${card}`;
 
 const listLinkClass =
-  "block truncate py-1.5 text-sm underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "block truncate py-3 text-sm leading-5 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** A sideways drag longer than this browses the held card's group; a left drag is the next card. */
 const SWIPE_PX = 40;

@@ -106,7 +106,7 @@ const DRESSING = {
   pawn: [0.49, TOP, 0.235],
   bishop: [0.6, TOP, 0.22],
   note: [-0.525, TOP, 0.21],
-  nameplate: [0, TOP, -0.29],
+  nameplate: [0, TOP, -0.307],
 } as const satisfies Record<string, [number, number, number]>;
 
 /** The calendar pad pushed back off what lies under it, and how fast it goes. */

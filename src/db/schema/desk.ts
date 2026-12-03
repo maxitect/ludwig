@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
+  foreignKey,
   pgEnum,
   pgTable,
   primaryKey,
@@ -30,21 +32,6 @@ export const caseFiles = pgTable("case_files", {
   place: deskPlaceEnum("place").notNull(),
 });
 
-export const caseFileParagraphs = pgTable(
-  "case_file_paragraphs",
-  {
-    caseSlug: text("case_slug")
-      .notNull()
-      .references(() => caseFiles.slug, { onDelete: "cascade" }),
-    position: smallint("position").notNull(),
-    body: text("body").notNull(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.caseSlug, table.position] }),
-    check("case_file_paragraphs_position_check", sql`${table.position} >= 1`),
-  ],
-);
-
 /**
  * A published puzzle that is never listed and is reached from the Desk: tucked in a place of its own, or one of a case
  * file's puzzles (which lie where the case file lies).
@@ -72,6 +59,34 @@ export const hiddenPuzzles = pgTable(
       "hidden_puzzles_case_position_check",
       sql`(${table.caseSlug} is null) = (${table.casePosition} is null) and ${table.casePosition} >= 1`,
     ),
+  ],
+);
+
+export const caseFileParagraphs = pgTable(
+  "case_file_paragraphs",
+  {
+    caseSlug: text("case_slug")
+      .notNull()
+      .references(() => caseFiles.slug, { onDelete: "cascade" }),
+    position: smallint("position").notNull(),
+    body: text("body").notNull(),
+    /** Shown once the case's puzzle at this position is solved. Null with `closesCase` false: always shown. */
+    revealPosition: smallint("reveal_position"),
+    /** Shown once every puzzle in the case is solved. */
+    closesCase: boolean("closes_case").notNull().default(false),
+  },
+  (table) => [
+    primaryKey({ columns: [table.caseSlug, table.position] }),
+    check("case_file_paragraphs_position_check", sql`${table.position} >= 1`),
+    check(
+      "case_file_paragraphs_reveal_check",
+      sql`not (${table.revealPosition} is not null and ${table.closesCase})`,
+    ),
+    foreignKey({
+      name: "case_file_paragraphs_reveal_fkey",
+      columns: [table.caseSlug, table.revealPosition],
+      foreignColumns: [hiddenPuzzles.caseSlug, hiddenPuzzles.casePosition],
+    }).onDelete("cascade"),
   ],
 );
 

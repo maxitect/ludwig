@@ -81,6 +81,7 @@ export function DrawerList({
                       onClick={() => onRead(caseFile.slug)}
                     >
                       Case file: <span className="font-semibold">{caseFile.title}</span>
+                      {caseFile.closed ? ", closed" : ", open"}
                     </button>
                   </li>
                 ))}
@@ -120,7 +121,9 @@ export function CaseFileDialog({ caseFile, onClose }: { caseFile: CaseFile | nul
             <p className="font-display text-sm tracking-[0.04em] uppercase">Case file</p>
             <DialogTitle className="text-2xl">{caseFile.title}</DialogTitle>
             <DialogDescription className="sr-only">
-              The police report, and the puzzles that cracked the case.
+              {caseFile.closed
+                ? "The police report, and the puzzles that cracked the case."
+                : "This case is open. The police report so far, and the puzzles that are leads still to follow."}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3 border-y-2 border-current py-4">
@@ -132,7 +135,7 @@ export function CaseFileDialog({ caseFile, onClose }: { caseFile: CaseFile | nul
           </div>
           <section aria-labelledby={`cracked-${caseFile.slug}`} className="flex flex-col gap-2">
             <h3 id={`cracked-${caseFile.slug}`} className="font-display text-sm font-bold tracking-[0.04em] uppercase">
-              The puzzles that cracked it
+              {caseFile.closed ? "The puzzles that cracked it" : "Leads to follow"}
             </h3>
             <ol className="flex flex-col gap-1">
               {caseFile.sheets.map((sheet, index) => (

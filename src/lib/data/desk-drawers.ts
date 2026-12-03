@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { deskPlaceEnum, userSolves } from "@/db/schema";
 import { isPublished, notHidden } from "@/lib/data/puzzles";
+import { openReport } from "@/lib/desk-case";
 import { type DeskLock, type DeskProgress, isUnlocked, lockMessage } from "@/lib/desk-locks";
 
 export type DeskPlace = (typeof deskPlaceEnum.enumValues)[number];
@@ -27,9 +28,9 @@ async function getDeskContent() {
       columns: { slug: true, title: true, place: true },
       orderBy: { slug: "asc" },
       with: {
-        paragraphs: { columns: { body: true }, orderBy: { position: "asc" } },
+        paragraphs: { columns: { body: true, revealPosition: true, closesCase: true }, orderBy: { position: "asc" } },
         puzzles: {
-          columns: { casePosition: true },
+          columns: { puzzleId: true, casePosition: true },
           where: { puzzle: { RAW: isPublished } },
           orderBy: { casePosition: "asc" },
           with: { puzzle: { columns: puzzleColumns, with: withType } },
@@ -125,7 +126,11 @@ export async function getDeskDrawers(userId: string) {
         .map(({ slug, title, paragraphs, puzzles }) => ({
           slug,
           title,
-          report: paragraphs.map(({ body }) => body),
+          ...openReport(
+            paragraphs,
+            puzzles.map(({ puzzleId, casePosition }) => ({ id: puzzleId, casePosition })),
+            progress.solved,
+          ),
           sheets: puzzles.map(({ puzzle }) => sheet(puzzle)),
         })),
     };

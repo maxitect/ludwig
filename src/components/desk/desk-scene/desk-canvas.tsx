@@ -413,7 +413,7 @@ function useArt(desk: Desk, palette: Palette) {
         if (drawer.locked) continue;
         for (const caseFile of drawer.caseFiles) {
           number += 1;
-          made.set(caseKey(caseFile.slug), textureOf(await drawFolder(palette, faces, { title: caseFile.title, number })));
+          made.set(caseKey(caseFile.slug), textureOf(await drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })));
         }
         for (const sheet of drawer.sheets) {
           made.set(

@@ -135,6 +135,14 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
       /^src\/app\/(globals\.css|layout\.tsx)$/,
     ],
   ],
+  [
+    "desk-board.spec.ts",
+    [
+      /^src\/components\/(desk|three)\//,
+      /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
+      /^src\/app\/globals\.css$/,
+    ],
+  ],
 ];
 const visualSpecs = visualGuards
   .filter(([spec, guard]) =>

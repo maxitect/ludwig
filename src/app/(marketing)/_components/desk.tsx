@@ -18,6 +18,7 @@ import {
 } from "@/components/puzzle/puzzle-card";
 import { TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { DeskCharts } from "@/components/desk/desk-charts";
+import { BoardHero } from "@/components/desk/desk-scene/board-hero";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
 import { deskLayout } from "@/components/desk/desk-scene/model";
 import { StatTiles } from "@/components/desk/stat-tiles";
@@ -52,11 +53,13 @@ export async function Desk() {
     return <TitleSequence />;
   }
   const desk = await getDesk();
+  const layout = deskLayout(desk);
 
   return (
     <DeskFrame>
       <Credit level={1} top="Your desk" bottom={desk.name} />
-      <DeskHero desk={deskLayout(desk)} />
+      <DeskHero desk={layout} />
+      <BoardHero desk={layout} />
       <ContinueShelf continuing={desk.continuing} />
       <FavouritesShelf favourites={desk.favourites} />
       <TodayShelf today={desk.today} />
@@ -78,8 +81,11 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The four puzzle shelves give way to the 3D hero's piles wherever the hero shows (`scene:` in `globals.css`). */
-const pileShelfClass = "scene:hidden";
+/**
+ * The four puzzle shelves give way to the 3D hero wherever it shows: the desk from `sm` up (`scene:`), the drawing board
+ * under it (`board:`, both in `globals.css`).
+ */
+const pileShelfClass = "scene:hidden board:hidden";
 
 function Shelf({
   id,

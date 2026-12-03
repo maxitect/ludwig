@@ -282,6 +282,7 @@ User request (2026-12-02): choosing from the library is too much thinking for a 
 | [T202](./done/T202-quick-play-picker-and-route.md) | Quick play: the picker, the `pickPuzzle` action and the `/play` route | — | | | done |
 | [T203](./done/T203-quick-play-entry-points.md) | Quick play entry points: a Play button in the header, kinds on the Collection, type pages, the Desk and home-screen shortcuts | T202 | | | done |
 | [T204](./done/T204-solved-footer-play-another.md) | Solved footer: "Another crossword", one press from a solve to the next puzzle of the kind | T202 | | | done |
+| [T223](./T223-back-to-launch-and-midnight-dailies.md) | The solve page's back link returns to where the puzzle was opened, and new dailies reach their shelf at midnight | — | | | todo |
 
 ## M11: Dailies for the popular types
 
@@ -312,3 +313,4 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T217](./done/T217-desk-and-camera-spike.md) | Spike: the mid-century desk, the frontal camera, wood textures and the phone drawing board | T214 | | | done |
 | [T218](./T218-phone-drawing-board.md) | The Desk on phones: a drawing board of puzzle slide cards | T215, T217 | | | review |
 | [T219](./T219-desk-drawers-and-unlocks.md) | Desk drawers: case files, hidden puzzles and locked drawers that open with progress | T215 | ✔ | | review |
+| [T222](./T222-desk-firefox-cards-and-visual-specs.md) | Desk fixes: Firefox, smaller held sheets, walnut on Ink, scene specs out of CI, and "Another <type> puzzle" | T215 | | | todo |

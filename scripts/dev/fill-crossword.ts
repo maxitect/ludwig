@@ -65,7 +65,7 @@ const partner = (index: number) => SIZE * SIZE - 1 - index;
 
 function cellsOfPattern(white: Pattern) {
   return white.flatMap((line, row) =>
-    line.flatMap((open, col) => (open ? [{ row, col }] : [])),
+    line.flatMap((open, col) => (open ? [{ row, col, letter: "" }] : [])),
   );
 }
 
@@ -89,7 +89,7 @@ function violations(white: Pattern) {
       const key = cellKey(row + dr, col + dc);
       if (!seen.has(key) && white[row + dr]?.[col + dc]) {
         seen.add(key);
-        queue.push({ row: row + dr, col: col + dc });
+        queue.push({ row: row + dr, col: col + dc, letter: "" });
       }
     }
   }

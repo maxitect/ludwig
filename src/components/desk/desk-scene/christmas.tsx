@@ -225,7 +225,7 @@ export function EaselChristmas({ palette, art }: { palette: Palette; art: Christ
       <group position={corner} quaternion={facing}>
         <Holly palette={palette} leaves={leaves} size={2} position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} />
       </group>
-      <Parcels palette={palette} art={art} lower={[0.22, 0.12, 0.16]} upper={[0.14, 0.09, 0.12]} position={[-foot.half + 0.14, 0, foot.z + 0.08]} />
+      <Parcels palette={palette} art={art} lower={[0.22, 0.12, 0.16]} upper={[0.14, 0.09, 0.12]} position={[-foot.half + 0.13, 0, foot.z - 0.3]} />
     </>
   );
 }

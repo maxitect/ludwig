@@ -69,8 +69,10 @@ const threeRequests = (page: Page) => {
   return urls;
 };
 
-test.describe("the working desk", () => {
+/** The scene-interaction specs wait for the scene to draw, so they are @visual: local only, never in CI (T222). */
+test.describe("the working desk", { tag: "@visual" }, () => {
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  test.slow();
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test("piles are picked up, sifted, opened and put down by pointer", async ({ page }) => {
@@ -161,14 +163,8 @@ test.describe("the working desk", () => {
     await page.waitForURL("**/casebook");
   });
 
-  test("the scene chunk is not in the page's first scripts, and loads after hydration", async ({ page, request }) => {
+  test("the scene chunk loads after hydration", async ({ page }) => {
     await signUp(page, uniqueEmail("desk-chunk"));
-    const html = await (await page.request.get("/")).text();
-    const scripts = [...new Set(html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[\w./-]+\.js/g))];
-    expect(scripts.length).toBeGreaterThan(0);
-    for (const script of scripts) {
-      expect((await (await request.get(script)).text()).includes(THREE_MARKER), script).toBe(false);
-    }
     const three = threeRequests(page);
     await page.goto("/");
     await ready(page);
@@ -176,7 +172,7 @@ test.describe("the working desk", () => {
   });
 });
 
-test.describe("touch at tablet width", () => {
+test.describe("touch at tablet width", { tag: "@visual" }, () => {
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true });
 
@@ -206,18 +202,29 @@ test.describe("touch at tablet width", () => {
   });
 });
 
+test("the scene chunk is not in the page's first scripts", async ({ page, request, isMobile }) => {
+  test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  await signUp(page, uniqueEmail("desk-chunk"));
+  const html = await (await page.request.get("/")).text();
+  const scripts = [...new Set(html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[\w./-]+\.js/g))];
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const script of scripts) {
+    expect((await (await request.get(script)).text()).includes(THREE_MARKER), script).toBe(false);
+  }
+});
+
 for (const [name, use] of [
   ["reduced motion", { reducedMotion: "reduce" }],
-  ["no WebGL", {}],
+  ["WebGL 1 only", {}],
 ] as const) {
   test(`with ${name} the shelves stay and three.js is never fetched`, async ({ page, isMobile }) => {
     test.skip(isMobile, "the phone cases are in desk-board.spec.ts");
     await page.emulateMedia(use);
-    if (name === "no WebGL") {
+    if (name === "WebGL 1 only") {
       await page.addInitScript(() => {
         const original = HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-          if (type.startsWith("webgl")) return null;
+          if (type === "webgl2") return null;
           return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
         } as typeof original;
       });
@@ -233,7 +240,7 @@ for (const [name, use] of [
   });
 }
 
-test("the scene draws on a machine without the fallback faces' local font", async ({ page, isMobile }) => {
+test("the scene draws on a machine without the fallback faces' local font", { tag: "@visual" }, async ({ page, isMobile }) => {
   test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () => {

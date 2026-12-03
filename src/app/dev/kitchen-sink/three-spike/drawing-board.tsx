@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
 import { FrontalCanvas } from "@/components/three/frontal";
-import type { Palette } from "@/components/three/palette";
+import { isInk, type Palette } from "@/components/three/palette";
 import { paperRamp } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { KeyLight, Room, useWood } from "@/components/three/room";
@@ -184,8 +184,7 @@ function Cards({
 }
 
 function Scene({ palette, textures, held, duration, onPick }: { palette: Palette; textures: CanvasTexture[]; held: number | null; duration: number; onPick: (i: number) => void }) {
-  const ink = palette.room.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
-  const wood = useWood(ink ? "birch" : "walnut", "toon");
+  const wood = useWood("walnut", "toon", isInk(palette));
   return (
     <>
       <KeyLight soft={false} />

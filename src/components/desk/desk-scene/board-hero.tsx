@@ -28,7 +28,7 @@ const SWIPE_PX = 40;
  * list of real links per group, which the scene presents; the WebGL chunk loads only once the hero is displayed (under
  * `sm`, with scripting and motion, `board:` in `globals.css`), after hydration. Until its first frame the lists show.
  * Taking a card adds a history entry, so the system back gesture puts it back. If WebGL fails the hero marks itself
- * failed and the page's shelves come back.
+ * failed, with the reason in `data-desk-failed`, and the page's shelves come back.
  */
 export function BoardHero({ desk }: { desk: Desk }) {
   const reduceMotion = useReduceMotion();
@@ -37,7 +37,7 @@ export function BoardHero({ desk }: { desk: Desk }) {
   const links = useRef(new Map<string, HTMLAnchorElement>());
   const pushed = useRef(false);
   const swipe = useRef<number | null>(null);
-  const { Scene, failed, markFailed } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion);
   const [ready, setReady] = useState(false);
   const [focused, setFocused] = useState(false);
   const [anchors, setAnchors] = useState("");
@@ -146,7 +146,7 @@ export function BoardHero({ desk }: { desk: Desk }) {
     <section
       aria-labelledby="board-hero-title"
       className="hidden board:block"
-      data-desk-failed={failed ? "" : undefined}
+      data-desk-failed={failed ?? undefined}
     >
       <h2 id="board-hero-title" className="sr-only">
         On your drawing board
@@ -242,12 +242,12 @@ export function BoardHero({ desk }: { desk: Desk }) {
         </div>
         {showScene && (
           <div aria-hidden="true" className={cn("absolute inset-0", !ready && "invisible")}>
-            <SceneBoundary onError={markFailed}>
+            <SceneBoundary onError={sceneFailed}>
               <Scene
                 desk={desk}
                 board={board}
                 onReady={markReady}
-                onFailed={markFailed}
+                onFailed={contextLost}
                 onTake={take}
                 onNext={next}
                 onPrevious={previous}

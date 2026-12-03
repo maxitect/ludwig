@@ -3,7 +3,7 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import type { Texture } from "three";
-import type { Palette } from "./palette";
+import { isInk, type Palette } from "./palette";
 import { Block } from "./solid";
 import { endGrain, loadWood, type Species, type Treatment, woodMaterials } from "./wood";
 
@@ -16,8 +16,7 @@ const SKIRTING = 0.075;
 
 /** The colour a shadow takes on a surface: `--cast` on Paper; on Ink `--cast` is light, so a shadow there is ink. */
 export function shadeOf(palette: Palette) {
-  const dark = palette.room.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
-  return dark ? { colour: palette.line, opacity: 0.55 } : { colour: palette.cast, opacity: palette.castOpacity };
+  return isInk(palette) ? { colour: palette.line, opacity: 0.55 } : { colour: palette.cast, opacity: palette.castOpacity };
 }
 
 function Catcher({ palette, scale = 1 }: { palette: Palette; scale?: number }) {
@@ -81,7 +80,7 @@ export function KeyLight({ soft = false }: { soft?: boolean }) {
  * Loads a species, builds its end grain and the two materials for a treatment, and sets the GPU's best anisotropy.
  * A texture that does not load is thrown to the scene's error boundary, so the page's fallback shows.
  */
-export function useWood(species: Species, treatment: Treatment = "toon") {
+export function useWood(species: Species, treatment: Treatment = "toon", ink = false) {
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const [maps, setMaps] = useState<{ species: Species; long: Texture; end: Texture } | null>(null);
@@ -105,7 +104,7 @@ export function useWood(species: Species, treatment: Treatment = "toon") {
     };
   }, [species, gl]);
   useEffect(() => () => maps?.end.dispose(), [maps]);
-  const materials = useMemo(() => (maps ? woodMaterials(maps.long, maps.end, treatment) : null), [maps, treatment]);
+  const materials = useMemo(() => (maps ? woodMaterials(maps.long, maps.end, treatment, ink) : null), [maps, treatment, ink]);
   useEffect(() => {
     invalidate();
     return () => materials?.forEach((material) => material.dispose());

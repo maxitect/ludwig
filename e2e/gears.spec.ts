@@ -55,6 +55,9 @@ test(
     await scrubToConvergence(page, puzzle.convergence);
     await expect(page.getByTestId("seeing-count")).toHaveText("1");
     await accuse(page, puzzle);
+    await expect(
+      page.getByTestId("solved-footer").getByRole("link", { name: "Another gears puzzle" }),
+    ).toHaveAttribute("href", "/play/gears");
   },
 );
 

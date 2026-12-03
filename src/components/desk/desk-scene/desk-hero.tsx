@@ -28,7 +28,8 @@ const WHEEL = { travel: 40, rest: 160 } as const;
  * The Desk's hero: the player's piles on a 3D desk. It renders a labelled list of real links per pile, which the
  * scene presents; the WebGL chunk loads only once the hero is displayed (from `sm`, with scripting and motion,
  * `scene:` in `globals.css`), after hydration. Until its first frame is drawn the lists show instead. If WebGL fails
- * the hero marks itself failed and the page's shelves come back.
+ * the hero marks itself failed, with the reason (`webgl2`, `chunk`, `scene` or `context-lost`) in `data-desk-failed`,
+ * and the page's shelves come back.
  */
 export function DeskHero({ desk }: { desk: Desk }) {
   const reduceMotion = useReduceMotion();
@@ -37,7 +38,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
   const links = useRef(new Map<string, HTMLAnchorElement>());
   const quietFocus = useRef(false);
   const swipe = useRef<number | null>(null);
-  const { Scene, failed, markFailed } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion);
   const [ready, setReady] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
@@ -127,7 +128,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
     <section
       aria-labelledby="desk-hero-title"
       className="hidden scene:block"
-      data-desk-failed={failed ? "" : undefined}
+      data-desk-failed={failed ?? undefined}
     >
       <h2 id="desk-hero-title" className="sr-only">
         On your desk
@@ -251,12 +252,12 @@ export function DeskHero({ desk }: { desk: Desk }) {
             aria-hidden="true"
             className={cn("absolute inset-0", !ready && "invisible")}
           >
-            <SceneBoundary onError={markFailed}>
+            <SceneBoundary onError={sceneFailed}>
               <Scene
                 desk={desk}
                 hold={hold}
                 onReady={markReady}
-                onFailed={markFailed}
+                onFailed={contextLost}
                 onPickUp={pickUp}
                 onNext={next}
                 onPrevious={previous}

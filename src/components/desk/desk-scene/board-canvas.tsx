@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
 import { fovOf, FrontalRig } from "@/components/three/frontal";
-import type { Palette } from "@/components/three/palette";
+import { isInk, type Palette } from "@/components/three/palette";
 import { paperRamp } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { KeyLight, Room, useWood } from "@/components/three/room";
@@ -376,8 +376,7 @@ function Scene({
   handlers: BoardHandlers;
   onReady: () => void;
 }) {
-  const ink = palette.room.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
-  const wood = useWood(ink ? "birch" : "walnut");
+  const wood = useWood("walnut", "toon", isInk(palette));
   const faces = useMemo(() => readFaces(), []);
   const invalidate = useThree((state) => state.invalidate);
   const group = desk.piles[board.group];

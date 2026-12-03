@@ -42,7 +42,7 @@ export const content = {
   clues: [
     { direction: "across", row: 0, col: 0, clueText: "Breaks to pieces", segments: [7] },
     { direction: "down", row: 0, col: 0, clueText: "Petty ill feeling", segments: [5] },
-    { direction: "down", row: 0, col: 1, clueText: "Human male", segments: [3] },
+    { direction: "down", row: 0, col: 1, clueText: "Adult fellow", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Word joining two others", segments: [3] },
     { direction: "down", row: 0, col: 6, clueText: "Brushed clean", segments: [5] },
     { direction: "across", row: 1, col: 0, clueText: "Pot for the hob", segments: [3] },

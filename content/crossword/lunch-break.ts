@@ -68,7 +68,7 @@ export const content = {
     { direction: "down", row: 7, col: 10, clueText: "Otherwise, as a threat", segments: [4] },
     { direction: "across", row: 8, col: 0, clueText: "Signify", segments: [6] },
     { direction: "across", row: 8, col: 8, clueText: "Sardine tin filler", segments: [3] },
-    { direction: "across", row: 9, col: 6, clueText: "Clumps", segments: [5] },
+    { direction: "across", row: 9, col: 6, clueText: "Chunks", segments: [5] },
     { direction: "across", row: 10, col: 0, clueText: "Pricey place to stay", segments: [5] },
   ],
 } satisfies Content;

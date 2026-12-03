@@ -7480,7 +7480,7 @@ Across
 - 18. Actor's character (4): **ROLE**
 - 21. Signify (6): **DENOTE**
 - 22. Sardine tin filler (3): **OIL**
-- 23. Clumps (5): **LUMPS**
+- 23. Chunks (5): **LUMPS**
 - 24. Pricey place to stay (5): **HOTEL**
 
 Down
@@ -11698,7 +11698,7 @@ Across
 - 6. Tadpole's grown-up form (4): **FROG**
 - 9. Bridge's length (4): **SPAN**
 - 11. Sweethearts (6): **LOVERS**
-- 13. Hundred runs, in cricket (3): **TON**
+- 13. Heavy imperial unit (3): **TON**
 - 14. Is in debt to (4): **OWES**
 - 16. Greet with a hand (4): **WAVE**
 - 18. Overacting actor (3): **HAM**
@@ -11723,7 +11723,7 @@ Down
 - 16. Castle defences (5): **WALLS**
 - 17. Through, as a stop on the route (3): **VIA**
 - 18. Time between three and four, say (4): **HOUR**
-- 19. Fox-hunt gathering (4): **MEET**
+- 19. Bump into (4): **MEET**
 
 ## 2027-07-17: Helter Skelter
 
@@ -17580,7 +17580,7 @@ Across
 - 20. Logical thinking (9): **REASONING**
 - 23. Being revered in a shrine (5): **DEITY**
 - 24. Principle laid down by an authority (4): **RULE**
-- 25. Select at the polls (5): **ELECT**
+- 25. Vote in (5): **ELECT**
 - 26. The one here (4): **THIS**
 
 Down
@@ -17798,7 +17798,7 @@ Across
 Down
 
 - 1. Petty ill feeling (5): **SPITE**
-- 2. Human male (3): **MAN**
+- 2. Adult fellow (3): **MAN**
 - 3. Word joining two others (3): **AND**
 - 4. Brushed clean (5): **SWEPT**
 - 6. Say aye (3): **YES**

@@ -70,7 +70,7 @@ export const content = {
     { direction: "down", row: 7, col: 9, clueText: "Collar fits round it", segments: [4] },
     { direction: "across", row: 8, col: 0, clueText: "Being revered in a shrine", segments: [5] },
     { direction: "across", row: 8, col: 6, clueText: "Principle laid down by an authority", segments: [4] },
-    { direction: "across", row: 9, col: 6, clueText: "Select at the polls", segments: [5] },
+    { direction: "across", row: 9, col: 6, clueText: "Vote in", segments: [5] },
     { direction: "across", row: 10, col: 2, clueText: "The one here", segments: [4] },
   ],
 } satisfies Content;

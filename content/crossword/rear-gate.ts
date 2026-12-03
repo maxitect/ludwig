@@ -2,8 +2,8 @@ import type { ContentMeta } from "../../scripts/content-files";
 import type { Content } from "../../src/puzzles/crossword/schema";
 
 export const meta = {
-  slug: "back-passage",
-  title: "Back Passage",
+  slug: "rear-gate",
+  title: "Rear Gate",
   difficulty: 3,
   daily: "2027-09-24",
 } satisfies ContentMeta;

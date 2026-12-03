@@ -305,8 +305,8 @@ User question (2026-12-03): how do the Christmas puzzles (the Snowed-In Case tra
 
 ## Recommendation
 
-1. **The trail is one object: the case's own file.** A manila wallet, a little larger than the drawer case files, tied with red cord, lying on the desk's front right corner. On the easel it stands on the floor between the front legs, leaning on the cross rail, cover out. Its cover is a typed hotel label: HOLLIN MOOR HOTEL · ROOM 12 over THE SNOWED-IN CASE, seven ruled boxes (one per step: a ruled diagonal for a step not out yet, empty for one out and unsolved, a red tick for one solved) and one line of state. The papers inside thicken by a sheet per solved step. Pressing it, or its link in the hero's list, opens `/snowed-in`, which is already the case file (T185); the Desk does not repeat the steps or the facts.
-2. **A Christmas dressing of two things, in the house's own materials:** a sprig of holly by the nameplate, its leaves cut in ink and its berries the one red, and two parcels under the desk wrapped in pages of a crossword and tied with red cord, one tagged JOHN. On the easel the sprig is pinned at the board's top right corner and the parcels stand by the left leg. Nothing else.
+1. **The trail is one object: the case's own file.** A manila wallet, a little larger than the drawer case files, tied once front to back with red cord (over the bare manila right of the label, the bow halfway down, so the cord never sits on the label's border and reads as cord), lying on the desk's front right corner. On the easel it stands on the floor between the front legs, leaning on the cross rail, cover out. Its cover is a typed hotel label: HOLLIN MOOR HOTEL · ROOM 12 over THE SNOWED-IN CASE, seven ruled boxes (one per step: a ruled diagonal for a step not out yet, empty for one out and unsolved, a red tick for one solved) and one line of state. The papers inside thicken by a sheet per solved step. Pressing it, or its link in the hero's list, opens `/snowed-in`, which is already the case file (T185); the Desk does not repeat the steps or the facts.
+2. **A Christmas dressing of two things, in the house's own materials:** a sprig of holly by the nameplate, its leaves cut in ink with a paper-shade edge and midrib and its berries the one red, and two parcels under the desk wrapped in a newspaper's crossword page (grid, clue numbers, clue columns) and tied with red cord, one tagged JOHN. On the easel the sprig is pinned at the board's top right corner and the parcels stand in front of the left leg's foot. Nothing else.
 3. **Ship the dressing first and alone** (T238, by 10 December), then the trail's file (T239, by 15 December). Each is small, each is gated by dates in config, and neither touches the trail's puzzles, dates or rules.
 
 | | Paper | Ink |
@@ -354,12 +354,12 @@ Not recommended:
 
 | Piece | Model | Where | Why it passes |
 |---|---|---|---|
-| Holly | Three leaves extruded from a prickled outline (100 mm at the desk's scale), filled in ink with a hairline edge in `paper-shade`; three turned berries in `ludwig-red` with the 2 px hull | On the top, left of the nameplate, behind the Continue pile | An engraver's holly, not a painted one: no green anywhere. The berries are the only new red |
-| Parcels | Two rounded boxes (260 x 110 x 190 and 150 x 80 x 120 mm) wrapped in a crossword page (a 13-cell grid with symmetric black squares, laid on with box-projected UVs so every face has square cells), hulled, tied with red cord and a bow; a paper tag on the lower one | On the floor in the kneehole, between the legs | Wrapping cut from a crossword is the house's own motif and the room's one joke. The floor under the desk is empty and holds nothing pressable |
+| Holly | Three leaves fanned from one node, each an elliptical blade with concave scallops between four spines a side (100 mm at the desk's scale), lifted at the tip and turned on its midrib so each takes a different band; filled in ink with a hairline edge and a midrib in `paper-shade`; three turned berries in `ludwig-red` with the 2 px hull, apart enough to read as three | On the top, left of the nameplate, behind the Continue pile | An engraver's holly, not a painted one: no green anywhere. The berries are the only new red |
+| Parcels | Two rounded boxes (260 x 110 x 190 and 150 x 80 x 120 mm) wrapped in a newspaper's crossword page (a blocked 15 x 15 grid with clue numbers, no light shorter than three, and the clues set in columns beside and below it; 12 mm cells, laid on with box-projected UVs so every face has square cells), hulled, tied with red cord and a bow; a paper tag on the lower one | On the floor in the kneehole, between the legs | Wrapping cut from a crossword is the house's own motif and the room's one joke. The floor under the desk is empty and holds nothing pressable |
 
 Rejected: snow at a window (the room has no window, and the frame shows only 170 mm of wall, where the page's heading sits); a tree or a wreath (the only green would be off-token, and ink-black foliage at that size reads as a hole); a paper chain (it crosses the heading's band at the top of the frame); tinsel, baubles, snow, glitter and lights (clip art, and lights would glow). Nothing moves: the dressing is static geometry drawn with the rest, so the frame loop is unchanged.
 
-**Nothing hides a pile, a drawer or a button.** The holly lies in the strip between the back row of piles and the wall. The parcels are below the top, between the pedestals and under no drawer, and in the drawer views (8 and 36 degrees) they are below the frame. The easel's parcels stand outside the left leg.
+**Nothing hides a pile, a drawer or a button.** The holly lies in the strip between the back row of piles and the wall. The parcels are below the top, between the pedestals and under no drawer, and in the drawer views (8 and 36 degrees) they are below the frame. The easel's parcels stand in front of the left leg's foot, below the board and clear of the file.
 
 ## Budget
 
@@ -368,12 +368,12 @@ Measured in the prototype (`gl.info` of the last frame, shadow pass included; `.
 | | Desk triangles | Desk draw calls | Easel triangles | Easel draw calls |
 |---|---|---|---|---|
 | Today | 117,150 | 508 | 18,012 | 90 |
-| + trail file | +1,838 | +23 | +1,838 | +23 |
-| + dressing | +6,470 | +47 | +6,470 | +47 |
+| + trail file | +1,742 | +20 | +1,742 | +20 |
+| + dressing | +7,436 | +50 | +7,436 | +50 |
 
-- **Textures** are drawn at load like every sheet, so nothing more goes over the wire: the cover at 640 x 480 (1.6 MB on the GPU with mipmaps), the wrapping at 600 x 600 (1.9 MB), the tag at 160 x 96. The wrapping is drawn only in season.
-- **Code:** both pieces' models and art are 8.0 KB minified, 3.5 KB gzipped (esbuild, `three` and React external): 1.5 % of the scene's 240 KB chunk.
-- **One chunk, not two.** A chunk fetched only in season would save 3.5 KB for eleven months, at the cost of a second request after the scene's own and the dressing popping in after the first frame. Keep it in the desk and board chunks, unmounted out of season.
+- **Textures** are drawn at load like every sheet, so nothing more goes over the wire: the cover at 640 x 480 (1.6 MB on the GPU with mipmaps), the wrapping at 1024 x 1024 (5.6 MB), the tag at 160 x 96. The wrapping is drawn only in season.
+- **Code:** both pieces' models and art are 9.6 KB minified, 4.2 KB gzipped (esbuild, `three` and React external): under 2 % of the scene's 240 KB chunk.
+- **One chunk, not two.** A chunk fetched only in season would save 4.2 KB for eleven months, at the cost of a second request after the scene's own and the dressing popping in after the first frame. Keep it in the desk and board chunks, unmounted out of season.
 
 ## Date plan
 

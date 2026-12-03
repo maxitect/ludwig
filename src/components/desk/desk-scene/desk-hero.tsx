@@ -198,7 +198,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
         data-open={drawers.open ?? undefined}
         data-anchors={live ? anchors : undefined}
         className={cn(
-          "relative ml-[calc(50%-50vw)] h-[clamp(22rem,62.5vw,calc(100svh-7rem))] w-screen touch-pan-y overflow-hidden border-y-2 border-border bg-card text-card-foreground",
+          "relative ml-[calc(50%-50vw)] h-[clamp(22rem,62.5vw,calc(100svh-var(--site-header)))] w-screen touch-pan-y overflow-hidden border-b-2 border-border bg-card text-card-foreground",
           hover && live && "cursor-pointer",
         )}
         onPointerDown={(event) => {
@@ -214,7 +214,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
         <div
           ref={lists}
           className={cn(
-            "mx-auto grid h-full max-w-5xl content-center gap-4 px-4 sm:grid-cols-2 sm:px-8 lg:grid-cols-4",
+            "mx-auto grid h-full max-w-5xl content-center gap-4 px-4 pt-24 pb-4 sm:grid-cols-2 sm:px-8 lg:grid-cols-4",
             live && "pointer-events-none opacity-0",
           )}
           onFocus={() => setFocused(true)}

@@ -3,7 +3,7 @@ import type { getDesk } from "@/lib/data/desk";
 type DeskData = Awaited<ReturnType<typeof getDesk>>;
 export type DeskInput = Pick<
   DeskData,
-  "continuing" | "today" | "week" | "recommended" | "stats" | "drawers"
+  "name" | "continuing" | "today" | "week" | "recommended" | "stats" | "drawers"
 >;
 
 /** One place on the Desk as the server sent it: a locked drawer carries its message and nothing else. */
@@ -50,6 +50,8 @@ export type Pile = {
 };
 
 export type Desk = {
+  /** The player's display name, engraved on the desk's nameplate. */
+  name: string;
   piles: Pile[];
   drawers: Drawer[];
   /** Sheets in the out-tray: the solved count, capped. */
@@ -124,6 +126,7 @@ export function deskLayout(input: DeskInput): Desk {
   const filled = PILES.filter(({ key }) => sheets[key].length > 0);
   const slots = SLOTS[filled.length] ?? [];
   return {
+    name: input.name,
     piles: filled.map(({ key, label }, index) => ({
       key,
       label,

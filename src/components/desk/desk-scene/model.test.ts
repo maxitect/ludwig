@@ -18,6 +18,7 @@ const puzzle = (n: number, typeKey = "sudoku") => ({
 });
 
 const input = (overrides: Partial<DeskInput> = {}): DeskInput => ({
+  name: "Ada Lovelace",
   continuing: [
     {
       lastSavedAt: new Date("2026-12-02T10:00:00Z"),

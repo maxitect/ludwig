@@ -6,21 +6,22 @@ import {
   BackSide,
   BoxGeometry,
   BufferGeometry,
-  type CanvasTexture,
+  DoubleSide,
   CylinderGeometry,
   EdgesGeometry,
   ExtrudeGeometry,
+  LessDepth,
   type Group,
   type Material,
   Path,
   Shape,
-  TorusGeometry,
+  ShapeGeometry,
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Palette } from "./palette";
-import { hullGeometry, Inked, OUTLINE_PX, paperRamp } from "./props";
-import { toonGradient } from "./solid";
+import { hullGeometry, Inked, OUTLINE_PX, turnedRamp } from "./props";
+import { KEY_LIGHT } from "./room";
 import { AXIS, grainUV } from "./wood";
 import { useZoom } from "./zoom";
 
@@ -83,12 +84,11 @@ export const DRAWER_INSIDE = {
 } as const;
 
 /**
- * What one drawer carries beyond its wood: a lock on a top drawer (`locked` hangs a tag from the keyhole, `keyed` leaves
- * the key in it), a counter that rattles it once per change, a press handler and the things lying inside it.
+ * What one drawer carries beyond its wood: a lock on a top drawer (`locked` leaves its keyhole empty, `keyed` leaves the
+ * key in it), a counter that rattles it once per change, a press handler and the things lying inside it.
  */
 export type DrawerDressing = {
   lock?: "locked" | "keyed";
-  tag?: CanvasTexture;
   rattle?: number;
   onPress?: (event: ThreeEvent<MouseEvent>) => void;
   onHover?: (on: boolean) => void;
@@ -249,9 +249,13 @@ function escutcheonGeometry() {
   return new ExtrudeGeometry(shape, { depth: 0.0008, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 2, curveSegments: 16 });
 }
 
+/** The keyhole's round, above the escutcheon's centre, where a key's pipe goes in; and the plate's face, in front of its back. */
+const KEYHOLE_ROUND = 0.0035;
+const PLATE_FACE = 0.0014;
+
 function keyholeGeometry() {
   const shape = new Shape();
-  shape.absarc(0, 0.0035, 0.0023, -Math.PI / 2 + 0.6, (3 * Math.PI) / 2 - 0.6, false);
+  shape.absarc(0, KEYHOLE_ROUND, 0.0023, -Math.PI / 2 + 0.6, (3 * Math.PI) / 2 - 0.6, false);
   shape.lineTo(-0.0019, -0.007);
   shape.lineTo(0.0019, -0.007);
   shape.closePath();
@@ -330,18 +334,15 @@ function Drawer({
       <Board size={[w - 0.024, 0.006, D.length]} at={[0, boxY - boxH / 2 + 0.003, -D.front - D.length / 2]} grain="x" crease={false} hull={false} />
       {keyhole && (
         <group position={[keyhole * DESK.escutcheon.from, h / 2 - 0.024, 0.0006]}>
-          <mesh geometry={plate}>
-            <meshToonMaterial color={palette.sheetShade} gradientMap={toonGradient()} />
-          </mesh>
-          <lineSegments>
-            <edgesGeometry args={[plate, 40]} />
-            <lineBasicMaterial color={palette.line} />
-          </lineSegments>
+          <Inked geometry={plate} colour={palette.sheetShade} line={palette.line} receive={false} cast={false} />
           <mesh geometry={key} position={[0, 0, 0.0021]}>
             <meshBasicMaterial color={palette.line} />
           </mesh>
-          {dressing?.lock === "keyed" && <Key palette={palette} />}
-          {dressing?.lock === "locked" && <Tag palette={palette} label={dressing.tag} />}
+          {dressing?.lock === "keyed" && (
+            <group position={[0, KEYHOLE_ROUND, PLATE_FACE]}>
+              <Key palette={palette} />
+            </group>
+          )}
         </group>
       )}
       {dressing?.contents}
@@ -349,67 +350,123 @@ function Drawer({
   );
 }
 
-/** A small steel key left in an open lock: the shank in the keyhole and the bow standing out towards the player. */
-function Key({ palette }: { palette: Palette }) {
-  const parts = useMemo(
-    () => ({
-      shank: new CylinderGeometry(0.0021, 0.0021, 0.018, 12).rotateX(Math.PI / 2).translate(0, 0.002, 0.009),
-      collar: new CylinderGeometry(0.0034, 0.0034, 0.003, 16).rotateX(Math.PI / 2).translate(0, 0.002, 0.0175),
-      bow: new TorusGeometry(0.0082, 0.002, 10, 32).translate(0, 0.0125, 0.0185),
-    }),
-    [],
-  );
-  useEffect(() => () => Object.values(parts).forEach((geometry) => geometry.dispose()), [parts]);
-  const common = { colour: palette.sheetShade, line: palette.line, receive: false, cast: false, outline: "hull" as const };
-  return (
-    <group>
-      <Inked {...common} geometry={parts.shank} />
-      <Inked {...common} geometry={parts.collar} />
-      <Inked {...common} geometry={parts.bow} />
-    </group>
-  );
+/**
+ * A nickel drawer key left in an unlocked lock, in metres from the keyhole's round: the pipe comes straight out of the
+ * keyhole towards the player, a shoulder stops it, and the flat oval bow (pierced for a ring) is turned a quarter from
+ * the slot, lying level as a key does once it has opened the lock. The bit is inside the lock.
+ */
+const KEY = {
+  pipe: 0.0024,
+  reach: 0.0075,
+  shoulder: 0.0036,
+  collar: 0.0016,
+  bow: { width: 0.0215, length: 0.018, thickness: 0.0022, neck: 0.0027, hole: 0.0046, bevel: 0.0004 },
+} as const;
+
+/** The strength of the key's shadow on the wood and plate, about the toon ramp's shaded band. */
+const KEY_SHADOW = 0.42;
+
+/** Where the bow starts along the pipe, overlapping the shoulder so the joint closes. */
+const BOW_FROM = KEY.reach + KEY.collar - 0.0004;
+
+/** The bow's outline: its neck at v = 0 and its far end towards +v. */
+function bowShape() {
+  const { width, length, neck, hole } = KEY.bow;
+  const [rx, ry] = [width / 2, length / 2];
+  const centre = ry + 0.0035;
+  const meet = Math.acos(neck / 2 / rx);
+  const shape = new Shape();
+  shape.moveTo(-neck / 2, 0);
+  shape.lineTo(neck / 2, 0);
+  shape.absellipse(0, centre, rx, ry, -meet, Math.PI + meet, false, 0);
+  shape.lineTo(-neck / 2, 0);
+  shape.holes.push(new Path().absarc(0, centre, hole, 0, Math.PI * 2, true));
+  return shape;
 }
 
-const TAG = { width: 0.04, height: 0.05, thickness: 0.0006, drop: 0.007, cut: 0.009 } as const;
+/** A stamped line around the bow's top face, just inside its edge. */
+function bowGroove() {
+  const { width, length, thickness } = KEY.bow;
+  const [rx, ry] = [width / 2 - 0.0014, length / 2 - 0.0014];
+  const centre = length / 2 + 0.0035;
+  const points = Array.from({ length: 48 }, (_, i) => {
+    const a = (i / 48) * Math.PI * 2;
+    return new Vector3(rx * Math.cos(a), thickness / 2 + 0.00003, BOW_FROM + centre + ry * Math.sin(a));
+  });
+  return new BufferGeometry().setFromPoints(points);
+}
 
-/** A paper luggage tag tied to a locked drawer's keyhole, printed `LOCKED`: the lock is seen before it is tried. */
-function Tag({ palette, label }: { palette: Palette; label?: CanvasTexture }) {
-  const { width: w, height: h, thickness: t, drop, cut } = TAG;
-  const parts = useMemo(() => {
+/** The bow as a flat plate in the xz plane, starting at `BOW_FROM` and reaching towards +z. */
+function bowGeometry() {
+  const { thickness, bevel } = KEY.bow;
+  return new ExtrudeGeometry(bowShape(), {
+    depth: thickness - 2 * bevel,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 2,
+    curveSegments: 40,
+  })
+    .translate(0, 0, -thickness / 2 + bevel)
+    .rotateX(Math.PI / 2)
+    .translate(0, 0, BOW_FROM);
+}
+
+/**
+ * The key's hard shadow on the plate and the drawer front (z = 0), cast down along the key light: a point `z` out from
+ * the face falls `z` times the light's slope below itself. Drawn as a shape, since the shadow map is too coarse for a
+ * part this small and breaks it into blocks.
+ */
+function keyShadowGeometry() {
+  const slope = KEY_LIGHT[1] / KEY_LIGHT[2];
+  const { thickness } = KEY.bow;
+  const bow = new ShapeGeometry(bowShape(), 40);
+  const position = bow.getAttribute("position");
+  for (let i = 0; i < position.count; i++) {
+    position.setY(i, thickness / 2 - (BOW_FROM + position.getY(i)) * slope);
+  }
+  const stem = (radius: number, from: number, to: number) => {
+    const [top, bottom] = [-from * slope, -to * slope];
     const shape = new Shape();
-    shape.moveTo(-w / 2, -h);
-    shape.lineTo(w / 2, -h);
-    shape.lineTo(w / 2, -cut);
-    shape.lineTo(w / 2 - cut, 0);
-    shape.lineTo(-w / 2 + cut, 0);
-    shape.lineTo(-w / 2, -cut);
+    shape.absarc(0, top, radius, 0, Math.PI, false);
+    shape.absarc(0, bottom, radius, Math.PI, Math.PI * 2, false);
     shape.closePath();
-    shape.holes.push(new Path().absarc(0, -0.006, 0.0022, 0, Math.PI * 2, true));
-    const body = new ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 12 });
-    const knot = new Vector3(-0.002, -drop * 0.55, 0.0026);
-    const string = new BufferGeometry().setFromPoints([
-      new Vector3(0, -0.006, 0.0022),
-      knot,
-      knot,
-      new Vector3(0, -drop - 0.006 + 0.0015, t + 0.0012),
-    ]);
-    return { body, string };
-  }, [w, h, t, drop, cut]);
+    return new ShapeGeometry(shape, 16);
+  };
+  return [bow, stem(KEY.pipe, 0, KEY.reach), stem(KEY.shoulder, KEY.reach, KEY.reach + KEY.collar)];
+}
+
+function Key({ palette }: { palette: Palette }) {
+  const parts = useMemo(() => {
+    const along = (geometry: BufferGeometry, from: number, length: number) =>
+      geometry.rotateX(Math.PI / 2).translate(0, 0, from + length / 2);
+    return {
+      pipe: along(new CylinderGeometry(KEY.pipe, KEY.pipe, KEY.reach, 24), 0, KEY.reach),
+      collar: along(new CylinderGeometry(KEY.shoulder, KEY.shoulder, KEY.collar, 24), KEY.reach, KEY.collar),
+      bow: bowGeometry(),
+      groove: bowGroove(),
+    };
+  }, []);
+  const shadow = useMemo(() => keyShadowGeometry(), []);
   useEffect(() => () => Object.values(parts).forEach((geometry) => geometry.dispose()), [parts]);
+  useEffect(() => () => shadow.forEach((geometry) => geometry.dispose()), [shadow]);
+  const common = { colour: palette.sheetShade, line: palette.line, receive: false, cast: false, ramp: turnedRamp() };
   return (
     <group>
-      <lineSegments geometry={parts.string}>
-        <lineBasicMaterial color={palette.line} />
-      </lineSegments>
-      <group position={[0, -drop, 0.0016]} rotation={[0, 0, 0.07]}>
-        <Inked geometry={parts.body} colour={palette.sheet} line={palette.line} outline="edges" receive={false} ramp={paperRamp()} />
-        {label && (
-          <mesh position={[0, -h / 2 - 0.004, t + 0.0002]}>
-            <planeGeometry args={[w - 0.004, h - 0.016]} />
-            <meshToonMaterial map={label} gradientMap={paperRamp()} />
+      {/* One plane, depth-tested strictly, so where the parts' shadows overlap they darken once. */}
+      <group position={[0, 0, 0.0002]}>
+        {shadow.map((geometry) => (
+          <mesh key={geometry.uuid} geometry={geometry} renderOrder={1}>
+            <meshBasicMaterial color={palette.line} transparent opacity={KEY_SHADOW} depthFunc={LessDepth} side={DoubleSide} />
           </mesh>
-        )}
+        ))}
       </group>
+      <Inked {...common} geometry={parts.pipe} outline="hull" />
+      <Inked {...common} geometry={parts.collar} outline="hull" />
+      <Inked {...common} geometry={parts.bow} />
+      <lineLoop geometry={parts.groove}>
+        <lineBasicMaterial color={palette.line} />
+      </lineLoop>
     </group>
   );
 }

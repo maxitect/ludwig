@@ -1,6 +1,7 @@
 import type { Palette } from "@/components/three/palette";
 import { rasterise } from "@/components/three/rasterise";
 import type { Sheet } from "./model";
+import { plateLayout } from "./nameplate";
 
 /** A sheet's layout in CSS pixels at 1x (the 4:3 of `SHEET`); textures are drawn at a multiple of this. */
 const CSS = { width: 256, height: 192, pad: 10, art: { gap: 6, bottom: 162 }, footer: 177 } as const;
@@ -185,6 +186,64 @@ export function drawLabel(
     c.font = `700 ${line.size}px ${faces.display}`;
     c.fillText(line.text, width / 2, line.y);
   }
+  return canvas;
+}
+
+/** Texture pixels per millimetre of the nameplate, and the engraving's tracking and leading in em. */
+const PLATE_PX = 6;
+const TRACKING = 0.08;
+const LEADING = 1.18;
+
+/**
+ * The nameplate's nickel face, `plate` metres: the player's name engraved in the display face, tracked out and set by
+ * `plateLayout` (one line, or two for a long name, never cut), inside an engraved rule, with a screw at each end.
+ */
+export async function drawNameplate(palette: Palette, faces: Faces, name: string, plate: { width: number; height: number }) {
+  const mm = (value: number) => value * PLATE_PX;
+  const [width, height] = [mm(plate.width * 1000), mm(plate.height * 1000)];
+  const font = (size: number) => `700 ${size}px ${faces.display}`;
+  await loadFace(700, mm(12), faces.display);
+  const { canvas, c } = context(Math.round(width), Math.round(height));
+  const ink = palette.line.getStyle();
+  c.fillStyle = palette.sheetShade.getStyle();
+  c.fillRect(0, 0, width, height);
+  c.strokeStyle = ink;
+  c.lineWidth = mm(0.45);
+  c.strokeRect(mm(2.4), mm(2.4), width - mm(4.8), height - mm(4.8));
+  for (const x of [mm(6.5), width - mm(6.5)]) {
+    c.fillStyle = ink;
+    c.beginPath();
+    c.arc(x, height / 2, mm(1.5), 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = palette.sheetShade.getStyle();
+    c.lineWidth = mm(0.45);
+    c.beginPath();
+    c.moveTo(x - mm(1.1), height / 2 + mm(0.5));
+    c.lineTo(x + mm(1.1), height / 2 - mm(0.5));
+    c.stroke();
+  }
+  const unit = 100;
+  c.font = font(unit);
+  c.letterSpacing = `${unit * TRACKING}px`;
+  const measure = (line: string) => (c.measureText(line).width - unit * TRACKING) / unit;
+  const { lines, size } = plateLayout(name, measure, {
+    width: width - mm(28),
+    height: height - mm(12),
+    size: mm(24),
+    min: mm(14),
+    leading: LEADING,
+  });
+  c.font = font(size);
+  c.letterSpacing = `${size * TRACKING}px`;
+  c.fillStyle = ink;
+  c.textAlign = "center";
+  c.textBaseline = "alphabetic";
+  const cap = c.measureText("H").actualBoundingBoxAscent;
+  const step = size * LEADING;
+  lines.forEach((line, index) => {
+    const centre = height / 2 + (index - (lines.length - 1) / 2) * step;
+    c.fillText(line, width / 2 + (size * TRACKING) / 2, centre + cap / 2);
+  });
   return canvas;
 }
 

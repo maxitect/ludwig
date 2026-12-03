@@ -16,6 +16,7 @@ if (!values.from) {
   );
   process.exit(1);
 }
+const from = values.from;
 
 let state = Number(values.seed) >>> 0;
 const random = () => {
@@ -28,7 +29,7 @@ const random = () => {
 
 const { files } = await loadContentFiles(registry, path.resolve("content"));
 const pool = files
-  .filter(({ typeKey, meta }) => typeKey === "crossword" && meta.daily && meta.daily >= values.from!)
+  .filter(({ typeKey, meta }) => typeKey === "crossword" && meta.daily && meta.daily >= from)
   .sort((a, b) => (a.meta.daily ?? "").localeCompare(b.meta.daily ?? ""));
 const picked: typeof pool = [];
 while (picked.length < Number(values.count) && pool.length) {

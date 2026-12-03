@@ -74,12 +74,18 @@ const within = (date: string, other: string, days: number) =>
 
 type Filled = { seed: number; cells: ReturnType<typeof fillMini> | undefined };
 
-/** Several workers try the seeds of one date side by side; the first fill that keeps the block-pattern rule wins. */
+/**
+ * Several workers try the seeds of one date side by side. The lowest seed whose fill keeps the
+ * block-pattern rule wins, so the result does not depend on which worker finishes first.
+ */
 function raceFill(base: number, date: string, avoid: Set<string>) {
   const workerFile = new URL("./fill-worker.mts", import.meta.url);
+  const tries = Number(values.tries);
   return new Promise<{ seed: number; cells: NonNullable<Filled["cells"]> }>((resolve, reject) => {
-    const workers = Array.from({ length: Number(values.workers) }, () => new Worker(workerFile));
+    const workers = Array.from({ length: Math.min(Number(values.workers), tries) }, () => new Worker(workerFile));
+    const results: (Filled["cells"] | null)[] = [];
     let next = 0;
+    let lowest = 0;
     let settled = false;
     const finish = (done: () => void) => {
       if (settled) return;
@@ -88,7 +94,7 @@ function raceFill(base: number, date: string, avoid: Set<string>) {
       done();
     };
     const assign = (worker: Worker) => {
-      if (next > Number(values.tries)) return;
+      if (next >= tries) return;
       worker.postMessage({
         seed: base + next++ * SEED_STEP,
         words,
@@ -96,7 +102,6 @@ function raceFill(base: number, date: string, avoid: Set<string>) {
         patterns: PATTERNS_PER_SEED,
       });
     };
-    let outstanding = workers.length;
     for (const worker of workers) {
       worker.on("error", (error) => finish(() => reject(error)));
       worker.on("message", ({ seed, cells }: Filled) => {
@@ -106,11 +111,11 @@ function raceFill(base: number, date: string, avoid: Set<string>) {
             (other) =>
               within(date, other.daily, PATTERN_WINDOW_DAYS) && other.pattern === patternOf(cells),
           );
-        if (cells && !repeats) return finish(() => resolve({ seed, cells }));
-        if (next > Number(values.tries)) {
-          if (--outstanding === 0) finish(() => reject(new Error(`no fill for ${date}`)));
-          return;
-        }
+        results[(seed - base) / SEED_STEP] = cells && !repeats ? cells : null;
+        while (results[lowest] === null) lowest++;
+        const won = results[lowest];
+        if (won) return finish(() => resolve({ seed: base + lowest * SEED_STEP, cells: won }));
+        if (lowest >= tries) return finish(() => reject(new Error(`no fill for ${date}`)));
         assign(worker);
       });
       assign(worker);

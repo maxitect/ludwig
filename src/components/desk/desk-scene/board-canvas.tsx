@@ -14,6 +14,7 @@ import { usePalette } from "@/components/three/use-palette";
 import { boardCards, type BoardState } from "./board-model";
 import type { Desk, Sheet } from "./model";
 import { drawLabel, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
+import { ContextGuard } from "./context-guard";
 
 const { card: C } = EASEL;
 
@@ -450,10 +451,8 @@ export default function BoardCanvas({
       style={{ position: "absolute", inset: 0 }}
       raycaster={{ params: { Line: { threshold: 0.001 }, Points: { threshold: 0.001 }, Mesh: {}, LOD: {}, Sprite: {} } }}
       onPointerMissed={() => handlers.onPutBack()}
-      onCreated={({ gl }) => {
-        gl.domElement.addEventListener("webglcontextlost", onFailed);
-      }}
     >
+      <ContextGuard onLost={onFailed} />
       <FrontalRig shot={EASEL_SHOT} duration={0}>
         <Scene desk={desk} board={board} palette={palette} handlers={handlers} onReady={onReady} />
       </FrontalRig>

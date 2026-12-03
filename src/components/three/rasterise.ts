@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
+import { readableCssRules } from "@/utils/readable-css-rules";
 import { rangeCovers } from "@/utils/unicode-range";
 
 const INLINED = [
@@ -78,12 +79,10 @@ type FamilyUse = { text: string; weights: Set<number> };
  */
 async function fontFaceCss(family: string, { text, weights }: FamilyUse) {
   const rules: CSSFontFaceRule[] = [];
-  for (const sheet of Array.from(document.styleSheets)) {
-    for (const rule of Array.from(sheet.cssRules)) {
-      if (!(rule instanceof CSSFontFaceRule)) continue;
-      const name = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
-      if (name === family && rangeCovers(rule.style.getPropertyValue("unicode-range"), text)) rules.push(rule);
-    }
+  for (const rule of readableCssRules(document.styleSheets)) {
+    if (!(rule instanceof CSSFontFaceRule)) continue;
+    const name = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
+    if (name === family && rangeCovers(rule.style.getPropertyValue("unicode-range"), text)) rules.push(rule);
   }
   const weighted = rules.filter((rule) => weightCovers(rule.style.getPropertyValue("font-weight"), weights));
   const css = await Promise.all(

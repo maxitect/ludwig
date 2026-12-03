@@ -37,6 +37,7 @@ import {
   type Sheet,
 } from "./model";
 import { drawFolder, drawLabel, drawNote, drawPlain, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
+import { ContextGuard } from "./context-guard";
 
 const HALF = DESK.top.width / 2;
 /** T217's camera: on the centre line, pitched 40 degrees, a 50 mm lens, the whole desk at 0.86 of the frame. */
@@ -821,10 +822,8 @@ export default function DeskCanvas({
         handlers.onPutDown();
         if (drawers.open || drawers.tried) handlers.onLook(drawers.view);
       }}
-      onCreated={({ gl }) => {
-        gl.domElement.addEventListener("webglcontextlost", onFailed);
-      }}
     >
+      <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS}>
         <Scene desk={desk} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} />
       </FrontalRig>

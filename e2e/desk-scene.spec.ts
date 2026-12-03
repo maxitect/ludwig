@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
 import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
+import { forceContext } from "./helpers/webgl";
 
 const THREE_MARKER = "THREE.";
 
@@ -169,6 +170,108 @@ test.describe("the working desk", { tag: "@visual" }, () => {
     await page.goto("/");
     await ready(page);
     await expect.poll(() => three.length).toBeGreaterThan(0);
+  });
+});
+
+test.describe("a lost WebGL context", { tag: "@visual" }, () => {
+  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("that is restored draws the same desk and held sheets again", async ({ page }) => {
+    const warnings: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "warning") warnings.push(message.text());
+    });
+    await signUp(page, uniqueEmail("desk-restore"));
+    await page.goto("/");
+    await ready(page);
+    const scene = hero(page);
+    await press(scene, "week");
+    await expect(scene).toHaveAttribute("data-held", "week");
+    await expect(scene).toHaveAttribute("data-anchors", /held:/);
+    await page.waitForTimeout(1500);
+    const before = await scene.screenshot();
+
+    await forceContext(scene, "lose");
+    await expect.poll(() => warnings.some((text) => text.startsWith("Desk: WebGL context lost"))).toBe(true);
+    await page.waitForTimeout(1000);
+    await forceContext(scene, "restore");
+
+    await expect.poll(async () => (await scene.screenshot()).equals(before), { timeout: 10_000 }).toBe(true);
+    await page.waitForTimeout(4000);
+    await expect(scene).toHaveAttribute("data-desk-scene", "webgl");
+    await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
+    await expect(scene).toHaveAttribute("data-held", "week");
+  });
+
+  test("that is not restored brings the shelves back", async ({ page }) => {
+    await signUp(page, uniqueEmail("desk-lost"));
+    await page.goto("/");
+    await ready(page);
+    await forceContext(hero(page), "lose");
+    await expect(hero(page)).toHaveAttribute("data-desk-scene", "webgl");
+    await expect(page.locator("[data-desk-failed]")).toHaveAttribute("data-desk-failed", "context-lost", { timeout: 10_000 });
+    await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
+    await expect(page.locator("[data-desk-scene] canvas")).toHaveCount(0);
+  });
+
+  test("that is lost a third time brings the shelves back however fast it returns", async ({ page }) => {
+    const desk: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().startsWith("Desk:")) desk.push(message.text());
+    });
+    await signUp(page, uniqueEmail("desk-thrice"));
+    await page.goto("/");
+    await ready(page);
+    const scene = hero(page);
+    for (let loss = 1; loss <= 2; loss++) {
+      await forceContext(scene, "lose");
+      await forceContext(scene, "restore");
+      await expect(scene).toHaveAttribute("data-desk-scene", "webgl");
+    }
+    await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
+    await forceContext(scene, "lose");
+    await expect(page.locator("[data-desk-failed]")).toHaveAttribute("data-desk-failed", "context-lost");
+    await page.waitForTimeout(5000);
+    expect(desk).toEqual([
+      "Desk: WebGL context lost; waiting for it to come back.",
+      "Desk: WebGL context lost 3 times; showing the shelves.",
+    ]);
+  });
+});
+
+test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () => {
+  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("does not stop the desk drawing", async ({ page }) => {
+    const desk: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().startsWith("Desk:")) desk.push(message.text());
+    });
+    await page.route("https://extension.cross-origin.test/**", (route) =>
+      route.fulfill({ contentType: "text/css", body: "body { --injected: 1; }" }),
+    );
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://extension.cross-origin.test/content.css";
+        document.head.append(link);
+      });
+    });
+    await signUp(page, uniqueEmail("desk-cross-origin"));
+    await page.goto("/");
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Array.from(document.styleSheets).some((sheet) => sheet.href?.startsWith("https://extension.cross-origin.test/")),
+        ),
+      )
+      .toBe(true);
+    await ready(page);
+    await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
+    expect(desk).toEqual([]);
   });
 });
 

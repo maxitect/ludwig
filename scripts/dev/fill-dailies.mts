@@ -13,7 +13,7 @@ import { entriesOf, fillMini, formatMiniFile, parseWordList } from "./fill-cross
 
 const ANAGRAM_WINDOW_DAYS = 7;
 const SHORT_LENGTH = 3;
-const MAX_SHORT_USES = 2;
+const MAX_SHORT_USES = 3;
 const SEED_STEP = 1000;
 const PATTERNS_PER_SEED = 20;
 const PATTERN_WINDOW_DAYS = 14;

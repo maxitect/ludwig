@@ -69,8 +69,8 @@ export function KeyLight({ soft = false }: { soft?: boolean }) {
         shadow-camera-bottom={-1.1}
         shadow-camera-near={0.5}
         shadow-camera-far={6}
-        shadow-bias={-0.0002}
-        shadow-normalBias={0.002}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.001}
       />
       <ambientLight intensity={soft ? 1.15 : 0.95} />
     </>

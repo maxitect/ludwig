@@ -118,9 +118,9 @@ describe("sheetJitter", () => {
     expect(sheetJitter(1, 3)).not.toEqual(sheetJitter(2, 3));
     for (let sheet = 0; sheet < MAX_SHEETS; sheet++) {
       const { yaw, dx, dz } = sheetJitter(0, sheet);
-      expect(Math.abs(yaw)).toBeLessThanOrEqual(0.025);
-      expect(Math.abs(dx)).toBeLessThanOrEqual(0.004);
-      expect(Math.abs(dz)).toBeLessThanOrEqual(0.003);
+      expect(Math.abs(yaw)).toBeLessThanOrEqual(0.035);
+      expect(Math.abs(dx)).toBeLessThanOrEqual(0.006);
+      expect(Math.abs(dz)).toBeLessThanOrEqual(0.004);
     }
   });
 });

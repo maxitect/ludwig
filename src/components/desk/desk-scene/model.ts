@@ -10,7 +10,7 @@ export type DeskInput = Pick<
 export const MAX_SHEETS = 14;
 
 /** A sheet in metres: A4 cut to the previews' 4:3, and thicker than paper so a short pile still reads as a pile. */
-export const SHEET = { width: 0.297, depth: 0.223, thickness: 0.0016 } as const;
+export const SHEET = { width: 0.297, depth: 0.223, thickness: 0.002 } as const;
 
 export const PILES = [
   { key: "continue", label: "Continue" },
@@ -52,7 +52,7 @@ export type Desk = {
 };
 
 const COLUMN = SHEET.width / 2 + 0.022;
-const ROW = { back: -0.125, middle: 0.02, front: 0.15 } as const;
+const ROW = { back: -0.1, middle: 0.03, front: 0.165 } as const;
 
 /** Pile centres for one to four piles: a knolled block in the middle of the top, reading left to right, back to front. */
 const SLOTS: Record<number, readonly (readonly [number, number])[]> = {
@@ -137,9 +137,9 @@ export function sheetJitter(pileIndex: number, sheetIndex: number) {
     43758.5453;
   const unit = seed - Math.floor(seed);
   return {
-    yaw: (unit - 0.5) * 0.05,
-    dx: ((unit * 7) % 1) * 0.008 - 0.004,
-    dz: ((unit * 13) % 1) * 0.006 - 0.003,
+    yaw: (unit - 0.5) * 0.07,
+    dx: ((unit * 7) % 1) * 0.012 - 0.006,
+    dz: ((unit * 13) % 1) * 0.008 - 0.004,
   };
 }
 

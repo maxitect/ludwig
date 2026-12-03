@@ -3,7 +3,8 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import {
-  type BufferGeometry,
+  BufferAttribute,
+  BufferGeometry,
   type CanvasTexture,
   CylinderGeometry,
   ExtrudeGeometry,
@@ -148,6 +149,19 @@ export function OutTray({ palette, count, top, position }: { palette: Palette; c
   );
 }
 
+/** The edges of the leaves of a pad `w x h`, `t` thick: ruled lines down both sides and along the foot. */
+function pageEdges(w: number, h: number, t: number, leaves = 6) {
+  const lines: number[] = [];
+  for (let i = 1; i < leaves; i++) {
+    const z = -t / 2 + (t * i) / leaves;
+    for (const x of [-w / 2 - 0.0002, w / 2 + 0.0002]) lines.push(x, -h / 2, z, x, h / 2 - 0.006, z);
+    lines.push(-w / 2, -h / 2 - 0.0002, z, w / 2, -h / 2 - 0.0002, z);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(lines), 3));
+  return geometry;
+}
+
 export const PAD = { width: 0.11, height: 0.13, thickness: 0.014, lean: (16 * Math.PI) / 180 } as const;
 
 /** A tear-off calendar pad on a steel easel, leaning back so its page faces the player; the page shows the streak. */
@@ -167,6 +181,7 @@ export function CalendarPad({ palette, page, position }: { palette: Palette; pag
       cheek: new ExtrudeGeometry(cheek, { depth: 0.003, bevelEnabled: false, curveSegments: 8 }).rotateY(-Math.PI / 2).translate(0.0015, 0, 0),
       block: new RoundedBoxGeometry(w, h, t, 2, 0.0012),
       bar: new CylinderGeometry(0.0055, 0.0055, w + 0.006, 16).rotateZ(Math.PI / 2),
+      leaves: pageEdges(w, h, t),
     };
   }, [w, h, t]);
   useDisposeAll(parts);
@@ -175,10 +190,13 @@ export function CalendarPad({ palette, page, position }: { palette: Palette; pag
   return (
     <group position={position}>
       <Inked {...metal} geometry={parts.base} floor={0} position={[0, 0.0025, 0]} />
-      <Inked {...metal} geometry={parts.cheek} floor={-0.005} position={[-w / 2 - 0.0016, 0.005, 0]} />
-      <Inked {...metal} geometry={parts.cheek} floor={-0.005} position={[w / 2 + 0.0016, 0.005, 0]} />
+      <Inked {...metal} geometry={parts.cheek} floor={-0.005} position={[-w / 2 + 0.014, 0.005, 0]} />
+      <Inked {...metal} geometry={parts.cheek} floor={-0.005} position={[w / 2 - 0.014, 0.005, 0]} />
       <group position={[0, 0.006, z]} rotation={[-lean, 0, 0]}>
         <Inked geometry={parts.block} colour={palette.sheet} line={palette.line} outline="both" floor={-h / 2} position={[0, h / 2, 0]} ramp={paperRamp()} />
+        <lineSegments geometry={parts.leaves} position={[0, h / 2, 0]}>
+          <lineBasicMaterial color={palette.line} />
+        </lineSegments>
         <Inked geometry={parts.bar} colour={palette.red} line={palette.line} position={[0, h, 0]} receive={false} />
         {page && (
           <mesh position={[0, h / 2 - 0.004, t / 2 + 0.0003]} receiveShadow>

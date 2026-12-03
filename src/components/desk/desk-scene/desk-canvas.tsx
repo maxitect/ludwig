@@ -53,12 +53,12 @@ const HAND = {
 
 /** Where the dressing stands, in metres from the top's centre: knolled, the masses balanced either side of the piles. */
 const DRESSING = {
-  casebook: [-0.53, TOP, -0.11],
-  pad: [-0.53, TOP, 0.17],
-  tray: [0.53, TOP, -0.1],
-  pencil: [0.44, TOP, 0.1],
-  pawn: [0.48, TOP, 0.215],
-  bishop: [0.59, TOP, 0.2],
+  casebook: [-0.53, TOP, -0.085],
+  pad: [-0.53, TOP, 0.2],
+  tray: [0.53, TOP, -0.075],
+  pencil: [0.44, TOP, 0.13],
+  pawn: [0.49, TOP, 0.235],
+  bishop: [0.6, TOP, 0.22],
 } as const satisfies Record<string, [number, number, number]>;
 
 type Pose = { position: Vector3; quaternion: Quaternion; scale: number };
@@ -202,7 +202,7 @@ function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk;
           <PileTab
             palette={palette}
             label={textures.get(`tab:${pile.key}`)}
-            position={[pile.x - SHEET.width / 2 + TAB.width / 2 + TAB.inset, TOP, pile.z + SHEET.depth / 2 - TAB.under]}
+            position={[pile.x - SHEET.width / 2 + TAB.width / 2 + TAB.inset, TOP, pile.z + SHEET.depth / 2]}
             onPress={(event) => {
               event.stopPropagation();
               if (event.delta <= 6 && hold.pile !== p) handlers.onPickUp(p);

@@ -257,6 +257,7 @@ test.describe("journeys at 1280x650", () => {
     const footer = page.getByTestId("solved-footer");
     await expect(footer).toBeVisible();
     await expect(page.getByText(/Solved in/)).toBeVisible();
+    await expect(page.getByTestId("solved-stamp")).toBeVisible();
     await page.waitForTimeout(800);
     for (const target of [
       page.getByTestId("solved-stamp"),

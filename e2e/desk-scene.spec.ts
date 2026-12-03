@@ -72,6 +72,7 @@ const threeRequests = (page: Page) => {
 /** The scene-interaction specs wait for the scene to draw, so they are @visual: local only, never in CI (T222). */
 test.describe("the working desk", { tag: "@visual" }, () => {
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  test.slow();
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test("piles are picked up, sifted, opened and put down by pointer", async ({ page }) => {

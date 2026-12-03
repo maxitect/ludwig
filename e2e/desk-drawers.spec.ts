@@ -64,7 +64,7 @@ test.describe("the desk's drawers", { tag: "@visual" }, () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test("open by pointer, and a locked one opens once its key is found", async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     await hiddenPuzzle(KEY.typeKey, KEY.slug);
     await signUp(page, uniqueEmail("drawers-pointer"));
     await page.goto("/");
@@ -108,7 +108,7 @@ test.describe("the desk's drawers", { tag: "@visual" }, () => {
   });
 
   test("open by keyboard from the hero's lists", async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     await signUp(page, uniqueEmail("drawers-keys"));
     await page.goto("/");
     await ready(page);

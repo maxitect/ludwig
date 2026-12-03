@@ -233,6 +233,22 @@ for (const [name, use] of [
   });
 }
 
+test("the scene draws on a machine without the fallback faces' local font", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones keep the shelves");
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = ["Josefin Sans Fallback", "Jost Fallback"]
+        .map((family) => `@font-face{font-family:"${family}";src:local("No Such Font Installed")}`)
+        .join("");
+      document.head.append(style);
+    });
+  });
+  await signUp(page, uniqueEmail("desk-fonts"));
+  await page.goto("/");
+  await ready(page);
+});
+
 test("a wood texture that fails to load brings the shelves back", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones keep the shelves");
   await page.route("**/textures/wood/**", (route) => route.abort());

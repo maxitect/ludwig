@@ -39,6 +39,14 @@ function previewOf(id: string) {
   });
 }
 
+/**
+ * Loads a family's own face before it is drawn. The `next/font` fallback faces in the list are `local("Arial")`, and
+ * on a machine without Arial (Linux, Android) loading the whole list rejects; a face that does not load is drawn in
+ * the fallback.
+ */
+const loadFace = (weight: number, size: number, families: string) =>
+  document.fonts.load(`${weight} ${size}px ${families.split(",")[0]}`).catch(() => []);
+
 function context(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -85,10 +93,7 @@ export async function drawSheet(sheet: Sheet, palette: Palette, faces: Faces, { 
   const paper = palette.sheet.getStyle();
   const ink = palette.line.getStyle();
   const red = palette.red.getStyle();
-  await Promise.all([
-    document.fonts.load(`700 ${titleSize * scale}px ${faces.display}`),
-    document.fonts.load(`500 ${12 * scale}px ${faces.sans}`),
-  ]);
+  await Promise.all([loadFace(700, titleSize * scale, faces.display), loadFace(500, 12 * scale, faces.sans)]);
   const { canvas, c } = context(CSS.width * scale, CSS.height * scale);
   const s = (value: number) => value * scale;
   c.fillStyle = paper;

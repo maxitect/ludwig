@@ -16,7 +16,7 @@ export async function composeSheet(
   palette: Palette,
   { scale, embedFonts, display }: { scale: number; embedFonts: boolean; display: string },
 ) {
-  await document.fonts.load(`700 ${18 * scale}px ${display}`);
+  await document.fonts.load(`700 ${18 * scale}px ${display.split(",")[0]}`).catch(() => []);
   const paper = `#${palette.sheet.getHexString()}`;
   const ink = `#${palette.line.getHexString()}`;
   const innerW = (CSS.width - 2 * CSS.pad - 4) * scale;

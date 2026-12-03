@@ -240,6 +240,41 @@ test.describe("a lost WebGL context", { tag: "@visual" }, () => {
   });
 });
 
+test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () => {
+  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("does not stop the desk drawing", async ({ page }) => {
+    const desk: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().startsWith("Desk:")) desk.push(message.text());
+    });
+    await page.route("https://extension.cross-origin.test/**", (route) =>
+      route.fulfill({ contentType: "text/css", body: "body { --injected: 1; }" }),
+    );
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://extension.cross-origin.test/content.css";
+        document.head.append(link);
+      });
+    });
+    await signUp(page, uniqueEmail("desk-cross-origin"));
+    await page.goto("/");
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Array.from(document.styleSheets).some((sheet) => sheet.href?.startsWith("https://extension.cross-origin.test/")),
+        ),
+      )
+      .toBe(true);
+    await ready(page);
+    await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
+    expect(desk).toEqual([]);
+  });
+});
+
 test.describe("touch at tablet width", { tag: "@visual" }, () => {
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true });

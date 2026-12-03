@@ -57,9 +57,9 @@ const dailies = files
   .sort((a, b) => (a.meta.daily ?? "").localeCompare(b.meta.daily ?? ""));
 
 const head = [
-  "# Daily Mini review sheet (T206)",
+  "# Daily Mini review sheet (T206, T207)",
   "",
-  `${dailies.length} authored Minis, one section each: the date it goes live, its name, the grid with blocks as #, and every clue with its answer in bold. To change one, edit \`content/crossword/<slug>.ts\` (the slug is the title in lower case with hyphens) and run \`pnpm puzzles:verify\`; this sheet is rebuilt with \`pnpm tsx --conditions react-server --env-file-if-exists=.env.local scripts/dev/crossword-review-sheet.mts\`.`,
+  `${dailies.length} authored Minis (T206: the first 30, T207: the rest of the year), one section each: the date it goes live, its name, the grid with blocks as #, and every clue with its answer in bold. To change one, edit \`content/crossword/<slug>.ts\` (the slug is the title in lower case with hyphens) and run \`pnpm puzzles:verify\`; this sheet is rebuilt with \`pnpm tsx --conditions react-server --env-file-if-exists=.env.local scripts/dev/crossword-review-sheet.mts\`.`,
   "",
 ].join("\n");
 

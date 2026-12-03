@@ -61,7 +61,7 @@ export const content = {
     { direction: "down", row: 3, col: 10, clueText: "Small round marks", segments: [4] },
     { direction: "across", row: 4, col: 0, clueText: "Peeled, as a fruit", segments: [7] },
     { direction: "down", row: 4, col: 0, clueText: "Pierce with a knife", segments: [4] },
-    { direction: "down", row: 4, col: 2, clueText: "Facts, informally", segments: [4] },
+    { direction: "down", row: 4, col: 2, clueText: "Facts, for short", segments: [4] },
     { direction: "across", row: 5, col: 0, clueText: "Nervous, or a verb form", segments: [5] },
     { direction: "across", row: 5, col: 6, clueText: "Path round a planet", segments: [5] },
     { direction: "down", row: 5, col: 7, clueText: "Look upon", segments: [6] },

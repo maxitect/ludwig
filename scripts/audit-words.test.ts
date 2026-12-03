@@ -21,6 +21,37 @@ describe("auditWords", () => {
     });
   });
 
+  describe("daily crosswords", () => {
+    const daily = (slug: string, date: string | undefined) => ({
+      typeKey: "crossword",
+      slug,
+      meta: date ? { daily: date } : {},
+      content: grid(["GENES", "####A"]),
+    });
+    const failing = (files: ReturnType<typeof daily>[]) =>
+      auditWords(files).filter(({ crosswordRepeat }) => crosswordRepeat);
+
+    it("fails a repeat 59 days apart", () => {
+      expect(failing([daily("a", "2027-01-01"), daily("b", "2027-03-01")])).toHaveLength(1);
+    });
+
+    it("fails a repeat 60 days apart", () => {
+      expect(failing([daily("a", "2027-01-01"), daily("b", "2027-03-02")])).toHaveLength(1);
+    });
+
+    it("passes a repeat 61 days apart", () => {
+      expect(failing([daily("a", "2027-01-01"), daily("b", "2027-03-03")])).toEqual([]);
+    });
+
+    it("fails a daily that shares an answer with a curated crossword, however far apart", () => {
+      expect(failing([daily("a", "2030-01-01"), daily("b", undefined)])).toHaveLength(1);
+    });
+
+    it("still fails two curated crosswords that share an answer", () => {
+      expect(failing([daily("a", undefined), daily("b", undefined)])).toHaveLength(1);
+    });
+  });
+
   it("warns about a word shared with another word game", () => {
     const repeats = auditWords([
       { typeKey: "crossword", slug: "one", content: grid(["CLUES"]) },

@@ -101,7 +101,27 @@ describe("verifyCrossword", () => {
           i === 0 ? { ...c, clueText: "Not a crane, a heron" } : c,
         ),
       }),
-    ).toThrow(/the clue contains its answer CRANE/);
+    ).toThrow(/the clue contains "CRANE", which is, or shares a root with, its answer CRANE/);
+  });
+
+  it("rejects a clue that shares only a root with its answer", () => {
+    expect(() =>
+      verify({
+        clues: clues.map((c, i) =>
+          i === 0 ? { ...c, clueText: "Cranes at the docks, say" } : c,
+        ),
+      }),
+    ).toThrow(/the clue contains "CRANES"/);
+  });
+
+  it("accepts a clue that only looks like its answer", () => {
+    expect(() =>
+      verify({
+        clues: clues.map((c, i) =>
+          i === 0 ? { ...c, clueText: "Tall wading bird" } : c,
+        ),
+      }),
+    ).not.toThrow();
   });
 
   it("rejects a grid that is not connected", () => {

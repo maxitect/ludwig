@@ -337,3 +337,113 @@ export async function drawNote(palette: Palette, faces: Faces, { title, typeName
   c.fillRect(width / 2 - 40, height * 0.82, 80, 6);
   return canvas;
 }
+
+const GRID_CELLS = 15;
+/** Blocks beyond the lattice (mirrored through the centre), so no light is shorter than three. */
+const EXTRA_BLACK: [number, number][] = [[0, 6], [4, 6], [6, 4], [4, 10]];
+const CLUES = [
+  "Bird found in a pigeonhole (5)",
+  "Sailor turns up for a drink (3)",
+  "Composer's work, nothing less (4)",
+  "Quiet river runs through Kent (7)",
+  "Chess piece in the open (4)",
+  "Rising star in a cold month (6)",
+  "Turn over a new leaf (5)",
+  "Gear changes, as does rage (4)",
+  "Paper round finished early (5)",
+  "Ink spilt on a bishop's sleeve (6)",
+];
+
+/**
+ * Wrapping paper cut from a newspaper's crossword page, 1024 x 1024: a blocked 15 x 15 grid (black where odd rows meet
+ * odd columns and a few more in rotational symmetry) with its clue numbers, and neutral clues set in columns beside
+ * and below it. One page is one tile; the parcel lays it on with box-projected UVs.
+ */
+export async function drawWrapping(palette: Palette, faces: Faces) {
+  await Promise.all([loadFace(700, 22, faces.display), loadFace(400, 17, faces.sans)]);
+  const size = 1024;
+  const margin = 32;
+  const cell = 40;
+  const grid = cell * GRID_CELLS;
+  const { canvas, c } = context(size, size);
+  const ink = palette.line.getStyle();
+  c.fillStyle = palette.sheet.getStyle();
+  c.fillRect(0, 0, size, size);
+
+  const last = GRID_CELLS - 1;
+  const extra = new Set(EXTRA_BLACK.flatMap(([r, k]) => [`${r},${k}`, `${last - r},${last - k}`]));
+  const black = (r: number, k: number) => (r % 2 === 1 && k % 2 === 1) || extra.has(`${r},${k}`);
+  const white = (r: number, k: number) => r >= 0 && k >= 0 && r <= last && k <= last && !black(r, k);
+  c.fillStyle = ink;
+  c.textBaseline = "top";
+  c.font = `400 11px ${faces.sans}`;
+  let number = 0;
+  for (let r = 0; r <= last; r++)
+    for (let k = 0; k <= last; k++) {
+      const [x, y] = [margin + k * cell, margin + r * cell];
+      if (black(r, k)) {
+        c.fillRect(x, y, cell, cell);
+        continue;
+      }
+      const across = !white(r, k - 1) && white(r, k + 1);
+      const down = !white(r - 1, k) && white(r + 1, k);
+      if (across || down) c.fillText(String(++number), x + 3, y + 3);
+    }
+  c.strokeStyle = ink;
+  c.lineWidth = 3;
+  for (let i = 0; i <= GRID_CELLS; i++) {
+    c.beginPath();
+    c.moveTo(margin + i * cell, margin);
+    c.lineTo(margin + i * cell, margin + grid);
+    c.moveTo(margin, margin + i * cell);
+    c.lineTo(margin + grid, margin + i * cell);
+    c.stroke();
+  }
+  c.lineWidth = 6;
+  c.strokeRect(margin, margin, grid, grid);
+
+  const column = (heading: string, x: number, top: number, bottom: number, from: number) => {
+    c.font = `700 22px ${faces.display}`;
+    c.fillText(heading, x, top);
+    c.font = `400 17px ${faces.sans}`;
+    let n = from;
+    for (let y = top + 36; y < bottom; y += 26) {
+      c.fillText(`${n} ${CLUES[n % CLUES.length]}`, x, y);
+      n += 2;
+    }
+  };
+  c.save();
+  c.beginPath();
+  c.rect(margin + grid + 24, 0, size - (margin + grid + 24), size);
+  c.rect(0, margin + grid + 20, size, size);
+  c.clip();
+  column("ACROSS", margin + grid + 24, margin, margin + grid, 1);
+  column("DOWN", margin, margin + grid + 28, size - 10, 2);
+  column("", margin + grid / 2 + 12, margin + grid + 28, size - 10, 13);
+  c.restore();
+  c.fillRect(margin + grid / 2, margin + grid + 28, 2, size - margin - grid - 40);
+  return canvas;
+}
+
+/** A parcel's tag, 160 x 96: paper, ruled, a punched hole, and the player's first name in the display face. */
+export async function drawTag(palette: Palette, faces: Faces, name: string) {
+  const [width, height] = [160, 96];
+  await loadFace(700, 40, faces.display);
+  const { canvas, c } = context(width, height);
+  const ink = palette.line.getStyle();
+  c.fillStyle = palette.sheet.getStyle();
+  c.fillRect(0, 0, width, height);
+  c.strokeStyle = ink;
+  c.lineWidth = 4;
+  c.strokeRect(2, 2, width - 4, height - 4);
+  c.beginPath();
+  c.arc(22, height / 2, 7, 0, Math.PI * 2);
+  c.stroke();
+  c.fillStyle = ink;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  const first = (name.trim().split(/\s+/)[0] ?? "").toUpperCase();
+  const shown = fit(c, first, (size) => `700 ${size}px ${faces.display}`, 40, width - 56);
+  c.fillText(shown, width / 2 + 14, height / 2 + 3);
+  return canvas;
+}

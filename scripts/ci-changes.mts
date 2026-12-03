@@ -114,6 +114,14 @@ const matrix = [
   ...(trailSelected.length ? ["trail"] : []),
 ];
 
+/** What the Desk's scene specs guard: they wait for the scene to draw, so they never run in CI (T222). */
+const deskScene = [
+  /^src\/components\/(desk\/desk-scene|three)\//,
+  /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
+  /^public\/textures\//,
+  /^src\/app\/globals\.css$/,
+];
+
 /** The @visual specs run only locally (`pnpm test:e2e:visual`, and the ticket gate); a change to what they guard picks them. */
 const visualGuards: [spec: string, guard: RegExp[]][] = [
   [
@@ -133,6 +141,17 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
       /^src\/puzzles\/_shared\//,
       /^src\/app\/\(app\)\//,
       /^src\/app\/(globals\.css|layout\.tsx)$/,
+    ],
+  ],
+  ["desk-scene.spec.ts", deskScene],
+  ["a11y.spec.ts", deskScene],
+  [
+    "desk-board.spec.ts",
+    [
+      /^src\/components\/(desk|three)\//,
+      /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
+      /^public\/textures\//,
+      /^src\/app\/globals\.css$/,
     ],
   ],
 ];

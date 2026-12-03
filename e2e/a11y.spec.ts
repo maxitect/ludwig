@@ -158,11 +158,11 @@ test.describe("axe, signed in", () => {
       });
     }
 
-    test(`${theme} / with the Desk's scene drawn and a pile held`, async ({
+    test(`${theme} / with the Desk's scene drawn and a pile held`, { tag: "@visual" }, async ({
       page,
       isMobile,
     }) => {
-      test.skip(isMobile, "phones keep the shelves");
+      test.skip(isMobile, "phones have the drawing board");
       await signUp(page, uniqueEmail("a11y-desk"));
       await audit(page, theme, "/", true);
       const scene = page.locator("[data-desk-scene]");
@@ -175,6 +175,34 @@ test.describe("axe, signed in", () => {
         .first()
         .focus();
       await expect(scene).toHaveAttribute("data-held", "recommended");
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(WCAG_TAGS)
+        .analyze();
+      expect(
+        violations
+          .filter(({ impact }) => impact === "serious" || impact === "critical")
+          .map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target.join(" ")) })),
+      ).toEqual([]);
+    });
+
+    test(`${theme} / with the drawing board drawn and a card held`, { tag: "@visual" }, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, "the drawing board is the phone Desk");
+      await signUp(page, uniqueEmail("a11y-board"));
+      await audit(page, theme, "/", true);
+      const scene = page.locator("[data-board-scene]");
+      await expect(scene).toHaveAttribute("data-board-scene", "webgl", {
+        timeout: 45_000,
+      });
+      await page
+        .getByRole("navigation", { name: "Recommended", exact: true })
+        .getByRole("link")
+        .first()
+        .focus();
+      await expect(scene).toHaveAttribute("data-group", "recommended");
+      await expect(scene).toHaveAttribute("data-held", "0");
       const { violations } = await new AxeBuilder({ page })
         .withTags(WCAG_TAGS)
         .analyze();

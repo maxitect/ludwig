@@ -171,11 +171,11 @@ describe("SolveChrome another puzzle", () => {
       nextHref: "/puzzles/kakuro/next",
     });
     await clickCheck();
-    const link = await screen.findByRole("link", { name: "Another kakuro" });
+    const link = await screen.findByRole("link", { name: "Another kakuro puzzle" });
     expect(link.getAttribute("href")).toBe("/play/kakuro");
     const links = screen.getAllByRole("link").map((l) => l.textContent);
     expect(links.indexOf("Next in volume")).toBeLessThan(
-      links.indexOf("Another kakuro"),
+      links.indexOf("Another kakuro puzzle"),
     );
   });
 
@@ -197,14 +197,14 @@ describe("SolveChrome another puzzle", () => {
     sessionStorage.setItem("ludwig:quick-play:kind", "sudoku");
     renderChrome(false);
     await clickCheck();
-    const link = await screen.findByRole("link", { name: "Another anagram" });
+    const link = await screen.findByRole("link", { name: "Another anagram puzzle" });
     expect(link.getAttribute("href")).toBe("/play/anagram");
   });
 
   it("shows the default wording on a reopened puzzle whatever the kind", () => {
     sessionStorage.setItem("ludwig:quick-play:kind", "word-games");
     renderChrome(true, null, { durationMs: 1000 });
-    expect(screen.getByRole("link", { name: "Another anagram" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Another anagram puzzle" })).toBeTruthy();
   });
 
   it("offers nothing on a trail step", () => {

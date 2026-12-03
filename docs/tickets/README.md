@@ -299,7 +299,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T211](./done/T211-gear-train-generator-daily.md) | Classic gear train generator, and a generated daily gear train | — | | | done |
 | [T212](./done/T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | done |
 | [T216](./done/T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | done |
-| [T221](./T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | review |
+| [T221](./done/T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | done |
 | [T224](./T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | todo |
 
 ## M12: Desk restyle
@@ -313,5 +313,6 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T215](./done/T215-working-desk-build.md) | The working Desk: the hero becomes the way into your puzzles | T213, T214, T217 | | | done |
 | [T217](./done/T217-desk-and-camera-spike.md) | Spike: the mid-century desk, the frontal camera, wood textures and the phone drawing board | T214 | | | done |
 | [T218](./done/T218-phone-drawing-board.md) | The Desk on phones: a drawing board of puzzle slide cards | T215, T217 | | | done |
-| [T219](./T219-desk-drawers-and-unlocks.md) | Desk drawers: case files, hidden puzzles and locked drawers that open with progress | T215 | ✔ | | review |
-| [T222](./T222-desk-firefox-cards-and-visual-specs.md) | Desk fixes: Firefox, smaller held sheets, walnut on Ink, scene specs out of CI, and "Another <type> puzzle" | T215 | | | todo |
+| [T219](./done/T219-desk-drawers-and-unlocks.md) | Desk drawers: case files, hidden puzzles and locked drawers that open with progress | T215 | ✔ | | done |
+| [T222](./done/T222-desk-firefox-cards-and-visual-specs.md) | Desk fixes: Firefox, smaller held sheets, walnut on Ink, scene specs out of CI, and "Another <type> puzzle" | T215 | | | done |
+| [T225](./T225-sheet-preview-fonts.md) | Puzzle previews drawn on the Desk's sheets embed their fonts | — | | | todo |

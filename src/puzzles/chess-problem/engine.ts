@@ -11,15 +11,17 @@ const delivers = (move: Move) => move.san.endsWith("#");
 
 /** White to move on `chess` can force mate within `n` of his own moves, whatever Black plays. */
 function forcesMate(chess: Chess, n: number): boolean {
-  const moves = chess.moves({ verbose: true });
-  if (moves.some(delivers)) return true;
-  return n > 1 && moves.some((move) => leavesNoDefence(chess, move, n));
+  if (chess.moves().some((san) => san.endsWith("#"))) return true;
+  return (
+    n > 1 &&
+    chess.moves({ verbose: true }).some((move) => leavesNoDefence(chess, move, n))
+  );
 }
 
 /** After `move`, every Black reply still lets White mate within `n - 1` more moves. */
 function leavesNoDefence(chess: Chess, move: Move, n: number) {
   chess.move(move);
-  const replies = chess.moves({ verbose: true });
+  const replies = chess.moves();
   let forced = replies.length > 0;
   for (const reply of replies) {
     if (!forced) break;

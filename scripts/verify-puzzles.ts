@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
 import { eq, isNotNull, max } from "drizzle-orm";
 import { db } from "../src/db";
 import { dailyPuzzles, gearDaily, gearPuzzles, puzzles } from "../src/db/schema";
@@ -13,6 +14,10 @@ import { type PuzzleRegistry, registry as appRegistry } from "../src/puzzles/reg
 import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
 import { reportWordAudit } from "./audit-words";
 import { dailyTypes } from "../src/config/daily-types";
+import { contentSchema as anagramContent } from "../src/puzzles/anagram/schema";
+import { verifyAnagramSet } from "../src/puzzles/anagram/verify-set";
+import { contentSchema as crosswordContent } from "../src/puzzles/crossword/schema";
+import { gridWords } from "../src/puzzles/crossword/standards";
 import {
   type ContentFailure,
   type ContentFile,
@@ -68,6 +73,39 @@ function dailyConflicts(files: ContentFile[]): ContentFailure[] {
   return failures;
 }
 
+/** Set-wide anagram rules; `secondSolutions` lists every answer that has another spelling, with its hint. */
+export function verifyAnagrams(files: ContentFile[], contentDir: string) {
+  const wordsFile = path.join(contentDir, "words.txt");
+  const dictionary = existsSync(wordsFile)
+    ? readFileSync(wordsFile, "utf8").split("\n").filter(Boolean)
+    : [];
+  const anagrams = files.filter(({ typeKey }) => typeKey === "anagram");
+  const crosswords = files.flatMap(({ typeKey, meta, content }) =>
+    typeKey === "crossword" && meta.daily
+      ? [
+          {
+            daily: meta.daily,
+            words: gridWords(crosswordContent.pick({ cells: true }).parse(content).cells),
+          },
+        ]
+      : [],
+  );
+  const { failures, secondSolutions } = verifyAnagramSet(
+    anagrams.map(({ slug, meta, content }) => ({
+      slug,
+      daily: meta.daily,
+      content: anagramContent.parse(content),
+    })),
+    { dictionary, crosswords },
+  );
+  return {
+    secondSolutions,
+    failures: anagrams.flatMap(({ typeKey, slug, file }) =>
+      failures.has(slug) ? [{ typeKey, slug, file, error: failures.get(slug) ?? "" }] : [],
+    ),
+  };
+}
+
 /** Parses every content file with its `contentSchema`, then runs the module's `verify` hook. */
 export async function verifyPuzzles(
   registry: PuzzleRegistry,
@@ -77,6 +115,7 @@ export async function verifyPuzzles(
   const all: ContentFailure[] = [...failures];
   const durations = new Map<string, number>();
   all.push(...dailyConflicts(files));
+  all.push(...verifyAnagrams(files, contentDir).failures);
   for (const {
     typeKey,
     slug,
@@ -254,6 +293,11 @@ async function main() {
       const ms = durations.get(`${typeKey}/${slug}`);
       console.log(`${typeKey}/${slug}: ${reminder}${ms === undefined ? "" : ` (verified in ${ms} ms)`}`);
     }
+  }
+  const { secondSolutions } = verifyAnagrams(files, contentDir);
+  console.log(`puzzles:verify: ${secondSolutions.length} anagrams with a second spelling`);
+  for (const { slug, answer, others, hint, excused } of secondSolutions) {
+    console.log(`  anagram/${slug}: ${answer} also spells ${others.join(", ")} (${excused ? "excused" : "NOT excused"}): ${hint}`);
   }
   console.log(`puzzles:verify: ${checked - failures.length}/${checked} files ok`);
 

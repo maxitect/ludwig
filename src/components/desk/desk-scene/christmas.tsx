@@ -180,12 +180,32 @@ function Parcel({ palette, size, art, tag = false, position, rotation, knot = [0
   );
 }
 
-/** The two parcels, the larger tagged and the smaller set on it askew and to the back, clear of the larger's bow. */
+/** How far a box `w` x `d` turned by `turn` about y reaches from its centre along x and along z. */
+function reach(w: number, d: number, turn: number) {
+  const [cos, sin] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
+  return [(w * cos + d * sin) / 2, (w * sin + d * cos) / 2];
+}
+
+/** The upper parcel's turn on the lower, and how far it keeps inside the lower's top edges. */
+const STACK = { turn: -0.2, inset: 0.01 };
+
+/**
+ * The two parcels: the larger tagged, with its bow forward and to the left, and the smaller set on it askew, pushed to
+ * the back right corner but kept inside the larger's top, clear of the bow.
+ */
 function Parcels({ palette, art, lower, upper, position }: { palette: Palette; art: ChristmasArt; lower: At; upper: At; position: At }) {
+  const [x, z] = reach(upper[0], upper[2], STACK.turn);
   return (
     <group position={position}>
-      <Parcel palette={palette} art={art} size={lower} tag position={[0, 0, 0]} rotation={[0, 0.06, 0]} knot={[-lower[0] * 0.26, lower[2] * 0.18]} />
-      <Parcel palette={palette} art={art} size={upper} position={[lower[0] * 0.2, lower[1], -lower[2] * 0.12]} rotation={[0, -0.28, 0]} knot={[-upper[0] * 0.1, upper[2] * 0.05]} />
+      <Parcel palette={palette} art={art} size={lower} tag position={[0, 0, 0]} rotation={[0, 0.06, 0]} knot={[-lower[0] * 0.3, lower[2] * 0.25]} />
+      <Parcel
+        palette={palette}
+        art={art}
+        size={upper}
+        position={[lower[0] / 2 - x - STACK.inset, lower[1], -(lower[2] / 2 - z - STACK.inset)]}
+        rotation={[0, STACK.turn, 0]}
+        knot={[-upper[0] * 0.1, upper[2] * 0.05]}
+      />
     </group>
   );
 }
@@ -203,7 +223,7 @@ export function DeskChristmas({ palette, art, nameplate, plateWidth, top }: { pa
   return (
     <>
       <Holly palette={palette} leaves={leaves} size={2.2} position={[nameplate[0] - plateWidth / 2 - 0.125, top, nameplate[2] + 0.012]} />
-      <Parcels palette={palette} art={art} lower={[0.26, 0.11, 0.19]} upper={[0.15, 0.08, 0.12]} position={[0, 0, 0.12]} />
+      <Parcels palette={palette} art={art} lower={[0.26, 0.11, 0.19]} upper={[0.15, 0.07, 0.12]} position={[0, 0, 0.1]} />
     </>
   );
 }
@@ -229,7 +249,7 @@ export function EaselChristmas({ palette, art }: { palette: Palette; art: Christ
       <group position={corner} quaternion={facing}>
         <Holly palette={palette} leaves={leaves} size={2} position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} />
       </group>
-      <Parcels palette={palette} art={art} lower={[0.22, 0.12, 0.16]} upper={[0.14, 0.09, 0.12]} position={[-foot.half + 0.13, 0, foot.z - 0.3]} />
+      <Parcels palette={palette} art={art} lower={[0.22, 0.12, 0.16]} upper={[0.13, 0.08, 0.1]} position={[-foot.half + 0.13, 0, foot.z - 0.3]} />
     </>
   );
 }

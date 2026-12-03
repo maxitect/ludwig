@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { and, eq, like, sql } from "drizzle-orm";
@@ -9,6 +9,7 @@ import {
   attempts,
   crosswordAttemptCells,
   crosswordCells,
+  dailyPuzzles,
   crosswordClues,
   gearAttemptSwaps,
   gearAttempts,
@@ -31,6 +32,7 @@ import type { Content as ReverseChessContent } from "@/puzzles/reverse-chess/sch
 import type { Content as RotaContent } from "@/puzzles/rota/schema";
 import * as defaultLookups from "../content/lookups";
 import { upsertPuzzle } from "@/lib/data/puzzle-upsert";
+import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
 import { createConfirmRemoval, seed } from "./seed";
 import { verifyPuzzles } from "./verify-puzzles";
 
@@ -827,3 +829,154 @@ describe("removal of puzzles with attempts", () => {
   });
 });
 
+
+describe("authored dailies", () => {
+  const dailyFile = (slug: string, daily: string) =>
+    `export const meta = { slug: "${slug}", title: "Fixture ${slug}", difficulty: 2, daily: "${daily}" };
+export const content = { note: "note-${slug}", items: ${JSON.stringify(items)} };
+`;
+  const rowFor = async (slug: string) =>
+    (
+      await db
+        .select({
+          publishedAt: puzzles.publishedAt,
+          date: dailyPuzzles.date,
+          version: dailyPuzzles.generatorVersion,
+        })
+        .from(puzzles)
+        .leftJoin(dailyPuzzles, eq(dailyPuzzles.puzzleId, puzzles.id))
+        .where(and(eq(puzzles.typeKey, "__fixture"), eq(puzzles.slug, slug)))
+    )[0];
+
+  it("seeds London midnight and an authored row, moves with the date, and changes nothing on a second seed", async () => {
+    write("d", dailyFile("d", "2099-03-29"));
+    expect((await run()).failures).toEqual([]);
+    expect(await rowFor("d")).toEqual({
+      publishedAt: londonMidnight("2099-03-29"),
+      date: "2099-03-29",
+      version: null,
+    });
+    expect((await run()).types.__fixture).toEqual({ inserted: 0, updated: 1, removed: 0 });
+    expect(await rowFor("d")).toMatchObject({ date: "2099-03-29" });
+
+    freshDir();
+    write("d", dailyFile("d", "2099-10-26"));
+    await run();
+    expect(await rowFor("d")).toEqual({
+      publishedAt: londonMidnight("2099-10-26"),
+      date: "2099-10-26",
+      version: null,
+    });
+    expect(
+      await db.select().from(dailyPuzzles).where(eq(dailyPuzzles.typeKey, "__fixture")),
+    ).toHaveLength(1);
+  });
+
+  it("shifts a run of dates and swaps two in one seed", async () => {
+    const dates = async () =>
+      Object.fromEntries(
+        await Promise.all(
+          ["a", "b", "c"].map(async (slug) => [slug, (await rowFor(slug)).date]),
+        ),
+      );
+    write("a", dailyFile("a", "2099-06-01"));
+    write("b", dailyFile("b", "2099-06-02"));
+    write("c", dailyFile("c", "2099-06-03"));
+    await run();
+
+    freshDir();
+    write("a", dailyFile("a", "2099-06-02"));
+    write("b", dailyFile("b", "2099-06-03"));
+    write("c", dailyFile("c", "2099-06-04"));
+    expect((await run()).failures).toEqual([]);
+    expect(await dates()).toEqual({ a: "2099-06-02", b: "2099-06-03", c: "2099-06-04" });
+    expect(await rowFor("a")).toMatchObject({ publishedAt: londonMidnight("2099-06-02") });
+
+    freshDir();
+    write("a", dailyFile("a", "2099-06-03"));
+    write("b", dailyFile("b", "2099-06-02"));
+    write("c", dailyFile("c", "2099-06-04"));
+    expect((await run()).failures).toEqual([]);
+    expect(await dates()).toEqual({ a: "2099-06-03", b: "2099-06-02", c: "2099-06-04" });
+  });
+
+  it("moves nothing when a wanted date is still taken, and names the file", async () => {
+    write("a", dailyFile("a", "2099-07-01"));
+    write("b", dailyFile("b", "2099-07-02"));
+    await run();
+    freshDir();
+    write("a", dailyFile("a", "2099-07-02"));
+    write("b", dailyFile("b", "2099-07-02"));
+    const { failures } = await run();
+    expect(failures.map(({ slug }) => slug)).toEqual(["a"]);
+    expect(await rowFor("a")).toMatchObject({ date: "2099-07-01" });
+    expect(await rowFor("b")).toMatchObject({ date: "2099-07-02" });
+  });
+
+  it("drops the row when the file drops its date, and removes the puzzle with its file", async () => {
+    write("d", dailyFile("d", "2099-05-01"));
+    await run();
+    freshDir();
+    write("d", contentFile("d", items));
+    await run();
+    expect(await rowFor("d")).toMatchObject({ date: null, version: null });
+
+    freshDir();
+    write("e", dailyFile("e", "2099-05-02"));
+    const summary = await run();
+    expect(summary.types.__fixture.removed).toBe(1);
+    expect(await countPuzzles("d")).toBe(0);
+    expect(await countPuzzles("e")).toBe(1);
+
+    freshDir();
+    const removal = await run();
+    expect(removal.types.__fixture.removed).toBe(1);
+    expect(await countPuzzles()).toBe(0);
+    expect(
+      await db.select().from(dailyPuzzles).where(eq(dailyPuzzles.typeKey, "__fixture")),
+    ).toEqual([]);
+  });
+
+  it("rejects daily with publishedAt, with a volume, and a malformed date", async () => {
+    write("p", dailyFile("p", "2099-03-29").replace("daily:", 'publishedAt: new Date("2099-01-01"), daily:'));
+    write(
+      "v",
+      dailyFile("v", "2099-03-30").replace("daily:", 'volume: "__fixture-volume", volumePosition: 1, daily:'),
+    );
+    write("m", dailyFile("m", "29/03/2099"));
+    const { failures } = await verifyPuzzles(registry, contentDir);
+    const byFile = (name: string) => failures.find(({ file }) => file.endsWith(`${name}.ts`))?.error;
+    expect(byFile("p")).toContain("daily cannot be combined");
+    expect(byFile("v")).toContain("daily cannot be combined");
+    expect(byFile("m")).toContain("meta.daily");
+  });
+
+  it("fails two files of one type with the same date, naming both", async () => {
+    write("a", dailyFile("a", "2099-04-01"));
+    write("b", dailyFile("b", "2099-04-01"));
+    write("c", dailyFile("c", "2099-04-02"));
+    const { failures } = await verifyPuzzles(registry, contentDir);
+    expect(failures.map(({ slug }) => slug).sort()).toEqual(["a", "b"]);
+    expect(failures[0].error).toContain("2099-04-01 is also the daily of");
+  });
+
+  it("fails a daily file for a type that has a generator", async () => {
+    const sudokuContent = path.resolve("content/sudoku", readdirSync("content/sudoku")[0]);
+    mkdirSync(path.join(contentDir, "sudoku"));
+    writeFileSync(
+      path.join(contentDir, "sudoku", "authored.ts"),
+      `export { content } from ${JSON.stringify(sudokuContent)};
+export const meta = { slug: "authored", title: "Authored", difficulty: 1, daily: "2099-04-03" };
+`,
+    );
+    const { failures } = await verifyPuzzles(realRegistry, contentDir);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toMatchObject({ typeKey: "sudoku", slug: "authored" });
+    expect(failures[0].error).toContain("has a generator");
+  });
+
+  it("passes without the conflicts", async () => {
+    write("a", dailyFile("a", addDays(londonDate(new Date()), 5)));
+    expect((await verifyPuzzles(registry, contentDir)).failures).toEqual([]);
+  });
+});

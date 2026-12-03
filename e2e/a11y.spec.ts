@@ -158,7 +158,7 @@ test.describe("axe, signed in", () => {
       });
     }
 
-    test(`${theme} / with the Desk's scene drawn and a pile held`, async ({
+    test(`${theme} / with the Desk's scene drawn and a pile held`, { tag: "@visual" }, async ({
       page,
       isMobile,
     }) => {

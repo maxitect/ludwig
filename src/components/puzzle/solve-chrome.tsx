@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import {
   type ComponentType,
   type CSSProperties,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -573,14 +574,16 @@ function SolveBoard({
               )}
             >
               <BulletHole data-testid="solved-hole" />
-              <SolvedStamp
-                delay={0.3}
-                data-testid="solved-stamp"
-                className={cn(
-                  "touch:text-5xl",
-                  compactStamp && "desk:border-2 desk:px-2 desk:text-3xl",
-                )}
-              />
+              <Suspense fallback={null}>
+                <SolvedStamp
+                  delay={0.3}
+                  data-testid="solved-stamp"
+                  className={cn(
+                    "touch:text-5xl",
+                    compactStamp && "desk:border-2 desk:px-2 desk:text-3xl",
+                  )}
+                />
+              </Suspense>
             </div>
             <p>
               Solved in{" "}

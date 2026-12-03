@@ -1,10 +1,11 @@
 import "server-only";
-import { and, eq, ne, or, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { DatabaseError } from "pg";
 import { z } from "zod";
 import type { db as appDb } from "@/db";
-import { puzzleInsertSchema, puzzles, volumes } from "@/db/schema/core";
+import { dailyPuzzles, puzzleInsertSchema, puzzles, volumes } from "@/db/schema/core";
 import type { PuzzleRegistry, Tx } from "@/puzzles/registry";
+import { londonMidnight } from "@/utils/london-time";
 
 type Db = typeof appDb;
 
@@ -17,7 +18,7 @@ export const contentMetaSchema = puzzleInsertSchema
     publishedAt: true,
     volumePosition: true,
   })
-  .extend({ volume: z.string().optional() });
+  .extend({ volume: z.string().optional(), daily: z.iso.date().optional() });
 
 type ContentMeta = z.infer<typeof contentMetaSchema>;
 
@@ -27,6 +28,8 @@ type ContentMeta = z.infer<typeof contentMetaSchema>;
  * touched. A content change that removes a row attempt data references fails the whole puzzle.
  * A puzzle holding the wanted volume position is moved to its negative until its own file is
  * seeded, so two puzzles can swap places across separate transactions.
+ * A `daily` date publishes the puzzle at London midnight of that date and keeps its authored
+ * `daily_puzzles` row (null generator version) in step; a file without one drops that row.
  * Inside a transaction it runs as a savepoint.
  */
 export async function upsertPuzzle(
@@ -34,12 +37,12 @@ export async function upsertPuzzle(
   registry: PuzzleRegistry,
   {
     typeKey,
-    meta: { volume, ...columns },
+    meta: { volume, daily, ...columns },
     content,
   }: { typeKey: string; meta: ContentMeta; content: unknown },
 ) {
   try {
-    return await writePuzzle(db, registry, typeKey, volume, columns, content);
+    return await writePuzzle(db, registry, typeKey, volume, daily, columns, content);
   } catch (error) {
     const cause = error instanceof Error && error.cause ? error.cause : error;
     if (isAttemptReferenceViolation(cause)) {
@@ -65,7 +68,8 @@ async function writePuzzle(
   registry: PuzzleRegistry,
   typeKey: string,
   volume: ContentMeta["volume"],
-  columns: Omit<ContentMeta, "volume">,
+  daily: ContentMeta["daily"],
+  columns: Omit<ContentMeta, "volume" | "daily">,
   content: unknown,
 ) {
   return db.transaction(async (tx) => {
@@ -83,7 +87,7 @@ async function writePuzzle(
       ...columns,
       volumePosition: volumeId ? (columns.volumePosition ?? null) : null,
       sourceNote: columns.sourceNote ?? null,
-      publishedAt: columns.publishedAt ?? null,
+      publishedAt: daily ? londonMidnight(daily) : (columns.publishedAt ?? null),
       volumeId,
     };
     if (values.volumeId && values.volumePosition !== null) {
@@ -112,6 +116,25 @@ async function writePuzzle(
         .insert(puzzles)
         .values({ ...values, typeKey })
         .returning({ id: puzzles.id });
+    }
+
+    if (daily) {
+      await tx
+        .insert(dailyPuzzles)
+        .values({ typeKey, date: daily, puzzleId })
+        .onConflictDoUpdate({
+          target: dailyPuzzles.puzzleId,
+          set: { date: daily },
+        });
+    } else if (existing) {
+      await tx
+        .delete(dailyPuzzles)
+        .where(
+          and(
+            eq(dailyPuzzles.puzzleId, puzzleId),
+            isNull(dailyPuzzles.generatorVersion),
+          ),
+        );
     }
 
     await registry[typeKey].upsertContent(tx, puzzleId, content);

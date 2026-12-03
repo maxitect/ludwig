@@ -13,6 +13,16 @@ const fileMetaSchema = contentMetaSchema
     workings: z.string().optional(),
   })
   .refine(
+    ({ daily, publishedAt, volume, volumePosition }) =>
+      daily === undefined ||
+      (publishedAt == null && volume === undefined && volumePosition == null),
+    {
+      path: ["daily"],
+      message:
+        "daily cannot be combined with publishedAt, volume or volumePosition: its release is London midnight of that date",
+    },
+  )
+  .refine(
     ({ volume, volumePosition }) =>
       volume === undefined || volumePosition != null,
     {

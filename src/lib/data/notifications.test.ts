@@ -38,7 +38,10 @@ const hoursAgo = (hours: number) => new Date(now.getTime() - hours * HOUR);
 const baseUrl = "http://localhost:3000";
 let counter = 0;
 
-async function addPuzzle(publishedAt: Date | null, daily = false) {
+async function addPuzzle(
+  publishedAt: Date | null,
+  daily: false | "generated" | "authored" = false,
+) {
   const slug = `${PREFIX}${Date.now()}-${counter++}`;
   return db.transaction(async (tx) => {
     const [puzzle] = await tx
@@ -57,7 +60,7 @@ async function addPuzzle(publishedAt: Date | null, daily = false) {
         typeKey: "troix",
         date: addDays("2100-01-01", counter),
         puzzleId: puzzle.id,
-        generatorVersion: 1,
+        generatorVersion: daily === "generated" ? 1 : null,
       });
     }
     return puzzle;
@@ -136,7 +139,8 @@ describe("favourite digest selection", () => {
     await solveOn(milestone, [1, 2, 3, 4, 5, 6, 7]);
     await solveOn(milestoneSolvedToday, [0, 1, 2, 3, 4, 5, 6, 7]);
     fresh = await addPuzzle(hoursAgo(24));
-    await addPuzzle(hoursAgo(24), true);
+    await addPuzzle(hoursAgo(24), "generated");
+    await addPuzzle(hoursAgo(24), "authored");
     await addPuzzle(hoursAgo(72));
     await addPuzzle(new Date(now.getTime() + 24 * HOUR));
     await addPuzzle(null);

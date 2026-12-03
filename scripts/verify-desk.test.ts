@@ -35,7 +35,7 @@ describe("puzzles:verify on the Desk's content", () => {
     caesar("filed", { caseSlug: "the-case", casePosition: 1 });
     caesar("listed");
     desk({
-      caseFiles: [{ slug: "the-case", title: "The Case", place: "left-top", report: ["It happened."] }],
+      caseFiles: [{ slug: "the-case", title: "The Case", place: "left-top", report: ["It happened.", { body: "Done.", closesCase: true }] }],
       locks: [
         { place: "left-top", keys: [{ type: "caesar", slug: "loose" }] },
         { place: "right-top", solveThreshold: 3, puzzles: [{ type: "caesar", slug: "listed" }], types: ["caesar"] },
@@ -70,7 +70,7 @@ describe("puzzles:verify on the Desk's content", () => {
     caesar("listed");
     caesar("inside", { place: "left-top" });
     desk({
-      caseFiles: [{ slug: "empty", title: "Empty", place: "left-middle", report: ["Nothing."] }],
+      caseFiles: [{ slug: "empty", title: "Empty", place: "left-middle", report: ["Nothing.", { body: "Done.", closesCase: true }] }],
       locks: [
         { place: "left-top", keys: [{ type: "caesar", slug: "listed" }, { type: "caesar", slug: "inside" }] },
         { place: "right-top" },
@@ -82,5 +82,35 @@ describe("puzzles:verify on the Desk's content", () => {
       "desk: lock left-top: key caesar/inside is inside the drawer it opens",
       "desk: lock right-top: names no condition (solveThreshold, puzzles, types or keys)",
     ]);
+  });
+
+  it("fails a paragraph revealed by a position the case lacks, and a case with no closing paragraph", async () => {
+    caesar("filed", { caseSlug: "the-case", casePosition: 1 });
+    desk({
+      caseFiles: [
+        {
+          slug: "the-case",
+          title: "The Case",
+          place: "left-top",
+          report: ["Facts.", { body: "Lost.", revealPosition: 4 }],
+        },
+      ],
+      locks: [],
+    });
+    expect(await errors()).toEqual([
+      "desk: case file the-case: a paragraph is revealed by position 4, which the case does not have",
+      "desk: case file the-case: has no closing paragraph (closesCase: true)",
+    ]);
+  });
+
+  it("fails a paragraph that is both revealed by a puzzle and closing", async () => {
+    caesar("filed", { caseSlug: "the-case", casePosition: 1 });
+    desk({
+      caseFiles: [
+        { slug: "the-case", title: "The Case", place: "left-top", report: [{ body: "Both.", revealPosition: 1, closesCase: true }] },
+      ],
+      locks: [],
+    });
+    expect(await errors()).toEqual(["desk: case file the-case: a paragraph cannot be both revealed by a puzzle and closing"]);
   });
 });

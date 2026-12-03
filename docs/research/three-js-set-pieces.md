@@ -297,3 +297,96 @@ The user looked at the Desk after T226 and found the key wrong, the LOCKED tag r
 - **The heading is over the scene.** The banner (`Credit`, YOUR DESK over the name) is gone. `DeskTitle` is the page's one `h1`, YOUR DESK, centred over the top of the hero where the scene shows (`scene:` variant), with the name visually hidden; elsewhere it sits above the page with the name under it. The desk shot frames 170 mm of wall above the top (`HEADROOM`) so the nameplate and the heading clear each other. The open-drawer shot frames 180 mm above the top's front edge (`OPEN_HEADROOM`) so its top edge clears the nameplate rather than slicing through the name.
 - **The hero fits under the header.** It starts at the header's bottom edge (the frame's top padding is pulled back where the scene shows) and is `clamp(22rem, 62.5vw, 100svh - var(--site-header))` tall; the header measured 66 px at every width, 70 px on a coarse pointer. `desk-layout.spec.ts` checks it from 1280 x 800 to 2560 x 1440 without WebGL (it holds the scene's chunk back), so it runs in CI.
 - **Without JavaScript** the Desk is still the streamed page's noscript note (T215): the heading and the name are in the HTML but in the unrevealed stream, so neither shows.
+
+
+# Christmas on the Desk (T233)
+
+User question (2026-12-03): how do the Christmas puzzles (the Snowed-In Case trail, SPEC section 5.3) fit into the Desk, and can the Desk take on a Christmas look in season? Prototype: `/dev/kitchen-sink`, "Three.js set pieces", `christmas-desk` (`christmas-desk.tsx`, `christmas-props.tsx`), with a view (desk or easel), the trail's state (none, teaser, open, part, closed) and the season (on or off). "Stage" fills the viewport. The stills below are a selection; the full set (both sizes, both themes, every state, in and out of season) is in `.verification/T233/`, made by `.verification/T233/stills.mjs` (not committed).
+
+## Recommendation
+
+1. **The trail is one object: the case's own file.** A manila wallet, a little larger than the drawer case files, tied once front to back with red cord (over the bare manila right of the label, the bow halfway down, so the cord never sits on the label's border and reads as cord), lying on the desk's front right corner. On the easel it stands on the floor between the front legs, leaning on the cross rail, cover out. Its cover is a typed hotel label: HOLLIN MOOR HOTEL · ROOM 12 over THE SNOWED-IN CASE, seven ruled boxes (one per step: a ruled diagonal for a step not out yet, empty for one out and unsolved, a red tick for one solved) and one line of state. The papers inside thicken by a sheet per solved step. Pressing it, or its link in the hero's list, opens `/snowed-in`, which is already the case file (T185); the Desk does not repeat the steps or the facts.
+2. **A Christmas dressing of two things, in the house's own materials:** a sprig of holly by the nameplate, its leaves cut in ink with a paper-shade edge and midrib and its berries the one red, and two parcels under the desk wrapped in a newspaper's crossword page (grid, clue numbers, clue columns) and tied with red cord, one tagged JOHN. On the easel the sprig is pinned at the board's top right corner and the parcels stand in front of the left leg's foot. Nothing else.
+3. **Ship the dressing first and alone** (T238, by 10 December), then the trail's file (T239, by 15 December). Each is small, each is gated by dates in config, and neither touches the trail's puzzles, dates or rules.
+
+| | Paper | Ink |
+|---|---|---|
+| Desk, 1440 x 900, in season, trail part solved | ![](christmas-desk/desk-1440-paper-part-season-on.jpg) | ![](christmas-desk/desk-1440-ink-part-season-on.jpg) |
+| Desk, out of season, no trail (today's Desk) | ![](christmas-desk/desk-1440-paper-none-season-off.jpg) | ![](christmas-desk/desk-1440-ink-none-season-off.jpg) |
+| Desk, out of season, trail on (7 to 9 January) | ![](christmas-desk/desk-1440-paper-part-season-off.jpg) | ![](christmas-desk/desk-1440-ink-part-season-off.jpg) |
+| Easel, 390 x 844, in season, trail part solved | ![](christmas-desk/easel-390-paper-part-season-on.jpg) | ![](christmas-desk/easel-390-ink-part-season-on.jpg) |
+| Easel, out of season, no trail | ![](christmas-desk/easel-390-paper-none-season-off.jpg) | ![](christmas-desk/easel-390-ink-none-season-off.jpg) |
+| Easel, out of season, trail on | ![](christmas-desk/easel-390-paper-part-season-off.jpg) | ![](christmas-desk/easel-390-ink-part-season-off.jpg) |
+
+The file in its four states, left to right: teaser, open, part solved, closed.
+
+![The file's four states on the desk, Paper](christmas-desk/desk-file-states-paper.jpg)
+![The file's four states on the desk, Ink](christmas-desk/desk-file-states-ink.jpg)
+![The file's four states on the easel, Paper](christmas-desk/easel-file-states-paper.jpg)
+![The file's four states on the easel, Ink](christmas-desk/easel-file-states-ink.jpg)
+
+## The trail's place, state by state
+
+The file shows while the trail's card does (SPEC section 5.3: from the teaser's date, `isTrailTeaserOpen`, until 14 days after the air date, `isTrailCardOver`), so on production it arrives on 5 December and goes on 9 January 2027. It reads only what the card and the landing already read: `getTrailSteps` (released or not, by `published_at`) and, for the signed-in player, which of the seven puzzle ids they have solved (`getSolvedPuzzleIds`, as the Desk's piles do). The Desk payload gains `trail: { released: number; solved: number; closed: boolean } | null`: two counts and a flag. No titles, no slugs of unreleased steps, no facts, no eliminations, and never `CASE_CLOSED` or the summing-up, which stay server-only; "closed" means only "the account has solved step 7".
+
+| State | When | Cover | Cord |
+|---|---|---|---|
+| Teaser | 5 to 19 December: no step released | Seven ruled-out boxes, FIRST CLUE 20 DECEMBER (from `stepReleaseDate(1)`, never the air date) | Tied |
+| Steps out, unsolved | From 20 December, nothing solved | Released boxes empty, the rest ruled out; 3 OF 7 CLUES ARE IN | Tied |
+| Part solved | A step solved, step 7 not | Red ticks for the solved steps; 3 OF 7 SOLVED | Tied |
+| Closed | Step 7 solved (the accusation held) | Seven ticks and a red CLOSED stamp in place of the line | Off: the file is open on the desk, done with |
+
+- **Desk.** The file takes the front right corner (x 0.525, z 0.155 from the top's centre), the one place a 320 x 240 mm object fits without covering a pile, a tab, the tray or the pad. While it is there the pencil lies at the desk's front edge below it and the pawn and bishop stand back between the nameplate and the tray; outside the trail's window they return to T227's places. The piles' block ends at x 0.32 and the file starts at 0.365; the drawers are below the top.
+- **Easel (T218 today, T231 next).** The board holds six cards and nothing else, so the file stands on the floor between the front legs, leaning back on the cross rail, cover square to the camera: about 120 px wide at 390, its title about 13 px and legible. T231 puts a nameplate on the ledge under the board; the file is below the ledge and the two do not meet. T231 frames the whole easel, so the floor between the legs stays in shot. A tap opens `/snowed-in`. It is not a seventh card and not a group toggle: a group would need the steps as cards, which brings the unreleased-step question to the board for no gain over the landing.
+- **Shelves, reduced motion, no WebGL.** No new fallback. The Desk's shelves page already carries the trail's card (T186) with the same count; that is the trail's place there. The file's link sits in the hero's link list (like the Casebook's), so a keyboard user gets "The Snowed-In Case, 3 of 7 solved" wherever the hero shows.
+
+Not recommended:
+
+- **The released steps as a pile of their own** beside Continue and Today. A fifth pile breaks the 2 x 2 block (`SLOTS` stops at four) and spreads the composition at 1024; a released step already shows on Today or Continue when it is the day's or started; and a pile cannot show an unreleased step without leaking its title or drawing blanks. The file's boxes say the same in less space.
+- **A sealed envelope or a hotel telegram before 20 December.** A second object for two weeks and a swap of models on the 20th. The teaser cover (ruled-out boxes, the start date, the cord tied) does the job, and the object stays put, so the desk does not change shape the morning the trail opens.
+- **Picking the file up into a hand of step sheets.** Possible later (T215's hand with another source), but it would rebuild the landing in 3D two weeks before the trail opens. The landing is the case file; the Desk points at it.
+
+## The dressing
+
+**Window.** `CHRISTMAS = { from: "12-01", to: "01-06" }` in `src/config/season.ts`, inclusive, by London's date: 1 December to Twelfth Night. `isChristmas(today)` wraps the year. Previews and development take an override, `DESK_SEASON` (`christmas` or `none`, validated in `src/env.ts` like `TRAIL_AIR_DATE`), so a preview can show it in July; production never sets it. The Desk renders per request behind the session's `<Suspense>`, so the date is read there and passed to the hero as `season: "christmas" | null`; it adds no cache variant to a shared read.
+
+**What is in it, and why only that.** The test is Ludwig's room in December, drawn by the title sequence's hand: ink, paper, the one red, the walnut. Each piece is something a man who sets crosswords would have on or under his desk in December.
+
+| Piece | Model | Where | Why it passes |
+|---|---|---|---|
+| Holly | Three leaves fanned from one node, each an elliptical blade with concave scallops between four spines a side (100 mm at the desk's scale), lifted at the tip and turned on its midrib so each takes a different band; filled in ink with a hairline edge and a midrib in `paper-shade`; three turned berries in `ludwig-red` with the 2 px hull, apart enough to read as three | On the top, left of the nameplate, behind the Continue pile | An engraver's holly, not a painted one: no green anywhere. The berries are the only new red |
+| Parcels | Two rounded boxes (260 x 110 x 190 and 150 x 80 x 120 mm) wrapped in a newspaper's crossword page (a blocked 15 x 15 grid with clue numbers, no light shorter than three, and the clues set in columns beside and below it; 12 mm cells, laid on with box-projected UVs so every face has square cells), hulled, tied with red cord and a bow; a paper tag on the lower one | On the floor in the kneehole, between the legs | Wrapping cut from a crossword is the house's own motif and the room's one joke. The floor under the desk is empty and holds nothing pressable |
+
+Rejected: snow at a window (the room has no window, and the frame shows only 170 mm of wall, where the page's heading sits); a tree or a wreath (the only green would be off-token, and ink-black foliage at that size reads as a hole); a paper chain (it crosses the heading's band at the top of the frame); tinsel, baubles, snow, glitter and lights (clip art, and lights would glow). Nothing moves: the dressing is static geometry drawn with the rest, so the frame loop is unchanged.
+
+**Nothing hides a pile, a drawer or a button.** The holly lies in the strip between the back row of piles and the wall. The parcels are below the top, between the pedestals and under no drawer, and in the drawer views (8 and 36 degrees) they are below the frame. The easel's parcels stand in front of the left leg's foot, below the board and clear of the file.
+
+## Budget
+
+Measured in the prototype (`gl.info` of the last frame, shadow pass included; `.verification/T233/budget.txt`):
+
+| | Desk triangles | Desk draw calls | Easel triangles | Easel draw calls |
+|---|---|---|---|---|
+| Today | 117,150 | 508 | 18,012 | 90 |
+| + trail file | +1,742 | +20 | +1,742 | +20 |
+| + dressing | +7,436 | +50 | +7,436 | +50 |
+
+- **Textures** are drawn at load like every sheet, so nothing more goes over the wire: the cover at 640 x 480 (1.6 MB on the GPU with mipmaps), the wrapping at 1024 x 1024 (5.6 MB), the tag at 160 x 96. The wrapping is drawn only in season.
+- **Code:** both pieces' models and art are 9.6 KB minified, 4.2 KB gzipped (esbuild, `three` and React external): under 2 % of the scene's 240 KB chunk.
+- **One chunk, not two.** A chunk fetched only in season would save 4.2 KB for eleven months, at the cost of a second request after the scene's own and the dressing popping in after the first frame. Keep it in the desk and board chunks, unmounted out of season.
+
+## Date plan
+
+| Date | What |
+|---|---|
+| 3 December | This spike; T238 and T239 filed |
+| 5 December | Teaser public on production (unchanged) |
+| by 10 December | **T238 (the dressing)** merged; it shows at once, the window having opened on 1 December |
+| by 15 December | **T239 (the trail's file)** merged; teaser state until the 19th |
+| 20 to 26 December | The file's boxes open one a day |
+| 6 January | The dressing goes (Twelfth Night) |
+| 9 January | The file goes with the card |
+
+If T239 slips past 15 December, the trail is still on the Desk as its card, so shipping the dressing alone loses nothing. T231 (the easel's framing) and T232 may land in between: T238 and T239 place their easel pieces from `EASEL`'s constants and are checked against whichever easel is on `main`.
+
+**Other Christmas puzzles.** The trail is the season's only planned content. A seasonal daily (a Christmas crossword or word search, say) was not asked for and is not filed: a question for the user.

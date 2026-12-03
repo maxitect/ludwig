@@ -63,15 +63,17 @@ beforeAll(async () => {
   await seed({ db, registry, contentDir });
   for (const name of ["listed", "key", "loose", "case-1", "case-2", "named"]) await insertPuzzle(name);
   await db.insert(caseFiles).values({ slug: caseSlug, title: "The Test Case", place: "left-top" });
-  await db.insert(caseFileParagraphs).values([
-    { caseSlug, position: 1, body: "First." },
-    { caseSlug, position: 2, body: "Second." },
-  ]);
   await db.insert(hiddenPuzzles).values([
     { puzzleId: ids.key, place: "under-pad" },
     { puzzleId: ids.loose, place: "left-top" },
     { puzzleId: ids["case-1"], caseSlug, casePosition: 1 },
     { puzzleId: ids["case-2"], caseSlug, casePosition: 2 },
+  ]);
+  await db.insert(caseFileParagraphs).values([
+    { caseSlug, position: 1, body: "First." },
+    { caseSlug, position: 2, body: "Second.", revealPosition: 1 },
+    { caseSlug, position: 3, body: "Third.", revealPosition: 2 },
+    { caseSlug, position: 4, body: "Last.", closesCase: true },
   ]);
   await db.insert(deskLocks).values([
     { place: "left-top", hint: "Look under the pad." },
@@ -117,6 +119,26 @@ describe("desk content constraints", () => {
     expect(
       await pgErrorCode((tx) => tx.insert(caseFileParagraphs).values({ caseSlug: `${prefix}missing`, position: 1, body: "Lost." })),
     ).toBe("23503");
+  });
+
+  it("reveals a paragraph only by a puzzle of its own case, and never by one that also closes it", async () => {
+    await db.insert(caseFiles).values({ slug: `${caseSlug}-other`, title: "Other", place: "left-middle" });
+    expect(
+      await pgErrorCode((tx) =>
+        tx.insert(caseFileParagraphs).values({ caseSlug: `${caseSlug}-other`, position: 1, body: "X", revealPosition: 1 }),
+      ),
+    ).toBe("23503");
+    expect(
+      await pgErrorCode((tx) => tx.insert(caseFileParagraphs).values({ caseSlug, position: 9, body: "X", revealPosition: 7 })),
+    ).toBe("23503");
+    expect(
+      await pgErrorCode((tx) =>
+        tx.insert(caseFileParagraphs).values({ caseSlug, position: 9, body: "X", revealPosition: 1, closesCase: true }),
+      ),
+    ).toBe("23514");
+    expect(
+      await pgErrorCode((tx) => tx.insert(caseFileParagraphs).values({ caseSlug, position: 9, body: "X", revealPosition: 2 })),
+    ).toBeUndefined();
   });
 
   it("locks only the top drawers, and takes a key only from a hidden puzzle", async () => {
@@ -192,7 +214,8 @@ describe("unlock state is derived from the player's solves", () => {
       {
         slug: caseSlug,
         title: "The Test Case",
-        report: ["First.", "Second."],
+        report: ["First."],
+        closed: false,
         sheets: [
           expect.objectContaining({ id: ids["case-1"], solved: false }),
           expect.objectContaining({ id: ids["case-2"], solved: false }),
@@ -203,6 +226,18 @@ describe("unlock state is derived from the player's solves", () => {
       select (select count(*) from desk_locks) + (select count(*) from desk_lock_keys) + (select count(*) from hidden_puzzles) as n
     `);
     expect(after.rows).toEqual(before.rows);
+  });
+
+  it("reveals each case paragraph as its puzzle is solved, and closes the case with the last", async () => {
+    const report = async () => {
+      const drawer = await place("left-top");
+      if (drawer.locked) throw new Error("locked");
+      return drawer.caseFiles[0];
+    };
+    await solve(ids["case-2"]);
+    expect(await report()).toMatchObject({ report: ["First.", "Third."], closed: false });
+    await solve(ids["case-1"]);
+    expect(await report()).toMatchObject({ report: ["First.", "Second.", "Third.", "Last."], closed: true });
   });
 
   it("needs every condition of a lock, and counts each player's own solves", async () => {

@@ -216,7 +216,7 @@ export function Inked({ geometry, colour, line, outline = "both", receive = true
 type Placed = { palette: Palette; position: [number, number, number]; rotation?: [number, number, number] };
 
 /** Frees geometries a component built once, when it unmounts. */
-function useDisposeAll(geometries: Record<string, BufferGeometry>) {
+export function useDisposeAll(geometries: Record<string, BufferGeometry>) {
   useEffect(() => () => Object.values(geometries).forEach((geometry) => geometry.dispose()), [geometries]);
 }
 

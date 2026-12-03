@@ -16,11 +16,12 @@ import { fovOf, FrontalRig, type Shot } from "@/components/three/frontal";
 import type { Palette } from "@/components/three/palette";
 import { Bishop, paperRamp, Pawn, Pencil, Scaled } from "@/components/three/props";
 import { KeyLight, Room, useWood } from "@/components/three/room";
+import { textureOf } from "@/components/three/rasterise";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import { CalendarPad, Casebook, OutTray, PileTab, TAB } from "./desk-props";
 import { BLANK, CASEBOOK, MAX_SHEETS, SHEET, sheetJitter, type Desk, type Hold, type Sheet } from "./model";
-import { drawLabel, drawPlain, drawSheet, type Faces, readFaces, textureOf } from "./sheet-art";
+import { drawLabel, drawPlain, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
 
 const HALF = DESK.top.width / 2;
 /** T217's camera: on the centre line, pitched 40 degrees, a 50 mm lens, the whole desk at 0.86 of the frame. */
@@ -53,10 +54,10 @@ const HAND = {
 
 /** Where the dressing stands, in metres from the top's centre: knolled, the masses balanced either side of the piles. */
 const DRESSING = {
-  casebook: [-0.53, TOP, -0.085],
+  casebook: [-0.53, TOP, -0.125],
   pad: [-0.53, TOP, 0.2],
-  tray: [0.53, TOP, -0.075],
-  pencil: [0.44, TOP, 0.13],
+  tray: [0.53, TOP, -0.115],
+  pencil: [0.44, TOP, 0.09],
   pawn: [0.49, TOP, 0.235],
   bishop: [0.6, TOP, 0.22],
 } as const satisfies Record<string, [number, number, number]>;
@@ -303,9 +304,14 @@ function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk;
   );
 }
 
-/** The desk-size sheets, the tab and pad labels and the tray's top sheet, drawn once per palette. */
+/**
+ * The desk-size sheets, the tab and pad labels and the tray's top sheet, drawn once per palette. A drawing that fails
+ * is thrown to the hero's error boundary, so the shelves come back.
+ */
 function useArt(desk: Desk, palette: Palette) {
   const [art, setArt] = useState<{ palette: Palette; textures: Map<string, CanvasTexture>; faces: Faces } | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  if (failure) throw failure;
   useEffect(() => {
     let live = true;
     const made = new Map<string, CanvasTexture>();
@@ -314,13 +320,13 @@ function useArt(desk: Desk, palette: Palette) {
       const sheets = new Map<string, Sheet>();
       desk.piles.forEach((pile) => pile.sheets.forEach((sheet) => sheets.set(sheet.id, sheet)));
       for (const sheet of sheets.values()) {
-        made.set(sheet.id, textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6 })));
+        made.set(sheet.id, textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk })));
         if (!live) return;
       }
       for (const pile of desk.piles) {
         made.set(
           `tab:${pile.key}`,
-          textureOf(drawLabel(palette, faces, { width: 520, height: 104, lines: [{ text: pile.label.toUpperCase(), size: 62, y: 56 }] })),
+          textureOf(drawLabel(palette, faces, { width: 736, height: 122, lines: [{ text: pile.label.toUpperCase(), size: 84, y: 66 }] })),
         );
       }
       made.set(
@@ -344,7 +350,9 @@ function useArt(desk: Desk, palette: Palette) {
         textureOf(drawLabel(palette, faces, { width: 520, height: 190, lines: [{ text: "CASEBOOK", size: 78, y: 100 }] })),
       );
       if (live) setArt({ palette, textures: made, faces });
-    })().catch(() => {});
+    })().catch((error: Error) => {
+      if (live) setFailure(error);
+    });
     return () => {
       live = false;
     };
@@ -385,7 +393,7 @@ function useSharp(desk: Desk, hold: Hold, palette: Palette, faces: Faces | undef
       for (const sheet of pile.sheets.filter(({ id }) => keep.has(id))) {
         const known = latest.current;
         if (known.palette === palette && known.map.has(sheet.id)) continue;
-        const texture = textureOf(await drawSheet(sheet, palette, faces, { scale: dpr > 1.5 ? 5 : 4, weight: 1 }));
+        const texture = textureOf(await drawSheet(sheet, palette, faces, { scale: dpr > 1.5 ? 5 : 4, weight: 1, title: TITLE.held }));
         if (!live) {
           texture.dispose();
           return;

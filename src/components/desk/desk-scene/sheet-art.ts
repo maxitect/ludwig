@@ -1,10 +1,11 @@
-import { CanvasTexture, SRGBColorSpace } from "three";
 import type { Palette } from "@/components/three/palette";
 import { rasterise } from "@/components/three/rasterise";
 import type { Sheet } from "./model";
 
 /** A sheet's layout in CSS pixels at 1x (the 4:3 of `SHEET`); textures are drawn at a multiple of this. */
-const CSS = { width: 256, height: 192, pad: 10, title: 18, art: { top: 34, bottom: 162 }, footer: 177 } as const;
+const CSS = { width: 256, height: 192, pad: 10, art: { gap: 6, bottom: 162 }, footer: 177 } as const;
+/** The title's size in CSS pixels: larger on the small desk copy, where the title has to say what the sheet is. */
+export const TITLE = { desk: 23, held: 18 } as const;
 /** The printed border: about 1 px on the desk and 3 px held, either side of the house 2 px. */
 const BORDER = 1.25;
 const DIFFICULTY_CELLS = 5;
@@ -78,14 +79,14 @@ function tick(c: CanvasRenderingContext2D, x: number, y: number, size: number, c
 /**
  * Draws one puzzle sheet, as T213's card carries it: the title in the display face, the starting state, the type,
  * the difficulty and a red tick when solved. `scale` is texture pixels per CSS pixel; `weight` thickens the preview's
- * strokes for the small desk copy.
+ * strokes for the small desk copy; `title` is its size (`TITLE`).
  */
-export async function drawSheet(sheet: Sheet, palette: Palette, faces: Faces, { scale, weight }: { scale: number; weight: number }) {
+export async function drawSheet(sheet: Sheet, palette: Palette, faces: Faces, { scale, weight, title: titleSize }: { scale: number; weight: number; title: number }) {
   const paper = palette.sheet.getStyle();
   const ink = palette.line.getStyle();
   const red = palette.red.getStyle();
   await Promise.all([
-    document.fonts.load(`700 ${CSS.title * scale}px ${faces.display}`),
+    document.fonts.load(`700 ${titleSize * scale}px ${faces.display}`),
     document.fonts.load(`500 ${12 * scale}px ${faces.sans}`),
   ]);
   const { canvas, c } = context(CSS.width * scale, CSS.height * scale);
@@ -100,16 +101,17 @@ export async function drawSheet(sheet: Sheet, palette: Palette, faces: Faces, { 
   const titleWidth = CSS.width - 2 * CSS.pad - (sheet.solved ? tickSize + 6 : 0);
   c.fillStyle = ink;
   c.textBaseline = "top";
-  const title = fit(c, sheet.title.toUpperCase(), (size) => `700 ${s(size)}px ${faces.display}`, CSS.title, s(titleWidth));
+  const title = fit(c, sheet.title.toUpperCase(), (size) => `700 ${s(size)}px ${faces.display}`, titleSize, s(titleWidth));
   c.fillText(title, s(CSS.pad), s(CSS.pad + 1));
   if (sheet.solved) tick(c, s(CSS.width - CSS.pad - tickSize), s(CSS.pad - 1), s(tickSize), red);
 
   const svg = await previewOf(sheet.id);
   if (svg) {
     const width = s(CSS.width - 2 * CSS.pad);
-    const height = s(CSS.art.bottom - CSS.art.top);
+    const top = CSS.pad + titleSize + CSS.art.gap;
+    const height = s(CSS.art.bottom - top);
     const { canvas: art } = await rasterise(svg, { width, height, embedFonts: true, paper, weight });
-    c.drawImage(art, s(CSS.pad), s(CSS.art.top));
+    c.drawImage(art, s(CSS.pad), s(top));
   }
 
   c.fillStyle = ink;
@@ -179,11 +181,4 @@ export function drawLabel(
     c.fillText(line.text, width / 2, line.y);
   }
   return canvas;
-}
-
-export function textureOf(canvas: HTMLCanvasElement) {
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
 }

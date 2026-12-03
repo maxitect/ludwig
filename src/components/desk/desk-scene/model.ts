@@ -52,7 +52,7 @@ export type Desk = {
 };
 
 const COLUMN = SHEET.width / 2 + 0.022;
-const ROW = { back: -0.1, middle: 0.03, front: 0.165 } as const;
+const ROW = { back: -0.14, middle: 0.02, front: 0.155 } as const;
 
 /** Pile centres for one to four piles: a knolled block in the middle of the top, reading left to right, back to front. */
 const SLOTS: Record<number, readonly (readonly [number, number])[]> = {

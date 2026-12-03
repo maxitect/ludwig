@@ -12,15 +12,11 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Palette } from "@/components/three/palette";
-import { Book, Inked, paperRamp, Scaled } from "@/components/three/props";
+import { Book, Inked, paperRamp, Scaled, useDisposeAll } from "@/components/three/props";
 import { Block } from "@/components/three/solid";
 import { SHEET } from "./model";
 
 type At = [number, number, number];
-
-function useDisposeAll(geometries: Record<string, BufferGeometry>) {
-  useEffect(() => () => Object.values(geometries).forEach((geometry) => geometry.dispose()), [geometries]);
-}
 
 /** A flat outline from `shape`, `depth` thick, lying on the desk: the shape's +y runs towards the player. */
 function lying(shape: Shape, depth: number, bevel = 0) {
@@ -63,7 +59,7 @@ function Printed({ texture, size, position }: { texture: CanvasTexture; size: [n
   );
 }
 
-export const TAB = { width: 0.15, under: 0.03, out: 0.034, thickness: 0.0012, inset: 0.012 } as const;
+export const TAB = { width: 0.25, under: 0.03, out: 0.046, thickness: 0.0012, inset: 0.012 } as const;
 
 /** An index tab under a pile, sticking out towards the player and printed with the pile's name. */
 export function PileTab({ palette, label, position, onPress }: { palette: Palette; label?: CanvasTexture; position: At; onPress?: (event: ThreeEvent<MouseEvent>) => void }) {

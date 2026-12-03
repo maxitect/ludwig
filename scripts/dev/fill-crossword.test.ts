@@ -31,7 +31,12 @@ describe("fillMini", () => {
             clues: cluesOf(first),
           }),
         ).toEqual([]);
-        for (const { answer } of entriesOf(first)) expect(listed.has(answer)).toBe(true);
+        const answers = entriesOf(first).map(({ answer }) => answer);
+        for (const answer of answers) expect(listed.has(answer)).toBe(true);
+        const prefixed = answers.filter((answer, i) =>
+          answers.some((other, j) => i !== j && other.startsWith(answer)),
+        );
+        expect(prefixed).toEqual([]);
       }
       expect(fillMini(SEEDS[0], words)).not.toEqual(fillMini(SEEDS[1], words));
     },

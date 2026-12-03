@@ -162,7 +162,7 @@ function fillPattern(white: Pattern, words: ListedWord[], avoid: Set<string>, sa
     chosen.some((other, index) => {
       if (other === undefined || index === slot) return false;
       const used = words[other].word;
-      return used === word || sharesRoot(used, word);
+      return used.startsWith(word) || word.startsWith(used) || sharesRoot(used, word);
     });
 
   const search = (domains: number[][]): boolean => {

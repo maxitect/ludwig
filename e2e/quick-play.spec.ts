@@ -2,10 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { crosswordBySlug, sudokuPuzzle } from "./helpers/content";
 import { databaseAvailable, publishedPuzzles, puzzleIdFor } from "./helpers/db";
-import { checkSolved, fillCrossword, hydrated } from "./helpers/solve";
+import {
+  checkSolved,
+  fillCrossword,
+  hydrated,
+  SOLVE_URL,
+} from "./helpers/solve";
 
 const SIZE = 9;
-const SOLVE_URL = /\/puzzles\/[a-z-]+\/[a-z0-9-]+$/;
 
 const slugOf = (page: Page) => new URL(page.url()).pathname.split("/").pop()!;
 

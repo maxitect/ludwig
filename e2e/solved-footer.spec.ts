@@ -6,6 +6,7 @@ import {
   clickCheck,
   openPuzzle,
   typeAnagram,
+  SOLVE_URL,
 } from "./helpers/solve";
 
 const hole = (page: Page) => page.getByTestId("solved-hole");
@@ -200,8 +201,6 @@ for (const mode of ["os", "setting"]) {
 
 const another = (page: Page, name: string | RegExp) =>
   page.getByTestId("solved-footer").getByRole("link", { name });
-
-const SOLVE_URL = /\/puzzles\/[a-z-]+\/[a-z0-9-]+$/;
 
 test("a solve reached from the library offers another of the type", async ({
   page,

@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { QUICK_PLAY_KINDS } from "../src/config/quick-play";
 import { signUp, uniqueEmail } from "./helpers/auth";
-
-const SOLVE_URL = /\/puzzles\/[a-z-]+\/[a-z0-9-]+$/;
+import { SOLVE_URL } from "./helpers/solve";
 
 const header = (page: Page) => page.locator("[data-site-header]");
 const headerPlay = (page: Page) =>
@@ -91,15 +90,20 @@ test("a type page has Play one for its type", async ({ page }) => {
   await page.waitForURL(/\/puzzles\/kakuro\/[a-z0-9-]+$/);
 });
 
-test("the Desk offers Play anything before any puzzle is started", async ({
-  page,
-}) => {
-  await signUp(page, uniqueEmail("play-desk"));
-  await page.goto("/");
-  const shelf = page.getByRole("region", { name: "Continue" });
-  await expect(
-    shelf.getByRole("link", { name: "Play anything" }),
-  ).toHaveAttribute("href", "/play");
+test.describe("the Desk's shelves", () => {
+  /** The 3D hero replaces the shelves from `sm` up when motion is allowed. */
+  test.use({ reducedMotion: "reduce" });
+
+  test("the Desk offers Play anything before any puzzle is started", async ({
+    page,
+  }) => {
+    await signUp(page, uniqueEmail("play-desk"));
+    await page.goto("/");
+    const shelf = page.getByRole("region", { name: "Continue" });
+    await expect(
+      shelf.getByRole("link", { name: "Play anything" }),
+    ).toHaveAttribute("href", "/play");
+  });
 });
 
 test("the manifest lists the home-screen shortcuts", async ({ request }) => {

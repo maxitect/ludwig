@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -117,7 +118,8 @@ export async function verifyPuzzles(
       });
     }
   }
-  return { checked: files.length + failures.length, failures: all, durations };
+  const deskFile = existsSync(deskContent.file) ? 1 : 0;
+  return { checked: files.length + failures.length + deskFile, failures: all, durations };
 }
 
 /** Re-solves every generated daily diagram stored in the DB and compares it with its stored solution. */
@@ -265,7 +267,7 @@ async function main() {
       console.log(`${typeKey}/${slug}: ${reminder}${ms === undefined ? "" : ` (verified in ${ms} ms)`}`);
     }
   }
-  console.log(`puzzles:verify: ${checked - failures.length}/${checked} files ok`);
+  console.log(`puzzles:verify: ${checked - new Set(failures.map(({ file }) => file)).size}/${checked} files ok`);
 
   const generated = await verifyGeneratedRows();
   for (const failure of generated.failures) {

@@ -300,6 +300,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T212](./done/T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | done |
 | [T216](./done/T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | done |
 | [T221](./T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | review |
+| [T224](./T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | todo |
 
 ## M12: Desk restyle
 

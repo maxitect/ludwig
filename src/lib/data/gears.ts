@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { isPublished } from "./puzzles";
+import { isListed } from "./puzzles";
 
 const puzzleColumns = {
   id: true,
@@ -18,7 +18,7 @@ export async function getGearsCatalogue() {
   const rows = await db.query.puzzles.findMany({
     where: {
       typeKey: "gears",
-      RAW: isPublished,
+      RAW: isListed,
       gears: { generatorSeed: { isNull: true } },
     },
     columns: puzzleColumns,
@@ -48,7 +48,7 @@ export async function getDailyDiagram(date: string) {
   const daily = await db.query.gearDaily.findFirst({
     where: { date },
     columns: {},
-    with: { puzzle: { columns: puzzleColumns, where: { RAW: isPublished } } },
+    with: { puzzle: { columns: puzzleColumns, where: { RAW: isListed } } },
   });
   return daily?.puzzle ?? null;
 }
@@ -59,7 +59,7 @@ export async function getGearTrainCatalogue() {
   cacheLife("hours");
   cacheTag("puzzles");
   return db.query.puzzles.findMany({
-    where: { typeKey: "gear-train", RAW: isPublished },
+    where: { typeKey: "gear-train", RAW: isListed },
     columns: puzzleColumns,
     orderBy: { difficulty: "asc", title: "asc" },
   });

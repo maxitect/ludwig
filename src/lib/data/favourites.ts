@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { userFavouriteTypes, userTypeVisits } from "@/db/schema";
 import { NEW_WINDOW_DAYS } from "@/config/new-puzzles";
-import { isPublished } from "@/lib/data/puzzles";
+import { isListed, notHidden } from "@/lib/data/puzzles";
 import { getCurrentUser, requireUser } from "@/lib/data/user";
 
 /** Null when signed out, so a caller can tell "no favourites" from "no user". */
@@ -63,7 +63,7 @@ export async function getFavouriteShelf(userId: string) {
         with: {
           puzzles: {
             columns: { id: true, title: true },
-            where: { RAW: isPublished },
+            where: { RAW: isListed },
             orderBy: { publishedAt: "desc", title: "desc" },
             limit: 1,
           },
@@ -81,6 +81,7 @@ export async function getFavouriteShelf(userId: string) {
       and p.published_at > coalesce(v.visited_at, now() - make_interval(hours => ${NEW_WINDOW_DAYS * 24}))
       and not exists (select 1 from daily_puzzles d where d.puzzle_id = p.id)
       and not exists (select 1 from gear_daily g where g.puzzle_id = p.id)
+      and ${notHidden}
     group by p.type_key
   `);
   const fresh = new Map(counts.rows.map((row) => [row.type_key, row.fresh]));

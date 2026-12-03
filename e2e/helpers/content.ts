@@ -35,11 +35,19 @@ async function loadPublished<T>(typeKey: string) {
   );
   const now = new Date();
   return files.filter(
-    ({ meta }) => meta.publishedAt && meta.publishedAt <= now,
+    ({ meta }) => meta.publishedAt && meta.publishedAt <= now && !meta.hidden,
   );
 }
 
-/** The first published puzzle of any type, for route-level checks that need only a valid solve URL. */
+/** A hidden puzzle (published, listed nowhere, reached from the Desk), by type and slug, with its content. */
+export async function hiddenPuzzle<T>(typeKey: string, slug: string) {
+  const { importContent } = await loader;
+  const file = (await importContent(path.join(contentDir, typeKey, `${slug}.ts`))) as ContentFile<T>;
+  if (!file.meta.hidden) throw new Error(`${typeKey}/${slug} is not hidden`);
+  return { typeKey, slug, title: file.meta.title, content: file.content };
+}
+
+/** The first listed puzzle of any type, for route-level checks that need only a valid solve URL. */
 export async function firstPublishedSlug(typeKey: string) {
   const [first] = await loadPublished<unknown>(typeKey);
   if (!first) throw new Error(`No published puzzle in content/${typeKey}`);

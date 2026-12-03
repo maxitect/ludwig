@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isNewlyPublished } from "@/config/new-puzzles";
 import { db } from "@/db";
-import { isPublished } from "./puzzles";
+import { isListed, isPublished } from "./puzzles";
 
 /** Volume order, then position, then slug, so the choice is stable. Puzzles outside a volume come last. */
 function firstInVolumeOrder<
@@ -47,7 +47,7 @@ export async function getCatalogue() {
               volumePosition: true,
               publishedAt: true,
             },
-            where: { RAW: isPublished },
+            where: { RAW: isListed },
             with: {
               volume: { columns: { sort: true } },
               daily: { columns: { date: true } },
@@ -90,7 +90,7 @@ export async function getTypeCatalogue(typeKey: string) {
           difficulty: true,
           publishedAt: true,
         },
-        where: { RAW: isPublished },
+        where: { RAW: isListed },
         orderBy: { title: "asc" },
         with: {
           volume: { columns: { id: true, title: true, sort: true } },
@@ -182,7 +182,7 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
 export async function getPuzzleStaticParams() {
   const rows = await db.query.puzzles.findMany({
     columns: { typeKey: true, slug: true },
-    where: { RAW: isPublished },
+    where: { RAW: isListed },
     with: {
       daily: { columns: { date: true } },
       gearDaily: { columns: { date: true } },

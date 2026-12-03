@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { TRAIL_VOLUME } from "@/config/trail";
 import { db } from "@/db";
 import { attemptsWithSavedState } from "@/lib/data/saved-state";
-import { isPublished } from "@/lib/data/puzzles";
+import { isListed } from "@/lib/data/puzzles";
 import type { QuickPlayCandidate } from "@/lib/quick-play";
 
 /** Every published puzzle outside The Snowed-In Case, with only what the picker reads. */
@@ -21,7 +21,7 @@ export async function getQuickPlayCandidates(): Promise<QuickPlayCandidate[]> {
       volumePosition: true,
     },
     where: {
-      RAW: isPublished,
+      RAW: isListed,
       OR: [
         { volumeId: { isNull: true } },
         { volume: { slug: { ne: TRAIL_VOLUME } } },

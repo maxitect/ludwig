@@ -1,0 +1,15 @@
+import type { ContentMeta } from "../../scripts/content-files";
+import type { Content } from "../../src/puzzles/anagram/schema";
+
+export const meta = {
+  slug: "daily-anagram-2027-08-05",
+  title: "Hive Gold",
+  difficulty: 1,
+  daily: "2027-08-05",
+} satisfies ContentMeta;
+
+export const content = {
+  answer: "honey",
+  definitionHint: "A sweet food made by bees.",
+  scrambleSeed: 2344,
+} satisfies Content;

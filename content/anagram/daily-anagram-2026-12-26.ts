@@ -1,0 +1,15 @@
+import type { ContentMeta } from "../../scripts/content-files";
+import type { Content } from "../../src/puzzles/anagram/schema";
+
+export const meta = {
+  slug: "daily-anagram-2026-12-26",
+  title: "Untamed",
+  difficulty: 4,
+  daily: "2026-12-26",
+} satisfies ContentMeta;
+
+export const content = {
+  answer: "wildlife",
+  definitionHint: "Untamed animals and plants of the countryside.",
+  scrambleSeed: 2122,
+} satisfies Content;

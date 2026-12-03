@@ -1,0 +1,15 @@
+import type { ContentMeta } from "../../scripts/content-files";
+import type { Content } from "../../src/puzzles/anagram/schema";
+
+export const meta = {
+  slug: "daily-anagram-2027-06-20",
+  title: "Morning Routine",
+  difficulty: 5,
+  daily: "2027-06-20",
+} satisfies ContentMeta;
+
+export const content = {
+  answer: "toothbrush",
+  definitionHint: "Bristles and paste, twice a day.",
+  scrambleSeed: 2298,
+} satisfies Content;

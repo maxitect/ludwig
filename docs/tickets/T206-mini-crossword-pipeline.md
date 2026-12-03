@@ -39,6 +39,7 @@ The crossword is among the most visited types and the library has 13, five of th
 
 ## Notes
 
+- **Titles (user, 2026-12-03):** each daily gets its own short name in the house style of the hand-written puzzles, not "Daily <date>" (the shelf already shows the date). A title must not give away an entry; reuse the anagram hint-leak rule from T208 for titles.
 - Read how the existing five Minis were made and judged: `docs/tickets/reports/T158.md`, `docs/tickets/done/T135-crossword-content-polish.md`, `scripts/dev/crossword-metrics.mts`, `scripts/audit-words.ts`.
 - Clue quality is the risk, not the grid. Bad signs to hunt before handing over: a definition that fits several words equally, crosswordese, a clue that needs a proper noun the solver cannot be expected to know, an abbreviation not signalled.
 - `requires_human`: the user reads the review sheet and either approves the standard for T207 or lists what to change. T207 does not start before that.

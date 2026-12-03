@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import {
   type ComponentType,
   type CSSProperties,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -180,7 +181,7 @@ function SolveBoard({
     solvedEpilogue,
   );
   const [awaitingEpilogue, setAwaitingEpilogue] = useState(false);
-  // This effect runs again when the solved footer suspends and shows; the epilogue is asked for once, and never after a solve here.
+  // The epilogue is asked for once, and never after a solve here.
   const epilogueSettled = useRef(false);
   const hydrated = useSyncExternalStore(
     neverChanges,
@@ -573,14 +574,16 @@ function SolveBoard({
               )}
             >
               <BulletHole data-testid="solved-hole" />
-              <SolvedStamp
-                delay={0.3}
-                data-testid="solved-stamp"
-                className={cn(
-                  "touch:text-5xl",
-                  compactStamp && "desk:border-2 desk:px-2 desk:text-3xl",
-                )}
-              />
+              <Suspense fallback={null}>
+                <SolvedStamp
+                  delay={0.3}
+                  data-testid="solved-stamp"
+                  className={cn(
+                    "touch:text-5xl",
+                    compactStamp && "desk:border-2 desk:px-2 desk:text-3xl",
+                  )}
+                />
+              </Suspense>
             </div>
             <p>
               Solved in{" "}

@@ -178,7 +178,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T199](./done/T199-local-traffic-archive.md) | Archive daily traffic into a local SQLite file with a launchd job (**extremely low priority**) | — | | ✔ | done |
 | [T200](./done/T200-unit-shard-time.md) | Cut the unit job's time, which now sets every CI run's wall time | T198 | | | done |
 | [T201](./done/T201-slow-unit-files.md) | Speed up the slowest non-property unit test files | T200 | | | done |
-| [T220](./T220-unwind-layout-test-flake.md) | Make the Reverse Chess unwind layout test reliable under load | — | | | todo |
+| [T220](./done/T220-unwind-layout-test-flake.md) | Make the Reverse Chess unwind layout test reliable under load | — | | | done |
 
 ## M6: Radio Times set
 
@@ -282,6 +282,7 @@ User request (2026-12-02): choosing from the library is too much thinking for a 
 | [T202](./done/T202-quick-play-picker-and-route.md) | Quick play: the picker, the `pickPuzzle` action and the `/play` route | — | | | done |
 | [T203](./done/T203-quick-play-entry-points.md) | Quick play entry points: a Play button in the header, kinds on the Collection, type pages, the Desk and home-screen shortcuts | T202 | | | done |
 | [T204](./done/T204-solved-footer-play-another.md) | Solved footer: "Another crossword", one press from a solve to the next puzzle of the kind | T202 | | | done |
+| [T223](./T223-back-to-launch-and-midnight-dailies.md) | The solve page's back link returns to where the puzzle was opened, and new dailies reach their shelf at midnight | — | | | todo |
 
 ## M11: Dailies for the popular types
 
@@ -292,13 +293,14 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T205](./done/T205-authored-dailies-plumbing.md) | Authored dailies: a content file can be the daily of a date, hidden until that day | — | ✔ | | done |
 | [T206](./T206-mini-crossword-pipeline.md) | Daily Mini crossword: the authoring pipeline and the first 30, for the user to judge | T205 | | ✔ | todo |
 | [T207](./T207-mini-crossword-year.md) | Daily Mini crossword: the rest of the year (335 more), in reviewed batches | T206 | | ✔ | todo |
-| [T208](./T208-daily-anagrams.md) | Daily anagram: a year of dated anagrams | T205 | | ✔ | todo |
+| [T208](./T208-daily-anagrams.md) | Daily anagram: a year of dated anagrams | T205 | | ✔ | review |
 | [T209](./done/T209-daily-chess-problems.md) | Daily chess problem: a year of mates from the Lichess puzzle database | T205 | | | done |
 | [T210](./done/T210-word-ladder-generator-daily.md) | Word ladder generator, and a generated daily word ladder | — | | | done |
 | [T211](./done/T211-gear-train-generator-daily.md) | Classic gear train generator, and a generated daily gear train | — | | | done |
 | [T212](./done/T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | done |
 | [T216](./done/T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | done |
-| [T221](./T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | todo |
+| [T221](./T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | review |
+| [T224](./T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | todo |
 
 ## M12: Desk restyle
 
@@ -310,5 +312,6 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T214](./done/T214-working-desk-spike.md) | Spike: a working Desk scene (previews on sheets, picking up and sifting a pile, props modelled properly) | — | | | done |
 | [T215](./done/T215-working-desk-build.md) | The working Desk: the hero becomes the way into your puzzles | T213, T214, T217 | | | done |
 | [T217](./done/T217-desk-and-camera-spike.md) | Spike: the mid-century desk, the frontal camera, wood textures and the phone drawing board | T214 | | | done |
-| [T218](./T218-phone-drawing-board.md) | The Desk on phones: a drawing board of puzzle slide cards | T215, T217 | | | todo |
-| [T219](./T219-desk-drawers-and-unlocks.md) | Desk drawers: case files, hidden puzzles and locked drawers that open with progress | T215 | ✔ | | todo |
+| [T218](./T218-phone-drawing-board.md) | The Desk on phones: a drawing board of puzzle slide cards | T215, T217 | | | review |
+| [T219](./T219-desk-drawers-and-unlocks.md) | Desk drawers: case files, hidden puzzles and locked drawers that open with progress | T215 | ✔ | | review |
+| [T222](./T222-desk-firefox-cards-and-visual-specs.md) | Desk fixes: Firefox, smaller held sheets, walnut on Ink, scene specs out of CI, and "Another <type> puzzle" | T215 | | | todo |

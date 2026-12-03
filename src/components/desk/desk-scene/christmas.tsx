@@ -234,7 +234,7 @@ const facing = new Quaternion();
 /**
  * The easel's Christmas: the sprig pinned at the board's top right corner, two leaves laid along the frame (left along
  * the top, down the side) and the small one out past the corner, so none reaches a card; and the parcels on the floor
- * in front of the left leg's foot.
+ * inside the left leg, behind its foot, where the group toggles over the hero's foot do not cover them.
  */
 export function EaselChristmas({ palette, art }: { palette: Palette; art: ChristmasArt }) {
   const { board, foot } = EASEL;

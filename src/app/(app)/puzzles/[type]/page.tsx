@@ -177,33 +177,33 @@ async function PuzzleList({
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-center gap-3">
-      {puzzles.length > 0 && (
-        <Link
-          href={`/play/${typeKey}`}
-          prefetch={false}
-          className={buttonVariants({ size: "sm" })}
-        >
-          Play one
-        </Link>
-      )}
-      <nav aria-label="Filter by difficulty" className="flex flex-wrap gap-2">
-        {[undefined, ...DIFFICULTIES].map((level) => (
+        {puzzles.length > 0 && (
           <Link
-            key={level ?? "all"}
+            href={`/play/${typeKey}`}
             prefetch={false}
-            href={
-              level ? `/puzzles/${typeKey}?difficulty=${level}` : `/puzzles/${typeKey}`
-            }
-            aria-current={level === difficulty ? "true" : undefined}
-            className={buttonVariants({
-              variant: level === difficulty ? "default" : "secondary",
-              size: "sm",
-            })}
+            className={buttonVariants({ size: "sm" })}
           >
-            {level ? `Difficulty ${level}` : "All"}
+            Play one
           </Link>
-        ))}
-      </nav>
+        )}
+        <nav aria-label="Filter by difficulty" className="flex flex-wrap gap-2">
+          {[undefined, ...DIFFICULTIES].map((level) => (
+            <Link
+              key={level ?? "all"}
+              prefetch={false}
+              href={
+                level ? `/puzzles/${typeKey}?difficulty=${level}` : `/puzzles/${typeKey}`
+              }
+              aria-current={level === difficulty ? "true" : undefined}
+              className={buttonVariants({
+                variant: level === difficulty ? "default" : "secondary",
+                size: "sm",
+              })}
+            >
+              {level ? `Difficulty ${level}` : "All"}
+            </Link>
+          ))}
+        </nav>
       </div>
       {puzzles.length === 0 && (
         <p>No puzzles of this type have been published yet.</p>

@@ -178,6 +178,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T199](./done/T199-local-traffic-archive.md) | Archive daily traffic into a local SQLite file with a launchd job (**extremely low priority**) | — | | ✔ | done |
 | [T200](./done/T200-unit-shard-time.md) | Cut the unit job's time, which now sets every CI run's wall time | T198 | | | done |
 | [T201](./done/T201-slow-unit-files.md) | Speed up the slowest non-property unit test files | T200 | | | done |
+| [T220](./T220-unwind-layout-test-flake.md) | Make the Reverse Chess unwind layout test reliable under load | — | | | todo |
 
 ## M6: Radio Times set
 
@@ -296,7 +297,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T210](./done/T210-word-ladder-generator-daily.md) | Word ladder generator, and a generated daily word ladder | — | | | done |
 | [T211](./done/T211-gear-train-generator-daily.md) | Classic gear train generator, and a generated daily gear train | — | | | done |
 | [T212](./done/T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | done |
-| [T216](./T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | todo |
+| [T216](./done/T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | done |
 
 ## M12: Desk restyle
 

@@ -13,6 +13,8 @@ import {
   nonogramPuzzles,
 } from "./tables";
 import { shadedCells, verifyNonogram } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const nonogramModule = {
   schema,
@@ -45,6 +47,48 @@ export const nonogramModule = {
       .insert(nonogramCells)
       .values(cells.map((cell) => ({ ...cell, puzzleId })))
       .onConflictDoNothing();
+  },
+  async readContent(database) {
+    const [heads, cells] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: nonogramPuzzles.puzzleId,
+          rows: nonogramPuzzles.rows,
+          cols: nonogramPuzzles.cols,
+          caption: nonogramPuzzles.caption,
+        })
+        .from(nonogramPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, nonogramPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: nonogramCells.puzzleId,
+          row: nonogramCells.row,
+          col: nonogramCells.col,
+        })
+        .from(nonogramCells),
+    ]);
+    const cellsOf = groupBy(cells, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, rows, cols, caption }) => {
+        const shaded = new Set(
+          (cellsOf.get(puzzleId) ?? []).map(({ row, col }) => `${row},${col}`),
+        );
+        return [
+          slug,
+          {
+            rows,
+            cols,
+            caption,
+            grid: Array.from({ length: rows }, (_, row) =>
+              Array.from({ length: cols }, (_, col) =>
+                shaded.has(`${row},${col}`) ? "#" : ".",
+              ).join(""),
+            ),
+          },
+        ];
+      }),
+    );
   },
   async replaceAttemptState(tx, attemptId, { marks }) {
     await tx

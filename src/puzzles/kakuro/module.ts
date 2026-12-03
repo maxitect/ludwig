@@ -13,6 +13,8 @@ import {
   kakuroPuzzles,
 } from "./tables";
 import { verifyKakuro } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const kakuroModule = {
   schema,
@@ -46,6 +48,42 @@ export const kakuroModule = {
         target: [kakuroCells.puzzleId, kakuroCells.row, kakuroCells.col],
         set: { digit: sql`excluded.digit` },
       });
+  },
+  async readContent(database) {
+    const [heads, cells] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: kakuroPuzzles.puzzleId,
+          rows: kakuroPuzzles.rows,
+          cols: kakuroPuzzles.cols,
+        })
+        .from(kakuroPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, kakuroPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: kakuroCells.puzzleId,
+          row: kakuroCells.row,
+          col: kakuroCells.col,
+          digit: kakuroCells.digit,
+        })
+        .from(kakuroCells),
+    ]);
+    const cellsOf = groupBy(cells, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, rows, cols }) => [
+        slug,
+        {
+          rows,
+          cols,
+          cells: (cellsOf.get(puzzleId) ?? []).map(({ row, col, digit }) => ({
+            row,
+            col,
+            digit,
+          })),
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { cells }) {
     await tx

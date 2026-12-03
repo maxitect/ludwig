@@ -20,6 +20,10 @@ import {
   rotaWorkers,
 } from "./tables";
 import { verifyRota } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
+
+const clueElement = schema.contentSchema.shape.clues.element;
 
 export const rotaModule = {
   schema,
@@ -179,6 +183,184 @@ export const rotaModule = {
       })),
     );
   },
+  async readContent(database) {
+    const [
+      heads,
+      workers,
+      squares,
+      clues,
+      unpowered,
+      neverInRank,
+      notInstigator,
+      maxSwaps,
+      solutions,
+      swaps,
+    ] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: rotaPuzzles.puzzleId,
+          brief: rotaPuzzles.brief,
+          victimWorkerId: rotaPuzzles.victimWorkerId,
+        })
+        .from(rotaPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, rotaPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: rotaWorkers.puzzleId,
+          id: rotaWorkers.id,
+          name: rotaWorkers.name,
+        })
+        .from(rotaWorkers),
+      database
+        .select({
+          workerId: rotaWorkerSquares.workerId,
+          phase: rotaWorkerSquares.phase,
+          file: rotaWorkerSquares.file,
+          rank: rotaWorkerSquares.rank,
+        })
+        .from(rotaWorkerSquares),
+      database
+        .select({
+          puzzleId: rotaClues.puzzleId,
+          id: rotaClues.id,
+          kind: rotaClues.kind,
+          displayText: rotaClues.displayText,
+          speakerWorkerId: rotaClues.speakerWorkerId,
+        })
+        .from(rotaClues)
+        .orderBy(rotaClues.position),
+      database
+        .select({
+          clueId: rotaClueUnpoweredSquare.clueId,
+          file: rotaClueUnpoweredSquare.file,
+          rank: rotaClueUnpoweredSquare.rank,
+        })
+        .from(rotaClueUnpoweredSquare),
+      database
+        .select({
+          clueId: rotaClueNeverInRank.clueId,
+          workerId: rotaClueNeverInRank.workerId,
+          rank: rotaClueNeverInRank.rank,
+        })
+        .from(rotaClueNeverInRank),
+      database
+        .select({
+          clueId: rotaClueNotInstigator.clueId,
+          workerId: rotaClueNotInstigator.workerId,
+        })
+        .from(rotaClueNotInstigator),
+      database
+        .select({
+          clueId: rotaClueMaxSwaps.clueId,
+          maxSwaps: rotaClueMaxSwaps.maxSwaps,
+        })
+        .from(rotaClueMaxSwaps),
+      database
+        .select({
+          puzzleId: rotaSolutions.puzzleId,
+          instigatorWorkerId: rotaSolutions.instigatorWorkerId,
+        })
+        .from(rotaSolutions),
+      database
+        .select({
+          puzzleId: rotaSolutionSwaps.puzzleId,
+          step: rotaSolutionSwaps.step,
+          workerAId: rotaSolutionSwaps.workerAId,
+          workerBId: rotaSolutionSwaps.workerBId,
+          excuse: rotaSolutionSwaps.excuse,
+        })
+        .from(rotaSolutionSwaps)
+        .orderBy(rotaSolutionSwaps.step),
+    ]);
+    const nameOf = new Map(workers.map(({ id, name }) => [id, name]));
+    const name = (id: string) => nameOf.get(id) ?? "";
+    const workersOf = groupBy(workers, ({ puzzleId }) => puzzleId);
+    const squaresOf = new Map(
+      squares.map(({ workerId, phase, file, rank }) => [
+        `${workerId}/${phase}`,
+        { file, rank },
+      ]),
+    );
+    const cluesOf = groupBy(clues, ({ puzzleId }) => puzzleId);
+    const unpoweredOf = new Map(unpowered.map(({ clueId, ...rest }) => [clueId, rest]));
+    const neverOf = new Map(neverInRank.map((row) => [row.clueId, row]));
+    const notInstigatorOf = new Map(notInstigator.map((row) => [row.clueId, row]));
+    const maxSwapsOf = new Map(maxSwaps.map((row) => [row.clueId, row]));
+    const solutionOf = new Map(solutions.map((row) => [row.puzzleId, row]));
+    const swapsOf = groupBy(swaps, ({ puzzleId }) => puzzleId);
+    const clueParams = (kind: string, id: string) => {
+      switch (kind) {
+        case "unpowered_square":
+          return unpoweredOf.get(id);
+        case "never_in_rank": {
+          const row = neverOf.get(id);
+          return row && { workerName: name(row.workerId), rank: row.rank };
+        }
+        case "not_instigator": {
+          const row = notInstigatorOf.get(id);
+          return row && { workerName: name(row.workerId) };
+        }
+        case "max_swaps":
+          return maxSwapsOf.get(id);
+        default:
+          return {};
+      }
+    };
+    return new Map(
+      heads.flatMap(({ slug, puzzleId, brief, victimWorkerId }) => {
+        const solution = solutionOf.get(puzzleId);
+        if (!solution) return [];
+        return [
+          [
+            slug,
+            {
+              brief,
+              victimName: name(victimWorkerId),
+              workers: (workersOf.get(puzzleId) ?? []).flatMap(({ id, name }) => {
+                const intended = squaresOf.get(`${id}/intended`);
+                const final = squaresOf.get(`${id}/final`);
+                return intended && final ? [{ name, intended, final }] : [];
+              }),
+              clues: (cluesOf.get(puzzleId) ?? []).map(
+                ({ id, kind, displayText, speakerWorkerId }, position) => ({
+                  ...clueElement.parse({
+                    kind,
+                    displayText,
+                    ...(speakerWorkerId && { speakerName: name(speakerWorkerId) }),
+                    ...clueParams(kind, id),
+                  }),
+                  position,
+                }),
+              ),
+              solution: {
+                instigatorName: name(solution.instigatorWorkerId),
+                swaps: (swapsOf.get(puzzleId) ?? []).map(
+                  ({ step, workerAId, workerBId, excuse }) => ({
+                    step,
+                    a: name(workerAId),
+                    b: name(workerBId),
+                    excuse,
+                  }),
+                ),
+              },
+            },
+          ] as const,
+        ];
+      }),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    clues: content.clues.map((clue, position) => ({ ...clue, position })),
+    solution: {
+      ...content.solution,
+      swaps: content.solution.swaps.map((swap, index) => ({
+        ...swap,
+        step: index + 1,
+      })),
+    },
+  }),
   async replaceAttemptState(tx, attemptId, { swaps, instigatorWorkerId }) {
     await tx.delete(rotaAttempts).where(eq(rotaAttempts.attemptId, attemptId));
     await tx.insert(rotaAttempts).values({ attemptId, instigatorWorkerId });

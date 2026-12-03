@@ -13,6 +13,8 @@ import {
   sightlinesPuzzles,
 } from "./tables";
 import { verifySightlines } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const sightlinesModule = {
   schema,
@@ -54,6 +56,68 @@ export const sightlinesModule = {
     await tx
       .insert(sightlinesObservers)
       .values(observers.map((observer) => ({ ...observer, puzzleId })));
+  },
+  async readContent(database) {
+    const [heads, obstacles, observers] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: sightlinesPuzzles.puzzleId,
+          rows: sightlinesPuzzles.rows,
+          cols: sightlinesPuzzles.cols,
+          brief: sightlinesPuzzles.brief,
+          targetRow: sightlinesPuzzles.targetRow,
+          targetCol: sightlinesPuzzles.targetCol,
+        })
+        .from(sightlinesPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, sightlinesPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: sightlinesObstacles.puzzleId,
+          row: sightlinesObstacles.row,
+          col: sightlinesObstacles.col,
+        })
+        .from(sightlinesObstacles),
+      database
+        .select({
+          puzzleId: sightlinesObservers.puzzleId,
+          row: sightlinesObservers.row,
+          col: sightlinesObservers.col,
+          facing: sightlinesObservers.facing,
+          fovDeg: sightlinesObservers.fovDeg,
+          name: sightlinesObservers.name,
+        })
+        .from(sightlinesObservers),
+    ]);
+    const obstaclesOf = groupBy(obstacles, ({ puzzleId }) => puzzleId);
+    const observersOf = groupBy(observers, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, rows, cols, ...head }) => {
+        const blocked = new Set(
+          (obstaclesOf.get(puzzleId) ?? []).map(({ row, col }) => `${row},${col}`),
+        );
+        return [
+          slug,
+          {
+            ...head,
+            grid: Array.from({ length: rows }, (_, row) =>
+              Array.from({ length: cols }, (_, col) =>
+                blocked.has(`${row},${col}`) ? "#" : ".",
+              ).join(""),
+            ),
+            observers: (observersOf.get(puzzleId) ?? []).map(
+              ({ row, col, facing, fovDeg, name }) => ({
+                row,
+                col,
+                facing,
+                fovDeg,
+                name,
+              }),
+            ),
+          },
+        ];
+      }),
+    );
   },
   async replaceAttemptState(tx, attemptId, { marks }) {
     await tx

@@ -13,6 +13,7 @@ import {
   wordWheelPuzzles,
 } from "./tables";
 import { verifyWordWheel } from "./verify";
+import { puzzles } from "@/db/schema/core";
 
 export const wordWheelModule = {
   schema,
@@ -36,6 +37,19 @@ export const wordWheelModule = {
       });
   },
   /** Keeps only the words that fit this puzzle's wheel and are in the dictionary. */
+  async readContent(database) {
+    const rows = await database
+      .select({
+        slug: puzzles.slug,
+        targetWord: wordWheelPuzzles.targetWord,
+        centrePosition: wordWheelPuzzles.centrePosition,
+        scrambleSeed: wordWheelPuzzles.scrambleSeed,
+        minLength: wordWheelPuzzles.minLength,
+      })
+      .from(wordWheelPuzzles)
+      .innerJoin(puzzles, eq(puzzles.id, wordWheelPuzzles.puzzleId));
+    return new Map(rows.map(({ slug, ...content }) => [slug, content]));
+  },
   async replaceAttemptState(tx, attemptId, { words: found }) {
     await tx
       .delete(wordWheelAttempts)

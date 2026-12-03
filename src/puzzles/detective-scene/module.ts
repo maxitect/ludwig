@@ -13,6 +13,8 @@ import {
   detectiveScenePuzzles,
 } from "./tables";
 import { verifyDetectiveScene } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const detectiveSceneModule = {
   schema,
@@ -78,6 +80,72 @@ export const detectiveSceneModule = {
         .onConflictDoNothing();
     }
   },
+  async readContent(database) {
+    const [heads, items, aliases] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: detectiveScenePuzzles.puzzleId,
+          sceneKey: detectiveScenePuzzles.sceneKey,
+          width: detectiveScenePuzzles.width,
+          height: detectiveScenePuzzles.height,
+        })
+        .from(detectiveScenePuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, detectiveScenePuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: detectiveSceneItems.puzzleId,
+          position: detectiveSceneItems.position,
+          title: detectiveSceneItems.title,
+          x: detectiveSceneItems.x,
+          y: detectiveSceneItems.y,
+          width: detectiveSceneItems.width,
+          height: detectiveSceneItems.height,
+        })
+        .from(detectiveSceneItems),
+      database
+        .select({
+          puzzleId: detectiveSceneItemAliases.puzzleId,
+          position: detectiveSceneItemAliases.position,
+          alias: detectiveSceneItemAliases.alias,
+        })
+        .from(detectiveSceneItemAliases),
+    ]);
+    const itemsOf = groupBy(items, ({ puzzleId }) => puzzleId);
+    const aliasesOf = groupBy(
+      aliases,
+      ({ puzzleId, position }) => `${puzzleId}/${position}`,
+    );
+    return new Map(
+      heads.map(({ slug, puzzleId, ...head }) => [
+        slug,
+        {
+          ...head,
+          items: (itemsOf.get(puzzleId) ?? []).map(
+            ({ position, title, x, y, width, height }) => ({
+              position,
+              title,
+              x,
+              y,
+              width,
+              height,
+              aliases: (aliasesOf.get(`${puzzleId}/${position}`) ?? [])
+                .map(({ alias }) => alias)
+                .sort(),
+            }),
+          ),
+        },
+      ]),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    items: content.items.map((item, position) => ({
+      ...item,
+      position,
+      aliases: [...item.aliases].sort(),
+    })),
+  }),
   async replaceAttemptState(tx, attemptId, { found }) {
     await tx
       .delete(detectiveSceneAttempts)

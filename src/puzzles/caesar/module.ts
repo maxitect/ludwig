@@ -7,6 +7,7 @@ import { loadSolution } from "./load-solution";
 import * as schema from "./schema";
 import { caesarAttempts, caesarPuzzles } from "./tables";
 import { verifyCaesar } from "./verify";
+import { puzzles } from "@/db/schema/core";
 
 export const caesarModule = {
   schema,
@@ -23,6 +24,17 @@ export const caesarModule = {
         target: caesarPuzzles.puzzleId,
         set: { plaintext: content.plaintext, shift: content.shift },
       });
+  },
+  async readContent(database) {
+    const rows = await database
+      .select({
+        slug: puzzles.slug,
+        plaintext: caesarPuzzles.plaintext,
+        shift: caesarPuzzles.shift,
+      })
+      .from(caesarPuzzles)
+      .innerJoin(puzzles, eq(puzzles.id, caesarPuzzles.puzzleId));
+    return new Map(rows.map(({ slug, ...content }) => [slug, content]));
   },
   async replaceAttemptState(tx, attemptId, { answer }) {
     await tx

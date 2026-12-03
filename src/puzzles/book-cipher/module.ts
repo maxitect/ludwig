@@ -12,6 +12,8 @@ import {
   bookTexts,
 } from "./tables";
 import { verifyBookCipher } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const bookCipherModule = {
   schema,
@@ -62,6 +64,49 @@ export const bookCipherModule = {
         },
       });
   },
+  async readContent(database) {
+    const [heads, refs] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: bookCipherPuzzles.puzzleId,
+          textSlug: bookTexts.slug,
+        })
+        .from(bookCipherPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, bookCipherPuzzles.puzzleId))
+        .innerJoin(bookTexts, eq(bookTexts.id, bookCipherPuzzles.textId)),
+      database
+        .select({
+          puzzleId: bookCipherRefs.puzzleId,
+          position: bookCipherRefs.position,
+          page: bookCipherRefs.page,
+          line: bookCipherRefs.line,
+          wordIndex: bookCipherRefs.wordIndex,
+        })
+        .from(bookCipherRefs),
+    ]);
+    const refsOf = groupBy(refs, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, textSlug }) => [
+        slug,
+        {
+          textSlug,
+          refs: (refsOf.get(puzzleId) ?? []).map(
+            ({ position, page, line, wordIndex }) => ({
+              position,
+              page,
+              line,
+              wordIndex,
+            }),
+          ),
+        },
+      ]),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    refs: content.refs.map((ref, position) => ({ ...ref, position })),
+  }),
   async replaceAttemptState(tx, attemptId, { answer }) {
     await tx
       .delete(bookCipherAttempts)

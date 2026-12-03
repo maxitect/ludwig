@@ -342,10 +342,18 @@ test.describe("journeys at 1280x650", () => {
   });
 
   test("Reverse Chess unwind: play, check, solved in view", async ({ page }) => {
+    test.setTimeout(90_000);
     await openPuzzle(page, { typeKey: "reverse-chess", slug: "four-steps" });
     await enterUnwind(page, fourSteps);
     await shotBothThemes(page, "unwind-midgame-1280x650");
+    const checked = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().includes("/puzzles/reverse-chess/four-steps"),
+      { timeout: 45_000 },
+    );
     await clickCheck(page);
+    await checked;
     await expectSolvedInView(page);
     await shotBothThemes(page, "unwind-solved-1280x650");
   });

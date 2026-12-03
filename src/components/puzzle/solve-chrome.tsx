@@ -181,7 +181,7 @@ function SolveBoard({
     solvedEpilogue,
   );
   const [awaitingEpilogue, setAwaitingEpilogue] = useState(false);
-  // This effect runs again when the solved footer suspends and shows; the epilogue is asked for once, and never after a solve here.
+  // The epilogue is asked for once, and never after a solve here.
   const epilogueSettled = useRef(false);
   const hydrated = useSyncExternalStore(
     neverChanges,

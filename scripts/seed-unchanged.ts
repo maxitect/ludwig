@@ -7,7 +7,7 @@ import type { ContentFile } from "./content-files";
 
 type Db = typeof appDb;
 
-const isRecord = (value: unknown) =>
+const isRecord = (value: unknown): value is object =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 function canonical(value: unknown): unknown {

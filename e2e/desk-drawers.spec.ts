@@ -26,18 +26,11 @@ async function press(scene: Locator, key: string) {
 }
 
 const drawers = (page: Page) => page.getByRole("navigation", { name: "In the drawers" });
+const shelf = (page: Page) => page.getByRole("region", { name: "In the drawers" });
 const status = (page: Page) => page.locator("[data-desk-status]");
 
-/** The Desk's document and every RSC payload fetched while it loads, as text. */
-function payloads(page: Page) {
-  const bodies: string[] = [];
-  page.on("response", async (response) => {
-    const type = response.headers()["content-type"] ?? "";
-    if (!/text\/(html|x-component)/.test(type)) return;
-    bodies.push(await response.text().catch(() => ""));
-  });
-  return bodies;
-}
+/** The Desk's document as served, with the RSC payload inlined in it. */
+const deskDocument = async (page: Page) => (await page.request.get("/")).text();
 
 test.describe("hidden puzzles", () => {
   test("are listed nowhere", async ({ page, request }) => {
@@ -54,7 +47,11 @@ test.describe("hidden puzzles", () => {
     }
   });
 
-  test("a puzzle in a locked drawer sends nothing of itself until the drawer opens", async ({ page }) => {
+  test("a puzzle in a locked drawer sends nothing of itself until the drawer opens", async ({ page, request }) => {
+    const html = await (await request.get(`/puzzles/${CASE_PUZZLE.typeKey}/${CASE_PUZZLE.slug}`)).text();
+    expect(html).toContain("A locked drawer");
+    expect(html).not.toContain(CASE_PUZZLE.title);
+    expect(html).not.toContain("Caesar");
     await page.goto(`/puzzles/${CASE_PUZZLE.typeKey}/${CASE_PUZZLE.slug}`);
     await expect(page.getByRole("heading", { name: "A locked drawer" })).toBeVisible();
     await expect(page.getByText(CASE_PUZZLE.title)).toHaveCount(0);
@@ -62,7 +59,7 @@ test.describe("hidden puzzles", () => {
   });
 });
 
-test.describe("the desk's drawers", () => {
+test.describe("the desk's drawers", { tag: "@visual" }, () => {
   test.skip(({ isMobile }) => isMobile, "phones keep the shelves");
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -70,13 +67,8 @@ test.describe("the desk's drawers", () => {
     test.setTimeout(120_000);
     await hiddenPuzzle(KEY.typeKey, KEY.slug);
     await signUp(page, uniqueEmail("drawers-pointer"));
-    const bodies = payloads(page);
     await page.goto("/");
     await ready(page);
-    for (const body of bodies) {
-      expect(body).not.toContain(CASE.title);
-      expect(body).not.toContain(CASE_PUZZLE.slug);
-    }
     const scene = hero(page);
 
     await page.getByRole("button", { name: "Look at the drawers" }).click();
@@ -141,9 +133,45 @@ test.describe("the desk's drawers", () => {
   });
 });
 
-test.describe("signed-out progress", () => {
-  test.skip(({ isMobile }) => isMobile, "phones keep the shelves");
-  test.use({ viewport: { width: 1280, height: 800 } });
+test.describe("the drawers where the scene does not show", () => {
+  test.skip(({ isMobile }) => isMobile, "phones keep the shelves; this checks the reduced-motion desk");
+  test.use({ reducedMotion: "reduce" });
+
+  test("a locked drawer sends its hint alone, and opens once its key is solved", async ({ page }) => {
+    await hiddenPuzzle(KEY.typeKey, KEY.slug);
+    await signUp(page, uniqueEmail("drawers-shelf"));
+    const before = await deskDocument(page);
+    expect(before).toContain("The key is somewhere on this desk");
+    expect(before).toContain("Opens with 20 solves (you have 0)");
+    for (const secret of [CASE.title, CASE_PUZZLE.slug, "the-pawnbrokers-window", "hindsight", "Hindsight"]) {
+      expect(before).not.toContain(secret);
+    }
+
+    await page.goto("/");
+    const list = shelf(page);
+    await expect(list.getByRole("button", { name: /Left top drawer, locked/ })).toBeVisible();
+    await expect(list).toContainText("The key is somewhere on this desk");
+    await expect(list.getByRole("button", { name: /Right top drawer, locked/ })).toBeVisible();
+    await list.getByRole("button", { name: /Left middle drawer/ }).click();
+    await expect(list.getByRole("link", { name: new RegExp(LOOSE.title) })).toBeVisible();
+
+    await openPuzzle(page, KEY);
+    await typeAnagram(page, KEY.letters);
+    await checkSolved(page);
+
+    expect(await deskDocument(page)).toContain(CASE.title);
+    await page.goto("/");
+    const top = shelf(page).getByRole("button", { name: /Left top drawer/ });
+    await expect(top).not.toHaveAccessibleName(/locked/);
+    await top.click();
+    await shelf(page).getByRole("button", { name: `Case file: ${CASE.title}` }).click();
+    const report = page.getByRole("dialog", { name: CASE.title });
+    await expect(report).toBeVisible();
+    await report.getByRole("link", { name: CASE_PUZZLE.title }).click();
+    await page.waitForURL(`**/puzzles/${CASE_PUZZLE.typeKey}/${CASE_PUZZLE.slug}`);
+    await expect(page.getByRole("heading", { name: "A locked drawer" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Check", exact: true })).toBeVisible();
+  });
 
   test("finding the key before signing up opens the drawer on the new desk", async ({ page }) => {
     await openPuzzle(page, KEY);
@@ -152,11 +180,9 @@ test.describe("signed-out progress", () => {
     await signUp(page, uniqueEmail("drawers-merge"));
     await page.waitForFunction(() => !Object.keys(localStorage).some((key) => key.startsWith("ludwig:progress:")));
     await page.goto("/");
-    await ready(page);
-    await expect(drawers(page).getByRole("button", { name: /Left top drawer/ })).not.toHaveAccessibleName(/locked/);
-    await page.getByRole("button", { name: "Look at the drawers" }).click();
-    await press(hero(page), "drawer-left-top");
-    await expect(hero(page)).toHaveAttribute("data-open", "left-top");
-    await expect(status(page)).toContainText(`case file, ${CASE.title}`);
+    const top = shelf(page).getByRole("button", { name: /Left top drawer/ });
+    await expect(top).not.toHaveAccessibleName(/locked/);
+    await top.click();
+    await expect(shelf(page).getByRole("button", { name: `Case file: ${CASE.title}` })).toBeVisible();
   });
 });

@@ -167,10 +167,6 @@ export const reverseChessModule = {
     const onSquareOf = new Map(onSquare.map(({ puzzleId, ...rest }) => [puzzleId, rest]));
     const castlingOf = new Map(castling.map(({ puzzleId, ...rest }) => [puzzleId, rest]));
     const countOf = new Map(counts.map(({ puzzleId, ...rest }) => [puzzleId, rest]));
-    const goalProperty = (puzzleId: string) => {
-      const goal = goalContent(puzzleId);
-      return goal && { goal };
-    };
     const goalContent = (puzzleId: string) => {
       const goal = goalOf.get(puzzleId);
       if (!goal) return undefined;
@@ -191,6 +187,10 @@ export const reverseChessModule = {
           return detail && { displayText, kind: goal.kind, ...detail };
         }
       }
+    };
+    const goalProperty = (puzzleId: string) => {
+      const goal = goalContent(puzzleId);
+      return goal && { goal };
     };
     const piecesOf = groupBy(pieces, ({ puzzleId }) => puzzleId);
     const pliesOf = groupBy(plies, ({ puzzleId }) => puzzleId);

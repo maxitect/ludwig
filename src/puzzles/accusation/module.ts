@@ -143,7 +143,7 @@ export const accusationModule = {
     await tx.insert(accusationFactEliminations).values(eliminations);
   },
   async readContent(database) {
-    const [heads, options, facts, sources, eliminations] = await Promise.all([
+    const [heads, options, facts, eliminations] = await Promise.all([
       database
         .select({
           slug: puzzles.slug,
@@ -167,17 +167,12 @@ export const accusationModule = {
           puzzleId: accusationFacts.puzzleId,
           id: accusationFacts.id,
           sentence: accusationFacts.sentence,
-          sourcePuzzleId: accusationFacts.sourcePuzzleId,
+          sourceTypeKey: puzzles.typeKey,
+          sourceSlug: puzzles.slug,
         })
         .from(accusationFacts)
+        .innerJoin(puzzles, eq(puzzles.id, accusationFacts.sourcePuzzleId))
         .orderBy(accusationFacts.position),
-      database
-        .select({
-          id: puzzles.id,
-          typeKey: puzzles.typeKey,
-          slug: puzzles.slug,
-        })
-        .from(puzzles),
       database
         .select({
           factId: accusationFactEliminations.factId,
@@ -188,9 +183,6 @@ export const accusationModule = {
     const optionsOf = groupBy(options, ({ puzzleId }) => puzzleId);
     const labelOf = new Map(options.map(({ id, label }) => [id, label]));
     const factsOf = groupBy(facts, ({ puzzleId }) => puzzleId);
-    const sourceOf = new Map(
-      sources.map(({ id, typeKey, slug }) => [id, { typeKey, slug }]),
-    );
     const eliminatedBy = groupBy(eliminations, ({ factId }) => factId);
     return new Map(
       heads.map(({ slug, puzzleId, brief, summingUp }) => {
@@ -207,22 +199,15 @@ export const accusationModule = {
               how: labelsOfKind("how"),
               when: labelsOfKind("when"),
             },
-            facts: (factsOf.get(puzzleId) ?? []).flatMap(
-              ({ id, sentence, sourcePuzzleId }, position) => {
-                const source = sourceOf.get(sourcePuzzleId);
-                return source
-                  ? [
-                      {
-                        position,
-                        sentence,
-                        source,
-                        eliminates: (eliminatedBy.get(id) ?? [])
-                          .map(({ optionId }) => labelOf.get(optionId) ?? "")
-                          .sort(),
-                      },
-                    ]
-                  : [];
-              },
+            facts: (factsOf.get(puzzleId) ?? []).map(
+              ({ id, sentence, sourceTypeKey, sourceSlug }, position) => ({
+                position,
+                sentence,
+                source: { typeKey: sourceTypeKey, slug: sourceSlug },
+                eliminates: (eliminatedBy.get(id) ?? [])
+                  .map(({ optionId }) => labelOf.get(optionId) ?? "")
+                  .sort(),
+              }),
             ),
           },
         ];

@@ -144,6 +144,7 @@ function Cards({
       shownBoard.current = boardKey;
       anims.current.clear();
       current.current.clear();
+      casting.current.clear();
       arrivals.current = first ? -1 : now;
     }
     let moving = false;
@@ -222,7 +223,7 @@ function Cards({
         onBoard(slot.x + C.width / 2 - 0.024, slot.y + C.height / 2 - 0.022, CARD_Z + 0.001, 0, pinAt, new Quaternion());
         const texture = (sharp?.card === card ? sharp.texture : undefined) ?? pinned.get(card);
         return (
-          <group key={`${boardKey}:${card}`}>
+          <group key={card - cards[0]}>
             <group
               ref={(node) => {
                 if (node) groups.current.set(card, node);

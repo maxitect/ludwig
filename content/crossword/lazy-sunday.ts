@@ -41,7 +41,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 3, clueText: "Tantrum", segments: [3] },
-    { direction: "down", row: 0, col: 3, clueText: "Word of origin", segments: [4] },
+    { direction: "down", row: 0, col: 3, clueText: "Out of", segments: [4] },
     { direction: "across", row: 1, col: 1, clueText: "Wheat head", segments: [3] },
     { direction: "across", row: 1, col: 8, clueText: "Serve that wins the point outright", segments: [3] },
     { direction: "down", row: 1, col: 9, clueText: "Impudence", segments: [5] },
@@ -59,7 +59,7 @@ export const content = {
     { direction: "across", row: 5, col: 0, clueText: "Action word", segments: [4] },
     { direction: "down", row: 5, col: 1, clueText: "Relish", segments: [5] },
     { direction: "down", row: 5, col: 3, clueText: "Fragments", segments: [4] },
-    { direction: "across", row: 5, col: 7, clueText: "Purpose, as in 'for pity's ___'", segments: [4] },
+    { direction: "across", row: 5, col: 7, clueText: "Interest or good", segments: [4] },
     { direction: "across", row: 6, col: 0, clueText: "Power units", segments: [7] },
     { direction: "down", row: 6, col: 6, clueText: "Prince William, to Charles", segments: [3] },
     { direction: "across", row: 7, col: 1, clueText: "Fast plane", segments: [3] },

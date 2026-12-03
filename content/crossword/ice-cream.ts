@@ -61,7 +61,7 @@ export const content = {
     { direction: "across", row: 5, col: 2, clueText: "Bravery", segments: [7] },
     { direction: "across", row: 6, col: 1, clueText: "Visit at a hotel", segments: [4] },
     { direction: "down", row: 6, col: 1, clueText: "Used bad language", segments: [5] },
-    { direction: "across", row: 6, col: 6, clueText: "Maypole or flagpole", segments: [4] },
+    { direction: "across", row: 6, col: 6, clueText: "Tall post for a flag", segments: [4] },
     { direction: "across", row: 7, col: 1, clueText: "Got hitched in church", segments: [3] },
     { direction: "down", row: 7, col: 10, clueText: "Strawberry spread", segments: [3] },
     { direction: "across", row: 8, col: 0, clueText: "Long thin piece of metal", segments: [3] },

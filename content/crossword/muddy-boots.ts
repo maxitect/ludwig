@@ -59,7 +59,7 @@ export const content = {
     { direction: "across", row: 4, col: 2, clueText: "Performed a song", segments: [4] },
     { direction: "across", row: 4, col: 8, clueText: "Decompose, as fruit", segments: [3] },
     { direction: "down", row: 5, col: 7, clueText: "Pronoun showing a man's ownership", segments: [3] },
-    { direction: "across", row: 6, col: 0, clueText: "Pertaining to it", segments: [3] },
+    { direction: "across", row: 6, col: 0, clueText: "Owned by the thing mentioned", segments: [3] },
     { direction: "down", row: 6, col: 1, clueText: "Can", segments: [3] },
     { direction: "down", row: 6, col: 2, clueText: "Sharp point on a running shoe", segments: [5] },
     { direction: "across", row: 6, col: 5, clueText: "Produced eggs", segments: [4] },

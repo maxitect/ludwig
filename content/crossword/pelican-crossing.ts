@@ -40,7 +40,7 @@ export const content = {
     { row: 10, col: 8, letter: "T" },
   ],
   clues: [
-    { direction: "across", row: 0, col: 2, clueText: "Clear of unwanted", segments: [3] },
+    { direction: "across", row: 0, col: 2, clueText: "Free of something unwanted", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Mad dash", segments: [4] },
     { direction: "down", row: 0, col: 3, clueText: "Obsessed with, slangily", segments: [4] },
     { direction: "down", row: 0, col: 9, clueText: "Pick up, as a fine", segments: [5] },

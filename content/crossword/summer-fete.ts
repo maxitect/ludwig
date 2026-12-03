@@ -66,7 +66,7 @@ export const content = {
     { direction: "down", row: 7, col: 8, clueText: "Stream, in Scotland", segments: [4] },
     { direction: "across", row: 8, col: 1, clueText: "Sudden bout of coughing", segments: [3] },
     { direction: "across", row: 8, col: 5, clueText: "Happen", segments: [5] },
-    { direction: "down", row: 8, col: 6, clueText: "Farm milker", segments: [3] },
+    { direction: "down", row: 8, col: 6, clueText: "Dairy animal in a field", segments: [3] },
     { direction: "across", row: 9, col: 4, clueText: "Expert, not amateur", segments: [3] },
     { direction: "across", row: 10, col: 0, clueText: "Male possessive", segments: [3] },
     { direction: "across", row: 10, col: 5, clueText: "Identical siblings, perhaps", segments: [5] },

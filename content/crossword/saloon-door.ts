@@ -42,7 +42,7 @@ export const content = {
   ],
   clues: [
     { direction: "down", row: 0, col: 1, clueText: "Christen", segments: [4] },
-    { direction: "across", row: 0, col: 3, clueText: "Computer operating systems", segments: [7] },
+    { direction: "across", row: 0, col: 3, clueText: "Glazed openings in walls", segments: [7] },
     { direction: "down", row: 0, col: 4, clueText: "Forefinger", segments: [5] },
     { direction: "down", row: 0, col: 8, clueText: "Beat all rivals", segments: [3] },
     { direction: "down", row: 0, col: 9, clueText: "Posed", segments: [3] },

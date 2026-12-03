@@ -53,7 +53,7 @@ export const content = {
     { direction: "down", row: 1, col: 8, clueText: "Intimidate", segments: [3] },
     { direction: "across", row: 2, col: 0, clueText: "Touched down", segments: [6] },
     { direction: "down", row: 2, col: 4, clueText: "Precisely right", segments: [5] },
-    { direction: "across", row: 2, col: 7, clueText: "Soda, in the States", segments: [3] },
+    { direction: "across", row: 2, col: 7, clueText: "Lemonade, say", segments: [3] },
     { direction: "across", row: 3, col: 8, clueText: "Drizzly", segments: [3] },
     { direction: "across", row: 4, col: 0, clueText: "Guarantee on goods", segments: [8] },
     { direction: "down", row: 4, col: 5, clueText: "Squirrel's snack", segments: [3] },

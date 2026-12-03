@@ -63,7 +63,7 @@ export const content = {
     { direction: "down", row: 6, col: 4, clueText: "Wrapped Egyptian", segments: [5] },
     { direction: "down", row: 6, col: 6, clueText: "Jump", segments: [4] },
     { direction: "down", row: 6, col: 8, clueText: "Concentrated beam", segments: [5] },
-    { direction: "across", row: 7, col: 1, clueText: "Wrong employment", segments: [6] },
+    { direction: "across", row: 7, col: 1, clueText: "Improper handling", segments: [6] },
     { direction: "across", row: 8, col: 0, clueText: "Limb to stand on", segments: [3] },
     { direction: "across", row: 8, col: 4, clueText: "Breakfast, lunch and dinner", segments: [5] },
     { direction: "down", row: 8, col: 7, clueText: "Illuminated", segments: [3] },

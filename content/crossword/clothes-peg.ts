@@ -46,7 +46,7 @@ export const content = {
   clues: [
     { direction: "across", row: 0, col: 0, clueText: "Give a lift to", segments: [5] },
     { direction: "down", row: 0, col: 3, clueText: "Fixed, in slang", segments: [6] },
-    { direction: "across", row: 0, col: 7, clueText: "Willing, as in up for anything", segments: [4] },
+    { direction: "across", row: 0, col: 7, clueText: "Up for anything", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "Sprouted, like a seedling", segments: [4] },
     { direction: "down", row: 0, col: 9, clueText: "Spring month", segments: [3] },
     { direction: "down", row: 1, col: 5, clueText: "In poor condition", segments: [9] },

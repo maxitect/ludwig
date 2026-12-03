@@ -55,7 +55,7 @@ export const content = {
     { direction: "down", row: 4, col: 2, clueText: "Painfully sore", segments: [3] },
     { direction: "down", row: 4, col: 4, clueText: "Propel a boat with oars", segments: [3] },
     { direction: "down", row: 4, col: 6, clueText: "Cheek or impudence", segments: [3] },
-    { direction: "across", row: 4, col: 8, clueText: "Interrogative asking in what manner", segments: [3] },
+    { direction: "across", row: 4, col: 8, clueText: "Asking the method", segments: [3] },
     { direction: "down", row: 4, col: 8, clueText: "Third-person form of have", segments: [3] },
     { direction: "across", row: 5, col: 1, clueText: "Accepted as authoritative", segments: [9] },
     { direction: "down", row: 5, col: 1, clueText: "Manage to get by", segments: [4] },

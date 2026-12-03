@@ -60,7 +60,7 @@ export const content = {
     { direction: "down", row: 4, col: 5, clueText: "FA competition trophy", segments: [3] },
     { direction: "across", row: 5, col: 3, clueText: "Closes, as a door", segments: [5] },
     { direction: "down", row: 5, col: 4, clueText: "Stayed out of sight", segments: [3] },
-    { direction: "across", row: 6, col: 2, clueText: "Fish supper side, singular", segments: [4] },
+    { direction: "across", row: 6, col: 2, clueText: "Fried potato stick", segments: [4] },
     { direction: "down", row: 6, col: 2, clueText: "Free from dirt", segments: [5] },
     { direction: "down", row: 6, col: 10, clueText: "Pleased", segments: [4] },
     { direction: "down", row: 7, col: 0, clueText: "Class at school", segments: [4] },

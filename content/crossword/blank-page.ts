@@ -70,6 +70,6 @@ export const content = {
     { direction: "across", row: 8, col: 7, clueText: "Chap over there", segments: [3] },
     { direction: "across", row: 9, col: 2, clueText: "Tabloid newspaper", segments: [3] },
     { direction: "across", row: 10, col: 0, clueText: "Two-speaker sound", segments: [6] },
-    { direction: "across", row: 10, col: 8, clueText: "Instinct feeling", segments: [3] },
+    { direction: "across", row: 10, col: 8, clueText: "Source of hunches", segments: [3] },
   ],
 } satisfies Content;

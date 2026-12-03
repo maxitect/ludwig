@@ -68,7 +68,7 @@ export const content = {
     { direction: "down", row: 6, col: 8, clueText: "Rule as king", segments: [5] },
     { direction: "down", row: 6, col: 10, clueText: "Summons by bleeper", segments: [5] },
     { direction: "across", row: 7, col: 0, clueText: "Listening organ", segments: [3] },
-    { direction: "down", row: 7, col: 0, clueText: "Tuck into a sandwich", segments: [3] },
+    { direction: "down", row: 7, col: 0, clueText: "Sit down to dinner", segments: [3] },
     { direction: "across", row: 7, col: 5, clueText: "Central part of an apple", segments: [4] },
     { direction: "across", row: 8, col: 0, clueText: "Tucked into a sandwich", segments: [3] },
     { direction: "across", row: 8, col: 4, clueText: "Mounting for a gem", segments: [7] },

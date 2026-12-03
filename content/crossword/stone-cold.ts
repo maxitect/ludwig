@@ -47,7 +47,7 @@ export const content = {
     { direction: "down", row: 0, col: 6, clueText: "Prompt in the wings", segments: [3] },
     { direction: "down", row: 0, col: 8, clueText: "Say grace", segments: [4] },
     { direction: "down", row: 0, col: 9, clueText: "Addition outcome", segments: [3] },
-    { direction: "across", row: 1, col: 8, clueText: "Ladder in tights", segments: [3] },
+    { direction: "across", row: 1, col: 8, clueText: "Jog round the park", segments: [3] },
     { direction: "down", row: 1, col: 10, clueText: "Undiluted, as whisky", segments: [4] },
     { direction: "across", row: 2, col: 1, clueText: "Spot on, as a remark", segments: [3] },
     { direction: "down", row: 2, col: 2, clueText: "Bath stopper", segments: [4] },

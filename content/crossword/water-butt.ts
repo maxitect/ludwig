@@ -42,7 +42,7 @@ export const content = {
   ],
   clues: [
     { direction: "down", row: 0, col: 1, clueText: "Hailed ride", segments: [4] },
-    { direction: "down", row: 0, col: 3, clueText: "Became, as in cold", segments: [3] },
+    { direction: "down", row: 0, col: 3, clueText: "Grew, as dark", segments: [3] },
     { direction: "across", row: 0, col: 6, clueText: "Falls", segments: [5] },
     { direction: "down", row: 0, col: 6, clueText: "Old Nick", segments: [5] },
     { direction: "down", row: 0, col: 8, clueText: "Away from home", segments: [3] },
@@ -54,7 +54,7 @@ export const content = {
     { direction: "down", row: 2, col: 7, clueText: "Left over after pairing up", segments: [3] },
     { direction: "down", row: 2, col: 10, clueText: "Straight away", segments: [8] },
     { direction: "across", row: 3, col: 0, clueText: "Pot top", segments: [3] },
-    { direction: "across", row: 3, col: 5, clueText: "Managed, as in a task", segments: [3] },
+    { direction: "across", row: 3, col: 5, clueText: "Pulled off, as a feat", segments: [3] },
     { direction: "down", row: 3, col: 5, clueText: "Avoid", segments: [5] },
     { direction: "across", row: 4, col: 5, clueText: "Aged, as a pensioner", segments: [3] },
     { direction: "across", row: 6, col: 3, clueText: "Peat wetland", segments: [3] },

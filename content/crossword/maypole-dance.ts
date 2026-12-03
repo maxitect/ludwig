@@ -46,7 +46,7 @@ export const content = {
     { direction: "down", row: 0, col: 4, clueText: "Snips", segments: [4] },
     { direction: "down", row: 0, col: 5, clueText: "Formerly", segments: [4] },
     { direction: "across", row: 1, col: 3, clueText: "Series of consecutive wins", segments: [3] },
-    { direction: "down", row: 1, col: 9, clueText: "Dustbin", segments: [3] },
+    { direction: "down", row: 1, col: 9, clueText: "Discard as rubbish", segments: [3] },
     { direction: "across", row: 2, col: 0, clueText: "Pull taut", segments: [7] },
     { direction: "down", row: 2, col: 2, clueText: "Tearing apart", segments: [7] },
     { direction: "across", row: 2, col: 8, clueText: "Cut to the right size", segments: [3] },

@@ -70,6 +70,6 @@ export const content = {
     { direction: "across", row: 8, col: 0, clueText: "Measuring stick", segments: [5] },
     { direction: "across", row: 8, col: 6, clueText: "One level of cake", segments: [5] },
     { direction: "across", row: 9, col: 5, clueText: "Church tower ringer", segments: [4] },
-    { direction: "across", row: 10, col: 7, clueText: "Notes worth ten pounds", segments: [4] },
+    { direction: "across", row: 10, col: 7, clueText: "Banknotes bearing Jane Austen", segments: [4] },
   ],
 } satisfies Content;

@@ -41,7 +41,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 4, clueText: "Ghastly, as a wet bank holiday", segments: [5] },
-    { direction: "down", row: 0, col: 5, clueText: "Existed, a moment ago", segments: [3] },
+    { direction: "down", row: 0, col: 5, clueText: "Existed then", segments: [3] },
     { direction: "down", row: 0, col: 8, clueText: "Famed in myth and story", segments: [9] },
     { direction: "down", row: 0, col: 10, clueText: "Puts on, as a hat", segments: [4] },
     { direction: "down", row: 1, col: 0, clueText: "Birthday count", segments: [3] },
@@ -63,11 +63,11 @@ export const content = {
     { direction: "across", row: 7, col: 0, clueText: "Cards in a deck", segments: [4] },
     { direction: "down", row: 7, col: 0, clueText: "Stage performance", segments: [4] },
     { direction: "across", row: 7, col: 8, clueText: "Entry in a cricket scorebook", segments: [3] },
-    { direction: "down", row: 7, col: 10, clueText: "Cracker's target at Christmas", segments: [3] },
+    { direction: "down", row: 7, col: 10, clueText: "Cashew, say", segments: [3] },
     { direction: "across", row: 8, col: 0, clueText: "Switched on, like a lamp", segments: [3] },
     { direction: "across", row: 8, col: 4, clueText: "In a poor manner", segments: [5] },
     { direction: "down", row: 8, col: 5, clueText: "The whole lot, no exceptions", segments: [3] },
-    { direction: "across", row: 9, col: 0, clueText: "Form of \"be\" after \"we\"", segments: [3] },
+    { direction: "across", row: 9, col: 0, clueText: "Exist, together", segments: [3] },
     { direction: "across", row: 10, col: 2, clueText: "Dentist's tool", segments: [5] },
   ],
 } satisfies Content;

@@ -58,7 +58,7 @@ export const content = {
     { direction: "down", row: 4, col: 5, clueText: "Hint or helpful advice", segments: [3] },
     { direction: "down", row: 4, col: 8, clueText: "Bread buns", segments: [5] },
     { direction: "across", row: 5, col: 0, clueText: "Question word asking for repetition", segments: [4] },
-    { direction: "down", row: 5, col: 0, clueText: "Shipwrecks", segments: [6] },
+    { direction: "down", row: 5, col: 0, clueText: "Ruined vessels", segments: [6] },
     { direction: "across", row: 5, col: 7, clueText: "Cipher", segments: [4] },
     { direction: "down", row: 5, col: 7, clueText: "Not as far away", segments: [6] },
     { direction: "across", row: 6, col: 5, clueText: "Election vote", segments: [4] },

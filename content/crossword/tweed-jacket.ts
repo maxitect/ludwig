@@ -71,7 +71,7 @@ export const content = {
     { direction: "down", row: 7, col: 4, clueText: "Bath bar", segments: [4] },
     { direction: "across", row: 7, col: 8, clueText: "Dined on", segments: [3] },
     { direction: "down", row: 7, col: 9, clueText: "Numbers after nine", segments: [4] },
-    { direction: "across", row: 8, col: 0, clueText: "Short of stature", segments: [3] },
+    { direction: "across", row: 8, col: 0, clueText: "Not high, as a wall", segments: [3] },
     { direction: "across", row: 8, col: 4, clueText: "Left out", segments: [7] },
     { direction: "across", row: 10, col: 1, clueText: "Those paying to the Revenue", segments: [9] },
   ],

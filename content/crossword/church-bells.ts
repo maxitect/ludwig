@@ -52,7 +52,7 @@ export const content = {
     { direction: "across", row: 1, col: 6, clueText: "Long dress", segments: [4] },
     { direction: "down", row: 1, col: 8, clueText: "Used until threadbare", segments: [4] },
     { direction: "across", row: 2, col: 0, clueText: "Serve that can't be returned", segments: [3] },
-    { direction: "across", row: 2, col: 4, clueText: "Of we, possessively", segments: [3] },
+    { direction: "across", row: 2, col: 4, clueText: "Shared by you and me", segments: [3] },
     { direction: "down", row: 2, col: 4, clueText: "Telephonists, say", segments: [9] },
     { direction: "across", row: 2, col: 8, clueText: "Not divisible by two", segments: [3] },
     { direction: "down", row: 2, col: 10, clueText: "Very pleased", segments: [9] },

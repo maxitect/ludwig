@@ -40,7 +40,7 @@ export const content = {
     { row: 10, col: 10, letter: "W" },
   ],
   clues: [
-    { direction: "across", row: 0, col: 0, clueText: "Make good of", segments: [3] },
+    { direction: "across", row: 0, col: 0, clueText: "Employ for a job", segments: [3] },
     { direction: "down", row: 0, col: 1, clueText: "Said aloud", segments: [6] },
     { direction: "down", row: 0, col: 2, clueText: "Without effort", segments: [6] },
     { direction: "across", row: 0, col: 7, clueText: "The whole lot", segments: [3] },

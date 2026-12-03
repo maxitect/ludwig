@@ -52,7 +52,7 @@ export const content = {
     { direction: "across", row: 2, col: 0, clueText: "One more", segments: [7] },
     { direction: "down", row: 3, col: 10, clueText: "Where kites fly", segments: [3] },
     { direction: "across", row: 4, col: 3, clueText: "Young fox", segments: [3] },
-    { direction: "down", row: 4, col: 3, clueText: "Computer keyboard button", segments: [3] },
+    { direction: "down", row: 4, col: 3, clueText: "Lock opener on a ring", segments: [3] },
     { direction: "down", row: 4, col: 5, clueText: "Garment for the upper body", segments: [3] },
     { direction: "across", row: 4, col: 7, clueText: "Chinese sailing boat", segments: [4] },
     { direction: "down", row: 4, col: 7, clueText: "Spout of water", segments: [3] },

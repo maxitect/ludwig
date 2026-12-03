@@ -48,7 +48,7 @@ export const content = {
     { direction: "down", row: 0, col: 8, clueText: "Interior", segments: [5] },
     { direction: "across", row: 1, col: 0, clueText: "Male pronoun", segments: [3] },
     { direction: "down", row: 1, col: 0, clueText: "Cool in a trendy way", segments: [3] },
-    { direction: "down", row: 1, col: 2, clueText: "Rowdy gathering at a riot", segments: [3] },
+    { direction: "down", row: 1, col: 2, clueText: "Unruly street crowd", segments: [3] },
     { direction: "across", row: 2, col: 0, clueText: "Saying the opposite of what is meant", segments: [5] },
     { direction: "across", row: 2, col: 6, clueText: "Flamingo colour", segments: [4] },
     { direction: "down", row: 2, col: 6, clueText: "Laid down", segments: [3] },

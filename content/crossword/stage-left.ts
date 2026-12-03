@@ -53,7 +53,7 @@ export const content = {
     { direction: "down", row: 3, col: 2, clueText: "Oscar or Bafta", segments: [5] },
     { direction: "across", row: 3, col: 8, clueText: "Conjunction joining two items", segments: [3] },
     { direction: "down", row: 3, col: 8, clueText: "Spring up, as problems do", segments: [5] },
-    { direction: "down", row: 3, col: 10, clueText: "Monday, say", segments: [3] },
+    { direction: "down", row: 3, col: 10, clueText: "Full turn of the earth", segments: [3] },
     { direction: "across", row: 4, col: 1, clueText: "Promised on oath", segments: [5] },
     { direction: "down", row: 4, col: 5, clueText: "Current", segments: [3] },
     { direction: "across", row: 5, col: 0, clueText: "Bicycle cog", segments: [4] },

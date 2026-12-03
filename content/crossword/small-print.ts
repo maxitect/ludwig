@@ -58,7 +58,7 @@ export const content = {
     { direction: "across", row: 5, col: 0, clueText: "Creative skill", segments: [3] },
     { direction: "across", row: 5, col: 8, clueText: "Through, as a route", segments: [3] },
     { direction: "across", row: 6, col: 0, clueText: "Impending catastrophe", segments: [4] },
-    { direction: "down", row: 6, col: 3, clueText: "Gentleman", segments: [3] },
+    { direction: "down", row: 6, col: 3, clueText: "Grown-up chap", segments: [3] },
     { direction: "across", row: 6, col: 5, clueText: "Steers clear of", segments: [6] },
     { direction: "down", row: 6, col: 6, clueText: "Concert location", segments: [5] },
     { direction: "across", row: 7, col: 2, clueText: "Lift", segments: [5] },

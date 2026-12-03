@@ -45,7 +45,7 @@ export const content = {
     { direction: "down", row: 0, col: 1, clueText: "Supporter of a team", segments: [3] },
     { direction: "down", row: 0, col: 3, clueText: "Natural gift", segments: [6] },
     { direction: "across", row: 0, col: 5, clueText: "Go up a hill", segments: [5] },
-    { direction: "down", row: 0, col: 7, clueText: "Entering", segments: [4] },
+    { direction: "down", row: 0, col: 7, clueText: "Towards the inside of", segments: [4] },
     { direction: "down", row: 0, col: 8, clueText: "Chief", segments: [4] },
     { direction: "down", row: 0, col: 9, clueText: "Try for a contract", segments: [3] },
     { direction: "across", row: 1, col: 7, clueText: "Hammered fastener", segments: [4] },

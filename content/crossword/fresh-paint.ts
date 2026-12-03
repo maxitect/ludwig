@@ -42,7 +42,7 @@ export const content = {
   clues: [
     { direction: "across", row: 0, col: 2, clueText: "Unable to catch a sound", segments: [4] },
     { direction: "down", row: 0, col: 2, clueText: "No longer alive", segments: [4] },
-    { direction: "down", row: 0, col: 4, clueText: "Stand, as in cannot bear", segments: [5] },
+    { direction: "down", row: 0, col: 4, clueText: "Endure patiently", segments: [5] },
     { direction: "down", row: 0, col: 5, clueText: "Admirer of a team", segments: [3] },
     { direction: "down", row: 0, col: 8, clueText: "As per normal", segments: [5] },
     { direction: "down", row: 1, col: 0, clueText: "Rose fruit", segments: [3] },

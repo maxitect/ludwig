@@ -51,7 +51,7 @@ export const content = {
     { direction: "across", row: 2, col: 4, clueText: "Circling road, as the M25", segments: [7] },
     { direction: "down", row: 2, col: 5, clueText: "Goes through again, as a book", segments: [7] },
     { direction: "across", row: 3, col: 2, clueText: "Board of judges", segments: [5] },
-    { direction: "across", row: 3, col: 8, clueText: "Form of the verb to be for plural", segments: [3] },
+    { direction: "across", row: 3, col: 8, clueText: "Exist, as they do", segments: [3] },
     { direction: "across", row: 4, col: 4, clueText: "Matured physically", segments: [4] },
     { direction: "down", row: 5, col: 1, clueText: "Feeling of disgrace", segments: [5] },
     { direction: "across", row: 6, col: 3, clueText: "Round in a race", segments: [4] },

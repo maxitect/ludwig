@@ -59,7 +59,7 @@ export const content = {
     { direction: "down", row: 5, col: 7, clueText: "Hurled", segments: [5] },
     { direction: "down", row: 5, col: 10, clueText: "Depend", segments: [4] },
     { direction: "across", row: 6, col: 5, clueText: "Stick", segments: [6] },
-    { direction: "down", row: 6, col: 8, clueText: "Place for an earring", segments: [3] },
+    { direction: "down", row: 6, col: 8, clueText: "Lobe's owner", segments: [3] },
     { direction: "down", row: 6, col: 9, clueText: "Stiff", segments: [5] },
     { direction: "down", row: 7, col: 0, clueText: "Twinkling light at night", segments: [4] },
     { direction: "across", row: 7, col: 7, clueText: "Train track", segments: [4] },

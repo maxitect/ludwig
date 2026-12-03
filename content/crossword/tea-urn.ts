@@ -43,7 +43,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 0, clueText: "Analyse a sentence", segments: [5] },
-    { direction: "down", row: 0, col: 1, clueText: "Stand, as in being unable to", segments: [5] },
+    { direction: "down", row: 0, col: 1, clueText: "Bear with", segments: [5] },
     { direction: "down", row: 0, col: 2, clueText: "Reign over", segments: [4] },
     { direction: "down", row: 0, col: 3, clueText: "Plant stalks", segments: [5] },
     { direction: "across", row: 0, col: 6, clueText: "Surveyed before a robbery", segments: [5] },
@@ -65,7 +65,7 @@ export const content = {
     { direction: "across", row: 7, col: 4, clueText: "Crack, as a cipher", segments: [6] },
     { direction: "down", row: 7, col: 8, clueText: "Twofold", segments: [4] },
     { direction: "across", row: 8, col: 1, clueText: "Kept in one's arms", segments: [4] },
-    { direction: "down", row: 8, col: 3, clueText: "Parking space in the US, or fate", segments: [3] },
+    { direction: "down", row: 8, col: 3, clueText: "Loads", segments: [3] },
     { direction: "across", row: 8, col: 7, clueText: "Tax on imports", segments: [4] },
     { direction: "across", row: 9, col: 2, clueText: "Related a joke", segments: [4] },
     { direction: "across", row: 9, col: 7, clueText: "Lug", segments: [3] },

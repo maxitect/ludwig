@@ -51,7 +51,7 @@ export const content = {
     { direction: "down", row: 0, col: 4, clueText: "Profound, as a sleep", segments: [4] },
     { direction: "down", row: 0, col: 8, clueText: "Slip into a slot", segments: [6] },
     { direction: "down", row: 0, col: 10, clueText: "Denim trousers", segments: [5] },
-    { direction: "across", row: 1, col: 0, clueText: "Possessive adjective for we", segments: [3] },
+    { direction: "across", row: 1, col: 0, clueText: "Belonging to the two of us", segments: [3] },
     { direction: "across", row: 1, col: 6, clueText: "Garden boundary", segments: [5] },
     { direction: "down", row: 1, col: 6, clueText: "Charge for services", segments: [3] },
     { direction: "down", row: 1, col: 7, clueText: "Break out of jail", segments: [6] },

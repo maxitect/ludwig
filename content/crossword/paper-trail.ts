@@ -52,7 +52,7 @@ export const content = {
     { direction: "down", row: 1, col: 8, clueText: "Chopper", segments: [3] },
     { direction: "down", row: 1, col: 10, clueText: "Football strip", segments: [3] },
     { direction: "across", row: 2, col: 0, clueText: "Printer cartridge fill", segments: [3] },
-    { direction: "across", row: 2, col: 6, clueText: "Chancellor's raising", segments: [3] },
+    { direction: "across", row: 2, col: 6, clueText: "Levy set by the Chancellor", segments: [3] },
     { direction: "across", row: 3, col: 0, clueText: "Not telling the truth", segments: [5] },
     { direction: "across", row: 3, col: 7, clueText: "Coming after this", segments: [4] },
     { direction: "across", row: 5, col: 1, clueText: "Openly and shamelessly", segments: [9] },

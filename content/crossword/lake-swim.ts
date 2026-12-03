@@ -42,7 +42,7 @@ export const content = {
     { row: 10, col: 10, letter: "W" },
   ],
   clues: [
-    { direction: "down", row: 0, col: 0, clueText: "Dustcart collection", segments: [3] },
+    { direction: "down", row: 0, col: 0, clueText: "Pedal container for kitchen rubbish", segments: [3] },
     { direction: "across", row: 0, col: 4, clueText: "Leaping amphibians", segments: [5] },
     { direction: "down", row: 0, col: 6, clueText: "Compelled", segments: [7] },
     { direction: "down", row: 0, col: 7, clueText: "Pattern of squares", segments: [4] },

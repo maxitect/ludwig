@@ -65,7 +65,7 @@ export const content = {
     { direction: "across", row: 8, col: 2, clueText: "Purpose or function", segments: [3] },
     { direction: "across", row: 8, col: 6, clueText: "Huge sea mammal", segments: [5] },
     { direction: "across", row: 9, col: 2, clueText: "Pair of lines ending alike", segments: [5] },
-    { direction: "across", row: 9, col: 8, clueText: "Farmyard quagmire material", segments: [3] },
+    { direction: "across", row: 9, col: 8, clueText: "Muck on a wet pitch", segments: [3] },
     { direction: "across", row: 10, col: 7, clueText: "Got through lunch", segments: [3] },
   ],
 } satisfies Content;

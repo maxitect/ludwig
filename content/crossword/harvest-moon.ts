@@ -50,7 +50,7 @@ export const content = {
     { direction: "down", row: 0, col: 8, clueText: "List of meeting items", segments: [6] },
     { direction: "across", row: 1, col: 0, clueText: "Concerning", segments: [5] },
     { direction: "across", row: 2, col: 2, clueText: "Put forward an idea", segments: [7] },
-    { direction: "down", row: 2, col: 7, clueText: "Boys of their parents", segments: [4] },
+    { direction: "down", row: 2, col: 7, clueText: "Boys of the family", segments: [4] },
     { direction: "down", row: 2, col: 10, clueText: "Traditional music", segments: [4] },
     { direction: "across", row: 3, col: 7, clueText: "Moving to a position upon", segments: [4] },
     { direction: "down", row: 3, col: 9, clueText: "Small nail", segments: [4] },

@@ -57,7 +57,7 @@ export const content = {
     { direction: "down", row: 4, col: 0, clueText: "Place carefully on a table", segments: [3] },
     { direction: "down", row: 4, col: 2, clueText: "Go before", segments: [7] },
     { direction: "across", row: 4, col: 6, clueText: "Fix firmly in surrounding material", segments: [5] },
-    { direction: "down", row: 4, col: 7, clueText: "Lots and lots, as in people", segments: [4] },
+    { direction: "down", row: 4, col: 7, clueText: "A great number of", segments: [4] },
     { direction: "down", row: 4, col: 10, clueText: "Performed, as a deed", segments: [3] },
     { direction: "across", row: 5, col: 2, clueText: "A flat no", segments: [7] },
     { direction: "down", row: 5, col: 4, clueText: "Dreaded", segments: [6] },

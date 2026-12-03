@@ -73,6 +73,6 @@ export const content = {
     { direction: "down", row: 8, col: 0, clueText: "Local with a landlord", segments: [3] },
     { direction: "across", row: 8, col: 6, clueText: "Neighbourhoods and districts", segments: [5] },
     { direction: "across", row: 10, col: 0, clueText: "Common cold, informally", segments: [3] },
-    { direction: "across", row: 10, col: 4, clueText: "Lets a target go unhit", segments: [6] },
+    { direction: "across", row: 10, col: 4, clueText: "Fails to hit the target", segments: [6] },
   ],
 } satisfies Content;

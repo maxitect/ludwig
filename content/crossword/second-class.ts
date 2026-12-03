@@ -46,7 +46,7 @@ export const content = {
   clues: [
     { direction: "across", row: 0, col: 2, clueText: "Journey by plane", segments: [6] },
     { direction: "down", row: 0, col: 2, clueText: "Last", segments: [5] },
-    { direction: "down", row: 0, col: 3, clueText: "Dame's counterpart", segments: [4] },
+    { direction: "down", row: 0, col: 3, clueText: "Woman of noble rank", segments: [4] },
     { direction: "down", row: 0, col: 10, clueText: "Market trader's pitch", segments: [5] },
     { direction: "across", row: 1, col: 1, clueText: "Travelling through, as a route", segments: [3] },
     { direction: "down", row: 1, col: 1, clueText: "Able to be seen", segments: [7] },

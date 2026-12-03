@@ -67,7 +67,7 @@ export const content = {
     { direction: "across", row: 8, col: 0, clueText: "Form or figure", segments: [5] },
     { direction: "down", row: 8, col: 1, clueText: "Pronoun after a verb, for a man", segments: [3] },
     { direction: "across", row: 8, col: 6, clueText: "Big yellow builders' bin", segments: [4] },
-    { direction: "across", row: 9, col: 0, clueText: "Went into hiding", segments: [3] },
+    { direction: "across", row: 9, col: 0, clueText: "Ducked out of view", segments: [3] },
     { direction: "across", row: 10, col: 1, clueText: "Greek legend of old", segments: [4] },
     { direction: "across", row: 10, col: 6, clueText: "Where clouds drift", segments: [3] },
   ],

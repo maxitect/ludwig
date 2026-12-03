@@ -64,9 +64,9 @@ export const content = {
     { direction: "down", row: 6, col: 9, clueText: "Large intestine", segments: [5] },
     { direction: "across", row: 7, col: 2, clueText: "Fuel for lorries", segments: [6] },
     { direction: "across", row: 8, col: 6, clueText: "Rings numbers", segments: [5] },
-    { direction: "down", row: 8, col: 8, clueText: "Wrinkly years, perhaps", segments: [3] },
+    { direction: "down", row: 8, col: 8, clueText: "Number of birthdays", segments: [3] },
     { direction: "across", row: 9, col: 1, clueText: "Second-person form of to be", segments: [3] },
-    { direction: "across", row: 9, col: 7, clueText: "Self, in Latin", segments: [3] },
+    { direction: "across", row: 9, col: 7, clueText: "Sense of self-worth", segments: [3] },
     { direction: "across", row: 10, col: 5, clueText: "Ascended", segments: [5] },
   ],
 } satisfies Content;

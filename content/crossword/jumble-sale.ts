@@ -57,7 +57,7 @@ export const content = {
     { direction: "down", row: 2, col: 0, clueText: "Unsolved puzzles", segments: [9] },
     { direction: "down", row: 2, col: 2, clueText: "Figure in a survey", segments: [9] },
     { direction: "across", row: 2, col: 5, clueText: "Similar in nature", segments: [4] },
-    { direction: "across", row: 3, col: 0, clueText: "Still to happen, in not ___", segments: [3] },
+    { direction: "across", row: 3, col: 0, clueText: "Up till this moment", segments: [3] },
     { direction: "across", row: 3, col: 5, clueText: "Religious splinter group", segments: [4] },
     { direction: "across", row: 4, col: 0, clueText: "Pulled thread", segments: [4] },
     { direction: "across", row: 4, col: 7, clueText: "Caps and bowlers", segments: [4] },

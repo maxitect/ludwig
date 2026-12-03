@@ -60,7 +60,7 @@ export const content = {
     { direction: "across", row: 3, col: 2, clueText: "Illness", segments: [7] },
     { direction: "down", row: 3, col: 4, clueText: "Part of an economy", segments: [6] },
     { direction: "across", row: 4, col: 0, clueText: "Steer a car", segments: [5] },
-    { direction: "across", row: 5, col: 2, clueText: "Be handed, as a parcel", segments: [7] },
+    { direction: "across", row: 5, col: 2, clueText: "Be given", segments: [7] },
     { direction: "down", row: 5, col: 7, clueText: "Scenery from a window", segments: [4] },
     { direction: "down", row: 6, col: 0, clueText: "Of higher quality", segments: [5] },
     { direction: "across", row: 6, col: 6, clueText: "Ready for bed", segments: [5] },

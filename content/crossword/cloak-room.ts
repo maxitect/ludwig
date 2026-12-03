@@ -51,7 +51,7 @@ export const content = {
     { direction: "down", row: 2, col: 8, clueText: "Word that reverses a statement", segments: [3] },
     { direction: "across", row: 3, col: 6, clueText: "Block a drain", segments: [4] },
     { direction: "across", row: 4, col: 4, clueText: "Gossiped over the fence", segments: [7] },
-    { direction: "down", row: 4, col: 4, clueText: "Overcoats and macs", segments: [5] },
+    { direction: "down", row: 4, col: 4, clueText: "Parkas and anoraks", segments: [5] },
     { direction: "down", row: 4, col: 5, clueText: "Owns, in the third person", segments: [3] },
     { direction: "down", row: 5, col: 1, clueText: "Leanings that skew fairness", segments: [6] },
     { direction: "across", row: 5, col: 3, clueText: "Aims in life", segments: [5] },

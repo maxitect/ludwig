@@ -66,7 +66,7 @@ export const content = {
     { direction: "down", row: 6, col: 3, clueText: "Motorist's honker", segments: [4] },
     { direction: "across", row: 6, col: 5, clueText: "Chucked", segments: [5] },
     { direction: "across", row: 7, col: 2, clueText: "Pitch quality", segments: [4] },
-    { direction: "down", row: 7, col: 4, clueText: "Walnuts and almonds", segments: [4] },
+    { direction: "down", row: 7, col: 4, clueText: "Crazy, informally", segments: [4] },
     { direction: "across", row: 8, col: 3, clueText: "Hurries", segments: [6] },
     { direction: "down", row: 8, col: 6, clueText: "Chart success", segments: [3] },
     { direction: "down", row: 8, col: 10, clueText: "Reason sought", segments: [3] },

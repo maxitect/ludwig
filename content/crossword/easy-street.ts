@@ -57,7 +57,7 @@ export const content = {
     { direction: "across", row: 3, col: 2, clueText: "Swimmer's fast stroke", segments: [5] },
     { direction: "down", row: 3, col: 5, clueText: "Broomstick rider", segments: [5] },
     { direction: "across", row: 4, col: 0, clueText: "Come into a fortune from a relative", segments: [7] },
-    { direction: "across", row: 4, col: 8, clueText: "Brand spanking", segments: [3] },
+    { direction: "across", row: 4, col: 8, clueText: "Straight out of the box", segments: [3] },
     { direction: "down", row: 5, col: 7, clueText: "Sported, as a hat", segments: [4] },
     { direction: "across", row: 6, col: 0, clueText: "Like sushi's fish", segments: [3] },
     { direction: "down", row: 6, col: 0, clueText: "Free oneself of a nuisance", segments: [3] },

@@ -41,7 +41,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 0, clueText: "Handed out", segments: [6] },
-    { direction: "down", row: 0, col: 0, clueText: "Of that object", segments: [3] },
+    { direction: "down", row: 0, col: 0, clueText: "Owned by that thing", segments: [3] },
     { direction: "down", row: 0, col: 1, clueText: "Boy in a family", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Slow shelled crawler", segments: [5] },
     { direction: "across", row: 0, col: 8, clueText: "Ribbon knot", segments: [3] },
@@ -63,7 +63,7 @@ export const content = {
     { direction: "down", row: 7, col: 2, clueText: "Turn sharply", segments: [4] },
     { direction: "across", row: 8, col: 1, clueText: "Dining hall for soldiers", segments: [4] },
     { direction: "across", row: 8, col: 6, clueText: "Chart of data", segments: [5] },
-    { direction: "down", row: 8, col: 9, clueText: "Stone in a fruit", segments: [3] },
+    { direction: "down", row: 8, col: 9, clueText: "Mining shaft in the valleys", segments: [3] },
     { direction: "down", row: 8, col: 10, clueText: "Attention-getting call", segments: [3] },
     { direction: "across", row: 9, col: 2, clueText: "Mesh", segments: [3] },
     { direction: "across", row: 9, col: 8, clueText: "Shepherd's or cottage dish", segments: [3] },

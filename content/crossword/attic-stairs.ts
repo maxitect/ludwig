@@ -57,7 +57,7 @@ export const content = {
     { direction: "across", row: 3, col: 1, clueText: "Pen fluid", segments: [3] },
     { direction: "across", row: 3, col: 5, clueText: "Squares and circles", segments: [6] },
     { direction: "down", row: 3, col: 5, clueText: "Was upright", segments: [5] },
-    { direction: "down", row: 3, col: 8, clueText: "Talk into it", segments: [8] },
+    { direction: "down", row: 3, col: 8, clueText: "Win over by argument", segments: [8] },
     { direction: "down", row: 3, col: 9, clueText: "Less difficult", segments: [6] },
     { direction: "across", row: 4, col: 0, clueText: "Rained on", segments: [3] },
     { direction: "across", row: 4, col: 7, clueText: "Chair", segments: [4] },
@@ -72,7 +72,7 @@ export const content = {
     { direction: "across", row: 8, col: 6, clueText: "Weeping drops", segments: [5] },
     { direction: "down", row: 8, col: 6, clueText: "Word before most nouns", segments: [3] },
     { direction: "across", row: 9, col: 6, clueText: "Conned, as a mug is", segments: [3] },
-    { direction: "across", row: 10, col: 1, clueText: "Single dice", segments: [3] },
+    { direction: "across", row: 10, col: 1, clueText: "Cube thrown in Ludo", segments: [3] },
     { direction: "across", row: 10, col: 5, clueText: "Remove from a document", segments: [6] },
   ],
 } satisfies Content;

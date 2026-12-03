@@ -58,7 +58,7 @@ export const content = {
     { direction: "across", row: 4, col: 7, clueText: "French city on the Riviera", segments: [4] },
     { direction: "down", row: 5, col: 0, clueText: "Light control", segments: [6] },
     { direction: "across", row: 5, col: 4, clueText: "Mole, perhaps", segments: [3] },
-    { direction: "down", row: 5, col: 6, clueText: "Twelve months each", segments: [5] },
+    { direction: "down", row: 5, col: 6, clueText: "Decades are made of them", segments: [5] },
     { direction: "across", row: 6, col: 0, clueText: "Launder", segments: [4] },
     { direction: "down", row: 6, col: 3, clueText: "Cut grass dried for feed", segments: [3] },
     { direction: "across", row: 7, col: 2, clueText: "Tuck in", segments: [3] },

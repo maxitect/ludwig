@@ -51,7 +51,7 @@ export const content = {
     { direction: "down", row: 0, col: 6, clueText: "Of the mail", segments: [6] },
     { direction: "down", row: 0, col: 8, clueText: "Collide", segments: [5] },
     { direction: "across", row: 1, col: 1, clueText: "Gush with praise", segments: [4] },
-    { direction: "across", row: 2, col: 0, clueText: "Had delivered to one", segments: [3] },
+    { direction: "across", row: 2, col: 0, clueText: "Took in hand", segments: [3] },
     { direction: "down", row: 2, col: 0, clueText: "Sports contests", segments: [5] },
     { direction: "across", row: 2, col: 6, clueText: "Trade places", segments: [4] },
     { direction: "down", row: 2, col: 7, clueText: "Direction of sunset", segments: [4] },
@@ -71,6 +71,6 @@ export const content = {
     { direction: "across", row: 8, col: 8, clueText: "Chocolate block", segments: [3] },
     { direction: "across", row: 9, col: 6, clueText: "Slow leak", segments: [4] },
     { direction: "across", row: 10, col: 1, clueText: "Minus", segments: [4] },
-    { direction: "across", row: 10, col: 8, clueText: "Number on a decagon's sides", segments: [3] },
+    { direction: "across", row: 10, col: 8, clueText: "Sides of a decagon", segments: [3] },
   ],
 } satisfies Content;

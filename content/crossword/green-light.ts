@@ -55,7 +55,7 @@ export const content = {
     { direction: "across", row: 2, col: 0, clueText: "Where a bowling ball goes astray", segments: [6] },
     { direction: "across", row: 3, col: 7, clueText: "Previously owned, as a car", segments: [4] },
     { direction: "down", row: 3, col: 8, clueText: "Temporarily bars from school", segments: [8] },
-    { direction: "down", row: 3, col: 10, clueText: "Owing a bank", segments: [4] },
+    { direction: "down", row: 3, col: 10, clueText: "Money owed to a bank", segments: [4] },
     { direction: "across", row: 4, col: 0, clueText: "Total from adding figures", segments: [3] },
     { direction: "down", row: 4, col: 0, clueText: "Smooth with paper", segments: [4] },
     { direction: "across", row: 4, col: 7, clueText: "Without doubt", segments: [4] },

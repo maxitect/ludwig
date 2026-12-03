@@ -45,7 +45,7 @@ export const content = {
     { direction: "down", row: 0, col: 1, clueText: "Human male", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Word joining two others", segments: [3] },
     { direction: "down", row: 0, col: 6, clueText: "Brushed clean", segments: [5] },
-    { direction: "across", row: 1, col: 0, clueText: "Saucepan", segments: [3] },
+    { direction: "across", row: 1, col: 0, clueText: "Pot for the hob", segments: [3] },
     { direction: "down", row: 1, col: 10, clueText: "Say aye", segments: [3] },
     { direction: "across", row: 2, col: 0, clueText: "Spoil", segments: [7] },
     { direction: "across", row: 2, col: 8, clueText: "Payment to a solicitor", segments: [3] },

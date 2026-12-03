@@ -38,7 +38,7 @@ export const content = {
     { row: 10, col: 2, letter: "H" }, { row: 10, col: 3, letter: "E" }, { row: 10, col: 9, letter: "L" },
   ],
   clues: [
-    { direction: "down", row: 0, col: 1, clueText: "Not later but this instant", segments: [3] },
+    { direction: "down", row: 0, col: 1, clueText: "Right this minute", segments: [3] },
     { direction: "across", row: 0, col: 7, clueText: "Match in size", segments: [3] },
     { direction: "down", row: 0, col: 7, clueText: "Touches", segments: [5] },
     { direction: "across", row: 1, col: 0, clueText: "Get on a train", segments: [5] },
@@ -49,7 +49,7 @@ export const content = {
     { direction: "across", row: 2, col: 6, clueText: "Small-minded", segments: [5] },
     { direction: "down", row: 2, col: 8, clueText: "Finish level", segments: [3] },
     { direction: "down", row: 2, col: 9, clueText: "Driving examination", segments: [4] },
-    { direction: "across", row: 3, col: 2, clueText: "Wide-open sleepy mouth", segments: [4] },
+    { direction: "across", row: 3, col: 2, clueText: "Sign of boredom or tiredness", segments: [4] },
     { direction: "down", row: 3, col: 5, clueText: "Work of fiction", segments: [5] },
     { direction: "across", row: 3, col: 7, clueText: "Tell an untruth", segments: [3] },
     { direction: "across", row: 4, col: 4, clueText: "Sounds", segments: [6] },

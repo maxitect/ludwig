@@ -71,6 +71,6 @@ export const content = {
     { direction: "across", row: 8, col: 8, clueText: "Beam of sunlight", segments: [3] },
     { direction: "across", row: 9, col: 1, clueText: "Squid's defence fluid", segments: [3] },
     { direction: "across", row: 9, col: 6, clueText: "Branches of a tree", segments: [5] },
-    { direction: "across", row: 10, col: 4, clueText: "Mate, in casual speech", segments: [3] },
+    { direction: "across", row: 10, col: 4, clueText: "Fellow, informally", segments: [3] },
   ],
 } satisfies Content;

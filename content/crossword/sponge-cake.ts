@@ -46,7 +46,7 @@ export const content = {
     { direction: "down", row: 1, col: 3, clueText: "Hitch", segments: [4] },
     { direction: "across", row: 1, col: 5, clueText: "Pressing tool", segments: [4] },
     { direction: "down", row: 1, col: 8, clueText: "Fails to look after", segments: [8] },
-    { direction: "down", row: 1, col: 10, clueText: "Had learned", segments: [4] },
+    { direction: "down", row: 1, col: 10, clueText: "Was certain of", segments: [4] },
     { direction: "across", row: 2, col: 0, clueText: "World orbiting a star", segments: [6] },
     { direction: "down", row: 2, col: 2, clueText: "Gives up", segments: [8] },
     { direction: "down", row: 2, col: 4, clueText: "Stares at", segments: [4] },

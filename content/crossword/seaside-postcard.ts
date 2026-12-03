@@ -67,10 +67,10 @@ export const content = {
     { direction: "down", row: 7, col: 6, clueText: "Journalist, derogatively", segments: [4] },
     { direction: "across", row: 8, col: 1, clueText: "Look closely", segments: [4] },
     { direction: "down", row: 8, col: 1, clueText: "Music genre of the charts", segments: [3] },
-    { direction: "down", row: 8, col: 8, clueText: "Go for, in the end", segments: [3] },
+    { direction: "down", row: 8, col: 8, clueText: "Pick, preferring one", segments: [3] },
     { direction: "across", row: 9, col: 1, clueText: "Digits written as 1", segments: [4] },
     { direction: "across", row: 9, col: 6, clueText: "Knockout competition trophy", segments: [3] },
     { direction: "across", row: 10, col: 3, clueText: "Try to find", segments: [4] },
-    { direction: "across", row: 10, col: 8, clueText: "Income levied by the state", segments: [3] },
+    { direction: "across", row: 10, col: 8, clueText: "Charge paid to HMRC", segments: [3] },
   ],
 } satisfies Content;

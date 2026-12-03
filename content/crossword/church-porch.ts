@@ -58,7 +58,7 @@ export const content = {
     { direction: "down", row: 2, col: 2, clueText: "Work together", segments: [9] },
     { direction: "across", row: 2, col: 6, clueText: "Hand covering", segments: [5] },
     { direction: "across", row: 3, col: 1, clueText: "Enamel-covered chewer", segments: [5] },
-    { direction: "down", row: 3, col: 3, clueText: "Possessive for we", segments: [3] },
+    { direction: "down", row: 3, col: 3, clueText: "Belonging to you and me", segments: [3] },
     { direction: "across", row: 4, col: 0, clueText: "Yell", segments: [5] },
     { direction: "down", row: 4, col: 0, clueText: "Shatters", segments: [7] },
     { direction: "down", row: 4, col: 6, clueText: "Money put by", segments: [7] },

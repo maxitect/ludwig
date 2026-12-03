@@ -44,7 +44,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 0, clueText: "Likely to", segments: [3] },
-    { direction: "down", row: 0, col: 0, clueText: "Stand, as a person you can't bear", segments: [5] },
+    { direction: "down", row: 0, col: 0, clueText: "Bear with patience", segments: [5] },
     { direction: "down", row: 0, col: 1, clueText: "Dismiss in a review", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Voyage", segments: [6] },
     { direction: "across", row: 0, col: 4, clueText: "Con", segments: [5] },

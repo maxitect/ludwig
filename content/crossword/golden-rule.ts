@@ -49,7 +49,7 @@ export const content = {
     { direction: "down", row: 1, col: 8, clueText: "Writer's notebook", segments: [3] },
     { direction: "across", row: 2, col: 0, clueText: "Adjust to new conditions", segments: [5] },
     { direction: "down", row: 2, col: 1, clueText: "Plunged headfirst", segments: [5] },
-    { direction: "down", row: 2, col: 3, clueText: "Miles ___ hour", segments: [3] },
+    { direction: "down", row: 2, col: 3, clueText: "Each, in rates", segments: [3] },
     { direction: "across", row: 2, col: 8, clueText: "Every last one", segments: [3] },
     { direction: "across", row: 3, col: 0, clueText: "Donate", segments: [4] },
     { direction: "across", row: 3, col: 5, clueText: "Darn a sock", segments: [4] },

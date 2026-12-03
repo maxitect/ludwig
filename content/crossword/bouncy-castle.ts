@@ -60,7 +60,7 @@ export const content = {
     { direction: "across", row: 7, col: 0, clueText: "Stay on the water's surface", segments: [5] },
     { direction: "down", row: 7, col: 1, clueText: "Cover for a saucepan", segments: [3] },
     { direction: "down", row: 7, col: 3, clueText: "Shoulders to hands", segments: [4] },
-    { direction: "across", row: 7, col: 6, clueText: "Silent, unable to speak", segments: [4] },
+    { direction: "across", row: 7, col: 6, clueText: "Struck silent with shock", segments: [4] },
     { direction: "down", row: 7, col: 7, clueText: "Reverse an action on a computer", segments: [4] },
     { direction: "down", row: 7, col: 8, clueText: "Chief water or gas pipe", segments: [4] },
     { direction: "down", row: 7, col: 9, clueText: "Outsize, like a whale", segments: [3] },

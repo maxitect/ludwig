@@ -60,7 +60,7 @@ export const content = {
     { direction: "across", row: 6, col: 2, clueText: "London police, for short", segments: [3] },
     { direction: "down", row: 6, col: 2, clueText: "Grumbles", segments: [5] },
     { direction: "across", row: 7, col: 0, clueText: "Nearer", segments: [6] },
-    { direction: "down", row: 7, col: 0, clueText: "Haircut result", segments: [3] },
+    { direction: "down", row: 7, col: 0, clueText: "Snip, as a fringe", segments: [3] },
     { direction: "down", row: 7, col: 5, clueText: "Carriageway", segments: [4] },
     { direction: "across", row: 7, col: 8, clueText: "In what manner", segments: [3] },
     { direction: "down", row: 7, col: 8, clueText: "Enjoyed, as a party", segments: [3] },

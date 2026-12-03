@@ -61,7 +61,7 @@ export const content = {
     { direction: "down", row: 5, col: 2, clueText: "Spin on an axis", segments: [6] },
     { direction: "across", row: 5, col: 4, clueText: "Centre of the solar system", segments: [3] },
     { direction: "down", row: 5, col: 4, clueText: "Grammatical word order", segments: [6] },
-    { direction: "across", row: 6, col: 0, clueText: "Floor of a building", segments: [5] },
+    { direction: "across", row: 6, col: 0, clueText: "Bedtime tale", segments: [5] },
     { direction: "down", row: 6, col: 1, clueText: "Deduction from a pay packet", segments: [3] },
     { direction: "down", row: 6, col: 3, clueText: "Heavily creamy", segments: [4] },
     { direction: "across", row: 7, col: 0, clueText: "Star score for a hotel", segments: [6] },
@@ -70,7 +70,7 @@ export const content = {
     { direction: "across", row: 8, col: 0, clueText: "Demand payment, as revenge", segments: [5] },
     { direction: "across", row: 8, col: 7, clueText: "Whole amount, nothing left out", segments: [3] },
     { direction: "across", row: 9, col: 2, clueText: "Cheers", segments: [6] },
-    { direction: "across", row: 10, col: 0, clueText: "Singular dice", segments: [3] },
+    { direction: "across", row: 10, col: 0, clueText: "Cube in a board game", segments: [3] },
     { direction: "across", row: 10, col: 7, clueText: "Docile", segments: [4] },
   ],
 } satisfies Content;

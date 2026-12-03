@@ -42,7 +42,7 @@ export const content = {
     { row: 10, col: 7, letter: "K" }, { row: 10, col: 8, letter: "E" }, { row: 10, col: 9, letter: "Y" },
   ],
   clues: [
-    { direction: "across", row: 0, col: 1, clueText: "Pronoun for we", segments: [3] },
+    { direction: "across", row: 0, col: 1, clueText: "Possessed by us", segments: [3] },
     { direction: "down", row: 0, col: 1, clueText: "Rowlock occupant", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Completely or absolutely", segments: [5] },
     { direction: "across", row: 0, col: 7, clueText: "Roof support", segments: [4] },

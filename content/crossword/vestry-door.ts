@@ -52,7 +52,7 @@ export const content = {
     { direction: "across", row: 1, col: 8, clueText: "Heifer, once grown", segments: [3] },
     { direction: "down", row: 1, col: 8, clueText: "Vehicle with four wheels and an engine", segments: [3] },
     { direction: "down", row: 1, col: 10, clueText: "Compass point opposite east", segments: [4] },
-    { direction: "across", row: 2, col: 1, clueText: "Breaking commandments", segments: [6] },
+    { direction: "across", row: 2, col: 1, clueText: "Wicked, in church terms", segments: [6] },
     { direction: "across", row: 2, col: 8, clueText: "Excellent, informally", segments: [3] },
     { direction: "across", row: 3, col: 0, clueText: "Office furniture", segments: [4] },
     { direction: "across", row: 3, col: 6, clueText: "Grades", segments: [5] },

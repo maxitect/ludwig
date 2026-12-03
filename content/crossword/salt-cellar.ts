@@ -45,7 +45,7 @@ export const content = {
     { direction: "across", row: 0, col: 4, clueText: "Plenty of", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "He or she owns", segments: [3] },
     { direction: "down", row: 0, col: 9, clueText: "Of long standing", segments: [3] },
-    { direction: "across", row: 1, col: 0, clueText: "Blacken in the grill", segments: [4] },
+    { direction: "across", row: 1, col: 0, clueText: "Scorch on the barbecue", segments: [4] },
     { direction: "down", row: 1, col: 0, clueText: "Say it for the camera", segments: [6] },
     { direction: "down", row: 1, col: 2, clueText: "Valuable item", segments: [5] },
     { direction: "down", row: 1, col: 3, clueText: "Remains of ancient buildings", segments: [5] },

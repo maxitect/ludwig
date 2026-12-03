@@ -49,7 +49,7 @@ export const content = {
     { direction: "down", row: 1, col: 2, clueText: "Source of a problem", segments: [4] },
     { direction: "down", row: 1, col: 4, clueText: "Taxi fare counter", segments: [5] },
     { direction: "across", row: 2, col: 2, clueText: "Be in debt to", segments: [3] },
-    { direction: "down", row: 2, col: 8, clueText: "Going by way of a stop", segments: [3] },
+    { direction: "down", row: 2, col: 8, clueText: "Routed through", segments: [3] },
     { direction: "across", row: 3, col: 0, clueText: "Not long", segments: [5] },
     { direction: "across", row: 3, col: 6, clueText: "Knock over, as a drink", segments: [5] },
     { direction: "down", row: 3, col: 7, clueText: "Agreeable", segments: [8] },
@@ -69,6 +69,6 @@ export const content = {
     { direction: "across", row: 7, col: 6, clueText: "Customary", segments: [5] },
     { direction: "across", row: 8, col: 6, clueText: "Period of sunlight", segments: [3] },
     { direction: "across", row: 9, col: 3, clueText: "Officially permitted", segments: [8] },
-    { direction: "across", row: 10, col: 0, clueText: "Delivered from, as of a burden", segments: [3] },
+    { direction: "across", row: 10, col: 0, clueText: "Freed, with 'of'", segments: [3] },
   ],
 } satisfies Content;

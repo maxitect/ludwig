@@ -61,7 +61,7 @@ export const content = {
     { direction: "down", row: 5, col: 7, clueText: "Practised ability", segments: [5] },
     { direction: "across", row: 6, col: 4, clueText: "Key's partner", segments: [4] },
     { direction: "down", row: 6, col: 4, clueText: "Free and unbound", segments: [5] },
-    { direction: "down", row: 6, col: 6, clueText: "Handicraft", segments: [5] },
+    { direction: "down", row: 6, col: 6, clueText: "Pottery or weaving, say", segments: [5] },
     { direction: "down", row: 7, col: 1, clueText: "Sack from a job", segments: [4] },
     { direction: "across", row: 7, col: 6, clueText: "Chancy", segments: [5] },
     { direction: "across", row: 8, col: 1, clueText: "Without scruples", segments: [7] },

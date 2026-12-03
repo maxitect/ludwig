@@ -43,7 +43,7 @@ export const content = {
     { direction: "down", row: 0, col: 5, clueText: "Cut down, as spending", segments: [3] },
     { direction: "down", row: 0, col: 6, clueText: "Dripping", segments: [3] },
     { direction: "across", row: 1, col: 4, clueText: "Carry out", segments: [7] },
-    { direction: "down", row: 1, col: 7, clueText: "Cut from a film", segments: [6] },
+    { direction: "down", row: 1, col: 7, clueText: "Remove scenes from a film", segments: [6] },
     { direction: "down", row: 1, col: 9, clueText: "Sort", segments: [4] },
     { direction: "across", row: 2, col: 2, clueText: "Erase", segments: [6] },
     { direction: "down", row: 2, col: 2, clueText: "Turn down, as lights", segments: [3] },

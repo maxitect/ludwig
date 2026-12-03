@@ -42,7 +42,7 @@ export const content = {
   clues: [
     { direction: "across", row: 0, col: 1, clueText: "Biblical sufferer", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Betting chances", segments: [4] },
-    { direction: "down", row: 0, col: 3, clueText: "Hefty and then some", segments: [3] },
+    { direction: "down", row: 0, col: 3, clueText: "Large, as a helping", segments: [3] },
     { direction: "across", row: 0, col: 7, clueText: "Spouse", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "Genie's grants", segments: [6] },
     { direction: "down", row: 0, col: 9, clueText: "Grub", segments: [4] },

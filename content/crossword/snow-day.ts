@@ -65,7 +65,7 @@ export const content = {
     { direction: "down", row: 6, col: 6, clueText: "Just recently", segments: [5] },
     { direction: "across", row: 7, col: 0, clueText: "Best of the best", segments: [5] },
     { direction: "across", row: 8, col: 4, clueText: "Lines of seats", segments: [4] },
-    { direction: "down", row: 8, col: 5, clueText: "Stroke's tool in a boat", segments: [3] },
+    { direction: "down", row: 8, col: 5, clueText: "Blade pulled in a regatta", segments: [3] },
     { direction: "across", row: 9, col: 2, clueText: "Courtroom hearing", segments: [5] },
     { direction: "across", row: 9, col: 8, clueText: "Be indebted", segments: [3] },
     { direction: "across", row: 10, col: 4, clueText: "Rugby score of five points", segments: [3] },

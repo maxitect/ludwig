@@ -40,7 +40,7 @@ export const content = {
     { row: 10, col: 8, letter: "T" }, { row: 10, col: 9, letter: "O" }, { row: 10, col: 10, letter: "N" },
   ],
   clues: [
-    { direction: "across", row: 0, col: 0, clueText: "Interrogative about manner", segments: [3] },
+    { direction: "across", row: 0, col: 0, clueText: "Asking in what fashion", segments: [3] },
     { direction: "down", row: 0, col: 0, clueText: "Struck", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Incorrect", segments: [5] },
     { direction: "down", row: 0, col: 5, clueText: "Defeat or deficit", segments: [4] },
@@ -58,7 +58,7 @@ export const content = {
     { direction: "across", row: 5, col: 4, clueText: "Addition problem", segments: [3] },
     { direction: "down", row: 5, col: 4, clueText: "Location of a crime", segments: [5] },
     { direction: "across", row: 6, col: 0, clueText: "Pull someone's leg", segments: [3] },
-    { direction: "down", row: 6, col: 0, clueText: "Had known", segments: [4] },
+    { direction: "down", row: 6, col: 0, clueText: "Was sure of", segments: [4] },
     { direction: "down", row: 6, col: 2, clueText: "Lodgings, informally", segments: [4] },
     { direction: "across", row: 6, col: 8, clueText: "Boeing or Airbus", segments: [3] },
     { direction: "down", row: 6, col: 8, clueText: "Sunday roast", segments: [5] },

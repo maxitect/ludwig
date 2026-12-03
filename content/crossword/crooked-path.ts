@@ -61,7 +61,7 @@ export const content = {
     { direction: "across", row: 4, col: 8, clueText: "Strong current off the coast", segments: [3] },
     { direction: "across", row: 5, col: 4, clueText: "Computer memory", segments: [3] },
     { direction: "down", row: 5, col: 6, clueText: "Breakfast or lunch", segments: [4] },
-    { direction: "across", row: 6, col: 0, clueText: "Parking space", segments: [3] },
+    { direction: "across", row: 6, col: 0, clueText: "One's fortune in life", segments: [3] },
     { direction: "across", row: 6, col: 5, clueText: "Slice of the economy", segments: [6] },
     { direction: "down", row: 6, col: 7, clueText: "Dolly the sheep, for one", segments: [5] },
     { direction: "across", row: 7, col: 5, clueText: "Entrance passage", segments: [4] },

@@ -62,7 +62,7 @@ export const content = {
     { direction: "across", row: 5, col: 8, clueText: "Fiddle with", segments: [3] },
     { direction: "across", row: 6, col: 0, clueText: "Elect", segments: [3] },
     { direction: "across", row: 6, col: 4, clueText: "Regardless", segments: [6] },
-    { direction: "down", row: 6, col: 7, clueText: "Man, as an object", segments: [3] },
+    { direction: "down", row: 6, col: 7, clueText: "Object form of he", segments: [3] },
     { direction: "down", row: 7, col: 10, clueText: "Small in number", segments: [3] },
     { direction: "across", row: 8, col: 7, clueText: "Setting on a device", segments: [4] },
     { direction: "down", row: 8, col: 8, clueText: "Have as property", segments: [3] },

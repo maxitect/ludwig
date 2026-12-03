@@ -48,7 +48,7 @@ export const content = {
     { direction: "down", row: 0, col: 7, clueText: "Walkers' tracks", segments: [5] },
     { direction: "down", row: 0, col: 9, clueText: "Bookcase level", segments: [5] },
     { direction: "across", row: 1, col: 6, clueText: "Reckless", segments: [4] },
-    { direction: "across", row: 2, col: 1, clueText: "Plots of land", segments: [4] },
+    { direction: "across", row: 2, col: 1, clueText: "Items under the auctioneer's hammer", segments: [4] },
     { direction: "down", row: 2, col: 2, clueText: "Source", segments: [6] },
     { direction: "down", row: 2, col: 4, clueText: "Long story", segments: [4] },
     { direction: "across", row: 3, col: 1, clueText: "Night-time vision", segments: [5] },

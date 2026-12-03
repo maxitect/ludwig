@@ -47,7 +47,7 @@ export const content = {
     { direction: "down", row: 0, col: 3, clueText: "Fit in", segments: [6] },
     { direction: "down", row: 0, col: 8, clueText: "Bird's prison", segments: [4] },
     { direction: "down", row: 0, col: 10, clueText: "Where pigs are kept", segments: [3] },
-    { direction: "across", row: 1, col: 1, clueText: "Hind or hare, female", segments: [3] },
+    { direction: "across", row: 1, col: 1, clueText: "Female hare", segments: [3] },
     { direction: "across", row: 1, col: 7, clueText: "Chess or football", segments: [4] },
     { direction: "down", row: 1, col: 7, clueText: "Came to possess", segments: [3] },
     { direction: "down", row: 1, col: 9, clueText: "Chap", segments: [3] },

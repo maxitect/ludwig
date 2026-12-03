@@ -44,7 +44,7 @@ export const content = {
   clues: [
     { direction: "down", row: 0, col: 1, clueText: "Like sushi fish", segments: [3] },
     { direction: "down", row: 0, col: 4, clueText: "Include", segments: [3] },
-    { direction: "across", row: 0, col: 7, clueText: "Lad born to parents", segments: [3] },
+    { direction: "across", row: 0, col: 7, clueText: "Father's lad", segments: [3] },
     { direction: "down", row: 0, col: 7, clueText: "Divide", segments: [5] },
     { direction: "down", row: 0, col: 9, clueText: "Musical sound", segments: [4] },
     { direction: "across", row: 1, col: 0, clueText: "Cricket supporter", segments: [3] },
@@ -71,6 +71,6 @@ export const content = {
     { direction: "down", row: 8, col: 9, clueText: "Waiter's extra", segments: [3] },
     { direction: "across", row: 9, col: 3, clueText: "Overcast", segments: [4] },
     { direction: "across", row: 9, col: 8, clueText: "Slight hollow in a road", segments: [3] },
-    { direction: "across", row: 10, col: 1, clueText: "Overhead, on a clear day", segments: [3] },
+    { direction: "across", row: 10, col: 1, clueText: "Blue expanse above", segments: [3] },
   ],
 } satisfies Content;

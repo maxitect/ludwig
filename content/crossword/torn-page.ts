@@ -70,7 +70,7 @@ export const content = {
     { direction: "down", row: 8, col: 6, clueText: "Acknowledge", segments: [3] },
     { direction: "down", row: 8, col: 7, clueText: "Beam", segments: [3] },
     { direction: "across", row: 9, col: 0, clueText: "Give the impression", segments: [4] },
-    { direction: "across", row: 9, col: 6, clueText: "Lived, in the past", segments: [3] },
+    { direction: "across", row: 9, col: 6, clueText: "Existed long ago", segments: [3] },
     { direction: "across", row: 10, col: 3, clueText: "Polished", segments: [5] },
   ],
 } satisfies Content;

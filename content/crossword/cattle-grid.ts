@@ -45,7 +45,7 @@ export const content = {
     { direction: "down", row: 0, col: 0, clueText: "Roman figure, say", segments: [7] },
     { direction: "down", row: 0, col: 2, clueText: "Covers in paper", segments: [5] },
     { direction: "across", row: 0, col: 5, clueText: "Farmyard mess", segments: [3] },
-    { direction: "down", row: 0, col: 5, clueText: "Athletics event", segments: [4] },
+    { direction: "down", row: 0, col: 5, clueText: "Come face to face with", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "Rabbit mother", segments: [3] },
     { direction: "across", row: 1, col: 2, clueText: "Paella grain", segments: [4] },
     { direction: "down", row: 1, col: 3, clueText: "Not working", segments: [4] },

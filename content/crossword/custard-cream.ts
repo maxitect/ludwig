@@ -71,6 +71,6 @@ export const content = {
     { direction: "down", row: 8, col: 8, clueText: "Chocolate or soap piece", segments: [3] },
     { direction: "across", row: 9, col: 4, clueText: "Cheery greeting", segments: [3] },
     { direction: "across", row: 10, col: 0, clueText: "Opposing side", segments: [5] },
-    { direction: "across", row: 10, col: 7, clueText: "Fish and chips' cooking", segments: [3] },
+    { direction: "across", row: 10, col: 7, clueText: "Cook in a pan of oil", segments: [3] },
   ],
 } satisfies Content;

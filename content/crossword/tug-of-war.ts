@@ -69,7 +69,7 @@ export const content = {
     { direction: "across", row: 8, col: 6, clueText: "Wheat or barley", segments: [4] },
     { direction: "down", row: 8, col: 8, clueText: "Eliminated from a tournament", segments: [3] },
     { direction: "across", row: 9, col: 0, clueText: "Even so, still", segments: [3] },
-    { direction: "across", row: 9, col: 7, clueText: "Girl's name", segments: [3] },
+    { direction: "across", row: 9, col: 7, clueText: "Drag through the courts", segments: [3] },
     { direction: "across", row: 10, col: 1, clueText: "Colour of custard", segments: [6] },
   ],
 } satisfies Content;

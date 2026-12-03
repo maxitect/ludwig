@@ -61,7 +61,7 @@ export const content = {
     { direction: "down", row: 5, col: 1, clueText: "Place for rubbish on the pavement", segments: [3] },
     { direction: "across", row: 5, col: 3, clueText: "Handed out cards", segments: [5] },
     { direction: "down", row: 5, col: 7, clueText: "Warning of danger", segments: [6] },
-    { direction: "across", row: 6, col: 0, clueText: "Pointer of advice", segments: [3] },
+    { direction: "across", row: 6, col: 0, clueText: "Useful hint", segments: [3] },
     { direction: "down", row: 6, col: 0, clueText: "Go round a corner", segments: [4] },
     { direction: "down", row: 6, col: 2, clueText: "Monastery head", segments: [5] },
     { direction: "across", row: 6, col: 6, clueText: "Throw, in a coconut game", segments: [3] },

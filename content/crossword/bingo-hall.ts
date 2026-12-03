@@ -49,7 +49,7 @@ export const content = {
     { direction: "across", row: 0, col: 7, clueText: "Dash for the door", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "Stoop over", segments: [4] },
     { direction: "down", row: 0, col: 10, clueText: "Gun's finger-operated part", segments: [7] },
-    { direction: "across", row: 1, col: 4, clueText: "Or what instead", segments: [4] },
+    { direction: "across", row: 1, col: 4, clueText: "Different, after \"anyone\"", segments: [4] },
     { direction: "down", row: 1, col: 6, clueText: "Blue and tearful", segments: [3] },
     { direction: "across", row: 2, col: 0, clueText: "Happy facial expression", segments: [5] },
     { direction: "down", row: 2, col: 1, clueText: "Letters through the door", segments: [4] },

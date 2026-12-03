@@ -41,7 +41,7 @@ export const content = {
     { row: 10, col: 5, letter: "Y" }, { row: 10, col: 6, letter: "E" },
   ],
   clues: [
-    { direction: "across", row: 0, col: 4, clueText: "Pronoun of ownership for a man", segments: [3] },
+    { direction: "across", row: 0, col: 4, clueText: "Owned by that chap", segments: [3] },
     { direction: "down", row: 0, col: 6, clueText: "Most odd", segments: [9] },
     { direction: "across", row: 0, col: 8, clueText: "Bond, for one", segments: [3] },
     { direction: "down", row: 0, col: 8, clueText: "A few of", segments: [4] },

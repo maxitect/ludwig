@@ -49,7 +49,7 @@ export const content = {
     { direction: "down", row: 0, col: 4, clueText: "Sahara", segments: [6] },
     { direction: "across", row: 0, col: 7, clueText: "Potty", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "Between sunrise and sunset", segments: [3] },
-    { direction: "down", row: 0, col: 8, clueText: "Unfortunately, it seems", segments: [4] },
+    { direction: "down", row: 0, col: 8, clueText: "Sorrowful old exclamation", segments: [4] },
     { direction: "down", row: 0, col: 10, clueText: "Neat and ordered", segments: [4] },
     { direction: "across", row: 1, col: 0, clueText: "Found everywhere", segments: [9] },
     { direction: "across", row: 2, col: 7, clueText: "Measure of 36 inches", segments: [4] },

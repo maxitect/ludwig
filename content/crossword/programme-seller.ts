@@ -69,6 +69,6 @@ export const content = {
     { direction: "across", row: 7, col: 6, clueText: "Merlot and claret", segments: [5] },
     { direction: "across", row: 8, col: 7, clueText: "Dollar's hundredth", segments: [4] },
     { direction: "across", row: 9, col: 5, clueText: "Article in a title", segments: [3] },
-    { direction: "across", row: 10, col: 0, clueText: "As two peas", segments: [5] },
+    { direction: "across", row: 10, col: 0, clueText: "Similar in looks", segments: [5] },
   ],
 } satisfies Content;

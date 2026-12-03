@@ -63,7 +63,7 @@ export const content = {
     { direction: "down", row: 7, col: 1, clueText: "Chart", segments: [3] },
     { direction: "down", row: 7, col: 3, clueText: "Cruise liner", segments: [4] },
     { direction: "down", row: 7, col: 7, clueText: "Regime to lose weight", segments: [4] },
-    { direction: "across", row: 8, col: 1, clueText: "Rowan's relative", segments: [3] },
+    { direction: "across", row: 8, col: 1, clueText: "Tree whose seeds are keys", segments: [3] },
     { direction: "across", row: 8, col: 6, clueText: "Elevator", segments: [4] },
     { direction: "down", row: 8, col: 8, clueText: "Not a lot", segments: [3] },
     { direction: "across", row: 9, col: 0, clueText: "Connected with the eye", segments: [5] },

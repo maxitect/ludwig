@@ -38,7 +38,7 @@ export const content = {
     { row: 9, col: 10, letter: "D" }, { row: 10, col: 3, letter: "S" }, { row: 10, col: 5, letter: "P" },
   ],
   clues: [
-    { direction: "down", row: 0, col: 5, clueText: "Notebook of paper", segments: [3] },
+    { direction: "down", row: 0, col: 5, clueText: "Block for jotting on", segments: [3] },
     { direction: "down", row: 0, col: 7, clueText: "One who has the title deeds", segments: [5] },
     { direction: "across", row: 1, col: 0, clueText: "Device that takes photos", segments: [6] },
     { direction: "across", row: 1, col: 7, clueText: "Cover in paper", segments: [4] },

@@ -54,7 +54,7 @@ export const content = {
     { direction: "across", row: 3, col: 8, clueText: "Walker's guide", segments: [3] },
     { direction: "down", row: 3, col: 10, clueText: "Lay down", segments: [3] },
     { direction: "across", row: 4, col: 4, clueText: "Blouse, say", segments: [3] },
-    { direction: "across", row: 5, col: 0, clueText: "Question starting a cause", segments: [3] },
+    { direction: "across", row: 5, col: 0, clueText: "Asking for a reason", segments: [3] },
     { direction: "down", row: 5, col: 0, clueText: "Gosh", segments: [3] },
     { direction: "across", row: 5, col: 8, clueText: "Stone of a cherry", segments: [3] },
     { direction: "down", row: 5, col: 9, clueText: "Truly", segments: [6] },

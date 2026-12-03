@@ -40,7 +40,7 @@ export const content = {
     { row: 10, col: 7, letter: "D" }, { row: 10, col: 8, letter: "R" }, { row: 10, col: 9, letter: "Y" },
   ],
   clues: [
-    { direction: "across", row: 0, col: 1, clueText: "Pertaining to the speakers", segments: [3] },
+    { direction: "across", row: 0, col: 1, clueText: "Of you and me", segments: [3] },
     { direction: "down", row: 0, col: 1, clueText: "Sculler's paddle", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Brand new", segments: [6] },
     { direction: "down", row: 0, col: 3, clueText: "Give another title", segments: [6] },
@@ -60,7 +60,7 @@ export const content = {
     { direction: "down", row: 5, col: 8, clueText: "Older", segments: [6] },
     { direction: "across", row: 6, col: 6, clueText: "Garden buildings", segments: [5] },
     { direction: "across", row: 7, col: 6, clueText: "Imperial weight of 2240 pounds", segments: [3] },
-    { direction: "across", row: 8, col: 0, clueText: "Of that thing, with no apostrophe", segments: [3] },
+    { direction: "across", row: 8, col: 0, clueText: "Of the aforementioned thing", segments: [3] },
     { direction: "down", row: 8, col: 2, clueText: "Junior member of the family", segments: [3] },
     { direction: "across", row: 8, col: 6, clueText: "Business attire", segments: [4] },
     { direction: "down", row: 8, col: 9, clueText: "Doll", segments: [3] },

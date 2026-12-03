@@ -65,7 +65,7 @@ export const content = {
     { direction: "down", row: 7, col: 1, clueText: "Final parts of a story", segments: [4] },
     { direction: "across", row: 7, col: 5, clueText: "Tacky to the touch", segments: [6] },
     { direction: "down", row: 7, col: 9, clueText: "Child, in slang", segments: [3] },
-    { direction: "down", row: 8, col: 3, clueText: "Easter chocolate shape", segments: [3] },
+    { direction: "down", row: 8, col: 3, clueText: "Soldier's dipping partner", segments: [3] },
     { direction: "across", row: 8, col: 5, clueText: "Consume at the table", segments: [3] },
     { direction: "across", row: 9, col: 1, clueText: "Turned the soil", segments: [3] },
     { direction: "across", row: 9, col: 6, clueText: "Study a book", segments: [4] },

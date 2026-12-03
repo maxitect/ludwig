@@ -42,7 +42,7 @@ export const content = {
   clues: [
     { direction: "across", row: 0, col: 2, clueText: "Great happiness", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Specialist language", segments: [6] },
-    { direction: "down", row: 0, col: 3, clueText: "Number of a kind", segments: [3] },
+    { direction: "down", row: 0, col: 3, clueText: "Figure for a single item", segments: [3] },
     { direction: "down", row: 0, col: 4, clueText: "365 days, normally", segments: [4] },
     { direction: "down", row: 0, col: 10, clueText: "Hillside", segments: [5] },
     { direction: "across", row: 1, col: 1, clueText: "Rational", segments: [4] },
@@ -50,7 +50,7 @@ export const content = {
     { direction: "across", row: 1, col: 7, clueText: "Duck's beak", segments: [4] },
     { direction: "down", row: 1, col: 8, clueText: "Laid up in bed", segments: [3] },
     { direction: "across", row: 2, col: 1, clueText: "Tyre pattern", segments: [5] },
-    { direction: "across", row: 3, col: 0, clueText: "Lowers visibility at sea", segments: [3] },
+    { direction: "across", row: 3, col: 0, clueText: "Thick mist over the Channel", segments: [3] },
     { direction: "across", row: 3, col: 7, clueText: "Petticoat", segments: [4] },
     { direction: "down", row: 3, col: 7, clueText: "Remarked", segments: [4] },
     { direction: "across", row: 4, col: 1, clueText: "Go bad", segments: [3] },

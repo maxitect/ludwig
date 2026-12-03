@@ -52,7 +52,7 @@ export const content = {
     { direction: "across", row: 2, col: 3, clueText: "Apple drink from the West Country", segments: [5] },
     { direction: "down", row: 2, col: 5, clueText: "Pulled along the ground", segments: [7] },
     { direction: "across", row: 3, col: 0, clueText: "Not any place at all", segments: [7] },
-    { direction: "down", row: 3, col: 1, clueText: "Set aside by greater authority", segments: [8] },
+    { direction: "down", row: 3, col: 1, clueText: "Cancel with higher authority", segments: [8] },
     { direction: "across", row: 4, col: 4, clueText: "Sprint", segments: [4] },
     { direction: "across", row: 6, col: 3, clueText: "Sheet in a book", segments: [4] },
     { direction: "down", row: 6, col: 4, clueText: "Conscious of", segments: [5] },

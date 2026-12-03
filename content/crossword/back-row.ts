@@ -58,7 +58,7 @@ export const content = {
     { direction: "down", row: 5, col: 0, clueText: "Plural form of am", segments: [3] },
     { direction: "across", row: 5, col: 8, clueText: "Ask for alms", segments: [3] },
     { direction: "down", row: 5, col: 9, clueText: "Freud's self", segments: [3] },
-    { direction: "across", row: 6, col: 4, clueText: "Hen's task", segments: [3] },
+    { direction: "across", row: 6, col: 4, clueText: "Produce, as a hen does", segments: [3] },
     { direction: "down", row: 6, col: 4, clueText: "Skulks about", segments: [5] },
     { direction: "across", row: 7, col: 3, clueText: "Reduced", segments: [3] },
     { direction: "down", row: 7, col: 3, clueText: "Preserves in tins", segments: [4] },

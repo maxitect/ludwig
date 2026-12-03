@@ -59,7 +59,7 @@ export const content = {
     { direction: "down", row: 3, col: 5, clueText: "Truth's partner in a party game", segments: [5] },
     { direction: "down", row: 3, col: 7, clueText: "Bowling target", segments: [3] },
     { direction: "across", row: 4, col: 4, clueText: "Black cab", segments: [4] },
-    { direction: "down", row: 4, col: 4, clueText: "Of the written words", segments: [7] },
+    { direction: "down", row: 4, col: 4, clueText: "Relating to the written word", segments: [7] },
     { direction: "across", row: 5, col: 1, clueText: "Employer's recommendation", segments: [9] },
     { direction: "down", row: 5, col: 3, clueText: "Football supporter", segments: [3] },
     { direction: "down", row: 5, col: 8, clueText: "Teenage infatuation", segments: [5] },

@@ -64,7 +64,7 @@ export const content = {
     { direction: "down", row: 6, col: 6, clueText: "Fails to win", segments: [5] },
     { direction: "down", row: 6, col: 8, clueText: "Stone in a cherry", segments: [3] },
     { direction: "across", row: 7, col: 4, clueText: "Ringing up", segments: [7] },
-    { direction: "down", row: 7, col: 9, clueText: "Brand fresh", segments: [3] },
+    { direction: "down", row: 7, col: 9, clueText: "Just out of the box", segments: [3] },
     { direction: "across", row: 8, col: 1, clueText: "Broadcast, as a programme", segments: [3] },
     { direction: "down", row: 8, col: 3, clueText: "Manta, for one", segments: [3] },
     { direction: "across", row: 8, col: 6, clueText: "Locations", segments: [5] },

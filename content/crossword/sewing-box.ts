@@ -62,7 +62,7 @@ export const content = {
     { direction: "down", row: 5, col: 2, clueText: "Fully grown person", segments: [5] },
     { direction: "down", row: 5, col: 4, clueText: "Posted message", segments: [6] },
     { direction: "down", row: 5, col: 9, clueText: "Strummed instrument", segments: [6] },
-    { direction: "across", row: 6, col: 2, clueText: "Level at the final whistle", segments: [4] },
+    { direction: "across", row: 6, col: 2, clueText: "Finished level, as a match", segments: [4] },
     { direction: "across", row: 7, col: 0, clueText: "Shortcomings", segments: [6] },
     { direction: "down", row: 7, col: 0, clueText: "Pro, not against", segments: [3] },
     { direction: "across", row: 7, col: 8, clueText: "Safety fastener", segments: [3] },

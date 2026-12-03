@@ -50,7 +50,7 @@ export const content = {
     { direction: "across", row: 2, col: 1, clueText: "Rose's red fruit", segments: [3] },
     { direction: "across", row: 2, col: 5, clueText: "Legalese for \"by this means\"", segments: [6] },
     { direction: "down", row: 2, col: 9, clueText: "Troubled", segments: [8] },
-    { direction: "across", row: 3, col: 1, clueText: "Some of \"us\" would say this", segments: [3] },
+    { direction: "across", row: 3, col: 1, clueText: "Exist, as we do", segments: [3] },
     { direction: "across", row: 3, col: 8, clueText: "Rabbit or deer, female", segments: [3] },
     { direction: "across", row: 4, col: 0, clueText: "Kettle's vapour", segments: [5] },
     { direction: "down", row: 4, col: 4, clueText: "Be of importance", segments: [6] },

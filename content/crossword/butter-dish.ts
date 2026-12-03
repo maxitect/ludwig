@@ -56,7 +56,7 @@ export const content = {
     { direction: "across", row: 3, col: 0, clueText: "Country house grounds", segments: [6] },
     { direction: "across", row: 4, col: 0, clueText: "Glimpsed", segments: [4] },
     { direction: "across", row: 4, col: 5, clueText: "Fate's allotment", segments: [3] },
-    { direction: "down", row: 5, col: 8, clueText: "Postpone", segments: [5] },
+    { direction: "down", row: 5, col: 8, clueText: "Dining-room furniture", segments: [5] },
     { direction: "down", row: 5, col: 10, clueText: "Requirements", segments: [5] },
     { direction: "down", row: 6, col: 1, clueText: "Apart from", segments: [3] },
     { direction: "across", row: 6, col: 3, clueText: "Duty", segments: [3] },

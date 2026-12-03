@@ -73,6 +73,6 @@ export const content = {
     { direction: "across", row: 9, col: 2, clueText: "Make a slice with a knife", segments: [3] },
     { direction: "across", row: 9, col: 6, clueText: "Put one's feet up", segments: [5] },
     { direction: "across", row: 10, col: 0, clueText: "Far down", segments: [4] },
-    { direction: "across", row: 10, col: 5, clueText: "Flock of cattle", segments: [4] },
+    { direction: "across", row: 10, col: 5, clueText: "Group of grazing cows", segments: [4] },
   ],
 } satisfies Content;

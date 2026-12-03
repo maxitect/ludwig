@@ -71,6 +71,6 @@ export const content = {
     { direction: "across", row: 8, col: 8, clueText: "Paddle for a rowing boat", segments: [3] },
     { direction: "down", row: 8, col: 9, clueText: "Subject at the Tate", segments: [3] },
     { direction: "across", row: 9, col: 7, clueText: "Lancashire town famed for black pudding", segments: [4] },
-    { direction: "across", row: 10, col: 1, clueText: "Old coin", segments: [5] },
+    { direction: "across", row: 10, col: 1, clueText: "Hundredth of a pound", segments: [5] },
   ],
 } satisfies Content;

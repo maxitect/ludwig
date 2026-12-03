@@ -53,7 +53,7 @@ export const content = {
     { direction: "across", row: 2, col: 5, clueText: "Revised for publication", segments: [6] },
     { direction: "down", row: 2, col: 6, clueText: "Performed, as a task", segments: [3] },
     { direction: "down", row: 2, col: 10, clueText: "Lower briefly", segments: [3] },
-    { direction: "across", row: 3, col: 5, clueText: "Stone in a plum", segments: [3] },
+    { direction: "across", row: 3, col: 5, clueText: "Coal miner's workplace", segments: [3] },
     { direction: "across", row: 4, col: 4, clueText: "Down", segments: [3] },
     { direction: "down", row: 5, col: 8, clueText: "Polite request", segments: [6] },
     { direction: "down", row: 6, col: 0, clueText: "Together with", segments: [3] },

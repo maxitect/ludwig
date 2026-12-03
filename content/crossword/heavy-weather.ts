@@ -69,7 +69,7 @@ export const content = {
     { direction: "across", row: 7, col: 4, clueText: "Fur wrap", segments: [5] },
     { direction: "across", row: 8, col: 1, clueText: "Joint near the pelvis", segments: [3] },
     { direction: "down", row: 8, col: 3, clueText: "Paid player, not amateur", segments: [3] },
-    { direction: "across", row: 8, col: 6, clueText: "100 centimetres", segments: [5] },
+    { direction: "across", row: 8, col: 6, clueText: "Just over a yard", segments: [5] },
     { direction: "across", row: 9, col: 0, clueText: "Lightest element", segments: [8] },
     { direction: "across", row: 10, col: 6, clueText: "Daredevil feat", segments: [5] },
   ],

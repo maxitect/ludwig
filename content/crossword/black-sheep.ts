@@ -48,7 +48,7 @@ export const content = {
     { direction: "down", row: 1, col: 5, clueText: "Head of the United States", segments: [9] },
     { direction: "across", row: 2, col: 7, clueText: "Managed, as a business", segments: [3] },
     { direction: "across", row: 3, col: 3, clueText: "Verse writer", segments: [4] },
-    { direction: "down", row: 3, col: 4, clueText: "Pick one option", segments: [3] },
+    { direction: "down", row: 3, col: 4, clueText: "Decide, with 'for'", segments: [3] },
     { direction: "down", row: 3, col: 10, clueText: "Fireplace leftovers", segments: [3] },
     { direction: "across", row: 4, col: 1, clueText: "Holds on to", segments: [5] },
     { direction: "down", row: 4, col: 2, clueText: "Previously", segments: [7] },

@@ -54,7 +54,7 @@ export const content = {
     { direction: "down", row: 2, col: 1, clueText: "Limp and drooping", segments: [6] },
     { direction: "across", row: 2, col: 6, clueText: "Feline", segments: [3] },
     { direction: "across", row: 3, col: 1, clueText: "Sugar cubes, say", segments: [5] },
-    { direction: "across", row: 3, col: 7, clueText: "Courtyard", segments: [4] },
+    { direction: "across", row: 3, col: 7, clueText: "Enclosed area behind a house", segments: [4] },
     { direction: "down", row: 3, col: 9, clueText: "Call it a day at work", segments: [6] },
     { direction: "across", row: 4, col: 0, clueText: "Diary of a trip", segments: [3] },
     { direction: "down", row: 4, col: 6, clueText: "Plot", segments: [6] },

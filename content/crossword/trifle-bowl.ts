@@ -64,7 +64,7 @@ export const content = {
     { direction: "down", row: 7, col: 2, clueText: "London Underground", segments: [4] },
     { direction: "down", row: 7, col: 4, clueText: "Moistens", segments: [4] },
     { direction: "across", row: 7, col: 6, clueText: "Motionless", segments: [5] },
-    { direction: "across", row: 8, col: 2, clueText: "People of a website", segments: [5] },
+    { direction: "across", row: 8, col: 2, clueText: "Members of a website", segments: [5] },
     { direction: "down", row: 8, col: 3, clueText: "Moral wrongdoing", segments: [3] },
     { direction: "across", row: 8, col: 8, clueText: "Pest buzzing on windows", segments: [3] },
     { direction: "across", row: 9, col: 2, clueText: "Fragment", segments: [3] },

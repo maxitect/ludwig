@@ -65,7 +65,7 @@ export const content = {
     { direction: "down", row: 6, col: 2, clueText: "Shines softly", segments: [5] },
     { direction: "across", row: 6, col: 5, clueText: "Prison rooms", segments: [5] },
     { direction: "across", row: 7, col: 0, clueText: "Not in good health", segments: [3] },
-    { direction: "across", row: 7, col: 4, clueText: "Greasy", segments: [3] },
+    { direction: "across", row: 7, col: 4, clueText: "Dripping or lard", segments: [3] },
     { direction: "down", row: 7, col: 4, clueText: "Truth", segments: [4] },
     { direction: "across", row: 8, col: 0, clueText: "All around the Earth", segments: [6] },
     { direction: "across", row: 8, col: 7, clueText: "Habit wearers", segments: [4] },

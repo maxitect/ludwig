@@ -66,7 +66,7 @@ export const content = {
     { direction: "across", row: 6, col: 3, clueText: "Not in", segments: [7] },
     { direction: "down", row: 6, col: 4, clueText: "Complete", segments: [5] },
     { direction: "across", row: 7, col: 0, clueText: "Summer legwear", segments: [6] },
-    { direction: "down", row: 7, col: 2, clueText: "Strange, as a sock", segments: [3] },
+    { direction: "down", row: 7, col: 2, clueText: "Without a partner, as a sock", segments: [3] },
     { direction: "across", row: 7, col: 7, clueText: "Place on the bus", segments: [4] },
     { direction: "across", row: 8, col: 6, clueText: "Mountain top", segments: [4] },
     { direction: "down", row: 8, col: 6, clueText: "Sweet or savoury baked dish", segments: [3] },

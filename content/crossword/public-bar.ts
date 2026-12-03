@@ -58,7 +58,7 @@ export const content = {
     { direction: "across", row: 4, col: 7, clueText: "Pylon network", segments: [4] },
     { direction: "down", row: 4, col: 8, clueText: "Tarmac thoroughfare", segments: [4] },
     { direction: "across", row: 6, col: 0, clueText: "Skulk", segments: [4] },
-    { direction: "down", row: 6, col: 3, clueText: "Button on a keyboard", segments: [3] },
+    { direction: "down", row: 6, col: 3, clueText: "Vital", segments: [3] },
     { direction: "across", row: 6, col: 7, clueText: "Record on cassette", segments: [4] },
     { direction: "down", row: 6, col: 7, clueText: "Wrote on a keyboard", segments: [5] },
     { direction: "down", row: 6, col: 9, clueText: "Stuff a suitcase", segments: [4] },

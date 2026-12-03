@@ -71,7 +71,7 @@ export const content = {
     { direction: "across", row: 8, col: 0, clueText: "Enclosure for a budgie", segments: [4] },
     { direction: "down", row: 8, col: 2, clueText: "Colt or Luger", segments: [3] },
     { direction: "across", row: 8, col: 6, clueText: "Essentials", segments: [5] },
-    { direction: "across", row: 9, col: 1, clueText: "Scrub at a stain", segments: [3] },
-    { direction: "across", row: 10, col: 0, clueText: "Number ten in order", segments: [5] },
+    { direction: "across", row: 9, col: 1, clueText: "Massage with oil", segments: [3] },
+    { direction: "across", row: 10, col: 0, clueText: "Place after ninth", segments: [5] },
   ],
 } satisfies Content;

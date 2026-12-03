@@ -67,7 +67,7 @@ export const content = {
     { direction: "across", row: 7, col: 0, clueText: "Sitcom genre", segments: [6] },
     { direction: "across", row: 8, col: 1, clueText: "Ballad", segments: [4] },
     { direction: "across", row: 8, col: 6, clueText: "Up to the moment when", segments: [5] },
-    { direction: "down", row: 8, col: 8, clueText: "Level on points", segments: [3] },
+    { direction: "down", row: 8, col: 8, clueText: "Drawn match", segments: [3] },
     { direction: "across", row: 9, col: 0, clueText: "Hearth guard", segments: [6] },
     { direction: "across", row: 9, col: 7, clueText: "Biscuits often come in one", segments: [3] },
     { direction: "across", row: 10, col: 8, clueText: "Calm centre of a hurricane", segments: [3] },

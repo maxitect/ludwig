@@ -46,7 +46,7 @@ export const content = {
     { direction: "down", row: 0, col: 2, clueText: "Cattle group", segments: [4] },
     { direction: "across", row: 0, col: 5, clueText: "Get away", segments: [6] },
     { direction: "down", row: 0, col: 8, clueText: "Overhead", segments: [5] },
-    { direction: "down", row: 0, col: 9, clueText: "Sewing sharp", segments: [3] },
+    { direction: "down", row: 0, col: 9, clueText: "Dressmaker's fastener", segments: [3] },
     { direction: "down", row: 0, col: 10, clueText: "Finishes", segments: [4] },
     { direction: "across", row: 1, col: 0, clueText: "Belonging to them", segments: [5] },
     { direction: "down", row: 1, col: 0, clueText: "Side in a match", segments: [4] },

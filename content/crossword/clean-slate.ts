@@ -43,7 +43,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 1, clueText: "Draw near", segments: [8] },
-    { direction: "down", row: 0, col: 4, clueText: "Scrub gently", segments: [3] },
+    { direction: "down", row: 0, col: 4, clueText: "Massage lightly", segments: [3] },
     { direction: "down", row: 0, col: 6, clueText: "Entertained", segments: [6] },
     { direction: "down", row: 0, col: 7, clueText: "Looked after", segments: [5] },
     { direction: "down", row: 0, col: 8, clueText: "Animal skin", segments: [4] },

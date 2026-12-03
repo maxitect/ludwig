@@ -68,7 +68,7 @@ export const content = {
     { direction: "down", row: 7, col: 3, clueText: "Comfort and relaxation", segments: [4] },
     { direction: "across", row: 7, col: 7, clueText: "Do the laundry", segments: [4] },
     { direction: "across", row: 8, col: 2, clueText: "Consumed at dinner", segments: [5] },
-    { direction: "down", row: 8, col: 6, clueText: "Walnut or hazel", segments: [3] },
+    { direction: "down", row: 8, col: 6, clueText: "Pecan, for one", segments: [3] },
     { direction: "across", row: 8, col: 8, clueText: "Each, in a price rate", segments: [3] },
     { direction: "across", row: 9, col: 0, clueText: "Not genuine or correct", segments: [5] },
     { direction: "across", row: 10, col: 2, clueText: "Going on and on", segments: [7] },

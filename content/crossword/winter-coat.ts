@@ -48,7 +48,7 @@ export const content = {
     { direction: "across", row: 2, col: 0, clueText: "Single part", segments: [4] },
     { direction: "across", row: 2, col: 6, clueText: "Written in cipher", segments: [5] },
     { direction: "across", row: 3, col: 0, clueText: "Traitor, informally", segments: [3] },
-    { direction: "across", row: 4, col: 7, clueText: "Hand's limb", segments: [3] },
+    { direction: "across", row: 4, col: 7, clueText: "Limb from shoulder to wrist", segments: [3] },
     { direction: "across", row: 5, col: 3, clueText: "Heart or liver", segments: [5] },
     { direction: "down", row: 5, col: 3, clueText: "Had as property", segments: [5] },
     { direction: "across", row: 6, col: 1, clueText: "Cut timber", segments: [3] },

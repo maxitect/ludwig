@@ -65,7 +65,7 @@ export const content = {
     { direction: "across", row: 8, col: 6, clueText: "Game with tees", segments: [4] },
     { direction: "down", row: 8, col: 8, clueText: "Plot of land", segments: [3] },
     { direction: "across", row: 9, col: 0, clueText: "Rugby score", segments: [3] },
-    { direction: "across", row: 9, col: 7, clueText: "Hardly", segments: [3] },
+    { direction: "across", row: 9, col: 7, clueText: "Little word that negates", segments: [3] },
     { direction: "across", row: 10, col: 5, clueText: "Beat", segments: [6] },
   ],
 } satisfies Content;

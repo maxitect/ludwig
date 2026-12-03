@@ -72,7 +72,7 @@ export const content = {
     { direction: "across", row: 7, col: 6, clueText: "Tenner's half", segments: [5] },
     { direction: "across", row: 8, col: 1, clueText: "Organised store of records", segments: [8] },
     { direction: "across", row: 9, col: 0, clueText: "Number of lives for a cat", segments: [4] },
-    { direction: "across", row: 9, col: 6, clueText: "Song words", segments: [5] },
+    { direction: "across", row: 9, col: 6, clueText: "Verse of a pop song", segments: [5] },
     { direction: "across", row: 10, col: 3, clueText: "Billiards cousin", segments: [4] },
   ],
 } satisfies Content;

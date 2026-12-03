@@ -42,7 +42,7 @@ export const content = {
     { row: 10, col: 7, letter: "S" },
   ],
   clues: [
-    { direction: "across", row: 0, col: 3, clueText: "Mrs, to her husband", segments: [4] },
+    { direction: "across", row: 0, col: 3, clueText: "Husband's other half", segments: [4] },
     { direction: "down", row: 0, col: 5, clueText: "Coal or petrol, for an engine", segments: [4] },
     { direction: "down", row: 0, col: 8, clueText: "Dirt that plants root in", segments: [4] },
     { direction: "across", row: 1, col: 0, clueText: "Mother, in a child's words", segments: [3] },
@@ -66,10 +66,10 @@ export const content = {
     { direction: "down", row: 7, col: 2, clueText: "Place for a new building", segments: [4] },
     { direction: "across", row: 7, col: 5, clueText: "Smaller than average, said fondly", segments: [6] },
     { direction: "down", row: 7, col: 5, clueText: "Be first in a race", segments: [4] },
-    { direction: "down", row: 7, col: 10, clueText: "Item in an Easter basket", segments: [3] },
+    { direction: "down", row: 7, col: 10, clueText: "Yolk's container", segments: [3] },
     { direction: "across", row: 8, col: 1, clueText: "Sent the wrong way", segments: [6] },
     { direction: "across", row: 9, col: 0, clueText: "Well chosen, as a name", segments: [3] },
-    { direction: "across", row: 9, col: 8, clueText: "Pursue like a hound, as bad luck can", segments: [3] },
+    { direction: "across", row: 9, col: 8, clueText: "Tail closely", segments: [3] },
     { direction: "across", row: 10, col: 4, clueText: "Puts together, as numbers", segments: [4] },
   ],
 } satisfies Content;

@@ -40,7 +40,7 @@ export const content = {
     { row: 10, col: 7, letter: "Y" },
   ],
   clues: [
-    { direction: "down", row: 0, col: 3, clueText: "Sharp in incline", segments: [5] },
+    { direction: "down", row: 0, col: 3, clueText: "Hard to climb, as a hill", segments: [5] },
     { direction: "across", row: 0, col: 7, clueText: "Trade", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "Corset supports", segments: [5] },
     { direction: "down", row: 0, col: 8, clueText: "Succeeded in the contest", segments: [3] },
@@ -55,7 +55,7 @@ export const content = {
     { direction: "across", row: 4, col: 1, clueText: "Pull apart roughly", segments: [3] },
     { direction: "down", row: 4, col: 2, clueText: "Particle with an electrical charge", segments: [3] },
     { direction: "across", row: 4, col: 5, clueText: "Endured", segments: [6] },
-    { direction: "down", row: 4, col: 8, clueText: "Word before a singular noun", segments: [3] },
+    { direction: "down", row: 4, col: 8, clueText: "English definite article", segments: [3] },
     { direction: "across", row: 5, col: 4, clueText: "Dolls' house item", segments: [3] },
     { direction: "down", row: 5, col: 4, clueText: "Settlements bigger than villages", segments: [5] },
     { direction: "across", row: 6, col: 0, clueText: "Glazed opening in wall", segments: [6] },

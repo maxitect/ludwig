@@ -41,7 +41,7 @@ export const content = {
     { row: 10, col: 7, letter: "O" }, { row: 10, col: 9, letter: "T" },
   ],
   clues: [
-    { direction: "down", row: 0, col: 1, clueText: "Used to be, of him or her", segments: [3] },
+    { direction: "down", row: 0, col: 1, clueText: "Existed formerly", segments: [3] },
     { direction: "down", row: 0, col: 3, clueText: "Essential to life", segments: [5] },
     { direction: "down", row: 0, col: 8, clueText: "Hawthorn blossom month", segments: [3] },
     { direction: "down", row: 0, col: 10, clueText: "Motorist's vehicle", segments: [3] },

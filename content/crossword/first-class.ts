@@ -49,7 +49,7 @@ export const content = {
     { direction: "down", row: 0, col: 5, clueText: "Necessity", segments: [4] },
     { direction: "down", row: 0, col: 10, clueText: "Get by", segments: [4] },
     { direction: "across", row: 1, col: 0, clueText: "Leo, in the zodiac", segments: [4] },
-    { direction: "across", row: 2, col: 1, clueText: "Daylight period", segments: [3] },
+    { direction: "across", row: 2, col: 1, clueText: "Date on a calendar", segments: [3] },
     { direction: "across", row: 2, col: 8, clueText: "Soda", segments: [3] },
     { direction: "down", row: 2, col: 8, clueText: "Hard up", segments: [4] },
     { direction: "down", row: 2, col: 9, clueText: "Unusual", segments: [3] },

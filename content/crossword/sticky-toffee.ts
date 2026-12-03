@@ -63,11 +63,11 @@ export const content = {
     { direction: "down", row: 6, col: 9, clueText: "Own up to a fault", segments: [5] },
     { direction: "across", row: 7, col: 7, clueText: "Makes offers at a sale", segments: [4] },
     { direction: "down", row: 7, col: 7, clueText: "Drilled a hole through", segments: [4] },
-    { direction: "across", row: 8, col: 1, clueText: "Became, as in angry", segments: [3] },
+    { direction: "across", row: 8, col: 1, clueText: "Became, as dark or cold", segments: [3] },
     { direction: "down", row: 8, col: 3, clueText: "Afternoon drink with scones", segments: [3] },
     { direction: "across", row: 8, col: 6, clueText: "Space to move", segments: [4] },
     { direction: "across", row: 9, col: 7, clueText: "Wreck completely", segments: [4] },
-    { direction: "across", row: 10, col: 2, clueText: "Monday or Tuesday", segments: [3] },
+    { direction: "across", row: 10, col: 2, clueText: "Calendar square", segments: [3] },
     { direction: "across", row: 10, col: 6, clueText: "What a weary person needs", segments: [4] },
   ],
 } satisfies Content;

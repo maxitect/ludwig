@@ -55,7 +55,7 @@ export const content = {
     { direction: "across", row: 7, col: 0, clueText: "Mockery in writing", segments: [6] },
     { direction: "down", row: 7, col: 4, clueText: "Snitch", segments: [3] },
     { direction: "down", row: 7, col: 8, clueText: "Creative works", segments: [3] },
-    { direction: "across", row: 8, col: 3, clueText: "Tiller of fields", segments: [6] },
+    { direction: "across", row: 8, col: 3, clueText: "Grower of crops and livestock", segments: [6] },
     { direction: "down", row: 8, col: 6, clueText: "Chess piece, loosely", segments: [3] },
     { direction: "across", row: 9, col: 1, clueText: "Squashy", segments: [4] },
   ],

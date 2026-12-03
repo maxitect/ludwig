@@ -61,7 +61,7 @@ export const content = {
     { direction: "down", row: 5, col: 10, clueText: "Gave a meal to", segments: [3] },
     { direction: "across", row: 6, col: 2, clueText: "Boiled breakfast item", segments: [3] },
     { direction: "down", row: 6, col: 3, clueText: "Cycle's cogs", segments: [5] },
-    { direction: "across", row: 6, col: 7, clueText: "Question to ask", segments: [4] },
+    { direction: "across", row: 6, col: 7, clueText: "Put forward, as a question", segments: [4] },
     { direction: "down", row: 6, col: 7, clueText: "Top quality", segments: [5] },
     { direction: "down", row: 6, col: 9, clueText: "Rested on a seat", segments: [3] },
     { direction: "across", row: 7, col: 1, clueText: "Joints that bend", segments: [5] },

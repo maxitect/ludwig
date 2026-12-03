@@ -51,7 +51,7 @@ export const content = {
     { direction: "across", row: 3, col: 0, clueText: "Distance between wingtips", segments: [4] },
     { direction: "down", row: 3, col: 2, clueText: "Tickles", segments: [6] },
     { direction: "across", row: 3, col: 6, clueText: "Assignment", segments: [4] },
-    { direction: "across", row: 4, col: 4, clueText: "Was in bed", segments: [5] },
+    { direction: "across", row: 4, col: 4, clueText: "Got some shut-eye", segments: [5] },
     { direction: "down", row: 4, col: 4, clueText: "Beamed brightly", segments: [5] },
     { direction: "down", row: 4, col: 5, clueText: "Rules enforced by courts", segments: [3] },
     { direction: "across", row: 5, col: 0, clueText: "Second person pronoun", segments: [3] },

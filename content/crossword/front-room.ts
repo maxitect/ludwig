@@ -41,7 +41,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 4, clueText: "Car's rear storage space, in Britain", segments: [4] },
-    { direction: "down", row: 0, col: 4, clueText: "Be amazed, as the mind does", segments: [6] },
+    { direction: "down", row: 0, col: 4, clueText: "Reel in amazement", segments: [6] },
     { direction: "down", row: 0, col: 9, clueText: "Prohibition on the statute book", segments: [3] },
     { direction: "down", row: 1, col: 1, clueText: "Not a machine", segments: [5] },
     { direction: "across", row: 1, col: 8, clueText: "Space between two things", segments: [3] },
@@ -56,7 +56,7 @@ export const content = {
     { direction: "across", row: 4, col: 0, clueText: "Board of experts", segments: [5] },
     { direction: "across", row: 5, col: 3, clueText: "Mobile messages", segments: [5] },
     { direction: "down", row: 5, col: 6, clueText: "Reliable", segments: [6] },
-    { direction: "down", row: 5, col: 7, clueText: "Source of sunburn", segments: [3] },
+    { direction: "down", row: 5, col: 7, clueText: "Star at the heart of our system", segments: [3] },
     { direction: "down", row: 5, col: 9, clueText: "Ending in death", segments: [5] },
     { direction: "down", row: 6, col: 2, clueText: "Before long", segments: [4] },
     { direction: "across", row: 6, col: 6, clueText: "Of the countryside", segments: [5] },

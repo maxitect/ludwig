@@ -44,7 +44,7 @@ export const content = {
   clues: [
     { direction: "across", row: 0, col: 0, clueText: "Jumps in surprise", segments: [6] },
     { direction: "down", row: 0, col: 0, clueText: "Bike wheel rod", segments: [5] },
-    { direction: "down", row: 0, col: 1, clueText: "Council ___, say", segments: [3] },
+    { direction: "down", row: 0, col: 1, clueText: "Levy on income", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "Even one", segments: [3] },
     { direction: "down", row: 0, col: 5, clueText: "Went under", segments: [4] },
     { direction: "down", row: 0, col: 7, clueText: "Traffic light", segments: [6] },

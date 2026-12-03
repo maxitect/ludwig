@@ -52,7 +52,7 @@ export const content = {
     { direction: "across", row: 1, col: 6, clueText: "Rear end of an aeroplane", segments: [4] },
     { direction: "down", row: 1, col: 6, clueText: "Twice one", segments: [3] },
     { direction: "across", row: 2, col: 6, clueText: "Of greater breadth", segments: [5] },
-    { direction: "across", row: 3, col: 0, clueText: "Extra item added", segments: [8] },
+    { direction: "across", row: 3, col: 0, clueText: "Something tacked on", segments: [8] },
     { direction: "across", row: 4, col: 7, clueText: "Dump for rubbish", segments: [3] },
     { direction: "down", row: 4, col: 8, clueText: "Skye or Wight, for example", segments: [6] },
     { direction: "across", row: 5, col: 2, clueText: "Treat harshly and unjustly", segments: [7] },

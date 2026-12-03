@@ -52,7 +52,7 @@ export const content = {
     { direction: "across", row: 2, col: 1, clueText: "Pride member", segments: [4] },
     { direction: "across", row: 2, col: 6, clueText: "Carpenter's cutter", segments: [3] },
     { direction: "across", row: 3, col: 0, clueText: "Bouquet contents", segments: [7] },
-    { direction: "down", row: 3, col: 10, clueText: "Not rented", segments: [3] },
+    { direction: "down", row: 3, col: 10, clueText: "Be the legal holder of", segments: [3] },
     { direction: "across", row: 4, col: 8, clueText: "Argue loudly", segments: [3] },
     { direction: "down", row: 5, col: 0, clueText: "Soar", segments: [3] },
     { direction: "across", row: 5, col: 4, clueText: "All the same", segments: [3] },

@@ -46,7 +46,7 @@ export const content = {
     { direction: "down", row: 0, col: 10, clueText: "Headlines", segments: [4] },
     { direction: "across", row: 1, col: 4, clueText: "Bring a lawsuit against", segments: [3] },
     { direction: "down", row: 1, col: 4, clueText: "Ill will", segments: [5] },
-    { direction: "down", row: 2, col: 2, clueText: "In every", segments: [3] },
+    { direction: "down", row: 2, col: 2, clueText: "For each, on a price list", segments: [3] },
     { direction: "across", row: 2, col: 4, clueText: "Absence of war", segments: [5] },
     { direction: "down", row: 2, col: 7, clueText: "Scrumpy", segments: [5] },
     { direction: "across", row: 3, col: 0, clueText: "Draw, in football", segments: [3] },

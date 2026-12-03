@@ -49,7 +49,7 @@ export const content = {
     { direction: "down", row: 0, col: 6, clueText: "Confess, with \"up\"", segments: [3] },
     { direction: "down", row: 0, col: 10, clueText: "Velocity", segments: [5] },
     { direction: "across", row: 1, col: 4, clueText: "Violinist's stick", segments: [3] },
-    { direction: "across", row: 2, col: 0, clueText: "Animated comic strip", segments: [7] },
+    { direction: "across", row: 2, col: 0, clueText: "Funny drawing in a paper", segments: [7] },
     { direction: "down", row: 2, col: 1, clueText: "Take for granted", segments: [6] },
     { direction: "down", row: 2, col: 3, clueText: "Goal to aim at", segments: [6] },
     { direction: "down", row: 2, col: 8, clueText: "Father's boy", segments: [3] },

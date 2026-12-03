@@ -39,7 +39,7 @@ export const content = {
   ],
   clues: [
     { direction: "across", row: 0, col: 0, clueText: "Packages in tissue paper", segments: [5] },
-    { direction: "down", row: 0, col: 0, clueText: "Occurred, as an event", segments: [3] },
+    { direction: "down", row: 0, col: 0, clueText: "Existed earlier", segments: [3] },
     { direction: "down", row: 0, col: 1, clueText: "Rend apart", segments: [3] },
     { direction: "down", row: 0, col: 2, clueText: "On every side of", segments: [6] },
     { direction: "across", row: 1, col: 0, clueText: "Atmosphere we breathe", segments: [3] },

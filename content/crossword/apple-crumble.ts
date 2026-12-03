@@ -64,7 +64,7 @@ export const content = {
     { direction: "down", row: 6, col: 3, clueText: "Analyse a sentence grammatically", segments: [5] },
     { direction: "across", row: 6, col: 8, clueText: "Pelt on a fox", segments: [3] },
     { direction: "down", row: 6, col: 8, clueText: "Penalty for parking illegally", segments: [4] },
-    { direction: "down", row: 6, col: 9, clueText: "Runny, like jelly", segments: [5] },
+    { direction: "down", row: 6, col: 9, clueText: "Not yet firm, as jelly", segments: [5] },
     { direction: "across", row: 7, col: 0, clueText: "Pick up facts piece by piece", segments: [5] },
     { direction: "across", row: 7, col: 7, clueText: "Herb in a sauce for lamb", segments: [4] },
     { direction: "down", row: 7, col: 7, clueText: "The greatest amount", segments: [4] },

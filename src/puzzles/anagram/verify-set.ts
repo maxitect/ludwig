@@ -21,32 +21,57 @@ export type SecondSolution = {
 
 const CROSSWORD_GAP_DAYS = 7;
 const MIN_ROOT_LENGTH = 4;
+const MIN_PART_LENGTH = 3;
 
 const sortedLetters = (text: string) => [...lettersOf(text)].sort().join("");
 const wordsOf = (text: string) => text.toLowerCase().match(/[a-z]+/g) ?? [];
+const singular = (word: string) => word.replace(/s$/, "");
 
-function leakedWord({ answer, definitionHint }: AnagramEntry["content"]) {
-  const answerWords = wordsOf(answer).filter(
-    (word) => word.length >= MIN_ROOT_LENGTH,
-  );
+/** Each word of the answer, plus both halves of a word that is two dictionary words run together. */
+function partsOf(answer: string, dictionary: Set<string>) {
+  return wordsOf(answer).flatMap((word) => {
+    const parts = [word];
+    for (let cut = MIN_PART_LENGTH; cut <= word.length - MIN_PART_LENGTH; cut++) {
+      const halves = [word.slice(0, cut), word.slice(cut)];
+      if (halves.every((half) => dictionary.has(half))) parts.push(...halves);
+    }
+    return parts;
+  });
+}
+
+function leakedWord(
+  { answer, definitionHint }: AnagramEntry["content"],
+  dictionary: Set<string>,
+) {
+  const parts = partsOf(answer, dictionary);
   return wordsOf(definitionHint ?? "").find((word) =>
-    answerWords.some(
-      (answerWord) =>
-        sharesRoot(word, answerWord) ||
-        (word.length >= MIN_ROOT_LENGTH && answerWord.includes(word)),
+    parts.some(
+      (part) =>
+        singular(word) === singular(part) ||
+        sharesRoot(word.toUpperCase(), part.toUpperCase()) ||
+        (word.length >= MIN_ROOT_LENGTH && part.includes(word)) ||
+        (part.length >= MIN_ROOT_LENGTH && word.includes(part)),
     ),
   );
+}
+
+/** The American spelling of a British -tre, -bre or -chre word, which uses the same letters. */
+function americanSpelling(word: string) {
+  return /(t|b|ch)re$/.test(word) ? `${word.slice(0, -2)}er` : undefined;
 }
 
 /**
  * Rules over the whole set of anagrams: no answer twice, no hint that gives its answer away, and
  * no answer whose letters spell another word unless the hint says "not <that word>". A dated
- * anagram also keeps its answer out of any crossword dated within a week of it.
+ * anagram also keeps its answer out of any crossword dated within a week of it. `unchecked` lists
+ * the answers longer than every dictionary word, which the second-spelling rule cannot judge.
  */
 export function verifyAnagramSet(
   entries: AnagramEntry[],
   options: { dictionary: Iterable<string>; crosswords: DatedCrosswordWords[] },
 ) {
+  const dictionary = new Set(options.dictionary);
+  const longest = [...dictionary].reduce((max, word) => Math.max(max, word.length), 0);
   const failures = new Map<string, string>();
   const fail = (slug: string, error: string) =>
     failures.set(
@@ -66,7 +91,7 @@ export function verifyAnagramSet(
   }
 
   for (const { slug, content } of entries) {
-    const leaked = leakedWord(content);
+    const leaked = leakedWord(content, dictionary);
     if (leaked) {
       fail(slug, `hint contains "${leaked}", which gives away the answer`);
     }
@@ -74,7 +99,7 @@ export function verifyAnagramSet(
 
   const spellings = new Map<string, Set<string>>();
   for (const word of [
-    ...options.dictionary,
+    ...dictionary,
     ...entries.map(({ content }) => lettersOf(content.answer)),
   ]) {
     const key = sortedLetters(word);
@@ -83,9 +108,10 @@ export function verifyAnagramSet(
   const secondSolutions: SecondSolution[] = [];
   for (const { slug, content } of entries) {
     const own = lettersOf(content.answer);
-    const others = [...(spellings.get(sortedLetters(own)) ?? [])].filter(
-      (word) => word !== own,
-    );
+    const american = americanSpelling(own);
+    const others = [
+      ...new Set([...(spellings.get(sortedLetters(own)) ?? []), ...(american ? [american] : [])]),
+    ].filter((word) => word !== own);
     if (!others.length) continue;
     const hint = content.definitionHint ?? "";
     const excused = others.every((other) =>
@@ -117,5 +143,9 @@ export function verifyAnagramSet(
     }
   }
 
-  return { failures, secondSolutions };
+  const unchecked = entries
+    .map(({ content }) => content.answer)
+    .filter((answer) => lettersOf(answer).length > longest);
+
+  return { failures, secondSolutions, unchecked };
 }

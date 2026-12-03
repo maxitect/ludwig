@@ -73,7 +73,10 @@ function dailyConflicts(files: ContentFile[]): ContentFailure[] {
   return failures;
 }
 
-/** Set-wide anagram rules; `secondSolutions` lists every answer that has another spelling, with its hint. */
+/**
+ * Set-wide anagram rules. `secondSolutions` lists every answer that has another spelling, with its
+ * hint; `unchecked` lists the answers too long for the dictionary to rule one out.
+ */
 export function verifyAnagrams(files: ContentFile[], contentDir: string) {
   const wordsFile = path.join(contentDir, "words.txt");
   const dictionary = existsSync(wordsFile)
@@ -90,7 +93,7 @@ export function verifyAnagrams(files: ContentFile[], contentDir: string) {
         ]
       : [],
   );
-  const { failures, secondSolutions } = verifyAnagramSet(
+  const { failures, secondSolutions, unchecked } = verifyAnagramSet(
     anagrams.map(({ slug, meta, content }) => ({
       slug,
       daily: meta.daily,
@@ -100,6 +103,7 @@ export function verifyAnagrams(files: ContentFile[], contentDir: string) {
   );
   return {
     secondSolutions,
+    unchecked,
     failures: anagrams.flatMap(({ typeKey, slug, file }) =>
       failures.has(slug) ? [{ typeKey, slug, file, error: failures.get(slug) ?? "" }] : [],
     ),
@@ -115,7 +119,8 @@ export async function verifyPuzzles(
   const all: ContentFailure[] = [...failures];
   const durations = new Map<string, number>();
   all.push(...dailyConflicts(files));
-  all.push(...verifyAnagrams(files, contentDir).failures);
+  const anagrams = verifyAnagrams(files, contentDir);
+  all.push(...anagrams.failures);
   for (const {
     typeKey,
     slug,
@@ -146,7 +151,7 @@ export async function verifyPuzzles(
       });
     }
   }
-  return { checked: files.length + failures.length, failures: all, durations };
+  return { checked: files.length + failures.length, failures: all, durations, anagrams };
 }
 
 /** Re-solves every generated daily diagram stored in the DB and compares it with its stored solution. */
@@ -277,7 +282,7 @@ export async function verifyDailyWindow(today = londonDate(new Date())) {
 
 async function main() {
   const { registry, contentDir } = await resolveCliOptions(process.argv.slice(2));
-  const { checked, failures, durations } = await verifyPuzzles(
+  const { checked, failures, durations, anagrams } = await verifyPuzzles(
     registry,
     contentDir,
   );
@@ -294,10 +299,14 @@ async function main() {
       console.log(`${typeKey}/${slug}: ${reminder}${ms === undefined ? "" : ` (verified in ${ms} ms)`}`);
     }
   }
-  const { secondSolutions } = verifyAnagrams(files, contentDir);
-  console.log(`puzzles:verify: ${secondSolutions.length} anagrams with a second spelling`);
-  for (const { slug, answer, others, hint, excused } of secondSolutions) {
+  console.log(`puzzles:verify: ${anagrams.secondSolutions.length} anagrams with a second spelling`);
+  for (const { slug, answer, others, hint, excused } of anagrams.secondSolutions) {
     console.log(`  anagram/${slug}: ${answer} also spells ${others.join(", ")} (${excused ? "excused" : "NOT excused"}): ${hint}`);
+  }
+  if (anagrams.unchecked.length) {
+    console.log(
+      `puzzles:verify: ${anagrams.unchecked.length} anagram answers are longer than any word of words.txt, so no second spelling can be ruled out for them: ${anagrams.unchecked.join(", ")}`,
+    );
   }
   console.log(`puzzles:verify: ${checked - failures.length}/${checked} files ok`);
 

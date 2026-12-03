@@ -32,12 +32,28 @@ describe("verifyAnagramSet", () => {
       [
         entry("a", "island", "An island in the sea."),
         entry("b", "bonfire", "A big outdoor fire."),
-        entry("c", "teapot", "Pots of tea."),
-        entry("d", "cheese", "Made from milk."),
+        entry("c", "cheese", "Made from milk."),
       ],
       options,
     );
     expect([...failures.keys()].sort()).toEqual(["a", "b"]);
+  });
+
+  it("fails a hint holding one half of a compound answer, or a word built on it", () => {
+    const { failures } = verifyAnagramSet(
+      [
+        entry("a", "sunflower", "It turns to face the sun."),
+        entry("b", "keyboard", "Rows of keys."),
+        entry("c", "blackbird", "A songbird with a yellow beak."),
+        entry("d", "peppermint", "A minty sweet."),
+        entry("e", "bother", "It gives her trouble."),
+      ],
+      {
+        dictionary: ["sun", "flower", "key", "board", "black", "bird", "pepper", "mint", "her"],
+        crosswords: [],
+      },
+    );
+    expect([...failures.keys()].sort()).toEqual(["a", "b", "c", "d"]);
   });
 
   it("fails an answer that also spells a dictionary word unless the hint excludes it", () => {
@@ -51,6 +67,21 @@ describe("verifyAnagramSet", () => {
     expect(excused.secondSolutions).toEqual([
       expect.objectContaining({ slug: "a", others: ["danger"], excused: true }),
     ]);
+  });
+
+  it("fails a British spelling whose American one uses the same letters", () => {
+    const bad = verifyAnagramSet([entry("a", "theatre", "A stage and a curtain.")], options);
+    expect(bad.failures.get("a")).toContain("theater");
+    const fine = verifyAnagramSet([entry("a", "harbour", "A port for boats.")], options);
+    expect(fine.failures.size).toBe(0);
+  });
+
+  it("lists the answers longer than every dictionary word as unchecked", () => {
+    const { unchecked } = verifyAnagramSet(
+      [entry("a", "silver", "A bright metal."), entry("b", "lighthouse", "A beam for ships.")],
+      options,
+    );
+    expect(unchecked).toEqual(["lighthouse"]);
   });
 
   it("fails an answer in a crossword within seven days of its date only", () => {

@@ -3,7 +3,7 @@ import type { Content } from "../../src/puzzles/anagram/schema";
 
 export const meta = {
   slug: "daily-anagram-2026-12-15",
-  title: "Daily 2026-12-15",
+  title: "Hedge Chatter",
   difficulty: 3,
   daily: "2026-12-15",
 } satisfies ContentMeta;

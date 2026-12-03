@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { TrailCard } from "@/components/trail/trail-card";
 import {
+  compactCardClass,
   linkCardCastClass,
   PuzzleCard,
   SolvedMark,
@@ -110,7 +111,7 @@ function ContinueShelf({ continuing }: { continuing: DeskData["continuing"] }) {
           </Link>
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {continuing.map(({ puzzle, lastSavedAt }) => (
             <li key={puzzleHref(puzzle)}>
               <PuzzleCard
@@ -149,10 +150,12 @@ function FavouritesShelf({
           and it will wait here.
         </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {favourites.map((favourite) => (
             <li key={favourite.key}>
-              <Card className={cn("h-full", linkCardCastClass)}>
+              <Card
+                className={cn("h-full", linkCardCastClass, compactCardClass)}
+              >
                 <CardContent>
                   <TypeThumbnail
                     typeKey={favourite.key}
@@ -191,7 +194,7 @@ function FavouritesShelf({
 
 function PuzzleList({ puzzles }: { puzzles: DeskData["today"] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {puzzles.map((puzzle) => (
         <li key={puzzle.id}>
           <PuzzleCard
@@ -244,7 +247,7 @@ function RecommendedShelf({
       {recommended.coldStart && (
         <p>Popular starts: the puzzles most players begin with.</p>
       )}
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {recommended.picks.map((pick) => (
           <li key={pick.id}>
             <PuzzleCard

@@ -19,6 +19,10 @@ export const linkCardCastClass = cn(
   "hover:shadow-[4px_4px_0_var(--color-blood)] has-[a:focus-visible]:shadow-[4px_4px_0_var(--color-blood)] ink:hover:shadow-[4px_4px_0_var(--color-ludwig-red)] ink:has-[a:focus-visible]:shadow-[4px_4px_0_var(--color-ludwig-red)]",
 );
 
+/** Phones lay cards two abreast, so the card tightens its padding there. */
+export const compactCardClass =
+  "max-sm:gap-3 max-sm:py-3 max-sm:*:data-[slot^=card-]:px-3";
+
 export const stretchedLinkClass =
   "after:absolute after:inset-0 focus-visible:outline-none";
 
@@ -47,7 +51,9 @@ export function PuzzleCard({
   className?: string;
 }) {
   return (
-    <Card className={cn("h-full", linkCardCastClass, className)}>
+    <Card
+      className={cn("h-full", linkCardCastClass, compactCardClass, className)}
+    >
       <CardContent>
         <PuzzleThumbnail
           typeKey={typeKey}
@@ -67,7 +73,7 @@ export function PuzzleCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {difficulty !== null && (
             <Badge variant="difficulty" level={difficulty} />
           )}
@@ -81,7 +87,7 @@ export function PuzzleCard({
 
 export function SolvedMark() {
   return (
-    <Badge variant="outline" className="bg-paper text-ink">
+    <Badge variant="outline">
       <Check aria-hidden="true" />
       Solved
     </Badge>

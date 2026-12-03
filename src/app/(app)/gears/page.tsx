@@ -153,16 +153,12 @@ async function TodaysDiagram() {
       typeKey="gears"
       puzzleId={puzzle.id}
       title={puzzle.title}
-      typeName="Gears"
+      typeName="The Gear Puzzle"
       difficulty={puzzle.difficulty}
       className="max-w-md"
       solved={
         <Suspense fallback={null}>
-          <SolvedBadge
-            puzzleId={puzzle.id}
-            solved={solved}
-            className="bg-paper text-ink"
-          />
+          <SolvedBadge puzzleId={puzzle.id} solved={solved} />
         </Suspense>
       }
     />

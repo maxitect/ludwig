@@ -66,7 +66,7 @@ async function Schedule() {
           Week of {formatWeek(currentWeekStart)}
         </h2>
         {current ? (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4">
             {current.puzzles.map((puzzle) => (
               <li key={puzzle.id}>
                 <PuzzleCard
@@ -78,11 +78,7 @@ async function Schedule() {
                   difficulty={puzzle.difficulty}
                   solved={
                     <Suspense fallback={null}>
-                      <SolvedBadge
-                        puzzleId={puzzle.id}
-                        solved={solved}
-                        className="bg-paper text-ink"
-                      />
+                      <SolvedBadge puzzleId={puzzle.id} solved={solved} />
                     </Suspense>
                   }
                 />

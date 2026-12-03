@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { verifyAnagramSet } from "./verify-set";
 
-const entry = (slug: string, answer: string, definitionHint: string, daily?: string) => ({
+const entry = (
+  slug: string,
+  answer: string,
+  definitionHint: string,
+  daily?: string,
+  title = `Title ${slug}`,
+) => ({
   slug,
   daily,
+  title,
   content: { answer, definitionHint },
 });
 const options = { dictionary: ["garden", "danger", "silver"], crosswords: [] };
@@ -67,6 +74,33 @@ describe("verifyAnagramSet", () => {
     expect(excused.secondSolutions).toEqual([
       expect.objectContaining({ slug: "a", others: ["danger"], excused: true }),
     ]);
+  });
+
+  it("fails a title that gives the answer away, like a hint", () => {
+    const { failures } = verifyAnagramSet(
+      [
+        entry("a", "sunflower", "A tall yellow bloom.", undefined, "Sun Seeker"),
+        entry("b", "island", "Ground ringed by sea.", undefined, "Islands Apart"),
+        entry("c", "bonfire", "A big outdoor blaze.", undefined, "Fireside"),
+        entry("d", "garden", "Beds and a lawn, not danger.", undefined, "Gardener's World"),
+        entry("e", "silver", "A bright metal.", undefined, "Second Place"),
+      ],
+      { dictionary: ["garden", "danger", "silver", "sun", "flower", "bon", "fire"], crosswords: [] },
+    );
+    expect([...failures.keys()].sort()).toEqual(["a", "b", "c", "d"]);
+    expect(failures.get("a")).toContain('title contains "sun"');
+  });
+
+  it("fails a repeated title, ignoring case", () => {
+    const { failures } = verifyAnagramSet(
+      [
+        entry("a", "silver", "A bright metal.", undefined, "Night Light"),
+        entry("b", "island", "Ground ringed by sea.", undefined, "night light"),
+      ],
+      options,
+    );
+    expect(failures.get("b")).toContain('title "night light" is already the title of a');
+    expect(failures.has("a")).toBe(false);
   });
 
   it("fails a British spelling whose American one uses the same letters", () => {

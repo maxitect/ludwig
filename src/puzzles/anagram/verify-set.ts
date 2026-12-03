@@ -6,6 +6,7 @@ import type { Content } from "./schema";
 export type AnagramEntry = {
   slug: string;
   daily?: string;
+  title: string;
   content: Pick<Content, "answer" | "definitionHint">;
 };
 
@@ -39,12 +40,9 @@ function partsOf(answer: string, dictionary: Set<string>) {
   });
 }
 
-function leakedWord(
-  { answer, definitionHint }: AnagramEntry["content"],
-  dictionary: Set<string>,
-) {
+function leakedWord(answer: string, text: string, dictionary: Set<string>) {
   const parts = partsOf(answer, dictionary);
-  return wordsOf(definitionHint ?? "").find((word) =>
+  return wordsOf(text).find((word) =>
     parts.some(
       (part) =>
         singular(word) === singular(part) ||
@@ -61,10 +59,10 @@ function americanSpelling(word: string) {
 }
 
 /**
- * Rules over the whole set of anagrams: no answer twice, no hint that gives its answer away, and
- * no answer whose letters spell another word unless the hint says "not <that word>". A dated
- * anagram also keeps its answer out of any crossword dated within a week of it. `unchecked` lists
- * the answers longer than every dictionary word, which the second-spelling rule cannot judge.
+ * Rules over the whole set of anagrams: no answer or title twice, no hint or title that gives its
+ * answer away, and no answer whose letters spell another word unless the hint says "not <that word>".
+ * A dated anagram also keeps its answer out of any crossword dated within a week of it. `unchecked`
+ * lists the answers longer than every dictionary word, which the second-spelling rule cannot judge.
  */
 export function verifyAnagramSet(
   entries: AnagramEntry[],
@@ -90,10 +88,26 @@ export function verifyAnagramSet(
     }
   }
 
-  for (const { slug, content } of entries) {
-    const leaked = leakedWord(content, dictionary);
-    if (leaked) {
-      fail(slug, `hint contains "${leaked}", which gives away the answer`);
+  const firstTitled = new Map<string, string>();
+  for (const { slug, title } of entries) {
+    const key = title.toLowerCase();
+    const first = firstTitled.get(key);
+    if (first) {
+      fail(slug, `title "${title}" is already the title of ${first}`);
+    } else {
+      firstTitled.set(key, slug);
+    }
+  }
+
+  for (const { slug, title, content } of entries) {
+    for (const [field, text] of [
+      ["hint", content.definitionHint ?? ""],
+      ["title", title],
+    ]) {
+      const leaked = leakedWord(content.answer, text, dictionary);
+      if (leaked) {
+        fail(slug, `${field} contains "${leaked}", which gives away the answer`);
+      }
     }
   }
 

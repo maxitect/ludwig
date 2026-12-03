@@ -97,6 +97,7 @@ export function verifyAnagrams(files: ContentFile[], contentDir: string) {
     anagrams.map(({ slug, meta, content }) => ({
       slug,
       daily: meta.daily,
+      title: meta.title,
       content: anagramContent.parse(content),
     })),
     { dictionary, crosswords },

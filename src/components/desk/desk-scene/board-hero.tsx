@@ -135,11 +135,12 @@ export function BoardHero({ desk }: { desk: Desk }) {
     return () => node.removeEventListener("keydown", onKey);
   }, [board.held, live, putBack, browse]);
 
-  const status = held
-    ? `Holding ${held.title}, card ${board.held! + 1} of ${group.sheets.length} in ${group.label}.`
-    : live && group
-      ? `${group.label} on the board${pages > 1 ? `, board ${board.page + 1} of ${pages}` : ""}.`
-      : "";
+  const status =
+    held && board.held !== null
+      ? `Holding ${held.title}, card ${board.held + 1} of ${group.sheets.length} in ${group.label}.`
+      : live && group
+        ? `${group.label} on the board${pages > 1 ? `, board ${board.page + 1} of ${pages}` : ""}.`
+        : "";
 
   return (
     <section

@@ -41,9 +41,20 @@ for (const section of sections) {
   const skeleton = path.resolve(values.skeletons, `${date}.ts`);
   const { meta, content } = await import(skeleton);
   const clues = parseClues(rest.join("\n"));
+  for (const answer of gridWords(content.cells)) {
+    if (!clues.get(answer)) {
+      problems++;
+      console.log(`${date} ${answer}: no clue`);
+    }
+  }
   const mine = new Map<string, string>();
   for (const [answer, text] of clues) {
     const key = clueKey(text);
+    const leak = leakedWord([answer], text);
+    if (leak) {
+      problems++;
+      console.log(`${date} ${answer}: "${text}" contains "${leak}", which is or shares a root with the answer`);
+    }
     if (taken.has(key) || mine.has(key)) {
       problems++;
       console.log(`${date} ${answer}: "${text}" repeats a clue of ${taken.get(key) ?? mine.get(key)}`);

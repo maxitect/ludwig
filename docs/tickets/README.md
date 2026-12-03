@@ -328,3 +328,5 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T234](./T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | todo |
 | [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |
 | [T236](./T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D (zoom in to investigate), starting with Room 12 (**last: only once everything else here is done; never holds up the trail**) | T229–T235 | ✔ | | todo |
+| [T238](./T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | todo |
+| [T239](./T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233 | | | todo |

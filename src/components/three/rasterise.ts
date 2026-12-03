@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
+import { rangeCovers } from "@/utils/unicode-range";
 
 const INLINED = [
   "fill",
@@ -50,33 +51,38 @@ function toDataUri(blob: Blob) {
   });
 }
 
-/** The `@font-face` rules of one family with their file inlined as a data URI (latin subset only), cached. */
-function fontFaceCss(family: string) {
-  const cached = fontCache.get(family);
+/** A font file as a data URI, fetched once. */
+function fontDataUri(url: string) {
+  const cached = fontCache.get(url);
   if (cached) return cached;
-  const job = (async () => {
-    const rules: CSSFontFaceRule[] = [];
-    for (const sheet of Array.from(document.styleSheets)) {
-      for (const rule of Array.from(sheet.cssRules)) {
-        if (!(rule instanceof CSSFontFaceRule)) continue;
-        const name = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
-        const range = rule.style.getPropertyValue("unicode-range");
-        if (name === family && (!range || /U\+0000-00FF/i.test(range))) rules.push(rule);
-      }
-    }
-    const css = await Promise.all(
-      rules.map(async (rule) => {
-        const sheetUrl = rule.parentStyleSheet?.href ?? location.href;
-        const match = /url\(["']?([^"')]+)["']?\)/.exec(rule.style.getPropertyValue("src"));
-        if (!match) return "";
-        const blob = await (await fetch(new URL(match[1], sheetUrl))).blob();
-        return `@font-face{font-family:"${family}";font-weight:${rule.style.getPropertyValue("font-weight") || "400"};src:url(${await toDataUri(blob)})}`;
-      }),
-    );
-    return css.join("");
-  })();
-  fontCache.set(family, job);
+  const job = fetch(url).then((response) => response.blob()).then(toDataUri);
+  fontCache.set(url, job);
   return job;
+}
+
+/**
+ * The `@font-face` rules of one family that draw any of `text`, with their file inlined as a data URI. Faces are
+ * matched on their parsed `unicode-range`, since browsers report it shortened (`U+0-FF`), not as the stylesheet wrote it.
+ */
+async function fontFaceCss(family: string, text: string) {
+  const rules: CSSFontFaceRule[] = [];
+  for (const sheet of Array.from(document.styleSheets)) {
+    for (const rule of Array.from(sheet.cssRules)) {
+      if (!(rule instanceof CSSFontFaceRule)) continue;
+      const name = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
+      if (name === family && rangeCovers(rule.style.getPropertyValue("unicode-range"), text)) rules.push(rule);
+    }
+  }
+  const css = await Promise.all(
+    rules.map(async (rule) => {
+      const match = /url\(["']?([^"')]+)["']?\)/.exec(rule.style.getPropertyValue("src"));
+      if (!match) return "";
+      const uri = await fontDataUri(new URL(match[1], rule.parentStyleSheet?.href ?? location.href).href);
+      const range = rule.style.getPropertyValue("unicode-range");
+      return `@font-face{font-family:"${family}";font-weight:${rule.style.getPropertyValue("font-weight") || "400"};${range ? `unicode-range:${range};` : ""}src:url(${uri})}`;
+    }),
+  );
+  return css.join("");
 }
 
 let runs = 0;
@@ -98,12 +104,12 @@ export async function rasterise(
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
   if (embedFonts) {
-    const families = new Set(
-      Array.from(clone.querySelectorAll("text"), (node) =>
-        node.style.fontFamily.split(",")[0].replace(/["']/g, "").trim(),
-      ),
-    );
-    const css = (await Promise.all([...families].map(fontFaceCss))).join("");
+    const families = new Map<string, string>();
+    for (const node of Array.from(clone.querySelectorAll<SVGElement>("text, tspan"))) {
+      const family = node.style.fontFamily.split(",")[0].replace(/["']/g, "").trim();
+      families.set(family, (families.get(family) ?? "") + (node.textContent ?? ""));
+    }
+    const css = (await Promise.all(Array.from(families, ([family, text]) => fontFaceCss(family, text)))).join("");
     const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
     style.textContent = css;
     clone.prepend(style);

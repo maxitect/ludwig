@@ -164,7 +164,7 @@ test.describe("the working desk", () => {
   test("the scene chunk is not in the page's first scripts, and loads after hydration", async ({ page, request }) => {
     await signUp(page, uniqueEmail("desk-chunk"));
     const html = await (await page.request.get("/")).text();
-    const scripts = [...new Set(html.match(/\/_next\/static\/chunks\/[\w./-]+\.js/g))];
+    const scripts = [...new Set(html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[\w./-]+\.js/g))];
     expect(scripts.length).toBeGreaterThan(0);
     for (const script of scripts) {
       expect((await (await request.get(script)).text()).includes(THREE_MARKER), script).toBe(false);

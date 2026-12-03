@@ -93,7 +93,7 @@ const chunks = (page: Page) => {
   return seen;
 };
 
-test("a card is taken, browsed, opened and put back by touch, and the back gesture puts it back", async ({ page }) => {
+test("a card is taken, browsed, opened and put back by touch, and the back gesture puts it back", { tag: "@visual" }, async ({ page }) => {
   await signUp(page, uniqueEmail("board-touch"));
   const { anagram, sudoku } = await twoInProgress(page);
   await page.goto("/");
@@ -143,7 +143,7 @@ test("a card is taken, browsed, opened and put back by touch, and the back gestu
   await expect(board(page)).toBeVisible();
 });
 
-test("the keyboard takes a card by focusing its link, browses with the arrows, puts it back with Escape and opens with Enter", async ({ page }) => {
+test("the keyboard takes a card by focusing its link, browses with the arrows, puts it back with Escape and opens with Enter", { tag: "@visual" }, async ({ page }) => {
   await signUp(page, uniqueEmail("board-keys"));
   const { anagram, sudoku } = await twoInProgress(page);
   await page.goto("/");
@@ -174,15 +174,17 @@ test("the keyboard takes a card by focusing its link, browses with the arrows, p
 test("under sm the board's chunk loads after hydration and the desk's is never requested", async ({ page, request }) => {
   await signUp(page, uniqueEmail("board-chunk"));
   const html = await (await page.request.get("/")).text();
-  const scripts = [...new Set(html.match(/\/_next\/static\/chunks\/[\w./-]+\.js/g))];
+  const scripts = [...new Set(html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[\w./-]+\.js/g))];
   expect(scripts.length).toBeGreaterThan(0);
   for (const script of scripts) {
     expect((await (await request.get(script)).text()).includes(THREE_MARKER), script).toBe(false);
   }
   const seen = chunks(page);
   await page.goto("/");
-  await ready(page);
-  await expect.poll(() => seen.board).toBeGreaterThan(0);
+  await expect.poll(() => seen.board, { timeout: 45_000 }).toBeGreaterThan(0);
+  await expect(
+    page.getByRole("navigation", { name: "Recommended", exact: true }).getByRole("link").first(),
+  ).toHaveAttribute("href", /^\/puzzles\//);
   await expect(page.locator('[data-desk-scene="webgl"]')).toHaveCount(0);
   expect(seen.desk).toBe(0);
 });

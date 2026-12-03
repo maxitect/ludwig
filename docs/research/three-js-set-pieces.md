@@ -50,6 +50,30 @@ Decisions made in the build (the owner was asleep; each is the recommended optio
 
 Tests: `model.test.ts` (layout, jitter, reducer), `e2e/desk-scene.spec.ts` (pointer through the published `data-anchors`, keyboard, touch with CDP, Casebook, out-tray and streak, no `three` in the first scripts, fallbacks without a `three` request), and a held-pile axe audit in `e2e/a11y.spec.ts`.
 
+## Shipped piece: the drawing board on phones (T218)
+
+Under `sm` the Desk's hero is T217's drawing board. `board-hero.tsx` holds the link lists, the group toggles, the board turn, the Previous / Put back / Next bar, the swipe, the keys and the history entry; `board-model.ts` the state (`boardReducer`: a group, a board of six, a held card; unit-tested); `board-canvas.tsx` the lazy scene. The easel, the pin, the card slots and the camera moved from the kitchen-sink spike to `src/components/three/easel.tsx`, and the spike imports them. `lazy-scene.tsx` is the fetch-when-displayed hook and the error boundary both heroes now share. The `board:` variant in `globals.css` is `scene:` under `sm`.
+
+Decisions made in the build (the owner was asleep; each is the recommended option):
+
+- **Groups by toggle, boards of six.** One group is on the board at a time, chosen by a toggle row at the foot of the band (where the held card's bar goes), so the easel keeps T217's framing and its cards their size. A group of more than six (Continue holds up to eight) shows a board of six at a time with Previous board / Next board above the toggles; browsing the held card past the sixth turns the board. Cards are centred on the board (two to a row, a lone last card centred), so the two cards of This week sit mid-board, not stranded at the top.
+- **A band as tall as the screen** under the 70 px sticky header (`max(34rem, 100svh - 4.5rem)`), full-bleed like the desk's. Scrolled to, the easel fills the phone; the easel's width sets the framing at these sizes, so a card on the board is still about 130 px wide at 390 x 844 (120 at 360, 143 at 430).
+- **Card meshes persist across boards** (keyed by slot): only their faces change. Faces are drawn on demand for the board on show at 512 x 384 and freed when it goes; the held card is redrawn at 1024 x 768. A card appears as its face is ready; on a board that has just come up it drops on in 200 ms, 50 ms apart, and its pin shows when it lands. The first board appears whole, with no drop.
+- **The back gesture.** Taking a card from rest pushes one history entry (same URL); back puts the card away. Put back, Escape, a group change and opening the puzzle drop that entry first, so back from a puzzle lands on the Desk once.
+- **No extras on phones** (owner, 2026-12-02): no Casebook, tray, pad or props; the stats and the Casebook link stay below as on any Desk.
+
+Measured on a production build on the development machine, headless Chromium at 390 x 844 and DPR 3, with Chromium's CPU throttling (no real phone was to hand):
+
+| CPU | Board ready after load | Take, next, put back | First switch to a group |
+|---|---|---|---|
+| 1x | 1.36 s | every frame 16.7 ms | every frame 16.7 ms |
+| 4x | 1.49 s | median 16.7 ms, one 33 ms frame | median 16.7 ms, one 133 ms frame |
+| 6x | 1.65 s | median 16.7 ms, one 67 ms frame (the held card's sharp face) | median 16.7 ms, one 217 ms frame |
+
+The one long frame on a group switch is a card face being drawn (`rasterise`: computed styles of the preview's SVG, then the image decode); it happens before that card appears, so its drop is not cut short. Lighthouse (mobile, signed-in Desk, median of 5, same account and machine): branch perf 90, LCP 3534 ms, TBT 111 ms, CLS 0; `main` perf 91, LCP 3526 ms, TBT 2 ms, CLS 0. The load is unchanged; the blocking time is the board's chunk and its first faces after hydration.
+
+Tests: `board-model.test.ts`, `e2e/desk-board.spec.ts` (touch: tap, swipe, Next / Previous, Put back, the back gesture, a group toggle, tap to open and back; keyboard: focus takes, arrows browse, Escape, Enter; the board's chunk loads and the desk's never; reduced motion, no WebGL and a failed wood texture keep the shelves) and a held-card axe audit in `e2e/a11y.spec.ts`.
+
 ## Shipped piece: Desk hero (T162, replaced)
 
 `src/components/desk/desk-scene/`. Server renders the static SVG; after hydration plus 250 ms the client imports `desk-canvas.tsx` (never earlier, never on reduced motion), and swaps SVG for canvas once the first frame is drawn. Arrow keys orbit up to 16 degrees in 4-degree steps; the mouse maps horizontal position to the same orbit, touch drags. The figure has an accessible name and a hidden list of what is on the desk.

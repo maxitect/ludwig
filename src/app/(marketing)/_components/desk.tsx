@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Credit, GridPaper, Walker } from "@/components/brand";
+import { GridPaper, Walker } from "@/components/brand";
 import {
   Card,
   CardContent,
@@ -58,8 +58,10 @@ export async function Desk() {
 
   return (
     <DeskFrame>
-      <Credit level={1} top="Your desk" bottom={desk.name} />
-      <DeskHero desk={layout} />
+      <div className="relative scene:-mt-12">
+        <DeskTitle name={desk.name} />
+        <DeskHero desk={layout} />
+      </div>
       <BoardHero desk={layout} />
       <DrawerPreviews drawers={desk.drawers} />
       <ContinueShelf continuing={desk.continuing} />
@@ -81,6 +83,21 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
         {children}
       </main>
     </GridPaper>
+  );
+}
+
+/**
+ * The page's heading. Over the 3D desk it is set into the top of the scene, and the name is on the desk's nameplate
+ * (kept here for assistive technology); wherever the desk does not draw, the name shows under the heading.
+ */
+function DeskTitle({ name }: { name: string }) {
+  return (
+    <hgroup className="flex flex-col gap-1 scene:pointer-events-none scene:absolute scene:inset-x-0 scene:top-0 scene:z-10 scene:items-center scene:pt-[clamp(1rem,2.6svh,2rem)]">
+      <h1 className="font-display text-5xl font-bold tracking-[0.04em] uppercase scene:text-[clamp(1.75rem,2.6vw,3rem)] scene:tracking-[0.12em]">
+        Your Desk
+      </h1>
+      <p className="font-display text-lg font-light tracking-[0.04em] uppercase scene:sr-only">{name}</p>
+    </hgroup>
   );
 }
 

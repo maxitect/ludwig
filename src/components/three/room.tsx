@@ -53,12 +53,15 @@ export function Room({ palette, wall = -0.62 }: { palette: Palette; wall?: numbe
   );
 }
 
+/** Where the key light shines from, towards the origin. */
+export const KEY_LIGHT = [0, 2.5, 1.3] as const;
+
 /** The key light: high and straight in front, so the desk's planes read top, front, side and its shadow falls behind it. */
 export function KeyLight({ soft = false }: { soft?: boolean }) {
   return (
     <>
       <directionalLight
-        position={[0, 2.5, 1.3]}
+        position={[...KEY_LIGHT]}
         intensity={soft ? 2.1 : 2.3}
         castShadow
         shadow-mapSize={[2048, 2048]}

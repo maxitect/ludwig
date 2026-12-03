@@ -222,6 +222,15 @@
   }
 }
 
+/* The site header's height (its padding, the Play button and its 2px rule), for layouts that fill the space under it. */
+:root {
+  --site-header: 4.13rem;
+
+  @media (pointer: coarse) {
+    --site-header: 4.375rem;
+  }
+}
+
 @layer base {
   html {
     overflow-y: scroll;

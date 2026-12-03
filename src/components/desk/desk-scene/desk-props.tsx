@@ -7,13 +7,17 @@ import {
   BufferGeometry,
   type CanvasTexture,
   CylinderGeometry,
+  EdgesGeometry,
   ExtrudeGeometry,
+  type Material,
   Shape,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { Kit, Part } from "@/components/three/desk-model";
 import type { Palette } from "@/components/three/palette";
 import { Book, Inked, paperRamp, Scaled, useDisposeAll } from "@/components/three/props";
 import { Block } from "@/components/three/solid";
+import { AXIS, grainUV } from "@/components/three/wood";
 import { SHEET } from "./model";
 
 type At = [number, number, number];
@@ -237,6 +241,83 @@ export function CaseFolder({ palette, cover, position, rotation }: { palette: Pa
       <Inked geometry={parts.papers} colour={palette.sheet} line={palette.line} outline="edges" ramp={paperRamp()} position={[0.007, board + papers / 2, 0.002]} />
       <Inked geometry={parts.front} colour={palette.sheetShade} line={palette.line} outline="both" ramp={paperRamp()} position={[-0.003, board + papers + board / 2, 0]} />
       {cover && <Printed texture={cover} size={[w - 0.006, d]} position={[-0.003, 2 * board + papers + 0.0003, 0]} />}
+    </group>
+  );
+}
+
+/**
+ * The nameplate in metres: a walnut wedge (`depth` deep, `height` tall at the back, a `lip` at the front, the top flat
+ * back from `crest`) whose raked face carries a nickel `plate` engraved with the player's name.
+ */
+export const NAMEPLATE = {
+  width: 0.272,
+  depth: 0.06,
+  height: 0.05,
+  lip: 0.004,
+  crest: 0.0034,
+  bevel: 0.0012,
+  plate: { width: 0.25, height: 0.044, thickness: 0.0012 },
+} as const;
+
+function wedgeProfile(inset = 0) {
+  const { depth: d, height: h, lip, crest } = NAMEPLATE;
+  const shape = new Shape();
+  shape.moveTo(-d / 2 + inset, inset);
+  shape.lineTo(d / 2 - inset, inset);
+  shape.lineTo(d / 2 - inset, lip);
+  shape.lineTo(crest, h - inset);
+  shape.lineTo(-d / 2 + inset, h - inset);
+  shape.closePath();
+  return shape;
+}
+
+/** The wedge extruded along x, centred on x = 0, its foot at y = 0 and its face towards +z. */
+function wedgeGeometry(bevel: number) {
+  const { width } = NAMEPLATE;
+  return new ExtrudeGeometry(wedgeProfile(bevel), {
+    depth: width - 2 * bevel,
+    bevelEnabled: bevel > 0,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 2,
+  })
+    .rotateY(-Math.PI / 2)
+    .translate(width / 2 - bevel, 0, 0);
+}
+
+/** A mid-century desk nameplate: a walnut wedge with an engraved nickel plate on its raked face, facing the player. */
+export function Nameplate({ palette, wood, face, position }: { palette: Palette; wood: [Material, Material]; face?: CanvasTexture; position: At }) {
+  const { depth: d, height: h, lip, crest, bevel, plate } = NAMEPLATE;
+  const [x, y, z] = position;
+  const parts = useMemo(
+    () => ({
+      wedge: grainUV(wedgeGeometry(bevel), AXIS.x, { origin: [x, y, z], shift: [0.41, 0.23] }),
+      crease: new EdgesGeometry(wedgeGeometry(0).scale(0.998, 0.998, 0.998)),
+      plate: new RoundedBoxGeometry(plate.width, plate.height, plate.thickness, 1, 0.0005),
+    }),
+    [bevel, plate, x, y, z],
+  );
+  useDisposeAll(parts);
+  const kit = useMemo(() => ({ wood, palette }), [wood, palette]);
+  const [run, rise] = [d / 2 - crest, h - lip];
+  const rake = Math.atan2(run, rise);
+  const normal = [Math.cos(rake), Math.sin(rake)] as const;
+  const middle = [(d / 2 + crest) / 2, (lip + h) / 2] as const;
+  const out = plate.thickness / 2 + 0.0002;
+  return (
+    <group position={position}>
+      <Kit value={kit}>
+        <Part geometry={parts.wedge} crease={parts.crease} floor={0} />
+      </Kit>
+      <group position={[0, middle[1] + normal[1] * out, middle[0] + normal[0] * out]} rotation={[-rake, 0, 0]}>
+        <Inked geometry={parts.plate} colour={palette.sheetShade} line={palette.line} receive={false} />
+        {face && (
+          <mesh position={[0, 0, plate.thickness / 2 + 0.0002]}>
+            <planeGeometry args={[plate.width - 0.0008, plate.height - 0.0008]} />
+            <meshToonMaterial map={face} gradientMap={paperRamp()} />
+          </mesh>
+        )}
+      </group>
     </group>
   );
 }

@@ -19,7 +19,7 @@ import { KeyLight, Room, useWood } from "@/components/three/room";
 import { textureOf } from "@/components/three/rasterise";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
-import { CalendarPad, CaseFolder, Casebook, FOLDER, FoundNote, OutTray, PileTab, TAB } from "./desk-props";
+import { CalendarPad, CaseFolder, Casebook, FOLDER, FoundNote, Nameplate, NAMEPLATE, OutTray, PileTab, TAB } from "./desk-props";
 import { caseKey, findKey } from "./drawer-list";
 import {
   BLANK,
@@ -36,15 +36,18 @@ import {
   type Hold,
   type Sheet,
 } from "./model";
-import { drawFolder, drawLabel, drawNote, drawPlain, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
+import { drawFolder, drawLabel, drawNameplate, drawNote, drawPlain, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
 
 const HALF = DESK.top.width / 2;
+/** Wall framed above the desk's back edge: the nameplate, and the band the page's heading is set in. */
+const HEADROOM = 0.17;
+
 /** T217's camera: on the centre line, pitched 40 degrees, a 50 mm lens, the whole desk at 0.86 of the frame. */
 const SHOT: Shot = {
   pitch: 40,
   lens: 50,
-  box: { min: [-HALF, 0, -DESK.top.depth / 2], max: [HALF, DESK.height + 0.02, DESK.top.depth / 2 + 0.03] },
+  box: { min: [-HALF, 0, -DESK.top.depth / 2], max: [HALF, DESK.height + HEADROOM, DESK.top.depth / 2 + 0.03] },
   margin: 0.86,
 };
 
@@ -100,6 +103,7 @@ const DRESSING = {
   pawn: [0.49, TOP, 0.235],
   bishop: [0.6, TOP, 0.22],
   note: [-0.525, TOP, 0.21],
+  nameplate: [0, TOP, -0.29],
 } as const satisfies Record<string, [number, number, number]>;
 
 /** The calendar pad pushed back off what lies under it, and how fast it goes. */
@@ -400,16 +404,7 @@ function useArt(desk: Desk, palette: Palette) {
         "casebook",
         textureOf(drawLabel(palette, faces, { width: 520, height: 190, lines: [{ text: "CASEBOOK", size: 78, y: 100 }] })),
       );
-      made.set(
-        "tag",
-        textureOf(
-          drawLabel(palette, faces, {
-            width: 240,
-            height: 272,
-            lines: [{ text: "LOCKED", size: 58, y: 150, red: true }],
-          }),
-        ),
-      );
+      made.set("nameplate", textureOf(await drawNameplate(palette, faces, desk.name, NAMEPLATE.plate)));
       let number = 0;
       for (const drawer of desk.drawers) {
         if (drawer.locked) continue;
@@ -635,6 +630,7 @@ function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string
       piles.current,
       at(CASEBOOK, projected.set(DRESSING.casebook[0], TOP + 0.04, DRESSING.casebook[2])),
       at("pad", projected.set(DRESSING.pad[0], TOP + 0.07, DRESSING.pad[2])),
+      at("nameplate", projected.set(DRESSING.nameplate[0], TOP + NAMEPLATE.height / 2, DRESSING.nameplate[2])),
       ...(Object.entries(DRAWER_OF) as [DeskPlace, readonly [1 | -1, number]][]).map(([place, [side, row]]) => {
         const [x, y, z] = drawerAt(side, row);
         return at(`drawer-${place}`, projected.set(x + side * 0.1, y, z + (drawers.open === place ? DESK.drawer.open : 0)));
@@ -680,7 +676,6 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
       const locked = drawer?.locked ?? false;
       return {
         lock: row === 0 && drawer ? (drawer.locked ? "locked" : drawer.keyed ? "keyed" : undefined) : undefined,
-        tag: textures.get("tag"),
         rattle: drawers.tried === place ? drawers.rattle : 0,
         onHover,
         onPress: (event) => {
@@ -767,6 +762,7 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
           />
         </group>
       )}
+      <Nameplate palette={palette} wood={wood} face={textures.get("nameplate")} position={[...DRESSING.nameplate]} />
       <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
       <Scaled by={PROP_UNIT * 0.6} position={[...DRESSING.pawn]}>
         <Pawn palette={palette} position={[0, 0, 0]} />

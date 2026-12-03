@@ -114,7 +114,7 @@ describe("verifyCrossword", () => {
     ).toThrow(/the clue contains "CRANES"/);
   });
 
-  it("accepts a clue that only looks like its answer", () => {
+  it("accepts a clue that shares no root with its answer", () => {
     expect(() =>
       verify({
         clues: clues.map((c, i) =>

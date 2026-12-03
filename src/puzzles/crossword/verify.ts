@@ -5,8 +5,7 @@ import {
 } from "../_shared/cell-grid/navigation";
 import { deriveAnswer, deriveRuns, runCells, type ClueStart, type Run } from "./derive";
 import type { Content } from "./schema";
-import { GRID_STANDARDS, gridWords, measureGrid, sharesRoot } from "./standards";
-import { leakedWord } from "./verify-set";
+import { GRID_STANDARDS, gridWords, leakedWord, measureGrid, sharesRoot } from "./standards";
 
 const describeRun = ({ direction, row, col }: ClueStart) =>
   `${direction} run at row ${row + 1}, column ${col + 1}`;

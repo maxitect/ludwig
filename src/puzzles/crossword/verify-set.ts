@@ -1,6 +1,6 @@
 import { deriveAnswer, deriveRuns } from "./derive";
 import type { Content } from "./schema";
-import { sharesRoot } from "./standards";
+import { leakedWord, wordsOf } from "./standards";
 
 export type CrosswordEntry = {
   slug: string;
@@ -9,32 +9,8 @@ export type CrosswordEntry = {
   content: Pick<Content, "style" | "cells" | "clues">;
 };
 
-const MIN_PART_LENGTH = 4;
-const FUNCTION_WORDS = new Set(["THE", "AND", "FOR"]);
-
-const wordsOf = (text: string) => text.toUpperCase().match(/[A-Z]+/g) ?? [];
-
 /** The clue text with case, punctuation and spacing ignored, so two clues that differ only in those count as one. */
 export const clueKey = (text: string) => wordsOf(text).join(" ");
-
-/**
- * The word of `text` that is, or shares a root with, one of the `answers`. With `containment`, also a word
- * that contains or sits inside an answer, which a title must avoid but a clue may do by chance (URGE in SURGEON).
- */
-export function leakedWord(answers: string[], text: string, containment = false) {
-  return wordsOf(text).find(
-    (word) =>
-      !FUNCTION_WORDS.has(word) &&
-      answers.some(
-        (answer) =>
-          word === answer ||
-          sharesRoot(word, answer) ||
-          (containment &&
-            ((word.length >= MIN_PART_LENGTH && answer.includes(word)) ||
-              (answer.length >= MIN_PART_LENGTH && word.includes(answer)))),
-      ),
-  );
-}
 
 /**
  * Rules over the whole set of crosswords: no clue text or title twice, a daily's title gives away none

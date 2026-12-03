@@ -165,6 +165,14 @@ export default function AboutPage() {
             </a>
             , modified.
           </p>
+          <p>
+            The daily chess problems are positions from the{" "}
+            <a href="https://database.lichess.org/#puzzles" className={link}>
+              Lichess puzzle database
+            </a>
+            , released under CC0, converted and checked for a single solution
+            here.
+          </p>
           <h3 className="font-display text-lg font-bold tracking-[0.04em] uppercase">
             Picture credits
           </h3>

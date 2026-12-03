@@ -83,6 +83,6 @@ export function anotherPuzzleLink(
   }
   return {
     href: `/play/${typeKey}`,
-    label: `Another ${typeKey.replaceAll("-", " ")}`,
+    label: `Another ${typeKey.replaceAll("-", " ")} puzzle`,
   };
 }

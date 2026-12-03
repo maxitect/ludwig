@@ -1,6 +1,7 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { notHidden } from "@/lib/data/puzzles";
 import { userSettings } from "@/db/schema";
 import type { UnsubscribeKind } from "@/lib/email/unsubscribe";
 import { addDays, londonDate } from "@/utils/london-time";
@@ -67,6 +68,7 @@ export async function selectFavouriteDigests(now: Date): Promise<DigestRow[]> {
       and p.published_at <= ${now.toISOString()}::timestamptz
       and not exists (select 1 from daily_puzzles d where d.puzzle_id = p.id)
       and not exists (select 1 from gear_daily g where g.puzzle_id = p.id)
+      and ${notHidden()}
     order by p.published_at, p.title
   `);
   return users.rows.map((row) => ({

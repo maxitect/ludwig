@@ -4,6 +4,7 @@ import { DatabaseError } from "pg";
 import { z } from "zod";
 import type { db as appDb } from "@/db";
 import { dailyPuzzles, puzzleInsertSchema, puzzles, volumes } from "@/db/schema/core";
+import { hiddenPuzzleInsertSchema, hiddenPuzzles } from "@/db/schema/desk";
 import type { PuzzleRegistry, Tx } from "@/puzzles/registry";
 import { londonMidnight } from "@/utils/london-time";
 
@@ -18,7 +19,14 @@ export const contentMetaSchema = puzzleInsertSchema
     publishedAt: true,
     volumePosition: true,
   })
-  .extend({ volume: z.string().optional(), daily: z.iso.date().optional() });
+  .extend({
+    volume: z.string().optional(),
+    daily: z.iso.date().optional(),
+    /** Published but never listed: tucked in a `place` on the Desk, or one of a case file's puzzles. */
+    hidden: hiddenPuzzleInsertSchema
+      .pick({ place: true, caseSlug: true, casePosition: true })
+      .optional(),
+  });
 
 type ContentMeta = z.infer<typeof contentMetaSchema>;
 
@@ -37,12 +45,12 @@ export async function upsertPuzzle(
   registry: PuzzleRegistry,
   {
     typeKey,
-    meta: { volume, daily, ...columns },
+    meta: { volume, daily, hidden, ...columns },
     content,
   }: { typeKey: string; meta: ContentMeta; content: unknown },
 ) {
   try {
-    return await writePuzzle(db, registry, typeKey, volume, daily, columns, content);
+    return await writePuzzle(db, registry, typeKey, volume, daily, hidden, columns, content);
   } catch (error) {
     const cause = error instanceof Error && error.cause ? error.cause : error;
     if (isAttemptReferenceViolation(cause)) {
@@ -69,7 +77,8 @@ async function writePuzzle(
   typeKey: string,
   volume: ContentMeta["volume"],
   daily: ContentMeta["daily"],
-  columns: Omit<ContentMeta, "volume" | "daily">,
+  hidden: ContentMeta["hidden"],
+  columns: Omit<ContentMeta, "volume" | "daily" | "hidden">,
   content: unknown,
 ) {
   return db.transaction(async (tx) => {
@@ -135,6 +144,20 @@ async function writePuzzle(
             isNull(dailyPuzzles.generatorVersion),
           ),
         );
+    }
+
+    if (hidden) {
+      const location = {
+        place: hidden.place ?? null,
+        caseSlug: hidden.caseSlug ?? null,
+        casePosition: hidden.casePosition ?? null,
+      };
+      await tx
+        .insert(hiddenPuzzles)
+        .values({ puzzleId, ...location })
+        .onConflictDoUpdate({ target: hiddenPuzzles.puzzleId, set: location });
+    } else if (existing) {
+      await tx.delete(hiddenPuzzles).where(eq(hiddenPuzzles.puzzleId, puzzleId));
     }
 
     await registry[typeKey].upsertContent(tx, puzzleId, content);

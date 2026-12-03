@@ -37,6 +37,31 @@ const fileMetaSchema = contentMetaSchema
       path: ["volumePosition"],
       message: "volumePosition is only allowed when the file names a volume",
     },
+  )
+  .refine(
+    ({ hidden }) =>
+      hidden === undefined || (hidden.place == null) !== (hidden.caseSlug == null),
+    {
+      path: ["hidden"],
+      message:
+        "a hidden puzzle needs a location on the desk: a place, or a caseSlug whose case file lies in one (not both)",
+    },
+  )
+  .refine(
+    ({ hidden }) =>
+      hidden === undefined || (hidden.caseSlug == null) === (hidden.casePosition == null),
+    {
+      path: ["hidden", "casePosition"],
+      message: "casePosition is required with a caseSlug, and only then",
+    },
+  )
+  .refine(
+    ({ hidden, daily, volume }) =>
+      hidden === undefined || (daily === undefined && volume === undefined),
+    {
+      path: ["hidden"],
+      message: "a hidden puzzle cannot be a daily or sit in a volume: both are listed",
+    },
   );
 
 export type ContentMeta = z.infer<typeof fileMetaSchema>;

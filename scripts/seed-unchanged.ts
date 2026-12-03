@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { db as appDb } from "../src/db";
 import { dailyPuzzles, puzzles, volumes } from "../src/db/schema/core";
+import { hiddenPuzzles } from "../src/db/schema/desk";
 import type { PuzzleRegistry } from "../src/puzzles/registry";
 import { londonMidnight } from "../src/utils/london-time";
 import type { ContentFile } from "./content-files";
@@ -34,7 +35,7 @@ export const sameContent = (a: unknown, b: unknown) =>
 
 /**
  * The files whose puzzle is already stored exactly as the seed would write it: the supertype row,
- * the authored daily and, for a type that implements `readContent`, its own and child rows.
+ * the authored daily, its place on the Desk if hidden and, for a type that implements `readContent`, its own and child rows.
  * One batched read for the supertype and one per type, compared in memory, so a stored value that
  * differs in any way leaves its file out and the seed upserts it as before.
  */
@@ -63,10 +64,14 @@ export async function findUnchanged(
           volume: volumes.slug,
           volumePosition: puzzles.volumePosition,
           daily: dailyPuzzles.date,
+          hiddenPlace: hiddenPuzzles.place,
+          caseSlug: hiddenPuzzles.caseSlug,
+          casePosition: hiddenPuzzles.casePosition,
         })
         .from(puzzles)
         .leftJoin(volumes, eq(volumes.id, puzzles.volumeId))
         .leftJoin(dailyPuzzles, eq(dailyPuzzles.puzzleId, puzzles.id))
+        .leftJoin(hiddenPuzzles, eq(hiddenPuzzles.puzzleId, puzzles.id))
         .where(
           and(
             inArray(puzzles.typeKey, typeKeys),
@@ -102,6 +107,9 @@ export async function findUnchanged(
       row.volumePosition ===
         (meta.volume !== undefined ? (meta.volumePosition ?? null) : null) &&
       row.daily === (meta.daily ?? null) &&
+      row.hiddenPlace === (meta.hidden?.place ?? null) &&
+      row.caseSlug === (meta.hidden?.caseSlug ?? null) &&
+      row.casePosition === (meta.hidden?.casePosition ?? null) &&
       sameContent(
         storedContent,
         registry[typeKey].canonicalContent?.(file.content) ?? file.content,

@@ -3,12 +3,20 @@ import { cacheLife, cacheTag } from "next/cache";
 import { and, eq, lte, sql } from "drizzle-orm";
 import { isTrailStep } from "@/config/trail";
 import { db } from "@/db";
-import { puzzles } from "@/db/schema";
+import { hiddenPuzzles, puzzles } from "@/db/schema";
 import { getPuzzleModule } from "@/puzzles/registry";
 
 /** A null `published_at` never compares true, so drafts are excluded too. */
 export const isPublished = (table: typeof puzzles) =>
   lte(table.publishedAt, sql`now()`);
+
+/** Published and not hidden: what the Collection, type pages, quick play, the weekly pair and recommendations may show. A hidden puzzle is reached only from the Desk. */
+export const isListed = (table: typeof puzzles) =>
+  sql`${isPublished(table)} and not exists (select 1 from ${hiddenPuzzles} where ${hiddenPuzzles.puzzleId} = ${table.id})`;
+
+/** The same test in raw SQL, for a query that names the puzzle table `p`. */
+export const notHidden = () =>
+  sql.raw("not exists (select 1 from hidden_puzzles h where h.puzzle_id = p.id)");
 
 const published = isPublished(puzzles);
 

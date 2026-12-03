@@ -14,6 +14,9 @@ import { type PuzzleRegistry, registry as appRegistry } from "../src/puzzles/reg
 import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
 import { reportWordAudit } from "./audit-words";
 import { dailyTypes } from "../src/config/daily-types";
+import { types as lookupTypes } from "../content/lookups";
+import { weekly } from "../content/weekly";
+import { deskFailures, loadDeskContent, verifyDesk } from "./seed-desk";
 import { contentSchema as anagramContent } from "../src/puzzles/anagram/schema";
 import { verifyAnagramSet } from "../src/puzzles/anagram/verify-set";
 import { contentSchema as crosswordContent } from "../src/puzzles/crossword/schema";
@@ -120,6 +123,13 @@ export async function verifyPuzzles(
   const all: ContentFailure[] = [...failures];
   const durations = new Map<string, number>();
   all.push(...dailyConflicts(files));
+  const deskContent = await loadDeskContent(contentDir);
+  all.push(
+    ...deskFailures(deskContent.file, [
+      ...deskContent.failures,
+      ...verifyDesk(deskContent.desk, files, lookupTypes.map(({ key }) => key), weekly),
+    ]),
+  );
   all.push(...verifyAnagrams(files, contentDir).failures);
   for (const {
     typeKey,
@@ -151,7 +161,8 @@ export async function verifyPuzzles(
       });
     }
   }
-  return { checked: files.length + failures.length, failures: all, durations };
+  const deskFile = existsSync(deskContent.file) ? 1 : 0;
+  return { checked: files.length + failures.length + deskFile, failures: all, durations };
 }
 
 /** Re-solves every generated daily diagram stored in the DB and compares it with its stored solution. */
@@ -309,7 +320,7 @@ async function main() {
       `puzzles:verify: ${anagrams.unchecked.length} anagram answers are longer than any word of words.txt, so no second spelling can be ruled out for them: ${anagrams.unchecked.join(", ")}`,
     );
   }
-  console.log(`puzzles:verify: ${checked - failures.length}/${checked} files ok`);
+  console.log(`puzzles:verify: ${checked - new Set(failures.map(({ file }) => file)).size}/${checked} files ok`);
 
   const generated = await verifyGeneratedRows();
   for (const failure of generated.failures) {

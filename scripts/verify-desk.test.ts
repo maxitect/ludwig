@@ -1,0 +1,86 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { registry } from "@/puzzles/registry";
+import { verifyPuzzles } from "./verify-puzzles";
+
+let dir: string;
+
+function caesar(slug: string, hidden?: object) {
+  writeFileSync(
+    path.join(dir, "caesar", `${slug}.ts`),
+    `export const meta = ${JSON.stringify({ slug, title: slug, difficulty: 1, publishedAt: "2026-12-01T00:00:00Z", hidden })};
+meta.publishedAt = new Date(meta.publishedAt);
+export const content = { plaintext: "the quick brown fox jumps over the lazy dog", shift: 3 };
+`,
+  );
+}
+
+function desk(value: object) {
+  writeFileSync(path.join(dir, "desk.ts"), `export const desk = ${JSON.stringify(value)};\n`);
+}
+
+const errors = async () => (await verifyPuzzles(registry, dir)).failures.map(({ slug, error }) => `${slug}: ${error}`);
+
+beforeEach(() => {
+  dir = mkdtempSync(path.join(tmpdir(), "verify-desk-"));
+  mkdirSync(path.join(dir, "caesar"));
+});
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+describe("puzzles:verify on the Desk's content", () => {
+  it("passes hidden puzzles with a place, a case file of them, and locks that name what exists", async () => {
+    caesar("loose", { place: "under-pad" });
+    caesar("filed", { caseSlug: "the-case", casePosition: 1 });
+    caesar("listed");
+    desk({
+      caseFiles: [{ slug: "the-case", title: "The Case", place: "left-top", report: ["It happened."] }],
+      locks: [
+        { place: "left-top", keys: [{ type: "caesar", slug: "loose" }] },
+        { place: "right-top", solveThreshold: 3, puzzles: [{ type: "caesar", slug: "listed" }], types: ["caesar"] },
+      ],
+    });
+    expect(await errors()).toEqual([]);
+  });
+
+  it("fails a hidden puzzle with no location on the desk", async () => {
+    caesar("nowhere", {});
+    expect(await errors()).toEqual([
+      expect.stringMatching(/^nowhere: meta.hidden: a hidden puzzle needs a location on the desk/),
+    ]);
+  });
+
+  it("fails a lock that names a puzzle or a type that does not exist", async () => {
+    caesar("loose", { place: "under-pad" });
+    desk({
+      caseFiles: [],
+      locks: [
+        { place: "left-top", puzzles: [{ type: "caesar", slug: "missing" }] },
+        { place: "right-top", types: ["no-such-type"] },
+      ],
+    });
+    expect(await errors()).toEqual([
+      "desk: lock left-top: puzzle caesar/missing does not exist",
+      "desk: lock right-top: type no-such-type does not exist",
+    ]);
+  });
+
+  it("fails a lock with no condition, a key that is not hidden or is inside its own drawer, and an empty case file", async () => {
+    caesar("listed");
+    caesar("inside", { place: "left-top" });
+    desk({
+      caseFiles: [{ slug: "empty", title: "Empty", place: "left-middle", report: ["Nothing."] }],
+      locks: [
+        { place: "left-top", keys: [{ type: "caesar", slug: "listed" }, { type: "caesar", slug: "inside" }] },
+        { place: "right-top" },
+      ],
+    });
+    expect(await errors()).toEqual([
+      "desk: case file empty: holds no puzzles",
+      "desk: lock left-top: key caesar/listed is not a hidden puzzle",
+      "desk: lock left-top: key caesar/inside is inside the drawer it opens",
+      "desk: lock right-top: names no condition (solveThreshold, puzzles, types or keys)",
+    ]);
+  });
+});

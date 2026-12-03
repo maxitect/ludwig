@@ -146,6 +146,15 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
   ["desk-scene.spec.ts", deskScene],
   ["a11y.spec.ts", deskScene],
   [
+    "desk-drawers.spec.ts",
+    [
+      /^src\/components\/(desk|three)\//,
+      /^src\/lib\/data\/desk(-drawers)?\.ts$/,
+      /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
+      /^content\/desk\.ts$/,
+    ],
+  ],
+  [
     "desk-board.spec.ts",
     [
       /^src\/components\/(desk|three)\//,

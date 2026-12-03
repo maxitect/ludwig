@@ -18,6 +18,8 @@ import { isTrailStep, TRAIL_VOLUME } from "@/config/trail";
 import { getTrailFacts } from "@/lib/data/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
+import { getPuzzleLock, hasUnlocked } from "@/lib/data/desk-drawers";
+import Link from "next/link";
 import { getCurrentUser, getUserChessNotation } from "@/lib/data/user";
 
 export const generateStaticParams = getPuzzleStaticParams;
@@ -29,8 +31,12 @@ export async function generateMetadata({
   params,
 }: PageProps<"/puzzles/[type]/[slug]">): Promise<Metadata> {
   const { type, slug } = await params;
-  const summary = await getPuzzleSummary(type, slug);
+  const [summary, lock] = await Promise.all([
+    getPuzzleSummary(type, slug),
+    getPuzzleLock(type, slug),
+  ]);
   if (!summary) return {};
+  if (lock) return { title: "A locked drawer | Ludwig.", robots: { index: false } };
   return {
     title: `${summary.title} | ${summary.typeName} | Ludwig.`,
     description: `${summary.typeName}: ${summary.title}`,
@@ -76,6 +82,13 @@ async function Solve({
   slug: string;
   summary: NonNullable<Awaited<ReturnType<typeof getPuzzleSummary>>>;
 }) {
+  const lock = await getPuzzleLock(typeKey, slug);
+  if (lock) {
+    const reader = await getCurrentUser();
+    if (!reader || !(await hasUnlocked(reader.id, lock))) {
+      return <LockedDrawer signedIn={reader !== null} next={`/puzzles/${typeKey}/${slug}`} />;
+    }
+  }
   const inTrail = summary.volumeSlug === TRAIL_VOLUME;
   const [play, user, trailFacts] = await Promise.all([
     getPuzzleForPlay(typeKey, slug),
@@ -119,5 +132,31 @@ async function Solve({
       }
       nextLabel={nextLabel}
     />
+  );
+}
+
+const linkClass =
+  "font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+/** A puzzle kept in a locked drawer: nothing of it is sent until the player has opened the drawer on their desk. */
+function LockedDrawer({ signedIn, next }: { signedIn: boolean; next: string }) {
+  return (
+    <section aria-labelledby="locked-drawer" className="paper-sheet flex flex-col gap-3 p-6">
+      <h1 id="locked-drawer" className="font-display text-2xl font-bold tracking-[0.04em] uppercase">
+        A locked drawer
+      </h1>
+      <p>This puzzle is kept in a drawer of the Desk that is still locked.</p>
+      <p>
+        {signedIn ? (
+          <Link href="/" className={linkClass}>
+            Back to your desk
+          </Link>
+        ) : (
+          <Link href={`/sign-in?next=${encodeURIComponent(next)}`} className={linkClass}>
+            Sign in to open your desk
+          </Link>
+        )}
+      </p>
+    </section>
   );
 }

@@ -166,7 +166,7 @@ export function drawPlain(palette: Palette, faces: Faces, label?: string) {
 export function drawLabel(
   palette: Palette,
   faces: Faces,
-  { width, height, lines, band }: { width: number; height: number; lines: { text: string; size: number; y: number }[]; band?: { height: number; text: string } },
+  { width, height, lines, band }: { width: number; height: number; lines: { text: string; size: number; y: number; red?: boolean }[]; band?: { height: number; text: string } },
 ) {
   const { canvas, c } = context(width, height);
   c.fillStyle = palette.sheet.getStyle();
@@ -180,10 +180,100 @@ export function drawLabel(
     c.font = `700 ${band.height * 0.5}px ${faces.display}`;
     c.fillText(band.text, width / 2, band.height * 0.56);
   }
-  c.fillStyle = palette.line.getStyle();
   for (const line of lines) {
+    c.fillStyle = (line.red ? palette.red : palette.line).getStyle();
     c.font = `700 ${line.size}px ${faces.display}`;
     c.fillText(line.text, width / 2, line.y);
   }
+  return canvas;
+}
+
+/** Wraps `text` into lines no wider than `width` in the current font. */
+function wrap(c: CanvasRenderingContext2D, text: string, width: number) {
+  const lines: string[] = [];
+  for (const word of text.split(" ")) {
+    const last = lines.at(-1);
+    if (last !== undefined && c.measureText(`${last} ${word}`).width <= width) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+/**
+ * A case file's front cover, 2 px to the millimetre: manila, a typed paper label with the force, "CASE FILE" and the
+ * title, and a red rubber stamp. Hard edges only.
+ */
+export async function drawFolder(palette: Palette, faces: Faces, { title, number }: { title: string; number: number }) {
+  const [width, height] = [610, 456];
+  await Promise.all([loadFace(700, 44, faces.display), loadFace(500, 20, faces.sans)]);
+  const { canvas, c } = context(width, height);
+  const ink = palette.line.getStyle();
+  const red = palette.red.getStyle();
+  c.fillStyle = palette.sheetShade.getStyle();
+  c.fillRect(0, 0, width, height);
+  const label = { x: 44, y: 48, w: 400, h: 236 };
+  c.fillStyle = palette.sheet.getStyle();
+  c.fillRect(label.x, label.y, label.w, label.h);
+  c.strokeStyle = ink;
+  c.lineWidth = 3;
+  c.strokeRect(label.x, label.y, label.w, label.h);
+  c.fillStyle = ink;
+  c.textBaseline = "top";
+  c.font = `500 20px ${faces.sans}`;
+  c.fillText("CAMBRIDGE CITY POLICE", label.x + 18, label.y + 16);
+  c.font = `700 30px ${faces.display}`;
+  c.fillText(`CASE FILE No. ${number}`, label.x + 18, label.y + 44);
+  c.fillRect(label.x + 18, label.y + 84, label.w - 36, 3);
+  c.font = `700 34px ${faces.display}`;
+  wrap(c, title.toUpperCase(), label.w - 36)
+    .slice(0, 3)
+    .forEach((line, index) => c.fillText(line, label.x + 18, label.y + 100 + index * 40));
+  c.save();
+  c.translate(492, 296);
+  c.rotate(-0.16);
+  c.scale(0.82, 0.82);
+  c.strokeStyle = red;
+  c.lineWidth = 6;
+  c.strokeRect(-118, -40, 236, 80);
+  c.lineWidth = 2;
+  c.strokeRect(-108, -30, 216, 60);
+  c.fillStyle = red;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.font = `700 46px ${faces.display}`;
+  c.fillText("CLOSED", 0, 3);
+  c.restore();
+  return canvas;
+}
+
+/** A note found tucked away: the puzzle's title in the display face and its type, on paper folded once. */
+export async function drawNote(palette: Palette, faces: Faces, { title, typeName }: { title: string; typeName: string }) {
+  const [width, height] = [600, 420];
+  await Promise.all([loadFace(700, 60, faces.display), loadFace(500, 30, faces.sans)]);
+  const { canvas, c } = context(width, height);
+  const ink = palette.line.getStyle();
+  c.fillStyle = palette.sheet.getStyle();
+  c.fillRect(0, 0, width, height);
+  c.strokeStyle = ink;
+  c.lineWidth = 4;
+  c.strokeRect(2, 2, width - 4, height - 4);
+  c.setLineDash([10, 8]);
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(0, height / 2);
+  c.lineTo(width, height / 2);
+  c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = ink;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.font = `700 60px ${faces.display}`;
+  wrap(c, title.toUpperCase(), width - 60)
+    .slice(0, 2)
+    .forEach((line, index, all) => c.fillText(line, width / 2, height * 0.3 + (index - (all.length - 1) / 2) * 64));
+  c.font = `500 30px ${faces.sans}`;
+  c.fillText(typeName, width / 2, height * 0.72);
+  c.fillStyle = palette.red.getStyle();
+  c.fillRect(width / 2 - 40, height * 0.82, 80, 6);
   return canvas;
 }

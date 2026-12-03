@@ -8,7 +8,7 @@ import {
   userTypeActivity,
   userTypeStats,
 } from "@/db/schema";
-import { isPublished } from "@/lib/data/puzzles";
+import { isListed } from "@/lib/data/puzzles";
 import { requireUser } from "@/lib/data/user";
 import {
   recommend,
@@ -24,7 +24,7 @@ async function getCandidates(): Promise<Candidate[]> {
   cacheTag("puzzles");
   const rows = await db.query.puzzles.findMany({
     where: {
-      RAW: (puzzle) => sql`${isPublished(puzzle)}
+      RAW: (puzzle) => sql`${isListed(puzzle)}
         and not exists (select 1 from daily_puzzles d where d.puzzle_id = ${puzzle.id})
         and not exists (select 1 from gear_daily g where g.puzzle_id = ${puzzle.id})
         and not exists (select 1 from weekly_puzzles w where w.puzzle_id = ${puzzle.id})`,

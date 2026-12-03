@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BasicShadowMap,
   type CanvasTexture,
@@ -11,7 +11,7 @@ import {
   Quaternion,
   Vector3,
 } from "three";
-import { DESK, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
+import { DESK, DRAWER_INSIDE, drawerAt, type DrawerDressing, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
 import { fovOf, FrontalRig, type Shot } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
 import { Bishop, paperRamp, Pawn, Pencil, Scaled } from "@/components/three/props";
@@ -19,9 +19,24 @@ import { KeyLight, Room, useWood } from "@/components/three/room";
 import { textureOf } from "@/components/three/rasterise";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
-import { CalendarPad, Casebook, OutTray, PileTab, TAB } from "./desk-props";
-import { BLANK, CASEBOOK, MAX_SHEETS, SHEET, sheetJitter, type Desk, type Hold, type Sheet } from "./model";
-import { drawLabel, drawPlain, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
+import { CalendarPad, CaseFolder, Casebook, FOLDER, FoundNote, OutTray, PileTab, TAB } from "./desk-props";
+import { caseKey, findKey } from "./drawer-list";
+import {
+  BLANK,
+  CASEBOOK,
+  type DeskPlace,
+  DRAWER_OF,
+  type Drawers,
+  MAX_SHEETS,
+  type OpenDrawer,
+  placeOf,
+  SHEET,
+  sheetJitter,
+  type Desk,
+  type Hold,
+  type Sheet,
+} from "./model";
+import { drawFolder, drawLabel, drawNote, drawPlain, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
 
 const HALF = DESK.top.width / 2;
 /** T217's camera: on the centre line, pitched 40 degrees, a 50 mm lens, the whole desk at 0.86 of the frame. */
@@ -31,6 +46,28 @@ const SHOT: Shot = {
   box: { min: [-HALF, 0, -DESK.top.depth / 2], max: [HALF, DESK.height + 0.02, DESK.top.depth / 2 + 0.03] },
   margin: 0.86,
 };
+
+/** T217's drawer view: the camera lowered to 8 degrees, the pedestal fronts filling the frame. */
+const DRAWERS_SHOT: Shot = {
+  pitch: 8,
+  lens: 50,
+  box: { min: [-HALF, PLANES.pedestalBottom - 0.03, PLANES.front], max: [HALF, DESK.height, PLANES.front + 0.05] },
+  margin: 0.9,
+};
+
+/** A drawer slid out: the camera pitches back up to look down into it, framing both pedestals and the slide. */
+const OPEN_SHOT: Shot = {
+  pitch: 36,
+  lens: 50,
+  box: {
+    min: [-HALF, PLANES.pedestalBottom - 0.01, PLANES.front - 0.04],
+    max: [HALF, DESK.height, PLANES.front + DESK.drawer.open + 0.01],
+  },
+  margin: 0.94,
+};
+
+/** The camera's one move, eased: 700 ms, the framing interpolated each frame (T217). */
+const LOOK_MS = 700;
 
 /** Metres per unit of T214's props (its 2.4-unit sheet is a 297 mm sheet). */
 const PROP_UNIT = 0.297 / 2.4;
@@ -61,7 +98,11 @@ const DRESSING = {
   pencil: [0.44, TOP, 0.09],
   pawn: [0.49, TOP, 0.235],
   bishop: [0.6, TOP, 0.22],
+  note: [-0.525, TOP, 0.21],
 } as const satisfies Record<string, [number, number, number]>;
+
+/** The calendar pad pushed back off what lies under it, and how fast it goes. */
+const PAD_SLIDE = { z: -0.015, x: 0.13, rate: 9 } as const;
 
 type Pose = { position: Vector3; quaternion: Quaternion; scale: number };
 const newPose = (): Pose => ({ position: new Vector3(), quaternion: new Quaternion(), scale: 1 });
@@ -117,8 +158,11 @@ type Handlers = {
   onOpen: (pile: number, sheet: number) => void;
   onFollow: (key: string) => void;
   onHover: (on: boolean) => void;
-  /** Where the piles and the held sheets are on screen (`anchorsOf`), for tests and tooling. */
+  /** Where the piles, the drawers and what is open are on screen (`anchorsOf`), for tests and tooling. */
   onAnchors: (anchors: string) => void;
+  onPress: (place: DeskPlace, locked: boolean) => void;
+  onRead: (slug: string) => void;
+  onLook: (view: Drawers["view"]) => void;
 };
 
 const projected = new Vector3();
@@ -130,15 +174,14 @@ const noHit = () => null;
  * screen, as fractions of the canvas (`key:x,y`, space-separated), with the held front sheet's bounds
  * (`held:left,top,right,bottom`). Published when the scene comes to rest.
  */
+const anchorAt = (camera: PerspectiveCamera) => (key: string, point: Vector3) => {
+  point.project(camera);
+  return `${key}:${((point.x + 1) / 2).toFixed(3)},${((1 - point.y) / 2).toFixed(3)}`;
+};
+
 function anchorsOf(desk: Desk, hold: Hold, groups: Map<string, Group>, camera: PerspectiveCamera) {
-  const at = (key: string, point: Vector3) => {
-    point.project(camera);
-    return `${key}:${((point.x + 1) / 2).toFixed(3)},${((1 - point.y) / 2).toFixed(3)}`;
-  };
-  const anchors = [
-    ...desk.piles.map(({ key, x, z }) => at(key, projected.set(x, TOP, z))),
-    at(CASEBOOK, projected.set(DRESSING.casebook[0], TOP + 0.04, DRESSING.casebook[2])),
-  ];
+  const at = anchorAt(camera);
+  const anchors = desk.piles.map(({ key, x, z }) => at(key, projected.set(x, TOP, z)));
   if (hold.pile !== null) {
     const front = hold.fronts[hold.pile];
     const sheet = (key: string, s: number, x: number) => {
@@ -167,7 +210,7 @@ function anchorsOf(desk: Desk, hold: Hold, groups: Map<string, Group>, camera: P
 }
 
 /** Every pile's sheets, posed each frame from the hold: on the desk, or in the hand. Renders only while one moves. */
-function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk; hold: Hold; palette: Palette; textures: Map<string, CanvasTexture>; sharp: Map<string, CanvasTexture>; handlers: Handlers }) {
+function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: { desk: Desk; hold: Hold; palette: Palette; textures: Map<string, CanvasTexture>; sharp: Map<string, CanvasTexture>; handlers: Handlers; anchorsRef: RefObject<string> }) {
   const invalidate = useThree((state) => state.invalidate);
   const groups = useRef(new Map<string, Group>());
   const casts = useRef(new Map<string, Group>());
@@ -175,7 +218,6 @@ function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk;
   const current = useRef(new Map<string, Pose>());
   const casting = useRef(new Map<string, boolean>());
   const target = useMemo(() => newPose(), []);
-  const published = useRef("");
   const holdKey = `${hold.pile}:${hold.fronts.join(",")}`;
 
   useEffect(() => {
@@ -241,13 +283,7 @@ function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk;
       });
     });
     if (moving) state.invalidate();
-    else {
-      const anchors = anchorsOf(desk, hold, groups.current, camera);
-      if (anchors !== published.current) {
-        published.current = anchors;
-        handlers.onAnchors(anchors);
-      }
-    }
+    else anchorsRef.current = anchorsOf(desk, hold, groups.current, camera);
   });
 
   const point = handlers.onHover;
@@ -363,6 +399,35 @@ function useArt(desk: Desk, palette: Palette) {
         "casebook",
         textureOf(drawLabel(palette, faces, { width: 520, height: 190, lines: [{ text: "CASEBOOK", size: 78, y: 100 }] })),
       );
+      made.set(
+        "tag",
+        textureOf(
+          drawLabel(palette, faces, {
+            width: 240,
+            height: 272,
+            lines: [{ text: "LOCKED", size: 58, y: 150, red: true }],
+          }),
+        ),
+      );
+      let number = 0;
+      for (const drawer of desk.drawers) {
+        if (drawer.locked) continue;
+        for (const caseFile of drawer.caseFiles) {
+          number += 1;
+          made.set(caseKey(caseFile.slug), textureOf(await drawFolder(palette, faces, { title: caseFile.title, number })));
+        }
+        for (const sheet of drawer.sheets) {
+          made.set(
+            findKey(sheet.id),
+            textureOf(
+              drawer.place === "under-pad"
+                ? await drawNote(palette, faces, sheet)
+                : await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }),
+            ),
+          );
+        }
+        if (!live) return;
+      }
       if (live) setArt({ palette, textures: made, faces });
     })().catch((error: Error) => {
       if (live) setFailure(error);
@@ -456,12 +521,179 @@ function BlankSheet({ palette, texture, onPress }: { palette: Palette; texture?:
   );
 }
 
-function Scene({ desk, hold, palette, handlers, onReady }: { desk: Desk; hold: Hold; palette: Palette; handlers: Handlers; onReady: () => void }) {
+/** One drawer's things lying on its floor, a little offset so each shows an edge to press: case files under sheets. */
+function DrawerContents({ drawer, open, palette, textures, handlers, items }: { drawer: OpenDrawer; open: boolean; palette: Palette; textures: Map<string, CanvasTexture>; handlers: Handlers; items: RefObject<Map<string, Group>> }) {
+  const things = [
+    ...drawer.caseFiles.map((caseFile) => ({ key: caseKey(caseFile.slug), press: () => handlers.onRead(caseFile.slug), folder: true })),
+    ...drawer.sheets.map((sheet) => ({ key: findKey(sheet.id), press: () => handlers.onFollow(findKey(sheet.id)), folder: false })),
+  ];
+  let rise = 0;
+  return (
+    <group position={[0, DRAWER_INSIDE.floor, DRAWER_INSIDE.front - FOLDER.depth / 2 - 0.035]}>
+      {things.map((thing, index) => {
+        const y = rise;
+        rise += thing.folder ? 2 * FOLDER.board + FOLDER.papers : SHEET.thickness;
+        const { yaw } = sheetJitter(7, index);
+        return (
+          <group
+            key={thing.key}
+            ref={(node) => {
+              if (node && open) items.current.set(thing.key, node);
+              else items.current.delete(thing.key);
+            }}
+            position={[index * 0.004 - (things.length - 1) * 0.002, y, -index * 0.026]}
+            rotation={[0, yaw * 0.4, 0]}
+            onPointerOver={(event) => {
+              event.stopPropagation();
+              handlers.onHover(true);
+            }}
+            onPointerOut={() => handlers.onHover(false)}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (event.delta <= 6) thing.press();
+            }}
+          >
+            {thing.folder ? (
+              <CaseFolder palette={palette} cover={textures.get(thing.key)} position={[0, 0, 0]} />
+            ) : (
+              <group position={[0, SHEET.thickness / 2, 0]}>
+                <Block size={[SHEET.width, SHEET.thickness, SHEET.depth]} colour={palette.sheet} line={palette.line} />
+                {textures.get(thing.key) && (
+                  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, SHEET.thickness / 2 + 0.0002, 0]}>
+                    <planeGeometry args={[SHEET.width, SHEET.depth]} />
+                    <meshToonMaterial map={textures.get(thing.key)} gradientMap={paperRamp()} />
+                  </mesh>
+                )}
+              </group>
+            )}
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+/** The calendar pad, which slides back when pressed to show what was tucked under it. */
+function SlidingPad({ palette, page, open, onPress, onHover }: { palette: Palette; page?: CanvasTexture; open: boolean; onPress: () => void; onHover: (on: boolean) => void }) {
+  const group = useRef<Group>(null);
+  const invalidate = useThree((state) => state.invalidate);
+  const shown = useRef(open ? 1 : 0);
+  useEffect(() => invalidate(), [open, invalidate]);
+  useFrame((_, delta) => {
+    const node = group.current;
+    if (!node) return;
+    const target = open ? 1 : 0;
+    const next = shown.current + (target - shown.current) * Math.min(1, Math.min(delta, 1 / 30) * PAD_SLIDE.rate);
+    shown.current = Math.abs(target - next) < 0.002 ? target : next;
+    node.position.set(DRESSING.pad[0] + PAD_SLIDE.x * shown.current, DRESSING.pad[1], DRESSING.pad[2] + PAD_SLIDE.z * shown.current);
+    if (shown.current !== target) invalidate();
+  });
+  return (
+    <group
+      ref={group}
+      position={[...DRESSING.pad]}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        onHover(true);
+      }}
+      onPointerOut={() => onHover(false)}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.delta <= 6) onPress();
+      }}
+    >
+      <CalendarPad palette={palette} page={page} position={[0, 0, 0]} />
+    </group>
+  );
+}
+
+/** How long the frame loop must stay idle before the scene counts as at rest. */
+const ANCHORS_REST_MS = 250;
+
+/**
+ * Publishes where things are on screen once the frames stop: the piles (from `Piles`), the Casebook, the pad, each
+ * drawer front, and whatever is open. Only once two frames in a row agree (a changed frame asks for one more) and the
+ * demand loop has then drawn nothing for a while, so a moving camera neither re-renders the hero every frame nor
+ * publishes a position it is still passing through, even when a frame stalls mid-move.
+ */
+function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string>; items: RefObject<Map<string, Group>>; drawers: Drawers; onAnchors: (anchors: string) => void }) {
+  const published = useRef("");
+  const previous = useRef("");
+  const timer = useRef(0);
+  const settle = `${drawers.view}:${drawers.open}:${drawers.tried}`;
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    published.current = "";
+    previous.current = "";
+    onAnchors("");
+  }, [settle, onAnchors]);
+  useFrame(({ camera, invalidate }) => {
+    const at = anchorAt(camera as PerspectiveCamera);
+    const list = [
+      piles.current,
+      at(CASEBOOK, projected.set(DRESSING.casebook[0], TOP + 0.04, DRESSING.casebook[2])),
+      at("pad", projected.set(DRESSING.pad[0], TOP + 0.07, DRESSING.pad[2])),
+      ...(Object.entries(DRAWER_OF) as [DeskPlace, readonly [1 | -1, number]][]).map(([place, [side, row]]) => {
+        const [x, y, z] = drawerAt(side, row);
+        return at(`drawer-${place}`, projected.set(x + side * 0.1, y, z + (drawers.open === place ? DESK.drawer.open : 0)));
+      }),
+    ];
+    items.current.forEach((group, key) => {
+      group.updateWorldMatrix(true, false);
+      list.push(at(key, group.localToWorld(projected.set(0, 0, 0))));
+    });
+    const next = list.filter(Boolean).join(" ");
+    window.clearTimeout(timer.current);
+    const still = next === previous.current;
+    previous.current = next;
+    if (!still) {
+      invalidate();
+      return;
+    }
+    timer.current = window.setTimeout(() => {
+      if (next === published.current) return;
+      published.current = next;
+      onAnchors(next);
+    }, ANCHORS_REST_MS);
+  });
+  return null;
+}
+
+function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const art = useArt(desk, palette);
   const sharp = useSharp(desk, hold, palette, art?.faces);
   const invalidate = useThree((state) => state.invalidate);
   const done = Boolean(wood && art);
+  const pileAnchors = useRef("");
+  const items = useRef(new Map<string, Group>());
+  const { onPress, onHover } = handlers;
+  const byPlace = useMemo(() => new Map(desk.drawers.map((drawer) => [drawer.place, drawer])), [desk.drawers]);
+  const textures = art?.textures;
+  const dressing = useCallback(
+    (side: 1 | -1, row: number): DrawerDressing | undefined => {
+      const place = placeOf(side, row);
+      const drawer = place ? byPlace.get(place) : undefined;
+      if (!place || !textures) return undefined;
+      const locked = drawer?.locked ?? false;
+      return {
+        lock: row === 0 && drawer ? (drawer.locked ? "locked" : drawer.keyed ? "keyed" : undefined) : undefined,
+        tag: textures.get("tag"),
+        rattle: drawers.tried === place ? drawers.rattle : 0,
+        onHover,
+        onPress: (event) => {
+          event.stopPropagation();
+          if (event.delta <= 6) onPress(place, locked);
+        },
+        contents:
+          drawer && !drawer.locked ? (
+            <DrawerContents drawer={drawer} open={drawers.open === place} palette={palette} textures={textures} handlers={handlers} items={items} />
+          ) : undefined,
+      };
+    },
+    [byPlace, textures, drawers.tried, drawers.rattle, drawers.open, onHover, onPress, palette, handlers, items],
+  );
 
   useEffect(() => {
     if (!done) return;
@@ -470,14 +702,15 @@ function Scene({ desk, hold, palette, handlers, onReady }: { desk: Desk; hold: H
     return () => cancelAnimationFrame(frame);
   }, [done, invalidate, onReady]);
 
-  if (!wood || !art) return null;
-  const textures = art.textures;
+  if (!wood || !art || !textures) return null;
   const empty = desk.piles.length === 0;
+  const openDrawer = drawers.open ? DRAWER_OF[drawers.open] : undefined;
+  const underPad = byPlace.get("under-pad");
   return (
     <>
       <KeyLight />
       <Room palette={palette} />
-      <MidCenturyDesk palette={palette} wood={wood} open={null} />
+      <MidCenturyDesk palette={palette} wood={wood} open={openDrawer ?? null} dressing={dressing} />
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, TOP + 0.0001, 0]}
@@ -498,7 +731,41 @@ function Scene({ desk, hold, palette, handlers, onReady }: { desk: Desk; hold: H
           if (event.delta <= 6) handlers.onFollow(CASEBOOK);
         }}
       />
-      <CalendarPad palette={palette} page={textures.get("pad")} position={[...DRESSING.pad]} />
+      <SlidingPad
+        palette={palette}
+        page={textures.get("pad")}
+        open={drawers.open === "under-pad"}
+        onPress={() => onPress("under-pad", false)}
+        onHover={onHover}
+      />
+      {underPad && !underPad.locked && underPad.sheets[0] && (
+        <group
+          ref={(node) => {
+            const key = findKey(underPad.sheets[0].id);
+            if (node && drawers.open === "under-pad") items.current.set(key, node);
+            else items.current.delete(key);
+          }}
+          onPointerOver={(event) => {
+            event.stopPropagation();
+            onHover(true);
+          }}
+          position={[...DRESSING.note]}
+          rotation={[0, 0.22, 0]}
+          onPointerOut={() => onHover(false)}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (event.delta > 6) return;
+            if (drawers.open === "under-pad") handlers.onFollow(findKey(underPad.sheets[0].id));
+            else onPress("under-pad", false);
+          }}
+        >
+          <FoundNote
+            palette={palette}
+            face={textures.get(findKey(underPad.sheets[0].id))}
+            position={[0, 0, 0]}
+          />
+        </group>
+      )}
       <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
       <Scaled by={PROP_UNIT * 0.6} position={[...DRESSING.pawn]}>
         <Pawn palette={palette} position={[0, 0, 0]} />
@@ -513,9 +780,11 @@ function Scene({ desk, hold, palette, handlers, onReady }: { desk: Desk; hold: H
           <Scaled by={PROP_UNIT * 0.95} position={[...DRESSING.pencil]}>
             <Pencil palette={palette} position={[0, 0, 0]} />
           </Scaled>
-          <Piles desk={desk} hold={hold} palette={palette} textures={textures} sharp={sharp} handlers={handlers} />
+          <Piles desk={desk} hold={hold} palette={palette} textures={textures} sharp={sharp} handlers={handlers} anchorsRef={pileAnchors} />
         </>
       )}
+      {/* Last, so its frame callback reads the piles' anchors after they are posed. */}
+      <Anchors piles={pileAnchors} items={items} drawers={drawers} onAnchors={handlers.onAnchors} />
     </>
   );
 }
@@ -524,17 +793,20 @@ function Scene({ desk, hold, palette, handlers, onReady }: { desk: Desk; hold: H
 export default function DeskCanvas({
   desk,
   hold,
+  drawers,
   onReady,
   onFailed,
   ...handlers
 }: Handlers & {
   desk: Desk;
   hold: Hold;
+  drawers: Drawers;
   onReady: () => void;
   onFailed: () => void;
 }) {
   const palette = usePalette();
   if (!palette) return null;
+  const shot = drawers.view === "desk" ? SHOT : drawers.open && drawers.open !== "under-pad" ? OPEN_SHOT : DRAWERS_SHOT;
   return (
     <Canvas
       flat
@@ -545,13 +817,16 @@ export default function DeskCanvas({
       camera={{ fov: fovOf(SHOT.lens), position: [0, 2, 3], near: 0.05, far: 40 }}
       style={{ position: "absolute", inset: 0 }}
       raycaster={{ params: { Line: { threshold: 0.001 }, Points: { threshold: 0.001 }, Mesh: {}, LOD: {}, Sprite: {} } }}
-      onPointerMissed={() => handlers.onPutDown()}
+      onPointerMissed={() => {
+        handlers.onPutDown();
+        if (drawers.open || drawers.tried) handlers.onLook(drawers.view);
+      }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener("webglcontextlost", onFailed);
       }}
     >
-      <FrontalRig shot={SHOT} duration={0}>
-        <Scene desk={desk} hold={hold} palette={palette} handlers={handlers} onReady={onReady} />
+      <FrontalRig shot={shot} duration={LOOK_MS}>
+        <Scene desk={desk} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} />
       </FrontalRig>
     </Canvas>
   );

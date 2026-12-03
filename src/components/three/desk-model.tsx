@@ -1,21 +1,25 @@
 "use client";
 
-import { useFrame, useThree } from "@react-three/fiber";
-import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import {
   BackSide,
   BoxGeometry,
-  type BufferGeometry,
+  BufferGeometry,
+  type CanvasTexture,
+  CylinderGeometry,
   EdgesGeometry,
   ExtrudeGeometry,
   type Group,
   type Material,
   Path,
   Shape,
+  TorusGeometry,
+  Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Palette } from "./palette";
-import { hullGeometry, OUTLINE_PX } from "./props";
+import { hullGeometry, Inked, OUTLINE_PX, paperRamp } from "./props";
 import { toonGradient } from "./solid";
 import { AXIS, grainUV } from "./wood";
 import { useZoom } from "./zoom";
@@ -59,6 +63,37 @@ const FRONT = {
   width: OPENING.width - 2 * D.gap,
   height: (OPENING.height - 4 * D.gap) / 3,
 } as const;
+
+/** Where a drawer's front face sits in desk space, its centre: `side` -1 is the left pedestal, `row` 0 the top drawer. */
+export function drawerAt(side: 1 | -1, row: number) {
+  return [
+    side * PLANES.pedestalX,
+    PLANES.pedestalTop - P.panel - D.gap - FRONT.height / 2 - row * (FRONT.height + D.gap),
+    PLANES.front,
+  ] as const;
+}
+
+/** Inside a drawer, from the centre of its front face: the floor's height, the clear width and where the box begins. */
+export const DRAWER_INSIDE = {
+  floor: -FRONT.height / 2 + 0.012,
+  width: FRONT.width - 0.024 - 2 * D.side,
+  front: -D.front - D.side,
+  frontHeight: FRONT.height,
+  frontWidth: FRONT.width,
+} as const;
+
+/**
+ * What one drawer carries beyond its wood: a lock on a top drawer (`locked` hangs a tag from the keyhole, `keyed` leaves
+ * the key in it), a counter that rattles it once per change, a press handler and the things lying inside it.
+ */
+export type DrawerDressing = {
+  lock?: "locked" | "keyed";
+  tag?: CanvasTexture;
+  rattle?: number;
+  onPress?: (event: ThreeEvent<MouseEvent>) => void;
+  onHover?: (on: boolean) => void;
+  contents?: ReactNode;
+};
 
 export const Kit = createContext<{ wood: [Material, Material]; palette: Palette } | null>(null);
 
@@ -223,8 +258,20 @@ function keyholeGeometry() {
   return new ExtrudeGeometry(shape, { depth: 0.0003, bevelEnabled: false, curveSegments: 16 });
 }
 
+const RATTLE = { seconds: 0.4, travel: 0.006, shakes: 3 } as const;
+
 /** A drawer: front, pull, escutcheon (`keyhole` gives its side), and a box behind with sides, back and bottom. */
-function Drawer({ at, keyhole, open }: { at: readonly [number, number, number]; keyhole?: 1 | -1; open: number }) {
+function Drawer({
+  at,
+  keyhole,
+  open,
+  dressing,
+}: {
+  at: readonly [number, number, number];
+  keyhole?: 1 | -1;
+  open: number;
+  dressing?: DrawerDressing;
+}) {
   const { palette } = useKit();
   const group = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
@@ -242,20 +289,41 @@ function Drawer({ at, keyhole, open }: { at: readonly [number, number, number]; 
   const boxY = -h / 2 + 0.006 + boxH / 2;
   const target = open * D.open;
   const shown = useRef(target);
+  const rattle = dressing?.rattle ?? 0;
+  const rattled = useRef({ count: rattle, at: -Infinity });
   useEffect(() => invalidate(), [target, invalidate]);
+  useEffect(() => {
+    if (rattle === rattled.current.count) return;
+    rattled.current = { count: rattle, at: performance.now() };
+    invalidate();
+  }, [rattle, invalidate]);
   useFrame((_, delta) => {
     const node = group.current;
     if (!node) return;
     const next = shown.current + (target - shown.current) * Math.min(1, Math.min(delta, MAX_STEP) * 9);
     shown.current = Math.abs(target - next) < 0.0005 ? target : next;
-    node.position.z = at[2] + shown.current;
-    if (shown.current !== target) invalidate();
+    const t = (performance.now() - rattled.current.at) / 1000 / RATTLE.seconds;
+    const shake = t >= 0 && t < 1 ? RATTLE.travel * Math.abs(Math.sin(t * Math.PI * RATTLE.shakes)) * (1 - t) : 0;
+    node.position.z = at[2] + shown.current + shake;
+    if (shown.current !== target || shake !== 0) invalidate();
   });
   const side = (x: number) => [x, boxY, -D.front - D.length / 2] as const;
   return (
     <group ref={group} position={at as [number, number, number]}>
-      <Part geometry={front} />
-      <Part geometry={pullFloor} hull={false} />
+      <group
+        onClick={dressing?.onPress}
+        onPointerOver={
+          dressing?.onHover &&
+          ((event) => {
+            event.stopPropagation();
+            dressing.onHover?.(true);
+          })
+        }
+        onPointerOut={dressing?.onHover && (() => dressing.onHover?.(false))}
+      >
+        <Part geometry={front} />
+        <Part geometry={pullFloor} hull={false} />
+      </group>
       <Board size={[D.side, boxH, D.length]} at={side(-w / 2 + 0.012 + D.side / 2)} grain="z" crease={false} />
       <Board size={[D.side, boxH, D.length]} at={side(w / 2 - 0.012 - D.side / 2)} grain="z" crease={false} />
       <Board size={[w - 0.024 - 2 * D.side, boxH, D.side]} at={[0, boxY, -D.front - D.length + D.side / 2]} grain="x" crease={false} />
@@ -272,14 +340,90 @@ function Drawer({ at, keyhole, open }: { at: readonly [number, number, number]; 
           <mesh geometry={key} position={[0, 0, 0.0021]}>
             <meshBasicMaterial color={palette.line} />
           </mesh>
+          {dressing?.lock === "keyed" && <Key palette={palette} />}
+          {dressing?.lock === "locked" && <Tag palette={palette} label={dressing.tag} />}
         </group>
       )}
+      {dressing?.contents}
+    </group>
+  );
+}
+
+/** A small steel key left in an open lock: the shank in the keyhole and the bow standing out towards the player. */
+function Key({ palette }: { palette: Palette }) {
+  const parts = useMemo(
+    () => ({
+      shank: new CylinderGeometry(0.0021, 0.0021, 0.018, 12).rotateX(Math.PI / 2).translate(0, 0.002, 0.009),
+      collar: new CylinderGeometry(0.0034, 0.0034, 0.003, 16).rotateX(Math.PI / 2).translate(0, 0.002, 0.0175),
+      bow: new TorusGeometry(0.0082, 0.002, 10, 32).translate(0, 0.0125, 0.0185),
+    }),
+    [],
+  );
+  useEffect(() => () => Object.values(parts).forEach((geometry) => geometry.dispose()), [parts]);
+  const common = { colour: palette.sheetShade, line: palette.line, receive: false, cast: false, outline: "hull" as const };
+  return (
+    <group>
+      <Inked {...common} geometry={parts.shank} />
+      <Inked {...common} geometry={parts.collar} />
+      <Inked {...common} geometry={parts.bow} />
+    </group>
+  );
+}
+
+const TAG = { width: 0.04, height: 0.05, thickness: 0.0006, drop: 0.007, cut: 0.009 } as const;
+
+/** A paper luggage tag tied to a locked drawer's keyhole, printed `LOCKED`: the lock is seen before it is tried. */
+function Tag({ palette, label }: { palette: Palette; label?: CanvasTexture }) {
+  const { width: w, height: h, thickness: t, drop, cut } = TAG;
+  const parts = useMemo(() => {
+    const shape = new Shape();
+    shape.moveTo(-w / 2, -h);
+    shape.lineTo(w / 2, -h);
+    shape.lineTo(w / 2, -cut);
+    shape.lineTo(w / 2 - cut, 0);
+    shape.lineTo(-w / 2 + cut, 0);
+    shape.lineTo(-w / 2, -cut);
+    shape.closePath();
+    shape.holes.push(new Path().absarc(0, -0.006, 0.0022, 0, Math.PI * 2, true));
+    const body = new ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 12 });
+    const knot = new Vector3(-0.002, -drop * 0.55, 0.0026);
+    const string = new BufferGeometry().setFromPoints([
+      new Vector3(0, -0.006, 0.0022),
+      knot,
+      knot,
+      new Vector3(0, -drop - 0.006 + 0.0015, t + 0.0012),
+    ]);
+    return { body, string };
+  }, [w, h, t, drop, cut]);
+  useEffect(() => () => Object.values(parts).forEach((geometry) => geometry.dispose()), [parts]);
+  return (
+    <group>
+      <lineSegments geometry={parts.string}>
+        <lineBasicMaterial color={palette.line} />
+      </lineSegments>
+      <group position={[0, -drop, 0.0016]} rotation={[0, 0, 0.07]}>
+        <Inked geometry={parts.body} colour={palette.sheet} line={palette.line} outline="edges" receive={false} ramp={paperRamp()} />
+        {label && (
+          <mesh position={[0, -h / 2 - 0.004, t + 0.0002]}>
+            <planeGeometry args={[w - 0.004, h - 0.016]} />
+            <meshToonMaterial map={label} gradientMap={paperRamp()} />
+          </mesh>
+        )}
+      </group>
     </group>
   );
 }
 
 /** One pedestal: a five-board case, a dark cavity behind the drawers (the gaps read as ink), three drawers. `side` is -1 left, 1 right. */
-function Pedestal({ side, open }: { side: 1 | -1; open: number | null }) {
+function Pedestal({
+  side,
+  open,
+  dressing,
+}: {
+  side: 1 | -1;
+  open: number | null;
+  dressing?: (side: 1 | -1, row: number) => DrawerDressing | undefined;
+}) {
   const { palette } = useKit();
   const x = side * PLANES.pedestalX;
   const top = PLANES.pedestalTop;
@@ -301,9 +445,10 @@ function Pedestal({ side, open }: { side: 1 | -1; open: number | null }) {
       {[0, 1, 2].map((row) => (
         <Drawer
           key={row}
-          at={[x, top - c - D.gap - FRONT.height / 2 - row * (FRONT.height + D.gap), PLANES.front]}
+          at={drawerAt(side, row)}
           keyhole={row === 0 ? (-side as 1 | -1) : undefined}
           open={open === row ? 1 : 0}
+          dressing={dressing?.(side, row)}
         />
       ))}
     </group>
@@ -352,15 +497,17 @@ function LegPair({ side }: { side: 1 | -1 }) {
   );
 }
 
-/** The whole desk. `open` slides one drawer out: `[pedestal side, row]`. */
+/** The whole desk. `open` slides one drawer out: `[pedestal side, row]`; `dressing` adds locks, presses and contents. */
 export function MidCenturyDesk({
   palette,
   wood,
   open,
+  dressing,
 }: {
   palette: Palette;
   wood: [Material, Material];
   open: readonly [side: 1 | -1, row: number] | null;
+  dressing?: (side: 1 | -1, row: number) => DrawerDressing | undefined;
 }) {
   const kit = useMemo(() => ({ wood, palette }), [wood, palette]);
   const railY = PLANES.underTop - DESK.gap / 2;
@@ -391,7 +538,7 @@ export function MidCenturyDesk({
       />
       {([-1, 1] as const).map((side) => (
         <group key={side}>
-          <Pedestal side={side} open={open && open[0] === side ? open[1] : null} />
+          <Pedestal side={side} open={open && open[0] === side ? open[1] : null} dressing={dressing} />
           <LegPair side={side} />
         </group>
       ))}

@@ -3,8 +3,14 @@ import type { getDesk } from "@/lib/data/desk";
 type DeskData = Awaited<ReturnType<typeof getDesk>>;
 export type DeskInput = Pick<
   DeskData,
-  "continuing" | "today" | "week" | "recommended" | "stats"
+  "continuing" | "today" | "week" | "recommended" | "stats" | "drawers"
 >;
+
+/** One place on the Desk as the server sent it: a locked drawer carries its message and nothing else. */
+export type Drawer = DeskData["drawers"][number];
+export type DeskPlace = Drawer["place"];
+export type OpenDrawer = Extract<Drawer, { locked: false }>;
+export type CaseFile = OpenDrawer["caseFiles"][number];
 
 /** The most sheets a pile or the out-tray draws on the desk, however many it holds. */
 export const MAX_SHEETS = 14;
@@ -45,6 +51,7 @@ export type Pile = {
 
 export type Desk = {
   piles: Pile[];
+  drawers: Drawer[];
   /** Sheets in the out-tray: the solved count, capped. */
   tray: number;
   solved: number;
@@ -124,6 +131,7 @@ export function deskLayout(input: DeskInput): Desk {
       x: slots[index][0],
       z: slots[index][1],
     })),
+    drawers: input.drawers,
     tray: Math.min(input.stats.total, MAX_SHEETS),
     solved: input.stats.total,
     streak: input.stats.currentStreak,
@@ -197,5 +205,75 @@ export function holdReducer(state: Hold, action: HoldAction): Hold {
       return step(-1);
     case "putDown":
       return state.pile === null ? state : { ...state, pile: null };
+  }
+}
+
+/** Each drawer's pedestal (-1 left, 1 right) and row (0 the top); the calendar pad is not a drawer. */
+export const DRAWER_OF: Partial<Record<DeskPlace, readonly [side: 1 | -1, row: number]>> = {
+  "left-top": [-1, 0],
+  "left-middle": [-1, 1],
+  "left-bottom": [-1, 2],
+  "right-top": [1, 0],
+  "right-middle": [1, 1],
+  "right-bottom": [1, 2],
+};
+
+export const PLACE_NAMES: Record<DeskPlace, string> = {
+  "left-top": "Left top drawer",
+  "left-middle": "Left middle drawer",
+  "left-bottom": "Left bottom drawer",
+  "right-top": "Right top drawer",
+  "right-middle": "Right middle drawer",
+  "right-bottom": "Right bottom drawer",
+  "under-pad": "Under the calendar pad",
+};
+
+export const placeOf = (side: 1 | -1, row: number) =>
+  (Object.keys(DRAWER_OF) as DeskPlace[]).find((place) => {
+    const at = DRAWER_OF[place];
+    return at?.[0] === side && at[1] === row;
+  }) ?? null;
+
+/**
+ * Where the camera looks and what is open: the desk top, or lowered to the drawers; at most one place open (a drawer
+ * slid out, or the calendar pad lifted); the locked drawer last tried, rattled once per try; the case file being read.
+ */
+export type Drawers = {
+  view: "desk" | "drawers";
+  open: DeskPlace | null;
+  tried: DeskPlace | null;
+  rattle: number;
+  reading: string | null;
+};
+
+export type DrawersAction =
+  | { type: "look"; view: Drawers["view"] }
+  | { type: "press"; place: DeskPlace; locked: boolean }
+  | { type: "read"; slug: string }
+  | { type: "back" };
+
+export const initialDrawers: Drawers = { view: "desk", open: null, tried: null, rattle: 0, reading: null };
+
+export function drawersReducer(state: Drawers, action: DrawersAction): Drawers {
+  switch (action.type) {
+    case "look":
+      return state.view === action.view && state.open === null && state.tried === null
+        ? state
+        : { ...state, view: action.view, open: null, tried: null, reading: null };
+    case "press": {
+      if (action.place === "under-pad") {
+        return { ...state, view: "desk", open: state.open === "under-pad" ? null : "under-pad", tried: null };
+      }
+      if (action.locked) {
+        return { ...state, view: "drawers", open: null, tried: action.place, rattle: state.rattle + 1 };
+      }
+      return { ...state, view: "drawers", open: state.open === action.place ? null : action.place, tried: null };
+    }
+    case "read":
+      return { ...state, reading: action.slug };
+    case "back":
+      if (state.reading) return { ...state, reading: null };
+      if (state.open || state.tried) return { ...state, open: null, tried: null };
+      return state.view === "drawers" ? { ...state, view: "desk" } : state;
   }
 }

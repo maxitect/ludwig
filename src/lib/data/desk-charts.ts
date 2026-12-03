@@ -1,6 +1,7 @@
 import "server-only";
 import { asc, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { notHidden } from "@/lib/data/puzzles";
 import {
   userDailySolves,
   userDifficultyStats,
@@ -59,7 +60,7 @@ export async function getDeskCharts(
             select count(*)::integer
             from puzzles p
             join puzzle_types t on t.key = p.type_key
-            where t.category_key = c.key and p.published_at <= now()
+            where t.category_key = c.key and p.published_at <= now() and ${notHidden()}
           ) as published,
           coalesce(s.solves, 0)::integer as solved,
           s.median_duration_ms as "medianDurationMs"

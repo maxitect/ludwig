@@ -30,6 +30,7 @@ import {
 } from "./content-files";
 import { findUnchanged } from "./seed-unchanged";
 import { seedBookTexts } from "./seed-book-texts";
+import { loadDeskContent, seedCaseFiles, seedLocks } from "./seed-desk";
 import { seedPictogramGlyphs } from "./seed-pictogram-glyphs";
 import { readDictionaryFile } from "../src/puzzles/word-ladder/dictionary";
 import { seedWeekly } from "./seed-weekly";
@@ -190,6 +191,8 @@ export async function seed({
     ]),
   );
 
+  const deskContent = await loadDeskContent(contentDir);
+  if (!deskContent.failures.length) await seedCaseFiles(db, deskContent.desk);
   await moveAuthoredDailies(db, files);
   const unchanged = await findUnchanged(db, registry, files);
   for (const contentFile of files) {
@@ -289,7 +292,12 @@ export async function seed({
     for (const { typeKey } of removed) types[typeKey].removed += 1;
   }
 
+  const deskSummary = deskContent.failures.length
+    ? { locks: 0, failures: deskContent.failures }
+    : await seedLocks(db, deskContent.desk);
+
   return {
+    desk: deskSummary,
     lookups: { ...lookupSummary, pictogramGlyphs: glyphSummary },
     bookTexts: bookTextSummary,
     words: wordSummary,
@@ -380,6 +388,8 @@ async function main() {
         `FAIL removal not confirmed, nothing removed. Puzzles with no content file have attempts:\n${describePending(summary.blockedRemovals)}\nSet SEED_CONFIRM_REMOVE to a comma-separated list of <type>/<slug>, or all, to confirm.`,
       );
     }
+    console.log(`desk: ${summary.desk.locks} locks`);
+    for (const failure of summary.desk.failures) console.error(`FAIL content/desk.ts: ${failure}`);
     const weeklySummary = await seedWeekly(db, weekly);
     console.log(`weekly: ${weeklySummary.weeks} weeks`);
     for (const failure of weeklySummary.failures) {
@@ -390,6 +400,7 @@ async function main() {
       summary.bookTexts.failures.length ||
       summary.words.failures.length ||
       summary.blockedRemovals.length ||
+      summary.desk.failures.length ||
       weeklySummary.failures.length
         ? 1
         : 0;

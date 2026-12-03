@@ -53,6 +53,7 @@ Every type in `src/puzzles/<type>/` has the same shape. Use `/new-puzzle-type` t
 ## Content
 
 - Each curated puzzle is a file in `content/<type>/<slug>.ts` exporting `{ meta, content }`, typed by `contentSchema`.
+- A hidden puzzle (`meta.hidden`, SPEC §4.6) is published but never listed. Any query that lists puzzles to players filters with `isListed` (`src/lib/data/puzzles.ts`), never `isPublished` alone; a solve page and a payload read `isPublished`, so a hidden puzzle still opens from the Desk.
 - Never insert content into the DB by hand. `pnpm db:seed` writes the supertype, subtype and children in one transaction.
 - All clues and positions must be original. Don't copy Guardian clues or published retro problems.
 

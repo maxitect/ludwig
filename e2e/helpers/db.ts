@@ -620,6 +620,7 @@ export async function seedAttemptsFor(
            from "user" u,
                 (select id from puzzles p
                   where p.type_key = $2 and p.published_at <= now()
+                    and not exists (select 1 from hidden_puzzles h where h.puzzle_id = p.id)
                     and not exists (select 1 from daily_puzzles d where d.puzzle_id = p.id)
                     and not exists (select 1 from gear_daily g where g.puzzle_id = p.id)
                     and not exists (select 1 from weekly_puzzles w where w.puzzle_id = p.id)
@@ -743,7 +744,7 @@ export type PublishedPuzzleRow = {
   isNew: boolean;
 };
 
-/** Every published puzzle with the database's own reading of the New rule: within 14 × 24 hours of now, never a daily. */
+/** Every listed puzzle (published, not hidden on the Desk) with the database's own reading of the New rule: within 14 × 24 hours of now, never a daily. */
 export async function publishedPuzzles() {
   const pool = new Pool({
     connectionString: verifyFullSsl(process.env.DATABASE_URL!),
@@ -757,7 +758,8 @@ export async function publishedPuzzles() {
          from puzzles p
          left join daily_puzzles d on d.puzzle_id = p.id
          left join gear_daily g on g.puzzle_id = p.id
-        where p.published_at <= now()`,
+        where p.published_at <= now()
+          and not exists (select 1 from hidden_puzzles h where h.puzzle_id = p.id)`,
     );
     return rows;
   } finally {

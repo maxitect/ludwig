@@ -1,14 +1,14 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { isPublished } from "./puzzles";
+import { isListed } from "./puzzles";
 
 export async function getReverseChessHub() {
   "use cache";
   cacheLife("hours");
   cacheTag("puzzles");
   const rows = await db.query.puzzles.findMany({
-    where: { typeKey: "reverse-chess", RAW: isPublished },
+    where: { typeKey: "reverse-chess", RAW: isListed },
     columns: { id: true, slug: true, title: true, difficulty: true },
     orderBy: { difficulty: "asc", title: "asc" },
     with: {

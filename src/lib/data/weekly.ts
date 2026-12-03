@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { isPublished } from "./puzzles";
+import { isListed } from "./puzzles";
 
 /** Weeks up to and including `currentWeekStart`, newest first, with only published puzzles. */
 export async function getWeeklySchedule(currentWeekStart: string) {
@@ -21,7 +21,7 @@ export async function getWeeklySchedule(currentWeekStart: string) {
           title: true,
           difficulty: true,
         },
-        where: { RAW: isPublished },
+        where: { RAW: isListed },
         with: { type: { columns: { name: true } } },
       },
     },

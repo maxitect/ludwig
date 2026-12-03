@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { TrailCard } from "@/components/trail/trail-card";
 import {
   compactCardClass,
@@ -83,37 +84,58 @@ const pileShelfClass = "scene:hidden";
 function Shelf({
   id,
   title,
+  action,
   className,
   children,
 }: {
   id: string;
   title: string;
+  action?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-4", className)}>
-      <h2 id={id} className={headingClass}>
-        {title}
-      </h2>
+      <div className="flex items-end gap-3 border-b-2 border-border pb-1">
+        <h2 id={id} className={cn(headingClass, "flex-1 border-b-0 pb-0")}>
+          {title}
+        </h2>
+        {action}
+      </div>
       {children}
     </section>
   );
 }
 
+function PlayAnything() {
+  return (
+    <Link href="/play" prefetch={false} className={buttonVariants({ size: "sm" })}>
+      Play anything
+    </Link>
+  );
+}
+
 function ContinueShelf({ continuing }: { continuing: DeskData["continuing"] }) {
   return (
-    <Shelf id="continue" title="Continue" className={pileShelfClass}>
+    <Shelf
+      id="continue"
+      title="Continue"
+      className={pileShelfClass}
+      action={continuing.length > 0 ? <PlayAnything /> : undefined}
+    >
       {continuing.length === 0 ? (
         <div className="flex flex-col items-start gap-3">
           <Walker />
           <p>Nothing in progress. Start a puzzle and it will wait here.</p>
-          <Link
-            href="/puzzles"
-            className="font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Open the Collection
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <PlayAnything />
+            <Link
+              href="/puzzles"
+              className="font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Open the Collection
+            </Link>
+          </div>
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

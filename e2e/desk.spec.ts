@@ -25,6 +25,11 @@ test("the Desk lists an unfinished puzzle until it is solved", async ({
     page.getByRole("heading", { name: "Continue", level: 2 }),
   ).toBeVisible();
   await expect(page.getByText("Nothing in progress")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Continue" })
+      .getByRole("link", { name: "Play anything" }),
+  ).toBeVisible();
 
   await openPuzzle(page, anagram);
   const saved = page.waitForResponse(
@@ -40,6 +45,11 @@ test("the Desk lists an unfinished puzzle until it is solved", async ({
     continuing.getByRole("link", { name: anagram.title }),
   ).toBeVisible();
   await expect(continuing.locator(".paper-sheet svg")).toBeVisible();
+  await expect(
+    continuing
+      .locator("div:has(> h2)")
+      .getByRole("link", { name: "Play anything" }),
+  ).toBeVisible();
 
   await page.goto(`/puzzles/${anagram.typeKey}/${anagram.slug}`);
   await hydrated(page.getByRole("group", { name: "Anagram", exact: true }));

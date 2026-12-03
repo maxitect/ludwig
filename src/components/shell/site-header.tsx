@@ -4,6 +4,7 @@ import { UserSlot } from "@/components/auth/user-slot";
 import { Walker, Wordmark } from "@/components/brand";
 import { navLinks, trailNavLink } from "@/config/nav";
 import { isTrailTeaserOpen } from "@/lib/data/trail";
+import { buttonVariants } from "@/components/ui/button";
 import { MobileNav } from "./mobile-nav";
 
 export async function SiteHeader({
@@ -38,6 +39,13 @@ export async function SiteHeader({
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-3 lg:ml-0">
+        <Link
+          href="/play"
+          prefetch={false}
+          className={buttonVariants({ size: "sm" })}
+        >
+          Play
+        </Link>
         <div className="flex min-w-28 items-center justify-end self-stretch touch:min-h-11">
           <Suspense fallback={<Walker className="h-8! w-28!" />}>
             <UserSlot />

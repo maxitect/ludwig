@@ -36,7 +36,7 @@ test("the header Play button is in the bar on every page and starts a puzzle", a
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  for (const path of ["/puzzles", "/this-week", "/about"]) {
+  for (const path of ["/", "/puzzles", "/this-week", "/about"]) {
     await page.goto(path);
     await expect(headerPlay(page)).toBeVisible();
     await expectNoOverlap(page);
@@ -48,9 +48,13 @@ test("the header Play button is in the bar on every page and starts a puzzle", a
 
 test("the header Play button is there signed in too", async ({ page }) => {
   await signUp(page, uniqueEmail("play-header"));
-  await page.goto("/about");
-  await expect(headerPlay(page)).toBeVisible();
-  await expectNoOverlap(page);
+  for (const path of ["/", "/puzzles", "/this-week", "/about"]) {
+    await page.goto(path);
+    await expect(headerPlay(page)).toBeVisible();
+    await expectNoOverlap(page);
+  }
+  await headerPlay(page).click();
+  await page.waitForURL(SOLVE_URL);
 });
 
 test("the Collection offers Play anything and every kind before the categories", async ({
@@ -111,6 +115,6 @@ test("no link to /play is prefetched", async ({ page }) => {
     requests.push(new URL(request.url()).pathname),
   );
   await page.goto("/puzzles");
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(5000);
   expect(requests.filter((path) => path.startsWith("/play"))).toEqual([]);
 });

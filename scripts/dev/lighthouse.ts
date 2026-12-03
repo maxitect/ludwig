@@ -73,7 +73,42 @@ const settings = {
 
 type Run = { performance: number; accessibility: number; cls: number; report: string };
 
-async function measure(port: number, url: string, signedIn = false): Promise<Run> {
+/** Sends one browser-level DevTools command to the Chrome on `port`. */
+async function devtools(port: number, method: string, params: Record<string, unknown>) {
+  const version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+  const socket = new WebSocket(String(version.webSocketDebuggerUrl));
+  await new Promise<void>((resolve, reject) => {
+    socket.onopen = () => socket.send(JSON.stringify({ id: 1, method, params }));
+    socket.onmessage = (event) => {
+      const reply = JSON.parse(String(event.data));
+      if (reply.id !== 1) return;
+      if (reply.error) reject(new Error(`${method}: ${reply.error.message}`));
+      else resolve();
+    };
+    socket.onerror = () => reject(new Error(`${method}: no DevTools connection`));
+  });
+  socket.close();
+}
+
+/**
+ * Signs the browser in or out. Chrome drops a `Cookie` passed as an extra header, so the session goes into its
+ * cookie store, and comes out again before the next page so the public pages stay signed out.
+ */
+async function setSession(port: number, cookieHeader: string | null) {
+  await devtools(port, "Storage.clearCookies", {});
+  if (!cookieHeader) return;
+  const cookies = cookieHeader
+    .split(";")
+    .map((pair) => pair.trim())
+    .filter(Boolean)
+    .map((pair) => {
+      const at = pair.indexOf("=");
+      return { name: pair.slice(0, at), value: pair.slice(at + 1), url: base };
+    });
+  await devtools(port, "Storage.setCookies", { cookies });
+}
+
+async function measure(port: number, url: string): Promise<Run> {
   const result = await lighthouse(
     url,
     { port, output: "json", onlyCategories: ["performance", "accessibility"] },
@@ -81,10 +116,7 @@ async function measure(port: number, url: string, signedIn = false): Promise<Run
       extends: "lighthouse:default",
       settings: {
         ...settings,
-        extraHeaders: {
-          ...(bypass && { "x-vercel-protection-bypass": bypass }),
-          ...(signedIn && deskCookie && { Cookie: deskCookie }),
-        },
+        extraHeaders: { ...(bypass && { "x-vercel-protection-bypass": bypass }) },
       },
     },
   );
@@ -114,13 +146,14 @@ async function main() {
     for (const page of pages) {
       const url = `${base}${page.path}`;
       const signedIn = page.name === "desk-signed-in";
-      const runs = [await measure(chrome.port, url, signedIn)];
+      if (deskCookie) await setSession(chrome.port, signedIn ? deskCookie : null);
+      const runs = [await measure(chrome.port, url)];
       while (
         process.env.RUNS
           ? runs.length < Number(process.env.RUNS)
           : (process.env.THREE_RUNS || !meets(runs[0])) && runs.length <= retries
       ) {
-        runs.push(await measure(chrome.port, url, signedIn));
+        runs.push(await measure(chrome.port, url));
       }
       clsRuns[page.name] = runs.map((run) => run.cls);
       const ranked = [...runs].sort((a, b) => a.performance - b.performance);

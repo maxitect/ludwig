@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import {
   BackSide,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  type Color,
   ConeGeometry,
   CylinderGeometry,
   DataTexture,
   DoubleSide,
-  ExtrudeGeometry,
+  EdgesGeometry,
   LatheGeometry,
   Matrix3,
   NearestFilter,
@@ -19,12 +20,9 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
-import { PAWN_PATH } from "@/puzzles/_shared/chess-board/piece-paths";
-import { Block, Solid, toonGradient } from "@/components/three/solid";
-import type { Palette } from "@/components/three/palette";
-import { usePalette } from "@/components/three/use-palette";
-import { DeskBase, SpikeCanvas, useZoom } from "./scene-kit";
+import type { Palette } from "./palette";
+import { toonGradient } from "./solid";
+import { useZoom, Zoom } from "./zoom";
 
 type Pair = readonly [x: number, y: number];
 
@@ -49,7 +47,7 @@ const FOOT = [
 
 const collar = (y: number) => [...arc(0.19, y + 0.02, 0.02, -90, 90, 6), new Vector2(0.11, y + 0.06)];
 
-export const PAWN_PROFILE = [
+const PAWN_PROFILE = [
   ...FOOT,
   ...sweep([[0.21, 0.15], [0.15, 0.2], [0.115, 0.28], [0.095, 0.37], [0.088, 0.45]], 14),
   ...collar(0.465),
@@ -58,7 +56,7 @@ export const PAWN_PROFILE = [
 
 const MITRE = sweep([[0.1, 0.75], [0.15, 0.8], [0.185, 0.89], [0.17, 1], [0.115, 1.1], [0.045, 1.16]], 24);
 
-export const BISHOP_PROFILE = [
+const BISHOP_PROFILE = [
   ...FOOT,
   ...sweep([[0.21, 0.15], [0.14, 0.22], [0.105, 0.34], [0.09, 0.5], [0.085, 0.62]], 16),
   ...collar(0.635),
@@ -74,7 +72,7 @@ export const turned = (profile: Vector2[], segments = 48) => new LatheGeometry(p
  * The bishop's cut: a ribbon lying on the mitre where a tilted plane meets it, since a lathe cannot carve one.
  * `facing` is the angle about y the cut faces; the ribbon spans 70 degrees either side of it.
  */
-export function mitreSlit(facing: number, { height = 0.99, slope = 0.85, width = 0.022, lift = 0.004 } = {}) {
+function mitreSlit(facing: number, { height = 0.99, slope = 0.85, width = 0.022, lift = 0.004 } = {}) {
   const radiusAt = (plane: number, across: number) => {
     for (let i = 1; i < MITRE.length; i++) {
       const [a, b] = [MITRE[i - 1], MITRE[i]];
@@ -148,28 +146,36 @@ export function hullGeometry(source: BufferGeometry, thickness: number, floor?: 
   return geometry;
 }
 
-let turnedGradient: DataTexture | null = null;
+const ramps = new Map<string, DataTexture>();
+
+function ramp(levels: readonly number[]) {
+  const key = levels.join();
+  let texture = ramps.get(key);
+  if (!texture) {
+    texture = new DataTexture(new Uint8Array(levels), levels.length, 1, RedFormat);
+    texture.minFilter = NearestFilter;
+    texture.magFilter = NearestFilter;
+    texture.needsUpdate = true;
+    ramps.set(key, texture);
+  }
+  return texture;
+}
 
 /** A deeper ramp for turned pieces: under the Desk's ambient light the shared ramp's three bands read as one on a curved solid. */
-function turnedRamp() {
-  if (!turnedGradient) {
-    turnedGradient = new DataTexture(new Uint8Array([40, 150, 255]), 3, 1, RedFormat);
-    turnedGradient.minFilter = NearestFilter;
-    turnedGradient.magFilter = NearestFilter;
-    turnedGradient.needsUpdate = true;
-  }
-  return turnedGradient;
-}
+export const turnedRamp = () => ramp([40, 150, 255]);
+
+/** A toon ramp for paper: three hard bands, all light enough that printed text stays readable in shadow. */
+export const paperRamp = () => ramp([200, 228, 255]);
 
 /** The silhouette line's width on screen, the house 2 px border; creases inside it stay hairlines. */
 export const OUTLINE_PX = 2;
 
-export type Outline = "edges" | "hull" | "both";
+type Outline = "edges" | "hull" | "both";
 
 type PartProps = {
   geometry: BufferGeometry;
-  colour: Palette["sheet"];
-  line: Palette["line"];
+  colour: Color;
+  line: Color;
   outline?: Outline;
   receive?: boolean;
   floor?: number;
@@ -185,15 +191,16 @@ export function Inked({ geometry, colour, line, outline = "both", receive = true
     () => (outline === "edges" ? null : hullGeometry(geometry, thickness, floor)),
     [geometry, outline, thickness, floor],
   );
+  const edges = useMemo(() => (outline === "hull" ? null : new EdgesGeometry(geometry, 30)), [geometry, outline]);
   useEffect(() => () => hull?.dispose(), [hull]);
+  useEffect(() => () => edges?.dispose(), [edges]);
   return (
     <group {...group}>
       <mesh geometry={geometry} castShadow receiveShadow={receive}>
         <meshToonMaterial color={colour} gradientMap={ramp} />
       </mesh>
-      {outline !== "hull" && (
-        <lineSegments>
-          <edgesGeometry args={[geometry, 30]} />
+      {edges && (
+        <lineSegments geometry={edges}>
           <lineBasicMaterial color={line} />
         </lineSegments>
       )}
@@ -208,36 +215,31 @@ export function Inked({ geometry, colour, line, outline = "both", receive = true
 
 type Placed = { palette: Palette; position: [number, number, number]; rotation?: [number, number, number] };
 
-export function Pawn({ palette, outline, ...group }: Placed & { outline?: Outline }) {
-  const geometry = useMemo(() => turned(PAWN_PROFILE), []);
-  return <Inked geometry={geometry} colour={palette.sheet} line={palette.line} outline={outline} receive={false} floor={0} ramp={turnedRamp()} {...group} />;
+/** Frees geometries a component built once, when it unmounts. */
+export function useDisposeAll(geometries: Record<string, BufferGeometry>) {
+  useEffect(() => () => Object.values(geometries).forEach((geometry) => geometry.dispose()), [geometries]);
 }
 
-/** `facing` turns the mitre's cut about y; the default faces the Desk camera. */
-export function Bishop({ palette, outline, facing = Math.PI / 4, ...group }: Placed & { outline?: Outline; facing?: number }) {
+export function Pawn({ palette, ...group }: Placed) {
+  const geometry = useMemo(() => turned(PAWN_PROFILE), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <Inked geometry={geometry} colour={palette.sheet} line={palette.line} receive={false} floor={0} ramp={turnedRamp()} {...group} />;
+}
+
+/** `facing` turns the mitre's cut about y; 0 faces the frontal camera. */
+export function Bishop({ palette, facing = 0, ...group }: Placed & { facing?: number }) {
   const geometry = useMemo(() => turned(BISHOP_PROFILE), []);
   const slit = useMemo(() => mitreSlit(facing), [facing]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => () => slit.dispose(), [slit]);
   return (
     <group {...group}>
-      <Inked geometry={geometry} colour={palette.sheet} line={palette.line} outline={outline} receive={false} floor={0} ramp={turnedRamp()} />
-      {outline !== "edges" && (
-        <mesh geometry={slit}>
-          <meshBasicMaterial color={palette.line} side={DoubleSide} />
-        </mesh>
-      )}
+      <Inked geometry={geometry} colour={palette.sheet} line={palette.line} receive={false} floor={0} ramp={turnedRamp()} />
+      <mesh geometry={slit}>
+        <meshBasicMaterial color={palette.line} side={DoubleSide} />
+      </mesh>
     </group>
   );
-}
-
-function currentPawn() {
-  const { paths } = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${PAWN_PATH}"/></svg>`);
-  const geometry = new ExtrudeGeometry(
-    paths.flatMap((path) => path.toShapes()),
-    { depth: 6, bevelEnabled: false },
-  );
-  geometry.translate(-22.5, -24.25, 0);
-  geometry.scale(0.04, 0.04, 0.04);
-  return geometry;
 }
 
 const PENCIL = { radius: 0.07, rest: 0.07 * 1.06 * Math.cos(Math.PI / 6) } as const;
@@ -255,6 +257,7 @@ export function Pencil({ palette, position, rotation }: Placed) {
       lead: along(new ConeGeometry(r * 0.32, 0.09, 6), 0.795),
     };
   }, []);
+  useDisposeAll(parts);
   const common = { line: palette.line, receive: false, floor: -PENCIL.rest };
   return (
     <group position={position} rotation={rotation}>
@@ -271,8 +274,11 @@ export function Pencil({ palette, position, rotation }: Placed) {
 
 const BOOK = { width: 1, height: 0.28, depth: 0.74, board: 0.03, spine: 0.05, inset: 0.03, pages: 6 } as const;
 
-/** A closed book lying on its back cover: two boards, a spine down the long edge, an inset page block with ruled page edges and a paper label. */
-export function Book({ palette, position, rotation }: Placed) {
+/**
+ * A closed book lying on its back cover: two boards, a spine down the long (back) edge, an inset page block with
+ * ruled page edges and a paper label. `label` is drawn on the label when given.
+ */
+export function Book({ palette, cover, label, position, rotation }: Placed & { cover: Color; label?: ReactNode }) {
   const { width: w, height: h, depth: d, board, spine, inset, pages } = BOOK;
   const parts = useMemo(() => {
     const pageH = h - 2 * board;
@@ -283,6 +289,7 @@ export function Book({ palette, position, rotation }: Placed) {
       const y = -pageH / 2 + (pageH * i) / pages;
       ruled.push(-right, y, front + 0.001, right, y, front + 0.001);
       ruled.push(right + 0.001, y, front, right + 0.001, y, -d / 2 + spine);
+      ruled.push(-right - 0.001, y, front, -right - 0.001, y, -d / 2 + spine);
     }
     const lines = new BufferGeometry();
     lines.setAttribute("position", new BufferAttribute(new Float32Array(ruled), 3));
@@ -291,18 +298,20 @@ export function Book({ palette, position, rotation }: Placed) {
       cover: new BoxGeometry(w, board, d),
       back: new BoxGeometry(w, h, spine),
       block: new BoxGeometry(w - 2 * inset, pageH, d - spine - inset),
-      label: new BoxGeometry(w * 0.5, 0.006, d * 0.26),
+      label: new BoxGeometry(w * 0.56, 0.006, d * 0.3),
     };
   }, [w, h, d, board, spine, inset, pages]);
+  useDisposeAll(parts);
   const common = { line: palette.line };
   return (
     <group position={position} rotation={rotation}>
       <group position={[0, h / 2, 0]}>
-        <Inked {...common} geometry={parts.cover} colour={palette.red} floor={-board / 2} position={[0, -h / 2 + board / 2, 0]} />
-        <Inked {...common} geometry={parts.cover} colour={palette.red} position={[0, h / 2 - board / 2, 0]} />
-        <Inked {...common} geometry={parts.back} colour={palette.red} floor={-h / 2} position={[0, 0, -d / 2 + spine / 2]} />
+        <Inked {...common} geometry={parts.cover} colour={cover} floor={-board / 2} position={[0, -h / 2 + board / 2, 0]} />
+        <Inked {...common} geometry={parts.cover} colour={cover} position={[0, h / 2 - board / 2, 0]} />
+        <Inked {...common} geometry={parts.back} colour={cover} floor={-h / 2} position={[0, 0, -d / 2 + spine / 2]} />
         <Inked {...common} geometry={parts.block} colour={palette.sheet} outline="edges" position={[0, 0, (spine - inset) / 2]} />
         <Inked {...common} geometry={parts.label} colour={palette.sheet} outline="edges" position={[0, h / 2 + 0.003, 0.04]} />
+        {label && <group position={[0, h / 2 + 0.0065, 0.04]}>{label}</group>}
         <lineSegments geometry={parts.lines}>
           <lineBasicMaterial color={palette.line} />
         </lineSegments>
@@ -311,47 +320,14 @@ export function Book({ palette, position, rotation }: Placed) {
   );
 }
 
-const COLUMNS = [-3.4, -1.15, 1.1, 3.35] as const;
-const ROWS = [-1.7, -0.55, 0.6, 1.75] as const;
-
-function Scene({ palette }: { palette: Palette }) {
-  const current = useMemo(() => currentPawn(), []);
-  const pencil = useMemo(() => new CylinderGeometry(0.07, 0.07, 1.3, 6).rotateZ(Math.PI / 2), []);
-  const common = { colour: palette.sheet, line: palette.line };
-  const outlines: Outline[] = ["edges", "hull", "both"];
+/** Scales a prop built in its own units into the scene's, keeping its 2 px hull. */
+export function Scaled({ by, position, rotation, children }: { by: number; position: [number, number, number]; rotation?: [number, number, number]; children: ReactNode }) {
+  const zoom = useZoom();
   return (
-    <>
-      <DeskBase palette={palette} />
-      <Solid {...common} geometry={current} position={[COLUMNS[0], 0.1, ROWS[0]]} rotation={[-Math.PI / 2, 0, 0]} />
-      {outlines.map((outline, i) => (
-        <Pawn key={`pawn-${outline}`} palette={palette} outline={outline} position={[COLUMNS[i + 1], 0, ROWS[0]]} />
-      ))}
-      {outlines.map((outline, i) => (
-        <Bishop key={`bishop-${outline}`} palette={palette} outline={outline} position={[COLUMNS[i + 1], 0, ROWS[1]]} />
-      ))}
-      <Solid line={palette.line} colour={palette.red} geometry={pencil} position={[COLUMNS[0], 0.07, ROWS[2]]} rotation={[0, 0.4, 0]} />
-      <Pencil palette={palette} position={[COLUMNS[3] - 0.3, 0, ROWS[2]]} rotation={[0, 0.4, 0]} />
-      <Block line={palette.line} colour={palette.book} size={[0.9, 0.22, 0.7]} position={[COLUMNS[0], 0.11, ROWS[3]]} rotation={[0, 0.3, 0]} />
-      <Book palette={palette} position={[COLUMNS[3] - 0.3, 0, ROWS[3]]} rotation={[0, 0.3, 0]} />
-    </>
-  );
-}
-
-/** Current props (left) beside the modelled ones, with three outline methods on the turned pieces. */
-export function PropsCompare() {
-  const palette = usePalette();
-  return (
-    <div className="flex flex-col gap-2" data-dev="props">
-      <p className="text-sm">
-        Columns, left to right: current prop; lathe with crease edges only; lathe with inverted hull only; lathe with hull and crease edges. Rows: pawn, bishop, pencil, book.
-      </p>
-      <div className="relative h-[640px] w-full overflow-hidden border-2 border-border">
-        {palette && (
-          <SpikeCanvas frame={{ width: 10.4, height: 6.6 }} aria-label="Current props beside modelled props">
-            <Scene palette={palette} />
-          </SpikeCanvas>
-        )}
-      </div>
-    </div>
+    <Zoom value={zoom * by}>
+      <group position={position} rotation={rotation} scale={by}>
+        {children}
+      </group>
+    </Zoom>
   );
 }

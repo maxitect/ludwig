@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import type { Palette } from "@/components/three/palette";
 import type { Fixture } from "./preview-fixtures";
-import { rasterise } from "./rasterise";
+import { rasterise } from "@/components/three/rasterise";
 
 /** CSS pixels of a sheet at 1x; textures are drawn at a multiple of this. */
 export const CSS = { width: 256, height: 192, pad: 8, title: 34 } as const;
@@ -16,7 +16,7 @@ export async function composeSheet(
   palette: Palette,
   { scale, embedFonts, display }: { scale: number; embedFonts: boolean; display: string },
 ) {
-  await document.fonts.load(`700 ${18 * scale}px ${display}`);
+  await document.fonts.load(`700 ${18 * scale}px ${display.split(",")[0]}`).catch(() => []);
   const paper = `#${palette.sheet.getHexString()}`;
   const ink = `#${palette.line.getHexString()}`;
   const innerW = (CSS.width - 2 * CSS.pad - 4) * scale;

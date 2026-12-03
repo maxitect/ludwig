@@ -23,7 +23,6 @@ import {
 export const SPECIES = {
   walnut: { url: "/textures/wood/walnut.jpg", source: "ambientCG Wood026" },
   birch: { url: "/textures/wood/birch.jpg", source: "ambientCG Wood022" },
-  pine: { url: "/textures/wood/pine.jpg", source: "ambientCG Wood095" },
 } as const;
 
 export type Species = keyof typeof SPECIES;
@@ -108,12 +107,18 @@ const loaded = new Map<Species, Promise<Texture>>();
 export function loadWood(species: Species) {
   let promise = loaded.get(species);
   if (!promise) {
-    promise = new TextureLoader().loadAsync(SPECIES[species].url).then((texture) => {
-      texture.colorSpace = SRGBColorSpace;
-      texture.wrapS = RepeatWrapping;
-      texture.wrapT = RepeatWrapping;
-      return texture;
-    });
+    promise = new TextureLoader().loadAsync(SPECIES[species].url).then(
+      (texture) => {
+        texture.colorSpace = SRGBColorSpace;
+        texture.wrapS = RepeatWrapping;
+        texture.wrapT = RepeatWrapping;
+        return texture;
+      },
+      () => {
+        loaded.delete(species);
+        throw new Error(`The ${species} texture did not load`);
+      },
+    );
     loaded.set(species, promise);
   }
   return promise;

@@ -8,6 +8,9 @@ import {
 } from "./helpers/db";
 import { hydrated } from "./helpers/solve";
 
+/** These check the Desk's shelves, which the 3D hero replaces from `sm` up when motion is allowed. */
+test.use({ reducedMotion: "reduce" });
+
 const shelf = (page: Page) =>
   page.getByRole("region", { name: "Recommended for you" });
 

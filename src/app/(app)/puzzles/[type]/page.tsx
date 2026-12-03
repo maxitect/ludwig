@@ -13,6 +13,8 @@ import {
   SolvedBadge,
   type SolvedIds,
 } from "@/components/puzzle/solved-badge";
+import { cardCastClass } from "@/components/puzzle/puzzle-card";
+import { cn } from "@/utils/cn";
 import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { FavouriteSlot } from "@/components/puzzle/favourite-slot";
 import { VisitSlot } from "@/components/puzzle/visit-slot";
@@ -112,7 +114,7 @@ export default async function TypePage({
           <ul className="grid gap-4 sm:grid-cols-3">
             {volumes.map((volume) => (
               <li key={volume.id}>
-                <Card variant="book" className="h-full">
+                <Card className={cn("h-full", cardCastClass)}>
                   <CardHeader>
                     <CardTitle>{volume.title}</CardTitle>
                   </CardHeader>

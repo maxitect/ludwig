@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { Credit, Walker } from "@/components/brand";
 import { SolvedBadge, type SolvedIds } from "@/components/puzzle/solved-badge";
 import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
+import { PuzzleCard } from "@/components/puzzle/puzzle-card";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
@@ -147,26 +148,24 @@ async function TodaysDiagram() {
   }
   const solved = getSolvedPuzzleIds([puzzle.id]);
   return (
-    <Card variant="book" className="max-w-md">
-      <CardContent className="flex flex-col gap-3">
-        <Link
-          href={gearHref(puzzle.slug)}
-          className="font-display text-2xl font-bold tracking-[0.04em] uppercase after:absolute after:inset-0 focus-visible:outline-none"
-        >
-          {puzzle.title}
-        </Link>
-        <div className="flex items-center justify-between gap-3">
-          <Badge variant="difficulty" level={puzzle.difficulty} />
-          <Suspense fallback={null}>
-            <SolvedBadge
-              puzzleId={puzzle.id}
-              solved={solved}
-              className="bg-paper text-ink"
-            />
-          </Suspense>
-        </div>
-      </CardContent>
-    </Card>
+    <PuzzleCard
+      href={gearHref(puzzle.slug)}
+      typeKey="gears"
+      puzzleId={puzzle.id}
+      title={puzzle.title}
+      typeName="Gears"
+      difficulty={puzzle.difficulty}
+      className="max-w-md"
+      solved={
+        <Suspense fallback={null}>
+          <SolvedBadge
+            puzzleId={puzzle.id}
+            solved={solved}
+            className="bg-paper text-ink"
+          />
+        </Suspense>
+      }
+    />
   );
 }
 

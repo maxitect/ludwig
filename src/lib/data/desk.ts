@@ -37,7 +37,7 @@ export async function getDesk() {
       limit: CONTINUE_LIMIT,
       with: {
         puzzle: {
-          columns: { typeKey: true, slug: true, title: true, difficulty: true },
+          columns: { id: true, typeKey: true, slug: true, title: true, difficulty: true },
           with: { type: { columns: { name: true } } },
         },
       },

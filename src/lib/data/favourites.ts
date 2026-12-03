@@ -62,7 +62,7 @@ export async function getFavouriteShelf(userId: string) {
         columns: { key: true, name: true },
         with: {
           puzzles: {
-            columns: { title: true },
+            columns: { id: true, title: true },
             where: { RAW: isPublished },
             orderBy: { publishedAt: "desc", title: "desc" },
             limit: 1,

@@ -641,7 +641,7 @@ Defined in `src/app/globals.css` with Tailwind v4 `@theme` and mapped onto shadc
 | `--shadow` | `#1E2B3B` | Long cast shadows, dark-mode surfaces |
 | `--shadow-soft` | `#4C5462` | Muted borders and icons on dark |
 | `--grid-blue` | `#004060` | The "tear-through" blue grid revealed under bullet holes |
-| `--book-blue` | `#3A7FB0` | Pocket Puzzle Collection covers (volume cards), focus rings (3.4:1 on paper, 4.5:1 on ink, so a ring reads on paper and ink cells in both themes) |
+| `--book-blue` | `#3A7FB0` | Focus rings (3.4:1 on paper, 4.5:1 on ink, so a ring reads on paper and ink cells in both themes) |
 | `--rainbow-1` to `--rainbow-9` | `#F2C9C4`, `#F4D9B0`, `#EEE6A6`, `#CDE5A8`, `#A9DFC4`, `#A8DDE3`, `#B6CCF0`, `#CDB9EC`, `#EBB9DA` | The nine colour groups of a rainbow sudoku. Light tints with ink text above 9:1, the same in both themes because grids stay paper in Ink. Each group also carries a letter A to I, so colour is never the only signal |
 
 **shadcn mapping (light / "Paper"):**
@@ -694,7 +694,7 @@ Install components with `pnpm dlx shadcn@latest add …`, then restyle them in p
 | Button (disabled) | Every variant: `muted` fill, `muted-foreground` text, a `muted-foreground` border and no shadow (ghost keeps no fill or border). Disabled Tabs and Toggles follow the same treatment. Never opacity, so a disabled button looks the same in both themes and no grain shows through the fill. Disabled menu items (the solve-page CHECK on phones) use `muted-foreground` text, not opacity |
 | Button (secondary) | Paper fill, ink border, ink text. Hover inverts to an ink fill (a "black square") |
 | Input | Bottom-border-only "answer line", or a cell variant (`<CellInput>`): one square per letter, handwritten red entry |
-| Card | `card` surface (paper in Paper, ink in Ink) with grain, 2px `border` and a `--cast` block shadow. Optional clue number in the top-left corner. Volume cards styled as Pocket Puzzle Collection covers (book-blue, white signature, pale caps band) |
+| Card | `card` surface (paper in Paper, ink in Ink) with grain, 2px `border` and a `--cast` block shadow. Optional clue number in the top-left corner. Puzzle cards (`PuzzleCard`, `src/components/puzzle/puzzle-card.tsx`: Desk shelves, `/this-week`, the Gears hub) carry the puzzle's own preview across the top (`PuzzleThumbnail`, a paper sheet in both themes), then title, type, difficulty and Solved; the whole card is the link. On hover and keyboard focus the cast turns `blood` on Paper and `ludwig-red` on Ink, the only red on the card. Volume cards are plain cards with no preview. There is no blue card variant |
 | Dialog | A `popover` sheet (paper in Paper, ink in Ink) with a slight rotation (−0.5°) and a long hard `--cast` block shadow, like a page laid on a desk |
 | Tabs / ToggleGroup | Rows of crossword cells; the active cell is ink-filled. In the reverse chess uncapture tray and notation toggle, where an ink fill would hide black pieces, the active cell is `muted` with a `primary` border, so it differs from hover |
 | Slider | A thin ink rail with a cog thumb (reused in the gear crank) |
@@ -1178,7 +1178,7 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 - Every page title uses the stacked caps credits pattern.
 - No rounded corners anywhere, including shadcn defaults and focus rings.
 - Paper grain is visible on every surface. There are no flat whites (`#fff` is banned in tokens).
-- The only accent hue is red. Blue appears only as shadow, book-blue focus rings and book covers.
+- The only accent hue is red. Blue appears only as shadow and book-blue focus rings.
 - Entered letters look hand-filled in red.
 - The loading state is the silhouette walker.
 - Lighthouse: Performance ≥ 90 on the solve pages, and Accessibility ≥ 95.

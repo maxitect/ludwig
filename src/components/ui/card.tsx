@@ -8,7 +8,6 @@ const cardVariants = cva(
     variants: {
       variant: {
         default: "bg-card text-card-foreground",
-        book: "bg-book-blue text-ink",
       },
     },
     defaultVariants: {
@@ -65,7 +64,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-display leading-none font-bold tracking-[0.04em] uppercase group-data-[variant=book]/card:-mx-6 group-data-[variant=book]/card:bg-paper group-data-[variant=book]/card:px-6 group-data-[variant=book]/card:py-2 group-data-[variant=book]/card:font-band group-data-[variant=book]/card:font-semibold group-data-[variant=book]/card:tracking-[0.08em] group-data-[variant=book]/card:text-ink",
+        "font-display leading-none font-bold tracking-[0.04em] uppercase",
         className
       )}
       {...props}
@@ -78,7 +77,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-description"
       className={cn(
-        "text-sm text-muted-foreground group-data-[variant=book]/card:text-ink",
+        "text-sm text-muted-foreground",
         className
       )}
       {...props}

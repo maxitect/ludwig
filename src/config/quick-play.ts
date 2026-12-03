@@ -2,13 +2,13 @@ export const QUICK_PLAY_KINDS = [
   {
     key: "crossword",
     label: "Crossword",
-    another: "Another crossword",
+    another: "Another crossword puzzle",
     typeKeys: ["crossword"],
   },
   {
     key: "sudoku",
     label: "Sudoku",
-    another: "Another sudoku",
+    another: "Another sudoku puzzle",
     typeKeys: ["sudoku"],
   },
   {

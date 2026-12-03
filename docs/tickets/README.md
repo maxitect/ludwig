@@ -316,3 +316,4 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T219](./done/T219-desk-drawers-and-unlocks.md) | Desk drawers: case files, hidden puzzles and locked drawers that open with progress | T215 | ✔ | | done |
 | [T222](./done/T222-desk-firefox-cards-and-visual-specs.md) | Desk fixes: Firefox, smaller held sheets, walnut on Ink, scene specs out of CI, and "Another <type> puzzle" | T215 | | | done |
 | [T225](./T225-sheet-preview-fonts.md) | Puzzle previews drawn on the Desk's sheets embed their fonts | — | | | todo |
+| [T226](./T226-desk-webgl-context-loss.md) | The 3D Desk survives a lost WebGL context, and stops losing it in the user's Firefox | T222 | | ✔ | todo |

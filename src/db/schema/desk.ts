@@ -135,11 +135,11 @@ export const deskLockKeys = pgTable(
 );
 
 export const hiddenPuzzleInsertSchema = createInsertSchema(hiddenPuzzles, {
-  casePosition: (schema) => schema.min(1),
+  casePosition: (schema) => schema.min(1).nullish(),
 });
 export const caseFileInsertSchema = createInsertSchema(caseFiles);
 export const caseFileParagraphInsertSchema =
   createInsertSchema(caseFileParagraphs);
 export const deskLockInsertSchema = createInsertSchema(deskLocks, {
-  minSolves: (schema) => schema.min(1),
+  minSolves: (schema) => schema.min(1).nullish(),
 });

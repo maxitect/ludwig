@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notExists, notInArray } from "drizzle-orm";
 import { z } from "zod";
 import type { db as appDb } from "../src/db";
 import { puzzles } from "../src/db/schema/core";
@@ -14,6 +14,7 @@ import {
   deskLockPuzzles,
   deskLocks,
   deskLockTypes,
+  hiddenPuzzles,
 } from "../src/db/schema/desk";
 import type { ContentFailure, ContentFile } from "./content-files";
 
@@ -165,7 +166,14 @@ export async function seedLocks(db: Db, desk: Desk) {
 
   await db.transaction(async (tx) => {
     const slugs = desk.caseFiles.map(({ slug }) => slug);
-    await tx.delete(caseFiles).where(slugs.length ? notInArray(caseFiles.slug, slugs) : undefined);
+    await tx
+      .delete(caseFiles)
+      .where(
+        and(
+          slugs.length ? notInArray(caseFiles.slug, slugs) : undefined,
+          notExists(tx.select().from(hiddenPuzzles).where(eq(hiddenPuzzles.caseSlug, caseFiles.slug))),
+        ),
+      );
     await tx.delete(deskLocks);
     if (!desk.locks.length) return;
     await tx.insert(deskLocks).values(desk.locks.map(({ place, hint, minSolves }) => ({ place, hint, minSolves })));

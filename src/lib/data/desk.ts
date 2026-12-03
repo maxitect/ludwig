@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { userSolves, userStreaks } from "@/db/schema";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
 import { getDeskCharts } from "@/lib/data/desk-charts";
+import { getDeskDrawers } from "@/lib/data/desk-drawers";
 import { attemptsWithSavedState } from "@/lib/data/saved-state";
 import { getFavouriteShelf } from "@/lib/data/favourites";
 import { isPublished } from "@/lib/data/puzzles";
@@ -24,7 +25,7 @@ export async function getDesk() {
   const today = londonDate(now);
   const weekStart = londonWeekStart(now);
 
-  const [continuing, favourites, todays, weeks, totals, streaks, charts, recommended] = await Promise.all([
+  const [continuing, favourites, todays, weeks, totals, streaks, charts, recommended, drawers] = await Promise.all([
     db.query.attempts.findMany({
       where: {
         userId,
@@ -78,6 +79,7 @@ export async function getDesk() {
       .where(eq(userStreaks.userId, userId)),
     getDeskCharts(userId, today, weekStart),
     getRecommendations(),
+    getDeskDrawers(userId),
   ]);
 
   const pair =
@@ -105,5 +107,6 @@ export async function getDesk() {
     },
     charts,
     recommended,
+    drawers,
   };
 }

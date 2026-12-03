@@ -14,7 +14,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { BLANK, CASEBOOK, holdReducer, initialHold, type Desk } from "./model";
+import { CaseFileDialog, caseFileOf, DrawerList, listLinkClass } from "./drawer-list";
+import {
+  BLANK,
+  CASEBOOK,
+  type DeskPlace,
+  type Desk,
+  DRAWER_OF,
+  drawersReducer,
+  holdReducer,
+  initialDrawers,
+  initialHold,
+  PLACE_NAMES,
+} from "./model";
 
 type CanvasProps = React.ComponentProps<
   typeof import("./desk-canvas").default
@@ -37,9 +49,6 @@ class SceneBoundary extends Component<
 }
 
 const linkKey = (pile: number, sheet: number) => `${pile}:${sheet}`;
-
-const listLinkClass =
-  "block truncate py-0.5 text-sm underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** Whether this browser can draw WebGL at all, asked before the scene's chunk is fetched. */
 function webgl() {
@@ -64,7 +73,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
   const reduceMotion = useReduceMotion();
   const hero = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
-  const links = useRef(new Map<string, HTMLAnchorElement>());
+  const links = useRef(new Map<string, HTMLElement>());
   const quietFocus = useRef(false);
   const swipe = useRef<number | null>(null);
   const [Scene, setScene] = useState<ComponentType<CanvasProps> | null>(null);
@@ -74,6 +83,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
   const [hover, setHover] = useState(false);
   const [anchors, setAnchors] = useState("");
   const [hold, dispatch] = useReducer(holdReducer, desk, initialHold);
+  const [drawers, act] = useReducer(drawersReducer, initialDrawers);
   const showScene = Scene !== null && !reduceMotion && !failed;
   const live = showScene && ready;
   const held = hold.pile === null ? null : desk.piles[hold.pile];
@@ -115,9 +125,33 @@ export function DeskHero({ desk }: { desk: Desk }) {
 
   const markReady = useCallback(() => setReady(true), []);
   const markFailed = useCallback(() => setFailed(true), []);
-  const pickUp = useCallback(
-    (pile: number) => dispatch({ type: "pickUp", pile }),
-    [],
+  const pickUp = useCallback((pile: number) => {
+    act({ type: "look", view: "desk" });
+    dispatch({ type: "pickUp", pile });
+  }, []);
+  const look = useCallback((view: "desk" | "drawers") => {
+    dispatch({ type: "putDown" });
+    act({ type: "look", view });
+  }, []);
+  const press = useCallback((place: DeskPlace, locked: boolean) => {
+    dispatch({ type: "putDown" });
+    act({ type: "press", place, locked });
+  }, []);
+  const read = useCallback((slug: string) => act({ type: "read", slug }), []);
+  const back = useCallback(() => act({ type: "back" }), []);
+  const register = useCallback((key: string, node: HTMLElement | null) => {
+    if (node) links.current.set(key, node);
+    else links.current.delete(key);
+  }, []);
+  /** Focus on a drawer's button lowers the camera to the drawers, as focus on a sheet picks up its pile. */
+  const focusPlace = useCallback(
+    (place: DeskPlace) => {
+      if (!live) return;
+      dispatch({ type: "putDown" });
+      const view = DRAWER_OF[place] ? "drawers" : "desk";
+      act({ type: "look", view });
+    },
+    [live],
   );
   const next = useCallback(() => dispatch({ type: "next" }), []);
   const previous = useCallback(() => dispatch({ type: "previous" }), []);
@@ -165,6 +199,15 @@ export function DeskHero({ desk }: { desk: Desk }) {
   }, [hold.pile, live, putDown, sift]);
 
   useEffect(() => {
+    if (hold.pile !== null || !live || drawers.reading) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") back();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hold.pile, live, drawers.reading, back]);
+
+  useEffect(() => {
     const node = hero.current;
     if (hold.pile === null || !live || !node) return;
     let travel = 0;
@@ -183,11 +226,24 @@ export function DeskHero({ desk }: { desk: Desk }) {
     return () => node.removeEventListener("wheel", onWheel);
   }, [hold.pile, live, sift]);
 
+  const place = drawers.tried ?? drawers.open;
+  const shown = place ? desk.drawers.find((drawer) => drawer.place === place) : undefined;
+  const placeNote = !shown
+    ? null
+    : shown.locked
+      ? `${PLACE_NAMES[shown.place]} is locked. ${shown.message}`
+      : shown.caseFiles.length + shown.sheets.length === 0
+        ? `${PLACE_NAMES[shown.place]}: nothing here.`
+        : `${PLACE_NAMES[shown.place]}: ${[...shown.caseFiles.map(({ title }) => `case file, ${title}`), ...shown.sheets.map(({ title }) => title)].join("; ")}.`;
   const status = held
     ? `Holding ${held.label}: ${held.sheets[front].title}, sheet ${front + 1} of ${held.sheets.length}.`
-    : live
-      ? "The piles are on the desk."
-      : "";
+    : placeNote
+      ? placeNote
+      : live
+        ? drawers.view === "drawers"
+          ? "Looking at the drawers."
+          : "The piles are on the desk."
+        : "";
 
   return (
     <section
@@ -202,6 +258,8 @@ export function DeskHero({ desk }: { desk: Desk }) {
         ref={hero}
         data-desk-scene={live ? "webgl" : "static"}
         data-held={held?.key}
+        data-view={drawers.view}
+        data-open={drawers.open ?? undefined}
         data-anchors={live ? anchors : undefined}
         className={cn(
           "relative ml-[calc(50%-50vw)] h-[clamp(22rem,62.5vw,calc(100svh-7rem))] w-screen touch-pan-y overflow-hidden border-y-2 border-border bg-card text-card-foreground",
@@ -276,6 +334,24 @@ export function DeskHero({ desk }: { desk: Desk }) {
               </ul>
             </nav>
           ))}
+          {desk.drawers.length > 0 && (
+            <nav aria-labelledby="desk-drawers" className="paper-sheet min-w-0 p-3">
+              <h3
+                id="desk-drawers"
+                className="font-display text-sm font-bold tracking-[0.04em] uppercase"
+              >
+                In the drawers
+              </h3>
+              <DrawerList
+                drawers={desk.drawers}
+                state={drawers}
+                onPress={press}
+                onRead={read}
+                register={register}
+                onFocusPlace={focusPlace}
+              />
+            </nav>
+          )}
           <nav aria-label="Also on the desk" className="paper-sheet min-w-0 p-3">
             <ul>
               {desk.piles.length === 0 && (
@@ -321,6 +397,10 @@ export function DeskHero({ desk }: { desk: Desk }) {
               <Scene
                 desk={desk}
                 hold={hold}
+                drawers={drawers}
+                onPress={press}
+                onRead={read}
+                onLook={look}
                 onReady={markReady}
                 onFailed={markFailed}
                 onPickUp={pickUp}
@@ -345,6 +425,35 @@ export function DeskHero({ desk }: { desk: Desk }) {
             </span>{" "}
             {held.sheets[front].title}. Enter opens it.
           </p>
+        )}
+        {live && !held && placeNote && (
+          <p
+            aria-hidden="true"
+            data-desk-note
+            className="paper-sheet absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] px-3 py-2 text-sm text-pretty sm:max-w-[min(32rem,55%)]"
+          >
+            <span className="font-display font-bold tracking-[0.04em] uppercase">
+              {shown && PLACE_NAMES[shown.place]}
+            </span>{" "}
+            {shown?.locked
+              ? `Locked. ${shown.message}`
+              : shown && shown.caseFiles.length + shown.sheets.length === 0
+                ? "Nothing here."
+                : "Press what is inside to open it."}
+          </p>
+        )}
+        {live && !held && (
+          <div className="absolute right-3 bottom-3 flex gap-2">
+            {drawers.view === "desk" ? (
+              <Button variant="secondary" size="sm" onClick={() => look("drawers")}>
+                Look at the drawers
+              </Button>
+            ) : (
+              <Button variant="secondary" size="sm" onClick={() => look("desk")}>
+                Back to the desk top
+              </Button>
+            )}
+          </div>
         )}
         {live && held && (
           <div className="absolute right-3 bottom-3 flex gap-2">
@@ -373,6 +482,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
       <p role="status" data-desk-status className="sr-only">
         {status}
       </p>
+      <CaseFileDialog caseFile={caseFileOf(desk.drawers, drawers.reading)} onClose={back} />
     </section>
   );
 }

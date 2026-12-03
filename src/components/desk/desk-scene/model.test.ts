@@ -29,6 +29,7 @@ const input = (overrides: Partial<DeskInput> = {}): DeskInput => ({
     },
   ],
   today: [{ ...puzzle(3), type: { name: "Sudoku" }, solved: true }],
+  drawers: [],
   week: [{ ...puzzle(4, "gears"), type: { name: "Gears" }, solved: false }],
   recommended: {
     coldStart: false,

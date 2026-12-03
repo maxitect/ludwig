@@ -16,7 +16,8 @@ import {
   SolvedMark,
   stretchedLinkClass,
 } from "@/components/puzzle/puzzle-card";
-import { TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
+import { PuzzleThumbnail, TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
+import { DrawerShelfList } from "@/components/desk/desk-scene/drawer-list";
 import { DeskCharts } from "@/components/desk/desk-charts";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
 import { deskLayout } from "@/components/desk/desk-scene/model";
@@ -57,11 +58,13 @@ export async function Desk() {
     <DeskFrame>
       <Credit level={1} top="Your desk" bottom={desk.name} />
       <DeskHero desk={deskLayout(desk)} />
+      <DrawerPreviews drawers={desk.drawers} />
       <ContinueShelf continuing={desk.continuing} />
       <FavouritesShelf favourites={desk.favourites} />
       <TodayShelf today={desk.today} />
       <WeekShelf week={desk.week} />
       <RecommendedShelf recommended={desk.recommended} />
+      <DrawersShelf drawers={desk.drawers} />
       <TrailCard />
       <Stats stats={desk.stats} charts={desk.charts} />
     </DeskFrame>
@@ -322,5 +325,26 @@ function Stats({
         Open the Casebook
       </Link>
     </Shelf>
+  );
+}
+
+function DrawersShelf({ drawers }: { drawers: DeskData["drawers"] }) {
+  return (
+    <Shelf id="drawers" title="In the drawers" className={pileShelfClass}>
+      <DrawerShelfList drawers={drawers} />
+    </Shelf>
+  );
+}
+
+/** The loose sheets in the open drawers, rendered for the 3D desk to rasterise (`data-preview`); never displayed. */
+function DrawerPreviews({ drawers }: { drawers: DeskData["drawers"] }) {
+  const sheets = drawers.flatMap((drawer) => (drawer.locked ? [] : drawer.sheets));
+  if (sheets.length === 0) return null;
+  return (
+    <div hidden>
+      {sheets.map((sheet) => (
+        <PuzzleThumbnail key={sheet.id} typeKey={sheet.typeKey} puzzleId={sheet.id} />
+      ))}
+    </div>
   );
 }

@@ -204,3 +204,51 @@ export function CalendarPad({ palette, page, position }: { palette: Palette; pag
     </group>
   );
 }
+
+export const FOLDER = { width: 0.305, depth: 0.228, board: 0.0012, papers: 0.004, tab: { width: 0.09, out: 0.016, from: 0.06 } } as const;
+
+/**
+ * A manila case file lying flat: a back board with an index tab along its far edge, the report's papers between the
+ * boards (their edges showing down the right side) and a front cover printed with the file's label.
+ */
+export function CaseFolder({ palette, cover, position, rotation }: { palette: Palette; cover?: CanvasTexture; position: At; rotation?: At }) {
+  const { width: w, depth: d, board, papers, tab } = FOLDER;
+  const parts = useMemo(() => {
+    const back = new Shape();
+    back.moveTo(-w / 2, d / 2);
+    back.lineTo(w / 2, d / 2);
+    back.lineTo(w / 2, -d / 2);
+    back.lineTo(w / 2 - tab.from, -d / 2);
+    back.lineTo(w / 2 - tab.from - 0.006, -d / 2 - tab.out);
+    back.lineTo(w / 2 - tab.from - tab.width + 0.006, -d / 2 - tab.out);
+    back.lineTo(w / 2 - tab.from - tab.width, -d / 2);
+    back.lineTo(-w / 2, -d / 2);
+    back.closePath();
+    return {
+      back: lying(back, board),
+      papers: new RoundedBoxGeometry(w - 0.018, papers, d - 0.012, 1, 0.0006),
+      front: new RoundedBoxGeometry(w - 0.006, board, d, 1, 0.0005),
+    };
+  }, [w, d, board, papers, tab]);
+  useDisposeAll(parts);
+  return (
+    <group position={position} rotation={rotation}>
+      <Inked geometry={parts.back} colour={palette.sheetShade} line={palette.line} outline="both" floor={0} ramp={paperRamp()} />
+      <Inked geometry={parts.papers} colour={palette.sheet} line={palette.line} outline="edges" ramp={paperRamp()} position={[0.007, board + papers / 2, 0.002]} />
+      <Inked geometry={parts.front} colour={palette.sheetShade} line={palette.line} outline="both" ramp={paperRamp()} position={[-0.003, board + papers + board / 2, 0]} />
+      {cover && <Printed texture={cover} size={[w - 0.006, d]} position={[-0.003, 2 * board + papers + 0.0003, 0]} />}
+    </group>
+  );
+}
+
+export const NOTE = { width: 0.15, depth: 0.105, thickness: 0.0015 } as const;
+
+/** A folded note tucked away on the desk, printed with what it is. */
+export function FoundNote({ palette, face, position, rotation }: { palette: Palette; face?: CanvasTexture; position: At; rotation?: At }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <Block size={[NOTE.width, NOTE.thickness, NOTE.depth]} colour={palette.sheet} line={palette.line} position={[0, NOTE.thickness / 2, 0]} />
+      {face && <Printed texture={face} size={[NOTE.width, NOTE.depth]} position={[0, NOTE.thickness + 0.0002, 0]} />}
+    </group>
+  );
+}

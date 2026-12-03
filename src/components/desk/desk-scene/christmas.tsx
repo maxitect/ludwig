@@ -28,6 +28,8 @@ type At = [number, number, number];
 /** The wrapping and the tag, drawn only in season; null until both are drawn, and always null out of season. */
 export function useChristmasArt(palette: Palette | null, name: string, on: boolean) {
   const [art, setArt] = useState<{ palette: Palette; wrapping: CanvasTexture; tag: CanvasTexture } | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  if (failure) throw failure;
   useEffect(() => {
     if (!on || !palette) return;
     let live = true;
@@ -38,6 +40,8 @@ export function useChristmasArt(palette: Palette | null, name: string, on: boole
       const tag = textureOf(label);
       if (live) setArt({ palette, wrapping, tag });
       else [wrapping, tag].forEach((texture) => texture.dispose());
+    }).catch((error: Error) => {
+      if (live) setFailure(error);
     });
     return () => {
       live = false;

@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
 import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
+import { forceContext } from "./helpers/webgl";
 
 const THREE_MARKER = "THREE.";
 
@@ -169,6 +170,49 @@ test.describe("the working desk", { tag: "@visual" }, () => {
     await page.goto("/");
     await ready(page);
     await expect.poll(() => three.length).toBeGreaterThan(0);
+  });
+});
+
+test.describe("a lost WebGL context", { tag: "@visual" }, () => {
+  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("that is restored draws the same desk and held sheets again", async ({ page }) => {
+    const warnings: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "warning") warnings.push(message.text());
+    });
+    await signUp(page, uniqueEmail("desk-restore"));
+    await page.goto("/");
+    await ready(page);
+    const scene = hero(page);
+    await press(scene, "week");
+    await expect(scene).toHaveAttribute("data-held", "week");
+    await expect(scene).toHaveAttribute("data-anchors", /held:/);
+    await page.waitForTimeout(1500);
+    const before = await scene.screenshot();
+
+    await forceContext(scene, "lose");
+    await expect.poll(() => warnings.some((text) => text.startsWith("Desk: WebGL context lost"))).toBe(true);
+    await page.waitForTimeout(1000);
+    await forceContext(scene, "restore");
+
+    await expect.poll(async () => (await scene.screenshot()).equals(before), { timeout: 10_000 }).toBe(true);
+    await page.waitForTimeout(4000);
+    await expect(scene).toHaveAttribute("data-desk-scene", "webgl");
+    await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
+    await expect(scene).toHaveAttribute("data-held", "week");
+  });
+
+  test("that is not restored brings the shelves back", async ({ page }) => {
+    await signUp(page, uniqueEmail("desk-lost"));
+    await page.goto("/");
+    await ready(page);
+    await forceContext(hero(page), "lose");
+    await expect(hero(page)).toHaveAttribute("data-desk-scene", "webgl");
+    await expect(page.locator("[data-desk-failed]")).toHaveAttribute("data-desk-failed", "context-lost", { timeout: 10_000 });
+    await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
+    await expect(page.locator("[data-desk-scene] canvas")).toHaveCount(0);
   });
 });
 

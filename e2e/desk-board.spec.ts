@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
 import { openPuzzle, typeAnagram } from "./helpers/solve";
+import { forceContext } from "./helpers/webgl";
 
 /** three.js's log prefix, in every chunk that carries it; the desk's and the board's chunks print their own words. */
 const THREE_MARKER = "THREE.";
@@ -195,6 +196,36 @@ test("under sm the board's chunk loads after hydration", { tag: "@visual" }, asy
   await page.goto("/");
   await expect.poll(() => seen.board, { timeout: 45_000 }).toBeGreaterThan(0);
   expect(seen.desk).toBe(0);
+});
+
+test("a lost WebGL context that is restored draws the same board and held card again", { tag: "@visual" }, async ({ page }) => {
+  await signUp(page, uniqueEmail("board-restore"));
+  await twoInProgress(page);
+  await page.goto("/");
+  await ready(page);
+  const scene = board(page);
+  await tap(page, "card0");
+  await expect(scene).toHaveAttribute("data-held", "0");
+  await page.waitForTimeout(1500);
+  const before = await scene.screenshot();
+
+  await forceContext(scene, "lose");
+  await page.waitForTimeout(1000);
+  await forceContext(scene, "restore");
+
+  await expect.poll(async () => (await scene.screenshot()).equals(before), { timeout: 10_000 }).toBe(true);
+  await page.waitForTimeout(4000);
+  await expect(scene).toHaveAttribute("data-board-scene", "webgl");
+  await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
+});
+
+test("a lost WebGL context that is not restored brings the shelves back", { tag: "@visual" }, async ({ page }) => {
+  await signUp(page, uniqueEmail("board-lost"));
+  await page.goto("/");
+  await ready(page);
+  await forceContext(board(page), "lose");
+  await expect(page.locator("[data-desk-failed]")).toHaveAttribute("data-desk-failed", "context-lost", { timeout: 10_000 });
+  await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
 });
 
 for (const [name, use] of [

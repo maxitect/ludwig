@@ -4,7 +4,7 @@ Research only. The spike tool was `scripts/dev/gen-reverse-chess.ts`, since repl
 
 ## 1. Recommendation
 
-**Curate from filtered real games: a first set of about 40, and more only if a larger and more recent sample keeps giving new ideas. Do not generate dailies, and do not promise a 400-day window from this source.** The follow-up build ticket is drafted as `docs/tickets/T216-reverse-chess-curated-from-games.md`.
+**Curate from filtered real games: a first set of about 40, and more only if a larger and more recent sample keeps giving new ideas. Do not generate dailies, and do not promise a 400-day window from this source.** The follow-up build ticket is drafted as `docs/tickets/done/T216-reverse-chess-curated-from-games.md`.
 
 The evidence, in four lines:
 

@@ -119,8 +119,7 @@ export async function verifyPuzzles(
   const all: ContentFailure[] = [...failures];
   const durations = new Map<string, number>();
   all.push(...dailyConflicts(files));
-  const anagrams = verifyAnagrams(files, contentDir);
-  all.push(...anagrams.failures);
+  all.push(...verifyAnagrams(files, contentDir).failures);
   for (const {
     typeKey,
     slug,
@@ -151,7 +150,7 @@ export async function verifyPuzzles(
       });
     }
   }
-  return { checked: files.length + failures.length, failures: all, durations, anagrams };
+  return { checked: files.length + failures.length, failures: all, durations };
 }
 
 /** Re-solves every generated daily diagram stored in the DB and compares it with its stored solution. */
@@ -282,7 +281,7 @@ export async function verifyDailyWindow(today = londonDate(new Date())) {
 
 async function main() {
   const { registry, contentDir } = await resolveCliOptions(process.argv.slice(2));
-  const { checked, failures, durations, anagrams } = await verifyPuzzles(
+  const { checked, failures, durations } = await verifyPuzzles(
     registry,
     contentDir,
   );
@@ -292,6 +291,7 @@ async function main() {
     );
   }
   const { files } = await loadContentFiles(registry, contentDir);
+  const anagrams = verifyAnagrams(files, contentDir);
   for (const { typeKey, slug } of files) {
     const reminder = MANUAL_REVIEW[typeKey];
     if (reminder) {

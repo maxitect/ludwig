@@ -1,10 +1,11 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { eq, inArray } from "drizzle-orm";
+import { TransactionRollbackError, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { puzzles } from "@/db/schema";
+import { upsertPuzzle } from "@/lib/data/puzzle-upsert";
 import { registry } from "@/puzzles/registry";
 import { type ContentFile, loadContentFiles } from "./content-files";
 import { readDictionaryFile } from "../src/puzzles/word-ladder/dictionary";
@@ -36,6 +37,18 @@ function leavesOf(value: unknown, at: Path = []): Leaf[] {
   return [];
 }
 
+/** Every array of two or more items once per distinct path, so each ordered or unordered set is reordered once. */
+function arraysOf(value: unknown, at: Path = []): { path: Path; signature: string; items: unknown[] }[] {
+  const signature = at.map((key) => (typeof key === "number" ? "[]" : key)).join(".");
+  const own = Array.isArray(value) && value.length > 1 ? [{ path: at, signature, items: value }] : [];
+  const children = Array.isArray(value)
+    ? value.flatMap((item, i) => arraysOf(item, [...at, i]))
+    : typeof value === "object" && value !== null
+      ? Object.entries(value).flatMap(([key, entry]) => arraysOf(entry, [...at, key]))
+      : [];
+  return [...new Map([...own, ...children].map((entry) => [entry.signature, entry])).values()];
+}
+
 /** Authoring metadata `puzzles:verify` reads that no table stores, so a seed can never see it change. */
 const unstored: Record<string, string> = {
   "knights-knaves": "claim",
@@ -50,7 +63,7 @@ const fieldLeaves = (content: unknown) => [
 const changed = (value: Leaf["value"]) =>
   typeof value === "string" ? [`${value}x`] : typeof value === "number" ? [value + 1, value - 1] : [!value];
 
-function withLeaf(content: unknown, at: Path, value: Leaf["value"]): unknown {
+function withLeaf(content: unknown, at: Path, value: unknown): unknown {
   if (at.length === 0) return value;
   const [head, ...rest] = at;
   if (Array.isArray(content)) {
@@ -58,6 +71,38 @@ function withLeaf(content: unknown, at: Path, value: Leaf["value"]): unknown {
   }
   const record = content as Record<string, unknown>;
   return { ...record, [head]: withLeaf(record[head as string], rest, value) };
+}
+
+/** One hash of every content table, so a skipped file can be shown to leave the stored rows exactly as its upsert would. */
+async function contentSnapshot(tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) {
+  const { rows } = await tx.execute<{ name: string }>(sql`
+    select table_name as name from information_schema.tables
+    where table_schema = 'public' and table_type = 'BASE TABLE'
+      and table_name not like '%attempt%' and table_name <> 'puzzles'`);
+  const hashes = rows.map(
+    ({ name }) =>
+      sql`select ${name}::text as name, md5(coalesce(string_agg(t::text, '|' order by t::text), '')) as hash from ${sql.identifier(name)} t`,
+  );
+  const result = await tx.execute<{ name: string; hash: string }>(
+    sql`${sql.join(hashes, sql` union all `)} order by name`,
+  );
+  return result.rows.map(({ name, hash }) => `${name}:${hash}`).join();
+}
+
+/** Whether upserting `file` would change any stored content row; the upsert is rolled back. */
+async function changesStoredRows({ typeKey, meta, content }: ContentFile) {
+  let changed = false;
+  try {
+    await db.transaction(async (tx) => {
+      const before = await contentSnapshot(tx);
+      await upsertPuzzle(tx, registry, { typeKey, meta, content });
+      changed = (await contentSnapshot(tx)) !== before;
+      tx.rollback();
+    });
+  } catch (error) {
+    if (!(error instanceof TransactionRollbackError)) throw error;
+  }
+  return changed;
 }
 
 let files: ContentFile[];
@@ -119,10 +164,34 @@ describe("seed of the real content", () => {
       expect(await findUnchanged(db, registry, [file])).toEqual(new Set([file]));
       const undetected = [];
       for (const leaf of fieldLeaves(file.content)) {
-        if (leaf.signature.split(".").includes(unstored[typeKey])) continue;
         const edited = { ...file, content: withLeaf(file.content, leaf.path, changed(leaf.value)[0]) };
-        if ((await findUnchanged(db, registry, [edited])).has(edited)) {
+        const skipped = (await findUnchanged(db, registry, [edited])).has(edited);
+        const isUnstored = leaf.signature.split(".").includes(unstored[typeKey]);
+        if (skipped && (!isUnstored || (await changesStoredRows(edited)))) {
           undetected.push(leaf.signature);
+        }
+      }
+      expect(undetected).toEqual([]);
+    }, 60_000);
+
+    it("skips a reordered file only when its stored rows would not change", async () => {
+      const schema = registry[typeKey].schema.contentSchema;
+      const firstWith = new Map(
+        filesOf(typeKey)
+          .flatMap((file) => arraysOf(file.content).map((array) => ({ file, ...array })))
+          .reverse()
+          .map((entry) => [entry.signature, entry]),
+      );
+      const undetected = [];
+      for (const { file, path: at, signature, items } of firstWith.values()) {
+        const reordered = withLeaf(file.content, at, [...items].reverse());
+        if (!schema.safeParse(reordered).success) continue;
+        const edited = { ...file, content: reordered };
+        if (
+          (await findUnchanged(db, registry, [edited])).has(edited) &&
+          (await changesStoredRows(edited))
+        ) {
+          undetected.push(signature);
         }
       }
       expect(undetected).toEqual([]);

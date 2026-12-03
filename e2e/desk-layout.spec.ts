@@ -17,18 +17,15 @@ async function holdScene(page: Page) {
     } as typeof original;
   });
   await page.route("**/_next/static/**/*.js", async (route) => {
-    try {
-      const response = await route.fetch();
-      if ((await response.text()).includes(THREE_MARKER)) return;
-      await route.fulfill({ response });
-    } catch {
-      // the page closed mid-fetch; there is nothing left to answer
-    }
+    const response = await route.fetch();
+    if ((await response.text()).includes(THREE_MARKER)) return;
+    await route.fulfill({ response });
   });
 }
 
 test.describe("the Desk's hero under the header", () => {
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board");
+  test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
   test("fills the space under the header at desktop sizes, with the one heading over it", async ({ page }) => {
     await holdScene(page);

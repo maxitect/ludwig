@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
+import { puzzles } from "@/db/schema/core";
 import type { PuzzleTypeModule } from "../registry";
 import { check } from "./check";
 import { load } from "./load";
@@ -27,6 +28,18 @@ export const anagramModule = {
           scrambleSeed: content.scrambleSeed,
         },
       });
+  },
+  async readContent(database) {
+    const rows = await database
+      .select({
+        slug: puzzles.slug,
+        answer: anagramPuzzles.answer,
+        definitionHint: anagramPuzzles.definitionHint,
+        scrambleSeed: anagramPuzzles.scrambleSeed,
+      })
+      .from(anagramPuzzles)
+      .innerJoin(puzzles, eq(puzzles.id, anagramPuzzles.puzzleId));
+    return new Map(rows.map(({ slug, ...content }) => [slug, content]));
   },
   async replaceAttemptState(tx, attemptId, { answer }) {
     await tx

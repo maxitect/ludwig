@@ -34,6 +34,7 @@ import * as defaultLookups from "../content/lookups";
 import { upsertPuzzle } from "@/lib/data/puzzle-upsert";
 import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
 import { createConfirmRemoval, seed } from "./seed";
+import { findUnchanged, sameContent } from "./seed-unchanged";
 import { verifyPuzzles } from "./verify-puzzles";
 
 const lookups = {
@@ -120,11 +121,11 @@ describe("seed", () => {
 
     const first = await run();
     expect(first.failures).toEqual([]);
-    expect(first.types.__fixture).toEqual({ inserted: 2, updated: 0, removed: 0 });
+    expect(first.types.__fixture).toEqual({ inserted: 2, updated: 0, skipped: 0, removed: 0 });
     expect(first.lookups.types.inserted).toBe(1);
 
     const second = await run();
-    expect(second.types.__fixture).toEqual({ inserted: 0, updated: 2, removed: 0 });
+    expect(second.types.__fixture).toEqual({ inserted: 0, updated: 0, skipped: 2, removed: 0 });
     expect(second.lookups.types.inserted).toBe(0);
     expect(await countPuzzles()).toBe(2);
   });
@@ -856,7 +857,7 @@ export const content = { note: "note-${slug}", items: ${JSON.stringify(items)} }
       date: "2099-03-29",
       version: null,
     });
-    expect((await run()).types.__fixture).toEqual({ inserted: 0, updated: 1, removed: 0 });
+    expect((await run()).types.__fixture).toEqual({ inserted: 0, updated: 0, skipped: 1, removed: 0 });
     expect(await rowFor("d")).toMatchObject({ date: "2099-03-29" });
 
     freshDir();
@@ -978,5 +979,100 @@ export const meta = { slug: "authored", title: "Authored", difficulty: 1, daily:
   it("passes without the conflicts", async () => {
     write("a", dailyFile("a", addDays(londonDate(new Date()), 5)));
     expect((await verifyPuzzles(registry, contentDir)).failures).toEqual([]);
+  });
+});
+
+describe("seed skips unchanged files", () => {
+  const rowSnapshot = async () =>
+    (
+      await db.execute<{ t: string; id: string; x: string }>(sql`
+        select 'puzzles' as t, id::text as id, xmin::text as x from puzzles where type_key = '__fixture'
+        union all select 'fixture_puzzles', puzzle_id::text, xmin::text from fixture_puzzles
+        union all select 'fixture_items', puzzle_id::text || position, xmin::text from fixture_items
+        order by 1, 2`)
+    ).rows;
+
+  it("writes no row on a second seed, and reports every file skipped", async () => {
+    write("a", contentFile("a", items, 1));
+    write("b", contentFile("b", items, 2));
+    await run();
+    const before = await rowSnapshot();
+    expect(before.length).toBeGreaterThanOrEqual(6);
+
+    const second = await run();
+    expect(second.types.__fixture).toEqual({ inserted: 0, updated: 0, skipped: 2, removed: 0 });
+    expect(await rowSnapshot()).toEqual(before);
+  });
+
+  it.each([
+    ["the supertype", contentFile("a", items, 1).replace('title: "Fixture a"', 'title: "Renamed"')],
+    ["the type's own table", contentFile("a", items, 1).replace("note-a", "other-note")],
+    ["a child table", contentFile("a", [items[0], { position: 1, label: "changed" }], 1)],
+  ])("upserts exactly the puzzle whose %s changed", async (_name, changed) => {
+    write("a", contentFile("a", items, 1));
+    write("b", contentFile("b", items, 2));
+    await run();
+    freshDir();
+    write("a", changed);
+    write("b", contentFile("b", items, 2));
+    const summary = await run();
+    expect(summary.failures).toEqual([]);
+    expect(summary.types.__fixture).toEqual({ inserted: 0, updated: 1, skipped: 1, removed: 0 });
+    expect((await run()).types.__fixture.skipped).toBe(2);
+  });
+
+  it("compares objects as unordered sets but keeps the order of every other array", () => {
+    expect(sameContent({ items: [{ a: 1 }, { a: 2 }] }, { items: [{ a: 2 }, { a: 1 }] })).toBe(true);
+    expect(sameContent({ hint: undefined }, { hint: null })).toBe(true);
+    expect(sameContent({ grid: [[1, 2], [3, 4]] }, { grid: [[3, 4], [1, 2]] })).toBe(false);
+    expect(sameContent({ lines: ["a", "b"] }, { lines: ["b", "a"] })).toBe(false);
+    expect(sameContent({ at: new Date(0) }, { at: new Date(1) })).toBe(false);
+  });
+
+  it("repairs a stored row edited outside the seed", async () => {
+    write("a", contentFile("a", items, 1));
+    await run();
+    await db.update(fixtureItems).set({ label: "tampered" });
+    const summary = await run();
+    expect(summary.types.__fixture).toMatchObject({ updated: 1, skipped: 0 });
+    expect((await db.select().from(fixtureItems)).map((i) => i.label).sort()).toEqual(["alpha", "beta"]);
+  });
+
+  it("skips a crossword only until a clue, a cell or the title changes", async () => {
+    const slug = "t221-crossword";
+    const base = (clueText: string) => ({
+      style: "quick" as const,
+      rows: 2,
+      cols: 2,
+      cells: [
+        { row: 0, col: 0, letter: "A" },
+        { row: 0, col: 1, letter: "B" },
+        { row: 1, col: 0, letter: "C" },
+      ],
+      clues: [{ direction: "across" as const, row: 0, col: 0, clueText, segments: [2] }],
+    });
+    const file = (clueText: string, title = "T221") => ({
+      typeKey: "crossword",
+      slug,
+      file: slug,
+      meta: { slug, title, difficulty: 1 },
+      content: realRegistry.crossword.schema.contentSchema.parse(base(clueText)),
+    });
+    const type = defaultLookups.types.find(({ key }) => key === "crossword")!;
+    await db
+      .insert(puzzleCategories)
+      .values(defaultLookups.categories.filter(({ key }) => key === type.categoryKey))
+      .onConflictDoNothing();
+    await db.insert(puzzleTypes).values(type).onConflictDoNothing();
+    try {
+      const first = file("First two");
+      await upsertPuzzle(db, realRegistry, first);
+      expect((await findUnchanged(db, realRegistry, [first])).has(first)).toBe(true);
+      for (const changed of [file("Other clue"), file("First two", "Renamed")]) {
+        expect((await findUnchanged(db, realRegistry, [changed])).has(changed)).toBe(false);
+      }
+    } finally {
+      await db.delete(puzzles).where(eq(puzzles.slug, slug));
+    }
   });
 });

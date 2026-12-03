@@ -114,6 +114,19 @@ export type PuzzleTypeModule<
     puzzleId: string,
     content: z.infer<S["contentSchema"]>,
   ): Promise<void>;
+  /**
+   * Opt-in: lets `db:seed` skip a file whose puzzle is already stored. Reads every stored puzzle of
+   * the type in one batch, by slug, in the shape of `contentSchema`. The seed compares it with the
+   * file in memory, treating undefined as null and arrays of objects as unordered (other arrays keep their
+   * order), so a type whose object order carries meaning must put the order in a field. Without it every file is upserted.
+   */
+  readContent?(
+    database: typeof db,
+  ): Promise<Map<string, z.infer<S["contentSchema"]>>>;
+  /** Brings a file's content into the shape `readContent` returns, where the two differ (defaults). */
+  canonicalContent?(
+    content: z.infer<S["contentSchema"]>,
+  ): z.infer<S["contentSchema"]>;
   /** Replaces the `<type>_attempt*` rows of an attempt with `state`. Runs inside the caller's transaction. */
   replaceAttemptState(
     tx: Tx,

@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 import type { PuzzleTypeModule } from "../registry";
 import { check } from "./check";
 import { load } from "./load";
@@ -34,6 +36,44 @@ export const chessProblemModule = {
     await tx
       .insert(chessProblemPieces)
       .values(pieces.map((piece) => ({ ...piece, puzzleId })));
+  },
+  async readContent(database) {
+    const [heads, pieces] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: chessProblemPuzzles.puzzleId,
+          mateIn: chessProblemPuzzles.mateIn,
+          whiteKingside: chessProblemPuzzles.whiteKingside,
+          whiteQueenside: chessProblemPuzzles.whiteQueenside,
+          blackKingside: chessProblemPuzzles.blackKingside,
+          blackQueenside: chessProblemPuzzles.blackQueenside,
+          enPassantFile: chessProblemPuzzles.enPassantFile,
+        })
+        .from(chessProblemPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, chessProblemPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: chessProblemPieces.puzzleId,
+          file: chessProblemPieces.file,
+          rank: chessProblemPieces.rank,
+          colour: chessProblemPieces.colour,
+          piece: chessProblemPieces.piece,
+        })
+        .from(chessProblemPieces),
+    ]);
+    const piecesOf = groupBy(pieces, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, ...head }) => [
+        slug,
+        {
+          ...head,
+          pieces: (piecesOf.get(puzzleId) ?? []).map(
+            ({ file, rank, colour, piece }) => ({ file, rank, colour, piece }),
+          ),
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { plies }) {
     await tx

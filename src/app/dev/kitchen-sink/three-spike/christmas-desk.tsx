@@ -3,7 +3,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type CanvasTexture, type Group, Quaternion, RepeatWrapping, Vector3 } from "three";
+import { type CanvasTexture, type Group, Quaternion, Vector3 } from "three";
+import { type ChristmasArt, DeskChristmas, EaselChristmas, useChristmasArt } from "@/components/desk/desk-scene/christmas";
 import { CalendarPad, Casebook, Nameplate, NAMEPLATE, OutTray, PileTab, TAB } from "@/components/desk/desk-scene/desk-props";
 import { SHEET } from "@/components/desk/desk-scene/model";
 import { drawLabel, drawNameplate, drawPlain, type Faces, readFaces } from "@/components/desk/desk-scene/sheet-art";
@@ -17,7 +18,7 @@ import { KeyLight, Room, useWood } from "@/components/three/room";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import { Choice } from "./desk-study";
-import { drawTag, drawTrailCover, drawWrapping, Holly, Parcel, TRAIL_FILE, TRAIL_STATES, TrailFile, type TrailState } from "./christmas-props";
+import { drawTrailCover, TRAIL_FILE, TRAIL_STATES, TrailFile, type TrailState } from "./christmas-props";
 import { FIXTURES } from "./preview-fixtures";
 import { drawSheet } from "./sheet-art";
 
@@ -120,7 +121,7 @@ function Piles({ palette, textures }: { palette: Palette; textures: Textures }) 
   );
 }
 
-type Settings = { trail: TrailState | "none"; season: boolean };
+type Settings = { trail: TrailState | "none"; season: ChristmasArt | null };
 
 function DeskScene({ palette, textures, settings, onFile, onAnchor, onInfo }: { palette: Palette; textures: Textures; settings: Settings; onFile: () => void; onAnchor: (at: string) => void; onInfo: (info: string) => void }) {
   const wood = useWood("walnut", "toon", isInk(palette));
@@ -128,7 +129,6 @@ function DeskScene({ palette, textures, settings, onFile, onAnchor, onInfo }: { 
   const withFile = settings.trail !== "none";
   const at = withFile ? PLACES.trail : PLACES.shipped;
   if (!wood) return null;
-  const plate = NAMEPLATE;
   return (
     <>
       <KeyLight />
@@ -167,13 +167,7 @@ function DeskScene({ palette, textures, settings, onFile, onAnchor, onInfo }: { 
       <Scaled by={PROP_UNIT * 0.95} position={[...at.pencil]} rotation={withFile ? [0, 0.04, 0] : undefined}>
         <Pencil palette={palette} position={[0, 0, 0]} />
       </Scaled>
-      {settings.season && (
-        <>
-          <Holly palette={palette} position={[-plate.width / 2 - 0.115, TOP, -0.29]} size={2} />
-          <Parcel palette={palette} wrapping={textures.get("wrapping")} size={[0.26, 0.11, 0.19]} tag={textures.get("tag")} position={[-0.02, 0, 0.12]} rotation={[0, 0.06, 0]} knot={[0.05, 0.02]} />
-          <Parcel palette={palette} wrapping={textures.get("wrapping")} size={[0.15, 0.08, 0.12]} position={[0.03, 0.11, 0.12]} rotation={[0, -0.28, 0]} knot={[-0.02, 0]} />
-        </>
-      )}
+      {settings.season && <DeskChristmas palette={palette} art={settings.season} nameplate={[0, TOP, -0.307]} plateWidth={NAMEPLATE.width} top={TOP} />}
       {withFile && <FileAnchor target={file} onAnchor={onAnchor} />}
       <FrameInfo onInfo={onInfo} />
     </>
@@ -223,9 +217,6 @@ function EaselScene({ palette, textures, settings, onFile, onAnchor, onInfo }: {
   const file = useRef<Group>(null);
   if (!wood) return null;
   const withFile = settings.trail !== "none";
-  const corner = new Vector3();
-  const turn = new Quaternion();
-  onBoard(EASEL.board.width / 2 - 0.07, EASEL.board.height / 2 - 0.05, CARD_Z + 0.004, 0, corner, turn);
   return (
     <>
       <KeyLight />
@@ -253,17 +244,7 @@ function EaselScene({ palette, textures, settings, onFile, onAnchor, onInfo }: {
           </group>
         </group>
       )}
-      {settings.season && (
-        <>
-          <group position={corner} quaternion={turn}>
-            <group rotation={[Math.PI / 2, 0, 0]}>
-              <Holly palette={palette} position={[0, 0, 0]} rotation={[0, 0.9, 0]} size={1.5} />
-            </group>
-          </group>
-          <Parcel palette={palette} wrapping={textures.get("wrapping")} size={[0.22, 0.12, 0.16]} tag={textures.get("tag")} position={[-0.26, 0, 0.22]} rotation={[0, 0.22, 0]} knot={[0.04, 0.02]} />
-          <Parcel palette={palette} wrapping={textures.get("wrapping")} size={[0.14, 0.09, 0.12]} position={[-0.25, 0.12, 0.22]} rotation={[0, -0.15, 0]} knot={[-0.02, 0]} />
-        </>
-      )}
+      {settings.season && <EaselChristmas palette={palette} art={settings.season} />}
       {withFile && <FileAnchor target={file} onAnchor={onAnchor} />}
       <FrameInfo onInfo={onInfo} />
     </>
@@ -294,10 +275,6 @@ async function drawAll(palette: Palette, faces: Faces) {
   made.set("tray", textureOf(drawPlain(palette, faces, "Solved 9")));
   made.set("nameplate", textureOf(await drawNameplate(palette, faces, "John Taylor", NAMEPLATE.plate)));
   for (const state of Object.keys(TRAIL_STATES) as TrailState[]) made.set(`trail:${state}`, textureOf(await drawTrailCover(palette, faces, state)));
-  made.set("tag", textureOf(await drawTag(palette, faces)));
-  const wrapping = textureOf(await drawWrapping(palette, faces));
-  wrapping.wrapS = wrapping.wrapT = RepeatWrapping;
-  made.set("wrapping", wrapping);
   return made;
 }
 
@@ -329,7 +306,8 @@ export function ChristmasDesk() {
   }, [palette]);
   useEffect(() => () => textures?.forEach((texture) => texture.dispose()), [textures]);
 
-  const settings = useMemo<Settings>(() => ({ trail, season: season === "on" }), [trail, season]);
+  const christmas = useChristmasArt(palette, "John Taylor", season === "on");
+  const settings = useMemo<Settings>(() => ({ trail, season: christmas }), [trail, christmas]);
   const onFile = () => router.push("/snowed-in");
   const Scene = view === "desk" ? DeskScene : EaselScene;
 

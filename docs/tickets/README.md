@@ -305,7 +305,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 
 ## M12: Desk restyle
 
-User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both let the page down. Cards become paper with the puzzle's preview; the hero becomes a working desk whose piles of paper are the puzzle cards, picked up and sifted (PLAN §3 M12). After T214 the user asked (2026-12-02) for a real mid-century desk seen head-on, a drawing board on phones, and drawers with hidden and locked puzzles. Order: T213 and T217 in parallel, then T215, then T218 and T219. **Three.js tickets (T215, T217, T218, T219) are built by an Opus implementer and get a brutal art-director review.**
+User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both let the page down. Cards become paper with the puzzle's preview; the hero becomes a working desk whose piles of paper are the puzzle cards, picked up and sifted (PLAN §3 M12). After T214 the user asked (2026-12-02) for a real mid-century desk seen head-on, a drawing board on phones, and drawers with hidden and locked puzzles. Order: T213 and T217 in parallel, then T215, then T218 and T219. **Three.js tickets (T215, T217, T218, T219) are built by an Opus implementer and get a brutal art-director review.** User notes on the Desk (2026-12-03) gave T229 to T235: T229 (a bug), T230 and T234 are independent and can start at once; T233 is time-critical (step 1 of the trail is out on 20 December); T231 follows T230, then T232; T235 follows T234. T231 to T233, T235 and T236 are three.js tickets under the same rule. T236 comes last of all.
 
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
@@ -319,3 +319,11 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T225](./done/T225-sheet-preview-fonts.md) | Puzzle previews drawn on the Desk's sheets embed their fonts | — | | | done |
 | [T226](./done/T226-desk-webgl-context-loss.md) | The 3D Desk survives a lost WebGL context, and stops losing it in the user's Firefox | T222 | | ✔ | done |
 | [T227](./done/T227-desk-nameplate-key-and-fit.md) | Desk polish: the name on a nameplate, a real key in the lock, no Locked tag, and the scene fits under the header | T226 | | | done |
+| [T229](./T229-desk-case-file-open-until-solved.md) | A case file stays open until its puzzles are solved: the report unfolds as you crack it, and CLOSED comes last | — | ✔ | | todo |
+| [T230](./T230-desk-heading-selectable-text.md) | The Desk's heading is real text over the scene: selectable and copyable | — | | | todo |
+| [T231](./T231-easel-in-portrait-and-fit.md) | The easel shows wherever the screen is taller than wide, with no banner, a nameplate under the board, and the whole scene on one screen | T230 | | | todo |
+| [T232](./T232-easel-drawers-spike.md) | Spike: the drawers, hidden puzzles, case files and props on the easel | T231 | | | todo |
+| [T233](./T233-christmas-desk-spike.md) | Spike: the Snowed-In Case on the Desk, and a Christmas dressing in season (**report fast: dressing up before 20 December**) | — | | | todo |
+| [T234](./T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | todo |
+| [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |
+| [T236](./T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D (zoom in to investigate), starting with Room 12 (**last: only once everything else here is done; never holds up the trail**) | T229–T235 | ✔ | | todo |

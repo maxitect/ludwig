@@ -87,6 +87,66 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.puzzles.id,
       to: r.gearDaily.puzzleId,
     }),
+    hidden: r.one.hiddenPuzzles({
+      from: r.puzzles.id,
+      to: r.hiddenPuzzles.puzzleId,
+    }),
+  },
+  hiddenPuzzles: {
+    puzzle: r.one.puzzles({
+      from: r.hiddenPuzzles.puzzleId,
+      to: r.puzzles.id,
+      optional: false,
+    }),
+    caseFile: r.one.caseFiles({
+      from: r.hiddenPuzzles.caseSlug,
+      to: r.caseFiles.slug,
+    }),
+  },
+  caseFiles: {
+    paragraphs: r.many.caseFileParagraphs({
+      from: r.caseFiles.slug,
+      to: r.caseFileParagraphs.caseSlug,
+    }),
+    puzzles: r.many.hiddenPuzzles({
+      from: r.caseFiles.slug,
+      to: r.hiddenPuzzles.caseSlug,
+    }),
+  },
+  deskLocks: {
+    puzzles: r.many.deskLockPuzzles({
+      from: r.deskLocks.place,
+      to: r.deskLockPuzzles.place,
+    }),
+    types: r.many.deskLockTypes({
+      from: r.deskLocks.place,
+      to: r.deskLockTypes.place,
+    }),
+    keys: r.many.deskLockKeys({
+      from: r.deskLocks.place,
+      to: r.deskLockKeys.place,
+    }),
+  },
+  deskLockPuzzles: {
+    puzzle: r.one.puzzles({
+      from: r.deskLockPuzzles.puzzleId,
+      to: r.puzzles.id,
+      optional: false,
+    }),
+  },
+  deskLockTypes: {
+    type: r.one.puzzleTypes({
+      from: r.deskLockTypes.typeKey,
+      to: r.puzzleTypes.key,
+      optional: false,
+    }),
+  },
+  deskLockKeys: {
+    hidden: r.one.hiddenPuzzles({
+      from: r.deskLockKeys.puzzleId,
+      to: r.hiddenPuzzles.puzzleId,
+      optional: false,
+    }),
   },
   dailyPuzzles: {
     puzzle: r.one.puzzles({

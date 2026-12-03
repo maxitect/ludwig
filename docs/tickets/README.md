@@ -282,16 +282,16 @@ User request (2026-12-02): choosing from the library is too much thinking for a 
 | [T202](./done/T202-quick-play-picker-and-route.md) | Quick play: the picker, the `pickPuzzle` action and the `/play` route | — | | | done |
 | [T203](./done/T203-quick-play-entry-points.md) | Quick play entry points: a Play button in the header, kinds on the Collection, type pages, the Desk and home-screen shortcuts | T202 | | | done |
 | [T204](./done/T204-solved-footer-play-another.md) | Solved footer: "Another crossword", one press from a solve to the next puzzle of the kind | T202 | | | done |
-| [T223](./T223-back-to-launch-and-midnight-dailies.md) | The solve page's back link returns to where the puzzle was opened, and new dailies reach their shelf at midnight | — | | | todo |
+| [T223](./done/T223-back-to-launch-and-midnight-dailies.md) | The solve page's back link returns to where the puzzle was opened, and new dailies reach their shelf at midnight | — | | | done |
 
 ## M11: Dailies for the popular types
 
-User request (2026-12-02): a daily for the popular types, with a year of puzzles ready and hidden until their dates. Background in [`docs/research/quick-play.md`](../research/quick-play.md) §8 (PLAN §3 M11). Order: T205 first (migration). T210, T211 and T212 need nothing and can start at once. T206, T208 and T209 follow T205. **T207 waits for the user's verdict on T206's 30 crosswords.**
+User request (2026-12-02): a daily for the popular types, with a year of puzzles ready and hidden until their dates. Background in [`docs/research/quick-play.md`](../research/quick-play.md) §8 (PLAN §3 M11). Order: T205 first (migration). T210, T211 and T212 need nothing and can start at once. T206, T208 and T209 follow T205. T207 may start: the user approved T206's 30 crosswords on 2026-12-03.
 
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
 | [T205](./done/T205-authored-dailies-plumbing.md) | Authored dailies: a content file can be the daily of a date, hidden until that day | — | ✔ | | done |
-| [T206](./T206-mini-crossword-pipeline.md) | Daily Mini crossword: the authoring pipeline and the first 30, for the user to judge | T205 | | ✔ | todo |
+| [T206](./done/T206-mini-crossword-pipeline.md) | Daily Mini crossword: the authoring pipeline and the first 30, for the user to judge | T205 | | ✔ | done |
 | [T207](./T207-mini-crossword-year.md) | Daily Mini crossword: the rest of the year (335 more), in reviewed batches | T206 | | ✔ | todo |
 | [T208](./done/T208-daily-anagrams.md) | Daily anagram: a year of dated anagrams | T205 | | ✔ | done |
 | [T209](./done/T209-daily-chess-problems.md) | Daily chess problem: a year of mates from the Lichess puzzle database | T205 | | | done |
@@ -300,7 +300,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T212](./done/T212-reverse-chess-generation-spike.md) | Spike: can Reverse Chess positions be generated in volume? | — | | | done |
 | [T216](./done/T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | done |
 | [T221](./done/T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | done |
-| [T224](./T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | todo |
+| [T224](./done/T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | done |
 
 ## M12: Desk restyle
 
@@ -315,5 +315,6 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T218](./done/T218-phone-drawing-board.md) | The Desk on phones: a drawing board of puzzle slide cards | T215, T217 | | | done |
 | [T219](./done/T219-desk-drawers-and-unlocks.md) | Desk drawers: case files, hidden puzzles and locked drawers that open with progress | T215 | ✔ | | done |
 | [T222](./done/T222-desk-firefox-cards-and-visual-specs.md) | Desk fixes: Firefox, smaller held sheets, walnut on Ink, scene specs out of CI, and "Another <type> puzzle" | T215 | | | done |
-| [T225](./T225-sheet-preview-fonts.md) | Puzzle previews drawn on the Desk's sheets embed their fonts | — | | | todo |
-| [T226](./T226-desk-webgl-context-loss.md) | The 3D Desk survives a lost WebGL context, and stops losing it in the user's Firefox | T222 | | ✔ | todo |
+| [T225](./done/T225-sheet-preview-fonts.md) | Puzzle previews drawn on the Desk's sheets embed their fonts | — | | | done |
+| [T226](./done/T226-desk-webgl-context-loss.md) | The 3D Desk survives a lost WebGL context, and stops losing it in the user's Firefox | T222 | | ✔ | done |
+| [T227](./T227-desk-nameplate-key-and-fit.md) | Desk polish: the name on a nameplate, a real key in the lock, no Locked tag, and the scene fits under the header | T226 | | | todo |

@@ -250,13 +250,13 @@ export function CaseFolder({ palette, cover, position, rotation }: { palette: Pa
  * back from `crest`) whose raked face carries a nickel `plate` engraved with the player's name.
  */
 export const NAMEPLATE = {
-  width: 0.272,
-  depth: 0.06,
-  height: 0.05,
+  width: 0.32,
+  depth: 0.07,
+  height: 0.06,
   lip: 0.004,
   crest: 0.0034,
   bevel: 0.0012,
-  plate: { width: 0.25, height: 0.044, thickness: 0.0012 },
+  plate: { width: 0.298, height: 0.052, thickness: 0.0012 },
 } as const;
 
 function wedgeProfile(inset = 0) {

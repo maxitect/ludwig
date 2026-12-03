@@ -189,9 +189,10 @@ export function drawLabel(
   return canvas;
 }
 
-/** Texture pixels per millimetre of the nameplate, and the engraving's tracking in em. */
+/** Texture pixels per millimetre of the nameplate, and the engraving's tracking and leading in em. */
 const PLATE_PX = 6;
-const TRACKING = 0.12;
+const TRACKING = 0.08;
+const LEADING = 1.18;
 
 /**
  * The nameplate's nickel face, `plate` metres: the player's name engraved in the display face, tracked out and set by
@@ -226,11 +227,11 @@ export async function drawNameplate(palette: Palette, faces: Faces, name: string
   c.letterSpacing = `${unit * TRACKING}px`;
   const measure = (line: string) => (c.measureText(line).width - unit * TRACKING) / unit;
   const { lines, size } = plateLayout(name, measure, {
-    width: width - mm(22),
-    height: height - mm(10),
-    size: mm(19),
-    min: mm(11),
-    leading: 1.18,
+    width: width - mm(28),
+    height: height - mm(12),
+    size: mm(24),
+    min: mm(14),
+    leading: LEADING,
   });
   c.font = font(size);
   c.letterSpacing = `${size * TRACKING}px`;
@@ -238,7 +239,7 @@ export async function drawNameplate(palette: Palette, faces: Faces, name: string
   c.textAlign = "center";
   c.textBaseline = "alphabetic";
   const cap = c.measureText("H").actualBoundingBoxAscent;
-  const step = size * 1.18;
+  const step = size * LEADING;
   lines.forEach((line, index) => {
     const centre = height / 2 + (index - (lines.length - 1) / 2) * step;
     c.fillText(line, width / 2 + (size * TRACKING) / 2, centre + cap / 2);

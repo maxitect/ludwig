@@ -360,7 +360,7 @@ const KEY = {
   reach: 0.0075,
   shoulder: 0.0036,
   collar: 0.0016,
-  bow: { width: 0.0215, length: 0.015, thickness: 0.0022, neck: 0.0027, hole: 0.003, bevel: 0.0004 },
+  bow: { width: 0.0215, length: 0.018, thickness: 0.0022, neck: 0.0027, hole: 0.0046, bevel: 0.0004 },
 } as const;
 
 /** The strength of the key's shadow on the wood and plate, about the toon ramp's shaded band. */
@@ -380,7 +380,7 @@ function bowShape() {
   shape.lineTo(neck / 2, 0);
   shape.absellipse(0, centre, rx, ry, -meet, Math.PI + meet, false, 0);
   shape.lineTo(-neck / 2, 0);
-  shape.holes.push(new Path().absarc(0, centre + 0.0012, hole, 0, Math.PI * 2, true));
+  shape.holes.push(new Path().absarc(0, centre, hole, 0, Math.PI * 2, true));
   return shape;
 }
 

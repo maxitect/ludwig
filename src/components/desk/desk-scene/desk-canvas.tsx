@@ -59,13 +59,16 @@ const DRAWERS_SHOT: Shot = {
   margin: 0.9,
 };
 
+/** Height framed above the top at the front edge in the open view, so the frame clears the nameplate instead of cutting its name. */
+const OPEN_HEADROOM = 0.18;
+
 /** A drawer slid out: the camera pitches back up to look down into it, framing both pedestals and the slide. */
 const OPEN_SHOT: Shot = {
   pitch: 36,
   lens: 50,
   box: {
     min: [-HALF, PLANES.pedestalBottom - 0.01, PLANES.front - 0.04],
-    max: [HALF, DESK.height, PLANES.front + DESK.drawer.open + 0.01],
+    max: [HALF, DESK.height + OPEN_HEADROOM, PLANES.front + DESK.drawer.open + 0.01],
   },
   margin: 0.94,
 };

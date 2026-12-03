@@ -304,7 +304,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 
 | ID | Title | Depends on | Mig | Human | Status |
 |---|---|---|---|---|---|
-| [T213](./T213-paper-cards-with-previews.md) | Puzzle cards: paper with the puzzle's preview, and the blue book cover retired | — | | | todo |
+| [T213](./done/T213-paper-cards-with-previews.md) | Puzzle cards: paper with the puzzle's preview, and the blue book cover retired | — | | | done |
 | [T214](./done/T214-working-desk-spike.md) | Spike: a working Desk scene (previews on sheets, picking up and sifting a pile, props modelled properly) | — | | | done |
 | [T215](./T215-working-desk-build.md) | The working Desk: the hero becomes the way into your puzzles | T213, T214, T217 | | | todo |
 | [T217](./done/T217-desk-and-camera-spike.md) | Spike: the mid-century desk, the frontal camera, wood textures and the phone drawing board | T214 | | | done |

@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
+  BackSide,
+  BufferAttribute,
+  type BufferGeometry,
   type CanvasTexture,
   CylinderGeometry,
   ExtrudeGeometry,
@@ -12,7 +15,8 @@ import {
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Faces } from "@/components/desk/desk-scene/sheet-art";
 import type { Palette } from "@/components/three/palette";
-import { Inked, paperRamp, turnedRamp, useDisposeAll } from "@/components/three/props";
+import { hullGeometry, Inked, OUTLINE_PX, paperRamp, turnedRamp, useDisposeAll } from "@/components/three/props";
+import { useZoom } from "@/components/three/zoom";
 
 type At = [number, number, number];
 
@@ -64,9 +68,14 @@ export async function drawTrailCover(palette: Palette, faces: Faces, state: Trai
   c.font = `500 24px ${faces.sans}`;
   c.fillText("HOLLIN MOOR HOTEL  ·  ROOM 12", label.x + 26, label.y + 22);
   c.fillRect(label.x + 26, label.y + 58, label.w - 52, 3);
-  c.font = `700 78px ${faces.display}`;
+  let size = 78;
+  c.font = `700 ${size}px ${faces.display}`;
+  while (c.measureText("THE SNOWED-IN").width > label.w - 52) {
+    size -= 2;
+    c.font = `700 ${size}px ${faces.display}`;
+  }
   c.fillText("THE SNOWED-IN", label.x + 26, label.y + 82);
-  c.fillText("CASE", label.x + 26, label.y + 162);
+  c.fillText("CASE", label.x + 26, label.y + 82 + size * 1.02);
 
   const { released, solved, line } = TRAIL_STATES[state];
   const box = 50;
@@ -104,8 +113,9 @@ export async function drawTrailCover(palette: Palette, faces: Faces, state: Trai
 
   if (state === "closed") {
     c.save();
-    c.translate(440, 372);
-    c.rotate(-0.14);
+    c.translate(452, 408);
+    c.rotate(-0.12);
+    c.scale(0.8, 0.8);
     c.strokeStyle = red;
     c.lineWidth = 7;
     c.strokeRect(-130, -44, 260, 88);
@@ -247,7 +257,7 @@ export function TrailFile({ palette, cover, solved, closed, position, rotation }
           <meshToonMaterial map={cover} gradientMap={paperRamp()} />
         </mesh>
       )}
-      {!closed && <Tied palette={palette} w={w} h={height} d={d} at={[w * 0.36, 0.02]} />}
+      {!closed && <Tied palette={palette} w={w} h={height} d={d} at={[w * 0.4, d * 0.4]} />}
     </group>
   );
 }
@@ -299,9 +309,9 @@ export function Holly({ palette, position, rotation, size = 1 }: { palette: Pale
   );
   useDisposeAll(parts);
   const leaves: { geometry: "leaf" | "small"; turn: number; tilt: number }[] = [
-    { geometry: "leaf", turn: 0.35, tilt: 0.06 },
-    { geometry: "leaf", turn: -0.55, tilt: -0.05 },
-    { geometry: "small", turn: 2.6, tilt: 0.08 },
+    { geometry: "leaf", turn: 0.2, tilt: 0.06 },
+    { geometry: "leaf", turn: Math.PI - 0.3, tilt: -0.05 },
+    { geometry: "small", turn: -1.25, tilt: 0.08 },
   ];
   const berries: At[] = [
     [0.004, 0.006, -0.003],
@@ -322,14 +332,75 @@ export function Holly({ palette, position, rotation, size = 1 }: { palette: Pale
   );
 }
 
-/** A parcel in brown paper (`paper-shade`), tied with red cord, standing on y = 0. */
-export function Parcel({ palette, size, tag, position, rotation, knot = [0, 0] }: { palette: Palette; size: At; tag?: CanvasTexture; position: At; rotation?: At; knot?: [number, number] }) {
+/**
+ * Wrapping paper cut from a crossword page: paper, a ruled grid and the black squares of a symmetric pattern. One tile
+ * is `GRID_CELLS` cells; `boxUV` lays it on a box at `TILE` metres so every face has the same cell.
+ */
+const GRID_CELLS = 13;
+const TILE = 0.22;
+export function drawWrapping(palette: Palette) {
+  const size = 600;
+  const cell = size / GRID_CELLS;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const c = canvas.getContext("2d");
+  if (!c) throw new Error("no 2d context");
+  c.fillStyle = palette.sheet.getStyle();
+  c.fillRect(0, 0, size, size);
+  c.fillStyle = palette.line.getStyle();
+  for (let row = 0; row < GRID_CELLS; row++)
+    for (let col = 0; col < GRID_CELLS; col++) {
+      const [r, k] = [Math.min(row, GRID_CELLS - 1 - row), Math.min(col, GRID_CELLS - 1 - col)];
+      const noise = Math.abs(Math.sin(r * 12.9898 + k * 78.233) * 43758.5453) % 1;
+      if ((r % 2 === 1 && k % 2 === 1) || noise > 0.93) c.fillRect(col * cell, row * cell, cell, cell);
+    }
+  c.strokeStyle = palette.line.getStyle();
+  c.lineWidth = 3;
+  for (let i = 0; i <= GRID_CELLS; i++) {
+    c.beginPath();
+    c.moveTo(i * cell, 0);
+    c.lineTo(i * cell, size);
+    c.moveTo(0, i * cell);
+    c.lineTo(size, i * cell);
+    c.stroke();
+  }
+  return canvas;
+}
+
+/** Box-projected UVs from position, `TILE` metres to a tile, so a wrapped box's cells are square on every face. */
+function boxUV(geometry: BufferGeometry) {
+  const position = geometry.getAttribute("position");
+  const normal = geometry.getAttribute("normal");
+  const uv = new Float32Array(position.count * 2);
+  for (let i = 0; i < position.count; i++) {
+    const [nx, ny, nz] = [Math.abs(normal.getX(i)), Math.abs(normal.getY(i)), Math.abs(normal.getZ(i))];
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    const [u, v] = ny >= nx && ny >= nz ? [x, z] : nx >= nz ? [z, y] : [x, y];
+    uv.set([u / TILE + 0.5, v / TILE + 0.5], i * 2);
+  }
+  geometry.setAttribute("uv", new BufferAttribute(uv, 2));
+  return geometry;
+}
+
+/** A parcel wrapped in a crossword page, tied with red cord, standing on y = 0. */
+export function Parcel({ palette, size, wrapping, tag, position, rotation, knot = [0, 0] }: { palette: Palette; size: At; wrapping?: CanvasTexture; tag?: CanvasTexture; position: At; rotation?: At; knot?: [number, number] }) {
   const [w, h, d] = size;
-  const box = useMemo(() => ({ box: new RoundedBoxGeometry(w, h, d, 2, 0.003) }), [w, h, d]);
+  const box = useMemo(() => ({ box: boxUV(new RoundedBoxGeometry(w, h, d, 2, 0.003)) }), [w, h, d]);
   useDisposeAll(box);
+  const thickness = OUTLINE_PX / useZoom();
+  const hull = useMemo(() => hullGeometry(box.box, thickness, -h / 2), [box, thickness, h]);
+  useEffect(() => () => hull.dispose(), [hull]);
   return (
     <group position={position} rotation={rotation}>
-      <Inked geometry={box.box} colour={palette.sheetShade} line={palette.line} outline="both" floor={0} position={[0, h / 2, 0]} />
+      <group position={[0, h / 2, 0]}>
+        <mesh geometry={box.box} castShadow receiveShadow>
+          <meshToonMaterial color={palette.sheet} map={wrapping} gradientMap={paperRamp()} />
+        </mesh>
+        <mesh geometry={hull}>
+          <meshBasicMaterial color={palette.line} side={BackSide} />
+        </mesh>
+      </group>
       <Tied palette={palette} w={w} h={h} d={d} at={knot} bow={1.3} />
       {tag && (
         <mesh rotation={[-Math.PI / 2, 0, -0.5]} position={[knot[0] + 0.035, h + 0.004, knot[1] + 0.03]}>

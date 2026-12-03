@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type CanvasTexture, type Group, Quaternion, Vector3 } from "three";
+import { type CanvasTexture, type Group, Quaternion, RepeatWrapping, Vector3 } from "three";
 import { CalendarPad, Casebook, Nameplate, NAMEPLATE, OutTray, PileTab, TAB } from "@/components/desk/desk-scene/desk-props";
 import { SHEET } from "@/components/desk/desk-scene/model";
 import { drawLabel, drawNameplate, drawPlain, type Faces, readFaces } from "@/components/desk/desk-scene/sheet-art";
@@ -17,7 +17,7 @@ import { KeyLight, Room, useWood } from "@/components/three/room";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import { Choice } from "./desk-study";
-import { drawTag, drawTrailCover, fileHeight, Holly, Parcel, TRAIL_FILE, TRAIL_STATES, TrailFile, type TrailState } from "./christmas-props";
+import { drawTag, drawTrailCover, drawWrapping, Holly, Parcel, TRAIL_FILE, TRAIL_STATES, TrailFile, type TrailState } from "./christmas-props";
 import { FIXTURES } from "./preview-fixtures";
 import { drawSheet } from "./sheet-art";
 
@@ -48,7 +48,7 @@ const PILES = [
  */
 const PLACES = {
   shipped: { pencil: [0.44, TOP, 0.09], pawn: [0.49, TOP, 0.235], bishop: [0.6, TOP, 0.22] },
-  trail: { pencil: [0.52, TOP, 0.29], pawn: [0.245, TOP, -0.3], bishop: [0.31, TOP, -0.315] },
+  trail: { pencil: [0.5, TOP, 0.315], pawn: [0.245, TOP, -0.3], bishop: [0.31, TOP, -0.315] },
 } as const;
 const FILE_AT: [number, number, number] = [0.525, TOP, 0.155];
 
@@ -114,7 +114,6 @@ function DeskScene({ palette, textures, settings, onFile, onAnchor }: { palette:
   const at = withFile ? PLACES.trail : PLACES.shipped;
   if (!wood) return null;
   const plate = NAMEPLATE;
-  const lift = settings.trail === "none" ? 0 : fileHeight(TRAIL_STATES[settings.trail].solved);
   return (
     <>
       <KeyLight />
@@ -150,14 +149,14 @@ function DeskScene({ palette, textures, settings, onFile, onAnchor }: { palette:
           />
         </group>
       )}
-      <Scaled by={PROP_UNIT * 0.95} position={[at.pencil[0], at.pencil[1] + lift, at.pencil[2]]} rotation={withFile ? [0, 0.04, 0] : undefined}>
+      <Scaled by={PROP_UNIT * 0.95} position={[...at.pencil]} rotation={withFile ? [0, 0.04, 0] : undefined}>
         <Pencil palette={palette} position={[0, 0, 0]} />
       </Scaled>
       {settings.season && (
         <>
-          <Holly palette={palette} position={[plate.width / 2 - 0.035, TOP + plate.height, -0.307 - 0.016]} rotation={[0, 0.5, 0]} />
-          <Parcel palette={palette} size={[0.26, 0.11, 0.19]} tag={textures.get("tag")} position={[-0.02, 0, 0.12]} rotation={[0, 0.06, 0]} knot={[0.05, 0.02]} />
-          <Parcel palette={palette} size={[0.15, 0.08, 0.12]} position={[0.03, 0.11, 0.12]} rotation={[0, -0.28, 0]} knot={[-0.02, 0]} />
+          <Holly palette={palette} position={[-plate.width / 2 - 0.115, TOP, -0.29]} size={2} />
+          <Parcel palette={palette} wrapping={textures.get("wrapping")} size={[0.26, 0.11, 0.19]} tag={textures.get("tag")} position={[-0.02, 0, 0.12]} rotation={[0, 0.06, 0]} knot={[0.05, 0.02]} />
+          <Parcel palette={palette} wrapping={textures.get("wrapping")} size={[0.15, 0.08, 0.12]} position={[0.03, 0.11, 0.12]} rotation={[0, -0.28, 0]} knot={[-0.02, 0]} />
         </>
       )}
       {withFile && <FileAnchor target={file} onAnchor={onAnchor} />}
@@ -178,7 +177,7 @@ function BoardCards({ palette, textures }: { palette: Palette; textures: Texture
         onBoard(s.x, s.y, CARD_Z, s.roll, position, quaternion);
         const pin = new Vector3();
         onBoard(s.x + C.width / 2 - 0.024, s.y + C.height / 2 - 0.022, CARD_Z + 0.001, 0, pin, new Quaternion());
-        const texture = textures.get(`sheet:${i % FIXTURES.length}`);
+        const texture = textures.get(`sheet:${i % 4}`);
         return (
           <group key={i}>
             <group position={position} quaternion={quaternion}>
@@ -201,7 +200,7 @@ function BoardCards({ palette, textures }: { palette: Palette; textures: Texture
 }
 
 /** The trail's file stood on the floor between the easel's front legs, leaning back on the cross rail, cover out. */
-const EASEL_FILE = { at: [0, 0, 0.11] as [number, number, number], lean: -1.37 };
+const EASEL_FILE = { at: [0, 0, 0.11] as [number, number, number], lean: 1.37 };
 
 function EaselScene({ palette, textures, settings, onFile, onAnchor }: { palette: Palette; textures: Textures; settings: Settings; onFile: () => void; onAnchor: (at: string) => void }) {
   const wood = useWood("walnut", "toon", isInk(palette));
@@ -245,8 +244,8 @@ function EaselScene({ palette, textures, settings, onFile, onAnchor }: { palette
               <Holly palette={palette} position={[0, 0, 0]} rotation={[0, 0.9, 0]} size={1.5} />
             </group>
           </group>
-          <Parcel palette={palette} size={[0.24, 0.13, 0.18]} tag={textures.get("tag")} position={[-0.3, 0, 0.32]} rotation={[0, 0.22, 0]} knot={[0.04, 0.02]} />
-          <Parcel palette={palette} size={[0.14, 0.09, 0.12]} position={[-0.29, 0.13, 0.32]} rotation={[0, -0.15, 0]} knot={[-0.02, 0]} />
+          <Parcel palette={palette} wrapping={textures.get("wrapping")} size={[0.22, 0.12, 0.16]} tag={textures.get("tag")} position={[-0.26, 0, 0.22]} rotation={[0, 0.22, 0]} knot={[0.04, 0.02]} />
+          <Parcel palette={palette} wrapping={textures.get("wrapping")} size={[0.14, 0.09, 0.12]} position={[-0.25, 0.12, 0.22]} rotation={[0, -0.15, 0]} knot={[-0.02, 0]} />
         </>
       )}
       {withFile && <FileAnchor target={file} onAnchor={onAnchor} />}
@@ -279,6 +278,9 @@ async function drawAll(palette: Palette, faces: Faces) {
   made.set("nameplate", textureOf(await drawNameplate(palette, faces, "John Taylor", NAMEPLATE.plate)));
   for (const state of Object.keys(TRAIL_STATES) as TrailState[]) made.set(`trail:${state}`, textureOf(await drawTrailCover(palette, faces, state)));
   made.set("tag", textureOf(await drawTag(palette, faces)));
+  const wrapping = textureOf(drawWrapping(palette));
+  wrapping.wrapS = wrapping.wrapT = RepeatWrapping;
+  made.set("wrapping", wrapping);
   return made;
 }
 

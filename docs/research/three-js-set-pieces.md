@@ -153,3 +153,78 @@ What the spike does not prove, from the reviewer's own screenshots (`.verificati
 - Shadow edges show 1 px stair-steps at 2x (2048 map over a 14 unit frustum). Tighten the frustum to the mat before raising the map size.
 - The held hand is flat paper facing the camera under an orthographic lens: the 8 degree tilt is barely visible. It reads as a clean sheaf, not as paper with curl or weight. That is in keeping with the flat style; do not expect more from it.
 
+# Desk and drawing board (T217)
+
+The Desk becomes a real Danish mid-century writing desk seen head-on in a plain room, and phones get a drawing board on an easel instead. Prototypes on `/dev/kitchen-sink` under "Three.js set pieces": `desk-study` (pitch, lens, view, wood, treatment, drawer, props, and "Stage" to fill the viewport for exact-size stills) and `drawing-board`. Code: `desk-model.tsx` (the desk), `frontal.tsx` (the camera), `wood.ts` (textures, grain mapping, materials), `desk-study.tsx` (room, light, dressing), `drawing-board.tsx`. Stills are in `.verification/T217/` (not committed), listed in the ticket report.
+
+## The camera
+
+A `PerspectiveCamera` on the desk's centre line (x = 0). Its only free angle is pitch: yaw and roll are zero by construction. `fit()` frames a box by sliding the camera along its own view axis (to fit) and its own up axis (to centre), never sideways, so lines across the desk stay horizontal, lines into depth meet at one point on the centre line, and uprights converge slightly downwards from pitch alone. The lens is a full-frame focal length (vertical field of view `2 atan(12 / f)`). Pixels per metre at the framed distance are published through the zoom context, so the 2 px hulls stay 2 px under perspective (`Zoom` in `scene-kit.tsx`, stepped in 1/12-octave steps so hulls are not rebuilt on every frame of a move).
+
+Studies: pitch 25, 40 and 55 degrees by lens 85, 50 and 35 mm, each at 1280 x 800 and 1024 x 768 in Paper and Ink (36 stills; contact sheets `studies/grid-<theme>-<width>.png`), framing the whole desk to the floor at 0.86 of the frame.
+
+| | 85 mm (16 degrees) | 50 mm (27 degrees) | 35 mm (38 degrees) |
+|---|---|---|---|
+| 25 degrees | A shop photograph: the top is a thin band and the drawer fronts dominate | Reads as furniture, but the desktop is too shallow to hold piles | Top shallow, and the legs splay visibly from the lens |
+| 40 degrees | Flat, almost an axonometric: uprights parallel, depth lost | **Chosen.** The top is about 45 % of the frame and the drawer fronts still read; uprights converge a little | The near edge swells; pieces at the back look small |
+| 55 degrees | A plan with a lip; the desk stops reading as a desk | Largest desktop, drawer fronts squeezed to slots | Strong keystone; the legs vanish under the top |
+
+**Recommendation: pitch 40 degrees, 50 mm lens**, framing the whole desk (`BOXES.desk`, margin 0.86). At 1280 x 800 the desk is about 1080 px wide and an A4 sheet on it about 215 px (T214 measured 230 px on the old iso desk); at 1024 x 768 about 170 px. The long lens flattens too far for a Wes Anderson frame (his sets are symmetrical but still deep), and the 35 mm distorts the near edge.
+
+**The one camera move (for T219):** lower the pitch to 8 degrees and frame the pedestal fronts (`BOXES.drawers`, margin 0.9), eased over 700 ms with the framing interpolated each frame (`view: drawers`). It reads well: it is the reference photograph's own angle, the drawers fill the frame, and with a drawer slid out the eye goes straight to it (`ac1/drawer-view-<theme>-1280.png`, and `ac1/compare-drawer-view-closed-<theme>.png` beside the reference). Under reduced motion it cuts.
+
+## The desk model
+
+Metres, `DESK` in `desk-model.tsx`, proportions measured off the reference (about 10 px to the centimetre in the photograph):
+
+| Part | Model |
+|---|---|
+| Top | 1400 x 700 x 32 mm, 5 mm rounded edges, grain along the width. It floats over a 30 mm shadow gap; a recessed rail 85 mm back from the front edge carries it and reads as the dark slot |
+| Pedestals | 420 x 280 x 600 mm (0.30 of the top's width, as in the reference), 45 mm in from the top's ends and 30 mm back from its front edge. A five-board case (18 mm boards, 3 mm radius), 45 mm proud of the modesty panel |
+| Drawers | Three inset per pedestal, 3 mm gaps. Each front is an extruded slab with a 2.5 mm rounded edge and a routed stadium finger pull (120 x 24 mm, cut through to a floor plate, so the pull shows walls, a lit lower lip and a shadowed floor). Behind the fronts is an ink-coloured cavity, so every gap reads as a 2 px ink line at 1280 without drawing one. Each drawer is a separate group with a front, two sides, a back and a bottom; one slides 300 mm out (`drawer: open`), empty, showing its sides, back and floor |
+| Escutcheons | On the top drawer of each pedestal, on the inner side as in the reference: a rounded plate 15 x 26 mm in `paper-shade` (the reference's are nickel, and the house palette has no brass) with an ink keyhole |
+| Modesty panel | Between the pedestals, 45 mm back from their fronts, from the pedestal tops down to 405 mm, vertical grain |
+| Legs | Two per pedestal under its centre line, 82 mm square tapering to 40 mm (the reference's legs are about a fifth of a pedestal's width at the top; thinner ones read as sticks), raked 7 degrees fore and aft and splayed 2.5 degrees outwards, with a 26 x 42 mm stretcher between each pair at 140 mm |
+| Props | T214's props at real sizes through `Scaled` (T214's unit is 0.124 m): A4 sheets, a 19 cm pencil, an 18 cm book, a 7 cm pawn and an 11 cm bishop, squared to the desk's edges (knolled, as on a Wes Anderson desk) |
+
+Outlines: every structural part has the 2 px mitred hull, and hairline creases drawn from the part's nominal box pulled in to sit just proud of its rounded corners (rounded geometry has no edge above `EdgesGeometry`'s threshold). Drawer fronts are hulled too: closed, the hull sits in the gaps over the ink cavity and rims each pull; slid out, the front keeps its silhouette against the floor. Legs and stretchers do not receive shadows: the pedestal's hard shadow cut each leg into two tones.
+
+## Wood
+
+**Source and licence.** Colour maps only, from ambientCG, all licensed **CC0 1.0** (public domain, no attribution required; recorded here anyway):
+
+| Species | Asset | Use |
+|---|---|---|
+| Walnut | `Wood026` (https://ambientcg.com/a/Wood026), 2K JPG | Paper |
+| Birch | `Wood022` (https://ambientcg.com/a/Wood022), 2K JPG | Ink (chosen) |
+| Pine | `Wood095` (https://ambientcg.com/a/Wood095), 2K JPG | Ink alternative, not chosen |
+
+**Budget.** Each 2048 x 2048 colour map is resized to 1024 along the grain by 2048 across it (detail along the grain is low-frequency, so half the texels cost nothing visible) and recompressed with mozjpeg at quality 78: walnut 196 KB, birch 236 KB, pine 133 KB (`public/textures/wood/`). A page loads one species: **about 200 to 240 KB over the wire**, well under the 1.5 MB budget. GPU: 1024 x 2048 RGBA8 with mipmaps is 11.2 MB per species; anisotropy is the GPU's maximum, for the oblique top. End grain is generated at load from the long-grain map's mean colour (growth-ring arcs and pores on a 256 x 256 canvas: 0 bytes over the wire, 0.3 MB on the GPU). KTX2 does not pay: the Basis transcoder alone is larger than one JPEG, though it would cut GPU memory to about 2 MB. Revisit only if memory becomes a problem; phones do not load the desk.
+
+**Grain per part** (`grainUV`): UVs come from each part's position in desk space, not its own box, so neighbouring parts continue one figure. Top: along its width. Drawer fronts: vertical and continuous across the three fronts of a pedestal, as in the reference (cut from one sheet). Modesty panel and legs: vertical. Case sides, drawer sides and stretchers: front to back. Faces that cut across a part's grain are end grain and take the generated end-grain material; from the frontal camera they show only on a slid-out drawer and the stretcher ends. One tile covers 1.2 m along the grain and 0.6 m across.
+
+**Treatments** (`wood/treatments.png`): toon (a five-texel `NearestFilter` ramp of 50, 50, 120, 175, 255 under a frontal key light at (0, 2.5, 1.3), ambient 0.95, directional 2.3), soft (`MeshLambertMaterial`, ambient 1.15, directional 2.1) and flat (the texture unlit). All three keep the ink hull. On a box-built desk under one directional light toon and soft are nearly identical, because a flat face takes one value either way; they differ only on the rounded edges and inside the pulls. Flat loses the planes: top and front become one tone and the desk reads as a cut-out. **Recommended: toon with the four-band ramp.** The shared three-band ramp put the top and the front in one band under a frontal light, so this ramp has one band per plane (underside, side, front, top). It keeps the house rule (toon, hard bands, no interpolation), and the wood reads as drawn wood, not a photograph: grain under flat bands and an ink line.
+
+**Walnut on Ink was tested and dropped** (`wood/species-ink.png`): a dark walnut desk on the near-black Ink wall and floor loses its silhouette (the ink hull is black on black) and the room goes muddy. Birch reads clearly and its cool cream sits with the paper sheets; pine is warmer and pinker and fights `paper`. Birch on Ink.
+
+**Light and shadow.** The key light is straight in front and high (elevation about 62 degrees), so the scene is symmetrical and the overhang's shadow falls only on the gap and the case's top board. The room's cast is `--cast` at 0.45 of the token's opacity (`FLOOR_CAST`): at full strength the desk's shadow on Paper was a navy slab heavier than the desk itself. It is still one hard `BasicShadowMap` shadow, no blur. The map covers 2.2 m with 2048 texels (about 1 mm per texel), `shadow-normalBias` 0.002 (in metres; T214's 0.02 was in its 0.124 m units). The wall is `--card` (a new `room` palette entry), the floor `--muted`, with a skirting board ruled in `--border` (it does not receive shadows itself, or a toon band would turn the cast khaki across it; a shadow catcher on its face keeps the cast one colour over wall, skirting and floor). The canvas is `flat` (no tone mapping) so the wall matches the page exactly.
+
+## Drawing board (phones)
+
+`drawing-board.tsx` at 390 x 844 (`board/`): a frontal easel in the same room, under the same camera rig (pitch 6 degrees, 40 mm lens, framing the whole easel at 0.92), in the theme's wood. Two raked front legs and a rear prop, a cross rail, a ledge with a lip, and an 860 x 1060 mm board with a wooden frame and a `paper-shade` face. Six T214 sheets are pinned to it as cards (360 x 270 mm, two columns by three rows, each a hair off square), each with a red turned drawing pin at its top right corner (at the top centre the pins covered the titles).
+
+- Pick: tap a card. It unpins and flies to 0.7 m in front of the camera, square to it, 0.9 of the canvas width (351 px at 390), lifted 7 % above centre to clear the controls, in 260 ms ease-out cubic after a 60 ms lead; a 4 px hard cast in `--cast` sits behind it. Its title is about 28 px and every preview reads (`board/board-<theme>-held.png`).
+- Browse: Previous and Next (44 px targets), a sideways swipe of more than 40 px, or the arrow keys put the held card back in its slot and take the next; Put back, Escape or a tap off the cards returns it. Eight-frame strips at 40 ms steps of the page clock: `board/strip-pick-<theme>.png`, `board/strip-next-<theme>.png`.
+- **Composition for T218:** keep the whole easel in frame (it makes the phone view a place, not a list); two columns of cards and at most three rows per board, so a pinned card is about 130 px wide and its title legible; more puzzles than that means a second board or a group switcher, not smaller cards. No drawers and no other props.
+
+## What to reuse, and risks left
+
+- **T215 reuses** `desk-model.tsx` (move it to `src/components/three/`), `frontal.tsx` (`fit` and the rig), `wood.ts`, `Room`, `KeyLight` and `Scaled`. T214's pile and hand must move from the orthographic camera to this perspective rig: place the held hand at a fixed distance in front of the camera and size it from the field of view, as `heldPose` in `drawing-board.tsx` does.
+- **Hit areas.** A 215 px sheet at 1280 is far over 44 px; at 640 it would be about 105 px.
+- **The ink hull on Ink** vanishes against the dark room; the birch reads by its fill. T215 should check pile silhouettes on Ink.
+- **Previews at desk size** are still a title over a grey grid for chess, gears and sudoku at 215 px (T214's open question).
+- **Phone cost** of the board was not measured on a device; it draws only while a card moves. Each card texture is 1024 x 768 (4 MB with mipmaps), so six cards are 24 MB: T218 should draw pinned cards at 512 x 384 and redraw only the held card large.
+- **The demand frame loop.** A part that eases with `useFrame`'s `delta` must clamp it (`MAX_STEP` in `desk-model.tsx`): the first frame after a rest reports the whole rest as its delta, and the drawer snapped open instead of sliding. It must also call `invalidate()` when its target changes; nothing else draws a frame. Geometry memos are keyed on numbers, not on inline `[x, y, z]` arrays, and disposed: keyed on the arrays, every drawer toggle rebuilt and leaked the whole desk (about 150 GPU buffers a toggle, measured).
+- **Art notes for T215** (review): on Ink the room's cast is lighter than the `--muted` floor, as the rule says, but under a whole desk it reads as a pool of light, not a shadow, so decide whether the room wants a dark cast on Ink; the props cast almost nothing on the top under the high frontal light, so piles and pieces sit less firmly than on T214's mat; a hairline of floor shows between a foot and its own cast (shadow bias).
+- **Not modelled:** the reference's chamfered case edges are 3 mm rounds here, and the drawers have no runners or dovetails (none visible from the camera). The props' shadows on the top are small under the high frontal light; T215 judges the dressing.
+

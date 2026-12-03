@@ -1,0 +1,400 @@
+"use client";
+
+import { useFrame, useThree } from "@react-three/fiber";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import {
+  BackSide,
+  BoxGeometry,
+  type BufferGeometry,
+  EdgesGeometry,
+  ExtrudeGeometry,
+  type Group,
+  type Material,
+  Path,
+  Shape,
+} from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import type { Palette } from "@/components/three/palette";
+import { toonGradient } from "@/components/three/solid";
+import { useZoom } from "./scene-kit";
+import { hullGeometry, OUTLINE_PX } from "./props";
+import { AXIS, grainUV } from "./wood";
+
+/**
+ * A Danish mid-century writing desk after the reference, in metres. The top floats over a shadow gap; two pedestals of
+ * three inset drawers hang from it, proud of a recessed modesty panel; each pedestal stands on a raked, tapered pair of
+ * square legs joined by a stretcher.
+ */
+export const DESK = {
+  height: 0.72,
+  top: { width: 1.4, depth: 0.7, thickness: 0.032, radius: 0.005 },
+  gap: 0.03,
+  rail: { inset: 0.085, width: 1.24, depth: 0.5 },
+  pedestal: { width: 0.42, height: 0.28, depth: 0.6, end: 0.045, front: 0.03, panel: 0.018 },
+  drawer: { gap: 0.003, front: 0.018, length: 0.5, side: 0.011, open: 0.3 },
+  pull: { width: 0.12, height: 0.024, rise: 0.004 },
+  escutcheon: { width: 0.015, height: 0.026, from: 0.127 },
+  modesty: { recess: 0.045, bottom: 0.405, thickness: 0.018 },
+  leg: { top: 0.082, foot: 0.04, inset: 0.1, rake: (7 * Math.PI) / 180, splay: (2.5 * Math.PI) / 180 },
+  stretcher: { height: 0.14, width: 0.026, depth: 0.042 },
+} as const;
+
+const T = DESK.top;
+const P = DESK.pedestal;
+const D = DESK.drawer;
+/** Derived heights and planes. */
+export const PLANES = {
+  topY: DESK.height,
+  underTop: DESK.height - T.thickness,
+  pedestalTop: DESK.height - T.thickness - DESK.gap,
+  pedestalBottom: DESK.height - T.thickness - DESK.gap - P.height,
+  front: T.depth / 2 - P.front,
+  back: T.depth / 2 - P.front - P.depth,
+  pedestalX: T.width / 2 - P.end - P.width / 2,
+} as const;
+
+/** The drawer opening inside one pedestal, and each front's height. */
+const OPENING = { width: P.width - 2 * P.panel, height: P.height - 2 * P.panel } as const;
+const FRONT = {
+  width: OPENING.width - 2 * D.gap,
+  height: (OPENING.height - 4 * D.gap) / 3,
+} as const;
+
+export const Kit = createContext<{ wood: [Material, Material]; palette: Palette } | null>(null);
+
+function useKit() {
+  const kit = useContext(Kit);
+  if (!kit) throw new Error("desk parts need a Kit");
+  return kit;
+}
+
+/** Frees a geometry this component built when it is replaced or the component unmounts. */
+function useDispose(geometry: BufferGeometry | undefined) {
+  useEffect(() => () => geometry?.dispose(), [geometry]);
+}
+
+const rounded = (w: number, h: number, d: number, r = 0.003) => new RoundedBoxGeometry(w, h, d, 2, r);
+
+/** Hairline creases for a rounded box: the box's own edges, pulled in to sit just proud of the rounded corner. */
+const creaseBox = (w: number, h: number, d: number, r = 0.003) =>
+  new EdgesGeometry(new BoxGeometry(w - r, h - r, d - r));
+
+/** A square post tapering from `top` to `foot` over `length`, hanging down from y = 0. */
+export function taperedPost(top: number, foot: number, length: number, r: number, rounded = true) {
+  const geometry = rounded ? new RoundedBoxGeometry(top, length, top, 2, r) : new BoxGeometry(top - r, length, top - r);
+  geometry.translate(0, -length / 2, 0);
+  const position = geometry.getAttribute("position");
+  for (let i = 0; i < position.count; i++) {
+    const t = -position.getY(i) / length;
+    const s = 1 + (foot / top - 1) * t;
+    position.setXYZ(i, position.getX(i) * s, position.getY(i), position.getZ(i) * s);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+type PartProps = {
+  geometry: BufferGeometry;
+  crease?: BufferGeometry;
+  hull?: boolean;
+  floor?: number;
+  receive?: boolean;
+  position?: readonly [number, number, number];
+  rotation?: readonly [number, number, number];
+};
+
+/** One wooden part: grain-mapped, with an optional 2 px ink hull and hairline creases. */
+export function Part({ geometry, crease, hull = true, floor, receive = true, position, rotation }: PartProps) {
+  const { wood, palette } = useKit();
+  const thickness = OUTLINE_PX / useZoom();
+  const shell = useMemo(() => (hull ? hullGeometry(geometry, thickness, floor) : null), [geometry, hull, thickness, floor]);
+  useEffect(() => () => shell?.dispose(), [shell]);
+  return (
+    <group position={position as [number, number, number]} rotation={rotation as [number, number, number]}>
+      <mesh geometry={geometry} material={wood} castShadow receiveShadow={receive} />
+      {crease && (
+        <lineSegments geometry={crease}>
+          <lineBasicMaterial color={palette.line} />
+        </lineSegments>
+      )}
+      {shell && (
+        <mesh geometry={shell}>
+          <meshBasicMaterial color={palette.line} side={BackSide} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+/** A box part, grain along `grain`, placed at `at` in desk space so its figure continues from its neighbours'. */
+export function Board({
+  size,
+  at,
+  grain,
+  shift,
+  r = 0.003,
+  hull = true,
+  crease = true,
+  receive = true,
+}: {
+  size: readonly [number, number, number];
+  at: readonly [number, number, number];
+  grain: keyof typeof AXIS;
+  shift?: readonly number[];
+  r?: number;
+  hull?: boolean;
+  crease?: boolean;
+  receive?: boolean;
+}) {
+  const [w, h, d] = size;
+  const [x, y, z] = at;
+  const [su, sv] = shift ?? [0, 0];
+  const geometry = useMemo(
+    () => grainUV(rounded(w, h, d, r), AXIS[grain], { origin: [x, y, z], shift: [su, sv] }),
+    [w, h, d, r, grain, x, y, z, su, sv],
+  );
+  const lines = useMemo(() => (crease ? creaseBox(w, h, d, r) : undefined), [crease, w, h, d, r]);
+  useDispose(geometry);
+  useDispose(lines);
+  return <Part geometry={geometry} crease={lines} hull={hull} receive={receive} position={at} />;
+}
+
+const stadium = (path: Path, width: number, height: number, cy: number) => {
+  const r = height / 2;
+  const half = width / 2 - r;
+  path.moveTo(-half, cy - r);
+  path.lineTo(half, cy - r);
+  path.absarc(half, cy, r, -Math.PI / 2, Math.PI / 2, false);
+  path.lineTo(-half, cy + r);
+  path.absarc(-half, cy, r, Math.PI / 2, (3 * Math.PI) / 2, false);
+  return path;
+};
+
+const BEVEL = 0.0025;
+/** The longest step a slide takes in one frame: the demand loop's first frame after a rest reports the whole rest as its delta, which would snap the drawer open. */
+const MAX_STEP = 1 / 30;
+
+/** A drawer front: a slab with rounded edges and a routed oval finger pull cut into it, front face at z = 0. */
+function frontGeometry() {
+  const { width: w, height: h } = FRONT;
+  const shape = new Shape();
+  shape.moveTo(-w / 2 + BEVEL, -h / 2 + BEVEL);
+  shape.lineTo(w / 2 - BEVEL, -h / 2 + BEVEL);
+  shape.lineTo(w / 2 - BEVEL, h / 2 - BEVEL);
+  shape.lineTo(-w / 2 + BEVEL, h / 2 - BEVEL);
+  shape.closePath();
+  shape.holes.push(stadium(new Path(), DESK.pull.width + 2 * BEVEL, DESK.pull.height + 2 * BEVEL, DESK.pull.rise));
+  const depth = D.front - 2 * BEVEL;
+  const geometry = new ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: BEVEL,
+    bevelSize: BEVEL,
+    bevelSegments: 3,
+    curveSegments: 24,
+  });
+  geometry.translate(0, 0, -(depth + BEVEL));
+  return geometry;
+}
+
+/** The pull's routed floor and walls show through the hole; the floor sits at the front's back face. */
+function pullFloorGeometry() {
+  return new BoxGeometry(DESK.pull.width + 0.01, DESK.pull.height + 0.01, 0.004).translate(0, DESK.pull.rise, -D.front - 0.002 + 0.0005);
+}
+
+function escutcheonGeometry() {
+  const { width: w, height: h } = DESK.escutcheon;
+  const shape = new Shape();
+  const r = w / 2;
+  shape.moveTo(-w / 2, -h / 2 + r);
+  shape.absarc(0, -h / 2 + r, r, Math.PI, 0, false);
+  shape.lineTo(w / 2, h / 2 - r);
+  shape.absarc(0, h / 2 - r, r, 0, Math.PI, false);
+  shape.closePath();
+  return new ExtrudeGeometry(shape, { depth: 0.0008, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 2, curveSegments: 16 });
+}
+
+function keyholeGeometry() {
+  const shape = new Shape();
+  shape.absarc(0, 0.0035, 0.0023, -Math.PI / 2 + 0.6, (3 * Math.PI) / 2 - 0.6, false);
+  shape.lineTo(-0.0019, -0.007);
+  shape.lineTo(0.0019, -0.007);
+  shape.closePath();
+  return new ExtrudeGeometry(shape, { depth: 0.0003, bevelEnabled: false, curveSegments: 16 });
+}
+
+/** A drawer: front, pull, escutcheon (`keyhole` gives its side), and a box behind with sides, back and bottom. */
+function Drawer({ at, keyhole, open }: { at: readonly [number, number, number]; keyhole?: 1 | -1; open: number }) {
+  const { palette } = useKit();
+  const group = useRef<Group>(null);
+  const invalidate = useThree((state) => state.invalidate);
+  const [x, y, z] = at;
+  const front = useMemo(() => grainUV(frontGeometry(), AXIS.y, { origin: [x, y, z] }), [x, y, z]);
+  const pullFloor = useMemo(() => grainUV(pullFloorGeometry(), AXIS.y, { origin: [x, y, z] }), [x, y, z]);
+  const plate = useMemo(() => escutcheonGeometry(), []);
+  const key = useMemo(() => keyholeGeometry(), []);
+  useDispose(front);
+  useDispose(pullFloor);
+  useDispose(plate);
+  useDispose(key);
+  const { width: w, height: h } = FRONT;
+  const boxH = h - 0.016;
+  const boxY = -h / 2 + 0.006 + boxH / 2;
+  const target = open * D.open;
+  const shown = useRef(target);
+  useEffect(() => invalidate(), [target, invalidate]);
+  useFrame((_, delta) => {
+    const node = group.current;
+    if (!node) return;
+    const next = shown.current + (target - shown.current) * Math.min(1, Math.min(delta, MAX_STEP) * 9);
+    shown.current = Math.abs(target - next) < 0.0005 ? target : next;
+    node.position.z = at[2] + shown.current;
+    if (shown.current !== target) invalidate();
+  });
+  const side = (x: number) => [x, boxY, -D.front - D.length / 2] as const;
+  return (
+    <group ref={group} position={at as [number, number, number]}>
+      <Part geometry={front} />
+      <Part geometry={pullFloor} hull={false} />
+      <Board size={[D.side, boxH, D.length]} at={side(-w / 2 + 0.012 + D.side / 2)} grain="z" crease={false} />
+      <Board size={[D.side, boxH, D.length]} at={side(w / 2 - 0.012 - D.side / 2)} grain="z" crease={false} />
+      <Board size={[w - 0.024 - 2 * D.side, boxH, D.side]} at={[0, boxY, -D.front - D.length + D.side / 2]} grain="x" crease={false} />
+      <Board size={[w - 0.024, 0.006, D.length]} at={[0, boxY - boxH / 2 + 0.003, -D.front - D.length / 2]} grain="x" crease={false} hull={false} />
+      {keyhole && (
+        <group position={[keyhole * DESK.escutcheon.from, h / 2 - 0.024, 0.0006]}>
+          <mesh geometry={plate}>
+            <meshToonMaterial color={palette.sheetShade} gradientMap={toonGradient()} />
+          </mesh>
+          <lineSegments>
+            <edgesGeometry args={[plate, 40]} />
+            <lineBasicMaterial color={palette.line} />
+          </lineSegments>
+          <mesh geometry={key} position={[0, 0, 0.0021]}>
+            <meshBasicMaterial color={palette.line} />
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
+/** One pedestal: a five-board case, a dark cavity behind the drawers (the gaps read as ink), three drawers. `side` is -1 left, 1 right. */
+function Pedestal({ side, open }: { side: 1 | -1; open: number | null }) {
+  const { palette } = useKit();
+  const x = side * PLANES.pedestalX;
+  const top = PLANES.pedestalTop;
+  const zc = PLANES.front - P.depth / 2;
+  const c = P.panel;
+  const shift = useMemo(() => [side * 0.31, 0.17], [side]);
+  const voidDepth = P.depth - D.front - c - 0.004;
+  return (
+    <group>
+      <Board size={[P.width, c, P.depth]} at={[x, top - c / 2, zc]} grain="x" shift={shift} />
+      <Board size={[P.width, c, P.depth]} at={[x, top - P.height + c / 2, zc]} grain="x" shift={shift} />
+      <Board size={[c, P.height - 2 * c, P.depth]} at={[x - P.width / 2 + c / 2, top - P.height / 2, zc]} grain="z" shift={shift} />
+      <Board size={[c, P.height - 2 * c, P.depth]} at={[x + P.width / 2 - c / 2, top - P.height / 2, zc]} grain="z" shift={shift} />
+      <Board size={[P.width - 2 * c, P.height - 2 * c, c]} at={[x, top - P.height / 2, PLANES.back + c / 2]} grain="x" hull={false} crease={false} />
+      <mesh position={[x, top - P.height / 2, PLANES.front - D.front - 0.002 - voidDepth / 2]}>
+        <boxGeometry args={[OPENING.width, OPENING.height, voidDepth]} />
+        <meshBasicMaterial color={palette.line} />
+      </mesh>
+      {[0, 1, 2].map((row) => (
+        <Drawer
+          key={row}
+          at={[x, top - c - D.gap - FRONT.height / 2 - row * (FRONT.height + D.gap), PLANES.front]}
+          keyhole={row === 0 ? (-side as 1 | -1) : undefined}
+          open={open === row ? 1 : 0}
+        />
+      ))}
+    </group>
+  );
+}
+
+/** A leg and its partner joined by a stretcher, under one pedestal. Front legs rake forward, rear legs back, both splay out. Legs do not receive shadows: the pedestal's hard shadow cut each leg into two tones. */
+function LegPair({ side }: { side: 1 | -1 }) {
+  const L = DESK.leg;
+  const x = side * PLANES.pedestalX;
+  const y = PLANES.pedestalBottom;
+  const length = y / (Math.cos(L.rake) * Math.cos(L.splay));
+  const crease = useMemo(() => new EdgesGeometry(taperedPost(L.top - 0.002, L.foot - 0.002, length, 0, false)), [L.top, L.foot, length]);
+  const legs = useMemo(() => {
+    const post = taperedPost(L.top, L.foot, length, 0.004);
+    const made = ([1, -1] as const).map((end) => {
+      const at = [x, y, end === 1 ? PLANES.front - L.inset : PLANES.back + L.inset] as const;
+      return {
+        end,
+        at,
+        rotation: [-end * L.rake, 0, side * L.splay] as const,
+        geometry: grainUV(post, AXIS.y, { origin: at, shift: [0.2 * side, 0.4] }),
+      };
+    });
+    post.dispose();
+    return made;
+  }, [L.top, L.foot, L.inset, L.rake, L.splay, length, x, y, side]);
+  useEffect(() => () => legs.forEach(({ geometry }) => geometry.dispose()), [legs]);
+  useDispose(crease);
+  const S = DESK.stretcher;
+  const rise = y - S.height;
+  const spread = (PLANES.front - L.inset - (PLANES.back + L.inset)) + 2 * rise * Math.tan(L.rake);
+  const stretcherX = x + side * rise * Math.tan(L.splay);
+  return (
+    <group>
+      {legs.map(({ end, at, rotation, geometry }) => (
+        <Part key={end} geometry={geometry} crease={crease} floor={-length} receive={false} position={at} rotation={rotation} />
+      ))}
+      <Board
+        size={[S.width, S.depth, spread]}
+        at={[stretcherX, S.height, (PLANES.front + PLANES.back) / 2]}
+        grain="z"
+        receive={false}
+      />
+    </group>
+  );
+}
+
+/** The whole desk. `open` slides one drawer out: `[pedestal side, row]`. */
+export function MidCenturyDesk({
+  palette,
+  wood,
+  open,
+}: {
+  palette: Palette;
+  wood: [Material, Material];
+  open: readonly [side: 1 | -1, row: number] | null;
+}) {
+  const kit = useMemo(() => ({ wood, palette }), [wood, palette]);
+  const railY = PLANES.underTop - DESK.gap / 2;
+  const R = DESK.rail;
+  const M = DESK.modesty;
+  const panelH = PLANES.pedestalTop - M.bottom;
+  const panelW = 2 * (PLANES.pedestalX - P.width / 2);
+  return (
+    <Kit value={kit}>
+      <Board
+        size={[T.width, T.thickness, T.depth]}
+        at={[0, DESK.height - T.thickness / 2, 0]}
+        grain="x"
+        r={T.radius}
+      />
+      <Board
+        size={[R.width, DESK.gap + 0.002, R.depth]}
+        at={[0, railY, T.depth / 2 - R.inset - R.depth / 2]}
+        grain="x"
+        hull={false}
+        crease={false}
+      />
+      <Board
+        size={[panelW, panelH, M.thickness]}
+        at={[0, M.bottom + panelH / 2, PLANES.front - M.recess - M.thickness / 2]}
+        grain="y"
+        shift={[0.37, 0.05]}
+      />
+      {([-1, 1] as const).map((side) => (
+        <group key={side}>
+          <Pedestal side={side} open={open && open[0] === side ? open[1] : null} />
+          <LegPair side={side} />
+        </group>
+      ))}
+    </Kit>
+  );
+}

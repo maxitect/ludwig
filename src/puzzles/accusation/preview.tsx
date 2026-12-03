@@ -13,7 +13,6 @@ export function Preview({ payload: { options } }: { payload: Payload }) {
           .map(({ label }) => label)
           .join(", "),
       }))}
-      width={30}
     />
   );
 }

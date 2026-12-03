@@ -25,8 +25,8 @@ The prototype is on `/dev/kitchen-sink` → "Three.js set pieces" → `christmas
 
 - **The window.** `src/config/season.ts`: `CHRISTMAS = { from: "12-01", to: "01-06" }`, inclusive, London's date, and `isChristmas(today: string)` that wraps the year (unit-tested on 30 November, 1 December, 31 December, 1 January, 6 January, 7 January). An override `DESK_SEASON` (`christmas` | `none`), validated in `src/env.ts` like `TRAIL_AIR_DATE`, for previews and development; production does not set it.
 - **Where it is decided.** The Desk reads the date per request where it already reads the session (behind its `<Suspense>`; read `node_modules/next/dist/docs/` on dates in Cache Components) and passes `season: "christmas" | null` to the hero. No shared cached read gains a variant.
-- **The desk (from `sm`):** a sprig of holly on the top, left of the nameplate (three ink leaves with a `paper-shade` hairline edge, three `ludwig-red` turned berries with the 2 px hull), and two parcels on the floor in the kneehole, wrapped in a crossword page (paper, a ruled grid and symmetric black squares, box-projected so every face has square cells), hulled, tied with red cord and a bow, a paper tag on the lower one. Move the prototype's parts into `src/components/desk/desk-scene/` (or `src/components/three/` if the board needs them too) and refine them: leaf midribs, a cleaner bow.
-- **The easel (under `sm`):** the sprig pinned at the board's top right corner, the parcels on the floor outside the left leg. Placed from `EASEL`'s constants, so it follows T231 if that lands first.
+- **The desk (from `sm`):** a sprig of holly on the top, left of the nameplate (three ink leaves fanned from one node, with a `paper-shade` hairline edge and midrib, three `ludwig-red` turned berries with the 2 px hull), and two parcels on the floor in the kneehole, wrapped in a newspaper's crossword page (a blocked 15 x 15 grid with clue numbers and clue columns, box-projected so every face has square cells; the clues are neutral, never the trail's), hulled, tied with red cord and a bow, a paper tag on the lower one. Move the prototype's parts into `src/components/desk/desk-scene/` (or `src/components/three/` if the board needs them too) and refine them: a cleaner bow, and the holly checked at 1024 x 768.
+- **The easel (under `sm`):** the sprig pinned at the board's top right corner, the parcels on the floor in front of the left leg's foot. Placed from `EASEL`'s constants, so it follows T231 if that lands first.
 - **The hidden description** of each scene says it is Christmas (one sentence). The dressing has no link, button or focus stop.
 - **Out of season** nothing of it is mounted, and the wrapping texture is not drawn.
 - Update SPEC §6.3 (the working Desk and the drawing board) and the research note.
@@ -35,13 +35,14 @@ The prototype is on `/dev/kitchen-sink` → "Three.js set pieces" → `christmas
 
 - The trail's file on the Desk (T239).
 - Anything on the shelves, the reduced-motion page or other pages: the dressing lives only in the scene.
-- New chunks: the parts live in the desk and board chunks (3.5 KB gzipped for this and T239 together, measured in T233).
+- New chunks: the parts live in the desk and board chunks (4.2 KB gzipped for this and T239 together, measured in T233).
 
 ## Notes
 
 - **Three.js ticket: built by an Opus implementer, reviewed by a brutal art director** (memory `brutal-art-review-for-3d`). Clip-art Christmas is NOT CLEAR: no green, no gradients, no glitter, no snow, no lights, nothing that moves. Ink, paper, the one red, the walnut. The holly must read as holly at 1024 x 768, not as a black blot.
 - Nothing may hide a pile, a tab, a drawer, a button or the nameplate's name, in the desk view, the drawer view or the open-drawer view.
-- Budget from T233: about +6,500 triangles and +47 draw calls; the wrapping is 600 x 600.
+- Budget from T233: about +7,400 triangles and +50 draw calls; the wrapping is 1024 x 1024.
+- `Tied` (the cord) is shared with T239: whichever ticket lands second imports the first one's copy rather than moving the prototype's again.
 - Scene specs are `@visual` (never in CI). The date logic is unit-tested in CI.
 
 ## Acceptance criteria

@@ -24,8 +24,11 @@ import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
 import { deskLayout } from "@/components/desk/desk-scene/model";
 import { StatTiles } from "@/components/desk/stat-tiles";
 import { CHARTS_MIN_SOLVES } from "@/config/desk";
+import { deskSeason } from "@/config/season";
+import { env } from "@/env";
 import { getDesk } from "@/lib/data/desk";
 import { cn } from "@/utils/cn";
+import { londonDate } from "@/utils/london-time";
 import { getCurrentUser } from "@/lib/data/user";
 import { TitleSequence } from "./title-sequence";
 
@@ -55,14 +58,15 @@ export async function Desk() {
   }
   const desk = await getDesk();
   const layout = deskLayout(desk);
+  const season = deskSeason(londonDate(new Date()), env.DESK_SEASON, env.VERCEL_ENV);
 
   return (
     <DeskFrame>
       <div className="group/desk relative scene:-mt-12">
         <DeskTitle name={desk.name} />
-        <DeskHero desk={layout} />
+        <DeskHero desk={layout} season={season} />
       </div>
-      <BoardHero desk={layout} />
+      <BoardHero desk={layout} season={season} />
       <DrawerPreviews drawers={desk.drawers} />
       <ContinueShelf continuing={desk.continuing} />
       <FavouritesShelf favourites={desk.favourites} />

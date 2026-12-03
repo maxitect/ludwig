@@ -11,7 +11,9 @@ import { textureOf } from "@/components/three/rasterise";
 import { KeyLight, Room, useWood } from "@/components/three/room";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
+import type { DeskSeason } from "@/config/season";
 import { boardCards, type BoardState } from "./board-model";
+import { EaselChristmas, useChristmasArt } from "./christmas";
 import type { Desk, Sheet } from "./model";
 import { drawLabel, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
@@ -366,12 +368,14 @@ function blankFace(palette: Palette, faces: Faces) {
 
 function Scene({
   desk,
+  season,
   board,
   palette,
   handlers,
   onReady,
 }: {
   desk: Desk;
+  season: DeskSeason;
   board: BoardState;
   palette: Palette;
   handlers: BoardHandlers;
@@ -386,6 +390,7 @@ function Scene({
   const pinned = usePinned(sheets, palette, faces);
   const heldSheet = group && board.held !== null ? group.sheets[board.held] : null;
   const sharp = useSharp(heldSheet, palette, faces);
+  const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const blank = useMemo(() => (group ? null : blankFace(palette, faces)), [group, palette, faces]);
   useEffect(() => () => blank?.dispose(), [blank]);
   const byCard = useMemo(() => {
@@ -397,7 +402,7 @@ function Scene({
     });
     return map;
   }, [cards, sheets, pinned, group, blank]);
-  const done = Boolean(wood) && cards.every((card) => byCard.has(card));
+  const done = Boolean(wood) && cards.every((card) => byCard.has(card)) && (season === null || christmas !== null);
 
   useEffect(() => {
     if (!done) return;
@@ -412,6 +417,7 @@ function Scene({
       <KeyLight />
       <Room palette={palette} wall={-0.75} />
       <Easel palette={palette} wood={wood} />
+      {christmas && <EaselChristmas palette={palette} art={christmas} />}
       <Cards
         cards={cards}
         held={board.held}
@@ -428,12 +434,14 @@ function Scene({
 /** The phone Desk's WebGL scene: T217's drawing board on its easel, with one group's cards pinned to it. */
 export default function BoardCanvas({
   desk,
+  season,
   board,
   onReady,
   onFailed,
   ...handlers
 }: BoardHandlers & {
   desk: Desk;
+  season: DeskSeason;
   board: BoardState;
   onReady: () => void;
   onFailed: () => void;
@@ -454,7 +462,7 @@ export default function BoardCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={EASEL_SHOT} duration={0}>
-        <Scene desk={desk} board={board} palette={palette} handlers={handlers} onReady={onReady} />
+        <Scene desk={desk} season={season} board={board} palette={palette} handlers={handlers} onReady={onReady} />
       </FrontalRig>
     </Canvas>
   );

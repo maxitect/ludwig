@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { DeskSeason } from "@/config/season";
 import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { CaseFileDialog, caseFileOf, DrawerList, listLinkClass } from "./drawer-list";
@@ -41,7 +42,7 @@ const WHEEL = { travel: 40, rest: 160 } as const;
  * the hero marks itself failed, with the reason (`webgl2`, `chunk`, `scene` or `context-lost`) in `data-desk-failed`,
  * and the page's shelves come back.
  */
-export function DeskHero({ desk }: { desk: Desk }) {
+export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const hero = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
@@ -190,6 +191,12 @@ export function DeskHero({ desk }: { desk: Desk }) {
       <h2 id="desk-hero-title" className="sr-only">
         On your desk
       </h2>
+      {season === "christmas" && (
+        <p className="sr-only">
+          It is Christmas on the desk: a sprig of holly lies by the nameplate and two parcels wrapped in a crossword page
+          wait underneath.
+        </p>
+      )}
       <div
         ref={hero}
         data-desk-scene={live ? "webgl" : "static"}
@@ -332,6 +339,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
             <SceneBoundary onError={sceneFailed}>
               <Scene
                 desk={desk}
+                season={season}
                 hold={hold}
                 drawers={drawers}
                 onPress={press}

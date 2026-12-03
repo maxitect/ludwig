@@ -15,6 +15,7 @@ const INLINED = [
   "font-family",
   "font-size",
   "font-weight",
+  "text-transform",
   "text-anchor",
   "dominant-baseline",
   "display",
@@ -60,11 +61,22 @@ function fontDataUri(url: string) {
   return job;
 }
 
+const NAMED_WEIGHTS: Record<string, number> = { normal: 400, bold: 700 };
+
+/** Whether a face's `font-weight` (one weight or a variable range) includes any of `weights`. */
+function weightCovers(value: string, weights: ReadonlySet<number>) {
+  const [from, to = from] = (value || "400").split(" ").map((part) => NAMED_WEIGHTS[part] ?? Number(part));
+  return Array.from(weights).some((weight) => weight >= from && weight <= to);
+}
+
+type FamilyUse = { text: string; weights: Set<number> };
+
 /**
- * The `@font-face` rules of one family that draw any of `text`, with their file inlined as a data URI. Faces are
+ * The `@font-face` rules of one family that draw any of its text, with their file inlined as a data URI: only the
+ * faces of the weights it uses, or every weight when none matches so the browser can pick the nearest. Faces are
  * matched on their parsed `unicode-range`, since browsers report it shortened (`U+0-FF`), not as the stylesheet wrote it.
  */
-async function fontFaceCss(family: string, text: string) {
+async function fontFaceCss(family: string, { text, weights }: FamilyUse) {
   const rules: CSSFontFaceRule[] = [];
   for (const sheet of Array.from(document.styleSheets)) {
     for (const rule of Array.from(sheet.cssRules)) {
@@ -73,8 +85,9 @@ async function fontFaceCss(family: string, text: string) {
       if (name === family && rangeCovers(rule.style.getPropertyValue("unicode-range"), text)) rules.push(rule);
     }
   }
+  const weighted = rules.filter((rule) => weightCovers(rule.style.getPropertyValue("font-weight"), weights));
   const css = await Promise.all(
-    rules.map(async (rule) => {
+    (weighted.length > 0 ? weighted : rules).map(async (rule) => {
       const match = /url\(["']?([^"')]+)["']?\)/.exec(rule.style.getPropertyValue("src"));
       if (!match) return "";
       const uri = await fontDataUri(new URL(match[1], rule.parentStyleSheet?.href ?? location.href).href);
@@ -104,12 +117,15 @@ export async function rasterise(
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
   if (embedFonts) {
-    const families = new Map<string, string>();
+    const families = new Map<string, FamilyUse>();
     for (const node of Array.from(clone.querySelectorAll<SVGElement>("text, tspan"))) {
       const family = node.style.fontFamily.split(",")[0].replace(/["']/g, "").trim();
-      families.set(family, (families.get(family) ?? "") + (node.textContent ?? ""));
+      const use = families.get(family) ?? { text: "", weights: new Set<number>() };
+      use.text += node.textContent ?? "";
+      use.weights.add(Number(node.style.fontWeight) || 400);
+      families.set(family, use);
     }
-    const css = (await Promise.all(Array.from(families, ([family, text]) => fontFaceCss(family, text)))).join("");
+    const css = (await Promise.all(Array.from(families, ([family, use]) => fontFaceCss(family, use)))).join("");
     const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
     style.textContent = css;
     clone.prepend(style);

@@ -31,6 +31,11 @@ describe("rangeCovers", () => {
     expect(rangeCovers(LATIN_EXT, "Łódź")).toBe(true);
   });
 
+  it("matches the latin face on typographic marks a preview draws", () => {
+    for (const mark of ["×", "–", "’", "…"]) expect(rangeCovers(LATIN, mark)).toBe(true);
+    expect(rangeCovers(LATIN, "♔")).toBe(false);
+  });
+
   it("skips a face that draws none of the text", () => {
     expect(rangeCovers(LATIN_EXT, "Sarah, Tom")).toBe(false);
     expect(rangeCovers("U+301, U+400-45F, U+490-491", "3.7.6")).toBe(false);

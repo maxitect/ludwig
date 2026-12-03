@@ -16,7 +16,6 @@ export function Preview({ payload: { categories } }: { payload: Payload }) {
             .map(({ label }) => label)
             .join(", "),
         }))}
-      width={30}
     />
   );
 }

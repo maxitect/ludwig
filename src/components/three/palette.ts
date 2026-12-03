@@ -7,7 +7,7 @@ const TOKENS = {
   sheetShade: "--color-paper-shade",
   line: "--color-ink",
   red: "--color-ludwig-red",
-  book: "--color-book-blue",
+  blood: "--color-blood",
   cast: "--cast",
   room: "--card",
 } as const;
@@ -51,7 +51,7 @@ export function readPalette(): Palette {
     sheetShade: pick("sheetShade"),
     line: pick("line"),
     red: pick("red"),
-    book: pick("book"),
+    blood: pick("blood"),
     cast: pick("cast"),
     room: pick("room"),
     castOpacity: colours.cast.a / 255,

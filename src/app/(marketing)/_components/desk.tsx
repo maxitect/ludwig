@@ -18,7 +18,7 @@ import {
 import { TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { DeskCharts } from "@/components/desk/desk-charts";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
-import { deskStacks } from "@/components/desk/desk-scene/model";
+import { deskLayout } from "@/components/desk/desk-scene/model";
 import { StatTiles } from "@/components/desk/stat-tiles";
 import { CHARTS_MIN_SOLVES } from "@/config/desk";
 import { getDesk } from "@/lib/data/desk";
@@ -55,7 +55,7 @@ export async function Desk() {
   return (
     <DeskFrame>
       <Credit level={1} top="Your desk" bottom={desk.name} />
-      <DeskHero stacks={deskStacks(desk.charts.categories)} />
+      <DeskHero desk={deskLayout(desk)} />
       <ContinueShelf continuing={desk.continuing} />
       <FavouritesShelf favourites={desk.favourites} />
       <TodayShelf today={desk.today} />
@@ -69,7 +69,7 @@ export async function Desk() {
 
 export function DeskFrame({ children }: { children: React.ReactNode }) {
   return (
-    <GridPaper className="flex-1">
+    <GridPaper className="flex-1 overflow-x-clip">
       <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
         {children}
       </main>
@@ -77,17 +77,22 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The four puzzle shelves give way to the 3D hero's piles wherever the hero shows (`scene:` in `globals.css`). */
+const pileShelfClass = "scene:hidden";
+
 function Shelf({
   id,
   title,
+  className,
   children,
 }: {
   id: string;
   title: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4">
+    <section aria-labelledby={id} className={cn("flex flex-col gap-4", className)}>
       <h2 id={id} className={headingClass}>
         {title}
       </h2>
@@ -98,7 +103,7 @@ function Shelf({
 
 function ContinueShelf({ continuing }: { continuing: DeskData["continuing"] }) {
   return (
-    <Shelf id="continue" title="Continue">
+    <Shelf id="continue" title="Continue" className={pileShelfClass}>
       {continuing.length === 0 ? (
         <div className="flex flex-col items-start gap-3">
           <Walker />
@@ -214,7 +219,7 @@ function PuzzleList({ puzzles }: { puzzles: DeskData["today"] }) {
 
 function TodayShelf({ today }: { today: DeskData["today"] }) {
   return (
-    <Shelf id="today" title="Today">
+    <Shelf id="today" title="Today" className={pileShelfClass}>
       {today.length === 0 ? (
         <p>No dailies are out yet today.</p>
       ) : (
@@ -226,7 +231,7 @@ function TodayShelf({ today }: { today: DeskData["today"] }) {
 
 function WeekShelf({ week }: { week: DeskData["week"] }) {
   return (
-    <Shelf id="this-week" title="This week">
+    <Shelf id="this-week" title="This week" className={pileShelfClass}>
       {week.length === 0 ? (
         <p>No pair has been set for this week yet.</p>
       ) : (
@@ -243,7 +248,7 @@ function RecommendedShelf({
 }) {
   if (recommended.picks.length === 0) return null;
   return (
-    <Shelf id="recommended" title="Recommended for you">
+    <Shelf id="recommended" title="Recommended for you" className={pileShelfClass}>
       {recommended.coldStart && (
         <p>Popular starts: the puzzles most players begin with.</p>
       )}

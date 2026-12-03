@@ -14,11 +14,11 @@ import {
   Shape,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import type { Palette } from "@/components/three/palette";
-import { toonGradient } from "@/components/three/solid";
-import { useZoom } from "./scene-kit";
+import type { Palette } from "./palette";
 import { hullGeometry, OUTLINE_PX } from "./props";
+import { toonGradient } from "./solid";
 import { AXIS, grainUV } from "./wood";
+import { useZoom } from "./zoom";
 
 /**
  * A Danish mid-century writing desk after the reference, in metres. The top floats over a shadow gap; two pedestals of

@@ -9,16 +9,14 @@ import {
   AddEquation,
   CustomBlending,
   ZeroFactor,
-  DataTexture,
-  NearestFilter,
-  RedFormat,
 } from "three";
 import { CSS3DObject, CSS3DRenderer } from "three/addons/renderers/CSS3DRenderer.js";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import { Button } from "@/components/ui/button";
 import { FIXTURES, type Fixture } from "./preview-fixtures";
-import { textureOf, type RasterTiming } from "./rasterise";
+import { paperRamp } from "@/components/three/props";
+import { textureOf, type RasterTiming } from "@/components/three/rasterise";
 import { DeskBase, SpikeCanvas } from "./scene-kit";
 import { composeSheet, CSS } from "./sheet-art";
 
@@ -32,18 +30,6 @@ const SLOTS = [
   { x: 1.5, z: 1.15, yaw: 0.07 },
 ] as const;
 const KINDS = FIXTURES.slice(0, 4);
-
-let paperGradient: DataTexture | null = null;
-/** A toon ramp for paper: three hard bands, all light enough that printed text stays readable in shadow. */
-export function paperRamp() {
-  if (!paperGradient) {
-    paperGradient = new DataTexture(new Uint8Array([200, 228, 255]), 3, 1, RedFormat);
-    paperGradient.minFilter = NearestFilter;
-    paperGradient.magFilter = NearestFilter;
-    paperGradient.needsUpdate = true;
-  }
-  return paperGradient;
-}
 
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 

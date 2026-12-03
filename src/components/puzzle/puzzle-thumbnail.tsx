@@ -20,7 +20,11 @@ export function PuzzleThumbnail({
   className?: string;
 }) {
   return (
-    <div aria-hidden="true" className={cn(frameClass, className)}>
+    <div
+      aria-hidden="true"
+      data-preview={puzzleId}
+      className={cn(frameClass, className)}
+    >
       <Suspense fallback={null}>
         <Thumbnail typeKey={typeKey} puzzleId={puzzleId} />
       </Suspense>

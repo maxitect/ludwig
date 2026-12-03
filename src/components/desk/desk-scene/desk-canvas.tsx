@@ -1,280 +1,545 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BasicShadowMap,
-  CylinderGeometry,
-  ExtrudeGeometry,
-  type BufferGeometry,
-  type Camera,
+  type CanvasTexture,
+  Euler,
+  type Group,
+  type PerspectiveCamera,
+  Quaternion,
+  Vector3,
 } from "three";
-import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
-import { PAWN_PATH } from "@/puzzles/_shared/chess-board/piece-paths";
-import {
-  AZIMUTH,
-  ELEVATION,
-  FRAME,
-  type Vec3,
-} from "@/components/three/iso";
-import { type Palette } from "@/components/three/palette";
+import { DESK, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
+import { fovOf, FrontalRig, type Shot } from "@/components/three/frontal";
+import type { Palette } from "@/components/three/palette";
+import { Bishop, paperRamp, Pawn, Pencil, Scaled } from "@/components/three/props";
+import { KeyLight, Room, useWood } from "@/components/three/room";
+import { textureOf } from "@/components/three/rasterise";
+import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
-import { Block, Solid } from "@/components/three/solid";
-import {
-  MAT,
-  sheetJitter,
-  SHEET,
-  stackTop,
-  type Stack,
-} from "./model";
+import { CalendarPad, Casebook, OutTray, PileTab, TAB } from "./desk-props";
+import { BLANK, CASEBOOK, MAX_SHEETS, SHEET, sheetJitter, type Desk, type Hold, type Sheet } from "./model";
+import { drawLabel, drawPlain, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
 
-export type Orbit = { target: number };
+const HALF = DESK.top.width / 2;
+/** T217's camera: on the centre line, pitched 40 degrees, a 50 mm lens, the whole desk at 0.86 of the frame. */
+const SHOT: Shot = {
+  pitch: 40,
+  lens: 50,
+  box: { min: [-HALF, 0, -DESK.top.depth / 2], max: [HALF, DESK.height + 0.02, DESK.top.depth / 2 + 0.03] },
+  margin: 0.86,
+};
 
-const PAWN_SCALE = 0.04;
-const PAWN_DEPTH = 6;
-const LIGHT: Vec3 = [-5, 9, -2.5];
+/** Metres per unit of T214's props (its 2.4-unit sheet is a 297 mm sheet). */
+const PROP_UNIT = 0.297 / 2.4;
+const TOP = PLANES.topY;
 
-/** The cburnett pawn, extruded from the same path the SVG pieces use. */
-function pawnGeometry() {
-  const { paths } = new SVGLoader().parse(
-    `<svg xmlns="http://www.w3.org/2000/svg"><path d="${PAWN_PATH}"/></svg>`,
-  );
-  const geometry = new ExtrudeGeometry(
-    paths.flatMap((path) => path.toShapes()),
-    { depth: PAWN_DEPTH, bevelEnabled: false },
-  );
-  geometry.translate(-22.5, -24.25, 0);
-  geometry.scale(PAWN_SCALE, PAWN_SCALE, PAWN_SCALE);
-  return geometry;
+/**
+ * The held hand (T214, measured): the front sheet at this share of the canvas, tilted and rolled, with up to three
+ * sheets fanned behind it and those already leafed set aside one width to the left. 200 ms, ease-out, staggered.
+ */
+const HAND = {
+  share: 0.78,
+  lift: 0.03,
+  distance: 0.45,
+  tilt: (8 * Math.PI) / 180,
+  roll: (1.5 * Math.PI) / 180,
+  duration: 200,
+  stagger: 16,
+  peek: { right: 24, down: 14, depth: 0.002, visible: 3, fan: (0.9 * Math.PI) / 180 },
+  cast: 3,
+} as const;
+
+/** Where the dressing stands, in metres from the top's centre: knolled, the masses balanced either side of the piles. */
+const DRESSING = {
+  casebook: [-0.53, TOP, -0.125],
+  pad: [-0.53, TOP, 0.2],
+  tray: [0.53, TOP, -0.115],
+  pencil: [0.44, TOP, 0.09],
+  pawn: [0.49, TOP, 0.235],
+  bishop: [0.6, TOP, 0.22],
+} as const satisfies Record<string, [number, number, number]>;
+
+type Pose = { position: Vector3; quaternion: Quaternion; scale: number };
+const newPose = (): Pose => ({ position: new Vector3(), quaternion: new Quaternion(), scale: 1 });
+
+const ease = (u: number) => 1 - (1 - u) ** 3;
+const flat = new Quaternion().setFromEuler(new Euler(Math.PI / 2, 0, 0));
+const euler = new Euler();
+const turn = new Quaternion();
+const right = new Vector3();
+const up = new Vector3();
+const forward = new Vector3();
+/** A sheet lying in its pile: the front sheet on top, the ones after it below, the ones leafed past at the bottom. */
+function deskPose(pile: { x: number; z: number }, p: number, s: number, size: number, front: number, out: Pose) {
+  const rank = (s - front + size) % size;
+  const level = Math.max(0, Math.min(size, MAX_SHEETS) - 1 - rank);
+  const { yaw, dx, dz } = sheetJitter(p, s);
+  out.position.set(pile.x + dx, TOP + TAB.thickness + (level + 0.5) * SHEET.thickness, pile.z + dz);
+  out.quaternion.setFromEuler(euler.set(0, yaw, 0));
+  out.scale = 1;
 }
 
-const lying = (geometry: BufferGeometry) => geometry.rotateZ(Math.PI / 2);
-
-function place(camera: Camera, angle: number) {
-  camera.position.set(
-    30 * Math.cos(ELEVATION) * Math.sin(angle),
-    30 * Math.sin(ELEVATION),
-    30 * Math.cos(ELEVATION) * Math.cos(angle),
-  );
-  camera.lookAt(0, FRAME.targetY, 0);
+/** A held sheet, at a fixed distance in front of the camera and sized from its field of view. */
+function heldPose(s: number, front: number, size: number, camera: PerspectiveCamera, canvas: { width: number; height: number }, out: Pose) {
+  const visible = 2 * HAND.distance * Math.tan((camera.fov * Math.PI) / 360);
+  const perMetre = canvas.height / visible;
+  const px = HAND.share * Math.min(canvas.width, canvas.height * (SHEET.width / SHEET.depth));
+  const { peek } = HAND;
+  right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+  up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
+  const fanned = Math.min(size - 1 - front, peek.visible);
+  const steps = Math.min(Math.abs(s - front), peek.visible);
+  const aside = s < front;
+  const across = aside ? -(px + 8) : peek.right * steps;
+  const depth = aside ? -peek.depth * (front - s) * 0.25 : peek.depth * steps;
+  out.position
+    .copy(camera.position)
+    .addScaledVector(forward, HAND.distance + depth)
+    .addScaledVector(right, (across - (peek.right * fanned) / 2) / perMetre)
+    .addScaledVector(up, (-peek.down * (aside ? 0 : steps) + (peek.down * fanned) / 2 + HAND.lift * canvas.height) / perMetre);
+  out.scale = px / perMetre / SHEET.width;
+  const roll = HAND.roll + (aside ? 0.06 * Math.min(front - s, peek.visible) : -peek.fan * steps);
+  out.quaternion.copy(camera.quaternion).multiply(turn.setFromEuler(euler.set(-HAND.tilt, 0, roll))).multiply(flat);
 }
 
-function Markers({ stack, palette, pawn }: { stack: Stack; palette: Palette; pawn: BufferGeometry }) {
-  const top = stackTop(stack);
-  const common = { line: palette.line };
-  const prisms = useMemo(
-    () => ({
-      pencil: lying(new CylinderGeometry(0.07, 0.07, 1.3, 6)),
-      wedge: lying(new CylinderGeometry(0.4, 0.4, 0.9, 3)),
-    }),
-    [],
-  );
-  switch (stack.marker) {
-    case "flagship":
-      return (
-        <>
-          <Solid
-            {...common}
-            geometry={pawn}
-            colour={palette.sheet}
-            position={[0, top, 0]}
-            rotation={[-Math.PI / 2, 0, 0.5]}
-          />
-          <Solid
-            {...common}
-            geometry={pawn}
-            colour={palette.sheet}
-            position={[0.35, 0, 0.95]}
-            rotation={[-Math.PI / 2, 0, -1.1]}
-          />
-        </>
-      );
-    case "cipher":
-      return (
-        <Block
-          {...common}
-          size={[0.9, 0.22, 0.7]}
-          colour={palette.book}
-          position={[0, top + 0.11, 0]}
-          rotation={[0, 0.3, 0]}
-        />
-      );
-    case "logic":
-      return (
-        <Block
-          {...common}
-          size={[0.4, 0.4, 0.4]}
-          colour={palette.sheet}
-          position={[0, top + 0.2, 0]}
-          rotation={[0, 0.5, 0]}
-        />
-      );
-    case "numbers":
-      return (
-        <Solid
-          {...common}
-          geometry={prisms.pencil}
-          colour={palette.red}
-          position={[0, top + 0.07, 0]}
-          rotation={[0, 0.4, 0]}
-        />
-      );
-    case "spatial":
-      return (
-        <Solid
-          {...common}
-          geometry={prisms.wedge}
-          colour={palette.sheetShade}
-          position={[0, top + 0.3, 0]}
-          rotation={[0, 0.2, 0]}
-        />
-      );
-    case "word":
-      return (
-        <>
-          <Block
-            {...common}
-            size={[0.35, 0.1, 0.35]}
-            colour={palette.sheet}
-            position={[-0.25, top + 0.05, 0.05]}
-            rotation={[0, 0.2, 0]}
-          />
-          <Block
-            {...common}
-            size={[0.35, 0.1, 0.35]}
-            colour={palette.sheet}
-            position={[0.2, top + 0.05, -0.1]}
-            rotation={[0, -0.35, 0]}
-          />
-        </>
-      );
-    default:
-      return null;
+type Anim = { from: Pose; at: number; key: string; held: boolean; leafing: boolean };
+
+type Handlers = {
+  onPickUp: (pile: number) => void;
+  onNext: () => void;
+  onPrevious: () => void;
+  onPutDown: () => void;
+  onOpen: (pile: number, sheet: number) => void;
+  onFollow: (key: string) => void;
+  onHover: (on: boolean) => void;
+  /** Where the piles and the held sheets are on screen (`anchorsOf`), for tests and tooling. */
+  onAnchors: (anchors: string) => void;
+};
+
+const projected = new Vector3();
+/** The held sheets' offset casts are drawing only: a press on one belongs to the sheet it falls on. */
+const noHit = () => null;
+
+/**
+ * Where the piles, the Casebook and, while a pile is held, its front sheet and the sheets either side of it are on
+ * screen, as fractions of the canvas (`key:x,y`, space-separated). Published when the scene comes to rest.
+ */
+function anchorsOf(desk: Desk, hold: Hold, groups: Map<string, Group>, camera: PerspectiveCamera) {
+  const at = (key: string, point: Vector3) => {
+    point.project(camera);
+    return `${key}:${((point.x + 1) / 2).toFixed(3)},${((1 - point.y) / 2).toFixed(3)}`;
+  };
+  const anchors = [
+    ...desk.piles.map(({ key, x, z }) => at(key, projected.set(x, TOP, z))),
+    at(CASEBOOK, projected.set(DRESSING.casebook[0], TOP + 0.04, DRESSING.casebook[2])),
+  ];
+  if (hold.pile !== null) {
+    const front = hold.fronts[hold.pile];
+    const sheet = (key: string, s: number, x: number) => {
+      const group = groups.get(`${hold.pile}:${s}`);
+      if (!group?.visible) return;
+      group.updateWorldMatrix(true, false);
+      anchors.push(at(key, group.localToWorld(projected.set(x, 0, 0))));
+    };
+    sheet("front", front, 0);
+    sheet("next", front + 1, SHEET.width / 2 - 0.004);
+    sheet("previous", front - 1, SHEET.width / 2 - 0.03);
   }
+  return anchors.join(" ");
 }
 
-function Rig({
-  orbit,
-  onReady,
-  onWake,
-}: {
-  orbit: RefObject<Orbit>;
-  onReady: () => void;
-  onWake: (wake: () => void) => void;
-}) {
-  const get = useThree((state) => state.get);
-  const size = useThree((state) => state.size);
+/** Every pile's sheets, posed each frame from the hold: on the desk, or in the hand. Renders only while one moves. */
+function Piles({ desk, hold, palette, textures, sharp, handlers }: { desk: Desk; hold: Hold; palette: Palette; textures: Map<string, CanvasTexture>; sharp: Map<string, CanvasTexture>; handlers: Handlers }) {
   const invalidate = useThree((state) => state.invalidate);
-  const azimuth = useRef(AZIMUTH);
+  const groups = useRef(new Map<string, Group>());
+  const casts = useRef(new Map<string, Group>());
+  const anims = useRef(new Map<string, Anim>());
+  const current = useRef(new Map<string, Pose>());
+  const casting = useRef(new Map<string, boolean>());
+  const target = useMemo(() => newPose(), []);
+  const published = useRef("");
+  const holdKey = `${hold.pile}:${hold.fronts.join(",")}`;
 
   useEffect(() => {
-    const { camera } = get();
-    camera.zoom = Math.min(size.width / FRAME.width, size.height / FRAME.height);
-    camera.near = 0.1;
-    camera.far = 80;
-    camera.updateProjectionMatrix();
-    place(camera, azimuth.current);
     invalidate();
-  }, [get, invalidate, size.width, size.height]);
+  }, [holdKey, invalidate]);
 
-  useEffect(() => {
-    onWake(invalidate);
-  }, [onWake, invalidate]);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => requestAnimationFrame(onReady));
-    return () => cancelAnimationFrame(frame);
-  }, [onReady]);
-
-  useFrame((state, delta) => {
-    const goal = AZIMUTH + (orbit.current?.target ?? 0);
-    const gap = goal - azimuth.current;
-    if (Math.abs(gap) < 0.0005) return;
-    azimuth.current += gap * Math.min(1, delta * 12);
-    place(state.camera, azimuth.current);
-    state.invalidate();
+  useFrame((state) => {
+    const now = performance.now();
+    const camera = state.camera as PerspectiveCamera;
+    let moving = false;
+    desk.piles.forEach((pile, p) => {
+      const size = pile.sheets.length;
+      const front = hold.fronts[p];
+      const held = hold.pile === p;
+      const key = `${held}:${front}`;
+      pile.sheets.forEach((_, s) => {
+        const id = `${p}:${s}`;
+        const group = groups.current.get(id);
+        if (!group) return;
+        if (held) heldPose(s, front, size, camera, state.size, target);
+        else deskPose(pile, p, s, size, front, target);
+        let cur = current.current.get(id);
+        let anim = anims.current.get(id);
+        if (!cur || !anim) {
+          cur = { position: target.position.clone(), quaternion: target.quaternion.clone(), scale: target.scale };
+          current.current.set(id, cur);
+          anim = { from: { position: cur.position.clone(), quaternion: cur.quaternion.clone(), scale: cur.scale }, at: -1e9, key, held, leafing: false };
+          anims.current.set(id, anim);
+        }
+        if (anim.key !== key) {
+          anim.from = { position: cur.position.clone(), quaternion: cur.quaternion.clone(), scale: cur.scale };
+          const steps = Math.min(Math.abs(s - front), HAND.peek.visible);
+          anim.leafing = anim.held === held;
+          anim.at = now + (anim.leafing ? 0 : HAND.stagger * (held ? steps : HAND.peek.visible - steps));
+          anim.key = key;
+          anim.held = held;
+        }
+        const u = Math.min(1, Math.max(0, (now - anim.at) / HAND.duration));
+        const e = ease(u);
+        cur.position.lerpVectors(anim.from.position, target.position, e);
+        cur.quaternion.slerpQuaternions(anim.from.quaternion, target.quaternion, e);
+        cur.scale = anim.from.scale + (target.scale - anim.from.scale) * e;
+        group.position.copy(cur.position);
+        group.quaternion.copy(cur.quaternion);
+        group.scale.setScalar(cur.scale);
+        const away = held && s - front > HAND.peek.visible;
+        group.visible = !(away && u === 1);
+        const cast = casts.current.get(id);
+        if (cast) {
+          const perMetre = state.size.height / (2 * HAND.distance * Math.tan((camera.fov * Math.PI) / 360));
+          const offset = HAND.cast / perMetre / Math.max(cur.scale, 1e-3);
+          cast.position.set(offset, -SHEET.thickness / 2 - 0.0002, offset);
+          cast.visible = held && (u === 1 || anim.leafing);
+        }
+        const resting = !held && u === 1;
+        if (casting.current.get(id) !== resting) {
+          casting.current.set(id, resting);
+          group.traverse((node) => {
+            node.castShadow = resting;
+          });
+        }
+        if (u < 1) moving = true;
+      });
+    });
+    if (moving) state.invalidate();
+    else {
+      const anchors = anchorsOf(desk, hold, groups.current, camera);
+      if (anchors !== published.current) {
+        published.current = anchors;
+        handlers.onAnchors(anchors);
+      }
+    }
   });
-  return null;
-}
 
-function Scene({ stacks, palette }: { stacks: Stack[]; palette: Palette }) {
-  const pawn = useMemo(() => pawnGeometry(), []);
+  const point = handlers.onHover;
+
   return (
     <>
-      <directionalLight
-        position={LIGHT}
-        intensity={2.2}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-7}
-        shadow-camera-right={7}
-        shadow-camera-top={7}
-        shadow-camera-bottom={-7}
-        shadow-camera-near={1}
-        shadow-camera-far={30}
-        shadow-bias={-0.0008}
-      />
-      <ambientLight intensity={1.1} />
-      <Block
-        size={[MAT.width, MAT.thickness, MAT.depth]}
-        colour={palette.mat}
-        line={palette.edge}
-        receive={false}
-        position={[0, -MAT.thickness / 2, 0]}
-      />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} receiveShadow>
-        <planeGeometry args={[MAT.width, MAT.depth]} />
-        <shadowMaterial color={palette.cast} opacity={palette.castOpacity} />
-      </mesh>
-      {stacks.map((stack, stackIndex) => (
-        <group key={stack.key} position={[stack.x, 0, stack.z]}>
-          {Array.from({ length: stack.sheets }, (_, sheet) => {
-            const { yaw, dx, dz } = sheetJitter(stackIndex, sheet);
+      {desk.piles.map((pile, p) => (
+        <group key={pile.key}>
+          <PileTab
+            palette={palette}
+            label={textures.get(`tab:${pile.key}`)}
+            position={[pile.x - SHEET.width / 2 + TAB.width / 2 + TAB.inset, TOP, pile.z + SHEET.depth / 2]}
+            onPress={(event) => {
+              event.stopPropagation();
+              if (event.delta <= 6 && hold.pile !== p) handlers.onPickUp(p);
+            }}
+          />
+          {pile.sheets.map((sheet, s) => {
+            const id = `${p}:${s}`;
+            const texture = (hold.pile === p ? sharp.get(sheet.id) : undefined) ?? textures.get(sheet.id);
             return (
-              <Block
-                key={sheet}
-                size={[SHEET.width, SHEET.thickness, SHEET.depth]}
-                colour={sheet % 2 ? palette.sheet : palette.sheetShade}
-                line={palette.line}
-                position={[dx, (sheet + 0.5) * SHEET.thickness, dz]}
-                rotation={[0, yaw, 0]}
-              />
+              <group
+                key={sheet.id}
+                ref={(node) => {
+                  if (node) groups.current.set(id, node);
+                  else groups.current.delete(id);
+                }}
+                onPointerOver={(event) => {
+                  event.stopPropagation();
+                  point(true);
+                }}
+                onPointerOut={() => point(false)}
+                onClick={(event: ThreeEvent<MouseEvent>) => {
+                  event.stopPropagation();
+                  if (event.delta > 6) return;
+                  const front = hold.fronts[p];
+                  if (hold.pile !== p) handlers.onPickUp(p);
+                  else if (s === front) handlers.onOpen(p, s);
+                  else if (s > front) handlers.onNext();
+                  else handlers.onPrevious();
+                }}
+              >
+                <group
+                  ref={(node) => {
+                    if (node) casts.current.set(id, node);
+                    else casts.current.delete(id);
+                  }}
+                  visible={false}
+                >
+                  <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={noHit}>
+                    <planeGeometry args={[SHEET.width, SHEET.depth]} />
+                    <meshBasicMaterial color={palette.cast} transparent opacity={palette.castOpacity} />
+                  </mesh>
+                </group>
+                <Block size={[SHEET.width, SHEET.thickness, SHEET.depth]} colour={palette.sheet} line={palette.line} />
+                {texture && (
+                  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, SHEET.thickness / 2 + 0.0002, 0]} receiveShadow>
+                    <planeGeometry args={[SHEET.width, SHEET.depth]} />
+                    <meshToonMaterial map={texture} gradientMap={paperRamp()} />
+                  </mesh>
+                )}
+              </group>
             );
           })}
-          <Markers stack={stack} palette={palette} pawn={pawn} />
         </group>
       ))}
     </>
   );
 }
 
+/**
+ * The desk-size sheets, the tab and pad labels and the tray's top sheet, drawn once per palette. A drawing that fails
+ * is thrown to the hero's error boundary, so the shelves come back.
+ */
+function useArt(desk: Desk, palette: Palette) {
+  const [art, setArt] = useState<{ palette: Palette; textures: Map<string, CanvasTexture>; faces: Faces } | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  if (failure) throw failure;
+  useEffect(() => {
+    let live = true;
+    const made = new Map<string, CanvasTexture>();
+    (async () => {
+      const faces = readFaces();
+      const sheets = new Map<string, Sheet>();
+      desk.piles.forEach((pile) => pile.sheets.forEach((sheet) => sheets.set(sheet.id, sheet)));
+      for (const sheet of sheets.values()) {
+        made.set(sheet.id, textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk })));
+        if (!live) return;
+      }
+      for (const pile of desk.piles) {
+        made.set(
+          `tab:${pile.key}`,
+          textureOf(drawLabel(palette, faces, { width: 736, height: 122, lines: [{ text: pile.label.toUpperCase(), size: 84, y: 66 }] })),
+        );
+      }
+      made.set(
+        "pad",
+        textureOf(
+          drawLabel(palette, faces, {
+            width: 256,
+            height: 300,
+            band: { height: 64, text: "STREAK" },
+            lines: [
+              { text: String(desk.streak), size: desk.streak > 99 ? 110 : 150, y: 178 },
+              { text: desk.streak === 1 ? "DAY" : "DAYS", size: 34, y: 268 },
+            ],
+          }),
+        ),
+      );
+      made.set("tray", textureOf(drawPlain(palette, faces, `Solved ${desk.solved}`)));
+      made.set("blank", textureOf(drawPlain(palette, faces)));
+      made.set(
+        "casebook",
+        textureOf(drawLabel(palette, faces, { width: 520, height: 190, lines: [{ text: "CASEBOOK", size: 78, y: 100 }] })),
+      );
+      if (live) setArt({ palette, textures: made, faces });
+    })().catch((error: Error) => {
+      if (live) setFailure(error);
+    });
+    return () => {
+      live = false;
+    };
+  }, [desk, palette]);
+  useEffect(() => () => art?.textures.forEach((texture) => texture.dispose()), [art]);
+  return art;
+}
+
+type Sharp = { palette: Palette | null; map: Map<string, CanvasTexture> };
+
+const EMPTY = new Map<string, CanvasTexture>();
+
+/**
+ * The held pile's front sheet and its neighbours, redrawn sharp (1024 x 768, or 1280 x 960 on a 2x display). Sheets
+ * that leave that window, and every sheet of an old palette, are freed as new ones arrive.
+ */
+function useSharp(desk: Desk, hold: Hold, palette: Palette, faces: Faces | undefined) {
+  const dpr = useThree((state) => state.viewport.dpr);
+  const invalidate = useThree((state) => state.invalidate);
+  const [sharp, setSharp] = useState<Sharp>(() => ({ palette: null, map: new Map() }));
+  const latest = useRef(sharp);
+  useEffect(() => {
+    latest.current = sharp;
+  }, [sharp]);
+  const pile = hold.pile === null ? null : desk.piles[hold.pile];
+  const front = hold.pile === null ? 0 : hold.fronts[hold.pile];
+  const wantedKey = pile
+    ? pile.sheets
+        .slice(Math.max(0, front - 1), front + 1 + HAND.peek.visible)
+        .map((sheet) => sheet.id)
+        .join()
+    : "";
+  useEffect(() => {
+    if (!faces || !pile || !wantedKey) return;
+    const keep = new Set(wantedKey.split(","));
+    let live = true;
+    (async () => {
+      for (const sheet of pile.sheets.filter(({ id }) => keep.has(id))) {
+        const known = latest.current;
+        if (known.palette === palette && known.map.has(sheet.id)) continue;
+        const texture = textureOf(await drawSheet(sheet, palette, faces, { scale: dpr > 1.5 ? 5 : 4, weight: 1, title: TITLE.held }));
+        if (!live) {
+          texture.dispose();
+          return;
+        }
+        setSharp((previous) => {
+          const map = new Map<string, CanvasTexture>();
+          previous.map.forEach((old, id) => {
+            if (previous.palette === palette && keep.has(id)) map.set(id, old);
+            else old.dispose();
+          });
+          map.set(sheet.id, texture);
+          return { palette, map };
+        });
+        invalidate();
+      }
+    })().catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [pile, wantedKey, palette, faces, dpr, invalidate]);
+  return sharp.palette === palette ? sharp.map : EMPTY;
+}
+
+/** The empty desk: one blank sheet with the pencil on it, leading to quick play. */
+function BlankSheet({ palette, texture, onPress }: { palette: Palette; texture?: CanvasTexture; onPress: () => void }) {
+  return (
+    <group
+      position={[0, TOP + SHEET.thickness / 2, 0.02]}
+      rotation={[0, -0.03, 0]}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.delta <= 6) onPress();
+      }}
+    >
+      <Block size={[SHEET.width, SHEET.thickness, SHEET.depth]} colour={palette.sheet} line={palette.line} />
+      {texture && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, SHEET.thickness / 2 + 0.0002, 0]} receiveShadow>
+          <planeGeometry args={[SHEET.width, SHEET.depth]} />
+          <meshToonMaterial map={texture} gradientMap={paperRamp()} />
+        </mesh>
+      )}
+      <Scaled by={PROP_UNIT * 0.95} position={[-0.02, SHEET.thickness / 2, 0.03]} rotation={[0, 0.35, 0]}>
+        <Pencil palette={palette} position={[0, 0, 0]} />
+      </Scaled>
+    </group>
+  );
+}
+
+function Scene({ desk, hold, palette, handlers, onReady }: { desk: Desk; hold: Hold; palette: Palette; handlers: Handlers; onReady: () => void }) {
+  const ink = palette.room.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
+  const wood = useWood(ink ? "birch" : "walnut");
+  const art = useArt(desk, palette);
+  const sharp = useSharp(desk, hold, palette, art?.faces);
+  const invalidate = useThree((state) => state.invalidate);
+  const done = Boolean(wood && art);
+
+  useEffect(() => {
+    if (!done) return;
+    invalidate();
+    const frame = requestAnimationFrame(() => requestAnimationFrame(onReady));
+    return () => cancelAnimationFrame(frame);
+  }, [done, invalidate, onReady]);
+
+  if (!wood || !art) return null;
+  const textures = art.textures;
+  const empty = desk.piles.length === 0;
+  return (
+    <>
+      <KeyLight />
+      <Room palette={palette} />
+      <MidCenturyDesk palette={palette} wood={wood} open={null} />
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, TOP + 0.0001, 0]}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (event.delta <= 6) handlers.onPutDown();
+        }}
+      >
+        <planeGeometry args={[DESK.top.width, DESK.top.depth]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
+      <Casebook
+        palette={palette}
+        label={textures.get("casebook")}
+        position={[...DRESSING.casebook]}
+        onPress={(event) => {
+          event.stopPropagation();
+          if (event.delta <= 6) handlers.onFollow(CASEBOOK);
+        }}
+      />
+      <CalendarPad palette={palette} page={textures.get("pad")} position={[...DRESSING.pad]} />
+      <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
+      <Scaled by={PROP_UNIT * 0.6} position={[...DRESSING.pawn]}>
+        <Pawn palette={palette} position={[0, 0, 0]} />
+      </Scaled>
+      <Scaled by={PROP_UNIT * 0.6} position={[...DRESSING.bishop]}>
+        <Bishop palette={palette} position={[0, 0, 0]} />
+      </Scaled>
+      {empty ? (
+        <BlankSheet palette={palette} texture={textures.get("blank")} onPress={() => handlers.onFollow(BLANK)} />
+      ) : (
+        <>
+          <Scaled by={PROP_UNIT * 0.95} position={[...DRESSING.pencil]}>
+            <Pencil palette={palette} position={[0, 0, 0]} />
+          </Scaled>
+          <Piles desk={desk} hold={hold} palette={palette} textures={textures} sharp={sharp} handlers={handlers} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** The Desk's WebGL scene: T217's desk in its room under the frontal camera, with the player's piles on it. */
 export default function DeskCanvas({
-  stacks,
-  orbit,
+  desk,
+  hold,
   onReady,
-  onWake,
-}: {
-  stacks: Stack[];
-  orbit: RefObject<Orbit>;
+  onFailed,
+  ...handlers
+}: Handlers & {
+  desk: Desk;
+  hold: Hold;
   onReady: () => void;
-  /** Hands the hero the function that renders a frame, since the scene renders only on demand. */
-  onWake: (wake: () => void) => void;
+  onFailed: () => void;
 }) {
   const palette = usePalette();
   if (!palette) return null;
   return (
     <Canvas
-      aria-hidden="true"
-      orthographic
+      flat
       frameloop="demand"
       dpr={[1, 2]}
       shadows={{ type: BasicShadowMap }}
-      gl={{ alpha: true, antialias: true }}
-      camera={{ position: [10, 10, 10], zoom: 60 }}
+      gl={{ antialias: true }}
+      camera={{ fov: fovOf(SHOT.lens), position: [0, 2, 3], near: 0.05, far: 40 }}
       style={{ position: "absolute", inset: 0 }}
+      raycaster={{ params: { Line: { threshold: 0.001 }, Points: { threshold: 0.001 }, Mesh: {}, LOD: {}, Sprite: {} } }}
+      onPointerMissed={() => handlers.onPutDown()}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener("webglcontextlost", onFailed);
+      }}
     >
-      <Rig orbit={orbit} onReady={onReady} onWake={onWake} />
-      <Scene stacks={stacks} palette={palette} />
+      <FrontalRig shot={SHOT} duration={0}>
+        <Scene desk={desk} hold={hold} palette={palette} handlers={handlers} onReady={onReady} />
+      </FrontalRig>
     </Canvas>
   );
 }

@@ -1,0 +1,206 @@
+"use client";
+
+import type { ThreeEvent } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
+import {
+  BufferAttribute,
+  BufferGeometry,
+  type CanvasTexture,
+  CylinderGeometry,
+  ExtrudeGeometry,
+  Shape,
+} from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import type { Palette } from "@/components/three/palette";
+import { Book, Inked, paperRamp, Scaled, useDisposeAll } from "@/components/three/props";
+import { Block } from "@/components/three/solid";
+import { SHEET } from "./model";
+
+type At = [number, number, number];
+
+/** A flat outline from `shape`, `depth` thick, lying on the desk: the shape's +y runs towards the player. */
+function lying(shape: Shape, depth: number, bevel = 0) {
+  const geometry = new ExtrudeGeometry(shape, {
+    depth: depth - 2 * bevel,
+    bevelEnabled: bevel > 0,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 2,
+    curveSegments: 12,
+  });
+  geometry.rotateX(Math.PI / 2);
+  geometry.translate(0, depth - bevel, 0);
+  return geometry;
+}
+
+/** A rectangle from (x0, y0) to (x1, y1) whose corners in `round` (by y end: "low" or "high") have radius `r`. */
+function plate(x0: number, y0: number, x1: number, y1: number, r: number, round: "high" | "both") {
+  const shape = new Shape();
+  const low = round === "both" ? r : 0;
+  shape.moveTo(x0 + low, y0);
+  shape.lineTo(x1 - low, y0);
+  if (low) shape.quadraticCurveTo(x1, y0, x1, y0 + low);
+  shape.lineTo(x1, y1 - r);
+  shape.quadraticCurveTo(x1, y1, x1 - r, y1);
+  shape.lineTo(x0 + r, y1);
+  shape.quadraticCurveTo(x0, y1, x0, y1 - r);
+  shape.lineTo(x0, y0 + low);
+  if (low) shape.quadraticCurveTo(x0, y0, x0 + low, y0);
+  return shape;
+}
+
+/** A label lying flat, printed with `texture`. */
+function Printed({ texture, size, position }: { texture: CanvasTexture; size: [number, number]; position: At }) {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={position} receiveShadow>
+      <planeGeometry args={size} />
+      <meshToonMaterial map={texture} gradientMap={paperRamp()} />
+    </mesh>
+  );
+}
+
+export const TAB = { width: 0.25, under: 0.03, out: 0.046, thickness: 0.0012, inset: 0.012 } as const;
+
+/** An index tab under a pile, sticking out towards the player and printed with the pile's name. */
+export function PileTab({ palette, label, position, onPress }: { palette: Palette; label?: CanvasTexture; position: At; onPress?: (event: ThreeEvent<MouseEvent>) => void }) {
+  const geometry = useMemo(() => lying(plate(-TAB.width / 2, -TAB.under, TAB.width / 2, TAB.out, 0.008, "high"), TAB.thickness), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <group position={position} onClick={onPress}>
+      <Inked geometry={geometry} colour={palette.sheetShade} line={palette.line} outline="edges" />
+      {label && <Printed texture={label} size={[TAB.width - 0.02, TAB.out - 0.008]} position={[0, TAB.thickness + 0.0003, TAB.out / 2 - 0.002]} />}
+    </group>
+  );
+}
+
+const CASEBOOK_SCALE = 0.25;
+
+/** The Casebook: a closed book in `blood` with its name on a paper label. */
+export function Casebook({ palette, label, position, onPress }: { palette: Palette; label?: CanvasTexture; position: At; onPress: (event: ThreeEvent<MouseEvent>) => void }) {
+  return (
+    <group onClick={onPress}>
+      <Scaled by={CASEBOOK_SCALE} position={position}>
+        <Book
+          palette={palette}
+          cover={palette.blood}
+          position={[0, 0, 0]}
+          label={label && <Printed texture={label} size={[0.52, 0.19]} position={[0, 0, 0]} />}
+        />
+      </Scaled>
+    </group>
+  );
+}
+
+export const TRAY = { width: SHEET.width + 0.022, depth: SHEET.depth + 0.024, wall: 0.004, back: 0.05, front: 0.022, floor: 0.005 } as const;
+
+/** A pressed-steel out-tray: a rounded floor, raked side cheeks, a tall back, a low front with a finger notch, rolled lips. */
+export function OutTray({ palette, count, top, position }: { palette: Palette; count: number; top?: CanvasTexture; position: At }) {
+  const { width: w, depth: d, wall: t, back, front, floor } = TRAY;
+  const parts = useMemo(() => {
+    const cheek = new Shape();
+    cheek.moveTo(-d / 2, 0);
+    cheek.lineTo(d / 2, 0);
+    cheek.lineTo(d / 2, front - 0.004);
+    cheek.quadraticCurveTo(d / 2, front, d / 2 - 0.004, front);
+    cheek.lineTo(-d / 2 + 0.03, back - 0.006);
+    cheek.quadraticCurveTo(-d / 2, back, -d / 2, back - 0.012);
+    cheek.closePath();
+    const side = new ExtrudeGeometry(cheek, { depth: t, bevelEnabled: false, curveSegments: 10 }).rotateY(-Math.PI / 2).translate(t / 2, 0, 0);
+    const lip = new Shape();
+    const notch = 0.032;
+    lip.moveTo(-w / 2, 0);
+    lip.lineTo(w / 2, 0);
+    lip.lineTo(w / 2, front);
+    lip.lineTo(notch, front);
+    lip.absarc(0, front, notch, 0, Math.PI, true);
+    lip.lineTo(-w / 2, front);
+    lip.closePath();
+    const panel = new ExtrudeGeometry(lip, { depth: t, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -t / 2);
+    return {
+      floor: new RoundedBoxGeometry(w, floor, d, 2, 0.0018),
+      side,
+      front: panel,
+      back: new RoundedBoxGeometry(w, back, t, 2, 0.0015),
+      roll: new CylinderGeometry(0.003, 0.003, w, 12).rotateZ(Math.PI / 2),
+    };
+  }, [w, d, t, back, front, floor]);
+  useDisposeAll(parts);
+  const common = { line: palette.line, colour: palette.sheetShade };
+  const shown = Math.max(0, count);
+  return (
+    <group position={position}>
+      <Inked {...common} geometry={parts.floor} floor={0} position={[0, floor / 2, 0]} />
+      <Inked {...common} geometry={parts.side} floor={0} position={[-w / 2 + t / 2, 0, 0]} />
+      <Inked {...common} geometry={parts.side} floor={0} position={[w / 2 - t / 2, 0, 0]} />
+      <Inked {...common} geometry={parts.back} floor={0} position={[0, back / 2, -d / 2 + t / 2]} />
+      <Inked {...common} geometry={parts.roll} position={[0, back, -d / 2 + t / 2]} />
+      <Inked {...common} geometry={parts.front} floor={0} position={[0, 0, d / 2 - t / 2]} />
+      {Array.from({ length: shown }, (_, i) => (
+        <group key={i} position={[Math.sin((i + 1) * 78.2) * 0.002, floor + (i + 0.5) * SHEET.thickness, Math.sin((i + 1) * 37.7) * 0.0015]} rotation={[0, Math.sin((i + 1) * 12.9) * 0.008, 0]}>
+          <Block size={[SHEET.width, SHEET.thickness, SHEET.depth]} colour={palette.sheet} line={palette.line} />
+          {i === shown - 1 && top && <Printed texture={top} size={[SHEET.width, SHEET.depth]} position={[0, SHEET.thickness / 2 + 0.0002, 0]} />}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** The edges of the leaves of a pad `w x h`, `t` thick: ruled lines down both sides and along the foot. */
+function pageEdges(w: number, h: number, t: number, leaves = 6) {
+  const lines: number[] = [];
+  for (let i = 1; i < leaves; i++) {
+    const z = -t / 2 + (t * i) / leaves;
+    for (const x of [-w / 2 - 0.0002, w / 2 + 0.0002]) lines.push(x, -h / 2, z, x, h / 2 - 0.006, z);
+    lines.push(-w / 2, -h / 2 - 0.0002, z, w / 2, -h / 2 - 0.0002, z);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(lines), 3));
+  return geometry;
+}
+
+export const PAD = { width: 0.11, height: 0.13, thickness: 0.014, lean: (16 * Math.PI) / 180 } as const;
+
+/** A tear-off calendar pad on a steel easel, leaning back so its page faces the player; the page shows the streak. */
+export function CalendarPad({ palette, page, position }: { palette: Palette; page?: CanvasTexture; position: At }) {
+  const { width: w, height: h, thickness: t, lean } = PAD;
+  const parts = useMemo(() => {
+    const cheek = new Shape();
+    cheek.moveTo(0.008, 0);
+    cheek.lineTo(0.006, 0.006);
+    cheek.lineTo(-0.017, 0.084);
+    cheek.quadraticCurveTo(-0.021, 0.089, -0.025, 0.083);
+    cheek.lineTo(-0.036, 0.004);
+    cheek.lineTo(-0.036, 0);
+    cheek.closePath();
+    return {
+      base: new RoundedBoxGeometry(w + 0.012, 0.005, 0.075, 2, 0.0018),
+      cheek: new ExtrudeGeometry(cheek, { depth: 0.003, bevelEnabled: false, curveSegments: 8 }).rotateY(-Math.PI / 2).translate(0.0015, 0, 0),
+      block: new RoundedBoxGeometry(w, h, t, 2, 0.0012),
+      bar: new CylinderGeometry(0.0055, 0.0055, w + 0.006, 16).rotateZ(Math.PI / 2),
+      leaves: pageEdges(w, h, t),
+    };
+  }, [w, h, t]);
+  useDisposeAll(parts);
+  const metal = { line: palette.line, colour: palette.sheetShade };
+  const z = 0.012;
+  return (
+    <group position={position}>
+      <Inked {...metal} geometry={parts.base} floor={0} position={[0, 0.0025, 0]} />
+      <Inked {...metal} geometry={parts.cheek} floor={-0.005} position={[-w / 2 + 0.014, 0.005, 0]} />
+      <Inked {...metal} geometry={parts.cheek} floor={-0.005} position={[w / 2 - 0.014, 0.005, 0]} />
+      <group position={[0, 0.006, z]} rotation={[-lean, 0, 0]}>
+        <Inked geometry={parts.block} colour={palette.sheet} line={palette.line} outline="both" floor={-h / 2} position={[0, h / 2, 0]} ramp={paperRamp()} />
+        <lineSegments geometry={parts.leaves} position={[0, h / 2, 0]}>
+          <lineBasicMaterial color={palette.line} />
+        </lineSegments>
+        <Inked geometry={parts.bar} colour={palette.red} line={palette.line} position={[0, h, 0]} receive={false} />
+        {page && (
+          <mesh position={[0, h / 2 - 0.004, t / 2 + 0.0003]} receiveShadow>
+            <planeGeometry args={[w - 0.006, h - 0.014]} />
+            <meshToonMaterial map={page} gradientMap={paperRamp()} />
+          </mesh>
+        )}
+      </group>
+    </group>
+  );
+}

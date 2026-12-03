@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
 import { Credit, GridPaper, Walker } from "@/components/brand";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -10,25 +8,25 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { TrailCard } from "@/components/trail/trail-card";
-import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
+import {
+  compactCardClass,
+  linkCardCastClass,
+  PuzzleCard,
+  SolvedMark,
+  stretchedLinkClass,
+} from "@/components/puzzle/puzzle-card";
+import { TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { DeskCharts } from "@/components/desk/desk-charts";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
 import { deskStacks } from "@/components/desk/desk-scene/model";
 import { StatTiles } from "@/components/desk/stat-tiles";
 import { CHARTS_MIN_SOLVES } from "@/config/desk";
 import { getDesk } from "@/lib/data/desk";
+import { cn } from "@/utils/cn";
 import { getCurrentUser } from "@/lib/data/user";
 import { TitleSequence } from "./title-sequence";
 
 type DeskData = Awaited<ReturnType<typeof getDesk>>;
-type PuzzleCardProps = {
-  href: string;
-  title: string;
-  typeName: string;
-  difficulty: number | null;
-  note?: string;
-  solved?: boolean;
-};
 
 const headingClass =
   "border-b-2 border-border pb-1 font-display text-2xl font-bold tracking-[0.04em] uppercase";
@@ -79,43 +77,6 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-function PuzzleCard({
-  href,
-  title,
-  typeName,
-  difficulty,
-  note,
-  solved,
-}: PuzzleCardProps) {
-  return (
-    <Card variant="book" className="h-full">
-      <CardHeader>
-        <CardTitle>
-          <Link
-            href={href}
-            className="after:absolute after:inset-0 focus-visible:outline-none"
-          >
-            {title}
-          </Link>
-        </CardTitle>
-        <CardDescription>
-          {typeName}
-          {note ? ` · ${note}` : ""}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex items-center justify-between gap-3">
-        {difficulty !== null && <Badge variant="difficulty" level={difficulty} />}
-        {solved && (
-          <Badge variant="outline" className="bg-paper text-ink">
-            <Check aria-hidden="true" />
-            Solved
-          </Badge>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 function Shelf({
   id,
   title,
@@ -150,11 +111,13 @@ function ContinueShelf({ continuing }: { continuing: DeskData["continuing"] }) {
           </Link>
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {continuing.map(({ puzzle, lastSavedAt }) => (
             <li key={puzzleHref(puzzle)}>
               <PuzzleCard
                 href={puzzleHref(puzzle)}
+                typeKey={puzzle.typeKey}
+                puzzleId={puzzle.id}
                 title={puzzle.title}
                 typeName={puzzle.type.name}
                 difficulty={puzzle.difficulty}
@@ -187,15 +150,24 @@ function FavouritesShelf({
           and it will wait here.
         </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {favourites.map((favourite) => (
             <li key={favourite.key}>
-              <Card variant="book" className="h-full">
+              <Card
+                className={cn("h-full", linkCardCastClass, compactCardClass)}
+              >
+                <CardContent>
+                  <TypeThumbnail
+                    typeKey={favourite.key}
+                    puzzleId={favourite.newest?.id ?? null}
+                    className="w-full sm:w-full"
+                  />
+                </CardContent>
                 <CardHeader>
                   <CardTitle>
                     <Link
                       href={`/puzzles/${favourite.key}`}
-                      className="after:absolute after:inset-0 focus-visible:outline-none"
+                      className={stretchedLinkClass}
                     >
                       {favourite.name}
                     </Link>
@@ -222,15 +194,17 @@ function FavouritesShelf({
 
 function PuzzleList({ puzzles }: { puzzles: DeskData["today"] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {puzzles.map((puzzle) => (
         <li key={puzzle.id}>
           <PuzzleCard
             href={puzzleHref(puzzle)}
+            typeKey={puzzle.typeKey}
+            puzzleId={puzzle.id}
             title={puzzle.title}
             typeName={puzzle.type.name}
             difficulty={puzzle.difficulty}
-            solved={puzzle.solved}
+            solved={puzzle.solved ? <SolvedMark /> : null}
           />
         </li>
       ))}
@@ -273,33 +247,18 @@ function RecommendedShelf({
       {recommended.coldStart && (
         <p>Popular starts: the puzzles most players begin with.</p>
       )}
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {recommended.picks.map((pick) => (
           <li key={pick.id}>
-            <Card variant="book" className="h-full">
-              <CardHeader className="flex-row items-start gap-3">
-                <PuzzleThumbnail
-                  typeKey={pick.typeKey}
-                  puzzleId={pick.id}
-                  className="w-20 sm:w-20"
-                />
-                <div className="flex min-w-0 flex-col gap-1">
-                  <CardTitle>
-                    <Link
-                      href={puzzleHref(pick)}
-                      className="after:absolute after:inset-0 focus-visible:outline-none"
-                    >
-                      {pick.title}
-                    </Link>
-                  </CardTitle>
-                  <CardDescription>{pick.typeName}</CardDescription>
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-col items-start gap-2">
-                <Badge variant="difficulty" level={pick.difficulty} />
-                <p className="text-sm font-semibold">{pick.reason}</p>
-              </CardContent>
-            </Card>
+            <PuzzleCard
+              href={puzzleHref(pick)}
+              typeKey={pick.typeKey}
+              puzzleId={pick.id}
+              title={pick.title}
+              typeName={pick.typeName}
+              difficulty={pick.difficulty}
+              reason={pick.reason}
+            />
           </li>
         ))}
       </ul>

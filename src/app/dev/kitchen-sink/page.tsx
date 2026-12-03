@@ -266,13 +266,6 @@ export default function KitchenSinkPage() {
               <Button size="sm">Action</Button>
             </CardFooter>
           </Card>
-          <Card variant="book">
-            <CardHeader>
-              <CardTitle>Book card</CardTitle>
-              <CardDescription>Pocket Puzzle Collection.</CardDescription>
-            </CardHeader>
-            <CardContent>Card content.</CardContent>
-          </Card>
         </div>
       </Section>
 

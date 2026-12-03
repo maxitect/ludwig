@@ -3,15 +3,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Credit, Walker } from "@/components/brand";
+import { PuzzleCard } from "@/components/puzzle/puzzle-card";
 import { SolvedBadge } from "@/components/puzzle/solved-badge";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
 import { getWeeklySchedule } from "@/lib/data/weekly";
 import { londonWeekStart } from "@/utils/london-time";
@@ -73,32 +66,22 @@ async function Schedule() {
           Week of {formatWeek(currentWeekStart)}
         </h2>
         {current ? (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4">
             {current.puzzles.map((puzzle) => (
               <li key={puzzle.id}>
-                <Card variant="book" className="h-full">
-                  <CardHeader>
-                    <CardTitle>
-                      <Link
-                        href={puzzleHref(puzzle)}
-                        className="after:absolute after:inset-0 focus-visible:outline-none"
-                      >
-                        {puzzle.title}
-                      </Link>
-                    </CardTitle>
-                    <CardDescription>{puzzle.type.name}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex items-center justify-between gap-3">
-                    <Badge variant="difficulty" level={puzzle.difficulty} />
+                <PuzzleCard
+                  href={puzzleHref(puzzle)}
+                  typeKey={puzzle.typeKey}
+                  puzzleId={puzzle.id}
+                  title={puzzle.title}
+                  typeName={puzzle.type.name}
+                  difficulty={puzzle.difficulty}
+                  solved={
                     <Suspense fallback={null}>
-                      <SolvedBadge
-                        puzzleId={puzzle.id}
-                        solved={solved}
-                        className="bg-paper text-ink"
-                      />
+                      <SolvedBadge puzzleId={puzzle.id} solved={solved} />
                     </Suspense>
-                  </CardContent>
-                </Card>
+                  }
+                />
               </li>
             ))}
           </ul>

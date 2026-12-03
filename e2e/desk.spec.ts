@@ -36,6 +36,7 @@ test("the Desk lists an unfinished puzzle until it is solved", async ({
   await expect(
     continuing.getByRole("link", { name: anagram.title }),
   ).toBeVisible();
+  await expect(continuing.locator(".paper-sheet svg")).toBeVisible();
 
   await page.goto(`/puzzles/${anagram.typeKey}/${anagram.slug}`);
   await hydrated(page.getByRole("group", { name: "Anagram", exact: true }));

@@ -250,4 +250,10 @@ and Australian word list.  It is under the following copyright:
 ----
 
 content/crossword-words.txt (T206) is a subset of the same SCOWL data: the SCOWL 2020.12.07 `english` and
-`british` lists at sizes 10 and 20, kept to the words of content/words.txt. Its notices are the ones above.
+`british` lists at sizes 10 and 20, kept to the words of content/words.txt. Its notices are the ones above,
+except that release dates its collective work and Kevin Atkinson's copyright 2000-2018:
+
+  The collective work is Copyright 2000-2018 by Kevin Atkinson as well
+  as any of the copyrights mentioned above.
+
+  Copyright 2000-2018 by Kevin Atkinson

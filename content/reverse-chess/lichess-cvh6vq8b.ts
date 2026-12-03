@@ -3,11 +3,11 @@ import type { ContentFile } from "../../src/puzzles/reverse-chess/schema";
 
 export const meta = {
   slug: "lichess-cvh6vq8b",
-  title: "Lichess Last Move 29",
+  title: "Lichess Last Move 10",
   difficulty: 4,
   sourceNote:
     "Position from Lichess game cVH6vq8b (Lichess open database, CC0).",
-  publishedAt: new Date("2026-12-03T00:00:00Z"),
+  publishedAt: new Date("2026-12-10T00:00:00Z"),
 } satisfies ContentMeta;
 
 export const content = {

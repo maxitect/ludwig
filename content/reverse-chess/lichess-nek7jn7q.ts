@@ -3,7 +3,7 @@ import type { ContentFile } from "../../src/puzzles/reverse-chess/schema";
 
 export const meta = {
   slug: "lichess-nek7jn7q",
-  title: "Lichess Last Move 05",
+  title: "Lichess Last Move 02",
   difficulty: 3,
   sourceNote:
     "Position from Lichess game nek7jN7q (Lichess open database, CC0).",

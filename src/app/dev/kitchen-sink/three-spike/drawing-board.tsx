@@ -18,15 +18,15 @@ import type { Palette } from "@/components/three/palette";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { Board, Kit, Part, taperedPost } from "./desk-model";
-import { Choice, KeyLight, Room, useWood } from "./desk-study";
-import { FrontalCanvas, type Shot } from "./frontal";
-import { paperRamp } from "./preview-compare";
+import { Board, Kit, Part, taperedPost } from "@/components/three/desk-model";
+import { KeyLight, Room, useWood } from "@/components/three/room";
+import { Choice } from "./desk-study";
+import { FrontalCanvas, type Shot } from "@/components/three/frontal";
 import { FIXTURES } from "./preview-fixtures";
-import { Inked } from "./props";
-import { textureOf } from "./rasterise";
+import { Inked, paperRamp } from "@/components/three/props";
+import { textureOf } from "@/components/three/rasterise";
 import { drawSheet } from "./sheet-art";
-import { AXIS, grainUV } from "./wood";
+import { AXIS, grainUV } from "@/components/three/wood";
 
 /** The easel and its board, in metres. The board leans back on a ledge between two raked front legs; a third leg props it. */
 export const EASEL = {

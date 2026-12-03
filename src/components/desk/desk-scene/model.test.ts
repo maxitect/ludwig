@@ -1,56 +1,178 @@
 import { describe, expect, it } from "vitest";
-import { project } from "@/components/three/iso";
 import {
-  deskStacks,
-  describeDesk,
-  emptyDeskStacks,
+  deskLayout,
+  holdReducer,
+  initialHold,
   MAX_SHEETS,
   sheetJitter,
+  type DeskInput,
+  type Hold,
 } from "./model";
 
-describe("deskStacks", () => {
-  it("makes one stack per category, a sheet per solve, capped, with at least one", () => {
-    const stacks = deskStacks([
-      { key: "flagship", name: "Flagship", solved: 0 },
-      { key: "word", name: "Word", solved: 4 },
-      { key: "logic", name: "Logic", solved: 400 },
-      { key: "unknown", name: "Unknown", solved: 2 },
+const puzzle = (n: number, typeKey = "sudoku") => ({
+  id: `p${n}`,
+  typeKey,
+  slug: `puzzle-${n}`,
+  title: `Puzzle ${n}`,
+  difficulty: n % 5,
+});
+
+const input = (overrides: Partial<DeskInput> = {}): DeskInput => ({
+  continuing: [
+    {
+      lastSavedAt: new Date("2026-12-02T10:00:00Z"),
+      puzzle: { ...puzzle(1, "crossword"), type: { name: "Crossword" } },
+    },
+    {
+      lastSavedAt: new Date("2026-12-01T10:00:00Z"),
+      puzzle: { ...puzzle(2), type: { name: "Sudoku" } },
+    },
+  ],
+  today: [{ ...puzzle(3), type: { name: "Sudoku" }, solved: true }],
+  week: [{ ...puzzle(4, "gears"), type: { name: "Gears" }, solved: false }],
+  recommended: {
+    coldStart: false,
+    picks: [
+      {
+        ...puzzle(5, "kakuro"),
+        typeName: "Kakuro",
+        categoryKey: "numbers",
+        categoryName: "Numbers",
+        reason: "Because you like numbers",
+        score: 1,
+      },
+    ],
+  },
+  stats: { total: 3, thisWeek: 1, currentStreak: 2, longestStreak: 4 },
+  ...overrides,
+});
+
+describe("deskLayout", () => {
+  it("makes one pile per shelf, in shelf order, with a sheet per puzzle", () => {
+    const desk = deskLayout(input());
+    expect(desk.piles.map((pile) => pile.label)).toEqual([
+      "Continue",
+      "Today",
+      "This week",
+      "Recommended",
     ]);
-    expect(stacks.map((stack) => stack.sheets)).toEqual([1, 4, MAX_SHEETS, 2]);
-    expect(stacks.map((stack) => stack.marker)).toEqual([
-      "flagship",
-      "word",
-      "logic",
-      null,
+    expect(desk.piles[0].sheets).toEqual([
+      {
+        id: "p1",
+        href: "/puzzles/crossword/puzzle-1",
+        title: "Puzzle 1",
+        typeName: "Crossword",
+        difficulty: 1,
+        solved: false,
+      },
+      {
+        id: "p2",
+        href: "/puzzles/sudoku/puzzle-2",
+        title: "Puzzle 2",
+        typeName: "Sudoku",
+        difficulty: 2,
+        solved: false,
+      },
     ]);
+    expect(desk.piles[1].sheets[0].solved).toBe(true);
+    expect(desk.piles[3].sheets[0].typeName).toBe("Kakuro");
   });
 
-  it("lays the six categories out on distinct spots", () => {
-    const spots = emptyDeskStacks().map(({ x, z }) => `${x}:${z}`);
-    expect(new Set(spots).size).toBe(6);
+  it("lays four piles out as a symmetrical block, reading left to right then back to front", () => {
+    const [a, b, c, d] = deskLayout(input()).piles;
+    expect(a.x).toBeCloseTo(-b.x);
+    expect(a.z).toBe(b.z);
+    expect(c.x).toBe(a.x);
+    expect(d.x).toBe(b.x);
+    expect(c.z).toBeGreaterThan(a.z);
   });
 
-  it("describes every stack in text", () => {
-    const lines = describeDesk(deskStacks([{ key: "numbers", name: "Numbers", solved: 1 }]));
-    expect(lines).toEqual([
-      "Numbers: 1 solved, a stack of 1 sheet, topped with a red pencil.",
-    ]);
+  it("draws no pile for an empty shelf and re-centres the rest", () => {
+    const desk = deskLayout(input({ continuing: [], week: [] }));
+    expect(desk.piles.map((pile) => pile.key)).toEqual(["today", "recommended"]);
+    expect(desk.piles[0].x).toBeCloseTo(-desk.piles[1].x);
+    expect(deskLayout(input({ today: [], week: [], continuing: [] })).piles[0].x).toBe(0);
+  });
+
+  it("has no piles when every shelf is empty", () => {
+    const desk = deskLayout(
+      input({ continuing: [], today: [], week: [], recommended: { coldStart: true, picks: [] } }),
+    );
+    expect(desk.piles).toEqual([]);
+  });
+
+  it("fills the out-tray with the solved count, capped, and carries the streak", () => {
+    expect(deskLayout(input()).tray).toBe(3);
+    expect(deskLayout(input()).streak).toBe(2);
+    const busy = deskLayout(
+      input({ stats: { total: 400, thisWeek: 0, currentStreak: 0, longestStreak: 0 } }),
+    );
+    expect(busy.tray).toBe(MAX_SHEETS);
+    expect(busy.solved).toBe(400);
   });
 });
 
 describe("sheetJitter", () => {
-  it("is deterministic and small", () => {
-    expect(sheetJitter(2, 5)).toEqual(sheetJitter(2, 5));
-    expect(Math.abs(sheetJitter(2, 5).yaw)).toBeLessThan(0.12);
+  it("is stable and small", () => {
+    expect(sheetJitter(1, 3)).toEqual(sheetJitter(1, 3));
+    expect(sheetJitter(1, 3)).not.toEqual(sheetJitter(2, 3));
+    for (let sheet = 0; sheet < MAX_SHEETS; sheet++) {
+      const { yaw, dx, dz } = sheetJitter(0, sheet);
+      expect(Math.abs(yaw)).toBeLessThanOrEqual(0.025);
+      expect(Math.abs(dx)).toBeLessThanOrEqual(0.004);
+      expect(Math.abs(dz)).toBeLessThanOrEqual(0.003);
+    }
   });
 });
 
-describe("project", () => {
-  it("puts the origin at the centre and raises height up the screen", () => {
-    const [x0, y0] = project([0, 0.3, 0]);
-    const [, y1] = project([0, 1.3, 0]);
-    expect(x0).toBeCloseTo(0);
-    expect(y0).toBeCloseTo(0);
-    expect(y1).toBeGreaterThan(y0);
+describe("holdReducer", () => {
+  const start: Hold = initialHold({
+    piles: [{ sheets: [1, 2, 3] }, { sheets: [1, 2] }].map((pile, i) => ({
+      key: "continue",
+      label: `Pile ${i}`,
+      x: 0,
+      z: 0,
+      sheets: pile.sheets.map((n) => ({
+        id: `${i}-${n}`,
+        href: "/",
+        title: "",
+        typeName: "",
+        difficulty: null,
+        solved: false,
+      })),
+    })),
+  });
+
+  it("picks a pile up at its front sheet, or at the sheet asked for", () => {
+    expect(holdReducer(start, { type: "pickUp", pile: 1 })).toMatchObject({ pile: 1, fronts: [0, 0] });
+    expect(holdReducer(start, { type: "pickUp", pile: 0, sheet: 2 })).toMatchObject({ pile: 0, fronts: [2, 0] });
+  });
+
+  it("leafs forward and back and stops at the ends without wrapping", () => {
+    let state = holdReducer(start, { type: "pickUp", pile: 0 });
+    state = holdReducer(state, { type: "previous" });
+    expect(state.fronts[0]).toBe(0);
+    state = holdReducer(state, { type: "next" });
+    state = holdReducer(state, { type: "next" });
+    expect(state.fronts[0]).toBe(2);
+    const last = holdReducer(state, { type: "next" });
+    expect(last).toBe(state);
+    expect(holdReducer(state, { type: "previous" }).fronts[0]).toBe(1);
+  });
+
+  it("puts the pile down with its front sheet kept on top, and picks it up there again", () => {
+    let state = holdReducer(start, { type: "pickUp", pile: 0, sheet: 1 });
+    state = holdReducer(state, { type: "putDown" });
+    expect(state).toMatchObject({ pile: null, fronts: [1, 0] });
+    expect(holdReducer(state, { type: "pickUp", pile: 0 }).fronts[0]).toBe(1);
+  });
+
+  it("holds one pile at a time and ignores sifting with nothing held", () => {
+    let state = holdReducer(start, { type: "pickUp", pile: 0 });
+    state = holdReducer(state, { type: "pickUp", pile: 1 });
+    expect(state.pile).toBe(1);
+    expect(holdReducer(start, { type: "next" })).toBe(start);
+    expect(holdReducer(start, { type: "putDown" })).toBe(start);
+    expect(holdReducer(start, { type: "pickUp", pile: 5 })).toBe(start);
   });
 });

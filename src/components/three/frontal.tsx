@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BasicShadowMap, type PerspectiveCamera, Vector3 } from "three";
-import { Zoom } from "./scene-kit";
+import { Zoom } from "./zoom";
 
 /** Vertical field of view for a lens on a full-frame (24 mm tall) sensor. */
 export const fovOf = (lens: number) => (2 * Math.atan(12 / lens) * 180) / Math.PI;
@@ -54,7 +54,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 
 /** Moves the camera to `shot`, easing pitch, lens and framing together over `duration` ms, and publishes pixels per metre. */
-function Rig({ shot, duration, children }: { shot: Shot; duration: number; children: ReactNode }) {
+export function FrontalRig({ shot, duration, children }: { shot: Shot; duration: number; children: ReactNode }) {
   const invalidate = useThree((state) => state.invalidate);
   const from = useRef<Shot>(shot);
   const shown = useRef<Shot>(shot);
@@ -121,9 +121,9 @@ export function FrontalCanvas({
       onPointerMissed={onPointerMissed}
       raycaster={{ params: { Line: { threshold: 0.001 }, Points: { threshold: 0.001 }, Mesh: {}, LOD: {}, Sprite: {} } }}
     >
-      <Rig shot={shot} duration={duration}>
+      <FrontalRig shot={shot} duration={duration}>
         {children}
-      </Rig>
+      </FrontalRig>
     </Canvas>
   );
 }

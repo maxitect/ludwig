@@ -1,76 +1,201 @@
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { getDesk } from "@/lib/data/desk";
 
+type DeskData = Awaited<ReturnType<typeof getDesk>>;
+export type DeskInput = Pick<
+  DeskData,
+  "continuing" | "today" | "week" | "recommended" | "stats"
+>;
+
+/** The most sheets a pile or the out-tray draws on the desk, however many it holds. */
 export const MAX_SHEETS = 14;
-export const SHEET = { width: 1.5, depth: 1.1, thickness: 0.07 } as const;
-export const MAT = { width: 8.6, depth: 5.2, thickness: 0.12 } as const;
 
-const MARKERS = {
-  flagship: "toppled pawns",
-  cipher: "a closed notebook",
-  logic: "a die",
-  numbers: "a red pencil",
-  spatial: "a wedge block",
-  word: "two letter tiles",
-} as const;
+/** A sheet in metres: A4 cut to the previews' 4:3, and thicker than paper so a short pile still reads as a pile. */
+export const SHEET = { width: 0.297, depth: 0.223, thickness: 0.0016 } as const;
 
-export type MarkerKey = keyof typeof MARKERS;
-const isMarker = (key: string): key is MarkerKey => key in MARKERS;
+export const PILES = [
+  { key: "continue", label: "Continue" },
+  { key: "today", label: "Today" },
+  { key: "week", label: "This week" },
+  { key: "recommended", label: "Recommended" },
+] as const;
 
-const COLUMNS = [-2.5, 0, 2.5];
-const ROWS = [-1.3, 1.3];
+/** The keys of the hero's two links that are not puzzles: the Casebook, and the blank sheet on an empty desk. */
+export const CASEBOOK = "casebook";
+export const BLANK = "blank";
 
-export type Stack = {
-  key: string;
-  name: string;
-  solved: number;
-  sheets: number;
-  marker: MarkerKey | null;
+export type PileKey = (typeof PILES)[number]["key"];
+
+export type Sheet = {
+  id: string;
+  href: string;
+  title: string;
+  typeName: string;
+  difficulty: number | null;
+  solved: boolean;
+};
+
+export type Pile = {
+  key: PileKey;
+  label: string;
+  sheets: Sheet[];
+  /** Centre on the desk top in metres: x to the right, z towards the player, from the top's centre. */
   x: number;
   z: number;
 };
 
-type CategoryCount = Pick<
-  DeskCharts["categories"][number],
-  "key" | "name" | "solved"
->;
+export type Desk = {
+  piles: Pile[];
+  /** Sheets in the out-tray: the solved count, capped. */
+  tray: number;
+  solved: number;
+  streak: number;
+};
 
-/** One stack per category, a sheet per solve (at least one, so an empty desk still has a desk). */
-export function deskStacks(categories: CategoryCount[]): Stack[] {
-  return categories.map(({ key, name, solved }, index) => ({
-    key,
-    name,
-    solved,
-    sheets: Math.min(Math.max(solved, 1), MAX_SHEETS),
-    marker: isMarker(key) ? key : null,
-    x: COLUMNS[index % COLUMNS.length],
-    z: ROWS[Math.floor(index / COLUMNS.length) % ROWS.length],
-  }));
-}
+const COLUMN = SHEET.width / 2 + 0.022;
+const ROW = { back: -0.125, middle: 0.02, front: 0.15 } as const;
 
-/** A small deterministic wobble per sheet, so the SVG and the scene agree and server output is stable. */
-export function sheetJitter(stackIndex: number, sheetIndex: number) {
-  const seed =
-    Math.sin((stackIndex + 1) * 12.9898 + (sheetIndex + 1) * 78.233) *
-    43758.5453;
-  const unit = seed - Math.floor(seed);
+/** Pile centres for one to four piles: a knolled block in the middle of the top, reading left to right, back to front. */
+const SLOTS: Record<number, readonly (readonly [number, number])[]> = {
+  1: [[0, ROW.middle]],
+  2: [
+    [-COLUMN, ROW.middle],
+    [COLUMN, ROW.middle],
+  ],
+  3: [
+    [-COLUMN, ROW.back],
+    [COLUMN, ROW.back],
+    [0, ROW.front],
+  ],
+  4: [
+    [-COLUMN, ROW.back],
+    [COLUMN, ROW.back],
+    [-COLUMN, ROW.front],
+    [COLUMN, ROW.front],
+  ],
+};
+
+const puzzleHref = (puzzle: { typeKey: string; slug: string }) =>
+  `/puzzles/${puzzle.typeKey}/${puzzle.slug}`;
+
+type Listed = {
+  id: string;
+  typeKey: string;
+  slug: string;
+  title: string;
+  difficulty: number | null;
+};
+
+const sheetOf = (
+  puzzle: Listed,
+  typeName: string,
+  solved: boolean,
+): Sheet => ({
+  id: puzzle.id,
+  href: puzzleHref(puzzle),
+  title: puzzle.title,
+  typeName,
+  difficulty: puzzle.difficulty,
+  solved,
+});
+
+/** The desk's piles, one per shelf in shelf order, and where each lies. An empty shelf draws no pile. */
+export function deskLayout(input: DeskInput): Desk {
+  const sheets: Record<PileKey, Sheet[]> = {
+    continue: input.continuing.map(({ puzzle }) =>
+      sheetOf(puzzle, puzzle.type.name, false),
+    ),
+    today: input.today.map((puzzle) =>
+      sheetOf(puzzle, puzzle.type.name, puzzle.solved),
+    ),
+    week: input.week.map((puzzle) =>
+      sheetOf(puzzle, puzzle.type.name, puzzle.solved),
+    ),
+    recommended: input.recommended.picks.map((pick) =>
+      sheetOf(pick, pick.typeName, false),
+    ),
+  };
+  const filled = PILES.filter(({ key }) => sheets[key].length > 0);
+  const slots = SLOTS[filled.length] ?? [];
   return {
-    yaw: (unit - 0.5) * 0.22,
-    dx: ((unit * 7) % 1) * 0.12 - 0.06,
-    dz: ((unit * 13) % 1) * 0.12 - 0.06,
+    piles: filled.map(({ key, label }, index) => ({
+      key,
+      label,
+      sheets: sheets[key],
+      x: slots[index][0],
+      z: slots[index][1],
+    })),
+    tray: Math.min(input.stats.total, MAX_SHEETS),
+    solved: input.stats.total,
+    streak: input.stats.currentStreak,
   };
 }
 
-export const stackTop = (stack: Stack) => stack.sheets * SHEET.thickness;
-
-export function describeDesk(stacks: Stack[]) {
-  return stacks.map(({ name, solved, sheets, marker }) => {
-    const marked = marker ? `, topped with ${MARKERS[marker]}` : "";
-    return `${name}: ${solved} solved, a stack of ${sheets} ${sheets === 1 ? "sheet" : "sheets"}${marked}.`;
-  });
+/** A small deterministic wobble per sheet, so a pile looks handled and server and client agree. Radians and metres. */
+export function sheetJitter(pileIndex: number, sheetIndex: number) {
+  const seed =
+    Math.sin((pileIndex + 1) * 12.9898 + (sheetIndex + 1) * 78.233) *
+    43758.5453;
+  const unit = seed - Math.floor(seed);
+  return {
+    yaw: (unit - 0.5) * 0.05,
+    dx: ((unit * 7) % 1) * 0.008 - 0.004,
+    dz: ((unit * 13) % 1) * 0.006 - 0.003,
+  };
 }
 
-/** The empty composition, for the no-JavaScript fallback while the signed-in Desk is still streaming. */
-export const emptyDeskStacks = () =>
-  deskStacks(Object.keys(MARKERS).map((key) => ({ key, name: key, solved: 0 })));
+/** Which pile is held and which sheet is at the front of each pile; a pile put down keeps its front sheet on top. */
+export type Hold = { pile: number | null; fronts: number[]; sizes: number[] };
 
-export const HERO_HEIGHT = "h-[clamp(14rem,32vw,21rem)]";
+export type HoldAction =
+  | { type: "pickUp"; pile: number; sheet?: number }
+  | { type: "next" }
+  | { type: "previous" }
+  | { type: "putDown" };
+
+export const initialHold = (desk: Pick<Desk, "piles">): Hold => ({
+  pile: null,
+  fronts: desk.piles.map(() => 0),
+  sizes: desk.piles.map((pile) => pile.sheets.length),
+});
+
+const clamp = (value: number, size: number) =>
+  Math.max(0, Math.min(size - 1, value));
+
+/** Pick up, leaf forward or back (stopping at the first and last sheet), and put down. One pile is held at a time. */
+export function holdReducer(state: Hold, action: HoldAction): Hold {
+  const step = (by: number) => {
+    if (state.pile === null) return state;
+    const pile = state.pile;
+    const front = clamp(state.fronts[pile] + by, state.sizes[pile]);
+    if (front === state.fronts[pile]) return state;
+    return {
+      ...state,
+      fronts: state.fronts.map((value, i) => (i === pile ? front : value)),
+    };
+  };
+  switch (action.type) {
+    case "pickUp": {
+      if (action.pile < 0 || action.pile >= state.sizes.length) return state;
+      const front =
+        action.sheet === undefined
+          ? state.fronts[action.pile]
+          : clamp(action.sheet, state.sizes[action.pile]);
+      if (state.pile === action.pile && state.fronts[action.pile] === front) {
+        return state;
+      }
+      return {
+        ...state,
+        pile: action.pile,
+        fronts: state.fronts.map((value, i) =>
+          i === action.pile ? front : value,
+        ),
+      };
+    }
+    case "next":
+      return step(1);
+    case "previous":
+      return step(-1);
+    case "putDown":
+      return state.pile === null ? state : { ...state, pile: null };
+  }
+}

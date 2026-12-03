@@ -7,12 +7,11 @@ import { Block } from "@/components/three/solid";
 import type { Palette } from "@/components/three/palette";
 import { usePalette } from "@/components/three/use-palette";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { paperRamp } from "./preview-compare";
 import { FIXTURES } from "./preview-fixtures";
-import { Pencil } from "./props";
+import { paperRamp, Pencil } from "@/components/three/props";
 import { DeskBase, SpikeCanvas } from "./scene-kit";
 import { drawSheet } from "./sheet-art";
-import { textureOf } from "./rasterise";
+import { textureOf } from "@/components/three/rasterise";
 
 const SHEET = { width: 2.4, depth: 1.8, thickness: 0.016 } as const;
 const PILE = { x: 0.2, z: 0.3 } as const;

@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import type { Palette } from "@/components/three/palette";
 import type { Fixture } from "./preview-fixtures";
-import { rasterise } from "./rasterise";
+import { rasterise } from "@/components/three/rasterise";
 
 /** CSS pixels of a sheet at 1x; textures are drawn at a multiple of this. */
 export const CSS = { width: 256, height: 192, pad: 8, title: 34 } as const;

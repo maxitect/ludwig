@@ -48,6 +48,15 @@
   }
 }
 
+/* The Desk's 3D hero shows (and its shelves hide) from `sm` up, with scripting, with motion allowed by the OS and the account, until the scene reports that WebGL failed. */
+@custom-variant scene {
+  @media (min-width: 40rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-reduce-motion]):not(:has([data-desk-failed])) *) {
+      @slot;
+    }
+  }
+}
+
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     @slot;

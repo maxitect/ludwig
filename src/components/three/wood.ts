@@ -23,7 +23,6 @@ import {
 export const SPECIES = {
   walnut: { url: "/textures/wood/walnut.jpg", source: "ambientCG Wood026" },
   birch: { url: "/textures/wood/birch.jpg", source: "ambientCG Wood022" },
-  pine: { url: "/textures/wood/pine.jpg", source: "ambientCG Wood095" },
 } as const;
 
 export type Species = keyof typeof SPECIES;

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { puzzles } from "@/db/schema";
 import { upsertPuzzle } from "@/lib/data/puzzle-upsert";
-import { registry } from "@/puzzles/registry";
+import { type Tx, registry } from "@/puzzles/registry";
 import { type ContentFile, loadContentFiles } from "./content-files";
 import { readDictionaryFile } from "../src/puzzles/word-ladder/dictionary";
 import { seed } from "./seed";
@@ -74,7 +74,7 @@ function withLeaf(content: unknown, at: Path, value: unknown): unknown {
 }
 
 /** One hash of every content table, so a skipped file can be shown to leave the stored rows exactly as its upsert would. */
-async function contentSnapshot(tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) {
+async function contentSnapshot(tx: Tx) {
   const { rows } = await tx.execute<{ name: string }>(sql`
     select table_name as name from information_schema.tables
     where table_schema = 'public' and table_type = 'BASE TABLE'

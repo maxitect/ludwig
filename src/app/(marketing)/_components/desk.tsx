@@ -58,7 +58,7 @@ export async function Desk() {
 
   return (
     <DeskFrame>
-      <div className="relative scene:-mt-12">
+      <div className="group/desk relative scene:-mt-12">
         <DeskTitle name={desk.name} />
         <DeskHero desk={layout} />
       </div>
@@ -88,11 +88,12 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
 
 /**
  * The page's heading. Over the 3D desk it is set into the top of the scene, and the name is on the desk's nameplate
- * (kept here for assistive technology); wherever the desk does not draw, the name shows under the heading.
+ * (kept here for assistive technology); wherever the desk does not draw, the name shows under the heading. While a
+ * drawer is slid out the camera frames the desk top where the heading sits, so it steps aside (still in the a11y tree).
  */
 function DeskTitle({ name }: { name: string }) {
   return (
-    <hgroup className="flex flex-col gap-1 scene:pointer-events-none scene:absolute scene:inset-x-0 scene:top-0 scene:z-10 scene:items-center scene:pt-[clamp(1rem,2.6svh,2rem)]">
+    <hgroup className="flex flex-col gap-1 scene:pointer-events-none scene:absolute scene:inset-x-0 scene:top-0 scene:z-10 scene:items-center scene:pt-[clamp(1rem,2.6svh,2rem)] scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0">
       <h1 className="font-display text-5xl font-bold tracking-[0.04em] uppercase scene:text-[clamp(1.75rem,2.6vw,3rem)] scene:tracking-[0.12em]">
         Your Desk
       </h1>

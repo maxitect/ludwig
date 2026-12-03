@@ -289,14 +289,17 @@ function wedgeGeometry(bevel: number) {
 export function Nameplate({ palette, wood, face, position }: { palette: Palette; wood: [Material, Material]; face?: CanvasTexture; position: At }) {
   const { depth: d, height: h, lip, crest, bevel, plate } = NAMEPLATE;
   const [x, y, z] = position;
-  const parts = useMemo(
-    () => ({
-      wedge: grainUV(wedgeGeometry(bevel), AXIS.x, { origin: [x, y, z], shift: [0.41, 0.23] }),
-      crease: new EdgesGeometry(wedgeGeometry(0).scale(0.998, 0.998, 0.998)),
+  const parts = useMemo(() => {
+    const [solid, sharp] = [wedgeGeometry(bevel), wedgeGeometry(0).scale(0.998, 0.998, 0.998)];
+    const made = {
+      wedge: grainUV(solid, AXIS.x, { origin: [x, y, z], shift: [0.41, 0.23] }),
+      crease: new EdgesGeometry(sharp),
       plate: new RoundedBoxGeometry(plate.width, plate.height, plate.thickness, 1, 0.0005),
-    }),
-    [bevel, plate, x, y, z],
-  );
+    };
+    solid.dispose();
+    sharp.dispose();
+    return made;
+  }, [bevel, plate, x, y, z]);
   useDisposeAll(parts);
   const kit = useMemo(() => ({ wood, palette }), [wood, palette]);
   const [run, rise] = [d / 2 - crest, h - lip];

@@ -260,9 +260,9 @@ function wrap(c: CanvasRenderingContext2D, text: string, width: number) {
 
 /**
  * A case file's front cover, 2 px to the millimetre: manila, a typed paper label with the force, "CASE FILE" and the
- * title, and a red rubber stamp. Hard edges only.
+ * title, and, once the case is closed, a red rubber stamp. Hard edges only.
  */
-export async function drawFolder(palette: Palette, faces: Faces, { title, number }: { title: string; number: number }) {
+export async function drawFolder(palette: Palette, faces: Faces, { title, number, closed }: { title: string; number: number; closed: boolean }) {
   const [width, height] = [610, 456];
   await Promise.all([loadFace(700, 44, faces.display), loadFace(500, 20, faces.sans)]);
   const { canvas, c } = context(width, height);
@@ -287,6 +287,7 @@ export async function drawFolder(palette: Palette, faces: Faces, { title, number
   wrap(c, title.toUpperCase(), label.w - 36)
     .slice(0, 3)
     .forEach((line, index) => c.fillText(line, label.x + 18, label.y + 100 + index * 40));
+  if (!closed) return canvas;
   c.save();
   c.translate(492, 296);
   c.rotate(-0.16);

@@ -7,6 +7,7 @@ import type { db as appDb } from "../src/db";
 import { puzzles } from "../src/db/schema/core";
 import {
   caseFileInsertSchema,
+  caseFileParagraphInsertSchema,
   caseFileParagraphs,
   caseFiles,
   deskLockInsertSchema,
@@ -20,13 +21,21 @@ import type { ContentFailure, ContentFile } from "./content-files";
 
 type Db = typeof appDb;
 
+const paragraphSchema = z.union([
+  z.string().min(1).transform((body) => ({ body, revealPosition: null, closesCase: false })),
+  caseFileParagraphInsertSchema
+    .pick({ body: true, revealPosition: true, closesCase: true })
+    .extend({ body: z.string().min(1) })
+    .transform(({ body, revealPosition, closesCase }) => ({ body, revealPosition: revealPosition ?? null, closesCase: closesCase ?? false })),
+]);
+
 const puzzleRefSchema = z.object({ type: z.string(), slug: z.string() });
 
 /** `content/desk.ts`: the case files kept in the drawers, and what opens each locked drawer. */
 export const deskContentSchema = z.object({
   caseFiles: z.array(
     caseFileInsertSchema.extend({
-      report: z.array(z.string().min(1)).min(1),
+      report: z.array(paragraphSchema).min(1),
     }),
   ),
   locks: z.array(
@@ -94,6 +103,13 @@ export function verifyDesk(
     else if (positions.some((position, index) => position !== index + 1)) {
       failures.push(`case file ${caseFile.slug}: casePosition must run 1 to ${positions.length}, found ${positions.join(", ")}`);
     }
+    for (const { revealPosition, closesCase } of caseFile.report) {
+      if (revealPosition !== null && closesCase) failures.push(`case file ${caseFile.slug}: a paragraph cannot be both revealed by a puzzle and closing`);
+      if (revealPosition !== null && !positions.includes(revealPosition)) {
+        failures.push(`case file ${caseFile.slug}: a paragraph is revealed by position ${revealPosition}, which the case does not have`);
+      }
+    }
+    if (!caseFile.report.some(({ closesCase }) => closesCase)) failures.push(`case file ${caseFile.slug}: has no closing paragraph (closesCase: true)`);
   }
   for (const lock of desk.locks) {
     const where = `lock ${lock.place}`;
@@ -125,24 +141,22 @@ export function deskFailures(file: string, messages: string[]): ContentFailure[]
   return messages.map((error) => ({ typeKey: "desk", slug: "desk", file, error }));
 }
 
-/** Writes the case files and their reports, before the puzzles that lie in them are seeded. */
+/** Writes the case files and clears their reports, before the puzzles that lie in them are seeded (a report's reveal rule points at those puzzles, so it is written after them). */
 export async function seedCaseFiles(db: Db, desk: Desk) {
   await db.transaction(async (tx) => {
-    for (const { report, ...caseFile } of desk.caseFiles) {
+    for (const { slug, title, place } of desk.caseFiles) {
+      const caseFile = { slug, title, place };
       await tx
         .insert(caseFiles)
         .values(caseFile)
         .onConflictDoUpdate({ target: caseFiles.slug, set: { title: caseFile.title, place: caseFile.place } });
       await tx.delete(caseFileParagraphs).where(eq(caseFileParagraphs.caseSlug, caseFile.slug));
-      await tx
-        .insert(caseFileParagraphs)
-        .values(report.map((body, index) => ({ caseSlug: caseFile.slug, position: index + 1, body })));
     }
   });
 }
 
 /**
- * Removes case files no longer in the content, once the puzzles have moved off them, and rewrites every lock from the
+ * Removes case files no longer in the content, once the puzzles have moved off them, and writes every case file's report and rewrites every lock from the
  * content in one transaction. Nothing here is player data: unlock state is derived at read time.
  */
 export async function seedLocks(db: Db, desk: Desk) {
@@ -174,6 +188,12 @@ export async function seedLocks(db: Db, desk: Desk) {
           notExists(tx.select().from(hiddenPuzzles).where(eq(hiddenPuzzles.caseSlug, caseFiles.slug))),
         ),
       );
+    for (const { slug, report } of desk.caseFiles) {
+      await tx.delete(caseFileParagraphs).where(eq(caseFileParagraphs.caseSlug, slug));
+      await tx
+        .insert(caseFileParagraphs)
+        .values(report.map((paragraph, index) => ({ caseSlug: slug, position: index + 1, ...paragraph })));
+    }
     await tx.delete(deskLocks);
     if (!desk.locks.length) return;
     await tx.insert(deskLocks).values(desk.locks.map(({ place, hint, solveThreshold }) => ({ place, hint, solveThreshold })));

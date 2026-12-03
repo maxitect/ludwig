@@ -165,9 +165,11 @@ test.describe("the drawers where the scene does not show", () => {
     const top = shelf(page).getByRole("button", { name: /Left top drawer/ });
     await expect(top).not.toHaveAccessibleName(/locked/);
     await top.click();
-    await shelf(page).getByRole("button", { name: `Case file: ${CASE.title}` }).click();
+    await shelf(page).getByRole("button", { name: `Case file: ${CASE.title}, open` }).click();
     const report = page.getByRole("dialog", { name: CASE.title });
     await expect(report).toBeVisible();
+    await expect(report).toHaveAccessibleDescription(/This case is open/);
+    await expect(report).not.toContainText("Case closed.");
     await report.getByRole("link", { name: CASE_PUZZLE.title }).click();
     await page.waitForURL(`**/puzzles/${CASE_PUZZLE.typeKey}/${CASE_PUZZLE.slug}`);
     await expect(page.getByRole("heading", { name: "A locked drawer" })).toHaveCount(0);

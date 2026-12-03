@@ -3,7 +3,7 @@ import type { Content } from "../../src/puzzles/anagram/schema";
 
 export const meta = {
   slug: "hindsight",
-  title: "Hindsight",
+  title: "After the Fact",
   difficulty: 3,
   publishedAt: new Date("2026-12-01T00:00:00Z"),
   hidden: { place: "right-top" },

@@ -144,7 +144,7 @@ test.describe("the drawers where the scene does not show", () => {
     const before = await deskDocument(page);
     expect(before).toContain("The key is somewhere on this desk");
     expect(before).toContain("Opens with 20 solves (you have 0)");
-    for (const secret of [CASE.title, CASE_PUZZLE.slug, "the-pawnbrokers-window", "hindsight", "Hindsight"]) {
+    for (const secret of [CASE.title, CASE_PUZZLE.slug, "the-pawnbrokers-window", "hindsight", "After the Fact"]) {
       expect(before).not.toContain(secret);
     }
 

@@ -1,6 +1,6 @@
 # Generating Reverse Chess Mode A positions: spike result (T212)
 
-Research only. The search tool is `scripts/dev/gen-reverse-chess.ts`; nothing here is registered, seeded or added to `content/`.
+Research only. The spike tool was `scripts/dev/gen-reverse-chess.ts`, since replaced by `scripts/dev/curate-reverse-chess.ts` (T216); nothing here is registered, seeded or added to `content/`.
 
 ## 1. Recommendation
 

@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { isNewlyPublished } from "@/config/new-puzzles";
 import { db } from "@/db";
 import { isListed, isPublished } from "./puzzles";
+import { untilLondonMidnight } from "@/utils/london-time";
 
 /** Volume order, then position, then slug, so the choice is stable. Puzzles outside a volume come last. */
 function firstInVolumeOrder<
@@ -30,7 +31,7 @@ function newest<T extends { date: string }>(dailies: T[], count: number) {
 
 export async function getCatalogue() {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   const categories = await db.query.puzzleCategories.findMany({
     columns: { key: true, name: true },
@@ -75,7 +76,7 @@ export async function getCatalogue() {
 
 export async function getTypeCatalogue(typeKey: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   const type = await db.query.puzzleTypes.findFirst({
     where: { key: typeKey },

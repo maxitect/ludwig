@@ -55,3 +55,16 @@ export function addDays(date: string, days: number) {
 export function daysSinceEpoch(date: string) {
   return new Date(`${date}T00:00:00Z`).getTime() / DAY_MS;
 }
+
+const CLIENT_STALE_SECONDS = 300;
+
+/** A `cacheLife` profile that ends at the next London midnight, so a list that includes dailies shows the new day's from 00:00 and is rebuilt once a day. */
+export function untilLondonMidnight(now: Date) {
+  const midnight = londonMidnight(addDays(londonDate(now), 1));
+  const revalidate = Math.max(1, Math.ceil((midnight.getTime() - now.getTime()) / 1000));
+  return {
+    stale: Math.min(CLIENT_STALE_SECONDS, revalidate),
+    revalidate,
+    expire: revalidate + 1,
+  };
+}

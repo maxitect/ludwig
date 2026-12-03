@@ -6,6 +6,7 @@ import {
   londonDate,
   londonMidnight,
   londonWeekStart,
+  untilLondonMidnight,
 } from "./london-time";
 
 describe("londonWeekStart", () => {
@@ -87,6 +88,30 @@ describe("londonDate", () => {
     expect(londonDate(new Date("2026-03-29T23:30:00Z"))).toBe("2026-03-30");
     expect(londonDate(new Date("2026-10-24T23:30:00Z"))).toBe("2026-10-25");
     expect(londonDate(new Date("2026-10-25T23:30:00Z"))).toBe("2026-10-25");
+  });
+});
+
+describe("untilLondonMidnight", () => {
+  it("expires a list exactly at the next London midnight", () => {
+    const life = untilLondonMidnight(new Date("2026-12-03T22:30:00Z"));
+    expect(life.revalidate).toBe(90 * 60);
+    expect(life.expire).toBe(life.revalidate + 1);
+    expect(life.stale).toBe(300);
+  });
+
+  it("follows British Summer Time, where midnight is 23:00 UTC", () => {
+    const life = untilLondonMidnight(new Date("2026-07-01T22:00:00Z"));
+    expect(life.revalidate).toBe(3600);
+  });
+
+  it("is a full day when a list is built just after midnight", () => {
+    const life = untilLondonMidnight(new Date("2026-12-03T00:00:00Z"));
+    expect(life.revalidate).toBe(86_400);
+  });
+
+  it("never lets the client keep a list past midnight", () => {
+    const life = untilLondonMidnight(new Date("2026-12-03T23:59:30Z"));
+    expect(life.stale).toBe(30);
   });
 });
 

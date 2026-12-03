@@ -233,6 +233,16 @@ for (const [name, use] of [
   });
 }
 
+test("a wood texture that fails to load brings the shelves back", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones keep the shelves");
+  await page.route("**/textures/wood/**", (route) => route.abort());
+  await signUp(page, uniqueEmail("desk-wood"));
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Today" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator('[data-desk-scene="webgl"]')).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Today", exact: true })).toBeHidden();
+});
+
 test("phones keep the shelves and never fetch three.js", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the desktop cases are above");
   const three = threeRequests(page);

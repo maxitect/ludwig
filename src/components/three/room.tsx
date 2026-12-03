@@ -77,19 +77,29 @@ export function KeyLight({ soft = false }: { soft?: boolean }) {
   );
 }
 
-/** Loads a species, builds its end grain and the two materials for a treatment, and sets the GPU's best anisotropy. */
+/**
+ * Loads a species, builds its end grain and the two materials for a treatment, and sets the GPU's best anisotropy.
+ * A texture that does not load is thrown to the scene's error boundary, so the page's fallback shows.
+ */
 export function useWood(species: Species, treatment: Treatment = "toon") {
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const [maps, setMaps] = useState<{ species: Species; long: Texture; end: Texture } | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  if (failure) throw failure;
   useEffect(() => {
     let live = true;
-    loadWood(species).then((long) => {
-      if (!live) return;
-      long.anisotropy = gl.capabilities.getMaxAnisotropy();
-      const end = endGrain(long);
-      setMaps({ species, long, end });
-    });
+    loadWood(species).then(
+      (long) => {
+        if (!live) return;
+        long.anisotropy = gl.capabilities.getMaxAnisotropy();
+        const end = endGrain(long);
+        setMaps({ species, long, end });
+      },
+      (error: Error) => {
+        if (live) setFailure(error);
+      },
+    );
     return () => {
       live = false;
     };

@@ -26,7 +26,7 @@ export const desk = {
     },
     {
       place: "right-top",
-      minSolves: 20,
+      solveThreshold: 20,
     },
   ],
 } satisfies DeskContent;

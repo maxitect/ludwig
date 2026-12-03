@@ -34,9 +34,9 @@ CREATE TABLE "desk_lock_types" (
 CREATE TABLE "desk_locks" (
 	"place" "desk_place" PRIMARY KEY,
 	"hint" text,
-	"min_solves" smallint,
+	"solve_threshold" smallint,
 	CONSTRAINT "desk_locks_place_check" CHECK ("place" in ('left-top', 'right-top')),
-	CONSTRAINT "desk_locks_min_solves_check" CHECK ("min_solves" > 0)
+	CONSTRAINT "desk_locks_solve_threshold_check" CHECK ("solve_threshold" > 0)
 );
 --> statement-breakpoint
 CREATE TABLE "hidden_puzzles" (

@@ -81,14 +81,14 @@ export const deskLocks = pgTable(
   {
     place: deskPlaceEnum("place").primaryKey(),
     hint: text("hint"),
-    minSolves: smallint("min_solves"),
+    solveThreshold: smallint("solve_threshold"),
   },
   (table) => [
     check(
       "desk_locks_place_check",
       sql`${table.place} in ('left-top', 'right-top')`,
     ),
-    check("desk_locks_min_solves_check", sql`${table.minSolves} > 0`),
+    check("desk_locks_solve_threshold_check", sql`${table.solveThreshold} > 0`),
   ],
 );
 
@@ -141,5 +141,5 @@ export const caseFileInsertSchema = createInsertSchema(caseFiles);
 export const caseFileParagraphInsertSchema =
   createInsertSchema(caseFileParagraphs);
 export const deskLockInsertSchema = createInsertSchema(deskLocks, {
-  minSolves: (schema) => schema.min(1).nullish(),
+  solveThreshold: (schema) => schema.min(1).nullish(),
 });

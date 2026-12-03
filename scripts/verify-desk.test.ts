@@ -38,7 +38,7 @@ describe("puzzles:verify on the Desk's content", () => {
       caseFiles: [{ slug: "the-case", title: "The Case", place: "left-top", report: ["It happened."] }],
       locks: [
         { place: "left-top", keys: [{ type: "caesar", slug: "loose" }] },
-        { place: "right-top", minSolves: 3, puzzles: [{ type: "caesar", slug: "listed" }], types: ["caesar"] },
+        { place: "right-top", solveThreshold: 3, puzzles: [{ type: "caesar", slug: "listed" }], types: ["caesar"] },
       ],
     });
     expect(await errors()).toEqual([]);
@@ -80,7 +80,7 @@ describe("puzzles:verify on the Desk's content", () => {
       "desk: case file empty: holds no puzzles",
       "desk: lock left-top: key caesar/listed is not a hidden puzzle",
       "desk: lock left-top: key caesar/inside is inside the drawer it opens",
-      "desk: lock right-top: names no condition (minSolves, puzzles, types or keys)",
+      "desk: lock right-top: names no condition (solveThreshold, puzzles, types or keys)",
     ]);
   });
 });

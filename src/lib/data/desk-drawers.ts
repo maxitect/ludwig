@@ -37,7 +37,7 @@ async function getDeskContent() {
       },
     }),
     db.query.deskLocks.findMany({
-      columns: { place: true, hint: true, minSolves: true },
+      columns: { place: true, hint: true, solveThreshold: true },
       with: {
         puzzles: { columns: {}, with: { puzzle: { columns: { id: true, title: true } } } },
         types: { columns: {}, with: { type: { columns: { key: true, name: true } } } },
@@ -52,7 +52,7 @@ async function getDeskContent() {
       (lock): DeskLock => ({
         place: lock.place,
         hint: lock.hint,
-        minSolves: lock.minSolves,
+        solveThreshold: lock.solveThreshold,
         puzzles: lock.puzzles.map(({ puzzle }) => puzzle),
         types: lock.types.map(({ type }) => type),
         keys: lock.keys.map(({ hidden }) => hidden.puzzle),
@@ -69,7 +69,7 @@ async function unsolvedByType(userId: string, typeKeys: string[]) {
     from puzzles p
     where p.type_key in ${typeKeys}
       and p.published_at <= now()
-      and ${notHidden}
+      and ${notHidden()}
       and not exists (select 1 from daily_puzzles d where d.puzzle_id = p.id)
       and not exists (select 1 from gear_daily g where g.puzzle_id = p.id)
       and not exists (

@@ -7,7 +7,7 @@ import type { deskLocks, puzzles, puzzleTypes } from "@/db/schema";
 
 type Named = Pick<typeof puzzles.$inferSelect, "id" | "title">;
 
-export type DeskLock = Pick<typeof deskLocks.$inferSelect, "place" | "hint" | "minSolves"> & {
+export type DeskLock = Pick<typeof deskLocks.$inferSelect, "place" | "hint" | "solveThreshold"> & {
   puzzles: Named[];
   types: Pick<typeof puzzleTypes.$inferSelect, "key" | "name">[];
   keys: Named[];
@@ -22,7 +22,7 @@ export type DeskProgress = {
 
 export function isUnlocked(lock: DeskLock, progress: DeskProgress) {
   return (
-    (lock.minSolves === null || progress.solved.size >= lock.minSolves) &&
+    (lock.solveThreshold === null || progress.solved.size >= lock.solveThreshold) &&
     lock.puzzles.every(({ id }) => progress.solved.has(id)) &&
     lock.keys.every(({ id }) => progress.solved.has(id)) &&
     lock.types.every(({ key }) => (progress.unsolvedByType.get(key) ?? 0) === 0)
@@ -36,8 +36,8 @@ const list = (items: string[]) =>
 export function lockMessage(lock: DeskLock, progress: DeskProgress) {
   if (lock.hint) return lock.hint;
   const parts: string[] = [];
-  if (lock.minSolves !== null) {
-    parts.push(`${lock.minSolves} solves (you have ${Math.min(progress.solved.size, lock.minSolves)})`);
+  if (lock.solveThreshold !== null) {
+    parts.push(`${lock.solveThreshold} solves (you have ${Math.min(progress.solved.size, lock.solveThreshold)})`);
   }
   if (lock.puzzles.length) parts.push(`solving ${list(lock.puzzles.map(({ title }) => title))}`);
   if (lock.types.length) parts.push(`every ${list(lock.types.map(({ name }) => name))} puzzle solved`);

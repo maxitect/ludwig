@@ -75,7 +75,7 @@ beforeAll(async () => {
   ]);
   await db.insert(deskLocks).values([
     { place: "left-top", hint: "Look under the pad." },
-    { place: "right-top", minSolves: 2 },
+    { place: "right-top", solveThreshold: 2 },
   ]);
   await db.insert(deskLockKeys).values({ place: "left-top", puzzleId: ids.key });
   await db.insert(deskLockPuzzles).values({ place: "right-top", puzzleId: ids.named });
@@ -111,9 +111,9 @@ describe("desk content constraints", () => {
   });
 
   it("locks only the top drawers, and takes a key only from a hidden puzzle", async () => {
-    expect(await pgErrorCode((tx) => tx.insert(deskLocks).values({ place: "left-middle", minSolves: 1 }))).toBe("23514");
-    expect(await pgErrorCode((tx) => tx.insert(deskLocks).values({ place: "under-pad", minSolves: 1 }))).toBe("23514");
-    expect(await pgErrorCode((tx) => tx.update(deskLocks).set({ minSolves: 0 }).where(sql`true`))).toBe("23514");
+    expect(await pgErrorCode((tx) => tx.insert(deskLocks).values({ place: "left-middle", solveThreshold: 1 }))).toBe("23514");
+    expect(await pgErrorCode((tx) => tx.insert(deskLocks).values({ place: "under-pad", solveThreshold: 1 }))).toBe("23514");
+    expect(await pgErrorCode((tx) => tx.update(deskLocks).set({ solveThreshold: 0 }).where(sql`true`))).toBe("23514");
     expect(
       await pgErrorCode((tx) => tx.insert(deskLockKeys).values({ place: "right-top", puzzleId: ids.listed })),
     ).toBe("23503");

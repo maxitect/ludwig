@@ -15,9 +15,8 @@ export const isListed = (table: typeof puzzles) =>
   sql`${isPublished(table)} and not exists (select 1 from ${hiddenPuzzles} where ${hiddenPuzzles.puzzleId} = ${table.id})`;
 
 /** The same test in raw SQL, for a query that names the puzzle table `p`. */
-export const notHidden = sql.raw(
-  "not exists (select 1 from hidden_puzzles h where h.puzzle_id = p.id)",
-);
+export const notHidden = () =>
+  sql.raw("not exists (select 1 from hidden_puzzles h where h.puzzle_id = p.id)");
 
 const published = isPublished(puzzles);
 

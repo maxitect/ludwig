@@ -4,7 +4,7 @@ import { type DeskLock, type DeskProgress, isUnlocked, lockMessage } from "./des
 const lock = (overrides: Partial<DeskLock> = {}): DeskLock => ({
   place: "right-top",
   hint: null,
-  minSolves: null,
+  solveThreshold: null,
   puzzles: [],
   types: [],
   keys: [],
@@ -18,8 +18,8 @@ const progress = (solved: string[], unsolved: Record<string, number> = {}): Desk
 
 describe("isUnlocked", () => {
   it("counts solves", () => {
-    expect(isUnlocked(lock({ minSolves: 2 }), progress(["a"]))).toBe(false);
-    expect(isUnlocked(lock({ minSolves: 2 }), progress(["a", "b"]))).toBe(true);
+    expect(isUnlocked(lock({ solveThreshold: 2 }), progress(["a"]))).toBe(false);
+    expect(isUnlocked(lock({ solveThreshold: 2 }), progress(["a", "b"]))).toBe(true);
   });
 
   it("needs every named puzzle and every key solved", () => {
@@ -36,7 +36,7 @@ describe("isUnlocked", () => {
   });
 
   it("needs all of its conditions together", () => {
-    const both = lock({ minSolves: 1, types: [{ key: "sudoku", name: "Sudoku" }] });
+    const both = lock({ solveThreshold: 1, types: [{ key: "sudoku", name: "Sudoku" }] });
     expect(isUnlocked(both, progress(["a"], { sudoku: 1 }))).toBe(false);
     expect(isUnlocked(both, progress([], {}))).toBe(false);
     expect(isUnlocked(both, progress(["a"], {}))).toBe(true);
@@ -45,11 +45,11 @@ describe("isUnlocked", () => {
 
 describe("lockMessage", () => {
   it("gives the content's hint when there is one", () => {
-    expect(lockMessage(lock({ hint: "Look under the pad.", minSolves: 3 }), progress([]))).toBe("Look under the pad.");
+    expect(lockMessage(lock({ hint: "Look under the pad.", solveThreshold: 3 }), progress([]))).toBe("Look under the pad.");
   });
 
   it("otherwise says what opens it, with the player's count", () => {
-    expect(lockMessage(lock({ minSolves: 20 }), progress(["a", "b"]))).toBe("Opens with 20 solves (you have 2).");
+    expect(lockMessage(lock({ solveThreshold: 20 }), progress(["a", "b"]))).toBe("Opens with 20 solves (you have 2).");
     expect(
       lockMessage(
         lock({

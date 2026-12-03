@@ -81,7 +81,7 @@ export async function getFavouriteShelf(userId: string) {
       and p.published_at > coalesce(v.visited_at, now() - make_interval(hours => ${NEW_WINDOW_DAYS * 24}))
       and not exists (select 1 from daily_puzzles d where d.puzzle_id = p.id)
       and not exists (select 1 from gear_daily g where g.puzzle_id = p.id)
-      and ${notHidden}
+      and ${notHidden()}
     group by p.type_key
   `);
   const fresh = new Map(counts.rows.map((row) => [row.type_key, row.fresh]));

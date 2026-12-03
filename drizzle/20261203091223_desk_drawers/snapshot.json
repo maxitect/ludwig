@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "c4c54d28-b2ae-482e-a4b6-99e9d22a7643",
+  "id": "72dfcc91-d35a-4442-98c4-09d6a97b30d1",
   "prevIds": [
     "376c19ed-9ebe-47f4-912d-42059ba3ac71"
   ],
@@ -3112,7 +3112,7 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "min_solves",
+      "name": "solve_threshold",
       "entityType": "columns",
       "schema": "public",
       "table": "desk_locks"
@@ -20220,8 +20220,8 @@
       "table": "desk_locks"
     },
     {
-      "value": "\"min_solves\" > 0",
-      "name": "desk_locks_min_solves_check",
+      "value": "\"solve_threshold\" > 0",
+      "name": "desk_locks_solve_threshold_check",
       "entityType": "checks",
       "schema": "public",
       "table": "desk_locks"

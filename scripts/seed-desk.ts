@@ -97,8 +97,8 @@ export function verifyDesk(
   }
   for (const lock of desk.locks) {
     const where = `lock ${lock.place}`;
-    if (lock.minSolves == null && !lock.puzzles.length && !lock.types.length && !lock.keys.length) {
-      failures.push(`${where}: names no condition (minSolves, puzzles, types or keys)`);
+    if (lock.solveThreshold == null && !lock.puzzles.length && !lock.types.length && !lock.keys.length) {
+      failures.push(`${where}: names no condition (solveThreshold, puzzles, types or keys)`);
     }
     for (const ref of lock.puzzles) {
       if (!byRef.has(refKey(ref))) failures.push(`${where}: puzzle ${refKey(ref)} does not exist`);
@@ -176,7 +176,7 @@ export async function seedLocks(db: Db, desk: Desk) {
       );
     await tx.delete(deskLocks);
     if (!desk.locks.length) return;
-    await tx.insert(deskLocks).values(desk.locks.map(({ place, hint, minSolves }) => ({ place, hint, minSolves })));
+    await tx.insert(deskLocks).values(desk.locks.map(({ place, hint, solveThreshold }) => ({ place, hint, solveThreshold })));
     if (lockPuzzles.length) await tx.insert(deskLockPuzzles).values(lockPuzzles);
     if (lockKeys.length) await tx.insert(deskLockKeys).values(lockKeys);
     const types = desk.locks.flatMap(({ place, types }) => types.map((typeKey) => ({ place, typeKey })));

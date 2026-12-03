@@ -8,9 +8,9 @@ import {
 } from "../../src/puzzles/reverse-chess/engine";
 
 /**
- * T216. Reads a Lichess PGN export (CC0) and writes a candidate sheet of Mode A positions:
+ * T216. Reads a Lichess PGN export (CC0) and writes a candidate sheet of Mode A positions, one JSON object per line:
  * captures and promotions that give check, with exactly one retro survivor, after the structure filters.
- *   tsx scripts/dev/curate-reverse-chess.ts <games.pgn> <max-games> <sheet.json> [cap-per-idea]
+ *   tsx scripts/dev/curate-reverse-chess.ts <games.pgn> <max-games> <sheet.jsonl> [cap-per-idea]
  */
 
 const MIN_PIECES = 12;
@@ -31,7 +31,7 @@ type Candidate = {
 const [pgn, maxGames, out, capArg] = process.argv.slice(2);
 if (!pgn || !(Number(maxGames) > 0) || !out) {
   throw new Error(
-    "usage: tsx scripts/dev/curate-reverse-chess.ts <games.pgn> <max-games> <sheet.json> [cap-per-idea]",
+    "usage: tsx scripts/dev/curate-reverse-chess.ts <games.pgn> <max-games> <sheet.jsonl> [cap-per-idea]",
   );
 }
 const cap = Number(capArg ?? 6);
@@ -158,6 +158,13 @@ function consider(
   });
 }
 
+/** One JSON object per line, so the sheet can be read and cut line by line. */
+const writeSheet = () =>
+  writeFileSync(
+    out,
+    sheet.map((candidate) => JSON.stringify(candidate)).join("\n") + "\n",
+  );
+
 async function main() {
   const started = performance.now();
   let site = "";
@@ -173,20 +180,21 @@ async function main() {
     const sans: string[] = [];
     const tokens = movesOf(line);
     stats.games++;
-    if (stats.games % 20000 === 0) writeFileSync(out, JSON.stringify(sheet));
-    try {
-      tokens.forEach((san, index) => {
-        const move = chess.move(san);
-        sans.push(move.san);
-        if (index < 6 || index === tokens.length - 1) return;
-        if ((move.captured || move.promotion) && chess.inCheck()) {
-          const parts = chess.fen().split(" ");
-          parts[4] = "0";
-          consider(parts.join(" "), index + 1, move, sans, site);
-        }
-      });
-    } catch {
-      continue;
+    if (stats.games % 20000 === 0) writeSheet();
+    for (const [index, san] of tokens.entries()) {
+      let move: Move;
+      try {
+        move = chess.move(san);
+      } catch {
+        break;
+      }
+      sans.push(move.san);
+      if (index < 6 || index === tokens.length - 1) continue;
+      if ((move.captured || move.promotion) && chess.inCheck()) {
+        const parts = chess.fen().split(" ");
+        parts[4] = "0";
+        consider(parts.join(" "), index + 1, move, sans, site);
+      }
     }
   }
   const minutes = (performance.now() - started) / 60000;
@@ -205,7 +213,7 @@ async function main() {
       1,
     ),
   );
-  writeFileSync(out, JSON.stringify(sheet));
+  writeSheet();
 }
 
 main();

@@ -33,6 +33,7 @@ T206 built the pipeline and 30 Minis, and the user approved the standard. This t
 
 ## Notes
 
+- **Titles (user, 2026-12-03):** each daily gets its own short name in the house style of the hand-written puzzles, not "Daily <date>" (the shelf already shows the date). A title must not give away an entry; reuse the anagram hint-leak rule from T208 for titles.
 - Push once, at the end: each push costs a full CI run (INSTRUCTIONS §3.1).
 - If T205 reported that the seed step needs work before a year of dailies lands, that work must be merged first.
 - Vary the grids: no two dailies within 14 days share a block pattern.

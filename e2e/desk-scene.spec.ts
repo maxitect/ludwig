@@ -71,7 +71,7 @@ const threeRequests = (page: Page) => {
 
 /** The scene-interaction specs wait for the scene to draw, so they are @visual: local only, never in CI (T222). */
 test.describe("the working desk", { tag: "@visual" }, () => {
-  test.skip(({ isMobile }) => isMobile, "phones keep the shelves");
+  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test("piles are picked up, sifted, opened and put down by pointer", async ({ page }) => {
@@ -172,7 +172,7 @@ test.describe("the working desk", { tag: "@visual" }, () => {
 });
 
 test.describe("touch at tablet width", { tag: "@visual" }, () => {
-  test.skip(({ isMobile }) => isMobile, "phones keep the shelves");
+  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true });
 
   test("a tap picks a pile up and a sideways swipe sifts it", async ({ page }) => {
@@ -202,10 +202,10 @@ test.describe("touch at tablet width", { tag: "@visual" }, () => {
 });
 
 test("the scene chunk is not in the page's first scripts", async ({ page, request, isMobile }) => {
-  test.skip(isMobile, "phones keep the shelves");
+  test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
   await signUp(page, uniqueEmail("desk-chunk"));
   const html = await (await page.request.get("/")).text();
-  const scripts = [...new Set(html.match(/\/_next\/static\/chunks\/[\w./-]+\.js/g))];
+  const scripts = [...new Set(html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[\w./-]+\.js/g))];
   expect(scripts.length).toBeGreaterThan(0);
   for (const script of scripts) {
     expect((await (await request.get(script)).text()).includes(THREE_MARKER), script).toBe(false);
@@ -217,7 +217,7 @@ for (const [name, use] of [
   ["WebGL 1 only", {}],
 ] as const) {
   test(`with ${name} the shelves stay and three.js is never fetched`, async ({ page, isMobile }) => {
-    test.skip(isMobile, "the phone case is its own test");
+    test.skip(isMobile, "the phone cases are in desk-board.spec.ts");
     await page.emulateMedia(use);
     if (name === "WebGL 1 only") {
       await page.addInitScript(() => {
@@ -240,7 +240,7 @@ for (const [name, use] of [
 }
 
 test("the scene draws on a machine without the fallback faces' local font", { tag: "@visual" }, async ({ page, isMobile }) => {
-  test.skip(isMobile, "phones keep the shelves");
+  test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () => {
       const style = document.createElement("style");
@@ -256,22 +256,11 @@ test("the scene draws on a machine without the fallback faces' local font", { ta
 });
 
 test("a wood texture that fails to load brings the shelves back", async ({ page, isMobile }) => {
-  test.skip(isMobile, "phones keep the shelves");
+  test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
   await page.route("**/textures/wood/**", (route) => route.abort());
   await signUp(page, uniqueEmail("desk-wood"));
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Today" })).toBeVisible({ timeout: 45_000 });
   await expect(page.locator('[data-desk-scene="webgl"]')).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Today", exact: true })).toBeHidden();
-});
-
-test("phones keep the shelves and never fetch three.js", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "the desktop cases are above");
-  const three = threeRequests(page);
-  await signUp(page, uniqueEmail("desk-phone"));
-  await page.goto("/");
-  await expect(page.getByRole("region", { name: "Continue" })).toBeVisible();
-  await page.waitForTimeout(2000);
-  await expect(page.locator('[data-desk-scene="webgl"]')).toHaveCount(0);
-  expect(three).toEqual([]);
 });

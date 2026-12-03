@@ -2,83 +2,30 @@
 
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import {
-  type CanvasTexture,
-  Euler,
-  type Group,
-  LatheGeometry,
-  type Material,
-  Matrix4,
-  type PerspectiveCamera,
-  Quaternion,
-  Vector2,
-  Vector3,
-} from "three";
+import { type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
+import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
+import { FrontalCanvas } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
+import { paperRamp } from "@/components/three/props";
+import { textureOf } from "@/components/three/rasterise";
+import { KeyLight, Room, useWood } from "@/components/three/room";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { Board, Kit, Part, taperedPost } from "@/components/three/desk-model";
-import { KeyLight, Room, useWood } from "@/components/three/room";
 import { Choice } from "./desk-study";
-import { FrontalCanvas, type Shot } from "@/components/three/frontal";
 import { FIXTURES } from "./preview-fixtures";
-import { Inked, paperRamp } from "@/components/three/props";
-import { textureOf } from "@/components/three/rasterise";
 import { drawSheet } from "./sheet-art";
-import { AXIS, grainUV } from "@/components/three/wood";
 
-/** The easel and its board, in metres. The board leans back on a ledge between two raked front legs; a third leg props it. */
-export const EASEL = {
-  head: { y: 1.86, z: -0.1, half: 0.085 },
-  foot: { z: 0.14, half: 0.4 },
-  rear: { head: [0, 1.8, -0.14], foot: [0, 0, -0.62] },
-  leg: { top: 0.032, foot: 0.036 },
-  ledge: { y: 0.6, width: 0.98, depth: 0.075, height: 0.028 },
-  board: { width: 0.86, height: 1.06, thickness: 0.022, border: 0.03 },
-  card: { width: 0.36, height: 0.27, gapX: 0.045, gapY: 0.05, stand: 0.003 },
-} as const;
-
-const { board: B, card: C, ledge: L } = EASEL;
+const { card: C } = EASEL;
 const COUNT = FIXTURES.length;
-/** The board leans back this far: the front legs' rake. */
-const LEAN = Math.atan2(EASEL.foot.z - EASEL.head.z, EASEL.head.y);
-const legZ = (y: number) => EASEL.foot.z + (EASEL.head.z - EASEL.foot.z) * (y / EASEL.head.y);
-/** The board's centre and turn: its bottom edge stands on the ledge, its back against the front legs. */
-const BOARD_AT = new Vector3(
-  0,
-  L.y + L.height / 2 + (B.height / 2) * Math.cos(LEAN),
-  legZ(L.y + (B.height / 2) * Math.cos(LEAN)) + EASEL.leg.foot / 2 + B.thickness / 2 + 0.004,
-);
-const BOARD_TURN = new Quaternion().setFromEuler(new Euler(-LEAN, 0, 0));
-const BOARD_MATRIX = new Matrix4().compose(BOARD_AT, BOARD_TURN, new Vector3(1, 1, 1));
-
-/** Where card `i` is pinned on the board face: two columns, three rows, each a hair off square. */
-function slot(i: number) {
-  const column = i % 2;
-  const row = Math.floor(i / 2);
-  const seed = i + 1;
-  return {
-    x: (column - 0.5) * (C.width + C.gapX) + Math.sin(seed * 91.7) * 0.004,
-    y: (1 - row) * (C.height + C.gapY) - 0.015 + Math.sin(seed * 47.3) * 0.003,
-    roll: Math.sin(seed * 12.9898) * 0.018,
-  };
-}
+const slot = (i: number) => cardSlot(i, COUNT);
 
 type Pose = { position: Vector3; quaternion: Quaternion; scale: number };
 const newPose = (): Pose => ({ position: new Vector3(), quaternion: new Quaternion(), scale: 1 });
-const local = new Matrix4();
-const euler = new Euler();
-const scratchScale = new Vector3();
 
 function boardPose(i: number, out: Pose) {
   const s = slot(i);
-  local.compose(
-    new Vector3(s.x, s.y, B.thickness / 2 + C.stand),
-    new Quaternion().setFromEuler(euler.set(0, 0, s.roll)),
-    new Vector3(1, 1, 1),
-  );
-  local.premultiply(BOARD_MATRIX).decompose(out.position, out.quaternion, scratchScale);
+  onBoard(s.x, s.y, CARD_Z, s.roll, out.position, out.quaternion);
   out.scale = 1;
 }
 
@@ -99,27 +46,6 @@ function heldPose(camera: PerspectiveCamera, aspect: number, out: Pose) {
 }
 
 const ease = (u: number) => 1 - (1 - u) ** 3;
-
-/** A red drawing pin: a turned head on a short collar, a 2 px hull like every prop. */
-function Pin({ palette }: { palette: Palette }) {
-  const geometry = useMemo(() => {
-    const profile = [
-      new Vector2(0, 0.0105),
-      new Vector2(0.0045, 0.0102),
-      new Vector2(0.0075, 0.0088),
-      new Vector2(0.0092, 0.0066),
-      new Vector2(0.0095, 0.0048),
-      new Vector2(0.0088, 0.0036),
-      new Vector2(0.0042, 0.0032),
-      new Vector2(0.004, 0.0004),
-      new Vector2(0.0075, 0.0002),
-      new Vector2(0.0075, 0),
-      new Vector2(0, 0),
-    ];
-    return new LatheGeometry(profile.reverse(), 32).rotateX(Math.PI / 2);
-  }, []);
-  return <Inked geometry={geometry} colour={palette.red} line={palette.line} receive={false} outline="hull" />;
-}
 
 /** One card: paper with its preview and an ink border. */
 function Card({ palette, texture }: { palette: Palette; texture?: CanvasTexture }) {
@@ -214,7 +140,8 @@ function Cards({
     <>
       {FIXTURES.map(({ key }, i) => {
         const s = slot(i);
-        const pinAt = new Vector3(s.x + C.width / 2 - 0.024, s.y + C.height / 2 - 0.022, B.thickness / 2 + C.stand + 0.001).applyMatrix4(BOARD_MATRIX);
+        const pinAt = new Vector3();
+        onBoard(s.x + C.width / 2 - 0.024, s.y + C.height / 2 - 0.022, CARD_Z + 0.001, 0, pinAt, new Quaternion());
         return (
           <group key={key}>
             <group
@@ -256,58 +183,6 @@ function Cards({
   );
 }
 
-/** A straight post from `from` to `to`, tapering. */
-function Post({ from, to, top, foot, shift }: { from: Vector3; to: Vector3; top: number; foot: number; shift: number }) {
-  const length = from.distanceTo(to);
-  const geometry = useMemo(
-    () => grainUV(taperedPost(top, foot, length, 0.003), AXIS.y, { shift: [shift, 0.3] }),
-    [top, foot, length, shift],
-  );
-  const quaternion = useMemo(
-    () => new Quaternion().setFromUnitVectors(new Vector3(0, -1, 0), to.clone().sub(from).normalize()),
-    [from, to],
-  );
-  return (
-    <group position={from} quaternion={quaternion}>
-      <Part geometry={geometry} floor={-length} receive={false} />
-    </group>
-  );
-}
-
-/** The easel: two raked front legs, a rear prop, a cross rail, the ledge with a lip, and the board on it. */
-function Easel({ palette, wood }: { palette: Palette; wood: [Material, Material] }) {
-  const kit = useMemo(() => ({ wood, palette }), [wood, palette]);
-  const { head, foot, rear, leg } = EASEL;
-  const posts = useMemo(
-    () => ({
-      left: [new Vector3(-head.half, head.y, head.z), new Vector3(-foot.half, 0, foot.z)] as const,
-      right: [new Vector3(head.half, head.y, head.z), new Vector3(foot.half, 0, foot.z)] as const,
-      rear: [new Vector3(...rear.head), new Vector3(...rear.foot)] as const,
-    }),
-    [head, foot, rear],
-  );
-  const halfAt = (y: number) => foot.half + (head.half - foot.half) * (y / head.y);
-  const railY = 0.3;
-  const ledgeZ = legZ(L.y) + leg.foot / 2 + L.depth / 2 - 0.01;
-  return (
-    <Kit value={kit}>
-      <Post from={posts.left[0]} to={posts.left[1]} top={leg.top} foot={leg.foot} shift={0.1} />
-      <Post from={posts.right[0]} to={posts.right[1]} top={leg.top} foot={leg.foot} shift={0.6} />
-      <Post from={posts.rear[0]} to={posts.rear[1]} top={leg.top} foot={leg.foot} shift={0.35} />
-      <Board size={[2 * halfAt(railY) + 0.02, 0.03, 0.02]} at={[0, railY, legZ(railY) - 0.03]} grain="x" />
-      <Board size={[L.width, L.height, L.depth]} at={[0, L.y, ledgeZ]} grain="x" />
-      <Board size={[L.width, 0.03, 0.012]} at={[0, L.y + L.height / 2 + 0.012, ledgeZ + L.depth / 2 - 0.006]} grain="x" />
-      <group position={BOARD_AT} quaternion={BOARD_TURN}>
-        <Board size={[B.width, B.height, B.thickness]} at={[0, 0, 0]} grain="y" shift={[0.2, 0.1]} />
-        <mesh position={[0, 0, B.thickness / 2 + 0.0006]} receiveShadow>
-          <planeGeometry args={[B.width - 2 * B.border, B.height - 2 * B.border]} />
-          <meshToonMaterial color={palette.sheetShade} gradientMap={paperRamp()} />
-        </mesh>
-      </group>
-    </Kit>
-  );
-}
-
 function Scene({ palette, textures, held, duration, onPick }: { palette: Palette; textures: CanvasTexture[]; held: number | null; duration: number; onPick: (i: number) => void }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   return (
@@ -320,7 +195,6 @@ function Scene({ palette, textures, held, duration, onPick }: { palette: Palette
   );
 }
 
-const SHOT: Shot = { pitch: 6, lens: 40, box: { min: [-0.46, 0, -0.1], max: [0.46, 1.9, 0.2] }, margin: 0.92 };
 
 /**
  * The phone desk: a drawing board on an easel with the puzzles pinned to it as cards. Tap a card to take it off the
@@ -349,7 +223,7 @@ export function DrawingBoard() {
   }, [palette]);
   useEffect(() => () => textures.forEach((texture) => texture.dispose()), [textures]);
 
-  const shot = useMemo(() => ({ ...SHOT, lens }), [lens]);
+  const shot = useMemo(() => ({ ...EASEL_SHOT, lens }), [lens]);
   const browse = (step: 1 | -1) => setHeld((i) => (i === null ? 0 : Math.min(COUNT - 1, Math.max(0, i + step))));
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") setHeld(null);

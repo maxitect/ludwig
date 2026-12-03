@@ -1,53 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import {
-  Component,
-  useCallback,
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
+import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { BLANK, CASEBOOK, holdReducer, initialHold, type Desk } from "./model";
 
 type CanvasProps = React.ComponentProps<
   typeof import("./desk-canvas").default
 >;
 
-class SceneBoundary extends Component<
-  { onError: () => void; children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
+const loadScene = () => import("./desk-canvas");
 
 const linkKey = (pile: number, sheet: number) => `${pile}:${sheet}`;
 
 const listLinkClass =
   "block truncate py-0.5 text-sm underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-/** Whether this browser can draw WebGL 2, which three.js needs, asked before the scene's chunk is fetched. */
-function webgl2() {
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2");
-  context?.getExtension("WEBGL_lose_context")?.loseContext();
-  return context !== null;
-}
 
 /** A sideways drag longer than this sifts the held pile; a left drag is next. */
 const SWIPE_PX = 40;
@@ -68,9 +38,8 @@ export function DeskHero({ desk }: { desk: Desk }) {
   const links = useRef(new Map<string, HTMLAnchorElement>());
   const quietFocus = useRef(false);
   const swipe = useRef<number | null>(null);
-  const [Scene, setScene] = useState<ComponentType<CanvasProps> | null>(null);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion);
   const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
   const [anchors, setAnchors] = useState("");
@@ -80,43 +49,7 @@ export function DeskHero({ desk }: { desk: Desk }) {
   const held = hold.pile === null ? null : desk.piles[hold.pile];
   const front = hold.pile === null ? 0 : hold.fronts[hold.pile];
 
-  useEffect(() => {
-    const node = hero.current;
-    if (reduceMotion || Scene || failed || !node) return;
-    let current = true;
-    let timer = 0;
-    const start = () => {
-      if (!webgl2()) {
-        setFailed("webgl2");
-        return;
-      }
-      return import("./desk-canvas").then(
-        (module) => {
-          if (current) setScene(() => module.default);
-        },
-        () => {
-          if (current) setFailed("chunk");
-        },
-      );
-    };
-    const check = () => {
-      if (!timer && node.getClientRects().length > 0) {
-        timer = window.setTimeout(start, 250);
-      }
-    };
-    const observer = new ResizeObserver(check);
-    observer.observe(node);
-    check();
-    return () => {
-      current = false;
-      observer.disconnect();
-      window.clearTimeout(timer);
-    };
-  }, [reduceMotion, Scene, failed]);
-
   const markReady = useCallback(() => setReady(true), []);
-  const sceneFailed = useCallback(() => setFailed("scene"), []);
-  const contextLost = useCallback(() => setFailed("context-lost"), []);
   const pickUp = useCallback(
     (pile: number) => dispatch({ type: "pickUp", pile }),
     [],

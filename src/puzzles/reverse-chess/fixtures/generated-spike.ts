@@ -1,4 +1,4 @@
-// T212 spike: positions kept by scripts/dev/gen-reverse-chess.ts. `san` is the move that was played; `ply` is its take-back, which the verifier must find as the only survivor.
+// T212 spike: positions kept by the removed scripts/dev/gen-reverse-chess.ts. `san` is the move that was played; `ply` is its take-back, which the verifier must find as the only survivor.
 export const generatedPositions = [
   {
     fen: "r1b1kb1r/1p2nppp/pqB1p3/2ppP3/Q2P4/2P5/PP2NPPP/RNB1K2R b KQkq - 0 8",

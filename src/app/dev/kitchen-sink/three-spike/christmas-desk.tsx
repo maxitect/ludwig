@@ -55,6 +55,21 @@ const FILE_AT: [number, number, number] = [0.525, TOP, 0.155];
 type Textures = Map<string, CanvasTexture>;
 
 /** Publishes where the trail's file is on screen once a frame is drawn, so a test can press it. */
+/** Publishes the last frame's triangle and draw-call counts, for the write-up's budget. */
+function FrameInfo({ onInfo }: { onInfo: (info: string) => void }) {
+  const last = useRef("");
+  useFrame(({ gl }) => {
+    window.setTimeout(() => {
+      const info = `${gl.info.render.triangles},${gl.info.render.calls}`;
+      if (info !== last.current) {
+        last.current = info;
+        onInfo(info);
+      }
+    });
+  });
+  return null;
+}
+
 function FileAnchor({ target, onAnchor }: { target: React.RefObject<Group | null>; onAnchor: (at: string) => void }) {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
@@ -107,7 +122,7 @@ function Piles({ palette, textures }: { palette: Palette; textures: Textures }) 
 
 type Settings = { trail: TrailState | "none"; season: boolean };
 
-function DeskScene({ palette, textures, settings, onFile, onAnchor }: { palette: Palette; textures: Textures; settings: Settings; onFile: () => void; onAnchor: (at: string) => void }) {
+function DeskScene({ palette, textures, settings, onFile, onAnchor, onInfo }: { palette: Palette; textures: Textures; settings: Settings; onFile: () => void; onAnchor: (at: string) => void; onInfo: (info: string) => void }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const file = useRef<Group>(null);
   const withFile = settings.trail !== "none";
@@ -160,6 +175,7 @@ function DeskScene({ palette, textures, settings, onFile, onAnchor }: { palette:
         </>
       )}
       {withFile && <FileAnchor target={file} onAnchor={onAnchor} />}
+      <FrameInfo onInfo={onInfo} />
     </>
   );
 }
@@ -202,7 +218,7 @@ function BoardCards({ palette, textures }: { palette: Palette; textures: Texture
 /** The trail's file stood on the floor between the easel's front legs, leaning back on the cross rail, cover out. */
 const EASEL_FILE = { at: [0, 0, 0.11] as [number, number, number], lean: 1.37 };
 
-function EaselScene({ palette, textures, settings, onFile, onAnchor }: { palette: Palette; textures: Textures; settings: Settings; onFile: () => void; onAnchor: (at: string) => void }) {
+function EaselScene({ palette, textures, settings, onFile, onAnchor, onInfo }: { palette: Palette; textures: Textures; settings: Settings; onFile: () => void; onAnchor: (at: string) => void; onInfo: (info: string) => void }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const file = useRef<Group>(null);
   if (!wood) return null;
@@ -249,6 +265,7 @@ function EaselScene({ palette, textures, settings, onFile, onAnchor }: { palette
         </>
       )}
       {withFile && <FileAnchor target={file} onAnchor={onAnchor} />}
+      <FrameInfo onInfo={onInfo} />
     </>
   );
 }
@@ -297,6 +314,7 @@ export function ChristmasDesk() {
   const [stage, setStage] = useState(false);
   const [textures, setTextures] = useState<Textures | null>(null);
   const [anchor, setAnchor] = useState("");
+  const [info, setInfo] = useState("");
 
   useEffect(() => {
     if (!palette) return;
@@ -332,11 +350,12 @@ export function ChristmasDesk() {
         data-christmas-stage={stage}
         data-ready={Boolean(textures)}
         data-file-anchor={anchor}
+        data-frame-info={info}
         className={stage ? "fixed inset-0 z-[60] bg-card" : view === "desk" ? "relative aspect-[16/10] w-full overflow-hidden border-2 border-border" : "relative h-[720px] w-full max-w-[420px] overflow-hidden border-2 border-border"}
       >
         {palette && textures && (
           <FrontalCanvas shot={view === "desk" ? DESK_SHOT : EASEL_SHOT} duration={0} label="The Desk at Christmas, with the Snowed-In Case's file">
-            <Scene palette={palette} textures={textures} settings={settings} onFile={onFile} onAnchor={setAnchor} />
+            <Scene palette={palette} textures={textures} settings={settings} onFile={onFile} onAnchor={setAnchor} onInfo={setInfo} />
           </FrontalCanvas>
         )}
       </div>

@@ -57,3 +57,6 @@ export function readPalette(): Palette {
     castOpacity: colours.cast.a / 255,
   };
 }
+
+/** Whether the palette is Ink's: a dark room. */
+export const isInk = (palette: Palette) => palette.room.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;

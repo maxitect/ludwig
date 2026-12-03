@@ -14,7 +14,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import type { Palette } from "@/components/three/palette";
+import { isInk, type Palette } from "@/components/three/palette";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
@@ -309,8 +309,7 @@ function Easel({ palette, wood }: { palette: Palette; wood: [Material, Material]
 }
 
 function Scene({ palette, textures, held, duration, onPick }: { palette: Palette; textures: CanvasTexture[]; held: number | null; duration: number; onPick: (i: number) => void }) {
-  const ink = palette.room.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
-  const wood = useWood(ink ? "birch" : "walnut", "toon");
+  const wood = useWood("walnut", "toon", isInk(palette));
   return (
     <>
       <KeyLight soft={false} />

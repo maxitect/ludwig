@@ -1351,7 +1351,7 @@ Across
 - 5. Shop's cash register (4): **TILL**
 - 7. Proposal put to a debate (6): **MOTION**
 - 8. Have to (4): **MUST**
-- 10. Round object kicked in football (4): **BALL**
+- 10. Sphere in a match (4): **BALL**
 - 13. Destiny (4): **FATE**
 - 14. Switches on (9): **ACTIVATES**
 - 15. Fried potato strip (4): **CHIP**
@@ -1717,7 +1717,7 @@ Across
 - 10. Need for a drink (6): **THIRST**
 - 13. Illness (7): **DISEASE**
 - 15. Steer a car (5): **DRIVE**
-- 16. Be handed, as a parcel (7): **RECEIVE**
+- 16. Be given (7): **RECEIVE**
 - 19. Ready for bed (5): **TIRED**
 - 21. Goes over (7): **CROSSES**
 - 24. Wildlife and landscape (6): **NATURE**
@@ -1765,7 +1765,7 @@ D O D G E # A U D I O
 Across
 
 - 1. Poses questions (4): **ASKS**
-- 6. Simple, at the foundation (5): **BASIC**
+- 6. Without frills (5): **BASIC**
 - 8. Put back to zero (5): **RESET**
 - 11. Young goat (3): **KID**
 - 12. Change slightly (5): **ALTER**
@@ -1791,14 +1791,14 @@ Down
 - 9. Took a pace (7): **STEPPED**
 - 10. Rely on (5): **TRUST**
 - 13. Extensive from side to side (5): **BROAD**
-- 14. Two thousand pounds (3): **TON**
-- 15. Far open, as eyes (4): **WIDE**
+- 14. Heavy imperial weight (3): **TON**
+- 15. Fully open, like startled eyes (4): **WIDE**
 - 17. Pay for labour (5): **WAGES**
 - 19. Phrase whose meaning isn't literal (5): **IDIOM**
 - 21. Sixty minutes (4): **HOUR**
 - 22. Knock lightly (4): **BUMP**
 
-## 2027-01-10: Evening Post
+## 2027-01-10: Sunday Best
 
 Difficulty 2, 29 entries, 65% of letters checked.
 
@@ -1851,7 +1851,7 @@ Down
 - 23. Mouser at home (3): **CAT**
 - 24. Out of one's mind (3): **MAD**
 
-## 2027-01-11: Sunday Best
+## 2027-01-11: Evening Post
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -1890,7 +1890,7 @@ Down
 
 - 1. Cattle group (4): **HERD**
 - 3. Overhead (5): **ABOVE**
-- 4. Sewing sharp (3): **PIN**
+- 4. Dressmaker's fastener (3): **PIN**
 - 5. Finishes (4): **ENDS**
 - 6. Side in a match (4): **TEAM**
 - 7. Possessed (3): **HAD**
@@ -1999,7 +1999,7 @@ Down
 - 5. Lock up (8): **IMPRISON**
 - 6. Enjoyment (3): **FUN**
 - 9. Pulled along the ground (7): **DRAGGED**
-- 11. Set aside by greater authority (8): **OVERRIDE**
+- 11. Cancel with higher authority (8): **OVERRIDE**
 - 14. Conscious of (5): **AWARE**
 - 15. Keen to start (5): **EAGER**
 - 17. Writing tools with ink (4): **PENS**
@@ -2046,7 +2046,7 @@ Down
 - 2. Green part of a tree (4): **LEAF**
 - 3. Question about a reason (3): **WHY**
 - 4. Immediate (7): **INSTANT**
-- 5. Twelve inches each (4): **FEET**
+- 5. Units of twelve inches (4): **FEET**
 - 6. Opposite of gain (4): **LOSS**
 - 8. Comes to an end (6): **CEASES**
 - 11. Fool, in slang (3): **MUG**
@@ -2058,7 +2058,7 @@ Down
 - 19. Post off (4): **SEND**
 - 20. Job to be done (4): **TASK**
 - 21. Short of money (4): **POOR**
-- 23. Opens a lock (3): **KEY**
+- 23. Door opener in a pocket (3): **KEY**
 
 ## 2027-01-15: Garden Gate
 
@@ -2098,7 +2098,7 @@ Across
 
 Down
 
-- 1. Notebook of paper (3): **PAD**
+- 1. Block for jotting on (3): **PAD**
 - 2. One who has the title deeds (5): **OWNER**
 - 5. Respond (5): **REACT**
 - 7. Silly and empty (5): **INANE**
@@ -2141,7 +2141,7 @@ Across
 - 21. Cab (4): **TAXI**
 - 22. Golfer's tool (4): **CLUB**
 - 25. Repair (4): **MEND**
-- 26. Ripped off (4): **TORE**
+- 26. Pulled apart roughly (4): **TORE**
 - 27. Where a clerk works (4): **DESK**
 
 Down
@@ -2203,7 +2203,7 @@ Down
 
 - 1. Supporter of a team (3): **FAN**
 - 2. Natural gift (6): **TALENT**
-- 4. Entering (4): **INTO**
+- 4. Towards the inside of (4): **INTO**
 - 5. Chief (4): **MAIN**
 - 6. Try for a contract (3): **BID**
 - 8. Words of a song (5): **LYRIC**
@@ -2395,7 +2395,7 @@ N E W # E Y E # # # #
 
 Across
 
-- 1. Pronoun of ownership for a man (3): **HIS**
+- 1. Owned by that chap (3): **HIS**
 - 3. Bond, for one (3): **SPY**
 - 7. Hammer, for one (4): **TOOL**
 - 8. Say aloud (5): **UTTER**
@@ -2451,7 +2451,7 @@ Across
 - 2. Not so many (5): **FEWER**
 - 5. Lacking colour (4): **PALE**
 - 6. Under the weather (3): **ILL**
-- 8. More quickly than another (6): **SOONER**
+- 8. Earlier than planned (6): **SOONER**
 - 9. Ballpoint, say (3): **PEN**
 - 11. Vehicle with four wheels (3): **CAR**
 - 13. Set of loaves baked together (5): **BATCH**
@@ -2471,7 +2471,7 @@ Down
 - 1. Unable to function (8): **DISABLED**
 - 2. Cooler on the ceiling (3): **FAN**
 - 3. Largest land animal (8): **ELEPHANT**
-- 4. Existed, as many did (4): **WERE**
+- 4. Existed, in the plural past (4): **WERE**
 - 5. Cost of sending a letter (7): **POSTAGE**
 - 7. Slim or tilt (4): **LEAN**
 - 10. Less wide (8): **NARROWER**
@@ -2505,7 +2505,7 @@ Across
 - 6. Retriever, informally (3): **LAB**
 - 7. Long dress (4): **GOWN**
 - 9. Serve that can't be returned (3): **ACE**
-- 10. Of we, possessively (3): **OUR**
+- 10. Shared by you and me (3): **OUR**
 - 11. Not divisible by two (3): **ODD**
 - 13. Where the clouds drift (3): **SKY**
 - 14. Lasting forever (7): **ETERNAL**
@@ -2640,7 +2640,7 @@ Down
 - 25. Went quickly on foot (3): **RAN**
 - 26. Hamster, say (3): **PET**
 
-## 2027-01-26: Coal Shed
+## 2027-01-26: Snow Day
 
 Difficulty 3, 29 entries, 64% of letters checked.
 
@@ -2691,7 +2691,7 @@ Down
 - 17. Drilled from the North Sea (3): **OIL**
 - 20. Worth (5): **MERIT**
 - 21. Just recently (5): **NEWLY**
-- 24. Stroke's tool in a boat (3): **OAR**
+- 24. Blade pulled in a regatta (3): **OAR**
 
 ## 2027-01-27: Garden Shed
 
@@ -2766,7 +2766,7 @@ Y A R D # # # L I O N
 
 Across
 
-- 1. Make good of (3): **USE**
+- 1. Employ for a job (3): **USE**
 - 4. The whole lot (3): **ALL**
 - 6. Sudden terror (5): **PANIC**
 - 8. Sniffer (4): **NOSE**
@@ -2835,7 +2835,7 @@ Across
 
 Down
 
-- 1. Be amazed, as the mind does (6): **BOGGLE**
+- 1. Reel in amazement (6): **BOGGLE**
 - 2. Prohibition on the statute book (3): **BAN**
 - 3. Not a machine (5): **HUMAN**
 - 4. Present (4): **GIFT**
@@ -2844,7 +2844,7 @@ Down
 - 7. Hundred, in slang (3): **TON**
 - 10. Tennis divider (3): **NET**
 - 13. Reliable (6): **TRUSTY**
-- 14. Source of sunburn (3): **SUN**
+- 14. Star at the heart of our system (3): **SUN**
 - 15. Ending in death (5): **FATAL**
 - 16. Before long (4): **SOON**
 - 18. Tear apart (3): **RIP**
@@ -2874,7 +2874,7 @@ Across
 
 - 1. Seeming contradiction (7): **PARADOX**
 - 6. Violinist's stick (3): **BOW**
-- 7. Animated comic strip (7): **CARTOON**
+- 7. Funny drawing in a paper (7): **CARTOON**
 - 11. Limb with an elbow (3): **ARM**
 - 12. Digger of lawns (4): **MOLE**
 - 14. Kind (4): **SORT**
@@ -2940,7 +2940,7 @@ Across
 - 21. Take to court (3): **SUE**
 - 22. Weeping drops (5): **TEARS**
 - 23. Conned, as a mug is (3): **HAD**
-- 24. Single dice (3): **DIE**
+- 24. Cube thrown in Ludo (3): **DIE**
 - 25. Remove from a document (6): **DELETE**
 
 Down
@@ -2952,7 +2952,7 @@ Down
 - 7. Not found (4): **LOST**
 - 9. Bits (6): **PIECES**
 - 11. Was upright (5): **STOOD**
-- 12. Talk into it (8): **PERSUADE**
+- 12. Win over by argument (8): **PERSUADE**
 - 13. Less difficult (6): **EASIER**
 - 17. Batter's posture at the crease (6): **STANCE**
 - 18. Folder for papers (4): **FILE**
@@ -2989,7 +2989,7 @@ Across
 - 13. Parched (3): **DRY**
 - 14. Science room (3): **LAB**
 - 16. Gently (6): **MILDLY**
-- 19. Wrong employment (6): **MISUSE**
+- 19. Improper handling (6): **MISUSE**
 - 20. Limb to stand on (3): **LEG**
 - 21. Breakfast, lunch and dinner (5): **MEALS**
 - 23. Pastry-covered dish (3): **PIE**
@@ -3170,7 +3170,7 @@ Down
 - 19. Japanese rice wine (4): **SAKE**
 - 20. Falsehoods (4): **LIES**
 
-## 2027-02-05: Milk Float
+## 2027-02-05: Winter Garden
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -3203,7 +3203,7 @@ Across
 - 22. Seven-day periods (5): **WEEKS**
 - 23. Chocolate slab (3): **BAR**
 - 24. Lard (3): **FAT**
-- 25. Call on the telephone (5): **PHONE**
+- 25. Give someone a ring (5): **PHONE**
 - 26. Heartbeat, or a lentil (5): **PULSE**
 - 27. Small piece (3): **BIT**
 
@@ -3220,7 +3220,7 @@ Down
 - 16. Dreadful (5): **AWFUL**
 - 17. Cards to hand out (4): **DEAL**
 - 19. Roughly (5): **ABOUT**
-- 20. Gentleman or chap (3): **MAN**
+- 20. Grown lad (3): **MAN**
 - 21. Special delight (5): **TREAT**
 
 ## 2027-02-06: Paper Boy
@@ -3310,7 +3310,7 @@ Across
 
 Down
 
-- 1. Used to be, of him or her (3): **WAS**
+- 1. Existed formerly (3): **WAS**
 - 2. Essential to life (5): **VITAL**
 - 3. Hawthorn blossom month (3): **MAY**
 - 4. Motorist's vehicle (3): **CAR**
@@ -3664,7 +3664,7 @@ Across
 
 - 2. Mountaintop (4): **PEAK**
 - 6. Playing at the other team's ground (4): **AWAY**
-- 7. Plural form of "is" (3): **ARE**
+- 7. Exist, all of them (3): **ARE**
 - 9. Wipe and set up a disk again (8): **REFORMAT**
 - 11. Suitable (3): **APT**
 - 13. Packed in a box (5): **CASED**
@@ -3684,7 +3684,7 @@ Down
 - 3. Organ for sight (3): **EYE**
 - 4. Sheep that charges (3): **RAM**
 - 5. Cat or dog at home (3): **PET**
-- 8. Fresh from the ground (3): **RAW**
+- 8. Uncooked, as carrots (3): **RAW**
 - 10. Plays violin, or cheats (7): **FIDDLES**
 - 12. Skillet (3): **PAN**
 - 15. Argument in favour (3): **PRO**
@@ -3716,7 +3716,7 @@ T # S # # # P E T T Y
 Across
 
 - 1. Perhaps (5): **MAYBE**
-- 7. Hind or hare, female (3): **DOE**
+- 7. Female hare (3): **DOE**
 - 8. Chess or football (4): **GAME**
 - 10. Rule-breaking tackle (4): **FOUL**
 - 11. Advertising catchphrase (6): **SLOGAN**
@@ -3795,7 +3795,7 @@ Down
 - 9. Pork source (3): **PIG**
 - 13. Hurled (5): **THREW**
 - 14. Depend (4): **RELY**
-- 16. Place for an earring (3): **EAR**
+- 16. Lobe's owner (3): **EAR**
 - 17. Stiff (5): **RIGID**
 - 18. Twinkling light at night (4): **STAR**
 - 21. Perched on a branch (3): **SAT**
@@ -4037,7 +4037,7 @@ Across
 - 1. American's tap (6): **FAUCET**
 - 5. Trophy with handles (3): **CUP**
 - 7. Substitutes for (8): **REPLACES**
-- 10. Feeling sick as a parrot (3): **ILL**
+- 10. Not well at all (3): **ILL**
 - 11. Prod (4): **POKE**
 - 12. Revise text (4): **EDIT**
 - 13. Jottings (5): **NOTES**
@@ -4052,7 +4052,7 @@ Down
 
 - 1. Petrol or diesel (4): **FUEL**
 - 2. Put in for a job (5): **APPLY**
-- 3. Man of the house, informally (4): **CHAP**
+- 3. Decent fellow, informally (4): **CHAP**
 - 4. Long hard journey (4): **TREK**
 - 5. Standard for judging (9): **CRITERION**
 - 6. Formal declaration (9): **STATEMENT**
@@ -4098,7 +4098,7 @@ Across
 - 24. Customary (5): **USUAL**
 - 25. Period of sunlight (3): **DAY**
 - 26. Officially permitted (8): **LICENSED**
-- 27. Delivered from, as of a burden (3): **RID**
+- 27. Freed, with 'of' (3): **RID**
 
 Down
 
@@ -4106,7 +4106,7 @@ Down
 - 3. Construct (5): **BUILD**
 - 5. Source of a problem (4): **ROOT**
 - 6. Taxi fare counter (5): **METER**
-- 8. Going by way of a stop (3): **VIA**
+- 8. Routed through (3): **VIA**
 - 11. Agreeable (8): **PLEASANT**
 - 12. Pout's location (3): **LIP**
 - 14. Sorrowful (3): **SAD**
@@ -4156,7 +4156,7 @@ Down
 
 - 1. Roman figure, say (7): **NUMERAL**
 - 2. Covers in paper (5): **WRAPS**
-- 3. Athletics event (4): **MEET**
+- 3. Come face to face with (4): **MEET**
 - 4. Rabbit mother (3): **DOE**
 - 6. Not working (4): **IDLE**
 - 7. Picked (6): **CHOSEN**
@@ -4191,7 +4191,7 @@ Across
 
 - 1. Not borrowed (3): **OWN**
 - 2. Thin piece (5): **STRIP**
-- 6. Hashtag, e.g. (3): **TAG**
+- 6. Label on a gift (3): **TAG**
 - 7. Not truthful (9): **DISHONEST**
 - 11. Waiter's extras (4): **TIPS**
 - 12. Previous (4): **PAST**
@@ -4210,7 +4210,7 @@ Down
 - 3. Cans (4): **TINS**
 - 4. Whose, for a thing (3): **ITS**
 - 5. Stroke fondly (3): **PAT**
-- 8. Visit of some nights (4): **STAY**
+- 8. Short visit at a hotel (4): **STAY**
 - 9. Male's possessive (3): **HIS**
 - 10. Best possible (7): **OPTIMAL**
 - 12. Greek god of the wild (3): **PAN**
@@ -4298,7 +4298,7 @@ Across
 - 1. Draw level in a match (3): **TIE**
 - 5. Guitarist's plectrum (4): **PICK**
 - 7. Gush with praise (4): **RAVE**
-- 8. Had delivered to one (3): **GOT**
+- 8. Took in hand (3): **GOT**
 - 9. Trade places (4): **SWAP**
 - 11. Short amusing tales (9): **ANECDOTES**
 - 12. Fireplace leavings (5): **ASHES**
@@ -4309,7 +4309,7 @@ Across
 - 23. Chocolate block (3): **BAR**
 - 24. Slow leak (4): **DRIP**
 - 25. Minus (4): **LESS**
-- 26. Number on a decagon's sides (3): **TEN**
+- 26. Sides of a decagon (3): **TEN**
 
 Down
 
@@ -4458,7 +4458,7 @@ Across
 - 6. Lifelong profession (6): **CAREER**
 - 8. Fail to hit (4): **MISS**
 - 10. Similar in nature (4): **AKIN**
-- 11. Still to happen, in not ___ (3): **YET**
+- 11. Up till this moment (3): **YET**
 - 12. Religious splinter group (4): **SECT**
 - 13. Pulled thread (4): **SNAG**
 - 14. Caps and bowlers (4): **HATS**
@@ -4677,7 +4677,7 @@ Across
 - 19. More intelligent (8): **CLEVERER**
 - 20. Game with tees (4): **GOLF**
 - 22. Rugby score (3): **TRY**
-- 23. Hardly (3): **NOT**
+- 23. Little word that negates (3): **NOT**
 - 24. Beat (6): **RHYTHM**
 
 Down
@@ -4742,9 +4742,9 @@ Down
 - 6. Half a hundred (5): **FIFTY**
 - 9. More sensible (5): **WISER**
 - 10. Mole, for one (3): **SPY**
-- 14. Dirt wet (3): **MUD**
+- 14. Sticky stuff on wellies (3): **MUD**
 - 15. Slip (5): **ERROR**
-- 16. Like a dice (5): **CUBIC**
+- 16. Shaped like a sugar lump (5): **CUBIC**
 - 17. Circular (5): **ROUND**
 - 18. Make a choice (3): **OPT**
 - 19. Encounters (5): **MEETS**
@@ -4775,7 +4775,7 @@ Across
 - 5. Wrongdoing in the eyes of the church (3): **SIN**
 - 6. Saint's painting (4): **ICON**
 - 8. Touched down (6): **LANDED**
-- 10. Soda, in the States (3): **POP**
+- 10. Lemonade, say (3): **POP**
 - 11. Drizzly (3): **WET**
 - 12. Guarantee on goods (8): **WARRANTY**
 - 15. Signal to begin (3): **CUE**
@@ -4839,7 +4839,7 @@ Across
 - 19. Photograph on paper (5): **PRINT**
 - 20. Neighbourhoods and districts (5): **AREAS**
 - 21. Common cold, informally (3): **BUG**
-- 22. Lets a target go unhit (6): **MISSES**
+- 22. Fails to hit the target (6): **MISSES**
 
 Down
 
@@ -4887,7 +4887,7 @@ Across
 - 11. Holds in one's possession (3): **HAS**
 - 12. Price paid (4): **COST**
 - 13. Closes, as a door (5): **SHUTS**
-- 15. Fish supper side, singular (4): **CHIP**
+- 15. Fried potato stick (4): **CHIP**
 - 18. Walked at the front of the line (3): **LED**
 - 19. Slow garden pest with a shell (5): **SNAIL**
 - 20. Needs to repay (4): **OWES**
@@ -5105,7 +5105,7 @@ Across
 - 25. Chap over there (3): **HIM**
 - 26. Tabloid newspaper (3): **SUN**
 - 27. Two-speaker sound (6): **STEREO**
-- 28. Instinct feeling (3): **GUT**
+- 28. Source of hunches (3): **GUT**
 
 Down
 
@@ -5161,7 +5161,7 @@ Across
 
 Down
 
-- 2. Scrub gently (3): **RUB**
+- 2. Massage lightly (3): **RUB**
 - 3. Entertained (6): **AMUSED**
 - 4. Looked after (5): **CARED**
 - 5. Animal skin (4): **HIDE**
@@ -5358,10 +5358,10 @@ B R O A D # W O M A N
 Across
 
 - 1. Not asleep (5): **AWAKE**
-- 4. Silent (4): **DUMB**
+- 4. Speechless with shock (4): **DUMB**
 - 7. Cheerful (5): **HAPPY**
-- 9. Opening, as in a series (5): **FIRST**
-- 11. Golf shot on the green (3): **PUT**
+- 9. Number one in a series (5): **FIRST**
+- 11. Popped, as on a shelf (3): **PUT**
 - 12. Joker's gift (3): **WIT**
 - 13. Bathroom wall square (4): **TILE**
 - 14. Toughest (7): **HARDEST**
@@ -5436,7 +5436,7 @@ Down
 - 8. Contract bridge call (3): **BID**
 - 11. Truth's partner in a party game (5): **DARES**
 - 12. Bowling target (3): **PIN**
-- 13. Of the written words (7): **TEXTUAL**
+- 13. Relating to the written word (7): **TEXTUAL**
 - 15. Football supporter (3): **FAN**
 - 16. Teenage infatuation (5): **CRUSH**
 - 18. Items on a jailer's ring (4): **KEYS**
@@ -5574,7 +5574,7 @@ Across
 - 13. Gleam (5): **SHINE**
 - 15. Trim, as a hedge (3): **CUT**
 - 17. Narrow openings (5): **SLOTS**
-- 19. Don, as clothes (4): **WEAR**
+- 19. Have on one's back (4): **WEAR**
 - 20. Auction offers (4): **BIDS**
 - 22. Plead (3): **BEG**
 - 24. Flat sea fish (3): **RAY**
@@ -5597,7 +5597,7 @@ Down
 - 18. Scientist's workplace (3): **LAB**
 - 19. Cautious (4): **WARY**
 - 21. Time between sunrise and sunset (3): **DAY**
-- 23. Bonfire Night effigy (3): **GUY**
+- 23. Tent's support rope (3): **GUY**
 
 ## 2027-03-23: Third Man
 
@@ -5646,7 +5646,7 @@ Down
 - 9. Be capable of (3): **CAN**
 - 10. Skipping (8): **OMITTING**
 - 14. Light control (6): **SWITCH**
-- 16. Twelve months each (5): **YEARS**
+- 16. Decades are made of them (5): **YEARS**
 - 18. Cut grass dried for feed (3): **HAY**
 - 21. Bank lending (4): **LOAN**
 - 22. Had dinner (3): **ATE**
@@ -5675,7 +5675,7 @@ Across
 - 3. At what time (4): **WHEN**
 - 7. Rose's red fruit (3): **HIP**
 - 8. Legalese for "by this means" (6): **HEREBY**
-- 10. Some of "us" would say this (3): **ARE**
+- 10. Exist, as we do (3): **ARE**
 - 11. Rabbit or deer, female (3): **DOE**
 - 12. Kettle's vapour (5): **STEAM**
 - 14. Gathers on forgotten shelves (4): **DUST**
@@ -5753,7 +5753,7 @@ Down
 - 16. Remorse (5): **GUILT**
 - 18. Fails to win (5): **LOSES**
 - 19. Stone in a cherry (3): **PIT**
-- 21. Brand fresh (3): **NEW**
+- 21. Just out of the box (3): **NEW**
 - 23. Manta, for one (3): **RAY**
 
 ## 2027-03-26: Grey Area
@@ -5782,7 +5782,7 @@ Across
 - 8. Past of "are" (4): **WERE**
 - 9. Friendly hello, informally (3): **HEY**
 - 10. Soaked up (8): **ABSORBED**
-- 15. Fate, or a fate-decided share (3): **LOT**
+- 15. Destiny, or an auction item (3): **LOT**
 - 16. Corn cob (3): **EAR**
 - 17. Shed (3): **HUT**
 - 19. Class or type (8): **CATEGORY**
@@ -5794,7 +5794,7 @@ Across
 
 Down
 
-- 1. Like a club night (6): **SOCIAL**
+- 1. Get-together for members (6): **SOCIAL**
 - 2. Retriever breed (3): **LAB**
 - 3. Not anywhere (7): **NOWHERE**
 - 4. To a great degree (4): **VERY**
@@ -5808,7 +5808,7 @@ Down
 - 18. Keyboard work (6): **TYPING**
 - 19. Refer to as proof (4): **CITE**
 - 20. Morse code partner of the dot (4): **DASH**
-- 22. Federal agent, informally (3): **FED**
+- 22. Gave supper to (3): **FED**
 
 ## 2027-03-27: Blue Moon
 
@@ -5905,7 +5905,7 @@ Down
 - 3. Digits on both hands (3): **TEN**
 - 5. Marvellous (5): **SUPER**
 - 6. Head of the United States (9): **PRESIDENT**
-- 9. Pick one option (3): **OPT**
+- 9. Decide, with 'for' (3): **OPT**
 - 10. Fireplace leftovers (3): **ASH**
 - 12. Previously (7): **EARLIER**
 - 14. Dispirited (3): **LOW**
@@ -5942,7 +5942,7 @@ Across
 - 13. Electron gainer or loser (3): **ION**
 - 14. Tot up (3): **ADD**
 - 16. Boiled breakfast item (3): **EGG**
-- 18. Question to ask (4): **POSE**
+- 18. Put forward, as a question (4): **POSE**
 - 20. Joints that bend (5): **KNEES**
 - 22. Look through a book (4): **READ**
 - 23. Plot surprise (5): **TWIST**
@@ -5997,8 +5997,8 @@ Across
 - 15. Toast spread (3): **JAM**
 - 16. Bathroom scales reading (6): **WEIGHT**
 - 17. Clock front (4): **FACE**
-- 18. Throwing up (4): **SICK**
-- 20. Time area (4): **ZONE**
+- 18. Queasy and unwell (4): **SICK**
+- 20. Area set apart (4): **ZONE**
 - 22. Draughts pieces (3): **MEN**
 - 23. Sent another way (8): **DIVERTED**
 
@@ -6013,11 +6013,11 @@ Down
 - 9. Reduced-price event (4): **SALE**
 - 10. Next door (8): **ADJACENT**
 - 11. Bring down (5): **LOWER**
-- 12. Had delivered to the door (3): **GOT**
+- 12. Took delivery of (3): **GOT**
 - 13. Shortage (4): **LACK**
 - 17. More delicate (5): **FINER**
 - 18. A few (4): **SOME**
-- 19. Not in a good mood (3): **SAD**
+- 19. Unhappy and low (3): **SAD**
 - 21. Pan cover (3): **LID**
 
 ## 2027-03-31: Golden Rule
@@ -6064,7 +6064,7 @@ Down
 - 5. Presented, as a gift (4): **GAVE**
 - 7. Writer's notebook (3): **PAD**
 - 9. Plunged headfirst (5): **DIVED**
-- 10. Miles ___ hour (3): **PER**
+- 10. Each, in rates (3): **PER**
 - 13. Intended (5): **MEANT**
 - 15. Gleaming (7): **SHINING**
 - 16. Book's name (5): **TITLE**
@@ -6171,7 +6171,7 @@ Down
 - 4. Bereavement (4): **LOSS**
 - 5. Eiffel, for one (5): **TOWER**
 - 7. Opposing side's soldier (5): **ENEMY**
-- 11. Not rented (3): **OWN**
+- 11. Be the legal holder of (3): **OWN**
 - 13. Soar (3): **FLY**
 - 15. Dentist's concern (5): **TEETH**
 - 17. CDs, say (5): **DISCS**
@@ -6200,7 +6200,7 @@ D R Y # # # # E A C H
 
 Across
 
-- 2. Tree's foliage unit (4): **LEAF**
+- 2. Single bit of foliage (4): **LEAF**
 - 5. Satanic (4): **EVIL**
 - 7. Stadium supporter (3): **FAN**
 - 9. Garden entrance (4): **GATE**
@@ -6230,8 +6230,8 @@ Down
 - 15. Given a bottle, as a baby (3): **FED**
 - 16. Five points at Twickenham (3): **TRY**
 - 18. Rainbow's shape (3): **ARC**
-- 20. Irishman, stereotypically (3): **PAT**
-- 21. Opposite of 'a' (3): **THE**
+- 20. Light tap with the hand (3): **PAT**
+- 21. Article, definitely (3): **THE**
 
 ## 2027-04-04: Paper Trail
 
@@ -6257,7 +6257,7 @@ Across
 - 3. Flavour sense (5): **TASTE**
 - 6. Prank (4): **LARK**
 - 9. Printer cartridge fill (3): **INK**
-- 10. Chancellor's raising (3): **TAX**
+- 10. Levy set by the Chancellor (3): **TAX**
 - 11. Not telling the truth (5): **LYING**
 - 12. Coming after this (4): **NEXT**
 - 13. Openly and shamelessly (9): **BLATANTLY**
@@ -6332,7 +6332,7 @@ Down
 - 14. Untidy (5): **MESSY**
 - 15. Car's luggage compartment (4): **BOOT**
 - 16. Grumbles (5): **MOANS**
-- 17. Haircut result (3): **CUT**
+- 17. Snip, as a fringe (3): **CUT**
 - 18. Carriageway (4): **ROAD**
 - 19. Enjoyed, as a party (3): **HAD**
 - 20. Hitched (3): **WED**
@@ -6359,7 +6359,7 @@ Across
 
 - 1. Clear a house of vermin (3): **RID**
 - 3. Tea vessels (4): **CUPS**
-- 6. Ladder in tights (3): **RUN**
+- 6. Jog round the park (3): **RUN**
 - 8. Spot on, as a remark (3): **APT**
 - 10. Grew to be (6): **BECAME**
 - 11. Claim without proof (6): **ALLEGE**
@@ -6414,7 +6414,7 @@ Across
 - 6. Truth's alternative (4): **DARE**
 - 7. Previous form of 'is' (3): **WAS**
 - 9. Insect (3): **BUG**
-- 10. Reverse, as a knot (4): **UNDO**
+- 10. Loosen, as a button (4): **UNDO**
 - 11. Spies, say (6): **AGENTS**
 - 14. Bargain (4): **DEAL**
 - 16. Spreadsheet box (4): **CELL**
@@ -6432,7 +6432,7 @@ Down
 - 4. Holds title to (4): **OWNS**
 - 5. Rotten (3): **BAD**
 - 6. Turned over soil (3): **DUG**
-- 8. Anyone at all (8): **SOMEBODY**
+- 8. A person of importance (8): **SOMEBODY**
 - 9. Financially ruined (8): **BANKRUPT**
 - 12. Eggs' cradle (4): **NEST**
 - 13. Piece of cake (5): **SLICE**
@@ -6470,7 +6470,7 @@ Across
 - 10. Wireless sets (6): **RADIOS**
 - 11. Walker's guide (3): **MAP**
 - 13. Blouse, say (3): **TOP**
-- 14. Question starting a cause (3): **WHY**
+- 14. Asking for a reason (3): **WHY**
 - 15. Stone of a cherry (3): **PIT**
 - 17. Extra-large (3): **BIG**
 - 19. Korean currency (3): **WON**
@@ -6621,7 +6621,7 @@ G L E A N # # # T # E
 
 Across
 
-- 3. Lad born to parents (3): **SON**
+- 3. Father's lad (3): **SON**
 - 5. Cricket supporter (3): **FAN**
 - 7. Profound (4): **DEEP**
 - 8. Hospital section (4): **WARD**
@@ -6635,7 +6635,7 @@ Across
 - 23. Plural of 'foot' (4): **FEET**
 - 25. Overcast (4): **DULL**
 - 26. Slight hollow in a road (3): **DIP**
-- 27. Overhead, on a clear day (3): **SKY**
+- 27. Blue expanse above (3): **SKY**
 
 Down
 
@@ -6753,7 +6753,7 @@ Down
 - 11. For, in a debate (3): **PRO**
 - 13. Dustbin top (3): **LID**
 - 14. Endures (5): **LASTS**
-- 18. Gentleman (3): **MAN**
+- 18. Grown-up chap (3): **MAN**
 - 20. Concert location (5): **VENUE**
 - 22. Light-bulb moment (4): **IDEA**
 
@@ -6780,7 +6780,7 @@ Across
 - 2. Plant's container (3): **POT**
 - 4. Swimming venue (4): **POOL**
 - 6. Production (6): **OUTPUT**
-- 10. Breathe in (3): **AIR**
+- 10. Something to breathe (3): **AIR**
 - 11. Places to sit (5): **SEATS**
 - 12. Close tightly (4): **SEAL**
 - 14. Critics' write-ups (7): **REVIEWS**
@@ -6794,7 +6794,7 @@ Across
 Down
 
 - 1. Plenty (4): **LOTS**
-- 3. Rightfully belongs to the speakers (4): **OURS**
+- 3. Belonging to the speakers (4): **OURS**
 - 4. Lay, as a bet (3): **PUT**
 - 5. Rule enforced by police (3): **LAW**
 - 7. Apply (3): **USE**
@@ -6804,7 +6804,7 @@ Down
 - 13. Pelt of a fox (3): **FUR**
 - 15. Pardon? (4): **WHAT**
 - 16. Not mad (4): **SANE**
-- 18. Not 'it's' with an apostrophe (3): **ITS**
+- 18. Owned by it (3): **ITS**
 - 19. Pulled apart (4): **TORE**
 - 20. Place of sleep (3): **BED**
 - 21. Sticky stuff (4): **GLUE**
@@ -6915,7 +6915,7 @@ Down
 - 21. Corrupt, in slang (4): **BENT**
 - 23. Endure (4): **LAST**
 
-## 2027-04-17: Lazy Sunday
+## 2027-04-17: Dusty Shelf
 
 Difficulty 2, 29 entries, 63% of letters checked.
 
@@ -6968,7 +6968,7 @@ Down
 - 23. Screw-on closure (3): **CAP**
 - 24. Highest ranked (3): **TOP**
 
-## 2027-04-18: Bank Holiday
+## 2027-04-18: Lazy Sunday
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -6996,7 +6996,7 @@ Across
 - 10. Utilise (3): **USE**
 - 12. Helpful hint (7): **POINTER**
 - 15. Action word (4): **VERB**
-- 18. Purpose, as in 'for pity's ___' (4): **SAKE**
+- 18. Interest or good (4): **SAKE**
 - 19. Power units (7): **ENGINES**
 - 21. Fast plane (3): **JET**
 - 22. Bid (5): **OFFER**
@@ -7007,7 +7007,7 @@ Across
 
 Down
 
-- 1. Word of origin (4): **FROM**
+- 1. Out of (4): **FROM**
 - 4. Impudence (5): **CHEEK**
 - 6. England international's honour (3): **CAP**
 - 7. Cricket scores (4): **RUNS**
@@ -7021,7 +7021,7 @@ Down
 - 20. Prince William, to Charles (3): **SON**
 - 23. Great achievement (4): **FEAT**
 
-## 2027-04-19: Half Term
+## 2027-04-19: Darts Night
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -7071,10 +7071,10 @@ Down
 - 16. Principles (6): **IDEALS**
 - 17. Drip out (4): **LEAK**
 - 19. Complete (5): **UTTER**
-- 21. Strange, as a sock (3): **ODD**
+- 21. Without a partner, as a sock (3): **ODD**
 - 23. Sweet or savoury baked dish (3): **PIE**
 
-## 2027-04-20: Summer Fete
+## 2027-04-20: Plain Clothes
 
 Difficulty 3, 30 entries, 62% of letters checked.
 
@@ -7128,7 +7128,7 @@ Down
 - 22. Pilot of great skill (3): **ACE**
 - 23. Performed vocally (4): **SUNG**
 
-## 2027-04-21: Autumn Leaves
+## 2027-04-21: Market Stall
 
 Difficulty 2, 29 entries, 63% of letters checked.
 
@@ -7181,7 +7181,7 @@ Down
 - 19. Aloft (4): **HIGH**
 - 20. Clock reading (4): **TIME**
 
-## 2027-04-22: Winter Garden
+## 2027-04-22: Milk Float
 
 Difficulty 2, 29 entries, 63% of letters checked.
 
@@ -7230,7 +7230,7 @@ Down
 - 14. Cut through (3): **SAW**
 - 15. Cooks in oil (5): **FRIES**
 - 18. Motorist's honker (4): **HORN**
-- 21. Walnuts and almonds (4): **NUTS**
+- 21. Crazy, informally (4): **NUTS**
 - 23. Chart success (3): **HIT**
 - 24. Reason sought (3): **WHY**
 
@@ -7287,7 +7287,7 @@ Down
 - 23. Spaces (4): **GAPS**
 - 25. Cashew or pecan (3): **NUT**
 
-## 2027-04-24: Harvest Moon
+## 2027-04-24: Narrow Lane
 
 Difficulty 3, 30 entries, 64% of letters checked.
 
@@ -7372,7 +7372,7 @@ Across
 - 16. Panorama (4): **VIEW**
 - 19. Every, in recipes (3): **PER**
 - 20. Layer shielding the earth (5): **OZONE**
-- 23. Cry of the destitute (4): **NEED**
+- 23. Require urgently (4): **NEED**
 - 24. Faithful (5): **LOYAL**
 - 25. Press a key to remove (6): **DELETE**
 - 26. Thirty-six inches of cloth (4): **YARD**
@@ -7391,7 +7391,7 @@ Down
 - 17. Crossed a stream on foot (5): **WADED**
 - 18. Warsaw native (4): **POLE**
 - 20. Still need to pay back (3): **OWE**
-- 21. Particle of denial in grammar (3): **NOT**
+- 21. Word that negates a verb (3): **NOT**
 - 22. Storm's calm centre (3): **EYE**
 
 ## 2027-04-26: Happy Hour
@@ -7415,10 +7415,10 @@ Y # S # H I S # R # T
 Across
 
 - 1. Unadulterated (4): **PURE**
-- 4. Chaps in the plural (3): **MEN**
+- 4. Blokes, collectively (3): **MEN**
 - 5. Remove software faults (5): **DEBUG**
 - 7. Squad within a regiment (4): **UNIT**
-- 9. Lowest whole number (3): **ONE**
+- 9. Unity, in number (3): **ONE**
 - 10. Got one's bearings (8): **ORIENTED**
 - 11. Numerous (4): **MANY**
 - 12. Not hers (3): **HIS**
@@ -7493,11 +7493,11 @@ Down
 - 9. Chewed (3): **BIT**
 - 10. Room with a tub and basin (8): **BATHROOM**
 - 13. Weepy, as after a farewell (3): **SAD**
-- 14. Done in the head (6): **MENTAL**
+- 14. Relating to the mind (6): **MENTAL**
 - 15. Breadth (5): **WIDTH**
 - 16. Number of wheels on a bike (3): **TWO**
 - 19. Cheeky talk (3): **LIP**
-- 20. If not that, then what? (4): **ELSE**
+- 20. Otherwise, as a threat (4): **ELSE**
 
 ## 2027-04-28: Coffee Morning
 
@@ -7524,7 +7524,7 @@ Across
 - 9. Guard (6): **DEFEND**
 - 10. Time and again (5): **OFTEN**
 - 11. Sofa's side piece (3): **ARM**
-- 13. Other than, as in nobody ___ me (3): **BUT**
+- 13. Except for (3): **BUT**
 - 14. Argued the pros and cons (7): **DEBATED**
 - 18. Chasing game (3): **TAG**
 - 19. Follow closely (3): **DOG**
@@ -7544,7 +7544,7 @@ Down
 - 7. Living creature (5): **BEING**
 - 10. Caught behind, perhaps (3): **OUT**
 - 12. Ways of doing things (7): **METHODS**
-- 13. Handled shopping carrier (3): **BAG**
+- 13. Carrier from the supermarket (3): **BAG**
 - 15. Cave dweller with wings (3): **BAT**
 - 16. Groups of twelve (6): **DOZENS**
 - 17. Hint (5): **IMPLY**
@@ -7586,7 +7586,7 @@ Across
 - 22. Dog's strap (4): **LEAD**
 - 23. Paddle for a rowing boat (3): **OAR**
 - 25. Lancashire town famed for black pudding (4): **BURY**
-- 26. Old coin (5): **PENNY**
+- 26. Hundredth of a pound (5): **PENNY**
 
 Down
 
@@ -7606,7 +7606,7 @@ Down
 - 21. Cook in oil (3): **FRY**
 - 24. Subject at the Tate (3): **ART**
 
-## 2027-04-30: Sunday Roast
+## 2027-04-30: Chip Shop
 
 Difficulty 3, 29 entries, 66% of letters checked.
 
@@ -7659,7 +7659,7 @@ Down
 - 21. Crackers (3): **MAD**
 - 22. Check a barcode (4): **SCAN**
 
-## 2027-05-01: Fish Supper
+## 2027-05-01: Maypole Dance
 
 Difficulty 3, 27 entries, 65% of letters checked.
 
@@ -7700,7 +7700,7 @@ Down
 - 2. Bring into being (6): **CREATE**
 - 3. Snips (4): **CUTS**
 - 4. Formerly (4): **ONCE**
-- 6. Dustbin (3): **BIN**
+- 6. Discard as rubbish (3): **BIN**
 - 8. Tearing apart (7): **RENDING**
 - 9. Flunking (7): **FAILING**
 - 10. Kinds of blood, say (5): **TYPES**
@@ -7710,7 +7710,7 @@ Down
 - 19. Forest material (4): **WOOD**
 - 20. Ill-mannered (4): **RUDE**
 
-## 2027-05-02: Chip Shop
+## 2027-05-02: Sunday Roast
 
 Difficulty 2, 29 entries, 63% of letters checked.
 
@@ -7749,7 +7749,7 @@ Across
 Down
 
 - 1. Bike wheel rod (5): **SPOKE**
-- 2. Council ___, say (3): **TAX**
+- 2. Levy on income (3): **TAX**
 - 3. Even one (3): **ANY**
 - 4. Went under (4): **SANK**
 - 5. Traffic light (6): **SIGNAL**
@@ -7967,7 +7967,7 @@ Down
 - 8. Takes it easy (7): **RELAXES**
 - 9. Word that reverses meaning (3): **NOT**
 - 10. Pronounce the words (3): **SAY**
-- 14. Postpone (5): **TABLE**
+- 14. Dining-room furniture (5): **TABLE**
 - 15. Requirements (5): **NEEDS**
 - 16. Apart from (3): **BUT**
 - 17. Hint from a racing expert (3): **TIP**
@@ -8053,7 +8053,7 @@ Across
 - 7. Maker (7): **CREATOR**
 - 8. Remain in place (4): **STAY**
 - 9. Black gem (3): **JET**
-- 10. Furious, in slang (6): **POSTAL**
+- 10. Of the Royal Mail (6): **POSTAL**
 - 12. Gentle stroke for a dog (3): **PAT**
 - 14. Males (3): **MEN**
 - 15. Almond or cashew (3): **NUT**
@@ -8061,7 +8061,7 @@ Across
 - 20. Offer at auction (3): **BID**
 - 21. Pub order (4): **BEER**
 - 22. Body study (7): **ANATOMY**
-- 23. Pin, in cricket slang (3): **LEG**
+- 23. One stage of a relay (3): **LEG**
 - 24. Understands the joke (4): **GETS**
 
 Down
@@ -8079,7 +8079,7 @@ Down
 - 17. Heredity unit (4): **GENE**
 - 18. Humanities (4): **ARTS**
 - 19. Le Carre character (3): **SPY**
-- 21. Handbag (3): **BAG**
+- 21. Sack or holdall (3): **BAG**
 
 ## 2027-05-09: Salt Cellar
 
@@ -8102,7 +8102,7 @@ D A T A # # # E Y E S
 Across
 
 - 1. Plenty of (4): **MUCH**
-- 4. Blacken in the grill (4): **CHAR**
+- 4. Scorch on the barbecue (4): **CHAR**
 - 7. Friend in arms (4): **ALLY**
 - 9. Assumed (8): **SUPPOSED**
 - 12. More straightforward (6): **EASIER**
@@ -8280,7 +8280,7 @@ Across
 Down
 
 - 2. Betting chances (4): **ODDS**
-- 3. Hefty and then some (3): **BIG**
+- 3. Large, as a helping (3): **BIG**
 - 4. Genie's grants (6): **WISHES**
 - 5. Grub (4): **FOOD**
 - 7. Club joiner (6): **MEMBER**
@@ -8371,13 +8371,13 @@ Across
 - 6. Crush flat (6): **SQUASH**
 - 8. Stroll in the park (4): **WALK**
 - 9. Sacred (4): **HOLY**
-- 11. Extra payment at Christmas (5): **BONUS**
+- 11. Extra payment for good work (5): **BONUS**
 - 13. Less speedy (6): **SLOWER**
 - 15. Finished first in the race (3): **WON**
 - 16. Do someone a favour (6): **OBLIGE**
 - 19. Online place for discussion threads (5): **FORUM**
 - 22. Ready for customers to walk in (4): **OPEN**
-- 24. Up and on top of (4): **ONTO**
+- 24. To a position on (4): **ONTO**
 - 25. Said yes (6): **AGREED**
 - 26. Barking, as the saying goes (3): **MAD**
 
@@ -8399,7 +8399,7 @@ Down
 - 19. Shape or class (4): **FORM**
 - 20. Morse or Highway, for example (4): **CODE**
 - 21. Optimistic feeling (4): **HOPE**
-- 23. Do-re-mi notes' signature setting (3): **KEY**
+- 23. Musical scale, such as D major (3): **KEY**
 
 ## 2027-05-15: Fruit Bowl
 
@@ -8444,8 +8444,8 @@ Down
 - 5. Cooker or mountains (5): **RANGE**
 - 6. Sweetener in tea (5): **SUGAR**
 - 9. Bashful, like a wallflower (3): **SHY**
-- 13. Without delay, as in a demand (3): **NOW**
-- 15. Possessive of a man's (3): **HIS**
+- 13. This very instant (3): **NOW**
+- 15. That man's (3): **HIS**
 - 16. Route 12, perhaps (3): **BUS**
 - 17. Under eighteen (5): **MINOR**
 - 18. Without any company (5): **ALONE**
@@ -8540,7 +8540,7 @@ Across
 - 20. Loaded with money (4): **RICH**
 - 21. Form or figure (5): **SHAPE**
 - 23. Big yellow builders' bin (4): **SKIP**
-- 24. Went into hiding (3): **HID**
+- 24. Ducked out of view (3): **HID**
 - 25. Greek legend of old (4): **MYTH**
 - 26. Where clouds drift (3): **SKY**
 
@@ -8584,12 +8584,12 @@ Across
 - 5. Special event (8): **OCCASION**
 - 8. Warm shine of embers (4): **GLOW**
 - 9. Monday to Sunday (4): **WEEK**
-- 10. Dad's Christmas gifts, often (4): **TIES**
+- 10. Neckwear for the office (4): **TIES**
 - 11. Performs, as chores (4): **DOES**
 - 12. Moggy with whiskers (3): **CAT**
 - 14. Forbid by decree (3): **BAN**
 - 15. Under a handful (3): **FEW**
-- 17. Faucet (3): **TAP**
+- 17. Kitchen sink fitting (3): **TAP**
 - 18. Desire (4): **WANT**
 - 19. Pained (4): **HURT**
 - 20. Go round a bend (4): **TURN**
@@ -8634,7 +8634,7 @@ S W A M # # T Y I N G
 Across
 
 - 1. Give a lift to (5): **BOOST**
-- 3. Willing, as in up for anything (4): **GAME**
+- 3. Up for anything (4): **GAME**
 - 6. Curiously (9): **STRANGELY**
 - 9. Part of a sock (4): **FOOT**
 - 10. Question about means (3): **HOW**
@@ -8747,7 +8747,7 @@ Across
 - 10. Wicker container (6): **BASKET**
 - 13. Be fond of (4): **LIKE**
 - 14. Suit-making trade (9): **TAILORING**
-- 18. Level at the final whistle (4): **DREW**
+- 18. Finished level, as a match (4): **DREW**
 - 19. Shortcomings (6): **FAULTS**
 - 20. Safety fastener (3): **PIN**
 - 21. Billy, perhaps (4): **GOAT**
@@ -8796,7 +8796,7 @@ Across
 - 1. Desktop file holders (7): **FOLDERS**
 - 5. Saucer's partner (3): **CUP**
 - 6. Pronoun for a male, after a verb (3): **HIM**
-- 7. Inside, heading in (4): **INTO**
+- 7. Keen on, informally (4): **INTO**
 - 8. Perspire (5): **SWEAT**
 - 11. Speed trap tool (5): **RADAR**
 - 12. Finger or toe (5): **DIGIT**
@@ -8805,7 +8805,7 @@ Across
 - 18. Female sex, collectively (5): **WOMEN**
 - 21. Notes strung together (5): **MUSIC**
 - 22. Title (4): **NAME**
-- 24. Pocketed prize, as a trophy (3): **BAG**
+- 24. Secure, as a seat (3): **BAG**
 - 25. Stop-and-start commuter transport (3): **BUS**
 - 26. Word with same meaning (7): **SYNONYM**
 
@@ -8817,7 +8817,7 @@ Down
 - 4. Essential (5): **VITAL**
 - 5. Polite (5): **CIVIL**
 - 6. Consumed for breakfast (3): **HAD**
-- 9. Greedy sort at the table (5): **EATER**
+- 9. One having a meal (5): **EATER**
 - 10. Neighbourhood (8): **VICINITY**
 - 12. Fruits from palms (5): **DATES**
 - 13. Chewy mint alternative (3): **GUM**
@@ -8864,8 +8864,8 @@ Across
 
 Down
 
-- 1. Gunned down, in the past (4): **SHOT**
-- 2. Possessive of the others (5): **THEIR**
+- 1. Fired, as a gun (4): **SHOT**
+- 2. Of those people (5): **THEIR**
 - 4. Way a word is used (5): **USAGE**
 - 6. Have dinner (3): **EAT**
 - 7. Timeless (7): **CLASSIC**
@@ -8875,7 +8875,7 @@ Down
 - 14. Farm animal kept for bacon (3): **PIG**
 - 15. Baseball hats (4): **CAPS**
 - 17. Measure of a well (5): **DEPTH**
-- 18. Sunday or Monday (3): **DAY**
+- 18. Dawn to dusk (3): **DAY**
 - 19. Recently (5): **NEWLY**
 - 21. Foundation of a pillar (4): **BASE**
 - 22. Footballer's strip (3): **KIT**
@@ -8965,7 +8965,7 @@ Across
 - 19. Unable to speak (4): **DUMB**
 - 21. Brainwaves (5): **IDEAS**
 - 23. Dined on (3): **ATE**
-- 25. Short of stature (3): **LOW**
+- 25. Not high, as a wall (3): **LOW**
 - 26. Left out (7): **OMITTED**
 - 27. Those paying to the Revenue (9): **TAXPAYERS**
 
@@ -8987,7 +8987,7 @@ Down
 - 22. Bath bar (4): **SOAP**
 - 24. Numbers after nine (4): **TENS**
 
-## 2027-05-26: Woolly Hat
+## 2027-05-26: Tea Urn
 
 Difficulty 3, 29 entries, 66% of letters checked.
 
@@ -9026,7 +9026,7 @@ Across
 
 Down
 
-- 2. Stand, as in being unable to (5): **ABIDE**
+- 2. Bear with (5): **ABIDE**
 - 3. Reign over (4): **RULE**
 - 4. Plant stalks (5): **STEMS**
 - 5. Provide food (5): **CATER**
@@ -9038,9 +9038,9 @@ Down
 - 18. Catwalk worker (5): **MODEL**
 - 19. Underground railway system (5): **METRO**
 - 21. Twofold (4): **DUAL**
-- 23. Parking space in the US, or fate (3): **LOT**
+- 23. Loads (3): **LOT**
 
-## 2027-05-27: Winter Coat
+## 2027-05-27: Scarecrow Festival
 
 Difficulty 2, 30 entries, 63% of letters checked.
 
@@ -9177,7 +9177,7 @@ Across
 - 18. Rose-bush fruit (3): **HIP**
 - 19. Colour of a ruby (3): **RED**
 - 20. Interpreted wrongly (7): **MISREAD**
-- 23. Rowan's relative (3): **ASH**
+- 23. Tree whose seeds are keys (3): **ASH**
 - 24. Elevator (4): **LIFT**
 - 26. Connected with the eye (5): **OPTIC**
 - 27. Take in with the eyes (3): **SEE**
@@ -9275,7 +9275,7 @@ Across
 
 - 1. Banned (6): **BARRED**
 - 4. Point the finger at (6): **ACCUSE**
-- 7. Seasoned professional (3): **PRO**
+- 7. Old hand (3): **PRO**
 - 8. Fish with a rod (5): **ANGLE**
 - 11. Skill (5): **CRAFT**
 - 13. Shaft of sunlight (3): **RAY**
@@ -9292,14 +9292,14 @@ Down
 
 - 1. Ladybird, for one (3): **BUG**
 - 2. Album (6): **RECORD**
-- 3. Chess pieces, in draughts (3): **MEN**
+- 3. Pieces in draughts (3): **MEN**
 - 4. Amusement venue with slot machines (6): **ARCADE**
 - 5. Occupied a chair (3): **SAT**
 - 6. Attention-grabbing cry (3): **HEY**
 - 9. Awards (6): **GRANTS**
 - 10. Put down gently (3): **LAY**
 - 12. Supporting, as a vote (3): **FOR**
-- 14. Each, as in cost (3): **PER**
+- 14. Apiece, in a price (3): **PER**
 - 15. For the most part (6): **MAINLY**
 - 16. Supporter (3): **FAN**
 - 17. Employ for a purpose (3): **USE**
@@ -9331,7 +9331,7 @@ Across
 - 7. Fire door sign (4): **EXIT**
 - 8. Went to the polls (5): **VOTED**
 - 11. Pot top (3): **LID**
-- 12. Managed, as in a task (3): **DID**
+- 12. Pulled off, as a feat (3): **DID**
 - 13. Aged, as a pensioner (3): **OLD**
 - 14. Peat wetland (3): **BOG**
 - 17. Be in the red to (3): **OWE**
@@ -9344,7 +9344,7 @@ Across
 Down
 
 - 1. Hailed ride (4): **TAXI**
-- 2. Became, as in cold (3): **GOT**
+- 2. Grew, as dark (3): **GOT**
 - 3. Old Nick (5): **DEVIL**
 - 4. Away from home (3): **OUT**
 - 5. Trusts as true (8): **BELIEVES**
@@ -9397,16 +9397,16 @@ Across
 
 Down
 
-- 1. Olympic event (5): **GAMES**
+- 1. Chess and draughts, say (5): **GAMES**
 - 2. Informed (5): **AWARE**
-- 3. School job (5): **TEACH**
+- 3. Give lessons (5): **TEACH**
 - 6. Slant (4): **BIAS**
 - 8. Lead-filled writer (6): **PENCIL**
 - 10. Devices measuring usage (6): **METERS**
 - 12. Glum (3): **SAD**
 - 14. Cattle herded to market (5): **DROVE**
 - 15. Breeze (4): **WIND**
-- 16. Hotel rooms set (5): **SUITE**
+- 16. Set of hotel rooms (5): **SUITE**
 - 17. Weary (5): **TIRED**
 
 ## 2027-06-03: Sweet Pea
@@ -9447,7 +9447,7 @@ Across
 
 Down
 
-- 1. Sharp in incline (5): **STEEP**
+- 1. Hard to climb, as a hill (5): **STEEP**
 - 2. Corset supports (5): **STAYS**
 - 3. Succeeded in the contest (3): **WON**
 - 5. Neat line-up of soldiers (5): **ARRAY**
@@ -9455,7 +9455,7 @@ Down
 - 9. Poor, like a harvest (3): **BAD**
 - 10. Gone by air (5): **FLOWN**
 - 12. Particle with an electrical charge (3): **ION**
-- 14. Word before a singular noun (3): **THE**
+- 14. English definite article (3): **THE**
 - 15. Settlements bigger than villages (5): **TOWNS**
 - 16. Manner (3): **WAY**
 - 17. Performing (5): **DOING**
@@ -9590,7 +9590,7 @@ Across
 
 - 1. Gust (4): **BLOW**
 - 5. Vermin from the sewer (3): **RAT**
-- 6. Girl's name, informally (3): **SUE**
+- 6. Bring a case against (3): **SUE**
 - 7. From this time forward (5): **HENCE**
 - 8. Breakfast boiled item (3): **EGG**
 - 9. Racket (5): **NOISE**
@@ -9611,7 +9611,7 @@ Down
 - 3. Question of time (4): **WHEN**
 - 4. Ask to a party (6): **INVITE**
 - 5. Show regret (6): **REPENT**
-- 6. Own person (4): **SELF**
+- 6. Ego, or identity (4): **SELF**
 - 10. Prince Harry to the King (3): **SON**
 - 12. Come out (6): **EMERGE**
 - 13. Cover for a jar (3): **LID**
@@ -9650,14 +9650,14 @@ Across
 - 11. Hints (4): **TIPS**
 - 13. Ablaze (3): **LIT**
 - 15. Devoted follower (3): **FAN**
-- 16. Pronoun for Mr Smith's (3): **HIS**
-- 17. Every, at random (3): **ANY**
+- 16. Belonging to that man (3): **HIS**
+- 17. Some, in questions (3): **ANY**
 - 18. Just right for the occasion (3): **APT**
 - 19. Leave a car (4): **PARK**
 - 21. Entrance (4): **DOOR**
 - 22. Operate, as a shop (3): **RUN**
 - 23. A certain amount (4): **SOME**
-- 24. Occurred (3): **WAS**
+- 24. Once existed (3): **WAS**
 - 25. Actor's prompt (3): **CUE**
 - 26. Sour fruit (5): **LEMON**
 
@@ -9674,7 +9674,7 @@ Down
 - 15. Cloth (6): **FABRIC**
 - 20. Came up, as an issue (5): **AROSE**
 
-## 2027-06-08: Mince Pie
+## 2027-06-08: Barley Sugar
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -9811,7 +9811,7 @@ Across
 - 16. Overweight (3): **FAT**
 - 18. Popular song (3): **HIT**
 - 21. Motionless (5): **STILL**
-- 22. People of a website (5): **USERS**
+- 22. Members of a website (5): **USERS**
 - 24. Pest buzzing on windows (3): **FLY**
 - 25. Fragment (3): **BIT**
 - 26. Makes level (5): **EVENS**
@@ -9867,7 +9867,7 @@ Across
 - 21. Lad (3): **BOY**
 - 22. Cheery greeting (3): **HEY**
 - 23. Opposing side (5): **ENEMY**
-- 24. Fish and chips' cooking (3): **FRY**
+- 24. Cook in a pan of oil (3): **FRY**
 
 Down
 
@@ -9918,7 +9918,7 @@ Across
 - 19. Fuel for lorries (6): **DIESEL**
 - 20. Rings numbers (5): **DIALS**
 - 22. Second-person form of to be (3): **ARE**
-- 23. Self, in Latin (3): **EGO**
+- 23. Sense of self-worth (3): **EGO**
 - 24. Ascended (5): **RISEN**
 
 Down
@@ -9935,7 +9935,7 @@ Down
 - 14. One who posts a letter (6): **SENDER**
 - 17. Goes by air (5): **FLIES**
 - 18. Large intestine (5): **COLON**
-- 21. Wrinkly years, perhaps (3): **AGE**
+- 21. Number of birthdays (3): **AGE**
 
 ## 2027-06-13: Bourbon Biscuit
 
@@ -9963,7 +9963,7 @@ Across
 - 9. Per person (4): **EACH**
 - 10. Study (5): **LEARN**
 - 11. Ford or Fiat (3): **CAR**
-- 13. Cards-handing task (4): **DEAL**
+- 13. Hand out the cards (4): **DEAL**
 - 14. Mist that blankets a valley (3): **FOG**
 - 16. Not used before (3): **NEW**
 - 18. Minute (4): **TINY**
@@ -9983,7 +9983,7 @@ Down
 - 6. Operated (3): **RAN**
 - 8. Page (4): **LEAF**
 - 12. Spin (6): **ROTATE**
-- 13. Wine not sweet (3): **DRY**
+- 13. Not sweet, as sherry (3): **DRY**
 - 15. Hands over (5): **GIVES**
 - 17. Passed by, as time (4): **WENT**
 - 19. Coming straight after (4): **NEXT**
@@ -10023,7 +10023,7 @@ Across
 - 21. Purpose or function (3): **USE**
 - 22. Huge sea mammal (5): **WHALE**
 - 23. Pair of lines ending alike (5): **RHYME**
-- 24. Farmyard quagmire material (3): **MUD**
+- 24. Muck on a wet pitch (3): **MUD**
 - 25. Got through lunch (3): **ATE**
 
 Down
@@ -10252,8 +10252,8 @@ Down
 - 19. Mistake made in a test (5): **ERROR**
 - 21. Stopped sleeping (4): **WOKE**
 - 22. Wheat spike (3): **EAR**
-- 23. Boy born to parents (3): **SON**
-- 25. Metric land unit of 100 square metres (3): **ARE**
+- 23. Lad of the family (3): **SON**
+- 25. Exist, for us (3): **ARE**
 
 ## 2027-06-19: Extra Time
 
@@ -10332,18 +10332,18 @@ Across
 - 5. Not silently (5): **ALOUD**
 - 7. Bambi's mother (3): **DOE**
 - 9. Trim with scissors (3): **CUT**
-- 10. Poke, as in the ribs (3): **DIG**
+- 10. Nudge in the ribs (3): **DIG**
 - 11. Happenings (6): **EVENTS**
 - 13. Look at closely (3): **EYE**
 - 14. Was given (3): **GOT**
 - 16. Winning serve (3): **ACE**
 - 18. Printer cartridge fluid (3): **INK**
-- 20. Not immortal (6): **MORTAL**
+- 20. Human, not divine (6): **MORTAL**
 - 22. In poor health (3): **ILL**
 - 24. Practical purpose (3): **USE**
 - 25. Fled on foot (3): **RAN**
 - 26. Within (5): **INNER**
-- 27. Party snack for crisps (3): **DIP**
+- 27. Salsa or hummus, say (3): **DIP**
 
 Down
 
@@ -10454,7 +10454,7 @@ Down
 - 6. Operate, as a stall (3): **MAN**
 - 7. Angler's equipment (3): **ROD**
 - 9. Where kites fly (3): **SKY**
-- 10. Computer keyboard button (3): **KEY**
+- 10. Lock opener on a ring (3): **KEY**
 - 11. Garment for the upper body (3): **TOP**
 - 12. Spout of water (3): **JET**
 - 13. Light-hearted entertainment (3): **FUN**
@@ -10466,7 +10466,7 @@ Down
 - 21. Voice in a decision (3): **SAY**
 - 22. Polish with a cloth (3): **RUB**
 
-## 2027-06-23: Half Way
+## 2027-06-23: Flower Show
 
 Difficulty 3, 28 entries, 64% of letters checked.
 
@@ -10551,7 +10551,7 @@ Across
 - 24. Tenner's half (5): **FIVER**
 - 25. Organised store of records (8): **DATABASE**
 - 26. Number of lives for a cat (4): **NINE**
-- 27. Song words (5): **LYRIC**
+- 27. Verse of a pop song (5): **LYRIC**
 - 28. Billiards cousin (4): **POOL**
 
 Down
@@ -10596,14 +10596,14 @@ Across
 - 8. Cleaned with a brush (5): **SWEPT**
 - 9. Clear-headed after a night out (5): **SOBER**
 - 12. Mark on a ballot paper (4): **VOTE**
-- 13. For each one, in a rate (3): **PER**
+- 13. For every, on a price tag (3): **PER**
 - 14. Well-being (7): **WELFARE**
 - 17. Mown and dried grass (3): **HAY**
 - 19. Discharge, as fumes (4): **EMIT**
 - 21. Multiplied by (5): **TIMES**
 - 22. Take pleasure in (5): **ENJOY**
 - 25. Likewise (3): **TOO**
-- 26. Bin man's pick-up (7): **DUSTBIN**
+- 26. Wheelie container for rubbish (7): **DUSTBIN**
 
 Down
 
@@ -10621,7 +10621,7 @@ Down
 - 16. Up till this point (3): **YET**
 - 18. Happiness (3): **JOY**
 - 20. Doorstep delivery (4): **MILK**
-- 23. Particle of negation (3): **NOT**
+- 23. Word that turns yes into no (3): **NOT**
 - 24. Position of work (3): **JOB**
 
 ## 2027-06-26: Test Match
@@ -10648,7 +10648,7 @@ Across
 - 5. Rational (4): **SANE**
 - 6. Duck's beak (4): **BILL**
 - 8. Tyre pattern (5): **TREAD**
-- 9. Lowers visibility at sea (3): **FOG**
+- 9. Thick mist over the Channel (3): **FOG**
 - 10. Petticoat (4): **SLIP**
 - 11. Go bad (3): **ROT**
 - 13. Improving (9): **ENHANCING**
@@ -10663,7 +10663,7 @@ Across
 Down
 
 - 1. Specialist language (6): **JARGON**
-- 2. Number of a kind (3): **ONE**
+- 2. Figure for a single item (3): **ONE**
 - 3. 365 days, normally (4): **YEAR**
 - 4. Hillside (5): **SLOPE**
 - 5. Shop (5): **STORE**
@@ -10698,8 +10698,8 @@ R # # R # # # # L # Y
 Across
 
 - 5. One part of a whole (4): **UNIT**
-- 8. Not first (4): **LAST**
-- 9. Route-number vehicle (3): **BUS**
+- 8. Final in a queue (4): **LAST**
+- 9. Red London double-decker (3): **BUS**
 - 10. Circuit protector (4): **FUSE**
 - 12. Test out (3): **TRY**
 - 13. Die of hunger (6): **STARVE**
@@ -10709,7 +10709,7 @@ Across
 - 18. Chewing treat (3): **GUM**
 - 19. Destines to ruin (5): **DOOMS**
 - 21. Guarantee (6): **ENSURE**
-- 22. Gang of gangsters (3): **MOB**
+- 22. Unruly crowd of people (3): **MOB**
 - 24. Inflated ring on a rim (4): **TYRE**
 - 25. Latest, as a model (3): **NEW**
 - 27. Other than that (4): **ELSE**
@@ -10721,7 +10721,7 @@ Down
 - 2. Gets the wrong meaning from text (8): **MISREADS**
 - 3. Pick up grains left after harvest (5): **GLEAN**
 - 4. Brook (6): **STREAM**
-- 6. Cashew or walnut (3): **NUT**
+- 6. Almond, for one (3): **NUT**
 - 7. Clients of a shop (9): **CUSTOMERS**
 - 11. Halts (5): **STOPS**
 - 14. Local rather than national (8): **REGIONAL**
@@ -10729,7 +10729,7 @@ Down
 - 16. Television watcher (6): **VIEWER**
 - 20. Furthest from the centre (5): **OUTER**
 - 23. Place a flutter (3): **BET**
-- 26. Question of cause (3): **WHY**
+- 26. Toddler's endless question (3): **WHY**
 
 ## 2027-06-28: Tennis Court
 
@@ -10757,11 +10757,11 @@ Across
 - 9. Drizzle (4): **RAIN**
 - 11. Sight or smell (5): **SENSE**
 - 12. Send away (7): **DISMISS**
-- 14. Burden on the taxpayer (3): **TAX**
+- 14. Levy on earnings (3): **TAX**
 - 15. Wildly agitated (7): **FRANTIC**
 - 18. Just right (5): **IDEAL**
-- 20. Overcoat (4): **COAT**
-- 21. Snooker ball sinking (3): **POT**
+- 20. Garment worn outdoors in winter (4): **COAT**
+- 21. Sink a ball at snooker (3): **POT**
 - 23. Handlebar covering (4): **GRIP**
 - 24. Raving (3): **MAD**
 
@@ -10771,10 +10771,10 @@ Down
 - 2. Remedies (5): **CURES**
 - 3. Quartz piece (7): **CRYSTAL**
 - 5. Drink containers (4): **CANS**
-- 6. Possessive of a man (3): **HIS**
+- 6. Owned by that fellow (3): **HIS**
 - 7. Belonging to ancient times (7): **ARCHAIC**
 - 8. Past tense of do (3): **DID**
-- 10. Next to (7): **NEAREST**
+- 10. Closest of all (7): **NEAREST**
 - 11. Swinging decade (7): **SIXTIES**
 - 13. Gent (3): **MAN**
 - 15. Be afraid of (4): **FEAR**
@@ -10807,13 +10807,13 @@ Across
 - 4. Fix software errors (5): **DEBUG**
 - 7. Challenges (5): **DARES**
 - 9. Underdone (4): **RARE**
-- 11. Of it (3): **ITS**
+- 11. Belonging to the object (3): **ITS**
 - 12. Self-image (3): **EGO**
 - 13. Bronze position (5): **THIRD**
 - 15. Cooks in hot oil (5): **FRIES**
 - 18. Boat paddle (3): **OAR**
 - 20. One plus one (3): **TWO**
-- 22. Lancashire town (4): **BURY**
+- 22. Hide underground (4): **BURY**
 - 23. Football kit (5): **STRIP**
 - 25. Loathed (5): **HATED**
 - 26. Poll (6): **SURVEY**
@@ -10859,11 +10859,11 @@ Across
 - 1. Number of faces on a die (3): **SIX**
 - 5. Went by horse (4): **RODE**
 - 7. Be reliant (6): **DEPEND**
-- 9. Shake off (3): **RID**
+- 9. Clear of vermin (3): **RID**
 - 10. Be paid for work (4): **EARN**
 - 11. Stop altogether (5): **CEASE**
 - 12. Fabric (5): **CLOTH**
-- 14. Possessive word for a group including me (3): **OUR**
+- 14. Belonging to us both (3): **OUR**
 - 16. Two under par (5): **EAGLE**
 - 19. Pile of hay (5): **STACK**
 - 22. Goes to court against (4): **SUES**
@@ -10887,7 +10887,7 @@ Down
 - 17. Put a question to (5): **ASKED**
 - 18. Spectacles part (4): **LENS**
 - 20. Throw lightly (4): **TOSS**
-- 21. Society for members (4): **CLUB**
+- 21. Golf or tennis society (4): **CLUB**
 
 ## 2027-07-01: Golf Bag
 
@@ -10913,7 +10913,7 @@ Across
 - 3. Get on a train (5): **BOARD**
 - 6. Admit to (3): **OWN**
 - 7. Small-minded (5): **PETTY**
-- 10. Wide-open sleepy mouth (4): **YAWN**
+- 10. Sign of boredom or tiredness (4): **YAWN**
 - 12. Tell an untruth (3): **LIE**
 - 13. Sounds (6): **NOISES**
 - 15. Talc (6): **POWDER**
@@ -10926,7 +10926,7 @@ Across
 
 Down
 
-- 1. Not later but this instant (3): **NOW**
+- 1. Right this minute (3): **NOW**
 - 2. Touches (5): **FEELS**
 - 3. Young male (3): **BOY**
 - 4. Some, no matter which (3): **ANY**
@@ -10964,7 +10964,7 @@ Across
 
 - 1. Toss a javelin (5): **THROW**
 - 6. Reckless (4): **RASH**
-- 7. Plots of land (4): **LOTS**
+- 7. Items under the auctioneer's hammer (4): **LOTS**
 - 10. Night-time vision (5): **DREAM**
 - 11. Cry for assistance (4): **HELP**
 - 14. Warble (4): **SING**
@@ -11075,7 +11075,7 @@ Across
 - 11. Puts off (9): **POSTPONES**
 - 14. Operate (3): **RUN**
 - 15. Mockery in writing (6): **SATIRE**
-- 18. Tiller of fields (6): **FARMER**
+- 18. Grower of crops and livestock (6): **FARMER**
 - 20. Squashy (4): **SOFT**
 
 Down
@@ -11132,7 +11132,7 @@ Across
 
 Down
 
-- 1. Dustcart collection (3): **BIN**
+- 1. Pedal container for kitchen rubbish (3): **BIN**
 - 3. Compelled (7): **OBLIGED**
 - 4. Pattern of squares (4): **GRID**
 - 5. Study group meeting (7): **SEMINAR**
@@ -11187,7 +11187,7 @@ Down
 - 2. Arms and legs (5): **LIMBS**
 - 3. Sahara (6): **DESERT**
 - 4. Between sunrise and sunset (3): **DAY**
-- 5. Unfortunately, it seems (4): **ALAS**
+- 5. Sorrowful old exclamation (4): **ALAS**
 - 6. Neat and ordered (4): **TIDY**
 - 9. Strike head-on (3): **RAM**
 - 11. Shopping note (4): **LIST**
@@ -11393,7 +11393,7 @@ Down
 - 1. Trades (5): **SELLS**
 - 2. Cut down, as spending (3): **AXE**
 - 3. Dripping (3): **WET**
-- 5. Cut from a film (6): **CENSOR**
+- 5. Remove scenes from a film (6): **CENSOR**
 - 6. Sort (4): **TYPE**
 - 7. Turn down, as lights (3): **DIM**
 - 8. Sleeve occupant (3): **ARM**
@@ -11595,7 +11595,7 @@ Across
 - 13. Secret writing system (4): **CODE**
 - 14. Bravery (7): **COURAGE**
 - 15. Visit at a hotel (4): **STAY**
-- 16. Maypole or flagpole (4): **POLE**
+- 16. Tall post for a flag (4): **POLE**
 - 17. Got hitched in church (3): **WED**
 - 19. Long thin piece of metal (3): **ROD**
 - 20. Photographer's tool (6): **CAMERA**
@@ -11646,9 +11646,9 @@ Across
 - 10. Workers' organisation (5): **UNION**
 - 12. Fixes a tear (5): **MENDS**
 - 13. No longer in fashion (8): **OUTDATED**
-- 15. Wherever (8): **ANYPLACE**
+- 15. Anywhere, in American English (8): **ANYPLACE**
 - 18. Parent's brother (5): **UNCLE**
-- 21. Total beatings in battle (5): **ROUTS**
+- 21. Thrashes soundly (5): **ROUTS**
 - 22. Big jump (4): **LEAP**
 - 24. Honeyed (5): **SWEET**
 - 25. Door opener (3): **KEY**
@@ -11693,15 +11693,15 @@ H O P E # # # L E A K
 Across
 
 - 1. Upper limit on spending (3): **CAP**
-- 3. Piping, of tea (3): **HOT**
+- 3. Steaming, like fresh tea (3): **HOT**
 - 5. Sound, not vision (5): **AUDIO**
 - 6. Tadpole's grown-up form (4): **FROG**
 - 9. Bridge's length (4): **SPAN**
 - 11. Sweethearts (6): **LOVERS**
-- 13. Two thousand pounds in weight (3): **TON**
+- 13. Hundred runs, in cricket (3): **TON**
 - 14. Is in debt to (4): **OWES**
 - 16. Greet with a hand (4): **WAVE**
-- 18. Boiled leg on the Christmas table (3): **HAM**
+- 18. Overacting actor (3): **HAM**
 - 20. Deeply sad, as a play (6): **TRAGIC**
 - 21. Wish for the best (4): **HOPE**
 - 22. Drip from a pipe (4): **LEAK**
@@ -11758,8 +11758,8 @@ Across
 - 20. Spot or sense (6): **DETECT**
 - 22. Enclosure for a budgie (4): **CAGE**
 - 24. Essentials (5): **NEEDS**
-- 25. Scrub at a stain (3): **RUB**
-- 26. Number ten in order (5): **TENTH**
+- 25. Massage with oil (3): **RUB**
+- 26. Place after ninth (5): **TENTH**
 
 Down
 
@@ -11827,7 +11827,7 @@ Down
 - 16. Of a similar kind (4): **AKIN**
 - 19. Whiskered mouser (3): **CAT**
 
-## 2027-07-19: Plain Clothes
+## 2027-07-19: Summer Fete
 
 Difficulty 2, 29 entries, 65% of letters checked.
 
@@ -11878,7 +11878,7 @@ Down
 - 15. Pause in a musical score (4): **REST**
 - 18. Kind or type (4): **SORT**
 - 19. Stream, in Scotland (4): **BURN**
-- 22. Farm milker (3): **COW**
+- 22. Dairy animal in a field (3): **COW**
 
 ## 2027-07-20: Hall of Mirrors
 
@@ -12020,7 +12020,7 @@ Across
 - 23. Digits written as 1 (4): **ONES**
 - 24. Knockout competition trophy (3): **CUP**
 - 25. Try to find (4): **SEEK**
-- 26. Income levied by the state (3): **TAX**
+- 26. Charge paid to HMRC (3): **TAX**
 
 Down
 
@@ -12038,7 +12038,7 @@ Down
 - 18. Alphabetical list at the back of a book (5): **INDEX**
 - 20. Journalist, derogatively (4): **HACK**
 - 21. Music genre of the charts (3): **POP**
-- 22. Go for, in the end (3): **OPT**
+- 22. Pick, preferring one (3): **OPT**
 
 ## 2027-07-23: Holiday Camp
 
@@ -12146,7 +12146,7 @@ Down
 - 20. Spade work in the garden (3): **DIG**
 - 22. Experienced, as a good time (3): **HAD**
 
-## 2027-07-25: Spare Change
+## 2027-07-25: Sack Race
 
 Difficulty 3, 29 entries, 64% of letters checked.
 
@@ -12181,7 +12181,7 @@ Across
 - 24. Measuring stick (5): **RULER**
 - 25. One level of cake (5): **LAYER**
 - 26. Church tower ringer (4): **BELL**
-- 27. Notes worth ten pounds (4): **TENS**
+- 27. Banknotes bearing Jane Austen (4): **TENS**
 
 Down
 
@@ -12199,7 +12199,7 @@ Down
 - 21. Get in exchange for money (3): **BUY**
 - 23. Seasoning in a cellar (4): **SALT**
 
-## 2027-07-26: Window Shopping
+## 2027-07-26: Three Legs
 
 Difficulty 3, 29 entries, 62% of letters checked.
 
@@ -12226,14 +12226,14 @@ Across
 - 10. Blessed (4): **HOLY**
 - 11. Split apart (4): **TORN**
 - 13. Faction of a faith (4): **SECT**
-- 14. Craps cubes (4): **DICE**
+- 14. Cubes thrown in Ludo (4): **DICE**
 - 16. Twisted out of shape (4): **BENT**
 - 17. Dust off (4): **WIPE**
 - 19. Metal bar on a staircase (4): **RAIL**
 - 22. Daytime drama (4): **SOAP**
 - 23. First course (7): **STARTER**
 - 24. Body's outer layer (4): **SKIN**
-- 25. Enjoyable pastime for children (3): **FUN**
+- 25. Light-hearted enjoyment (3): **FUN**
 - 26. Film sequences (6): **SCENES**
 
 Down
@@ -12242,7 +12242,7 @@ Down
 - 2. Grin (5): **SMILE**
 - 3. Landlord's due (4): **RENT**
 - 4. Put into secret form (6): **ENCODE**
-- 5. Past, as a game (4): **OVER**
+- 5. Finished, as a match (4): **OVER**
 - 8. Be defeated (4): **LOSE**
 - 9. Person on two wheels with pedals (7): **CYCLIST**
 - 12. Becoming aware of (8): **NOTICING**
@@ -12275,7 +12275,7 @@ Across
 - 1. Down in spirits (3): **LOW**
 - 2. Crossed the pool (4): **SWAM**
 - 5. Curse (5): **SWEAR**
-- 7. Possessive for several people (5): **THEIR**
+- 7. That group's (5): **THEIR**
 - 8. Business (4): **FIRM**
 - 9. Labels for people (5): **NAMES**
 - 11. Document for foreign travel (8): **PASSPORT**
@@ -12303,7 +12303,7 @@ Down
 - 16. Speed (4): **PACE**
 - 17. Symbol like a cross, for adding (4): **PLUS**
 - 19. Violinist's tool (3): **BOW**
-- 21. Rabbit or hare, female (3): **DOE**
+- 21. Female fallow deer (3): **DOE**
 
 ## 2027-07-28: Cattle Market
 
@@ -12381,7 +12381,7 @@ Across
 - 6. Include extra (3): **ADD**
 - 8. Circling road, as the M25 (7): **ORBITAL**
 - 10. Board of judges (5): **PANEL**
-- 11. Form of the verb to be for plural (3): **ARE**
+- 11. Exist, as they do (3): **ARE**
 - 12. Matured physically (4): **GREW**
 - 14. Round in a race (4): **HEAT**
 - 17. Cushioned protection for knees (3): **PAD**
@@ -12406,7 +12406,7 @@ Down
 - 18. Executes, as a task (4): **DOES**
 - 20. Knots (4): **TIES**
 
-## 2027-07-30: Hidden Depths
+## 2027-07-30: Egg and Spoon
 
 Difficulty 2, 30 entries, 62% of letters checked.
 
@@ -12550,10 +12550,10 @@ Down
 - 2. Fire escape sign (4): **EXIT**
 - 3. One of a pair born together (4): **TWIN**
 - 4. Charity assistance (3): **AID**
-- 5. Adult males, in the plural (3): **MEN**
+- 5. Chaps and blokes (3): **MEN**
 - 6. Disputes (6): **ARGUES**
 - 7. Infant (4): **BABY**
-- 9. Behaved (3): **DID**
+- 9. Got done (3): **DID**
 - 10. Hurried run (4): **DASH**
 - 11. Concert hall, say (5): **VENUE**
 - 13. Causing death (5): **FATAL**
@@ -12563,7 +12563,7 @@ Down
 - 17. In demand (3): **HOT**
 - 18. Bus ticket price (4): **FARE**
 - 19. Sleuth's lead (4): **CLUE**
-- 21. Put an egg, as hens do (3): **LAY**
+- 21. Produce eggs, as hens do (3): **LAY**
 - 22. Ask earnestly (3): **BEG**
 
 ## 2027-08-02: Police Box
@@ -12668,7 +12668,7 @@ Down
 - 12. Fled (3): **RAN**
 - 14. Short in supply (3): **LOW**
 - 15. Heart of the matter (4): **CORE**
-- 20. Man, as an object (3): **HIM**
+- 20. Object form of he (3): **HIM**
 - 21. Small in number (3): **FEW**
 - 23. Have as property (3): **OWN**
 - 24. Spaniel or terrier (3): **DOG**
@@ -12718,7 +12718,7 @@ Down
 - 5. Irregularities (9): **ANOMALIES**
 - 6. Unable to reproduce (7): **STERILE**
 - 9. Work together (9): **COOPERATE**
-- 12. Possessive for we (3): **OUR**
+- 12. Belonging to you and me (3): **OUR**
 - 13. Shatters (7): **SMASHES**
 - 14. Money put by (7): **SAVINGS**
 - 16. Particle that gained or lost an electron (3): **ION**
@@ -12749,7 +12749,7 @@ Across
 - 1. Firm conviction (6): **BELIEF**
 - 6. Vehicle flagged down for a fare (4): **TAXI**
 - 7. Heifer, once grown (3): **COW**
-- 9. Breaking commandments (6): **SINFUL**
+- 9. Wicked, in church terms (6): **SINFUL**
 - 10. Excellent, informally (3): **ACE**
 - 11. Office furniture (4): **DESK**
 - 12. Grades (5): **MARKS**
@@ -12818,7 +12818,7 @@ Across
 
 Down
 
-- 1. Of that object (3): **ITS**
+- 1. Owned by that thing (3): **ITS**
 - 2. Boy in a family (3): **SON**
 - 3. Slow shelled crawler (5): **SNAIL**
 - 4. Link between people (4): **BOND**
@@ -12829,7 +12829,7 @@ Down
 - 13. Where the sun comes up (4): **EAST**
 - 14. Pitfalls (5): **TRAPS**
 - 15. Turn sharply (4): **BEND**
-- 18. Stone in a fruit (3): **PIT**
+- 18. Mining shaft in the valleys (3): **PIT**
 - 19. Attention-getting call (3): **HEY**
 
 ## 2027-08-07: Weather Vane
@@ -12873,7 +12873,7 @@ Down
 - 3. Garden outbuilding (4): **SHED**
 - 4. Headlines (4): **NEWS**
 - 5. Ill will (5): **SPITE**
-- 6. In every (3): **PER**
+- 6. For each, on a price list (3): **PER**
 - 8. Scrumpy (5): **CIDER**
 - 9. Element, symbol Sn (3): **TIN**
 - 12. Debate heatedly (5): **ARGUE**
@@ -12913,16 +12913,16 @@ Across
 - 16. Boasts, as a feature (3): **HAS**
 - 18. Pot topper (3): **LID**
 - 19. Reach (6): **ATTAIN**
-- 21. Newly made (3): **NEW**
+- 21. Fresh from the factory (3): **NEW**
 - 22. Retiring (3): **SHY**
 - 24. Chairs (5): **SEATS**
 - 26. Assuming (9): **SUPPOSING**
 
 Down
 
-- 1. Fringe of hair (4): **BANG**
+- 1. Sudden loud explosion (4): **BANG**
 - 2. Long way (3): **FAR**
-- 3. Bonfire Night figure (3): **GUY**
+- 3. Bloke, casually (3): **GUY**
 - 4. Kick the bucket (3): **DIE**
 - 6. Consciousness (9): **AWARENESS**
 - 7. Climber's cord (4): **ROPE**
@@ -12932,7 +12932,7 @@ Down
 - 15. Satellite receiver (4): **DISH**
 - 16. Bowler, for one (3): **HAT**
 - 17. Sharply sloping (5): **STEEP**
-- 20. Inside of (4): **INTO**
+- 20. Very keen on (4): **INTO**
 - 22. Breathe out wearily (4): **SIGH**
 - 23. As of now (3): **YET**
 - 24. Amount of money (3): **SUM**
@@ -12961,13 +12961,13 @@ Across
 - 1. Person in charge (4): **BOSS**
 - 5. Cherished animal (3): **PET**
 - 6. Linger (4): **WAIT**
-- 8. Some at all (3): **ANY**
+- 8. A single, in questions (3): **ANY**
 - 11. Slams, as a door (5): **SHUTS**
 - 12. Card ranked below the king (5): **QUEEN**
 - 14. Allow to claim (7): **ENTITLE**
 - 17. Phone greeting (5): **HELLO**
 - 18. Rigid (5): **STIFF**
-- 20. Fall into error (3): **ERR**
+- 20. Make a slip (3): **ERR**
 - 22. Wish for (4): **WANT**
 - 23. Hole (3): **GAP**
 - 24. Farm enclosures (4): **PENS**
@@ -13020,7 +13020,7 @@ Across
 - 21. Author (6): **WRITER**
 - 22. Hollow cylinder (4): **TUBE**
 - 24. Fisherman's catch tool (3): **NET**
-- 25. Monkey nut (6): **PEANUT**
+- 25. Legume in satay sauce (6): **PEANUT**
 - 26. Pulled along (4): **DREW**
 
 Down
@@ -13028,11 +13028,11 @@ Down
 - 1. Wished for (5): **HOPED**
 - 2. Note in an envelope (6): **LETTER**
 - 3. Carton (3): **BOX**
-- 4. Of him (3): **HIS**
+- 4. Belonging to that boy (3): **HIS**
 - 5. Another time (5): **AGAIN**
 - 7. Frenzied craze (5): **MANIA**
 - 8. Place down (3): **LAY**
-- 9. Number on a dice (3): **SIX**
+- 9. Highest number on a die (3): **SIX**
 - 15. Crushes to powder (6): **GRINDS**
 - 16. Gourmand, say (5): **EATER**
 - 17. Outline (5): **SHAPE**
@@ -13080,7 +13080,7 @@ Across
 Down
 
 - 1. No longer alive (4): **DEAD**
-- 2. Stand, as in cannot bear (5): **ABIDE**
+- 2. Endure patiently (5): **ABIDE**
 - 3. Admirer of a team (3): **FAN**
 - 4. As per normal (5): **USUAL**
 - 5. Rose fruit (3): **HIP**
@@ -13128,12 +13128,12 @@ Across
 - 18. Entry in a cricket scorebook (3): **RUN**
 - 20. Switched on, like a lamp (3): **LIT**
 - 21. In a poor manner (5): **BADLY**
-- 23. Form of "be" after "we" (3): **ARE**
+- 23. Exist, together (3): **ARE**
 - 24. Dentist's tool (5): **DRILL**
 
 Down
 
-- 2. Existed, a moment ago (3): **WAS**
+- 2. Existed then (3): **WAS**
 - 3. Famed in myth and story (9): **LEGENDARY**
 - 4. Puts on, as a hat (4): **DONS**
 - 5. Birthday count (3): **AGE**
@@ -13145,7 +13145,7 @@ Down
 - 15. Squid's defensive cloud (3): **INK**
 - 16. Not biased (4): **FAIR**
 - 17. Stage performance (4): **PLAY**
-- 19. Cracker's target at Christmas (3): **NUT**
+- 19. Cashew, say (3): **NUT**
 - 22. The whole lot, no exceptions (3): **ALL**
 
 ## 2027-08-13: Easy Street
@@ -13174,7 +13174,7 @@ Across
 - 9. Doors marked in green (5): **EXITS**
 - 11. Swimmer's fast stroke (5): **CRAWL**
 - 13. Come into a fortune from a relative (7): **INHERIT**
-- 14. Brand spanking (3): **NEW**
+- 14. Straight out of the box (3): **NEW**
 - 16. Like sushi's fish (3): **RAW**
 - 18. Learned academic (7): **SCHOLAR**
 - 21. Not here (5): **THERE**
@@ -13239,11 +13239,11 @@ Across
 Down
 
 - 1. Cleaned with a cloth (5): **WIPED**
-- 2. Solo, as a lone wolf (5): **ALONE**
+- 2. Without company (5): **ALONE**
 - 3. Playground feature (5): **SLIDE**
 - 4. Clearance event in January (4): **SALE**
 - 5. Light-hearted remark (4): **JEST**
-- 8. Weep drop (4): **TEAR**
+- 8. Drop from a crying eye (4): **TEAR**
 - 10. Exhibit (4): **SHOW**
 - 13. Theresa, the former PM (3): **MAY**
 - 14. Playing at the opponents' ground (4): **AWAY**
@@ -13305,7 +13305,7 @@ Down
 - 16. Quotes as evidence (5): **CITES**
 - 18. Final parts of a story (4): **ENDS**
 - 20. Child, in slang (3): **KID**
-- 21. Easter chocolate shape (3): **EGG**
+- 21. Soldier's dipping partner (3): **EGG**
 
 ## 2027-08-16: Steady Hand
 
@@ -13327,7 +13327,7 @@ Y # B # # # W E N T #
 
 Across
 
-- 1. Fish of the perch family (4): **BASS**
+- 1. Lowest male singing voice (4): **BASS**
 - 6. Words on a page (4): **TEXT**
 - 7. Lump after a knock (4): **BUMP**
 - 9. Suggestions at a meeting (5): **IDEAS**
@@ -13342,7 +13342,7 @@ Across
 
 Down
 
-- 1. Flowerbed (3): **BED**
+- 1. Patch for planting roses (3): **BED**
 - 2. Sack, informally (3): **AXE**
 - 3. Mark with a rubber tool (5): **STAMP**
 - 4. Chewed after a meal (3): **GUM**
@@ -13354,7 +13354,7 @@ Down
 - 13. Do a sum (3): **ADD**
 - 14. Flour producer (4): **MILL**
 - 15. Comedy of absurd situations (5): **FARCE**
-- 16. Mondays to Sundays (4): **DAYS**
+- 16. Times gone by (4): **DAYS**
 - 17. Cook chips in a pan (3): **FRY**
 - 18. Labrador for short (3): **LAB**
 - 20. Raced (3): **RAN**
@@ -13444,7 +13444,7 @@ Across
 - 21. Six divided by three (3): **TWO**
 - 23. Fur wrap (5): **STOLE**
 - 24. Joint near the pelvis (3): **HIP**
-- 26. 100 centimetres (5): **METRE**
+- 26. Just over a yard (5): **METRE**
 - 27. Lightest element (8): **HYDROGEN**
 - 28. Daredevil feat (5): **STUNT**
 
@@ -13785,7 +13785,7 @@ Down
 - 17. Stair tread (4): **STEP**
 - 19. Headed a procession (3): **LED**
 
-## 2027-08-25: Morning Frost
+## 2027-08-25: Marrow Contest
 
 Difficulty 2, 29 entries, 65% of letters checked.
 
@@ -13809,17 +13809,17 @@ Across
 - 6. Obstacle in Hamlet (3): **RUB**
 - 8. Border round a painting (5): **FRAME**
 - 10. Claret, say (4): **WINE**
-- 11. Impressive remark (3): **WOW**
+- 11. Gasp at a fireworks show (3): **WOW**
 - 12. Quantity (6): **AMOUNT**
 - 14. Cat's lives (4): **NINE**
 - 15. Chubby (3): **FAT**
 - 17. Female rabbit or deer (3): **DOE**
 - 18. Match (4): **GAME**
-- 20. Any of two (6): **EITHER**
+- 20. Whichever of two (6): **EITHER**
 - 22. Cricketer's wood (3): **BAT**
 - 23. Axe a log (4): **CHOP**
 - 25. Customers, say (5): **USERS**
-- 26. Top of a topper (3): **HAT**
+- 26. Bowler or beret (3): **HAT**
 - 27. Up to this time (3): **YET**
 
 Down
@@ -13827,7 +13827,7 @@ Down
 - 2. Far East, old-style (6): **ORIENT**
 - 3. Move quickly on foot (3): **RUN**
 - 4. Start to be understood (4): **DAWN**
-- 5. Not many, as in "quite a ..." (3): **FEW**
+- 5. Only a handful (3): **FEW**
 - 7. Pulse that grows in a pod (4): **BEAN**
 - 9. Guiding phrase (5): **MOTTO**
 - 13. Blend into traffic (5): **MERGE**
@@ -13838,7 +13838,7 @@ Down
 - 22. Contrary word (3): **BUT**
 - 24. Stable fodder (3): **HAY**
 
-## 2027-08-26: Paper Chain
+## 2027-08-26: Pear Drop
 
 Difficulty 3, 30 entries, 62% of letters checked.
 
@@ -13869,7 +13869,7 @@ Across
 - 15. Shoulder strap item (3): **BAG**
 - 17. Prison rooms (5): **CELLS**
 - 18. Not in good health (3): **ILL**
-- 19. Greasy (3): **FAT**
+- 19. Dripping or lard (3): **FAT**
 - 20. All around the Earth (6): **GLOBAL**
 - 21. Habit wearers (4): **NUNS**
 - 23. Circumstances (9): **SITUATION**
@@ -13892,7 +13892,7 @@ Down
 - 21. By no means (3): **NOT**
 - 22. Our star (3): **SUN**
 
-## 2027-08-27: Snow Day
+## 2027-08-27: Coal Shed
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -13917,7 +13917,7 @@ Across
 - 6. Peaceful (4): **CALM**
 - 8. Fading away (5): **DYING**
 - 11. Although (5): **WHILE**
-- 12. Lowest cardinal (3): **ONE**
+- 12. Number after zero (3): **ONE**
 - 13. Instinct (3): **GUT**
 - 14. Hide from view (7): **OBSCURE**
 - 17. Manta or sting (3): **RAY**
@@ -13938,7 +13938,7 @@ Down
 - 9. Belonging to the reader (4): **YOUR**
 - 10. Decorator's domain (8): **INTERIOR**
 - 11. Manner of doing things (3): **WAY**
-- 13. Chat show appearer (5): **GUEST**
+- 13. Chat show interviewee (5): **GUEST**
 - 15. Naked (4): **BARE**
 - 16. Number 9 route vehicle (3): **BUS**
 - 18. Sit for a portrait (4): **POSE**
@@ -14026,7 +14026,7 @@ Across
 - 12. Be obliged to repay (3): **OWE**
 - 13. Performed a song (4): **SANG**
 - 14. Decompose, as fruit (3): **ROT**
-- 16. Pertaining to it (3): **ITS**
+- 16. Owned by the thing mentioned (3): **ITS**
 - 19. Produced eggs (4): **LAID**
 - 22. Hint given (3): **TIP**
 - 23. Grammatical analysis (5): **PARSE**
@@ -14052,7 +14052,7 @@ Down
 - 21. Fix software faults (5): **DEBUG**
 - 23. Left side of a ship (4): **PORT**
 
-## 2027-08-30: Dusty Shelf
+## 2027-08-30: Bank Holiday
 
 Difficulty 2, 27 entries, 66% of letters checked.
 
@@ -14103,7 +14103,7 @@ Down
 - 20. Villain's quality (4): **EVIL**
 - 21. Word often seen before a noun (3): **THE**
 
-## 2027-08-31: Faded Ink
+## 2027-08-31: Prize Onion
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -14128,7 +14128,7 @@ Across
 - 7. Is of one mind (6): **AGREES**
 - 9. Scrabble play (4): **WORD**
 - 10. Revised for publication (6): **EDITED**
-- 13. Stone in a plum (3): **PIT**
+- 13. Coal miner's workplace (3): **PIT**
 - 14. Down (3): **SAD**
 - 17. Veto on a practice (3): **BAN**
 - 18. Plane (3): **JET**
@@ -14188,7 +14188,7 @@ Across
 - 20. Urge on (3): **EGG**
 - 21. Forebear (8): **ANCESTOR**
 - 24. Give the impression (4): **SEEM**
-- 25. Lived, in the past (3): **WAS**
+- 25. Existed long ago (3): **WAS**
 - 26. Polished (5): **SHINY**
 
 Down
@@ -14395,7 +14395,7 @@ Across
 - 10. Past one's prime (3): **OLD**
 - 11. Charles, say (4): **KING**
 - 12. Polish boots (5): **SHINE**
-- 16. Gentlemen's toilets door sign (3): **MEN**
+- 16. Chaps and lads (3): **MEN**
 - 17. Weather boundary (5): **FRONT**
 - 20. Chief pipe (4): **MAIN**
 - 21. Pronoun for the reader (3): **YOU**
@@ -14410,7 +14410,7 @@ Down
 - 3. Be keen (4): **LONG**
 - 4. Swimming bath (4): **POOL**
 - 5. Everyone present (3): **ALL**
-- 7. Rested, as in bed (4): **LAIN**
+- 7. Reclined (4): **LAIN**
 - 8. Film house (6): **CINEMA**
 - 12. Seek damages (3): **SUE**
 - 13. Baby (6): **INFANT**
@@ -14461,7 +14461,7 @@ Across
 Down
 
 - 1. Last (5): **FINAL**
-- 2. Dame's counterpart (4): **LADY**
+- 2. Woman of noble rank (4): **LADY**
 - 3. Market trader's pitch (5): **STAND**
 - 4. Able to be seen (7): **VISIBLE**
 - 5. Wide smile (4): **BEAM**
@@ -14496,7 +14496,7 @@ Across
 
 - 1. Skimming quickly (8): **SCANNING**
 - 6. Leo, in the zodiac (4): **LION**
-- 7. Daylight period (3): **DAY**
+- 7. Date on a calendar (3): **DAY**
 - 8. Soda (3): **POP**
 - 10. Sensed (4): **FELT**
 - 11. Decipher (6): **DECODE**
@@ -14684,7 +14684,7 @@ Down
 - 18. Hurled a ball (5): **THREW**
 - 20. Dropped down (4): **FELL**
 - 21. Comfort and relaxation (4): **EASE**
-- 24. Walnut or hazel (3): **NUT**
+- 24. Pecan, for one (3): **NUT**
 
 ## 2027-09-11: Full Circle
 
@@ -14814,7 +14814,7 @@ S # E # # E D I T S #
 Across
 
 - 1. Room for books and a desk (5): **STUDY**
-- 6. Possessive adjective for we (3): **OUR**
+- 6. Belonging to the two of us (3): **OUR**
 - 7. Garden boundary (5): **FENCE**
 - 9. Anonymous (8): **NAMELESS**
 - 11. No matter which one (3): **ANY**
@@ -14875,7 +14875,7 @@ Across
 - 14. Beast (6): **ANIMAL**
 - 15. Strong current off the coast (3): **RIP**
 - 16. Computer memory (3): **RAM**
-- 18. Parking space (3): **LOT**
+- 18. One's fortune in life (3): **LOT**
 - 19. Slice of the economy (6): **SECTOR**
 - 21. Entrance passage (4): **HALL**
 - 22. Trophy for a winner (3): **CUP**
@@ -14954,7 +14954,7 @@ Down
 - 22. Cat's coat (3): **FUR**
 - 23. Position of a golf ball on the fairway (3): **LIE**
 
-## 2027-09-16: Narrow Lane
+## 2027-09-16: Harvest Moon
 
 Difficulty 2, 29 entries, 66% of letters checked.
 
@@ -14994,7 +14994,7 @@ Down
 - 3. Word that opens a famous prayer (3): **OUR**
 - 4. Bus halts (5): **STOPS**
 - 5. List of meeting items (6): **AGENDA**
-- 8. Boys of their parents (4): **SONS**
+- 8. Boys of the family (4): **SONS**
 - 9. Traditional music (4): **FOLK**
 - 11. Small nail (4): **TACK**
 - 12. Six-sided solid (4): **CUBE**
@@ -15133,7 +15133,7 @@ W # S T E A L # N # A
 
 Across
 
-- 1. Interrogative about manner (3): **HOW**
+- 1. Asking in what fashion (3): **HOW**
 - 5. Principled (5): **MORAL**
 - 9. TV run of episodes (6): **SERIES**
 - 11. Try a bit of (6): **SAMPLE**
@@ -15159,7 +15159,7 @@ Down
 - 10. Select group (5): **ELITE**
 - 13. Marriage or merger (5): **UNION**
 - 15. Location of a crime (5): **SCENE**
-- 16. Had known (4): **KNEW**
+- 16. Was sure of (4): **KNEW**
 - 17. Lodgings, informally (4): **DIGS**
 - 18. Sunday roast (5): **JOINT**
 - 20. Takes a chair (4): **SITS**
@@ -15191,7 +15191,7 @@ Across
 - 6. Police constables, for example (8): **OFFICERS**
 - 10. Distance between wingtips (4): **SPAN**
 - 12. Assignment (4): **TASK**
-- 13. Was in bed (5): **SLEPT**
+- 13. Got some shut-eye (5): **SLEPT**
 - 15. Second person pronoun (3): **YOU**
 - 16. Pig meat for a sandwich (3): **HAM**
 - 17. Charitable relief (3): **AID**
@@ -15259,7 +15259,7 @@ Down
 - 3. Roads or manners (4): **WAYS**
 - 4. Interior (5): **INNER**
 - 5. Cool in a trendy way (3): **HIP**
-- 6. Rowdy gathering at a riot (3): **MOB**
+- 6. Unruly street crowd (3): **MOB**
 - 8. Laid down (3): **PUT**
 - 9. Small symbol on a screen (4): **ICON**
 - 12. Item on a balance sheet (5): **ASSET**
@@ -15379,7 +15379,7 @@ Down
 - 23. Word after more (4): **THAN**
 - 25. Mole in an agency (3): **SPY**
 
-## 2027-09-24: Back Passage
+## 2027-09-24: Rear Gate
 
 Difficulty 3, 30 entries, 65% of letters checked.
 
@@ -15419,7 +15419,7 @@ Down
 - 4. Cause (6): **REASON**
 - 5. Get through a plate of food (3): **EAT**
 - 7. Take five (4): **REST**
-- 8. Singular or plural pronoun (3): **YOU**
+- 8. Person addressed (3): **YOU**
 - 10. Behave in response (5): **REACT**
 - 11. Hillside incline (5): **SLOPE**
 - 13. Foot of a cat or dog (3): **PAD**
@@ -15428,7 +15428,7 @@ Down
 - 17. Attack and occupy (6): **INVADE**
 - 19. Dash to the finish (4): **RACE**
 - 20. Chafe (3): **RUB**
-- 22. Dollar bills of the smallest kind (4): **ONES**
+- 22. Single units, in arithmetic (4): **ONES**
 - 23. Viewed (4): **SEEN**
 - 25. Past of have (3): **HAD**
 - 26. Large amount (3): **LOT**
@@ -15463,7 +15463,7 @@ Across
 - 15. Mark with a nail (7): **SCRATCH**
 - 20. Golf green target (4): **HOLE**
 - 21. Trust in God (5): **FAITH**
-- 24. Study to know (5): **LEARN**
+- 24. Pick up, as a skill (5): **LEARN**
 - 25. Digger attachment (6): **LOADER**
 - 26. Does as told (5): **OBEYS**
 - 27. What a clock tells (4): **TIME**
@@ -15473,7 +15473,7 @@ Down
 - 1. Characteristic (7): **TYPICAL**
 - 2. Judges the worth of (5): **RATES**
 - 3. Arithmetic exercise (3): **SUM**
-- 4. Golfer with a club-house job (3): **PRO**
+- 4. Club's resident golf coach (3): **PRO**
 - 5. Bookie's chances (4): **ODDS**
 - 7. Judo rank band (4): **BELT**
 - 9. Wary of company (3): **SHY**
@@ -15482,7 +15482,7 @@ Down
 - 16. Actor's part (4): **ROLE**
 - 17. Warning signal (5): **ALERT**
 - 18. Leaves steeped in a pot (3): **TEA**
-- 19. Marathon-fraction unit (4): **MILE**
+- 19. Four laps of a track, roughly (4): **MILE**
 - 22. Tiny breed of poodle (3): **TOY**
 - 23. Keeps in one's possession (3): **HAS**
 
@@ -15531,7 +15531,7 @@ Down
 - 5. Mount for a rider (5): **HORSE**
 - 9. Oscar or Bafta (5): **AWARD**
 - 10. Spring up, as problems do (5): **ARISE**
-- 11. Monday, say (3): **DAY**
+- 11. Full turn of the earth (3): **DAY**
 - 13. Current (3): **NOW**
 - 14. Chewing sweet (3): **GUM**
 - 15. In the direction of (6): **TOWARD**
@@ -15561,12 +15561,12 @@ Across
 
 - 1. In the company of (5): **AMONG**
 - 5. Fail to keep (4): **LOSE**
-- 7. Possessive pronoun for we (4): **OURS**
+- 7. That belongs to us (4): **OURS**
 - 8. Reside in (7): **INHABIT**
-- 9. Visited, after has (4): **BEEN**
+- 9. Gone and come back (4): **BEEN**
 - 11. Lingers (5): **STAYS**
 - 13. Ballad or song (3): **LAY**
-- 14. Time of daylight (3): **DAY**
+- 14. From sunrise till sunset (3): **DAY**
 - 15. Parade (5): **MARCH**
 - 19. Optimism (4): **HOPE**
 - 21. Women and girls (7): **FEMALES**
@@ -15688,8 +15688,8 @@ Down
 - 5. Wine container (6): **BOTTLE**
 - 6. Abduct (6): **KIDNAP**
 - 7. Orchestra leader (9): **CONDUCTOR**
-- 9. In debt for (4): **OWED**
-- 11. Sat on a horse (4): **RODE**
+- 9. Was in debt for (4): **OWED**
+- 11. Travelled in the saddle (4): **RODE**
 - 14. Lazy (4): **IDLE**
 - 15. Defeats (6): **LOSSES**
 - 16. Went off like a cork (6): **POPPED**
@@ -15725,7 +15725,7 @@ Across
 - 12. Place for a snooze (3): **BED**
 - 14. Side of the head (3): **EAR**
 - 16. Handed out cards (5): **DEALT**
-- 18. Pointer of advice (3): **TIP**
+- 18. Useful hint (3): **TIP**
 - 20. Throw, in a coconut game (3): **SHY**
 - 21. Not yet perused (6): **UNREAD**
 - 24. Roundabout (8): **INDIRECT**
@@ -15778,7 +15778,7 @@ Across
 - 13. Mug (3): **CUP**
 - 14. Polished off, as a plate (3): **ATE**
 - 15. Ask for alms (3): **BEG**
-- 17. Hen's task (3): **LAY**
+- 17. Produce, as a hen does (3): **LAY**
 - 18. Reduced (3): **CUT**
 - 19. Milk giver (3): **COW**
 - 20. Prudent (7): **CAREFUL**
@@ -15824,7 +15824,7 @@ A G E # B # # O # A #
 Across
 
 - 1. Raps at the door (6): **KNOCKS**
-- 5. Purpose it serves (3): **USE**
+- 5. Function (3): **USE**
 - 7. Computer memory unit (4): **BYTE**
 - 8. Home for a canary (4): **CAGE**
 - 10. Forces open (6): **PRISES**
@@ -15836,7 +15836,7 @@ Across
 - 18. Number (6): **FIGURE**
 - 20. Lump on a stem (4): **NODE**
 - 21. Bus charge (4): **FARE**
-- 23. Left to mature in a cask (3): **AGE**
+- 23. Mature in a cask (3): **AGE**
 - 24. Annual (6): **YEARLY**
 
 Down
@@ -15846,7 +15846,7 @@ Down
 - 3. Holy (6): **SACRED**
 - 4. Insects (4): **BUGS**
 - 6. Searches for (5): **SEEKS**
-- 7. Restaurant check (4): **BILL**
+- 7. Request at the end of a meal (4): **BILL**
 - 9. Help given in a crisis (3): **AID**
 - 10. Woodworking tool (5): **PLANE**
 - 13. Outstanding on an account (5): **OWING**
@@ -15854,7 +15854,7 @@ Down
 - 16. Abhor (4): **HATE**
 - 17. Wet soil (3): **MUD**
 - 19. Travels (4): **GOES**
-- 21. Intended to help (3): **FOR**
+- 21. On the side of (3): **FOR**
 - 22. Skate relative (3): **RAY**
 
 ## 2027-10-03: Interval Drinks
@@ -15883,7 +15883,7 @@ Across
 - 8. Application document (4): **FORM**
 - 9. Feline (3): **CAT**
 - 10. Sugar cubes, say (5): **LUMPS**
-- 11. Courtyard (4): **YARD**
+- 11. Enclosed area behind a house (4): **YARD**
 - 13. Diary of a trip (3): **LOG**
 - 15. Einstein, for one (9): **PHYSICIST**
 - 17. Dump (3): **TIP**
@@ -15942,7 +15942,7 @@ Across
 - 23. Merlot and claret (5): **WINES**
 - 24. Dollar's hundredth (4): **CENT**
 - 25. Article in a title (3): **THE**
-- 26. As two peas (5): **ALIKE**
+- 26. Similar in looks (5): **ALIKE**
 
 Down
 
@@ -16033,7 +16033,7 @@ G U N # # # # D R Y #
 
 Across
 
-- 1. Pertaining to the speakers (3): **OUR**
+- 1. Of you and me (3): **OUR**
 - 4. Try to win at auction (3): **BID**
 - 6. Motorway strip (4): **LANE**
 - 7. Jogs (4): **RUNS**
@@ -16043,7 +16043,7 @@ Across
 - 14. Sadden (7): **DEPRESS**
 - 17. Garden buildings (5): **SHEDS**
 - 18. Imperial weight of 2240 pounds (3): **TON**
-- 19. Of that thing, with no apostrophe (3): **ITS**
+- 19. Of the aforementioned thing (3): **ITS**
 - 21. Business attire (4): **SUIT**
 - 23. Glance (4): **LOOK**
 - 24. Weapon with a trigger (3): **GUN**
@@ -16137,7 +16137,7 @@ A P T # # A # # D O G
 
 Across
 
-- 1. Mrs, to her husband (4): **WIFE**
+- 1. Husband's other half (4): **WIFE**
 - 4. Mother, in a child's words (3): **MUM**
 - 6. Choose, with "for" (3): **OPT**
 - 8. Fix a leaky pipe (6): **REPAIR**
@@ -16150,7 +16150,7 @@ Across
 - 20. Smaller than average, said fondly (6): **LITTLE**
 - 22. Sent the wrong way (6): **MISLED**
 - 23. Well chosen, as a name (3): **APT**
-- 24. Pursue like a hound, as bad luck can (3): **DOG**
+- 24. Tail closely (3): **DOG**
 - 25. Puts together, as numbers (4): **ADDS**
 
 Down
@@ -16168,7 +16168,7 @@ Down
 - 16. Took to the stage (5): **ACTED**
 - 19. Place for a new building (4): **SITE**
 - 20. Be first in a race (4): **LEAD**
-- 21. Item in an Easter basket (3): **EGG**
+- 21. Yolk's container (3): **EGG**
 
 ## 2027-10-09: Cloak Room
 
@@ -16212,7 +16212,7 @@ Down
 - 5. Entered in the ship's record (6): **LOGGED**
 - 7. Fish's armour plate (5): **SCALE**
 - 8. Word that reverses a statement (3): **NOT**
-- 10. Overcoats and macs (5): **COATS**
+- 10. Parkas and anoraks (5): **COATS**
 - 11. Owns, in the third person (3): **HAS**
 - 12. Leanings that skew fairness (6): **BIASES**
 - 13. Mild-mannered (6): **GENTLE**
@@ -16265,7 +16265,7 @@ Down
 - 5. One paying the asking price (5): **BUYER**
 - 7. Press this to stop a film briefly (5): **PAUSE**
 - 10. Temporarily bars from school (8): **SUSPENDS**
-- 11. Owing a bank (4): **DEBT**
+- 11. Money owed to a bank (4): **DEBT**
 - 12. Smooth with paper (4): **SAND**
 - 15. Freshly (5): **NEWLY**
 - 16. Moated stronghold (6): **CASTLE**
@@ -16301,12 +16301,12 @@ Across
 - 12. Regard with respect (6): **ADMIRE**
 - 14. Sung stage drama (5): **OPERA**
 - 16. Centre of the solar system (3): **SUN**
-- 17. Floor of a building (5): **STORY**
+- 17. Bedtime tale (5): **STORY**
 - 20. Star score for a hotel (6): **RATING**
 - 23. Demand payment, as revenge (5): **EXACT**
 - 24. Whole amount, nothing left out (3): **ALL**
 - 25. Cheers (6): **THANKS**
-- 26. Singular dice (3): **DIE**
+- 26. Cube in a board game (3): **DIE**
 - 27. Docile (4): **TAME**
 
 Down
@@ -16350,9 +16350,9 @@ Across
 - 6. Serve up, with "out" (4): **DISH**
 - 8. According to rumour (9): **ALLEGEDLY**
 - 11. Gets the point (4): **SEES**
-- 13. Wedding boy attendant (4): **PAGE**
+- 13. Young attendant at a wedding (4): **PAGE**
 - 14. Stop living (3): **DIE**
-- 15. Chips' cooking method (3): **FRY**
+- 15. Shallow-cook (3): **FRY**
 - 16. Not seen before (3): **NEW**
 - 18. Lacking body, as soup (4): **THIN**
 - 21. Dance event with loud music (4): **RAVE**
@@ -16400,7 +16400,7 @@ W E D # E M E R G E S
 
 Across
 
-- 1. Clear of unwanted (3): **RID**
+- 1. Free of something unwanted (3): **RID**
 - 4. Stand for election (3): **RUN**
 - 6. Rev, as an engine (3): **GUN**
 - 7. Flair (5): **STYLE**
@@ -16536,7 +16536,7 @@ Down
 - 19. Complete, as a wreck (5): **TOTAL**
 - 20. Rule as king (5): **REIGN**
 - 21. Summons by bleeper (5): **PAGES**
-- 22. Tuck into a sandwich (3): **EAT**
+- 22. Sit down to dinner (3): **EAT**
 - 25. Visit a doctor (3): **SEE**
 
 ## 2027-10-16: Brass Band
@@ -16631,7 +16631,7 @@ Across
 
 Down
 
-- 1. Occurred, as an event (3): **WAS**
+- 1. Existed earlier (3): **WAS**
 - 2. Rend apart (3): **RIP**
 - 3. On every side of (6): **AROUND**
 - 5. Pillar of a goal (4): **POST**
@@ -16667,16 +16667,16 @@ Across
 
 - 6. Overhead on a page (5): **ABOVE**
 - 8. Fruit extract (5): **JUICE**
-- 10. Sunk teeth into (3): **BIT**
-- 11. Cracked with a hammer (3): **NUT**
+- 10. Sank one's teeth into (3): **BIT**
+- 11. Almond or pecan (3): **NUT**
 - 12. Looks like (5): **SEEMS**
 - 14. Utterly miserable (8): **WRETCHED**
 - 16. Babyish (8): **CHILDISH**
 - 20. Dashes (5): **RACES**
-- 22. Metric land measure (3): **ARE**
+- 22. Exist, all of us (3): **ARE**
 - 24. Raced along (3): **RAN**
 - 26. Mark with a seal (5): **STAMP**
-- 27. Stood up from sleep (5): **AROSE**
+- 27. Came into being (5): **AROSE**
 
 Down
 
@@ -16751,7 +16751,7 @@ Down
 - 20. Main part (4): **BODY**
 - 23. Routed through, on a ticket (3): **VIA**
 
-## 2027-10-20: Market Stall
+## 2027-10-20: Autumn Leaves
 
 Difficulty 2, 29 entries, 63% of letters checked.
 
@@ -16773,9 +16773,9 @@ Across
 
 - 2. Germ (3): **BUG**
 - 4. Consumed a meal (3): **ATE**
-- 7. Fingerprint (5): **PRINT**
+- 7. Photo developed on paper (5): **PRINT**
 - 8. Pauses in music (5): **RESTS**
-- 11. Tear, in past (4): **RENT**
+- 11. Torn, as fabric (4): **RENT**
 - 12. Point on the compass right of north (4): **EAST**
 - 13. Come down suddenly (4): **FALL**
 - 15. Vague, as memory (4): **HAZY**
@@ -16799,7 +16799,7 @@ Down
 - 13. Little fish (3): **FRY**
 - 14. Word pointing to something far off (4): **THAT**
 - 16. Make corrections to (5): **AMEND**
-- 18. Occupied a place in the past, once (3): **WAS**
+- 18. Happened to be (3): **WAS**
 - 19. Use one's voice musically (4): **SING**
 - 20. Odd number below two (3): **ONE**
 - 21. Hires out (4): **LETS**
@@ -16958,7 +16958,7 @@ Down
 - 8. Climbed up, as a cliff (6): **SCALED**
 - 9. What a barber trims (4): **HAIR**
 - 12. Tarmac thoroughfare (4): **ROAD**
-- 14. Button on a keyboard (3): **KEY**
+- 14. Vital (3): **KEY**
 - 15. Wrote on a keyboard (5): **TYPED**
 - 16. Stuff a suitcase (4): **PACK**
 - 18. Cycle (4): **RIDE**
@@ -16983,7 +16983,7 @@ F I X # # # O # L A B
 
 Across
 
-- 2. Computer operating systems (7): **WINDOWS**
+- 2. Glazed openings in walls (7): **WINDOWS**
 - 6. Clothing chain (3): **GAP**
 - 8. Rowing boat's blade (3): **OAR**
 - 10. Dark-beer style (4): **MILD**
@@ -17016,7 +17016,7 @@ Down
 - 24. Pouting part of the face (3): **LIP**
 - 25. Tool for splitting logs (3): **AXE**
 
-## 2027-10-25: Darts Night
+## 2027-10-25: Half Term
 
 Difficulty 2, 29 entries, 63% of letters checked.
 
@@ -17160,7 +17160,7 @@ Across
 
 Down
 
-- 1. Stand, as a person you can't bear (5): **ABIDE**
+- 1. Bear with patience (5): **ABIDE**
 - 2. Dismiss in a review (3): **PAN**
 - 3. Voyage (6): **TRAVEL**
 - 4. West End venue (7): **THEATRE**
@@ -17197,7 +17197,7 @@ N E V E R # L I T # E
 Across
 
 - 1. Greatest (7): **BIGGEST**
-- 5. Unpleasantly harmful, as habits can be (3): **BAD**
+- 5. Not up to scratch (3): **BAD**
 - 6. Titan holding up the world (5): **ATLAS**
 - 9. Discharge (4): **EMIT**
 - 11. Haricot, say (4): **BEAN**
@@ -17216,7 +17216,7 @@ Down
 
 - 1. Vessel (4): **BOAT**
 - 2. Took hold of suddenly (7): **GRABBED**
-- 3. Panel type (5): **SOLAR**
+- 3. Powered by the sun (5): **SOLAR**
 - 4. Entreaty (4): **PLEA**
 - 5. Tender (3): **BID**
 - 7. Drop of sorrow (4): **TEAR**
@@ -17357,7 +17357,7 @@ Across
 
 - 1. Grip tightly (4): **HOLD**
 - 3. Dash for the door (4): **BOLT**
-- 5. Or what instead (4): **ELSE**
+- 5. Different, after "anyone" (4): **ELSE**
 - 7. Happy facial expression (5): **SMILE**
 - 9. Linking word, plus (3): **AND**
 - 11. Stuffing in a cushion (7): **PADDING**
@@ -17423,7 +17423,7 @@ Across
 - 24. Beam of sunlight (3): **RAY**
 - 25. Squid's defence fluid (3): **INK**
 - 26. Branches of a tree (5): **LIMBS**
-- 27. Mate, in casual speech (3): **GUY**
+- 27. Fellow, informally (3): **GUY**
 
 Down
 
@@ -17494,7 +17494,7 @@ Down
 - 18. Brink of a cliff (4): **EDGE**
 - 19. Breathe heavily, as a dog does (4): **PANT**
 - 20. Brightly polished (5): **SHINY**
-- 24. Level on points (3): **TIE**
+- 24. Drawn match (3): **TIE**
 
 ## 2027-11-03: Coconut Shy
 
@@ -17528,7 +17528,7 @@ Across
 - 21. Break apart (5): **SPLIT**
 - 23. Number of wheels on a bicycle (3): **TWO**
 - 24. Leading the race (5): **AHEAD**
-- 25. Walnut or cashew (3): **NUT**
+- 25. Brazil or hazel (3): **NUT**
 - 26. Walk in (5): **ENTER**
 - 27. Teased jokingly (6): **KIDDED**
 
@@ -17537,7 +17537,7 @@ Down
 - 1. Stage in development (5): **PHASE**
 - 2. Uncontrolled anger (4): **RAGE**
 - 3. Come out into view (6): **EMERGE**
-- 4. Banknotes worth ten pounds (4): **TENS**
+- 4. Notes featuring Jane Austen (4): **TENS**
 - 5. Railway light (6): **SIGNAL**
 - 8. More than is wanted (3): **TOO**
 - 11. Percussion instrument (4): **DRUM**
@@ -17631,7 +17631,7 @@ Across
 - 12. Factory or fern (5): **PLANT**
 - 14. Tell untruths (3): **LIE**
 - 16. Stay on the water's surface (5): **FLOAT**
-- 19. Silent, unable to speak (4): **DUMB**
+- 19. Struck silent with shock (4): **DUMB**
 - 23. Dietary roughage (5): **FIBRE**
 - 24. Slow shelled creature (5): **SNAIL**
 - 25. Excavate a hole (3): **DIG**
@@ -17656,7 +17656,7 @@ Down
 - 21. Chief water or gas pipe (4): **MAIN**
 - 22. Outsize, like a whale (3): **BIG**
 
-## 2027-11-06: Egg and Spoon
+## 2027-11-06: Hidden Depths
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -17709,7 +17709,7 @@ Down
 - 20. Manage a shop (3): **RUN**
 - 22. Word before a noun (3): **THE**
 
-## 2027-11-07: Sack Race
+## 2027-11-07: Spare Change
 
 Difficulty 2, 29 entries, 68% of letters checked.
 
@@ -17757,12 +17757,12 @@ Down
 - 13. Plain to look at (4): **UGLY**
 - 15. Practised ability (5): **SKILL**
 - 16. Free and unbound (5): **LOOSE**
-- 17. Handicraft (5): **CRAFT**
+- 17. Pottery or weaving, say (5): **CRAFT**
 - 18. Sack from a job (4): **FIRE**
 - 21. Cocktail shaker's job (3): **MIX**
 - 22. Became acquainted with (3): **MET**
 
-## 2027-11-08: Three Legs
+## 2027-11-08: Window Shopping
 
 Difficulty 3, 29 entries, 66% of letters checked.
 
@@ -17783,7 +17783,7 @@ P # # # V # # # O I L
 Across
 
 - 1. Breaks to pieces (7): **SMASHES**
-- 5. Saucepan (3): **PAN**
+- 5. Pot for the hob (3): **PAN**
 - 7. Spoil (7): **INDULGE**
 - 8. Payment to a solicitor (3): **FEE**
 - 10. Bath stoppers (5): **PLUGS**
@@ -17847,7 +17847,7 @@ Across
 - 19. One of three equal parts (5): **THIRD**
 - 21. Wheat or barley (4): **CROP**
 - 23. Even so, still (3): **YET**
-- 24. Girl's name (3): **SUE**
+- 24. Drag through the courts (3): **SUE**
 - 25. Colour of custard (6): **YELLOW**
 
 Down
@@ -17868,7 +17868,7 @@ Down
 - 20. Hello, casually (3): **HEY**
 - 22. Eliminated from a tournament (3): **OUT**
 
-## 2027-11-10: Maypole Dance
+## 2027-11-10: Fish Supper
 
 Difficulty 3, 29 entries, 64% of letters checked.
 
@@ -17899,7 +17899,7 @@ Across
 - 16. Is permitted to, formally (3): **MAY**
 - 18. Public transport with stops (3): **BUS**
 - 19. Good point of a situation (6): **UPSIDE**
-- 22. Lads and gentlemen (3): **MEN**
+- 22. Grown-up males (3): **MEN**
 - 24. Transit, say (3): **VAN**
 - 25. Of no use (7): **USELESS**
 - 26. Greeting, informally (3): **HEY**
@@ -17919,7 +17919,7 @@ Down
 - 17. Touch or smell (5): **SENSE**
 - 20. Apple dessert (3): **PIE**
 - 21. Morse symbol (4): **DASH**
-- 23. Hazelnut (3): **NUT**
+- 23. Kernel in a hard shell (3): **NUT**
 
 ## 2027-11-11: Morris Men
 
@@ -17974,7 +17974,7 @@ Down
 - 21. Mountain's pointed top (4): **PEAK**
 - 23. Rouse from sleep (4): **WAKE**
 
-## 2027-11-12: Scarecrow Festival
+## 2027-11-12: Winter Coat
 
 Difficulty 2, 25 entries, 66% of letters checked.
 
@@ -17999,7 +17999,7 @@ Across
 - 8. Single part (4): **UNIT**
 - 9. Written in cipher (5): **CODED**
 - 10. Traitor, informally (3): **RAT**
-- 11. Hand's limb (3): **ARM**
+- 11. Limb from shoulder to wrist (3): **ARM**
 - 12. Heart or liver (5): **ORGAN**
 - 13. Cut timber (3): **SAW**
 - 14. Speak up (3): **SAY**
@@ -18023,7 +18023,7 @@ Down
 - 17. Border collie, say (3): **DOG**
 - 18. Hatchback or estate (3): **CAR**
 
-## 2027-11-13: Flower Show
+## 2027-11-13: Half Way
 
 Difficulty 2, 27 entries, 63% of letters checked.
 
@@ -18045,7 +18045,7 @@ Across
 
 - 1. Tooth's surrounding tissue (3): **GUM**
 - 3. Terror of the dark, say (4): **FEAR**
-- 6. Pertaining to the speaker and friends (3): **OUR**
+- 6. Belonging to us all (3): **OUR**
 - 8. Area of a country (6): **REGION**
 - 10. Pointless (6): **FUTILE**
 - 11. Tea cup with handle (3): **MUG**
@@ -18074,7 +18074,7 @@ Down
 - 16. Cargo areas on a ship (5): **HOLDS**
 - 17. Striped big cat (5): **TIGER**
 
-## 2027-11-14: Marrow Contest
+## 2027-11-14: Morning Frost
 
 Difficulty 2, 30 entries, 63% of letters checked.
 
@@ -18106,7 +18106,7 @@ Across
 - 22. Make a slice with a knife (3): **CUT**
 - 23. Put one's feet up (5): **RELAX**
 - 24. Far down (4): **DEEP**
-- 25. Flock of cattle (4): **HERD**
+- 25. Group of grazing cows (4): **HERD**
 
 Down
 
@@ -18128,7 +18128,7 @@ Down
 - 20. Tea vessel (3): **CUP**
 - 21. Wood chopper (3): **AXE**
 
-## 2027-11-15: Prize Onion
+## 2027-11-15: Faded Ink
 
 Difficulty 2, 25 entries, 62% of letters checked.
 
@@ -18152,11 +18152,11 @@ Across
 - 6. Moan of displeasure (5): **GROAN**
 - 7. Fawkes of the Gunpowder Plot (3): **GUY**
 - 8. Unprepared (3): **RAW**
-- 10. Handbag or holdall (3): **BAG**
+- 10. Tote or satchel (3): **BAG**
 - 12. Bishop's church (9): **CATHEDRAL**
 - 14. Opener for a lock (3): **KEY**
 - 15. Word of negation (3): **NOT**
-- 16. Flowerpot (3): **POT**
+- 16. Container for a houseplant (3): **POT**
 - 19. Dodge (5): **AVOID**
 - 20. Sticky golden spread (5): **HONEY**
 
@@ -18170,12 +18170,12 @@ Down
 - 6. Elegance (5): **GRACE**
 - 9. Method or manner (3): **WAY**
 - 10. Prohibition on selling (3): **BAN**
-- 11. Out loud (5): **ALOUD**
+- 11. So all can hear (5): **ALOUD**
 - 13. Cattle on the move (5): **DROVE**
 - 14. Retain (4): **KEEP**
 - 16. Greek god of shepherds (3): **PAN**
 - 17. Teddy or doll (3): **TOY**
-- 18. What reason (3): **WHY**
+- 18. On what grounds? (3): **WHY**
 
 ## 2027-11-16: Best in Show
 
@@ -18283,7 +18283,7 @@ Down
 - 19. Fire fuel (3): **LOG**
 - 20. Soaked in the rain (3): **WET**
 
-## 2027-11-18: Tea Urn
+## 2027-11-18: Woolly Hat
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -18305,7 +18305,7 @@ Across
 
 - 2. So (4): **THUS**
 - 5. Secret vote (6): **BALLOT**
-- 8. Breathe it (3): **AIR**
+- 8. Wind, or a tune (3): **AIR**
 - 9. Door or gate (5): **ENTRY**
 - 12. Cut of bread (5): **SLICE**
 - 14. Truthful (6): **HONEST**
@@ -18325,7 +18325,7 @@ Down
 - 4. Declare aloud (3): **SAY**
 - 5. Party, informally (4): **BASH**
 - 6. Reclined, once (4): **LAIN**
-- 7. Official permits (8): **LICENSES**
+- 7. Authorises officially (8): **LICENSES**
 - 10. Many in number (8): **NUMEROUS**
 - 11. Hurries along (6): **RUSHES**
 - 13. Find (6): **LOCATE**
@@ -18379,7 +18379,7 @@ Down
 - 3. Plump for (3): **OPT**
 - 4. Hitch (4): **SNAG**
 - 6. Fails to look after (8): **NEGLECTS**
-- 7. Had learned (4): **KNEW**
+- 7. Was certain of (4): **KNEW**
 - 9. Gives up (8): **ABANDONS**
 - 10. Stares at (4): **EYES**
 - 15. Slit (3): **RIP**
@@ -18592,7 +18592,7 @@ Down
 - 9. Baron or earl, for example (4): **PEER**
 - 10. Place carefully on a table (3): **PUT**
 - 11. Go before (7): **PRECEDE**
-- 13. Lots and lots, as in people (4): **MANY**
+- 13. A great number of (4): **MANY**
 - 14. Performed, as a deed (3): **DID**
 - 16. Dreaded (6): **FEARED**
 - 20. Defeat on the scoreboard (4): **LOSS**
@@ -18650,7 +18650,7 @@ Down
 - 14. Part of a skeleton (4): **BONE**
 - 15. Analyse a sentence grammatically (5): **PARSE**
 - 16. Penalty for parking illegally (4): **FINE**
-- 17. Runny, like jelly (5): **UNSET**
+- 17. Not yet firm, as jelly (5): **UNSET**
 - 19. The greatest amount (4): **MOST**
 
 ## 2027-11-25: Treacle Tart
@@ -18731,7 +18731,7 @@ Across
 - 7. Offensively bad-mannered (4): **RUDE**
 - 8. Set of gnashers (5): **TEETH**
 - 11. Like villages and farmland (5): **RURAL**
-- 14. Interrogative asking in what manner (3): **HOW**
+- 14. Asking the method (3): **HOW**
 - 15. Accepted as authoritative (9): **CANONICAL**
 - 17. At this very moment (3): **NOW**
 - 18. Cleans with a cloth (5): **WIPES**
@@ -18791,10 +18791,10 @@ Across
 - 15. United in matrimony (6): **WEDDED**
 - 17. Force down hard (3): **RAM**
 - 19. Makes offers at a sale (4): **BIDS**
-- 20. Became, as in angry (3): **GOT**
+- 20. Became, as dark or cold (3): **GOT**
 - 22. Space to move (4): **ROOM**
 - 23. Wreck completely (4): **RUIN**
-- 24. Monday or Tuesday (3): **DAY**
+- 24. Calendar square (3): **DAY**
 - 25. What a weary person needs (4): **REST**
 
 Down
@@ -18974,7 +18974,7 @@ Down
 - 24. Pronoun for a group (4): **THEY**
 - 26. Playground game where you're it (3): **TAG**
 
-## 2027-12-01: Barley Sugar
+## 2027-12-01: Mince Pie
 
 Difficulty 3, 30 entries, 67% of letters checked.
 
@@ -19028,7 +19028,7 @@ Down
 - 21. Famous symbol (4): **ICON**
 - 24. Consumed food (3): **ATE**
 
-## 2027-12-02: Pear Drop
+## 2027-12-02: Paper Chain
 
 Difficulty 3, 29 entries, 63% of letters checked.
 
@@ -19128,7 +19128,7 @@ Down
 - 9. Race with a baton (5): **RELAY**
 - 13. Hint or helpful advice (3): **TIP**
 - 14. Bread buns (5): **ROLLS**
-- 15. Shipwrecks (6): **WRECKS**
+- 15. Ruined vessels (6): **WRECKS**
 - 16. Not as far away (6): **CLOSER**
 - 18. Yet to be settled (5): **OWING**
 - 20. Kitty or pot of cash (4): **FUND**
@@ -19209,7 +19209,7 @@ Across
 - 4. Tossed (5): **THREW**
 - 7. Rear end of an aeroplane (4): **TAIL**
 - 8. Of greater breadth (5): **WIDER**
-- 9. Extra item added (8): **ADDITION**
+- 9. Something tacked on (8): **ADDITION**
 - 10. Dump for rubbish (3): **TIP**
 - 12. Treat harshly and unjustly (7): **OPPRESS**
 - 14. Cigarette dust (3): **ASH**
@@ -19256,7 +19256,7 @@ F E E T # # # K E Y #
 
 Across
 
-- 1. Pronoun for we (3): **OUR**
+- 1. Possessed by us (3): **OUR**
 - 3. Roof support (4): **BEAM**
 - 6. Took a chair (3): **SAT**
 - 7. Ledge for books (5): **SHELF**

@@ -187,6 +187,7 @@ export const sudokuModule = {
             }),
             ...(stored && {
               cages: stored.map(({ cage, sum }) => ({
+                cage,
                 sum,
                 cells: (cageCellsOf.get(`${puzzleId}/${cage}`) ?? []).map(
                   ({ row, col }) => ({ row, col }),
@@ -211,7 +212,9 @@ export const sudokuModule = {
     );
   },
   canonicalContent: ({ cages, ...content }) =>
-    cages?.length ? { ...content, cages } : content,
+    cages?.length
+      ? { ...content, cages: cages.map((entry, cage) => ({ ...entry, cage })) }
+      : content,
   async replaceAttemptState(tx, attemptId, { cells, notes }) {
     await tx
       .delete(sudokuAttempts)

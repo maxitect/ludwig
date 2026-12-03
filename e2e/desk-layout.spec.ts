@@ -18,7 +18,7 @@ async function holdScene(page: Page) {
     } as typeof original;
   });
   await page.route("**/_next/static/**/*.js", async (route) => {
-    const response = await route.fetch();
+    const response = await route.fetch({ maxRetries: 2 });
     if ((await response.text()).includes(THREE_MARKER)) return;
     await route.fulfill({ response });
   });

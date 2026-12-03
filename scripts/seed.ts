@@ -28,6 +28,7 @@ import {
   loadContentFiles,
   resolveCliOptions,
 } from "./content-files";
+import { findUnchanged } from "./seed-unchanged";
 import { seedBookTexts } from "./seed-book-texts";
 import { loadDeskContent, seedCaseFiles, seedLocks } from "./seed-desk";
 import { seedPictogramGlyphs } from "./seed-pictogram-glyphs";
@@ -38,7 +39,12 @@ import { seedWords } from "./seed-words";
 type Db = typeof appDb;
 type Lookups = Pick<typeof defaultLookups, "categories" | "types" | "volumes">;
 
-export type SeedCounts = { inserted: number; updated: number; removed: number };
+export type SeedCounts = {
+  inserted: number;
+  updated: number;
+  skipped: number;
+  removed: number;
+};
 
 export type PendingRemoval = { typeKey: string; slug: string; attempts: number };
 export type ConfirmRemoval = (pending: PendingRemoval[]) => boolean | Promise<boolean>;
@@ -181,14 +187,20 @@ export async function seed({
   const types: Record<string, SeedCounts> = Object.fromEntries(
     Object.keys(registry).map((key) => [
       key,
-      { inserted: 0, updated: 0, removed: 0 },
+      { inserted: 0, updated: 0, skipped: 0, removed: 0 },
     ]),
   );
 
   const deskContent = await loadDeskContent(contentDir);
   if (!deskContent.failures.length) await seedCaseFiles(db, deskContent.desk);
   await moveAuthoredDailies(db, files);
-  for (const { typeKey, slug, file, meta, content } of files) {
+  const unchanged = await findUnchanged(db, registry, files);
+  for (const contentFile of files) {
+    const { typeKey, slug, file, meta, content } = contentFile;
+    if (unchanged.has(contentFile)) {
+      types[typeKey].skipped += 1;
+      continue;
+    }
     try {
       const { inserted } = await upsertPuzzle(db, registry, {
         typeKey,
@@ -363,7 +375,7 @@ async function main() {
     }
     for (const [typeKey, counts] of Object.entries(summary.types)) {
       console.log(
-        `${typeKey}: ${counts.inserted} inserted, ${counts.updated} updated, ${counts.removed} removed`,
+        `${typeKey}: ${counts.inserted} inserted, ${counts.updated} updated, ${counts.skipped} skipped, ${counts.removed} removed`,
       );
     }
     for (const failure of summary.failures) {

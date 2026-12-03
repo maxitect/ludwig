@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 import type { PuzzleTypeModule } from "../registry";
 import * as schema from "./schema";
 import { fixtureAttemptRows, fixtureItems, fixturePuzzles } from "./tables";
@@ -44,6 +46,38 @@ export const fixtureModule = {
     await tx
       .insert(fixtureItems)
       .values(content.items.map((item) => ({ ...item, puzzleId })));
+  },
+  async readContent(database) {
+    const [heads, items] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: fixturePuzzles.puzzleId,
+          note: fixturePuzzles.note,
+        })
+        .from(fixturePuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, fixturePuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: fixtureItems.puzzleId,
+          position: fixtureItems.position,
+          label: fixtureItems.label,
+        })
+        .from(fixtureItems),
+    ]);
+    const itemsOf = groupBy(items, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, note }) => [
+        slug,
+        {
+          note,
+          items: (itemsOf.get(puzzleId) ?? []).map(({ position, label }) => ({
+            position,
+            label,
+          })),
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, state) {
     await tx

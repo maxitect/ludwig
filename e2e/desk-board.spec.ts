@@ -171,7 +171,7 @@ test("the keyboard takes a card by focusing its link, browses with the arrows, p
   await page.waitForURL(`**/puzzles/anagram/${anagram.slug}`);
 });
 
-test("under sm the board's chunk loads after hydration and the desk's is never requested", async ({ page, request }) => {
+test("under sm no chunk is in the page's first scripts and the desk's is never requested", async ({ page, request }) => {
   await signUp(page, uniqueEmail("board-chunk"));
   const html = await (await page.request.get("/")).text();
   const scripts = [...new Set(html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[\w./-]+\.js/g))];
@@ -181,11 +181,19 @@ test("under sm the board's chunk loads after hydration and the desk's is never r
   }
   const seen = chunks(page);
   await page.goto("/");
-  await expect.poll(() => seen.board, { timeout: 45_000 }).toBeGreaterThan(0);
   await expect(
     page.getByRole("navigation", { name: "Recommended", exact: true }).getByRole("link").first(),
   ).toHaveAttribute("href", /^\/puzzles\//);
+  await page.waitForTimeout(2000);
   await expect(page.locator('[data-desk-scene="webgl"]')).toHaveCount(0);
+  expect(seen.desk).toBe(0);
+});
+
+test("under sm the board's chunk loads after hydration", { tag: "@visual" }, async ({ page }) => {
+  await signUp(page, uniqueEmail("board-chunk"));
+  const seen = chunks(page);
+  await page.goto("/");
+  await expect.poll(() => seen.board, { timeout: 45_000 }).toBeGreaterThan(0);
   expect(seen.desk).toBe(0);
 });
 

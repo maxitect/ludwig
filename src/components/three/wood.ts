@@ -22,7 +22,6 @@ import {
  */
 export const SPECIES = {
   walnut: { url: "/textures/wood/walnut.jpg", source: "ambientCG Wood026" },
-  birch: { url: "/textures/wood/birch.jpg", source: "ambientCG Wood022" },
 } as const;
 
 export type Species = keyof typeof SPECIES;
@@ -162,29 +161,35 @@ export function endGrain(long: Texture) {
   return texture;
 }
 
-let ramp: DataTexture | null = null;
+/**
+ * The wood ramp's bands by theme. On Ink the room is near black, so the walnut's shaded planes are lifted: the
+ * underside and the front stay apart from the dark wall and floor, and the top still reads brightest.
+ */
+const WOOD_BANDS = { paper: [50, 50, 120, 175, 255], ink: [80, 80, 160, 210, 255] } as const;
+const ramps = new Map<keyof typeof WOOD_BANDS, DataTexture>();
 
 /**
  * Hard bands for wood, one per plane under the frontal key light: underside, side, front, top. Three bands put the
  * front and the top in one tone; this ramp keeps four planes apart with no interpolation.
  */
-export function woodRamp() {
+export function woodRamp(theme: keyof typeof WOOD_BANDS = "paper") {
+  let ramp = ramps.get(theme);
   if (!ramp) {
-    ramp = new DataTexture(new Uint8Array([50, 50, 120, 175, 255]), 5, 1, RedFormat);
+    const bands = WOOD_BANDS[theme];
+    ramp = new DataTexture(new Uint8Array(bands), bands.length, 1, RedFormat);
     ramp.minFilter = NearestFilter;
     ramp.magFilter = NearestFilter;
     ramp.needsUpdate = true;
+    ramps.set(theme, ramp);
   }
   return ramp;
 }
 
 /** The long-grain and end-grain materials for one treatment: toon bands, smooth Lambert light, or the bare texture unlit; all under the ink line. */
-export function woodMaterials(long: Texture, end: Texture, treatment: Treatment): [Material, Material] {
+export function woodMaterials(long: Texture, end: Texture, treatment: Treatment, ink = false): [Material, Material] {
   if (treatment === "toon") {
-    return [
-      new MeshToonMaterial({ map: long, gradientMap: woodRamp() }),
-      new MeshToonMaterial({ map: end, gradientMap: woodRamp() }),
-    ];
+    const gradientMap = woodRamp(ink ? "ink" : "paper");
+    return [new MeshToonMaterial({ map: long, gradientMap }), new MeshToonMaterial({ map: end, gradientMap })];
   }
   if (treatment === "soft") return [new MeshLambertMaterial({ map: long }), new MeshLambertMaterial({ map: end })];
   return [new MeshBasicMaterial({ map: long }), new MeshBasicMaterial({ map: end })];

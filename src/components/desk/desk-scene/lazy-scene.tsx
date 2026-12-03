@@ -16,17 +16,20 @@ export class SceneBoundary extends Component<{ onError: () => void; children: Re
   }
 }
 
-/** Whether this browser can draw WebGL at all, asked before the scene's chunk is fetched. */
-function webgl() {
+/** Whether this browser can draw WebGL 2, which three.js needs, asked before the scene's chunk is fetched. */
+function webgl2() {
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+  const context = canvas.getContext("webgl2");
   context?.getExtension("WEBGL_lose_context")?.loseContext();
   return context !== null;
 }
 
+/** Why a scene gave way to the shelves, written to the hero's `data-desk-failed`. */
+export type SceneFailure = "webgl2" | "chunk" | "scene" | "context-lost";
+
 /**
- * Fetches a scene's chunk once `hero` is displayed (CSS decides that), 250 ms after it first is, and only if WebGL
- * works and `skip` is false. A chunk that fails, or no WebGL, marks the scene failed.
+ * Fetches a scene's chunk once `hero` is displayed (CSS decides that), 250 ms after it first is, and only if WebGL 2
+ * works and `skip` is false. A chunk that fails, or no WebGL 2, marks the scene failed with the reason.
  */
 export function useLazyScene<P>(
   hero: RefObject<HTMLElement | null>,
@@ -34,15 +37,15 @@ export function useLazyScene<P>(
   skip: boolean,
 ) {
   const [Scene, setScene] = useState<ComponentType<P> | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<SceneFailure | null>(null);
   useEffect(() => {
     const node = hero.current;
     if (skip || Scene || failed || !node) return;
     let current = true;
     let timer = 0;
     const start = () => {
-      if (!webgl()) {
-        setFailed(true);
+      if (!webgl2()) {
+        setFailed("webgl2");
         return;
       }
       return load().then(
@@ -50,7 +53,7 @@ export function useLazyScene<P>(
           if (current) setScene(() => module.default);
         },
         () => {
-          if (current) setFailed(true);
+          if (current) setFailed("chunk");
         },
       );
     };
@@ -68,6 +71,7 @@ export function useLazyScene<P>(
       window.clearTimeout(timer);
     };
   }, [hero, load, skip, Scene, failed]);
-  const markFailed = useCallback(() => setFailed(true), []);
-  return { Scene, failed, markFailed };
+  const sceneFailed = useCallback(() => setFailed("scene"), []);
+  const contextLost = useCallback(() => setFailed("context-lost"), []);
+  return { Scene, failed, sceneFailed, contextLost };
 }

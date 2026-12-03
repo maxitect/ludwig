@@ -13,7 +13,7 @@ import {
 } from "three";
 import { DESK, DRAWER_INSIDE, drawerAt, type DrawerDressing, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
 import { fovOf, FrontalRig, type Shot } from "@/components/three/frontal";
-import type { Palette } from "@/components/three/palette";
+import { isInk, type Palette } from "@/components/three/palette";
 import { Bishop, paperRamp, Pawn, Pencil, Scaled } from "@/components/three/props";
 import { KeyLight, Room, useWood } from "@/components/three/room";
 import { textureOf } from "@/components/three/rasterise";
@@ -76,10 +76,11 @@ const TOP = PLANES.topY;
 /**
  * The held hand (T214, measured): the front sheet at this share of the canvas, tilted and rolled, with up to three
  * sheets fanned behind it and those already leafed set aside one width to the left. 200 ms, ease-out, staggered.
+ * T222 sized it down so the hand and its fan sit inside the hero with margin from 1024 x 768 to 1440 x 900.
  */
 const HAND = {
-  share: 0.78,
-  lift: 0.03,
+  share: 0.54,
+  lift: 0.05,
   distance: 0.45,
   tilt: (8 * Math.PI) / 180,
   roll: (1.5 * Math.PI) / 180,
@@ -170,7 +171,8 @@ const noHit = () => null;
 
 /**
  * Where the piles, the Casebook and, while a pile is held, its front sheet and the sheets either side of it are on
- * screen, as fractions of the canvas (`key:x,y`, space-separated). Published when the scene comes to rest.
+ * screen, as fractions of the canvas (`key:x,y`, space-separated), with the held front sheet's bounds
+ * (`held:left,top,right,bottom`). Published when the scene comes to rest.
  */
 const anchorAt = (camera: PerspectiveCamera) => (key: string, point: Vector3) => {
   point.project(camera);
@@ -189,6 +191,18 @@ function anchorsOf(desk: Desk, hold: Hold, groups: Map<string, Group>, camera: P
       anchors.push(at(key, group.localToWorld(projected.set(x, 0, 0))));
     };
     sheet("front", front, 0);
+    const group = groups.get(`${hold.pile}:${front}`);
+    if (group?.visible) {
+      const xs: number[] = [];
+      const ys: number[] = [];
+      for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        group.localToWorld(projected.set((x * SHEET.width) / 2, 0, (z * SHEET.depth) / 2)).project(camera);
+        xs.push((projected.x + 1) / 2);
+        ys.push((1 - projected.y) / 2);
+      }
+      const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      anchors.push(`held:${box.map((v) => v.toFixed(3)).join(",")}`);
+    }
     sheet("next", front + 1, SHEET.width / 2 - 0.004);
     sheet("previous", front - 1, SHEET.width / 2 - 0.03);
   }
@@ -647,8 +661,7 @@ function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string
 }
 
 function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void }) {
-  const ink = palette.room.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
-  const wood = useWood(ink ? "birch" : "walnut");
+  const wood = useWood("walnut", "toon", isInk(palette));
   const art = useArt(desk, palette);
   const sharp = useSharp(desk, hold, palette, art?.faces);
   const invalidate = useThree((state) => state.invalidate);

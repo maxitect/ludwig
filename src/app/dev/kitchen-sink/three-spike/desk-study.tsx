@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CanvasTexture } from "three";
 import { DESK, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
 import { FrontalCanvas, type Shot } from "@/components/three/frontal";
-import type { Palette } from "@/components/three/palette";
+import { isInk, type Palette } from "@/components/three/palette";
 import { Bishop, Book, Pawn, paperRamp, Pencil, Scaled } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { KeyLight, Room, useWood } from "@/components/three/room";
@@ -77,7 +77,7 @@ export type DeskSettings = {
 };
 
 function Scene({ palette, settings, textures }: { palette: Palette; settings: DeskSettings; textures: CanvasTexture[] }) {
-  const wood = useWood(settings.species, settings.treatment);
+  const wood = useWood(settings.species, settings.treatment, isInk(palette));
   return (
     <>
       <KeyLight soft={settings.treatment === "soft"} />
@@ -131,13 +131,11 @@ export function DeskStudy() {
   const [pitch, setPitch] = useState<number>(40);
   const [lens, setLens] = useState<number>(50);
   const [view, setView] = useState<View>("desk");
-  const [species, setSpecies] = useState<Species | "auto">("auto");
   const [treatment, setTreatment] = useState<Treatment>("toon");
   const [drawer, setDrawer] = useState<"closed" | "open">("closed");
   const [props, setProps] = useState<"on" | "off">("on");
   const [stage, setStage] = useState(false);
   const [textures, setTextures] = useState<CanvasTexture[]>([]);
-  const ink = palette ? palette.room.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5 : false;
 
   useEffect(() => {
     if (!palette) return;
@@ -162,12 +160,12 @@ export function DeskStudy() {
   );
   const settings = useMemo<DeskSettings>(
     () => ({
-      species: species === "auto" ? (ink ? "birch" : "walnut") : species,
+      species: "walnut",
       treatment,
       open: drawer === "open" ? [-1, 0] : null,
       props: props === "on",
     }),
-    [species, ink, treatment, drawer, props],
+    [treatment, drawer, props],
   );
 
   return (
@@ -176,7 +174,6 @@ export function DeskStudy() {
         <Choice label="pitch" options={PITCHES} value={pitch as (typeof PITCHES)[number]} onChange={setPitch} />
         <Choice label="lens" options={LENSES} value={lens as (typeof LENSES)[number]} onChange={setLens} />
         <Choice label="view" options={["desk", "drawers"] as const} value={view} onChange={setView} />
-        <Choice label="wood" options={["auto", "walnut", "birch"] as const} value={species} onChange={setSpecies} />
         <Choice label="treatment" options={["toon", "soft", "flat"] as const} value={treatment} onChange={setTreatment} />
         <Choice label="drawer" options={["closed", "open"] as const} value={drawer} onChange={setDrawer} />
         <Choice label="props" options={["on", "off"] as const} value={props} onChange={setProps} />

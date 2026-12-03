@@ -206,7 +206,7 @@ test("a solve reached from the library offers another of the type", async ({
   page,
 }) => {
   await solve(page);
-  await expect(another(page, "Another anagram")).toHaveAttribute(
+  await expect(another(page, "Another anagram puzzle")).toHaveAttribute(
     "href",
     "/play/anagram",
   );
@@ -233,7 +233,7 @@ test("a solve reached through a kind uses the kind's wording, a reload the defau
   await page.waitForURL((next) => SOLVE_URL.test(next.pathname) && next.href !== url);
 
   await page.goto(url);
-  await expect(another(page, "Another anagram")).toHaveAttribute(
+  await expect(another(page, "Another anagram puzzle")).toHaveAttribute(
     "href",
     "/play/anagram",
   );

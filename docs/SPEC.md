@@ -191,10 +191,10 @@ These types come from the Radio Times special (section 1.2.1) and from KrazyDad'
 ## 3. Information architecture
 
 ```
-/                          Title-sequence landing for signed-out visitors, static. A request carrying a session cookie is rewritten by `proxy.ts` to `/desk`, the signed-in Desk (dynamic): Continue (unfinished attempts with saved state, newest first, at most 8), then favourites (T154), Today and This week, recommendations (T161), stats and charts (T160). A stale cookie shows the landing. Its three room captions are links: The Grid to Word puzzles (/puzzles#word), The Board to Reverse Chess (/reverse-chess), The Mirror to Logic puzzles (/puzzles#logic)
+/                          Title-sequence landing for signed-out visitors, static. A request carrying a session cookie is rewritten by `proxy.ts` to `/desk`, the signed-in Desk (dynamic): Continue (unfinished attempts with saved state, newest first, at most 8, with a "Play anything" button in its heading row, or beside the empty-state line), then favourites (T154), Today and This week, recommendations (T161), stats and charts (T160). A stale cookie shows the landing. Its three room captions are links: The Grid to Word puzzles (/puzzles#word), The Board to Reverse Chess (/reverse-chess), The Mirror to Logic puzzles (/puzzles#logic)
 /sign-in  /sign-up
-/puzzles                   The Collection: all categories
-/puzzles/[type]            Category index (volumes, daily shelf, difficulty filter)
+/puzzles                   The Collection: a quick-play strip ("Play anything" and the five kinds) under the credit, then all categories
+/puzzles/[type]            Category index (volumes, daily shelf, difficulty filter, a "Play one" button to `/play/<type>` while the type has a published puzzle)
 /puzzles/[type]/[slug]     Solve page
 /play  /play/[kind]        Quick play (section 4.7): picks a puzzle and replaces itself with its URL. A static shell, `noindex`, not in the sitemap. `[kind]` is one of five named kinds or any puzzle type key; anything else is 404
 /reverse-chess             Flagship hub (modes, intro "how it works")
@@ -206,7 +206,7 @@ These types come from the Radio Times special (section 1.2.1) and from KrazyDad'
 /dev/kitchen-sink          Every design-system component in both themes (dev and preview builds only; 404 in production)
 ```
 
-Navigation is a slim top bar: the wordmark on the left, then Collection, Reverse Chess, Gears, This Week and Casebook (and Snowed In, while the teaser is public), with the account menu on the right. Below 1024px the links move into a bottom sheet behind a menu button: with six links the row does not fit a 768px tablet on one line.
+Navigation is a slim top bar: the wordmark on the left, then Collection, Reverse Chess, Gears, This Week and Casebook (and Snowed In, while the teaser is public), with a "Play" button (to `/play`) and the account menu on the right. The Play button sits in the bar itself at every width, never in the sheet, so a phone is one press from a puzzle. Below 1024px the links move into a bottom sheet behind a menu button: with six links the row does not fit a 768px tablet on one line.
 
 ---
 
@@ -293,6 +293,7 @@ Research and reasoning: `docs/research/quick-play.md`. `/play` starts any puzzle
   5. With nothing left the kind is finished, and the page says so and links to the other kinds and the Collection. When `/play` itself is finished every kind is too, so it links to the Collection only.
 
   Unpublished puzzles, dailies dated after today and The Snowed-In Case's volume are never picked.
+- **Entry points** (T203). Every one is a plain link with `prefetch={false}` (a prefetch of a stale route would cost ISR writes, section 7.7), and labels come from the config: the header's Play, the Collection's strip, a type page's Play one, the Desk's Play anything and the manifest's `shortcuts` (Play anything, Crossword, Sudoku). Where the Desk shows its 3D hero in place of the shelves, the header button is the entry point.
 - **Never in a cached render.** The route is a static shell with no pick in it. After mount a client component reads the signed-out player's progress from `localStorage` and this sitting's offered ids from `sessionStorage` (the newest 500 of each, the action's limit), calls the `pickPuzzle` Server Action and replaces the history entry with the puzzle's URL (`router.replace`, so Back returns to the page the player pressed Play on). Signed in, the action reads the account's history and ignores the client's. The candidate list is the only cached read (tag `puzzles`); the action reads the session and writes nothing.
 
 ---

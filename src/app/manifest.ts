@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { QUICK_PLAY_KINDS } from "@/config/quick-play";
 import { themeColors } from "@/config/theme-colors";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -12,6 +13,12 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     background_color: themeColors.ink,
     theme_color: themeColors.ink,
+    shortcuts: [
+      { name: "Play anything", url: "/play" },
+      ...QUICK_PLAY_KINDS.filter(({ key }) =>
+        ["crossword", "sudoku"].includes(key),
+      ).map(({ key, label }) => ({ name: label, url: `/play/${key}` })),
+    ],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

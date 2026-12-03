@@ -8,6 +8,8 @@ import {
 } from "@/components/puzzle/solved-badge";
 import { TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { QUICK_PLAY_KINDS } from "@/config/quick-play";
 import { FavouriteSlot } from "@/components/puzzle/favourite-slot";
 import { getFavouriteTypeKeys } from "@/lib/data/favourites";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
@@ -37,6 +39,29 @@ export default async function PuzzlesPage() {
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
       <Credit level={1} top="Pocket puzzles" bottom="The Collection" />
+      {hasPuzzles && (
+        <section aria-label="Quick play" className="flex flex-col gap-3">
+          <p>Start a puzzle you have not solved. We pick.</p>
+          <ul className="flex flex-wrap gap-3">
+            <li>
+              <Link href="/play" prefetch={false} className={buttonVariants()}>
+                Play anything
+              </Link>
+            </li>
+            {QUICK_PLAY_KINDS.map(({ key, label }) => (
+              <li key={key}>
+                <Link
+                  href={`/play/${key}`}
+                  prefetch={false}
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!hasPuzzles && (
         <div className="flex flex-col items-start gap-3">
           <Walker />

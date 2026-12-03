@@ -176,6 +176,16 @@ async function PuzzleList({
 
   return (
     <div className="flex flex-col gap-10">
+      <div className="flex flex-wrap items-center gap-3">
+      {puzzles.length > 0 && (
+        <Link
+          href={`/play/${typeKey}`}
+          prefetch={false}
+          className={buttonVariants({ size: "sm" })}
+        >
+          Play one
+        </Link>
+      )}
       <nav aria-label="Filter by difficulty" className="flex flex-wrap gap-2">
         {[undefined, ...DIFFICULTIES].map((level) => (
           <Link
@@ -194,6 +204,7 @@ async function PuzzleList({
           </Link>
         ))}
       </nav>
+      </div>
       {puzzles.length === 0 && (
         <p>No puzzles of this type have been published yet.</p>
       )}

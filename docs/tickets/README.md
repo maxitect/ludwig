@@ -180,6 +180,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T201](./done/T201-slow-unit-files.md) | Speed up the slowest non-property unit test files | T200 | | | done |
 | [T220](./done/T220-unwind-layout-test-flake.md) | Make the Reverse Chess unwind layout test reliable under load | — | | | done |
 | [T228](./T228-unwind-layout-test-flake-again.md) | The Reverse Chess unwind layout test still fails under gate load after T220 | — | | | todo |
+| [T237](./T237-account-menu-settings-link.md) | A Settings item in the account menu | — | | | todo |
 
 ## M6: Radio Times set
 

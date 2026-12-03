@@ -17,9 +17,13 @@ async function holdScene(page: Page) {
     } as typeof original;
   });
   await page.route("**/_next/static/**/*.js", async (route) => {
-    const response = await route.fetch();
-    if ((await response.text()).includes(THREE_MARKER)) return;
-    await route.fulfill({ response });
+    try {
+      const response = await route.fetch();
+      if ((await response.text()).includes(THREE_MARKER)) return;
+      await route.fulfill({ response });
+    } catch {
+      // the page closed mid-fetch; there is nothing left to answer
+    }
   });
 }
 

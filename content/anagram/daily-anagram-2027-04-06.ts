@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "birthmark",
-  definitionHint: "A patch on the skin that you were born with.",
+  definitionHint: "A patch on the skin, there from your first day.",
   scrambleSeed: 2223,
 } satisfies Content;

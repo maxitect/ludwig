@@ -9,7 +9,7 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  answer: "theatre",
-  definitionHint: "A building with a stage and a curtain.",
+  answer: "library",
+  definitionHint: "A building full of books to borrow.",
   scrambleSeed: 2141,
 } satisfies Content;

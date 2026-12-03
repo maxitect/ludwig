@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "village",
-  definitionHint: "A small settlement smaller than a town.",
+  definitionHint: "A country settlement smaller than a town.",
   scrambleSeed: 2351,
 } satisfies Content;

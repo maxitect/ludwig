@@ -1,6 +1,19 @@
 # Daily anagram review sheet (T208)
 
-365 authored dailies, 2026-12-04 to 2027-12-03. One line per puzzle: date, difficulty (by answer length: 1 = 5 letters, 2 = 6, 3 = 7, 4 = 8, 5 = 9 to 12), answer, hint. To change one, edit `content/anagram/daily-anagram-<date>.ts`.
+365 authored dailies, 2026-12-04 to 2027-12-03, one line per puzzle. **D** is the difficulty, set by answer length: 1 = 5 letters, 2 = 6, 3 = 7, 4 = 8, 5 = 9 to 12. To change one, edit `content/anagram/daily-anagram-<date>.ts` and this line.
+
+## Worth a look first
+
+Everything passes `pnpm puzzles:verify` (no repeats, no hint leaks, no second spelling). These are the judgement calls:
+
+- **American words:** `elevator` (2027-04-20) and `vacation` (2027-03-31). Both hints define them by the British word.
+- **Proper noun:** `october` (2027-02-13) is the only one.
+- **Plurals:** `eyebrows`, `brothers`, `fireworks`, `sunglasses`, `scissors`, `pyjamas`.
+- **Less everyday at difficulty 1:** `elite` (2027-01-17), `chord` (2027-03-18), `horde` (2027-08-10).
+- **Gendered:** `policeman` (2027-11-22).
+- **Obscure second spellings** exist for some answers in a full dictionary but not in `content/words.txt`, so they are allowed: for example `bonus` (bosun), `cinema` (iceman), `orange` (onager), `flower` (fowler). Each hint fits only the intended word.
+
+## December 2026
 
 | Date | D | Answer | Hint |
 | --- | --- | --- | --- |
@@ -16,7 +29,7 @@
 | 2026-12-13 | 1 | tiger | A striped big cat. |
 | 2026-12-14 | 2 | mirror | It shows your reflection. |
 | 2026-12-15 | 3 | sparrow | A small brown bird of hedges. |
-| 2026-12-16 | 4 | shopping | A trip to the stores with a list. |
+| 2026-12-16 | 4 | shopping | A trip round the high street with a list. |
 | 2026-12-17 | 5 | waterfall | A river tumbling over a cliff. |
 | 2026-12-18 | 1 | pizza | A round of dough, tomato and cheese. |
 | 2026-12-19 | 2 | rocket | It leaves the earth on a column of fire. |
@@ -25,13 +38,18 @@
 | 2026-12-22 | 5 | nightingale | A bird famed for singing after dark. |
 | 2026-12-23 | 1 | light | What a switch turns on. |
 | 2026-12-24 | 2 | cattle | Cows, bulls and oxen, taken together. |
-| 2026-12-25 | 3 | tourist | A visitor sightseeing with a camera. |
-| 2026-12-26 | 4 | wildlife | Animals and plants living free in the countryside. |
+| 2026-12-25 | 3 | tourist | A sightseer far from home. |
+| 2026-12-26 | 4 | wildlife | Untamed animals and plants of the countryside. |
 | 2026-12-27 | 5 | photograph | A picture taken by a camera. |
 | 2026-12-28 | 1 | storm | Thunder, lightning and a gale. |
 | 2026-12-29 | 2 | museum | A building where treasures of the past are displayed. |
 | 2026-12-30 | 3 | giraffe | The tallest animal, with a spotted coat. |
 | 2026-12-31 | 4 | tomorrow | The day after today. |
+
+## January 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-01-01 | 5 | wheelbarrow | A single-tyred cart for hauling soil and plants. |
 | 2027-01-02 | 1 | robot | A machine built to work like a person. |
 | 2027-01-03 | 2 | corner | Where two walls, or two streets, meet. |
@@ -45,13 +63,13 @@
 | 2027-01-11 | 5 | sandcastle | A tower of wet grains, soon washed away by the tide. |
 | 2027-01-12 | 1 | bonus | An extra reward beyond what was promised. |
 | 2027-01-13 | 2 | monkey | A clever, chattering climber of trees. |
-| 2027-01-14 | 3 | theatre | A building with a stage and a curtain. |
+| 2027-01-14 | 3 | library | A building full of books to borrow. |
 | 2027-01-15 | 4 | pavement | The path beside the road for walkers. |
 | 2027-01-16 | 5 | detective | One who follows clues to the culprit. |
 | 2027-01-17 | 1 | elite | The best of a group. |
 | 2027-01-18 | 2 | tunnel | A passage dug through a hill or beneath a river. |
 | 2027-01-19 | 3 | ostrich | The biggest bird, which cannot fly. |
-| 2027-01-20 | 4 | eyebrows | The two arches of hair above your eyes. |
+| 2027-01-20 | 4 | eyebrows | The two arches of hair low on your forehead. |
 | 2027-01-21 | 5 | rectangle | A shape with four right angles and two long sides. |
 | 2027-01-22 | 1 | cable | A thick rope of wire, or the line to your television. |
 | 2027-01-23 | 2 | tennis | A game of rackets and a net. |
@@ -63,6 +81,11 @@
 | 2027-01-29 | 3 | blanket | A warm cover for the bed. |
 | 2027-01-30 | 4 | reindeer | The animal that draws Santa's sleigh. |
 | 2027-01-31 | 5 | grandfather | The dad of your mum or your dad. |
+
+## February 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-02-01 | 1 | uncle | Your parent's brother. |
 | 2027-02-02 | 2 | basket | Woven container for picnics and for laundry. |
 | 2027-02-03 | 3 | station | Where trains stop to take on passengers. |
@@ -87,10 +110,15 @@
 | 2027-02-22 | 2 | island | Ground with water on every side. |
 | 2027-02-23 | 3 | cabinet | A cupboard with shelves, or a prime minister's inner circle. |
 | 2027-02-24 | 4 | windmill | Its sails turn to grind the grain. |
-| 2027-02-25 | 5 | sunflower | A tall yellow bloom that follows the sun. |
+| 2027-02-25 | 5 | sunflower | A tall yellow bloom with a head full of seeds. |
 | 2027-02-26 | 1 | fever | A raised temperature. |
 | 2027-02-27 | 2 | butter | Churned from cream and spread on toast. |
 | 2027-02-28 | 3 | costume | What an actor wears on the stage. |
+
+## March 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-03-01 | 4 | wireless | Without a cable, or an old word for the radio. |
 | 2027-03-02 | 5 | imagination | The power to picture what is not there. |
 | 2027-03-03 | 1 | pilot | The one who flies the plane. |
@@ -122,12 +150,17 @@
 | 2027-03-29 | 2 | collar | The band round the neck of a shirt, or of a dog. |
 | 2027-03-30 | 3 | climate | The weather of a region over many years. |
 | 2027-03-31 | 4 | vacation | A holiday from work or school. |
+
+## April 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-04-01 | 5 | beginning | The start of a story. |
 | 2027-04-02 | 1 | party | A gathering with cake and music. |
 | 2027-04-03 | 2 | yellow | The colour of a lemon. |
 | 2027-04-04 | 3 | tractor | A big farm vehicle that pulls the plough. |
 | 2027-04-05 | 4 | homework | Lessons to finish after school. |
-| 2027-04-06 | 5 | birthmark | A patch on the skin that you were born with. |
+| 2027-04-06 | 5 | birthmark | A patch on the skin, there from your first day. |
 | 2027-04-07 | 1 | alarm | A loud warning, or the clock that wakes you. |
 | 2027-04-08 | 2 | rabbit | A long-eared burrower with a fluffy tail. |
 | 2027-04-09 | 3 | wrapper | The paper round a sweet. |
@@ -147,11 +180,16 @@
 | 2027-04-23 | 2 | cousin | The child of an aunt or uncle. |
 | 2027-04-24 | 3 | whistle | A shrill note blown by the referee. |
 | 2027-04-25 | 4 | rainfall | The amount of water that drops from the clouds. |
-| 2027-04-26 | 5 | invention | A new device, devised for the first time. |
+| 2027-04-26 | 5 | invention | Something new, devised for the first time. |
 | 2027-04-27 | 1 | chess | A game of sixty-four squares and two armies. |
 | 2027-04-28 | 2 | puzzle | A problem made to be solved. |
 | 2027-04-29 | 3 | blossom | Flowers on a fruit tree in spring. |
 | 2027-04-30 | 4 | calendar | It shows the days, weeks and months of the year. |
+
+## May 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-05-01 | 5 | marshmallow | A soft, sweet puff toasted on a stick. |
 | 2027-05-02 | 1 | knock | Rap on a door. |
 | 2027-05-03 | 2 | pocket | A small pouch sewn into trousers. |
@@ -171,7 +209,7 @@
 | 2027-05-17 | 1 | glove | A cover for the hand, with a sleeve for each finger. |
 | 2027-05-18 | 2 | wizard | A magician with a pointed hat and a long beard. |
 | 2027-05-19 | 3 | machine | A device with moving parts that does work. |
-| 2027-05-20 | 4 | keyboard | Rows of keys, for typing or for playing a tune. |
+| 2027-05-20 | 4 | keyboard | What you type on, or play a tune on. |
 | 2027-05-21 | 5 | moonlight | Silver glow on a clear night. |
 | 2027-05-22 | 1 | shirt | A garment with a collar and cuffs. |
 | 2027-05-23 | 2 | summer | The warmest season. |
@@ -183,6 +221,11 @@
 | 2027-05-29 | 3 | pattern | A repeating design on wallpaper. |
 | 2027-05-30 | 4 | football | A game of two goals and twenty-two players. |
 | 2027-05-31 | 5 | jellyfish | A stinging, see-through drifter in the sea. |
+
+## June 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-06-01 | 1 | blink | Close and open the eyes in an instant. |
 | 2027-06-02 | 2 | coffee | A hot drink made from roasted beans. |
 | 2027-06-03 | 3 | whisper | Speak so quietly that only a listener nearby can hear. |
@@ -202,17 +245,22 @@
 | 2027-06-17 | 2 | market | A place of stalls where goods are bought and sold. |
 | 2027-06-18 | 3 | journey | A trip from one place to another. |
 | 2027-06-19 | 4 | lollipop | A sweet on a stick. |
-| 2027-06-20 | 5 | toothbrush | It cleans your teeth twice a day. |
+| 2027-06-20 | 5 | toothbrush | Bristles and paste, twice a day. |
 | 2027-06-21 | 1 | badge | A small emblem pinned to a lapel. |
 | 2027-06-22 | 2 | shadow | The dark shape cast behind you in the sun. |
 | 2027-06-23 | 3 | cartoon | A comic film of drawn characters. |
 | 2027-06-24 | 4 | sandwich | Two slices of bread with a filling between. |
-| 2027-06-25 | 5 | blackbird | A songbird with a yellow beak. |
+| 2027-06-25 | 5 | blackbird | A dark garden singer with a yellow beak. |
 | 2027-06-26 | 1 | flute | A woodwind played by blowing across a hole. |
 | 2027-06-27 | 2 | chorus | A choir, or the part of a song that comes round again. |
 | 2027-06-28 | 3 | fortune | A great sum of money, or what the cards foretell. |
 | 2027-06-29 | 4 | bluebell | A woodland flower that carpets the spring. |
 | 2027-06-30 | 5 | blackboard | A classroom wall for chalk. |
+
+## July 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-07-01 | 1 | cheek | Part of the face beside the nose; also impudence. |
 | 2027-07-02 | 2 | ribbon | A strip of silk tied in a bow. |
 | 2027-07-03 | 3 | pyramid | A tomb with a square base and four sloping sides. |
@@ -244,6 +292,11 @@
 | 2027-07-29 | 4 | swimming | Strokes in a pool. |
 | 2027-07-30 | 5 | newspaper | Printed daily with headlines and a crossword. |
 | 2027-07-31 | 1 | giant | A being of enormous size in a fairy tale. |
+
+## August 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-08-01 | 2 | winter | The coldest season. |
 | 2027-08-02 | 3 | harvest | The gathering of the ripe crops. |
 | 2027-08-03 | 4 | overcoat | A heavy garment worn outdoors in the cold. |
@@ -255,9 +308,9 @@
 | 2027-08-09 | 5 | sunglasses | They shade your eyes from the glare. |
 | 2027-08-10 | 1 | horde | A great swarm of people. |
 | 2027-08-11 | 2 | cotton | A soft plant fibre spun into thread. |
-| 2027-08-12 | 3 | village | A small settlement smaller than a town. |
+| 2027-08-12 | 3 | village | A country settlement smaller than a town. |
 | 2027-08-13 | 4 | bathroom | The place with a tub and a basin. |
-| 2027-08-14 | 5 | peppermint | A sweet with a cool, minty bite. |
+| 2027-08-14 | 5 | peppermint | A striped sweet with a cool, fresh bite. |
 | 2027-08-15 | 1 | grain | A seed of wheat or rice. |
 | 2027-08-16 | 2 | hammer | A tool for driving nails. |
 | 2027-08-17 | 3 | trouble | Difficulty, or a spot of bother. |
@@ -275,6 +328,11 @@
 | 2027-08-29 | 5 | scarecrow | A straw figure set in a field to frighten the birds. |
 | 2027-08-30 | 1 | plant | A living thing rooted in the soil. |
 | 2027-08-31 | 2 | muscle | It flexes under the skin to move the body. |
+
+## September 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-09-01 | 3 | cheetah | The fastest runner on four legs. |
 | 2027-09-02 | 4 | politics | The business of governing a country. |
 | 2027-09-03 | 5 | adventure | A bold journey full of risk and surprise. |
@@ -291,7 +349,7 @@
 | 2027-09-14 | 1 | fairy | A tiny winged being of folk tales. |
 | 2027-09-15 | 2 | window | Glass in a wall, to let in light. |
 | 2027-09-16 | 3 | thunder | The rumble that follows lightning. |
-| 2027-09-17 | 4 | cupboard | A closed shelf in the kitchen. |
+| 2027-09-17 | 4 | cupboard | Shelves behind a door in the kitchen. |
 | 2027-09-18 | 5 | destination | The place a traveller is heading for. |
 | 2027-09-19 | 1 | apple | The fruit said to keep the doctor away. |
 | 2027-09-20 | 2 | jacket | A short coat. |
@@ -305,6 +363,11 @@
 | 2027-09-28 | 5 | chemistry | The science of elements and reactions. |
 | 2027-09-29 | 1 | laugh | What a good joke is meant to win. |
 | 2027-09-30 | 2 | turnip | A round, pale root vegetable. |
+
+## October 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-10-01 | 3 | factory | A building where goods are made by the thousand. |
 | 2027-10-02 | 4 | princess | A king's daughter. |
 | 2027-10-03 | 5 | aeroplane | It flies from airport to airport. |
@@ -321,7 +384,7 @@
 | 2027-10-14 | 1 | onion | A vegetable that makes you cry. |
 | 2027-10-15 | 2 | mother | A female parent. |
 | 2027-10-16 | 3 | rhubarb | A tart pink stalk stewed with sugar. |
-| 2027-10-17 | 4 | building | A structure with walls and a roof. |
+| 2027-10-17 | 4 | building | Anything put up with bricks and mortar. |
 | 2027-10-18 | 5 | telescope | A tube for studying the stars. |
 | 2027-10-19 | 1 | bunch | A cluster of flowers or bananas. |
 | 2027-10-20 | 2 | carpet | A woven covering for the floor. |
@@ -336,6 +399,11 @@
 | 2027-10-29 | 1 | wheel | A circle that turns the cart. |
 | 2027-10-30 | 2 | pigeon | A grey bird of the city square. |
 | 2027-10-31 | 3 | bonfire | A big outdoor blaze lit on the fifth of November. |
+
+## November 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-11-01 | 4 | medicine | A remedy taken for an illness. |
 | 2027-11-02 | 5 | spaghetti | Long strings of pasta. |
 | 2027-11-03 | 1 | grass | A lawn is made of it. |
@@ -366,6 +434,11 @@
 | 2027-11-28 | 1 | opera | A drama sung to an orchestra. |
 | 2027-11-29 | 2 | family | Parents, children and grandparents together. |
 | 2027-11-30 | 3 | trumpet | A brass horn with three valves. |
+
+## December 2027
+
+| Date | D | Answer | Hint |
+| --- | --- | --- | --- |
 | 2027-12-01 | 4 | hedgehog | A prickly garden visitor that rolls into a ball. |
 | 2027-12-02 | 5 | volleyball | A team game of striking the sphere over a high net. |
 | 2027-12-03 | 1 | paper | Made from pulp and written on. |

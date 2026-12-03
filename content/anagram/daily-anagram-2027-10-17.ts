@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "building",
-  definitionHint: "A structure with walls and a roof.",
+  definitionHint: "Anything put up with bricks and mortar.",
   scrambleSeed: 2417,
 } satisfies Content;

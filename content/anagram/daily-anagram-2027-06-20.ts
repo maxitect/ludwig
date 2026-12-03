@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "toothbrush",
-  definitionHint: "It cleans your teeth twice a day.",
+  definitionHint: "Bristles and paste, twice a day.",
   scrambleSeed: 2298,
 } satisfies Content;

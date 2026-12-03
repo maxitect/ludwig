@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "cupboard",
-  definitionHint: "A closed shelf in the kitchen.",
+  definitionHint: "Shelves behind a door in the kitchen.",
   scrambleSeed: 2387,
 } satisfies Content;

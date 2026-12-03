@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "sunflower",
-  definitionHint: "A tall yellow bloom that follows the sun.",
+  definitionHint: "A tall yellow bloom with a head full of seeds.",
   scrambleSeed: 2183,
 } satisfies Content;

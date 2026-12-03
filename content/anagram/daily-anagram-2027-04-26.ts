@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "invention",
-  definitionHint: "A new device, devised for the first time.",
+  definitionHint: "Something new, devised for the first time.",
   scrambleSeed: 2243,
 } satisfies Content;

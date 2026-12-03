@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "blackbird",
-  definitionHint: "A songbird with a yellow beak.",
+  definitionHint: "A dark garden singer with a yellow beak.",
   scrambleSeed: 2303,
 } satisfies Content;

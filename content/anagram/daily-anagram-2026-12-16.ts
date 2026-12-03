@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "shopping",
-  definitionHint: "A trip to the stores with a list.",
+  definitionHint: "A trip round the high street with a list.",
   scrambleSeed: 2112,
 } satisfies Content;

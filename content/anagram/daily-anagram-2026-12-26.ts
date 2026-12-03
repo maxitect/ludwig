@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "wildlife",
-  definitionHint: "Animals and plants living free in the countryside.",
+  definitionHint: "Untamed animals and plants of the countryside.",
   scrambleSeed: 2122,
 } satisfies Content;

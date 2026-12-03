@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "peppermint",
-  definitionHint: "A sweet with a cool, minty bite.",
+  definitionHint: "A striped sweet with a cool, fresh bite.",
   scrambleSeed: 2353,
 } satisfies Content;

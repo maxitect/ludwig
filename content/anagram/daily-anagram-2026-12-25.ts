@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "tourist",
-  definitionHint: "A visitor sightseeing with a camera.",
+  definitionHint: "A sightseer far from home.",
   scrambleSeed: 2121,
 } satisfies Content;

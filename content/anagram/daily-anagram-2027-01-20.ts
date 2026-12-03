@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "eyebrows",
-  definitionHint: "The two arches of hair above your eyes.",
+  definitionHint: "The two arches of hair low on your forehead.",
   scrambleSeed: 2147,
 } satisfies Content;

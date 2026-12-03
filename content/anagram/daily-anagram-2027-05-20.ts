@@ -10,6 +10,6 @@ export const meta = {
 
 export const content = {
   answer: "keyboard",
-  definitionHint: "Rows of keys, for typing or for playing a tune.",
+  definitionHint: "What you type on, or play a tune on.",
   scrambleSeed: 2267,
 } satisfies Content;

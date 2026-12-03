@@ -14,6 +14,7 @@ import {
   gearAttemptSwaps,
   gearAttempts,
   gearPuzzleGears,
+  hiddenPuzzles,
   puzzleCategories,
   puzzleTypes,
   puzzles,
@@ -1019,6 +1020,25 @@ describe("seed skips unchanged files", () => {
     expect(summary.failures).toEqual([]);
     expect(summary.types.__fixture).toEqual({ inserted: 0, updated: 1, skipped: 1, removed: 0 });
     expect((await run()).types.__fixture.skipped).toBe(2);
+  });
+
+  it("upserts a puzzle whose place on the Desk changed, or that stopped being hidden", async () => {
+    const hidden = (place?: string) =>
+      `export const meta = { slug: "h", title: "Fixture h", difficulty: 2${place ? `, hidden: { place: "${place}" }` : ""} };
+export const content = { note: "note-h", items: ${JSON.stringify(items)} };
+`;
+    const placeOf = async () =>
+      (await db.select({ place: hiddenPuzzles.place }).from(hiddenPuzzles).innerJoin(puzzles, eq(puzzles.id, hiddenPuzzles.puzzleId)).where(eq(puzzles.slug, "h"))).map(({ place }) => place);
+    write("h", hidden("left-middle"));
+    await run();
+    expect(await placeOf()).toEqual(["left-middle"]);
+    expect((await run()).types.__fixture).toMatchObject({ updated: 0, skipped: 1 });
+    for (const [next, expected] of [["right-bottom", ["right-bottom"]], [undefined, []]] as const) {
+      freshDir();
+      write("h", hidden(next));
+      expect((await run()).types.__fixture).toMatchObject({ updated: 1, skipped: 0 });
+      expect(await placeOf()).toEqual(expected);
+    }
   });
 
   it("compares objects as unordered sets but keeps the order of every other array", () => {

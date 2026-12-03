@@ -1,4 +1,4 @@
-import { eq, gte, and, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import type { PuzzleTypeModule } from "../registry";
 import { check } from "./check";
@@ -13,6 +13,8 @@ import {
   wordLadderSolutionRungs,
 } from "./tables";
 import { verifyWordLadder } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const wordLadderModule = {
   schema,
@@ -52,6 +54,37 @@ export const wordLadderModule = {
         ],
         set: { word: sql`excluded.word` },
       });
+  },
+  async readContent(database) {
+    const [heads, rungs] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: wordLadderPuzzles.puzzleId,
+          startWord: wordLadderPuzzles.startWord,
+          endWord: wordLadderPuzzles.endWord,
+        })
+        .from(wordLadderPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, wordLadderPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: wordLadderSolutionRungs.puzzleId,
+          word: wordLadderSolutionRungs.word,
+        })
+        .from(wordLadderSolutionRungs)
+        .orderBy(wordLadderSolutionRungs.position),
+    ]);
+    const rungsOf = groupBy(rungs, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, startWord, endWord }) => [
+        slug,
+        {
+          startWord,
+          endWord,
+          rungs: (rungsOf.get(puzzleId) ?? []).map(({ word }) => word),
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { rungs }) {
     await tx

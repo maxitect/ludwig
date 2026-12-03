@@ -7,6 +7,8 @@ import { loadSolution } from "./load-solution";
 import * as schema from "./schema";
 import { acrosticAttempts, acrosticLines, acrosticPuzzles } from "./tables";
 import { verifyAcrostic } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const acrosticModule = {
   schema,
@@ -37,6 +39,35 @@ export const acrosticModule = {
         target: [acrosticLines.puzzleId, acrosticLines.position],
         set: { content: sql`excluded.content` },
       });
+  },
+  async readContent(database) {
+    const [heads, lines] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: acrosticPuzzles.puzzleId,
+          rule: acrosticPuzzles.rule,
+        })
+        .from(acrosticPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, acrosticPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: acrosticLines.puzzleId,
+          content: acrosticLines.content,
+        })
+        .from(acrosticLines)
+        .orderBy(acrosticLines.position),
+    ]);
+    const linesOf = groupBy(lines, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, rule }) => [
+        slug,
+        {
+          rule,
+          lines: (linesOf.get(puzzleId) ?? []).map(({ content }) => content),
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { answer }) {
     await tx

@@ -12,6 +12,8 @@ import {
   circle9Puzzles,
 } from "./tables";
 import { numbers, verifyCircle9 } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const circle9Module = {
   schema,
@@ -46,6 +48,41 @@ export const circle9Module = {
         ],
         set: { digit: sql`excluded.digit` },
       });
+  },
+  async readContent(database) {
+    const [heads, numbers] = await Promise.all([
+      database
+        .select({ slug: puzzles.slug, puzzleId: circle9Puzzles.puzzleId })
+        .from(circle9Puzzles)
+        .innerJoin(puzzles, eq(puzzles.id, circle9Puzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: circle9Numbers.puzzleId,
+          row: circle9Numbers.row,
+          col: circle9Numbers.col,
+          digit: circle9Numbers.digit,
+        })
+        .from(circle9Numbers),
+    ]);
+    const numbersOf = groupBy(numbers, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId }) => {
+        const digits = new Map(
+          (numbersOf.get(puzzleId) ?? []).map(({ row, col, digit }) => [
+            `${row},${col}`,
+            digit,
+          ]),
+        );
+        return [
+          slug,
+          {
+            grid: Array.from({ length: 9 }, (_, row) =>
+              Array.from({ length: 9 }, (_, col) => digits.get(`${row},${col}`) ?? ".").join(""),
+            ),
+          },
+        ];
+      }),
+    );
   },
   async replaceAttemptState(tx, attemptId, { circles }) {
     await tx

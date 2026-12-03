@@ -12,6 +12,8 @@ import {
   fillominoPuzzles,
 } from "./tables";
 import { verifyFillomino } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const fillominoModule = {
   schema,
@@ -51,6 +53,42 @@ export const fillominoModule = {
           set: { digit: sql`excluded.digit` },
         });
     }
+  },
+  async readContent(database) {
+    const [heads, givens] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: fillominoPuzzles.puzzleId,
+          rows: fillominoPuzzles.rows,
+          cols: fillominoPuzzles.cols,
+        })
+        .from(fillominoPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, fillominoPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: fillominoGivens.puzzleId,
+          row: fillominoGivens.row,
+          col: fillominoGivens.col,
+          digit: fillominoGivens.digit,
+        })
+        .from(fillominoGivens),
+    ]);
+    const givensOf = groupBy(givens, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, rows, cols }) => [
+        slug,
+        {
+          rows,
+          cols,
+          givens: (givensOf.get(puzzleId) ?? []).map(({ row, col, digit }) => ({
+            row,
+            col,
+            digit,
+          })),
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { cells }) {
     await tx

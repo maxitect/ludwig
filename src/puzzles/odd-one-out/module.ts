@@ -12,6 +12,8 @@ import {
   oddOneOutSolutions,
 } from "./tables";
 import { verifyOddOneOut } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const oddOneOutModule = {
   schema,
@@ -50,6 +52,42 @@ export const oddOneOutModule = {
           gte(oddOneOutItems.position, items.length),
         ),
       );
+  },
+  async readContent(database) {
+    const [heads, items] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: oddOneOutPuzzles.puzzleId,
+          promptText: oddOneOutPuzzles.promptText,
+          itemPosition: oddOneOutSolutions.itemPosition,
+          explanation: oddOneOutSolutions.explanation,
+        })
+        .from(oddOneOutPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, oddOneOutPuzzles.puzzleId))
+        .innerJoin(
+          oddOneOutSolutions,
+          eq(oddOneOutSolutions.puzzleId, oddOneOutPuzzles.puzzleId),
+        ),
+      database
+        .select({
+          puzzleId: oddOneOutItems.puzzleId,
+          label: oddOneOutItems.label,
+        })
+        .from(oddOneOutItems)
+        .orderBy(oddOneOutItems.position),
+    ]);
+    const itemsOf = groupBy(items, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, promptText, itemPosition, explanation }) => [
+        slug,
+        {
+          promptText,
+          items: (itemsOf.get(puzzleId) ?? []).map(({ label }) => label),
+          solution: { itemPosition, explanation },
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { itemPosition }) {
     await tx

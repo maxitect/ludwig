@@ -14,6 +14,8 @@ import {
   reflectionsSlots,
 } from "./tables";
 import { verifyReflections } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 const cellList = (cells: readonly { row: number; col: number }[]) =>
   sql.join(
@@ -105,6 +107,65 @@ export const reflectionsModule = {
           set: { label: sql`excluded.label` },
         });
     }
+  },
+  async readContent(database) {
+    const [heads, fixedMirrors, slots, ports] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: reflectionsPuzzles.puzzleId,
+          rows: reflectionsPuzzles.rows,
+          cols: reflectionsPuzzles.cols,
+        })
+        .from(reflectionsPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, reflectionsPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: reflectionsFixedMirrors.puzzleId,
+          row: reflectionsFixedMirrors.row,
+          col: reflectionsFixedMirrors.col,
+          mirror: reflectionsFixedMirrors.mirror,
+        })
+        .from(reflectionsFixedMirrors),
+      database
+        .select({
+          puzzleId: reflectionsSlots.puzzleId,
+          row: reflectionsSlots.row,
+          col: reflectionsSlots.col,
+        })
+        .from(reflectionsSlots),
+      database
+        .select({
+          puzzleId: reflectionsPorts.puzzleId,
+          side: reflectionsPorts.side,
+          offset: reflectionsPorts.offset,
+          label: reflectionsPorts.label,
+        })
+        .from(reflectionsPorts),
+    ]);
+    const mirrorsOf = groupBy(fixedMirrors, ({ puzzleId }) => puzzleId);
+    const slotsOf = groupBy(slots, ({ puzzleId }) => puzzleId);
+    const portsOf = groupBy(ports, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, rows, cols }) => [
+        slug,
+        schema.contentSchema.parse({
+          rows,
+          cols,
+          fixedMirrors: (mirrorsOf.get(puzzleId) ?? []).map(({ row, col, mirror }) => ({
+            row,
+            col,
+            mirror,
+          })),
+          slots: (slotsOf.get(puzzleId) ?? []).map(({ row, col }) => ({ row, col })),
+          ports: (portsOf.get(puzzleId) ?? []).map(({ side, offset, label }) => ({
+            side,
+            offset,
+            label,
+          })),
+        }),
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { mirrors }) {
     await tx

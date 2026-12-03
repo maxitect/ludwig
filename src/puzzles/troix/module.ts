@@ -12,6 +12,8 @@ import {
   troixPuzzles,
 } from "./tables";
 import { verifyTroix } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const troixModule = {
   schema,
@@ -47,6 +49,40 @@ export const troixModule = {
           set: { symbol: sql`excluded.symbol` },
         });
     }
+  },
+  async readContent(database) {
+    const [heads, givens] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: troixPuzzles.puzzleId,
+          size: troixPuzzles.size,
+        })
+        .from(troixPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, troixPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: troixGivens.puzzleId,
+          row: troixGivens.row,
+          col: troixGivens.col,
+          symbol: troixGivens.symbol,
+        })
+        .from(troixGivens),
+    ]);
+    const givensOf = groupBy(givens, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, size }) => [
+        slug,
+        schema.contentSchema.parse({
+          size,
+          givens: (givensOf.get(puzzleId) ?? []).map(({ row, col, symbol }) => ({
+            row,
+            col,
+            symbol,
+          })),
+        }),
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { cells }) {
     await tx.delete(troixAttempts).where(eq(troixAttempts.attemptId, attemptId));

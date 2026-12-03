@@ -16,8 +16,13 @@ import {
   logicGridSolutionLinks,
 } from "./tables";
 import { verifyLogicGrid } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 const tuple = (...values: number[]) => sql`(${sql.join(values, sql`, `)})`;
+
+/** A clue's rule is authoring metadata for `puzzles:verify` and is never stored, so both sides of the seed comparison carry this one. */
+const unstoredRule: schema.Rule = { kind: "is", a: "", b: "" };
 
 export const logicGridModule = {
   schema,
@@ -134,6 +139,107 @@ export const logicGridModule = {
         })),
       ),
     );
+  },
+  async readContent(database) {
+    const [heads, categories, items, clues, links] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: logicGridPuzzles.puzzleId,
+          brief: logicGridPuzzles.brief,
+        })
+        .from(logicGridPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, logicGridPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: logicGridCategories.puzzleId,
+          name: logicGridCategories.name,
+        })
+        .from(logicGridCategories)
+        .orderBy(logicGridCategories.position),
+      database
+        .select({
+          puzzleId: logicGridItems.puzzleId,
+          id: logicGridItems.id,
+          categoryPosition: logicGridItems.categoryPosition,
+          label: logicGridItems.label,
+        })
+        .from(logicGridItems)
+        .orderBy(logicGridItems.categoryPosition, logicGridItems.position),
+      database
+        .select({
+          puzzleId: logicGridClues.puzzleId,
+          content: logicGridClues.content,
+          isFalse: logicGridClues.isFalse,
+          speakerItemId: logicGridClues.speakerItemId,
+        })
+        .from(logicGridClues)
+        .orderBy(logicGridClues.position),
+      database
+        .select({
+          puzzleId: logicGridSolutionLinks.puzzleId,
+          itemAId: logicGridSolutionLinks.itemAId,
+          itemBId: logicGridSolutionLinks.itemBId,
+        })
+        .from(logicGridSolutionLinks),
+    ]);
+    const categoriesOf = groupBy(categories, ({ puzzleId }) => puzzleId);
+    const itemsOf = groupBy(items, ({ puzzleId }) => puzzleId);
+    const cluesOf = groupBy(clues, ({ puzzleId }) => puzzleId);
+    const linksOf = groupBy(links, ({ puzzleId }) => puzzleId);
+    const itemOf = new Map(items.map((item) => [item.id, item]));
+    return new Map(
+      heads.map(({ slug, puzzleId, brief }) => {
+        const puzzleItems = itemsOf.get(puzzleId) ?? [];
+        const partners = groupBy(linksOf.get(puzzleId) ?? [], ({ itemAId }) => itemAId);
+        return [
+          slug,
+          {
+            brief,
+            categories: (categoriesOf.get(puzzleId) ?? []).map(({ name }, position) => ({
+              name,
+              items: puzzleItems
+                .filter(({ categoryPosition }) => categoryPosition === position)
+                .map(({ label }) => label),
+            })),
+            solution: puzzleItems
+              .filter(({ categoryPosition }) => categoryPosition === 0)
+              .map((first) => [
+                first.label,
+                ...(partners.get(first.id) ?? [])
+                  .flatMap(({ itemBId }) => itemOf.get(itemBId) ?? [])
+                  .sort((a, b) => a.categoryPosition - b.categoryPosition)
+                  .map(({ label }) => label),
+              ]),
+            clues: (cluesOf.get(puzzleId) ?? []).map(
+              ({ content, isFalse, speakerItemId }, position) => ({
+                position,
+                content,
+                isFalse,
+                ...(speakerItemId && { speaker: itemOf.get(speakerItemId)?.label }),
+                rule: unstoredRule,
+              }),
+            ),
+          },
+        ];
+      }),
+    );
+  },
+  canonicalContent: ({ categories, solution, clues, ...content }) => {
+    const firstItems = categories[0]?.items ?? [];
+    return {
+      ...content,
+      categories,
+      solution: [...solution].sort(
+        (a, b) => firstItems.indexOf(a[0]) - firstItems.indexOf(b[0]),
+      ),
+      clues: clues.map((clue, position) => ({
+        ...clue,
+        position,
+        isFalse: Boolean(clue.isFalse),
+        rule: unstoredRule,
+      })),
+    };
   },
   async replaceAttemptState(
     tx,

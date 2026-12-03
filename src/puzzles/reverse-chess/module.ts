@@ -17,6 +17,8 @@ import {
   reverseChessSolutionPlies,
 } from "./tables";
 import { verifyReverseChess } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const reverseChessModule = {
   schema,
@@ -87,6 +89,146 @@ export const reverseChessModule = {
       })),
     );
   },
+  async readContent(database) {
+    const [heads, goals, onSquare, castling, counts, pieces, plies] =
+      await Promise.all([
+        database
+          .select({
+            slug: puzzles.slug,
+            puzzleId: reverseChessPuzzles.puzzleId,
+            mode: reverseChessPuzzles.mode,
+            sideToMove: reverseChessPuzzles.sideToMove,
+            whiteKingside: reverseChessPuzzles.whiteKingside,
+            whiteQueenside: reverseChessPuzzles.whiteQueenside,
+            blackKingside: reverseChessPuzzles.blackKingside,
+            blackQueenside: reverseChessPuzzles.blackQueenside,
+            enPassantFile: reverseChessPuzzles.enPassantFile,
+            halfmove: reverseChessPuzzles.halfmove,
+            fullmove: reverseChessPuzzles.fullmove,
+          })
+          .from(reverseChessPuzzles)
+          .innerJoin(puzzles, eq(puzzles.id, reverseChessPuzzles.puzzleId)),
+        database
+          .select({
+            puzzleId: reverseChessGoals.puzzleId,
+            kind: reverseChessGoals.kind,
+            displayText: reverseChessGoals.displayText,
+          })
+          .from(reverseChessGoals),
+        database
+          .select({
+            puzzleId: reverseChessGoalPieceOnSquare.puzzleId,
+            colour: reverseChessGoalPieceOnSquare.colour,
+            piece: reverseChessGoalPieceOnSquare.piece,
+            file: reverseChessGoalPieceOnSquare.file,
+            rank: reverseChessGoalPieceOnSquare.rank,
+          })
+          .from(reverseChessGoalPieceOnSquare),
+        database
+          .select({
+            puzzleId: reverseChessGoalCastlingRight.puzzleId,
+            colour: reverseChessGoalCastlingRight.colour,
+            side: reverseChessGoalCastlingRight.side,
+          })
+          .from(reverseChessGoalCastlingRight),
+        database
+          .select({
+            puzzleId: reverseChessGoalPieceCount.puzzleId,
+            colour: reverseChessGoalPieceCount.colour,
+            piece: reverseChessGoalPieceCount.piece,
+            count: reverseChessGoalPieceCount.count,
+          })
+          .from(reverseChessGoalPieceCount),
+        database
+          .select({
+            puzzleId: reverseChessPieces.puzzleId,
+            file: reverseChessPieces.file,
+            rank: reverseChessPieces.rank,
+            colour: reverseChessPieces.colour,
+            piece: reverseChessPieces.piece,
+          })
+          .from(reverseChessPieces),
+        database
+          .select({
+            puzzleId: reverseChessSolutionPlies.puzzleId,
+            ply: reverseChessSolutionPlies.ply,
+            fromFile: reverseChessSolutionPlies.fromFile,
+            fromRank: reverseChessSolutionPlies.fromRank,
+            toFile: reverseChessSolutionPlies.toFile,
+            toRank: reverseChessSolutionPlies.toRank,
+            uncapture: reverseChessSolutionPlies.uncapture,
+            unpromote: reverseChessSolutionPlies.unpromote,
+            special: reverseChessSolutionPlies.special,
+          })
+          .from(reverseChessSolutionPlies)
+          .orderBy(reverseChessSolutionPlies.ply),
+      ]);
+    const goalOf = new Map(goals.map((goal) => [goal.puzzleId, goal]));
+    const onSquareOf = new Map(onSquare.map(({ puzzleId, ...rest }) => [puzzleId, rest]));
+    const castlingOf = new Map(castling.map(({ puzzleId, ...rest }) => [puzzleId, rest]));
+    const countOf = new Map(counts.map(({ puzzleId, ...rest }) => [puzzleId, rest]));
+    const goalProperty = (puzzleId: string) => {
+      const goal = goalContent(puzzleId);
+      return goal && { goal };
+    };
+    const goalContent = (puzzleId: string) => {
+      const goal = goalOf.get(puzzleId);
+      if (!goal) return undefined;
+      const { displayText } = goal;
+      switch (goal.kind) {
+        case "initial_position":
+          return { kind: goal.kind, displayText };
+        case "piece_on_square": {
+          const detail = onSquareOf.get(puzzleId);
+          return detail && { displayText, kind: goal.kind, ...detail };
+        }
+        case "castling_right": {
+          const detail = castlingOf.get(puzzleId);
+          return detail && { displayText, kind: goal.kind, ...detail };
+        }
+        case "piece_count": {
+          const detail = countOf.get(puzzleId);
+          return detail && { displayText, kind: goal.kind, ...detail };
+        }
+      }
+    };
+    const piecesOf = groupBy(pieces, ({ puzzleId }) => puzzleId);
+    const pliesOf = groupBy(plies, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, ...head }) => {
+        return [
+          slug,
+          {
+            ...head,
+            ...goalProperty(puzzleId),
+            pieces: (piecesOf.get(puzzleId) ?? []).map(
+              ({ file, rank, colour, piece }) => ({ file, rank, colour, piece }),
+            ),
+            solutionPlies: (pliesOf.get(puzzleId) ?? []).map(
+              ({ ply, fromFile, fromRank, toFile, toRank, uncapture, unpromote, special }) => ({
+                ply,
+                fromFile,
+                fromRank,
+                toFile,
+                toRank,
+                uncapture,
+                unpromote,
+                special,
+              }),
+            ),
+          },
+        ];
+      }),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    solutionPlies: content.solutionPlies.map((ply, index) => ({
+      ...ply,
+      uncapture: ply.uncapture ?? null,
+      ply: index + 1,
+    })),
+  }),
   async replaceAttemptState(tx, attemptId, { plies }) {
     await tx
       .delete(reverseChessAttempts)

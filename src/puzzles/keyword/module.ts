@@ -7,6 +7,7 @@ import { loadSolution } from "./load-solution";
 import * as schema from "./schema";
 import { keywordAttempts, keywordPuzzles } from "./tables";
 import { verifyKeyword } from "./verify";
+import { puzzles } from "@/db/schema/core";
 
 export const keywordModule = {
   schema,
@@ -23,6 +24,17 @@ export const keywordModule = {
         target: keywordPuzzles.puzzleId,
         set: { plaintext: content.plaintext, keyword: content.keyword },
       });
+  },
+  async readContent(database) {
+    const rows = await database
+      .select({
+        slug: puzzles.slug,
+        plaintext: keywordPuzzles.plaintext,
+        keyword: keywordPuzzles.keyword,
+      })
+      .from(keywordPuzzles)
+      .innerJoin(puzzles, eq(puzzles.id, keywordPuzzles.puzzleId));
+    return new Map(rows.map(({ slug, ...content }) => [slug, content]));
   },
   async replaceAttemptState(tx, attemptId, { answer }) {
     await tx

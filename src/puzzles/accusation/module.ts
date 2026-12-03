@@ -16,6 +16,7 @@ import {
   accusationPuzzles,
 } from "./tables";
 import { verifyAccusation } from "./verify";
+import { groupBy } from "@/utils/group-by";
 
 /** Moves existing options clear of the positions the content is about to write, so a reorder never collides. */
 const POSITION_OFFSET = 1000;
@@ -141,6 +142,102 @@ export const accusationModule = {
     });
     await tx.insert(accusationFactEliminations).values(eliminations);
   },
+  async readContent(database) {
+    const [heads, options, facts, sources, eliminations] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: accusationPuzzles.puzzleId,
+          brief: accusationPuzzles.brief,
+          summingUp: accusationPuzzles.summingUp,
+        })
+        .from(accusationPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, accusationPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: accusationOptions.puzzleId,
+          id: accusationOptions.id,
+          kind: accusationOptions.kind,
+          label: accusationOptions.label,
+        })
+        .from(accusationOptions)
+        .orderBy(accusationOptions.position),
+      database
+        .select({
+          puzzleId: accusationFacts.puzzleId,
+          id: accusationFacts.id,
+          sentence: accusationFacts.sentence,
+          sourcePuzzleId: accusationFacts.sourcePuzzleId,
+        })
+        .from(accusationFacts)
+        .orderBy(accusationFacts.position),
+      database
+        .select({
+          id: puzzles.id,
+          typeKey: puzzles.typeKey,
+          slug: puzzles.slug,
+        })
+        .from(puzzles),
+      database
+        .select({
+          factId: accusationFactEliminations.factId,
+          optionId: accusationFactEliminations.optionId,
+        })
+        .from(accusationFactEliminations),
+    ]);
+    const optionsOf = groupBy(options, ({ puzzleId }) => puzzleId);
+    const labelOf = new Map(options.map(({ id, label }) => [id, label]));
+    const factsOf = groupBy(facts, ({ puzzleId }) => puzzleId);
+    const sourceOf = new Map(
+      sources.map(({ id, typeKey, slug }) => [id, { typeKey, slug }]),
+    );
+    const eliminatedBy = groupBy(eliminations, ({ factId }) => factId);
+    return new Map(
+      heads.map(({ slug, puzzleId, brief, summingUp }) => {
+        const puzzleOptions = optionsOf.get(puzzleId) ?? [];
+        const labelsOfKind = (kind: schema.Kind) =>
+          puzzleOptions.filter((option) => option.kind === kind).map(({ label }) => label);
+        return [
+          slug,
+          {
+            brief,
+            summingUp,
+            options: {
+              who: labelsOfKind("who"),
+              how: labelsOfKind("how"),
+              when: labelsOfKind("when"),
+            },
+            facts: (factsOf.get(puzzleId) ?? []).flatMap(
+              ({ id, sentence, sourcePuzzleId }, position) => {
+                const source = sourceOf.get(sourcePuzzleId);
+                return source
+                  ? [
+                      {
+                        position,
+                        sentence,
+                        source,
+                        eliminates: (eliminatedBy.get(id) ?? [])
+                          .map(({ optionId }) => labelOf.get(optionId) ?? "")
+                          .sort(),
+                      },
+                    ]
+                  : [];
+              },
+            ),
+          },
+        ];
+      }),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    summingUp: content.summingUp ?? null,
+    facts: content.facts.map((fact, position) => ({
+      ...fact,
+      position,
+      eliminates: [...fact.eliminates].sort(),
+    })),
+  }),
   async replaceAttemptState(tx, attemptId, { choices }) {
     await tx
       .delete(accusationAttempts)

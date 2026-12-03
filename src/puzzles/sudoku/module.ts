@@ -19,6 +19,8 @@ import {
   sudokuXvSets,
 } from "./tables";
 import { verifySudoku } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const sudokuModule = {
   schema,
@@ -96,6 +98,120 @@ export const sudokuModule = {
       }
     }
   },
+  async readContent(database) {
+    const [heads, givens, regionSets, regionCells, cages, cageCells, xvSets, xvMarks] =
+      await Promise.all([
+        database
+          .select({ slug: puzzles.slug, puzzleId: sudokuPuzzles.puzzleId })
+          .from(sudokuPuzzles)
+          .innerJoin(puzzles, eq(puzzles.id, sudokuPuzzles.puzzleId)),
+        database
+          .select({
+            puzzleId: sudokuGivens.puzzleId,
+            row: sudokuGivens.row,
+            col: sudokuGivens.col,
+            digit: sudokuGivens.digit,
+          })
+          .from(sudokuGivens),
+        database
+          .select({
+            puzzleId: sudokuRegionSets.puzzleId,
+            kind: sudokuRegionSets.kind,
+          })
+          .from(sudokuRegionSets),
+        database
+          .select({
+            puzzleId: sudokuRegionCells.puzzleId,
+            row: sudokuRegionCells.row,
+            col: sudokuRegionCells.col,
+            region: sudokuRegionCells.region,
+          })
+          .from(sudokuRegionCells),
+        database
+          .select({
+            puzzleId: sudokuCages.puzzleId,
+            cage: sudokuCages.cage,
+            sum: sudokuCages.sum,
+          })
+          .from(sudokuCages),
+        database
+          .select({
+            puzzleId: sudokuCageCells.puzzleId,
+            cage: sudokuCageCells.cage,
+            row: sudokuCageCells.row,
+            col: sudokuCageCells.col,
+          })
+          .from(sudokuCageCells),
+        database
+          .select({ puzzleId: sudokuXvSets.puzzleId })
+          .from(sudokuXvSets),
+        database
+          .select({
+            puzzleId: sudokuXvMarks.puzzleId,
+            row: sudokuXvMarks.row,
+            col: sudokuXvMarks.col,
+            direction: sudokuXvMarks.direction,
+            mark: sudokuXvMarks.mark,
+          })
+          .from(sudokuXvMarks),
+      ]);
+    const givensOf = groupBy(givens, ({ puzzleId }) => puzzleId);
+    const kindOf = new Map(regionSets.map(({ puzzleId, kind }) => [puzzleId, kind]));
+    const regionCellsOf = groupBy(regionCells, ({ puzzleId }) => puzzleId);
+    const cagesOf = groupBy(cages, ({ puzzleId }) => puzzleId);
+    const cageCellsOf = groupBy(
+      cageCells,
+      ({ puzzleId, cage }) => `${puzzleId}/${cage}`,
+    );
+    const hasXv = new Set(xvSets.map(({ puzzleId }) => puzzleId));
+    const marksOf = groupBy(xvMarks, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId }) => {
+        const kind = kindOf.get(puzzleId);
+        const stored = cagesOf.get(puzzleId);
+        return [
+          slug,
+          {
+            givens: (givensOf.get(puzzleId) ?? []).map(({ row, col, digit }) => ({
+              row,
+              col,
+              digit,
+            })),
+            ...(kind && {
+              regions: {
+                kind,
+                cells: (regionCellsOf.get(puzzleId) ?? []).map(
+                  ({ row, col, region }) => ({ row, col, region }),
+                ),
+              },
+            }),
+            ...(stored && {
+              cages: stored.map(({ cage, sum }) => ({
+                sum,
+                cells: (cageCellsOf.get(`${puzzleId}/${cage}`) ?? []).map(
+                  ({ row, col }) => ({ row, col }),
+                ),
+              })),
+            }),
+            ...(hasXv.has(puzzleId) && {
+              xv: {
+                marks: (marksOf.get(puzzleId) ?? []).map(
+                  ({ row, col, direction, mark }) => ({
+                    row,
+                    col,
+                    direction,
+                    mark,
+                  }),
+                ),
+              },
+            }),
+          },
+        ];
+      }),
+    );
+  },
+  canonicalContent: ({ cages, ...content }) =>
+    cages?.length ? { ...content, cages } : content,
   async replaceAttemptState(tx, attemptId, { cells, notes }) {
     await tx
       .delete(sudokuAttempts)

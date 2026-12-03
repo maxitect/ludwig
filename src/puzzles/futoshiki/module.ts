@@ -14,6 +14,8 @@ import {
   futoshikiPuzzles,
 } from "./tables";
 import { verifyFutoshiki } from "./verify";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 export const futoshikiModule = {
   schema,
@@ -82,6 +84,58 @@ export const futoshikiModule = {
           set: { relation: sql`excluded.relation` },
         });
     }
+  },
+  async readContent(database) {
+    const [heads, givens, inequalities] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: futoshikiPuzzles.puzzleId,
+          size: futoshikiPuzzles.size,
+        })
+        .from(futoshikiPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, futoshikiPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: futoshikiGivens.puzzleId,
+          row: futoshikiGivens.row,
+          col: futoshikiGivens.col,
+          digit: futoshikiGivens.digit,
+        })
+        .from(futoshikiGivens),
+      database
+        .select({
+          puzzleId: futoshikiInequalities.puzzleId,
+          row: futoshikiInequalities.row,
+          col: futoshikiInequalities.col,
+          direction: futoshikiInequalities.direction,
+          relation: futoshikiInequalities.relation,
+        })
+        .from(futoshikiInequalities),
+    ]);
+    const givensOf = groupBy(givens, ({ puzzleId }) => puzzleId);
+    const inequalitiesOf = groupBy(inequalities, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.map(({ slug, puzzleId, size }) => [
+        slug,
+        {
+          size,
+          givens: (givensOf.get(puzzleId) ?? []).map(({ row, col, digit }) => ({
+            row,
+            col,
+            digit,
+          })),
+          inequalities: (inequalitiesOf.get(puzzleId) ?? []).map(
+            ({ row, col, direction, relation }) => ({
+              row,
+              col,
+              direction,
+              relation,
+            }),
+          ),
+        },
+      ]),
+    );
   },
   async replaceAttemptState(tx, attemptId, { cells, notes }) {
     await tx

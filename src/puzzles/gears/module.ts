@@ -15,9 +15,15 @@ import {
   gearSolutions,
 } from "./tables";
 import { verifyContent } from "./verify-stored";
+import { puzzles } from "@/db/schema/core";
+import { groupBy } from "@/utils/group-by";
 
 const ordered = (a: string, b: string) =>
   a < b ? { gearAId: a, gearBId: b } : { gearAId: b, gearBId: a };
+
+/** A mesh or swap is stored with its gears in id order, so labels compare as an unordered pair. */
+const labelPair = (a: string, b: string) =>
+  a < b ? { a, b } : { a: b, b: a };
 
 export const gearsModule = {
   schema,
@@ -109,6 +115,105 @@ export const gearsModule = {
       })),
     );
   },
+  async readContent(database) {
+    const [heads, gears, meshes, solutions, swaps] = await Promise.all([
+      database
+        .select({
+          slug: puzzles.slug,
+          puzzleId: gearPuzzles.puzzleId,
+          slotCount: gearPuzzles.slotCount,
+          mIn: gearPuzzles.mIn,
+          mOut: gearPuzzles.mOut,
+          maxAdjustments: gearPuzzles.maxAdjustments,
+          occlusion: gearPuzzles.occlusion,
+          generatorSeed: gearPuzzles.generatorSeed,
+        })
+        .from(gearPuzzles)
+        .innerJoin(puzzles, eq(puzzles.id, gearPuzzles.puzzleId)),
+      database
+        .select({
+          puzzleId: gearPuzzleGears.puzzleId,
+          id: gearPuzzleGears.id,
+          label: gearPuzzleGears.label,
+          teeth: gearPuzzleGears.teeth,
+          startSlot: gearPuzzleGears.startSlot,
+          initialOffset: gearPuzzleGears.initialOffset,
+          halfWidthDeg: gearPuzzleGears.halfWidthDeg,
+          isDriver: gearPuzzleGears.isDriver,
+        })
+        .from(gearPuzzleGears),
+      database
+        .select({
+          puzzleId: gearMeshes.puzzleId,
+          a: gearMeshes.gearAId,
+          b: gearMeshes.gearBId,
+        })
+        .from(gearMeshes),
+      database
+        .select({
+          puzzleId: gearSolutions.puzzleId,
+          crank: gearSolutions.crank,
+          convergence: gearSolutions.convergence,
+          killerGearId: gearSolutions.killerGearId,
+        })
+        .from(gearSolutions),
+      database
+        .select({
+          puzzleId: gearSolutionSwaps.puzzleId,
+          a: gearSolutionSwaps.gearAId,
+          b: gearSolutionSwaps.gearBId,
+        })
+        .from(gearSolutionSwaps),
+    ]);
+    const gearsOf = groupBy(gears, ({ puzzleId }) => puzzleId);
+    const meshesOf = groupBy(meshes, ({ puzzleId }) => puzzleId);
+    const solutionOf = new Map(solutions.map((row) => [row.puzzleId, row]));
+    const swapsOf = groupBy(swaps, ({ puzzleId }) => puzzleId);
+    return new Map(
+      heads.flatMap(({ slug, puzzleId, ...head }) => {
+        const puzzleGears = gearsOf.get(puzzleId) ?? [];
+        const labelOf = new Map(puzzleGears.map(({ id, label }) => [id, label]));
+        const pair = ({ a, b }: { a: string; b: string }) =>
+          labelPair(labelOf.get(a) ?? "", labelOf.get(b) ?? "");
+        const solution = solutionOf.get(puzzleId);
+        if (!solution) return [];
+        return [
+          [
+            slug,
+            {
+              ...head,
+              gears: puzzleGears.map(
+                ({ label, teeth, startSlot, initialOffset, halfWidthDeg, isDriver }) => ({
+                  label,
+                  teeth,
+                  startSlot,
+                  initialOffset,
+                  halfWidthDeg,
+                  isDriver,
+                }),
+              ),
+              meshes: (meshesOf.get(puzzleId) ?? []).map(pair),
+              solution: {
+                crank: solution.crank,
+                convergence: solution.convergence,
+                killerLabel: labelOf.get(solution.killerGearId) ?? "",
+                swaps: (swapsOf.get(puzzleId) ?? []).map(pair),
+              },
+            },
+          ] as const,
+        ];
+      }),
+    );
+  },
+  canonicalContent: (content) => ({
+    ...content,
+    generatorSeed: content.generatorSeed ?? null,
+    meshes: content.meshes.map(({ a, b }) => labelPair(a, b)),
+    solution: {
+      ...content.solution,
+      swaps: content.solution.swaps.map(({ a, b }) => labelPair(a, b)),
+    },
+  }),
   async replaceAttemptState(tx, attemptId, { swaps, ...state }) {
     await tx.delete(gearAttempts).where(eq(gearAttempts.attemptId, attemptId));
     await tx.insert(gearAttempts).values({ ...state, attemptId });

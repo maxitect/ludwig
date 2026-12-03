@@ -13,6 +13,9 @@ import { type PuzzleRegistry, registry as appRegistry } from "../src/puzzles/reg
 import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
 import { reportWordAudit } from "./audit-words";
 import { dailyTypes } from "../src/config/daily-types";
+import { types as lookupTypes } from "../content/lookups";
+import { weekly } from "../content/weekly";
+import { deskFailures, loadDeskContent, verifyDesk } from "./seed-desk";
 import {
   type ContentFailure,
   type ContentFile,
@@ -77,6 +80,13 @@ export async function verifyPuzzles(
   const all: ContentFailure[] = [...failures];
   const durations = new Map<string, number>();
   all.push(...dailyConflicts(files));
+  const deskContent = await loadDeskContent(contentDir);
+  all.push(
+    ...deskFailures(deskContent.file, [
+      ...deskContent.failures,
+      ...verifyDesk(deskContent.desk, files, lookupTypes.map(({ key }) => key), weekly),
+    ]),
+  );
   for (const {
     typeKey,
     slug,

@@ -108,6 +108,15 @@ describe("desk content constraints", () => {
     expect(
       await pgErrorCode((tx) => tx.insert(hiddenPuzzles).values({ puzzleId: ids.nowhere, caseSlug, casePosition: 1 })),
     ).toBe("23505");
+    expect(
+      await pgErrorCode((tx) => tx.insert(hiddenPuzzles).values({ puzzleId: ids.nowhere, caseSlug, casePosition: 0 })),
+    ).toBe("23514");
+    expect(
+      await pgErrorCode((tx) => tx.insert(caseFileParagraphs).values({ caseSlug, position: 0, body: "Zero." })),
+    ).toBe("23514");
+    expect(
+      await pgErrorCode((tx) => tx.insert(caseFileParagraphs).values({ caseSlug: `${prefix}missing`, position: 1, body: "Lost." })),
+    ).toBe("23503");
   });
 
   it("locks only the top drawers, and takes a key only from a hidden puzzle", async () => {
@@ -119,6 +128,14 @@ describe("desk content constraints", () => {
     ).toBe("23503");
     expect(
       await pgErrorCode((tx) => tx.insert(deskLockTypes).values({ place: "right-top", typeKey: "zz-no-such-type" })),
+    ).toBe("23503");
+    expect(
+      await pgErrorCode((tx) =>
+        tx.insert(deskLockPuzzles).values({ place: "right-top", puzzleId: "00000000-0000-4000-8000-000000000000" }),
+      ),
+    ).toBe("23503");
+    expect(
+      await pgErrorCode((tx) => tx.insert(deskLockPuzzles).values({ place: "left-middle", puzzleId: ids.listed })),
     ).toBe("23503");
   });
 
@@ -196,6 +213,19 @@ describe("unlock state is derived from the player's solves", () => {
     const other = await createTestUser("desk-drawers-other");
     const theirs = await getDeskDrawers(other);
     expect(theirs.filter(({ locked }) => locked).map(({ place: name }) => name)).toEqual(["left-top", "right-top"]);
+  });
+
+  it("opens a type lock once every listed, curated puzzle of the type is solved", async () => {
+    await db.insert(deskLockTypes).values({ place: "right-top", typeKey: "troix" });
+    const player = await createTestUser("desk-drawers-type");
+    const locked = (await getDeskDrawers(player)).find((drawer) => drawer.place === "right-top")!;
+    expect(locked).toMatchObject({ locked: true, message: expect.stringContaining("every Troix puzzle solved") });
+    await db.execute(sql`
+      insert into attempts (user_id, puzzle_id, completed_at, duration_ms)
+      select ${player}, p.id, now(), 1000 from puzzles p where p.type_key = 'troix'
+    `);
+    expect((await getDeskDrawers(player)).find((drawer) => drawer.place === "right-top")!.locked).toBe(false);
+    await db.delete(deskLockTypes);
   });
 
   it("guards a locked puzzle's solve page with the same derivation", async () => {

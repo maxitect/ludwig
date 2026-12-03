@@ -8,6 +8,7 @@ import { SolvePageMark } from "@/components/puzzle/solve-page-mark";
 import {
   getPuzzleStaticParams,
   getPuzzleSummary,
+  getTypeNames,
 } from "@/lib/data/catalogue";
 import {
   getAttemptState,
@@ -90,10 +91,11 @@ async function Solve({
     }
   }
   const inTrail = summary.volumeSlug === TRAIL_VOLUME;
-  const [play, user, trailFacts] = await Promise.all([
+  const [play, user, trailFacts, typeNames] = await Promise.all([
     getPuzzleForPlay(typeKey, slug),
     getCurrentUser(),
     inTrail ? getTrailFacts() : null,
+    getTypeNames(),
   ]);
   if (!play) notFound();
   const nextLabel = !inTrail
@@ -115,6 +117,7 @@ async function Solve({
       puzzleId={play.puzzle.id}
       typeKey={typeKey}
       typeName={summary.typeName}
+      typeNames={typeNames}
       category={summary.categoryName}
       title={summary.title}
       difficulty={summary.difficulty}

@@ -85,6 +85,8 @@ type SolveChromeProps = {
   puzzleId: string;
   typeKey: string;
   typeName: string;
+  /** Every type's name by key, to label a back link to the type page the puzzle was opened from. */
+  typeNames: Record<string, string>;
   category: string;
   title: string;
   difficulty: number;
@@ -161,6 +163,7 @@ function SolveBoard({
   puzzleId,
   typeKey,
   typeName,
+  typeNames,
   category,
   title,
   difficulty,
@@ -249,7 +252,12 @@ function SolveBoard({
     readLaunchOrigin,
     () => null,
   );
-  const back = backTarget(caseFile ? null : launchOrigin, typeKey, typeName);
+  const back = backTarget(
+    caseFile ? null : launchOrigin,
+    typeKey,
+    typeName,
+    typeNames,
+  );
   const another = anotherPuzzleLink(typeKey, arrivedThrough);
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.

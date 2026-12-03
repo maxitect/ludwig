@@ -26,13 +26,6 @@ function isLaunchPage(path: string) {
   return path in hubLabels || TYPE_PAGE.test(path);
 }
 
-function words(key: string) {
-  return key
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
 function write(path: string | null) {
   guarded(() => {
     if (path === null) sessionStorage.removeItem(ORIGIN_KEY);
@@ -75,19 +68,17 @@ export function readLaunchOrigin(): string | null {
   return path !== null && isLaunchPage(path) ? path : null;
 }
 
-/** Where a solve page's back link goes: the page the puzzle was opened from, else its type page. */
+/** Where a solve page's back link goes: the page the puzzle was opened from, else its type page. A type page is linked only for a known type, by its name. */
 export function backTarget(
   origin: string | null,
   typeKey: string,
   typeName: string,
+  typeNames: Record<string, string>,
 ) {
   const own = { href: `/puzzles/${typeKey}`, label: `Back to ${typeName}` };
   if (origin === null) return own;
   const hub = hubLabels[origin];
   if (hub) return { href: origin, label: `Back to ${hub}` };
-  const key = origin.slice("/puzzles/".length);
-  return {
-    href: origin,
-    label: `Back to ${key === typeKey ? typeName : words(key)}`,
-  };
+  const name = typeNames[origin.slice("/puzzles/".length)];
+  return name ? { href: origin, label: `Back to ${name}` } : own;
 }

@@ -64,6 +64,17 @@ test("a puzzle opened by the header Play button goes back to the page Play was p
   await expectBack(page, "/this-week", /^Back to This Week$/i);
 });
 
+test("Play pressed on a type page goes back to it under that type's name", async ({ page }) => {
+  await page.goto("/puzzles/word-search");
+  await page.waitForLoadState("networkidle");
+  await page
+    .locator("[data-site-header]")
+    .getByRole("link", { name: "Play", exact: true })
+    .click();
+  await page.waitForURL(SOLVE_URL);
+  await expectBack(page, "/puzzles/word-search", /^Back to The Fob-Off$/i);
+});
+
 test("a puzzle opened directly goes back to its type page", async ({ page }) => {
   await page.goto("/puzzles/crossword");
   await page.waitForLoadState("networkidle");

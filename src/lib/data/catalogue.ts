@@ -204,6 +204,17 @@ export async function getPuzzleStaticParams() {
   );
 }
 
+/** Every type's name by key, for labelling a link back to a type page. */
+export async function getTypeNames(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("puzzles");
+  const rows = await db.query.puzzleTypes.findMany({
+    columns: { key: true, name: true },
+  });
+  return Object.fromEntries(rows.map(({ key, name }) => [key, name]));
+}
+
 export async function getTypeStaticParams() {
   const rows = await db.query.puzzleTypes.findMany({ columns: { key: true } });
   return rows.map(({ key }) => ({ type: key }));

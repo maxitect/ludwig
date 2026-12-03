@@ -26,6 +26,11 @@ import {
 } from "@/config/solve-layout";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
+import {
+  backTarget,
+  readLaunchOrigin,
+  subscribeLaunchOrigin,
+} from "@/utils/launch-origin";
 import { readQuickPlayKind } from "@/utils/quick-play-session";
 import {
   checkAnswer,
@@ -239,6 +244,12 @@ function SolveBoard({
   const solvedFooter = useRef<HTMLElement>(null);
   const focusSolvedFooter = useRef(false);
   const solved = solvedMs !== null;
+  const launchOrigin = useSyncExternalStore(
+    subscribeLaunchOrigin,
+    readLaunchOrigin,
+    () => null,
+  );
+  const back = backTarget(caseFile ? null : launchOrigin, typeKey, typeName);
   const another = anotherPuzzleLink(typeKey, arrivedThrough);
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
@@ -413,14 +424,11 @@ function SolveBoard({
       >
         <header className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))]">
           <div className="desk:hidden touch:hidden">
-            <BackLink
-              href={`/puzzles/${typeKey}`}
-              label={`Back to ${typeName}`}
-            />
+            <BackLink href={back.href} label={back.label} />
           </div>
           <Link
-            href={`/puzzles/${typeKey}`}
-            aria-label={`Back to ${typeName}`}
+            href={back.href}
+            aria-label={back.label}
             className="hidden size-11 shrink-0 items-center justify-center focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring desk:flex touch:flex"
           >
             <ChevronLeftIcon aria-hidden="true" />

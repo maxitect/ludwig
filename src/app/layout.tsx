@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
+import { LaunchOriginTracker } from "@/components/shell/launch-origin-tracker";
 import { InitScript } from "@/components/shell/init-script";
 import { ServiceWorkerRegistration } from "@/components/shell/service-worker-registration";
 import { themeColors } from "@/config/theme-colors";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="group/body flex min-h-dvh flex-col">
         {children}
+        <LaunchOriginTracker />
         {process.env.NODE_ENV === "production" && <ServiceWorkerRegistration />}
         {env.VERCEL_ENV === "production" && (
           <>

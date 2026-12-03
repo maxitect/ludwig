@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { eq, max } from "drizzle-orm";
+import { eq, isNotNull, max } from "drizzle-orm";
 import { db } from "../src/db";
 import { dailyPuzzles, gearDaily, gearPuzzles, puzzles } from "../src/db/schema";
 import { load } from "../src/puzzles/gears/load";
@@ -12,8 +12,10 @@ import { dailySlug } from "../src/lib/data/daily-puzzles";
 import { type PuzzleRegistry, registry as appRegistry } from "../src/puzzles/registry";
 import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
 import { reportWordAudit } from "./audit-words";
+import { dailyTypes } from "../src/config/daily-types";
 import {
   type ContentFailure,
+  type ContentFile,
   loadContentFiles,
   resolveCliOptions,
 } from "./content-files";
@@ -37,6 +39,35 @@ function verifyRegeneration(
   }
 }
 
+/** Two files of one type cannot share a `daily` date, and a type with a generator takes no authored dailies. */
+function dailyConflicts(files: ContentFile[]): ContentFailure[] {
+  const dated = files.filter(({ meta }) => meta.daily !== undefined);
+  const failures: ContentFailure[] = dated
+    .filter(({ typeKey }) => dailyTypes.includes(typeKey))
+    .map(({ typeKey, slug, file }) => ({
+      typeKey,
+      slug,
+      file,
+      error: `daily: ${typeKey} has a generator, so its dailies come from puzzles:top-up-dailies, not a content file`,
+    }));
+  for (const group of Map.groupBy(
+    dated,
+    ({ typeKey, meta }) => `${typeKey} ${meta.daily}`,
+  ).values()) {
+    if (group.length < 2) continue;
+    for (const { typeKey, slug, file, meta } of group) {
+      const others = group.filter((other) => other.slug !== slug).map((other) => other.slug);
+      failures.push({
+        typeKey,
+        slug,
+        file,
+        error: `daily: ${meta.daily} is also the daily of ${others.join(", ")}`,
+      });
+    }
+  }
+  return failures;
+}
+
 /** Parses every content file with its `contentSchema`, then runs the module's `verify` hook. */
 export async function verifyPuzzles(
   registry: PuzzleRegistry,
@@ -45,6 +76,7 @@ export async function verifyPuzzles(
   const { files, failures } = await loadContentFiles(registry, contentDir);
   const all: ContentFailure[] = [...failures];
   const durations = new Map<string, number>();
+  all.push(...dailyConflicts(files));
   for (const {
     typeKey,
     slug,
@@ -138,10 +170,12 @@ export async function verifyDailyRows() {
     })
     .from(dailyPuzzles)
     .innerJoin(puzzles, eq(puzzles.id, dailyPuzzles.puzzleId))
+    .where(isNotNull(dailyPuzzles.generatorVersion))
     .orderBy(dailyPuzzles.typeKey, dailyPuzzles.date);
 
   const failures: { typeKey: string; slug: string; error: string }[] = [];
   for (const { slug, id, difficulty, publishedAt, typeKey, date, version } of rows) {
+    if (version === null) continue;
     try {
       if (slug !== dailySlug(typeKey, date)) {
         throw new Error(`slug "${slug}" does not match ${typeKey} on ${date}`);
@@ -189,6 +223,7 @@ export async function verifyDailyWindow(today = londonDate(new Date())) {
   const grid = await db
     .select({ key: dailyPuzzles.typeKey, latest: max(dailyPuzzles.date) })
     .from(dailyPuzzles)
+    .where(isNotNull(dailyPuzzles.generatorVersion))
     .groupBy(dailyPuzzles.typeKey);
   const [gears] = await db.select({ latest: max(gearDaily.date) }).from(gearDaily);
   const required = addDays(today, MIN_DAILY_WINDOW_DAYS);

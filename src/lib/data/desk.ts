@@ -2,7 +2,6 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { userSolves, userStreaks } from "@/db/schema";
-import { dailyTypes } from "@/config/daily-types";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
 import { getDeskCharts } from "@/lib/data/desk-charts";
 import { attemptsWithSavedState } from "@/lib/data/saved-state";
@@ -48,7 +47,7 @@ export async function getDesk() {
       where: {
         RAW: isPublished,
         OR: [
-          { daily: { date: today, typeKey: { in: [...dailyTypes] } } },
+          { daily: { date: today } },
           { gearDaily: { date: today } },
         ],
       },

@@ -1,0 +1,15 @@
+import type { ContentMeta } from "../../scripts/content-files";
+import type { Content } from "../../src/puzzles/anagram/schema";
+
+export const meta = {
+  slug: "daily-anagram-2027-11-11",
+  title: "Palm Shade",
+  difficulty: 4,
+  daily: "2027-11-11",
+} satisfies ContentMeta;
+
+export const content = {
+  answer: "tropical",
+  definitionHint: "Hot and humid, like the lands around the equator.",
+  scrambleSeed: 2442,
+} satisfies Content;

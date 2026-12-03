@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { isListed } from "./puzzles";
+import { untilLondonMidnight } from "@/utils/london-time";
 
 const puzzleColumns = {
   id: true,
@@ -13,7 +14,7 @@ const puzzleColumns = {
 /** Curated (unseeded) published diagrams, split into plain and Fix the Diagram. */
 export async function getGearsCatalogue() {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   const rows = await db.query.puzzles.findMany({
     where: {
@@ -53,10 +54,10 @@ export async function getDailyDiagram(date: string) {
   return daily?.puzzle ?? null;
 }
 
-/** Published classic gear trains (Mode B), easiest first. */
+/** Published classic gear trains (Mode B), easiest first. Includes the generated dailies. */
 export async function getGearTrainCatalogue() {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   return db.query.puzzles.findMany({
     where: { typeKey: "gear-train", RAW: isListed },

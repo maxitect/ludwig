@@ -10,9 +10,24 @@ import { registry } from "../src/puzzles/registry";
 import { contentSchema as wordLadderContent } from "../src/puzzles/word-ladder/schema";
 import { contentSchema as wordSearchContent } from "../src/puzzles/word-search/schema";
 import { contentSchema as wordWheelContent } from "../src/puzzles/word-wheel/schema";
+import { addDays } from "../src/utils/london-time";
 import { type ContentFile, loadContentFiles } from "./content-files";
 
 const MIN_LENGTH = 4;
+/** Two daily crosswords may share an answer only when their dates are more than this many days apart. */
+export const DAILY_REPEAT_DAYS = 60;
+
+type AuditFile = Pick<ContentFile, "typeKey" | "slug" | "content"> & {
+  meta?: Pick<ContentFile["meta"], "daily">;
+};
+
+/** Whether two crosswords may not share an answer: curated ones never, dailies within `DAILY_REPEAT_DAYS` of each other. */
+function crosswordsClash(a: string, b: string, dates: Map<string, string>) {
+  const first = dates.get(a);
+  const second = dates.get(b);
+  if (!first || !second) return true;
+  return second <= addDays(first, DAILY_REPEAT_DAYS) && first <= addDays(second, DAILY_REPEAT_DAYS);
+}
 
 const answerWords: Record<string, (content: unknown) => string[]> = {
   crossword: (c) => gridWords(crosswordContent.pick({ cells: true }).parse(c).cells),
@@ -30,12 +45,20 @@ const answerWords: Record<string, (content: unknown) => string[]> = {
   keyword: (c) => [keywordContent.pick({ keyword: true }).parse(c).keyword],
 };
 
-/** Every answer word of four or more letters that appears in more than one content file. */
-export function auditWords(
-  files: Pick<ContentFile, "typeKey" | "slug" | "content">[],
-) {
+const crosswordPairs = (owners: Map<string, string>) => {
+  const names = [...owners].filter(([, key]) => key === "crossword").map(([name]) => name);
+  return names.flatMap((name, i) => names.slice(i + 1).map((other) => [name, other] as const));
+};
+
+/**
+ * Every answer word of four or more letters that appears in more than one content file. Two crosswords
+ * repeating one is a failure, unless both are dailies more than `DAILY_REPEAT_DAYS` days apart.
+ */
+export function auditWords(files: AuditFile[]) {
   const found = new Map<string, Map<string, string>>();
-  for (const { typeKey, slug, content } of files) {
+  const dates = new Map<string, string>();
+  for (const { typeKey, slug, content, meta } of files) {
+    if (meta?.daily) dates.set(`${typeKey}/${slug}`, meta.daily);
     const derive = answerWords[typeKey];
     if (!derive) continue;
     const words = derive(content).flatMap((answer) =>
@@ -54,15 +77,12 @@ export function auditWords(
     .map(([word, owners]) => ({
       word,
       files: [...owners.keys()],
-      crosswordRepeat:
-        [...owners.values()].filter((key) => key === "crossword").length > 1,
+      crosswordRepeat: crosswordPairs(owners).some(([a, b]) => crosswordsClash(a, b, dates)),
     }));
 }
 
 /** Logs every repeat (crossword pairs as failures, the rest as warnings) and returns the failure count. */
-export function reportWordAudit(
-  files: Pick<ContentFile, "typeKey" | "slug" | "content">[],
-) {
+export function reportWordAudit(files: AuditFile[]) {
   const repeats = auditWords(files);
   for (const { word, files: owners, crosswordRepeat } of repeats) {
     const level = crosswordRepeat ? "FAIL" : "warn";

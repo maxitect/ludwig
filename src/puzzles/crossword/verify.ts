@@ -5,7 +5,7 @@ import {
 } from "../_shared/cell-grid/navigation";
 import { deriveAnswer, deriveRuns, runCells, type ClueStart, type Run } from "./derive";
 import type { Content } from "./schema";
-import { GRID_STANDARDS, gridWords, measureGrid, sharesRoot } from "./standards";
+import { GRID_STANDARDS, gridWords, leakedWord, measureGrid, sharesRoot } from "./standards";
 
 const describeRun = ({ direction, row, col }: ClueStart) =>
   `${direction} run at row ${row + 1}, column ${col + 1}`;
@@ -97,7 +97,7 @@ export function gridStandardProblems({ style, rows, cols, cells }: Content) {
 
 /**
  * Every white run of two or more cells has exactly one clue and every clue starts a run.
- * Each clue's segments add up to its run, no clue contains its own answer, and the white cells are connected.
+ * Each clue's segments add up to its run, no clue contains its own answer or a word sharing its root, and the white cells are connected.
  * The grid meets the standards of its style (`GRID_STANDARDS`).
  * The letters are stored, so the single solution is the grid itself.
  */
@@ -139,8 +139,16 @@ export function verifyCrossword(content: Content) {
       );
     }
     const answer = deriveAnswer(cells, run);
-    if (new RegExp(`\\b${answer}\\b`).test(clue.clueText.toUpperCase())) {
-      problems.push(`${describeRun(run)}: the clue contains its answer ${answer}`);
+    let from = 0;
+    const parts = clue.segments.map((length) => {
+      from += length;
+      return answer.slice(from - length, from);
+    });
+    const leaked = leakedWord([answer, ...parts], clue.clueText);
+    if (leaked) {
+      problems.push(
+        `${describeRun(run)}: the clue contains "${leaked}", which is, or shares a root with, its answer ${answer}`,
+      );
     }
   }
 

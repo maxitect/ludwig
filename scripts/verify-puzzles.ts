@@ -21,6 +21,7 @@ import { contentSchema as anagramContent } from "../src/puzzles/anagram/schema";
 import { verifyAnagramSet } from "../src/puzzles/anagram/verify-set";
 import { contentSchema as crosswordContent } from "../src/puzzles/crossword/schema";
 import { gridWords } from "../src/puzzles/crossword/standards";
+import { verifyCrosswordSet } from "../src/puzzles/crossword/verify-set";
 import {
   type ContentFailure,
   type ContentFile,
@@ -114,6 +115,32 @@ export function verifyAnagrams(files: ContentFile[], contentDir: string) {
   };
 }
 
+/** Set-wide crossword rules: no repeated clue or title, a daily's title leaks no entry, a daily Mini keeps to `crossword-words.txt`. */
+export function verifyCrosswords(files: ContentFile[], contentDir: string) {
+  const listFile = path.join(contentDir, "crossword-words.txt");
+  const allowList = existsSync(listFile)
+    ? readFileSync(listFile, "utf8")
+        .split("\n")
+        .filter((line) => line && !line.startsWith("#"))
+        .map((line) => line.split(" ")[0].toUpperCase())
+    : [];
+  const crosswords = files.filter(({ typeKey }) => typeKey === "crossword");
+  const failures = verifyCrosswordSet(
+    crosswords.map(({ slug, meta, content }) => ({
+      slug,
+      daily: meta.daily,
+      title: meta.title,
+      content: crosswordContent.parse(content),
+    })),
+    { allowList },
+  );
+  return crosswords.flatMap(({ typeKey, slug, file }) =>
+    failures.has(slug)
+      ? [{ typeKey, slug, file, error: (failures.get(slug) ?? []).join("; ") }]
+      : [],
+  );
+}
+
 /** Parses every content file with its `contentSchema`, then runs the module's `verify` hook. */
 export async function verifyPuzzles(
   registry: PuzzleRegistry,
@@ -131,6 +158,7 @@ export async function verifyPuzzles(
     ]),
   );
   all.push(...verifyAnagrams(files, contentDir).failures);
+  all.push(...verifyCrosswords(files, contentDir));
   for (const {
     typeKey,
     slug,

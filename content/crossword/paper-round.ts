@@ -68,7 +68,7 @@ export const content = {
     { direction: "down", row: 6, col: 3, clueText: "Lure", segments: [5] },
     { direction: "across", row: 6, col: 6, clueText: "In which place?", segments: [5] },
     { direction: "down", row: 6, col: 7, clueText: "Leads, or the front of coins", segments: [5] },
-    { direction: "across", row: 7, col: 2, clueText: "Grows its first milk teeth", segments: [7] },
+    { direction: "across", row: 7, col: 2, clueText: "Cuts its first incisors", segments: [7] },
     { direction: "down", row: 7, col: 5, clueText: "At that time", segments: [4] },
     { direction: "down", row: 8, col: 1, clueText: "That woman", segments: [3] },
     { direction: "across", row: 8, col: 5, clueText: "Warmed up", segments: [6] },

@@ -52,3 +52,28 @@ export function sharesRoot(a: string, b: string) {
   const stem = short.replace(/S$/, "");
   return stem.length >= 3 && long.startsWith(stem);
 }
+
+const MIN_PART_LENGTH = 4;
+const TITLE_FILLER_WORDS = new Set(["THE", "AND", "FOR"]);
+
+export const wordsOf = (text: string) => text.toUpperCase().match(/[A-Z]+/g) ?? [];
+
+/**
+ * The word of `text` that is, or shares a root with, one of the `answers`. With `containment` (titles), also a
+ * word that contains or sits inside an answer, which a clue may do by chance (URGE in SURGEON); a title may use
+ * "the", "and" and "for" freely.
+ */
+export function leakedWord(answers: string[], text: string, containment = false) {
+  return wordsOf(text).find(
+    (word) =>
+      !(containment && TITLE_FILLER_WORDS.has(word)) &&
+      answers.some(
+        (answer) =>
+          word === answer ||
+          sharesRoot(word, answer) ||
+          (containment &&
+            ((word.length >= MIN_PART_LENGTH && answer.includes(word)) ||
+              (answer.length >= MIN_PART_LENGTH && word.includes(answer)))),
+      ),
+  );
+}

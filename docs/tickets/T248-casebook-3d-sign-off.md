@@ -22,7 +22,7 @@ T235 (spike, "The Casebook (T235)" in `docs/research/three-js-set-pieces.md`) re
 **In**
 
 - The user opens T235's preview, `/dev/kitchen-sink` → "Three.js set pieces" → `casebook-book`, at a desktop size and on a phone, presses the book, turns the pages by pointer, touch and keyboard, selects some text on a page, and uses "Direct visit" and "Scrub".
-- The user's answers, recorded in this ticket and the research note: the hand-off (A, the recommendation, or B), the page method, the book's look (cover, label, red, the step at the gutter), the portrait slide, and where the book stands on the easel (with T232's props in mind).
+- The user's answers, recorded in this ticket and the research note: the hand-off (A, the recommendation, or B), the page method, the book's look (cover, label, red, the step at the gutter), the portrait slide, and whether the book comes to the easel at all (T247, T232's build ticket, keeps it off under T218's "no extras on phones"; ask once T247's direction is confirmed) and, if it does, where it stands beside the plan chest.
 - Any change the user asks for is folded into T249 or T250 before they start.
 
 **Out**

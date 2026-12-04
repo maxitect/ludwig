@@ -700,7 +700,7 @@ export function CasebookSpike() {
     if (d.forward === null) {
       const box = stageRef.current!.getBoundingClientRect();
       const x = event.clientX - box.left;
-      const onText = (event.target as HTMLElement).closest("a, button, [tabindex]");
+      const onText = (event.target as HTMLElement).closest("a, button, svg[tabindex]");
       if (onText) return;
       if (x > box.width / 2) go(m.from + 1);
       else go(m.from - 1);

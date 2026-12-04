@@ -87,7 +87,7 @@ function midrib(length: number) {
 }
 
 /** One leaf of a sprig: its direction on the surface (`turn`, radians from +x towards -z), tip lift and twist. */
-type Leaf = { small?: boolean; turn: number; lift: number; twist: number };
+type Leaf = { small?: boolean; turn: number; lift: number; twist: number; cast?: boolean };
 
 /**
  * A sprig of holly: three leaves fanned from one node, each lifted at the tip and turned on its midrib so the light
@@ -116,7 +116,7 @@ function Holly({ palette, leaves, size, position, rotation }: { palette: Palette
       {leaves.map((leaf, index) => (
         <group key={index} rotation={[0, leaf.turn, 0]} position={[0, 0.001 + index * 0.0006, 0]}>
           <group rotation={[leaf.twist, 0, leaf.lift]}>
-            <Inked geometry={leaf.small ? parts.small : parts.leaf} colour={palette.line} line={palette.sheetShade} outline="edges" receive={false} />
+            <Inked geometry={leaf.small ? parts.small : parts.leaf} colour={palette.line} line={palette.sheetShade} outline="edges" receive={false} cast={leaf.cast ?? true} />
             <mesh geometry={leaf.small ? parts.smallRib : parts.leafRib}>
               <meshBasicMaterial color={palette.sheetShade} />
             </mesh>
@@ -234,7 +234,9 @@ const facing = new Quaternion();
 /**
  * The easel's Christmas: the sprig pinned at the board's top right corner, two leaves laid along the frame (left along
  * the top, down the side) and the small one out past the corner, so none reaches a card; and the parcels on the floor
- * inside the left leg, behind its foot, where the group toggles over the hero's foot do not cover them.
+ * inside the left leg, behind its foot, where the group toggles over the hero's foot do not cover them. The small leaf
+ * casts no shadow: past the board's edge it would fall alone on the wall beside the name board, a smudge cut off from
+ * the board's own shadow, which the name board hides.
  */
 export function EaselChristmas({ palette, art }: { palette: Palette; art: ChristmasArt }) {
   const { board, foot } = EASEL;
@@ -242,7 +244,7 @@ export function EaselChristmas({ palette, art }: { palette: Palette; art: Christ
   const leaves: Leaf[] = [
     { turn: Math.PI + 0.06, lift: 0.08, twist: 0.25 },
     { turn: -Math.PI / 2 - 0.06, lift: 0.08, twist: -0.2 },
-    { small: true, turn: Math.PI / 4, lift: 0.14, twist: 0.3 },
+    { small: true, turn: Math.PI / 4, lift: 0.14, twist: 0.3, cast: false },
   ];
   return (
     <>

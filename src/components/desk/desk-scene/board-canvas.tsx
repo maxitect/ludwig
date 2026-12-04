@@ -16,7 +16,7 @@ import { boardCards, type BoardState } from "./board-model";
 import { EaselChristmas, useChristmasArt } from "./christmas";
 import { TRAIL_FILE, TrailFile } from "./desk-props";
 import { type Desk, type DeskTrail, type Sheet, TRAIL, trailLine } from "./model";
-import { drawLabel, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
+import { drawLabel, drawNameplate, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
 
 const { card: C } = EASEL;
@@ -73,17 +73,29 @@ const projected = new Vector3();
 /** The held card's offset cast is drawing only: a tap on it belongs to the card. */
 const noHit = () => null;
 
+const edge = new Vector3();
+const edgeTurn = new Quaternion();
+
 /**
- * Each shown card's centre on screen as a fraction of the canvas (`card<i>:x,y`, and `held:x,y`), and the centre of the
- * trail's file (`trail:x,y`), space-separated.
+ * Each shown card's centre on screen as a fraction of the canvas (`card<i>:x,y`, and `held:x,y`), the centre of the
+ * trail's file (`trail:x,y`), and the middles of the board's left and right edges (`board-left`, `board-right`, where
+ * the hero sets its board arrows), space-separated.
  */
 function anchorsOf(cards: number[], held: number | null, groups: Map<number, Group>, trail: Group | null, camera: PerspectiveCamera) {
+  const fraction = () => `${((projected.x + 1) / 2).toFixed(3)},${((1 - projected.y) / 2).toFixed(3)}`;
   const at = (group: Group) => {
     group.updateWorldMatrix(true, false);
     group.localToWorld(projected.set(0, 0, 0)).project(camera);
-    return `${((projected.x + 1) / 2).toFixed(3)},${((1 - projected.y) / 2).toFixed(3)}`;
+    return fraction();
+  };
+  const side = (x: number) => {
+    onBoard(x, 0, 0, 0, edge, edgeTurn);
+    projected.copy(edge).project(camera);
+    return fraction();
   };
   return [
+    `board-left:${side(-EASEL.board.width / 2)}`,
+    `board-right:${side(EASEL.board.width / 2)}`,
     ...cards.flatMap((card) => {
       const group = groups.get(card);
       return group ? [`${card === held ? "held" : `card${card}`}:${at(group)}`] : [];
@@ -167,7 +179,7 @@ function Cards({
       if (!group) continue;
       const index = card - cards[0];
       const lifted = held === card;
-      if (lifted) heldPose(camera, state.size.width / state.size.height, target);
+      if (lifted) heldPose(camera, camera.aspect, target);
       else pinnedPose(index, count, target);
       const key = lifted ? "held" : "board";
       let cur = current.current.get(card);
@@ -202,7 +214,7 @@ function Cards({
       group.scale.setScalar(cur.scale);
       const cast = casts.current.get(card);
       if (cast) {
-        const perMetre = state.size.height / visibleHeight(camera);
+        const perMetre = (camera.view?.enabled ? camera.view.fullHeight : state.size.height) / visibleHeight(camera);
         const offset = HAND.cast / (perMetre * cur.scale);
         cast.position.set(offset, -offset, -0.0012);
         cast.visible = lifted && u === 1;
@@ -400,6 +412,30 @@ function useTrailCover(trail: DeskTrail | null, palette: Palette, faces: Faces) 
   return trail && cover?.palette === palette ? cover.texture : null;
 }
 
+/** The name board's plate, engraved with the player's name once per palette; a plate that fails to draw is thrown to the hero's error boundary. */
+function usePlate(name: string, palette: Palette, faces: Faces) {
+  const [plate, setPlate] = useState<{ palette: Palette; texture: CanvasTexture } | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  if (failure) throw failure;
+  useEffect(() => {
+    let live = true;
+    drawNameplate(palette, faces, name, EASEL.name.plate)
+      .then((canvas) => {
+        const texture = textureOf(canvas);
+        if (live) setPlate({ palette, texture });
+        else texture.dispose();
+      })
+      .catch((error: Error) => {
+        if (live) setFailure(error);
+      });
+    return () => {
+      live = false;
+    };
+  }, [name, palette, faces]);
+  useEffect(() => () => plate?.texture.dispose(), [plate]);
+  return plate?.palette === palette ? plate.texture : null;
+}
+
 /** The empty desk's one card: a blank sheet that leads to quick play. */
 function blankFace(palette: Palette, faces: Faces) {
   return textureOf(
@@ -440,6 +476,7 @@ function Scene({
   const sharp = useSharp(heldSheet, palette, faces);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const cover = useTrailCover(desk.trail, palette, faces);
+  const plate = usePlate(desk.name, palette, faces);
   const file = useRef<Group>(null);
   const blank = useMemo(() => (group ? null : blankFace(palette, faces)), [group, palette, faces]);
   useEffect(() => () => blank?.dispose(), [blank]);
@@ -452,7 +489,7 @@ function Scene({
     });
     return map;
   }, [cards, sheets, pinned, group, blank]);
-  const done = Boolean(wood) && cards.every((card) => byCard.has(card)) && (season === null || christmas !== null) && (!desk.trail || cover !== null);
+  const done = Boolean(wood) && cards.every((card) => byCard.has(card)) && (season === null || christmas !== null) && (!desk.trail || cover !== null) && plate !== null;
 
   useEffect(() => {
     if (!done) return;
@@ -466,7 +503,7 @@ function Scene({
     <>
       <KeyLight />
       <Room palette={palette} wall={-0.75} />
-      <Easel palette={palette} wood={wood} />
+      <Easel palette={palette} wood={wood} plate={plate ?? undefined} />
       {christmas && <EaselChristmas palette={palette} art={christmas} />}
       {desk.trail && (
         <group
@@ -501,6 +538,7 @@ export default function BoardCanvas({
   desk,
   season,
   board,
+  clear,
   onReady,
   onFailed,
   ...handlers
@@ -508,6 +546,8 @@ export default function BoardCanvas({
   desk: Desk;
   season: DeskSeason;
   board: BoardState;
+  /** Pixels at the canvas's foot kept clear for the hero's controls. */
+  clear: number;
   onReady: () => void;
   onFailed: () => void;
 }) {
@@ -526,7 +566,7 @@ export default function BoardCanvas({
       onPointerMissed={() => handlers.onPutBack()}
     >
       <ContextGuard onLost={onFailed} />
-      <FrontalRig shot={EASEL_SHOT} duration={0}>
+      <FrontalRig shot={EASEL_SHOT} duration={0} clear={clear}>
         <Scene desk={desk} season={season} board={board} palette={palette} handlers={handlers} onReady={onReady} />
       </FrontalRig>
     </Canvas>

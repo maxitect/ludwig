@@ -48,18 +48,18 @@
   }
 }
 
-/* The Desk's 3D hero shows (and its shelves hide) from `sm` up, with scripting, with motion allowed by the OS and the account, until the scene reports that WebGL failed. */
+/* The Desk's 3D hero shows (and its shelves hide) where the viewport is at least as wide as it is tall, with scripting, with motion allowed by the OS and the account, until the scene reports that WebGL failed. The shape queries are `DESK_SHAPE` (`src/config/desk-shape.ts`). */
 @custom-variant scene {
-  @media (min-width: 40rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (aspect-ratio >= 1/1) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     &:where(:root:not([data-reduce-motion]):not(:has([data-desk-failed])) *) {
       @slot;
     }
   }
 }
 
-/* Under `sm` the hero is the drawing board instead (T218), on the same conditions. */
+/* Where the viewport is taller than it is wide the hero is the drawing board instead (T218, T231), on the same conditions. */
 @custom-variant board {
-  @media (max-width: 39.999rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (aspect-ratio < 1/1) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     &:where(:root:not([data-reduce-motion]):not(:has([data-desk-failed])) *) {
       @slot;
     }

@@ -172,7 +172,7 @@ test("the keyboard takes a card by focusing its link, browses with the arrows, p
   await page.waitForURL(`**/puzzles/anagram/${anagram.slug}`);
 });
 
-test("under sm no chunk is in the page's first scripts and the desk's is never requested", async ({ page, request }) => {
+test("in portrait no chunk is in the page's first scripts and the desk's is never requested", async ({ page, request }) => {
   await signUp(page, uniqueEmail("board-chunk"));
   const html = await (await page.request.get("/")).text();
   const scripts = [...new Set(html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[\w./-]+\.js/g))];
@@ -190,7 +190,7 @@ test("under sm no chunk is in the page's first scripts and the desk's is never r
   expect(seen.desk).toBe(0);
 });
 
-test("under sm the board's chunk loads after hydration", { tag: "@visual" }, async ({ page }) => {
+test("in portrait the board's chunk loads after hydration", { tag: "@visual" }, async ({ page }) => {
   await signUp(page, uniqueEmail("board-chunk"));
   const seen = chunks(page);
   await page.goto("/");
@@ -261,4 +261,144 @@ test("a wood texture that fails to load brings the shelves back", async ({ page 
   await expect(page.getByRole("region", { name: "This week" })).toBeVisible({ timeout: 45_000 });
   await expect(page.locator('[data-board-scene="webgl"]')).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "This week", exact: true })).toBeHidden();
+});
+
+const deskScene = (page: Page) => page.locator("[data-desk-scene]");
+
+/** Console errors and uncaught exceptions from here on. */
+const errors = (page: Page) => {
+  const seen: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") seen.push(message.text());
+  });
+  page.on("pageerror", (error) => seen.push(String(error)));
+  return seen;
+};
+
+type Box = { x: number; y: number; width: number; height: number };
+const inside = (box: Box, outer: Box) =>
+  box.x >= outer.x - 0.5 &&
+  box.y >= outer.y - 0.5 &&
+  box.x + box.width <= outer.x + outer.width + 0.5 &&
+  box.y + box.height <= outer.y + outer.height + 0.5;
+
+/** Every button and group toggle shown in the hero, with its box. */
+async function heroControls(hero: Locator) {
+  const boxes: { name: string; box: Box }[] = [];
+  for (const control of [...(await hero.getByRole("button").all()), ...(await hero.getByRole("radio").all())]) {
+    if (!(await control.isVisible())) continue;
+    const name = (await control.textContent()) || ((await control.getAttribute("aria-label")) ?? "");
+    boxes.push({ name, box: (await control.boundingBox())! });
+  }
+  return boxes;
+}
+
+test("turning the screen swaps the easel and the desk in place, puts the held card back, and logs no error", { tag: "@visual" }, async ({ page }) => {
+  test.slow();
+  const seen = chunks(page);
+  const logged = errors(page);
+  await signUp(page, uniqueEmail("board-turn"));
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto("/");
+  await expect(board(page)).toHaveAttribute("data-board-scene", "webgl", { timeout: 45_000 });
+  await expect(board(page)).toHaveAttribute("data-anchors", /card0:/);
+  await tap(page, "card0");
+  await expect(board(page)).toHaveAttribute("data-held", "0");
+  expect(seen.desk).toBe(0);
+
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await expect(deskScene(page)).toHaveAttribute("data-desk-scene", "webgl", { timeout: 45_000 });
+  await expect(board(page)).toBeHidden();
+  await expect(board(page)).not.toHaveAttribute("data-held");
+  expect(seen.desk).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(board(page)).toBeVisible();
+  await expect(deskScene(page)).toBeHidden();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(deskScene(page)).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(board(page)).toHaveAttribute("data-board-scene", "webgl");
+  await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
+  expect(await page.evaluate(() => performance.getEntriesByType("navigation").length)).toBe(1);
+  expect(logged).toEqual([]);
+});
+
+test("at every portrait size the easel and its buttons are on one screen, clear of the file at its foot", { tag: "@visual" }, async ({ page }) => {
+  test.slow();
+  await signUp(page, uniqueEmail("board-fit"));
+  await twoInProgress(page);
+  for (const [width, height] of [[360, 780], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [820, 1180], [1024, 1366]]) {
+    const size = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const hero = board(page);
+    await expect(hero).toHaveAttribute("data-board-scene", "webgl", { timeout: 45_000 });
+    await expect(hero).toHaveAttribute("data-anchors", /card0:/);
+    expect(await page.evaluate(() => window.scrollY), size).toBe(0);
+    const header = (await page.locator("[data-site-header]").boundingBox())!;
+    const box = (await hero.boundingBox())!;
+    expect(Math.abs(box.y - (header.y + header.height)), size).toBeLessThanOrEqual(1);
+    expect(box.y + box.height, size).toBeLessThanOrEqual(height);
+    const trail = /(?:^| )trail:/.test((await hero.getAttribute("data-anchors")) ?? "") ? await anchor(hero, "trail") : null;
+    const check = async (state: string) => {
+      const controls = await heroControls(hero);
+      expect(controls.length, `${size} ${state}`).toBeGreaterThan(0);
+      for (const { name, box: control } of controls) {
+        expect(inside(control, box), `${size} ${state}: ${name} inside the hero`).toBe(true);
+        if (!trail) continue;
+        const covers = trail.x >= control.x && trail.x <= control.x + control.width && trail.y >= control.y && trail.y <= control.y + control.height;
+        expect(covers, `${size} ${state}: ${name} covers the file`).toBe(false);
+      }
+    };
+    await check("groups");
+    await tap(page, "card0");
+    await expect(hero).toHaveAttribute("data-held", "0");
+    await expect(page.getByRole("button", { name: "Put back", exact: true })).toBeVisible();
+    await check("held");
+  }
+});
+
+test("on a landscape phone the desk shows whole, and a pile and a drawer open by touch", { tag: "@visual" }, async ({ page }) => {
+  test.slow();
+  const logged = errors(page);
+  await signUp(page, uniqueEmail("desk-landscape"));
+  for (const [width, height] of [[844, 390], [667, 375], [932, 430]]) {
+    const size = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const hero = deskScene(page);
+    await expect(hero).toHaveAttribute("data-desk-scene", "webgl", { timeout: 45_000 });
+    const box = (await hero.boundingBox())!;
+    expect(box.y + box.height, size).toBeLessThanOrEqual(height);
+    expect(await page.evaluate(() => window.scrollY), size).toBe(0);
+    for (const key of ["today", "nameplate", "drawer-left-middle", "drawer-right-bottom"]) {
+      const at = await anchor(hero, key);
+      expect(inside({ ...at, width: 0, height: 0 }, box), `${size}: ${key} in the hero`).toBe(true);
+    }
+    const look = page.getByRole("button", { name: "Look at the drawers" });
+    const lookBox = (await look.boundingBox())!;
+    expect(lookBox.height, size).toBeGreaterThanOrEqual(44);
+    expect(inside(lookBox, box), size).toBe(true);
+
+    const today = await anchor(hero, "today");
+    await page.touchscreen.tap(today.x, today.y);
+    await expect(hero).toHaveAttribute("data-held", "today");
+    for (const name of ["Previous", "Next", "Put down"]) {
+      const button = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
+      expect(button.height, `${size}: ${name}`).toBeGreaterThanOrEqual(44);
+      expect(inside(button, box), `${size}: ${name}`).toBe(true);
+    }
+    await page.getByRole("button", { name: "Put down", exact: true }).tap();
+    await expect(hero).not.toHaveAttribute("data-held");
+
+    await look.tap();
+    await expect(hero).toHaveAttribute("data-view", "drawers");
+    await page.waitForTimeout(900);
+    const drawer = await anchor(hero, "drawer-left-middle");
+    await page.touchscreen.tap(drawer.x, drawer.y);
+    await expect(hero).toHaveAttribute("data-open", "left-middle");
+  }
+  expect(logged).toEqual([]);
 });

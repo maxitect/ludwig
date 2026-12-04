@@ -53,8 +53,12 @@ export function fit(shot: Shot, aspect: number) {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 
-/** Moves the camera to `shot`, easing pitch, lens and framing together over `duration` ms, and publishes pixels per metre. */
-export function FrontalRig({ shot, duration, children }: { shot: Shot; duration: number; children: ReactNode }) {
+/**
+ * Moves the camera to `shot`, easing pitch, lens and framing together over `duration` ms, and publishes pixels per metre.
+ * `clear` keeps that many pixels at the canvas's foot out of the framing (controls over the scene stand there): the
+ * shot is fitted to the canvas above them, and the view runs on below unframed.
+ */
+export function FrontalRig({ shot, duration, clear = 0, children }: { shot: Shot; duration: number; clear?: number; children: ReactNode }) {
   const invalidate = useThree((state) => state.invalidate);
   const from = useRef<Shot>(shot);
   const shown = useRef<Shot>(shot);
@@ -65,6 +69,7 @@ export function FrontalRig({ shot, duration, children }: { shot: Shot; duration:
     started.current = performance.now();
     invalidate();
   }, [shot, invalidate]);
+  useEffect(() => invalidate(), [clear, invalidate]);
   useFrame((state) => {
     const camera = state.camera as PerspectiveCamera;
     const { size } = state;
@@ -79,14 +84,18 @@ export function FrontalRig({ shot, duration, children }: { shot: Shot; duration:
       box: { min: [mix(0, "min"), mix(1, "min"), mix(2, "min")], max: [mix(0, "max"), mix(1, "max"), mix(2, "max")] },
     };
     shown.current = now;
-    const framed = fit(now, size.width / size.height);
+    const height = Math.max(1, size.height - clear);
+    const framed = fit(now, size.width / height);
     camera.fov = framed.fov;
     camera.near = 0.05;
     camera.far = 40;
+    camera.aspect = size.width / height;
+    if (clear > 0) camera.setViewOffset(size.width, height, 0, 0, size.width, size.height);
+    else camera.clearViewOffset();
     camera.position.copy(framed.position);
     camera.lookAt(framed.target);
     camera.updateProjectionMatrix();
-    const perMetre = size.height / (2 * framed.distance * framed.tan);
+    const perMetre = height / (2 * framed.distance * framed.tan);
     const stepped = 2 ** (Math.round(Math.log2(perMetre) * 12) / 12);
     setZoom(stepped);
     if (u < 1) invalidate();

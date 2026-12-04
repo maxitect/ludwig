@@ -199,7 +199,7 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
         open
           ? "grid gap-6 lg:grid-cols-2 book:absolute book:z-10 book:block book:touch-pan-y book:overflow-hidden"
           : "hidden book:pointer-events-none book:absolute book:top-0 book:left-0 book:block book:opacity-0",
-        open && !held && "book:invisible",
+        open && !held && "book:pointer-events-none book:opacity-0",
       )}
     >
       {pages.map(({ key, node }, index) => (

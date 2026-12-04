@@ -40,8 +40,11 @@ test("the note, a locked and an unlocked drawer, a hidden card and a case file o
   await openPrototype(page);
   await shoot(page, "touch-0-easel");
 
+  const heading = page.locator("[data-easel-heading]");
+  await expect(heading).toHaveCSS("opacity", "1");
   await tap(page, "chest");
   await expect(stage(page)).toHaveAttribute("data-view", "drawers");
+  await expect(heading).toHaveCSS("opacity", "0");
 
   await tap(page, "drawer-right-top");
   await expect(stage(page)).toHaveAttribute("data-tried", "right-top");

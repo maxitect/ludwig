@@ -266,6 +266,7 @@ export function EaselDrawers() {
     return chestShot(state, easelShot(frame, WIDE[direction]), frame.ledgeY + 0.12);
   }, [state, direction]);
   const live = Boolean(palette && textures);
+  const atChest = direction === "chest" && (state.view === "drawers" || state.open !== null);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -343,7 +344,15 @@ export function EaselDrawers() {
             />
           </div>
         )}
-        <p className="absolute top-3 left-4 font-display text-sm font-bold tracking-[0.04em] uppercase">Your desk</p>
+        <p
+          data-easel-heading
+          className={cn(
+            "absolute top-3 left-4 font-display text-sm font-bold tracking-[0.04em] uppercase transition-opacity duration-300",
+            atChest && "pointer-events-none opacity-0",
+          )}
+        >
+          Your desk
+        </p>
         {live && direction === "chest" && caption && (
           <p aria-hidden="true" data-easel-caption className="paper-sheet absolute inset-x-3 bottom-[4.5rem] px-3 py-2 text-sm text-pretty">
             <span className="font-display font-bold tracking-[0.04em] uppercase">{heldSheet ? "In your hand" : shown && PLACE_NAMES[shown.place]}</span>{" "}

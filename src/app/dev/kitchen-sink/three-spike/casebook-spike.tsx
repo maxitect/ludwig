@@ -316,7 +316,7 @@ function BookRig({
 
     if (mode === "held") {
       const m = motion.current;
-      if (m.from === m.to) {
+      if (m.from === m.to && !first.current) {
         node.updateMatrixWorld(true);
         const project = (x: number, y: number, z: number) => {
           const point = scratch.v.set(x, y, z);
@@ -341,6 +341,7 @@ function BookRig({
         node.updateMatrixWorld(true);
         state.gl.render(state.scene, camera);
         onFirstFrame(state.gl.domElement.toDataURL("image/png"));
+        invalidate();
       }
     }
   });

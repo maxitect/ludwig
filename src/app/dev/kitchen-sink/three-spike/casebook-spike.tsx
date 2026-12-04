@@ -230,6 +230,7 @@ function BookRig({
   }, [mode, opening, invalidate]);
 
   useFrame((state) => {
+    Object.assign(window, { __casebookFrame: `${state.gl.info.render.triangles},${state.gl.info.render.calls}` });
     const camera = state.camera as PerspectiveCamera;
     const node = root.current;
     if (!node || !front.current || !slide.current) return;

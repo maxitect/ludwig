@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
+import { openCaseFile } from "./helpers/case-file";
 import { databaseAvailable, puzzleIdFor } from "./helpers/db";
 
 const STEPS = [
@@ -97,7 +98,9 @@ test("the trail is played from the first step to a closed case, signed out", asy
 
   await page.goto("/snowed-in");
   await expect(page.getByRole("heading", { name: "The Snowed-In Case" })).toBeVisible();
-  await expect(caseFile(page)).toHaveCount(0);
+  await expect(caseFile(page)).toHaveCount(1);
+  await expect(facts(page)).toHaveCount(0);
+  await openCaseFile(page);
   await shoot(page, "0-start", project);
 
   await solveLocally(page, 3);
@@ -114,6 +117,7 @@ test("the trail is played from the first step to a closed case, signed out", asy
   await shoot(page, "6-six-steps", project);
 
   if (desktop(project)) await page.setViewportSize({ width: 1280, height: 650 });
+  await openCaseFile(page);
   await page.getByRole("link", { name: "The Accusation" }).click();
   await page.waitForURL("**/puzzles/accusation/the-accusation");
   const accuse = page.getByRole("button", { name: "Accuse" });
@@ -151,7 +155,7 @@ test("the trail is played from the first step to a closed case, signed out", asy
   await page.getByRole("link", { name: "The case file" }).click();
   await page.waitForURL("**/snowed-in");
   await expect(page.getByTestId("case-closed")).toContainText(CLOSING);
-  await expect(page.getByTestId("case-stamp")).toHaveText("Solved.");
+  await expect(page.getByTestId("case-stamp")).toHaveText("Closed");
   await expect(facts(page)).toHaveCount(6);
   await expect(page.getByRole("button", { name: /share/i })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /share/i })).toHaveCount(0);

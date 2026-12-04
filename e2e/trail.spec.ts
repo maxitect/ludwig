@@ -1,3 +1,4 @@
+import { openCaseFile } from "./helpers/case-file";
 import { expect, test, type Page } from "@playwright/test";
 import { currentAirDate, isCardWindowOver } from "../src/config/trail";
 import { londonDate } from "../src/utils/london-time";
@@ -27,8 +28,9 @@ test("the landing, the soft lock, the case file and the accusation, signed out",
   await expect(page.getByLabel("Email me when it starts")).toHaveCount(0);
   await expect(steps(page, "open")).toHaveCount(1);
   await expect(steps(page, "locked")).toHaveCount(6);
-  await expect(page.getByTestId("case-file").filter({ visible: true })).toHaveCount(0);
+  await expect(facts(page)).toHaveCount(0);
 
+  await openCaseFile(page);
   await page.getByRole("link", { name: "The Guest Register" }).click();
   await page.waitForURL("**/puzzles/acrostic/the-guest-register");
   await page.waitForLoadState("networkidle");

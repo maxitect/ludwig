@@ -1,0 +1,251 @@
+/*
+ * The Snowed-In case file: a folder that stays paper in both themes. Open is the default; the closed folder is a
+ * state laid over it only with scripting, with motion allowed by the OS and the account, and until the player opens
+ * it (`data-case-open` on the root, kept for the sitting in sessionStorage). Without any of those it is open.
+ */
+.case-file,
+.cf-held {
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-paper);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-paper);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-ludwig-red);
+  --primary-foreground: var(--color-paper);
+  --secondary: var(--color-ink);
+  --secondary-foreground: var(--color-paper);
+  --muted: var(--color-paper-shade);
+  --muted-foreground: var(--color-ink-soft);
+  --destructive: var(--color-blood);
+  --destructive-foreground: var(--color-paper);
+  --border: var(--color-ink);
+  --input: var(--color-ink);
+  --hand: var(--color-crayon);
+}
+
+.cf-board,
+.cf-cover,
+.cf-held {
+  --cast: var(--color-shadow);
+  --sheet-cast: var(--color-shadow);
+}
+
+.case-file {
+  --cast-out: var(--cast);
+  --cf-w: min(calc(100vw - 2rem), calc((100svh - var(--site-header) - 7.5rem) * 0.714), 34rem);
+  --cf-h: calc(var(--cf-w) * 1.4);
+  --cf-tab: 1.75rem;
+  --cf-swing: 820ms;
+  --cf-off: 420ms;
+  --cf-landed: calc(var(--cf-off) + var(--cf-swing) - 60ms);
+
+  position: relative;
+  width: var(--cf-w);
+  margin-inline: auto;
+  color: var(--color-ink);
+
+  @media (min-width: 64rem) {
+    width: calc(var(--cf-w) * 2);
+  }
+}
+
+.cf-stage {
+  position: relative;
+  perspective: 2600px;
+  transition: translate var(--cf-swing) cubic-bezier(0.45, 0.05, 0.25, 1) var(--cf-off);
+}
+
+.cf-spread {
+  display: grid;
+  padding-top: var(--cf-tab);
+  max-height: 1000rem;
+  transition: max-height 0s linear var(--cf-landed);
+
+  @media (min-width: 64rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cf-board {
+  position: relative;
+  min-height: var(--cf-h);
+  border: 2px solid var(--color-ink);
+  background-color: var(--color-paper-shade);
+  padding: clamp(1rem, 4%, 2rem);
+}
+
+.cf-inside {
+  transition: opacity 0s linear var(--cf-landed);
+  box-shadow: 6px 6px 0 var(--cast-out);
+
+  @media (min-width: 64rem) {
+    border-right-width: 1px;
+  }
+}
+
+.cf-back {
+  box-shadow:
+    4px 4px 0 var(--color-paper),
+    4px 4px 0 2px var(--color-ink),
+    8px 8px 0 var(--color-paper-deep),
+    8px 8px 0 2px var(--color-ink),
+    13px 13px 0 2px var(--cast-out);
+
+  @media (min-width: 64rem) {
+    border-left-width: 1px;
+  }
+
+  @media (max-width: 63.999rem) {
+    margin-top: 2.5rem;
+  }
+}
+
+.cf-tab {
+  position: absolute;
+  bottom: 100%;
+  right: 9%;
+  width: 34%;
+  height: calc(var(--cf-tab) + 2px);
+  margin-bottom: -2px;
+}
+
+/* Things laid in the folder: each drops into place when the cover lands. */
+.cf-item {
+  transition:
+    translate 420ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--cf-landed) + var(--i, 0) * 90ms),
+    rotate 420ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--cf-landed) + var(--i, 0) * 90ms);
+}
+
+.cf-cover {
+  position: absolute;
+  z-index: 1;
+  top: var(--cf-tab);
+  left: 0;
+  width: var(--cf-w);
+  height: var(--cf-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transform: rotateY(-180deg);
+  visibility: hidden;
+  transition:
+    transform var(--cf-swing) cubic-bezier(0.45, 0.05, 0.25, 1) var(--cf-off),
+    visibility 0s linear var(--cf-landed);
+
+  @media (min-width: 64rem) {
+    left: 50%;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible .cf-front {
+    outline: 3px solid var(--color-book-blue);
+    outline-offset: 4px;
+  }
+}
+
+.cf-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  backface-visibility: hidden;
+}
+
+.cf-front {
+  box-shadow:
+    4px 4px 0 var(--color-paper),
+    4px 4px 0 2px var(--color-ink),
+    8px 8px 0 var(--color-paper-deep),
+    8px 8px 0 2px var(--color-ink),
+    13px 13px 0 2px var(--cast-out);
+}
+
+.cf-front svg,
+.cf-rear {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cf-rear {
+  transform: rotateY(180deg);
+  border: 2px solid var(--color-ink);
+  background-color: var(--color-paper-shade);
+}
+
+.cf-ties {
+  translate: 120% 6%;
+  rotate: 5deg;
+  transition:
+    translate var(--cf-off) cubic-bezier(0.55, 0, 0.8, 0.3),
+    rotate var(--cf-off) cubic-bezier(0.55, 0, 0.8, 0.3);
+}
+
+.cf-hint {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion]):not([data-case-open]) {
+    .cf-stage {
+      @media (min-width: 64rem) {
+        translate: -25% 0;
+      }
+    }
+
+    .cf-spread {
+      max-height: calc(var(--cf-h) + var(--cf-tab));
+      overflow: clip;
+    }
+
+    .cf-inside {
+      opacity: 0;
+    }
+
+    .cf-item {
+      translate: 1.5rem -2.5rem;
+      rotate: 4deg;
+    }
+
+    .cf-cover {
+      transform: none;
+      visibility: visible;
+    }
+
+    .cf-ties {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+
+    .cf-hint {
+      display: block;
+    }
+  }
+}
+
+/* An envelope's flap and folds, drawn to its box. */
+.cf-envelope-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Ruled index card: a red rule under the heading, then ink-soft hairlines. */
+.cf-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.5rem - 1px),
+    color-mix(in srgb, var(--color-ink-soft) 35%, transparent) calc(1.5rem - 1px),
+    color-mix(in srgb, var(--color-ink-soft) 35%, transparent) 1.5rem
+  );
+  background-position: 0 0.4rem;
+}

@@ -1,12 +1,14 @@
 "use client";
 
-import { Check, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { Credit } from "@/components/brand/credit";
 import { revealCaseClosing } from "@/lib/actions/trail";
+import { cn } from "@/utils/cn";
 import { readProgress } from "@/utils/local-progress";
 import { CaseFile } from "./case-file";
+import { Postmark, RedTick, WaxSeal } from "./file-things";
 import {
   type TrailSlot,
   type TrailStepState,
@@ -89,22 +91,57 @@ export function TrailStepList({
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <ol className="paper-sheet m-0 flex list-none flex-col p-0">
-        {slots.map((slot, index) => (
-          <TrailStepItem
-            key={slot.position}
-            slot={slot}
-            state={states[index]}
-          />
-        ))}
-      </ol>
+    <div className="flex flex-col gap-10">
+      <section aria-labelledby="steps-heading" className="flex flex-col gap-5">
+        <Credit
+          id="steps-heading"
+          top="Seven envelopes, one a day"
+          bottom="The steps"
+          className="m-0 [&>span:first-child]:text-sm [&>span:last-child]:text-2xl"
+        />
+        <ol className="m-0 grid list-none gap-x-4 gap-y-6 p-0 sm:grid-cols-2">
+          {slots.map((slot, index) => (
+            <TrailStepItem
+              key={slot.position}
+              slot={slot}
+              state={states[index]}
+            />
+          ))}
+        </ol>
+      </section>
       <CaseFile
+        lines={slots.length - 1}
         entries={entries}
         closing={signedOut ? local.closing : closing}
         closingFailed={signedOut && local.closingFailed}
       />
     </div>
+  );
+}
+
+const TILT = ["-0.8deg", "0.7deg", "-0.4deg", "0.9deg", "-0.6deg", "0.5deg", "-0.9deg"];
+
+/** The envelope's back: the flap closed down to the seal, or opened up above it with the bottom folds showing. */
+function EnvelopeLines({ sealed }: { sealed: boolean }) {
+  return (
+    <svg aria-hidden="true" className="cf-envelope-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+      {sealed ? (
+        <>
+          <path d="M0 0 L50 50 L100 0" className="fill-ink" opacity={0.18} transform="translate(0 4)" />
+          <path d="M0 0 L50 46 L100 0 Z" className="fill-paper-shade stroke-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        </>
+      ) : (
+        <path d="M0 100 L46 40 H54 L100 100" fill="none" className="stroke-ink" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+      )}
+    </svg>
+  );
+}
+
+function OpenFlap() {
+  return (
+    <svg aria-hidden="true" className="absolute bottom-[calc(100%-2px)] left-0 h-10 w-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+      <path d="M0 40 L50 1 L100 40 Z" className="fill-paper-shade stroke-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+    </svg>
   );
 }
 
@@ -115,52 +152,83 @@ function TrailStepItem({
   slot: TrailSlot;
   state: TrailStepState;
 }) {
+  const sealed = state === "unreleased" || state === "locked";
+  const number = (
+    <span aria-hidden="true" className="font-display text-3xl leading-none font-bold">
+      {slot.position}
+    </span>
+  );
   return (
     <li
       data-state={state}
-      className="flex items-start gap-4 border-b-2 border-current p-4 last:border-b-0"
-    >
-      <span
-        aria-hidden="true"
-        className="w-8 shrink-0 font-display text-3xl leading-none font-bold"
-      >
-        {slot.position}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="sr-only">Step {slot.position}</span>
-        {!slot.released ? (
-          <p className="m-0 opacity-70">
-            {slot.opens ? `Opens ${slot.opens}.` : "Not released yet."}
-          </p>
-        ) : state === "locked" ? (
-          <>
-            <p className="m-0 text-lg font-semibold opacity-70">{slot.title}</p>
-            <p className="m-0 flex items-center gap-1 text-sm">
-              <Lock aria-hidden="true" className="size-4" />
-              Solve step {slot.position - 1} first.
-            </p>
-          </>
-        ) : (
-          <>
-            <Link
-              href={slot.href}
-              prefetch={false}
-              className="self-start text-lg font-semibold underline underline-offset-4"
-            >
-              {slot.title}
-            </Link>
-            {state === "open" && slot.leadIn && (
-              <p className="m-0 max-w-2xl text-sm">{slot.leadIn}</p>
-            )}
-          </>
-        )}
-      </div>
-      {state === "solved" && (
-        <Badge variant="outline" className="border-current text-inherit">
-          <Check aria-hidden="true" />
-          Solved
-        </Badge>
+      className={cn(
+        "relative flex flex-col",
+        (state === "open" || slot.position === TILT.length) && "sm:col-span-2",
+        !sealed && "pt-10",
       )}
+      style={{ rotate: TILT[(slot.position - 1) % TILT.length] }}
+    >
+      <span className="sr-only">Step {slot.position}</span>
+      {!sealed && <OpenFlap />}
+      {state === "open" && slot.released && (
+        <div className="paper-sheet relative z-10 mx-[6%] -mb-12 flex flex-col gap-2 p-4 pb-16 shadow-none sm:p-5 sm:pb-16">
+          <p className="m-0 font-display text-xs font-semibold tracking-[0.1em] uppercase">
+            Step {slot.position} · Today&apos;s clue
+          </p>
+          <Link
+            href={slot.href}
+            prefetch={false}
+            className="self-start font-display text-2xl font-bold tracking-[0.02em] uppercase underline decoration-2 underline-offset-4"
+          >
+            {slot.title}
+          </Link>
+          {slot.leadIn && <p className="m-0 max-w-2xl">{slot.leadIn}</p>}
+        </div>
+      )}
+      <div
+        className={cn(
+          "paper-sheet relative z-20 flex min-h-40 flex-1 items-end gap-3 p-3 pt-0",
+          state === "open" && "min-h-24",
+        )}
+      >
+        <EnvelopeLines sealed={sealed} />
+        <Postmark day={slot.postmark} className="absolute top-2 right-3 w-[4.5rem]" />
+        {sealed && <WaxSeal number={slot.position} className="absolute top-[46%] left-1/2 size-10 -translate-1/2" />}
+        {number}
+        <div className="relative flex min-w-0 flex-1 flex-col justify-end">
+          {!slot.released ? (
+            <p className="m-0 text-sm font-medium">
+              {slot.opens ? `Opens ${slot.opens}.` : "Not released yet."}
+            </p>
+          ) : state === "locked" ? (
+            <>
+              <p className="m-0 font-semibold text-ink-soft">{slot.title}</p>
+              <p className="m-0 flex items-center gap-1 text-sm">
+                <Lock aria-hidden="true" className="size-4" />
+                Solve step {slot.position - 1} first.
+              </p>
+            </>
+          ) : state === "solved" ? (
+            <>
+              <Link
+                href={slot.href}
+                prefetch={false}
+                className="self-start pr-16 font-semibold underline underline-offset-4"
+              >
+                {slot.title}
+              </Link>
+              <p className="m-0 font-display text-xs font-semibold tracking-[0.1em] text-ludwig-red uppercase">
+                Solved
+              </p>
+              <RedTick className="absolute right-1 bottom-1 w-14" />
+            </>
+          ) : (
+            <p aria-hidden="true" className="m-0 text-sm font-medium">
+              Opened {slot.postmark}.
+            </p>
+          )}
+        </div>
+      </div>
     </li>
   );
 }

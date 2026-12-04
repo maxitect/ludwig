@@ -22,6 +22,7 @@ describe("trailSlots", () => {
     expect(slots).toHaveLength(7);
     expect(slots[0]).toEqual({
       position: 1,
+      postmark: "20 December",
       released: false,
       opens: "20 December",
     });
@@ -35,16 +36,25 @@ describe("trailSlots", () => {
     expect(slots[5]).toMatchObject({ opens: "25 December" });
   });
 
-  it("never prints the air date on the last step, seeded or not", () => {
-    const last = { position: 7, released: false, opens: "on the day the special airs" };
+  it("names the last step's day by the occasion and dates only its postmark, seeded or not", () => {
+    const last = {
+      position: 7,
+      postmark: "26 December",
+      released: false,
+      opens: "on the day the special airs",
+    };
     expect(trailSlots([], TODAY)[6]).toEqual(last);
-    expect(trailSlots(threeReleased, TODAY)[6]).toEqual(last);
+    expect(trailSlots(threeReleased, TODAY)[6]).toEqual({
+      ...last,
+      postmark: "25 December",
+    });
   });
 
   it("gives an unreleased step no title, id or link", () => {
     const fourth = trailSlots(threeReleased, TODAY)[3];
     expect(fourth).toEqual({
       position: 4,
+      postmark: "22 December",
       released: false,
       opens: "22 December",
     });

@@ -29,7 +29,7 @@ T232's spike recommends a low plan chest between the easel's legs as the easel's
 - The board hero (`board-hero.tsx`) drives the same `drawersReducer` the desk uses: `view: "desk"` is the easel, `"drawers"` the chest, an open drawer the look into it, `under-pad` the look down on the top. A press on the chest from the easel lowers the camera to it; the band shows Back to the board there, and Open / Put back with a card in hand; a caption above the band says what a place holds or what opens it.
 - The page's Your Desk heading fades out and takes no presses while the camera is at the chest, as the desk's does while a drawer is open (`desk-scene.spec.ts`, "while a drawer is open the faded heading takes no presses"): in the chest views the board's cards are behind it and the two sets of lettering collide.
 - A drawer's box and contents are drawn only while it is open or moving (the prototype's `ChestDrawer`); shut, none of it can be seen.
-- The board hero's Christmas line for screen readers (`board-hero.tsx`, "two parcels ... stand at its foot") loses the parcels.
+- The board hero's Christmas line for screen readers (`board-hero.tsx`, "two parcels ... stand at its foot") says where the parcels now stand: on the floor beside the chest, to its left.
 - A hidden puzzle is taken from its drawer (or from under the pad) into the hand as a board card is (T218's held card), and opened from there; a case file opens the existing `CaseFileDialog`.
 - The "In the drawers" list (`DrawerList`) joins the board hero's link lists, focus driving the camera as the board's cards do.
 - Anchors for the chest, the pad, each drawer and each thing in an open drawer in `data-anchors`.
@@ -38,12 +38,12 @@ T232's spike recommends a low plan chest between the easel's legs as the easel's
 
 - New hidden puzzles, case files or locks (content is unchanged).
 - The desk's out-tray, pencil, pawn and bishop on the easel (T218's "no extras on phones" stands).
-- The Casebook at the easel: the user said yes in T248 (2026-12-04). The book stands on the floor beside the chest, outside its footprint, on the side the parcels do not take; T250 places it from the easel's constants, clear of the chest's drawers and the file. This ticket draws nothing for it, and leaves the floor beside the chest clear. (T235's prototype stood it at the right foot, x = 0.33 m, in front of the chest's right bank: that place is not free with the chest.)
-- The parcels at the easel's foot: with the chest there, T238's parcels are not drawn at the easel (this replaces T238 AC2's "the easel shows ... the parcels"); the holly on the board carries the season.
+- The Casebook at the easel: the user said yes in T248 (2026-12-04). The book stands on the floor beside the chest, outside its footprint, on the chest's right (the parcels take its left); T250 places it from the easel's constants, clear of the chest's drawers and the file. This ticket draws nothing for it, and leaves the floor beside the chest clear. (T235's prototype stood it at the right foot, x = 0.33 m, in front of the chest's right bank: that place is not free with the chest.)
+- **The parcels at the easel** (user, 2026-12-04): T238's two parcels stand on the floor beside the chest, on its **left**, outside its footprint and the easel's left leg, in season only. They stay clear of the drawers' travel, the Snowed-In file and the controls band (T231's fit: nothing behind the controls). The Casebook (T250) takes the chest's **right**. Place them from `EASEL`'s and the chest's constants, not by eye.
 
 ## Notes
 
-- **Direction confirmed (2026-12-04).** The user reviewed T232's preview and confirmed the plan chest ("easel drawers look good"). Where the Christmas parcels go at the easel is still the user's call (likely the other side of the chest from the Casebook); until that answer is recorded here, the parcels lines below stand as written.
+- **Direction confirmed (2026-12-04).** The user reviewed T232's preview and confirmed the plan chest ("easel drawers look good"). The user also chose (2026-12-04) where the Christmas parcels go: on the floor beside the chest, on the left, opposite the Casebook on the right.
 - Three.js ticket: Opus implementer, brutal art-director review (`docs/tickets/ART-REVIEW.md`). Scene-interaction specs are `@visual` (never in CI); `e2e/easel-drawers-spike.spec.ts` is the prototype's and becomes the hero's.
 - Data: nothing new. The board hero already receives the Desk's `drawers` (`getDeskDrawers`), so a drawer opened on the desk is open on the easel and the reverse.
 - T232 found that the first `useFrame` can run before passive effects, so a publish timer cleared in an effect's cleanup is cleared by strict mode's replay and the anchors never appear in development. Clear and re-arm on a change of view, as `desk-canvas.tsx`'s `Anchors` does, rather than only on unmount.

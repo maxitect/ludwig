@@ -70,13 +70,13 @@ function strand(name: Strand, t: number, slack: number, lift: Point) {
  * Once its run is loose (`free`) the knot's hidden corner rounds off, and as the run falls open (`open`) the tail turns
  * with it and straightens out of its doubled-back bend, until run and tail are one cord.
  */
-function tail(from: Point, to: Point, side: 1 | -1, taut: number, run: { turn: number; tangent: Point; free: number; open: number }) {
+function tail(from: Point, to: Point, side: 1 | -1, taut: number, run: ReturnType<typeof strand>) {
   const [cos, sin] = [Math.cos(run.turn), Math.sin(run.turn)];
   const spin = ([x, y]: Point): Point => [x * cos - y * sin, x * sin + y * cos];
   const reach = Math.hypot(to[0], to[1]);
-  const toward = (bowed: Point, along: number, x: number): Point => [
-    lerp(bowed[0], run.tangent[0] * reach * along, x),
-    lerp(bowed[1], run.tangent[1] * reach * along, x),
+  const toward = (bowed: Point, share: number, x: number): Point => [
+    lerp(bowed[0], run.tangent[0] * reach * share, x),
+    lerp(bowed[1], run.tangent[1] * reach * share, x),
   ];
   const c1 = toward(spin([lerp(side * 10, to[0] / 3, taut), lerp(22, to[1] / 3, taut)]), 0.35, run.free);
   const c2 = toward(spin([lerp(side * 6, (to[0] * 2) / 3, taut), lerp(48, (to[1] * 2) / 3, taut)]), 0.7, run.open);

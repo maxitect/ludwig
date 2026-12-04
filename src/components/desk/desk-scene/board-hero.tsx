@@ -22,6 +22,15 @@ const linkKey = (group: number, card: number) => `${group}:${card}`;
 const listLinkClass =
   "block truncate py-3 text-sm leading-5 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
+/** Where the scene puts the middles of the board's edges, in percent of the hero; the middles of its sides until it says. */
+function boardSides(anchors: string) {
+  const at = (key: string, fallback: [number, number]) => {
+    const match = new RegExp(`(?:^| )${key}:([\\d.]+),([\\d.]+)`).exec(anchors);
+    return match ? ([Number(match[1]) * 100, Number(match[2]) * 100] as const) : fallback;
+  };
+  return { left: at("board-left", [0, 50]), right: at("board-right", [100, 50]) };
+}
+
 /** A sideways drag longer than this browses the held card's group; a left drag is the next card. */
 const SWIPE_PX = 40;
 
@@ -152,6 +161,8 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     node.addEventListener("keydown", onKey);
     return () => node.removeEventListener("keydown", onKey);
   }, [board.held, live, putBack, browse]);
+
+  const sides = boardSides(anchors);
 
   const status =
     held && board.held !== null
@@ -314,31 +325,28 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
             <p className="paper-sheet absolute top-3 right-[max(1rem,env(safe-area-inset-right))] px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase">
               Board {board.page + 1} of {pages}
             </p>
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-[max(0.25rem,env(safe-area-inset-left))]"
-              style={{ bottom: clear }}
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label="Previous board"
+              className="absolute -translate-y-1/2"
+              style={{ left: `max(0.25rem, calc(${sides.left[0]}% - 3.25rem))`, top: `${sides.left[1]}%` }}
+              disabled={board.page === 0}
+              onClick={() => dispatch({ type: "turn", by: -1 })}
             >
-              <Button
-                variant="secondary"
-                size="icon"
-                aria-label="Previous board"
-                className="pointer-events-auto"
-                disabled={board.page === 0}
-                onClick={() => dispatch({ type: "turn", by: -1 })}
-              >
-                <ChevronLeft />
-              </Button>
-              <Button
-                variant="secondary"
-                size="icon"
-                aria-label="Next board"
-                className="pointer-events-auto"
-                disabled={board.page === pages - 1}
-                onClick={() => dispatch({ type: "turn", by: 1 })}
-              >
-                <ChevronRight />
-              </Button>
-            </div>
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label="Next board"
+              className="absolute -translate-y-1/2"
+              style={{ right: `max(0.25rem, calc(${100 - sides.right[0]}% - 3.25rem))`, top: `${sides.right[1]}%` }}
+              disabled={board.page === pages - 1}
+              onClick={() => dispatch({ type: "turn", by: 1 })}
+            >
+              <ChevronRight />
+            </Button>
           </>
         )}
         <div

@@ -73,17 +73,29 @@ const projected = new Vector3();
 /** The held card's offset cast is drawing only: a tap on it belongs to the card. */
 const noHit = () => null;
 
+const edge = new Vector3();
+const edgeTurn = new Quaternion();
+
 /**
- * Each shown card's centre on screen as a fraction of the canvas (`card<i>:x,y`, and `held:x,y`), and the centre of the
- * trail's file (`trail:x,y`), space-separated.
+ * Each shown card's centre on screen as a fraction of the canvas (`card<i>:x,y`, and `held:x,y`), the centre of the
+ * trail's file (`trail:x,y`), and the middles of the board's left and right edges (`board-left`, `board-right`, where
+ * the hero sets its board arrows), space-separated.
  */
 function anchorsOf(cards: number[], held: number | null, groups: Map<number, Group>, trail: Group | null, camera: PerspectiveCamera) {
+  const fraction = () => `${((projected.x + 1) / 2).toFixed(3)},${((1 - projected.y) / 2).toFixed(3)}`;
   const at = (group: Group) => {
     group.updateWorldMatrix(true, false);
     group.localToWorld(projected.set(0, 0, 0)).project(camera);
-    return `${((projected.x + 1) / 2).toFixed(3)},${((1 - projected.y) / 2).toFixed(3)}`;
+    return fraction();
+  };
+  const side = (x: number) => {
+    onBoard(x, 0, 0, 0, edge, edgeTurn);
+    projected.copy(edge).project(camera);
+    return fraction();
   };
   return [
+    `board-left:${side(-EASEL.board.width / 2)}`,
+    `board-right:${side(EASEL.board.width / 2)}`,
     ...cards.flatMap((card) => {
       const group = groups.get(card);
       return group ? [`${card === held ? "held" : `card${card}`}:${at(group)}`] : [];

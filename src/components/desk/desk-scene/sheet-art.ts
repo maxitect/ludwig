@@ -526,18 +526,18 @@ export async function drawTrailCover(
     return canvas;
   }
   c.save();
-  c.translate(left + span - 118, row + box + 50);
-  c.rotate((-6 * Math.PI) / 180);
+  c.translate(left + span / 2, label.y + label.h - 38);
+  c.rotate((-8 * Math.PI) / 180);
   c.strokeStyle = red;
-  c.lineWidth = 6;
-  c.strokeRect(-112, -31, 224, 62);
-  c.lineWidth = 2;
-  c.strokeRect(-103, -22, 206, 44);
+  c.lineWidth = 8;
+  c.strokeRect(-150, -40, 300, 80);
+  c.lineWidth = 2.5;
+  c.strokeRect(-139, -29, 278, 58);
   c.fillStyle = red;
   c.textAlign = "center";
   c.textBaseline = "middle";
-  c.letterSpacing = "4px";
-  c.font = `700 40px ${faces.display}`;
+  c.letterSpacing = "5px";
+  c.font = `700 56px ${faces.display}`;
   c.fillText("CLOSED", 2, 3);
   c.restore();
   return canvas;

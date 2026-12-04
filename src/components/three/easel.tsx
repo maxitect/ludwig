@@ -123,7 +123,8 @@ const POSTS = {
   rear: [new Vector3(...rear.head), new Vector3(...rear.foot)],
 } as const;
 const halfAt = (y: number) => foot.half + (head.half - foot.half) * (y / head.y);
-const RAIL_Y = 0.3;
+/** The cross rail between the front legs: high enough that, seen from the camera, it passes over what stands on the floor behind it. */
+const RAIL_Y = 0.45;
 const LEDGE_Z = legZ(L.y) + leg.foot / 2 + L.depth / 2 - 0.01;
 
 /** The easel: two raked front legs, a rear prop, a cross rail, the ledge with a lip, and the board on it. */

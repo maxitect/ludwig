@@ -18,6 +18,9 @@ import {
   initialDrawers,
   initialHold,
   PLACE_NAMES,
+  TRAIL,
+  trailLine,
+  trailWords,
 } from "./model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 
@@ -197,6 +200,12 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           wait underneath.
         </p>
       )}
+      {desk.trail && (
+        <p className="sr-only">
+          The Snowed-In Case&apos;s file lies on the desk&apos;s front right corner,{" "}
+          {desk.trail.closed ? "untied and stamped closed" : `tied with red cord: ${trailLine(desk.trail)?.replace(/^First/, "first")}`}.
+        </p>
+      )}
       <div
         ref={hero}
         data-desk-scene={live ? "webgl" : "static"}
@@ -325,6 +334,21 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
                   The Casebook
                 </Link>
               </li>
+              {desk.trail && (
+                <li>
+                  <Link
+                    href="/snowed-in"
+                    prefetch={false}
+                    className={listLinkClass}
+                    ref={(node) => {
+                      if (node) links.current.set(TRAIL, node);
+                    }}
+                    onFocus={putDown}
+                  >
+                    {trailWords(desk.trail)}
+                  </Link>
+                </li>
+              )}
             </ul>
             <p className="pt-1 text-sm">
               {desk.solved} solved · streak {desk.streak}

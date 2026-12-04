@@ -10,7 +10,7 @@ import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { boardReducer, initialBoard, pagesOf } from "./board-model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
-import { BLANK, type Desk } from "./model";
+import { BLANK, type Desk, TRAIL, trailLine, trailWords } from "./model";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
 
@@ -158,6 +158,12 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           crossword page stand at its foot.
         </p>
       )}
+      {desk.trail && (
+        <p className="sr-only">
+          The Snowed-In Case&apos;s file stands on the floor at the easel&apos;s foot,{" "}
+          {desk.trail.closed ? "untied and stamped closed" : `tied with red cord: ${trailLine(desk.trail)?.replace(/^First/, "first")}`}.
+        </p>
+      )}
       <div
         ref={hero}
         data-board-scene={live ? "webgl" : "static"}
@@ -246,6 +252,24 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
               </Link>
             </nav>
           )}
+          {desk.trail && (
+            <nav aria-label="At the easel's foot" className="paper-sheet p-3">
+              <Link
+                href="/snowed-in"
+                prefetch={false}
+                className={listLinkClass}
+                ref={(node) => {
+                  if (node) links.current.set(TRAIL, node);
+                  else links.current.delete(TRAIL);
+                }}
+                onFocus={() => {
+                  if (live) putBack();
+                }}
+              >
+                {trailWords(desk.trail)}
+              </Link>
+            </nav>
+          )}
         </div>
         {showScene && (
           <div aria-hidden="true" className={cn("absolute inset-0", !ready && "invisible")}>
@@ -261,6 +285,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onPrevious={previous}
                 onPutBack={putBack}
                 onOpen={open}
+                onTrail={() => follow(TRAIL)}
                 onAnchors={setAnchors}
               />
             </SceneBoundary>

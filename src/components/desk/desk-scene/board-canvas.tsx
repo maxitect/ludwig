@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
 import { fovOf, FrontalRig } from "@/components/three/frontal";
@@ -14,8 +14,9 @@ import { usePalette } from "@/components/three/use-palette";
 import type { DeskSeason } from "@/config/season";
 import { boardCards, type BoardState } from "./board-model";
 import { EaselChristmas, useChristmasArt } from "./christmas";
-import type { Desk, Sheet } from "./model";
-import { drawLabel, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
+import { TRAIL_FILE, TrailFile } from "./desk-props";
+import { type Desk, type DeskTrail, type Sheet, TRAIL, trailLine } from "./model";
+import { drawLabel, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
 
 const { card: C } = EASEL;
@@ -62,7 +63,9 @@ export type BoardHandlers = {
   onPrevious: () => void;
   onPutBack: () => void;
   onOpen: (card: number) => void;
-  /** Where the board's cards and the held card are on screen, for tests and tooling. */
+  /** Opens the Snowed-In Case's file, standing at the easel's foot. */
+  onTrail: () => void;
+  /** Where the board's cards, the held card and the trail's file are on screen, for tests and tooling. */
   onAnchors: (anchors: string) => void;
 };
 
@@ -70,18 +73,23 @@ const projected = new Vector3();
 /** The held card's offset cast is drawing only: a tap on it belongs to the card. */
 const noHit = () => null;
 
-/** Each shown card's centre on screen as a fraction of the canvas (`card<i>:x,y`, and `held:x,y`), space-separated. */
-function anchorsOf(cards: number[], held: number | null, groups: Map<number, Group>, camera: PerspectiveCamera) {
-  return cards
-    .flatMap((card) => {
+/**
+ * Each shown card's centre on screen as a fraction of the canvas (`card<i>:x,y`, and `held:x,y`), and the centre of the
+ * trail's file (`trail:x,y`), space-separated.
+ */
+function anchorsOf(cards: number[], held: number | null, groups: Map<number, Group>, trail: Group | null, camera: PerspectiveCamera) {
+  const at = (group: Group) => {
+    group.updateWorldMatrix(true, false);
+    group.localToWorld(projected.set(0, 0, 0)).project(camera);
+    return `${((projected.x + 1) / 2).toFixed(3)},${((1 - projected.y) / 2).toFixed(3)}`;
+  };
+  return [
+    ...cards.flatMap((card) => {
       const group = groups.get(card);
-      if (!group) return [];
-      group.updateWorldMatrix(true, false);
-      group.localToWorld(projected.set(0, 0, 0)).project(camera);
-      const at = `${((projected.x + 1) / 2).toFixed(3)},${((1 - projected.y) / 2).toFixed(3)}`;
-      return [`${card === held ? "held" : `card${card}`}:${at}`];
-    })
-    .join(" ");
+      return group ? [`${card === held ? "held" : `card${card}`}:${at(group)}`] : [];
+    }),
+    ...(trail ? [`${TRAIL}:${at(trail)}`] : []),
+  ].join(" ");
 }
 
 /** One card: paper with its printed face and an ink border. */
@@ -112,7 +120,9 @@ function Cards({
   pinned,
   sharp,
   handlers,
+  trail,
 }: {
+  trail: RefObject<Group | null>;
   cards: number[];
   held: number | null;
   boardKey: string;
@@ -210,7 +220,7 @@ function Cards({
     }
     if (moving) state.invalidate();
     else {
-      const anchors = anchorsOf(shown, held, groups.current, camera);
+      const anchors = anchorsOf(shown, held, groups.current, trail.current, camera);
       if (anchors !== published.current) {
         published.current = anchors;
         handlers.onAnchors(anchors);
@@ -352,6 +362,44 @@ function useSharp(sheet: Sheet | null, palette: Palette, faces: Faces) {
   return sharp && sharp.id === id && sharp.palette === palette ? sharp.texture : null;
 }
 
+/** The trail's file tilts back from upright this far, standing on the floor between the legs against the rear leg. */
+const LEAN = (12 * Math.PI) / 180;
+const rearZ = (y: number) => EASEL.rear.foot[2] + (EASEL.rear.head[2] - EASEL.rear.foot[2]) * (y / EASEL.rear.head[1]);
+
+/**
+ * Where the Snowed-In Case's file stands: its foot on the floor, its top edge against the rear leg's front face, its
+ * cover square to the camera. Placed from `EASEL`, so it follows the easel's frame.
+ */
+const EASEL_FILE = {
+  at: [0, 0, rearZ(TRAIL_FILE.depth * Math.cos(LEAN)) + EASEL.leg.foot / 2 + TRAIL_FILE.depth * Math.sin(LEAN) + 0.006] as [number, number, number],
+  turn: Math.PI / 2 - LEAN,
+};
+
+/** The file's cover, drawn once per state and palette; null until drawn, and always null with no trail. */
+function useTrailCover(trail: DeskTrail | null, palette: Palette, faces: Faces) {
+  const [cover, setCover] = useState<{ palette: Palette; texture: CanvasTexture } | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  if (failure) throw failure;
+  useEffect(() => {
+    if (!trail) return;
+    let live = true;
+    drawTrailCover(palette, faces, { ...trail, line: trailLine(trail) })
+      .then((canvas) => {
+        const texture = textureOf(canvas);
+        if (live) setCover({ palette, texture });
+        else texture.dispose();
+      })
+      .catch((error: Error) => {
+        if (live) setFailure(error);
+      });
+    return () => {
+      live = false;
+    };
+  }, [trail, palette, faces]);
+  useEffect(() => () => cover?.texture.dispose(), [cover]);
+  return trail && cover?.palette === palette ? cover.texture : null;
+}
+
 /** The empty desk's one card: a blank sheet that leads to quick play. */
 function blankFace(palette: Palette, faces: Faces) {
   return textureOf(
@@ -391,6 +439,8 @@ function Scene({
   const heldSheet = group && board.held !== null ? group.sheets[board.held] : null;
   const sharp = useSharp(heldSheet, palette, faces);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
+  const cover = useTrailCover(desk.trail, palette, faces);
+  const file = useRef<Group>(null);
   const blank = useMemo(() => (group ? null : blankFace(palette, faces)), [group, palette, faces]);
   useEffect(() => () => blank?.dispose(), [blank]);
   const byCard = useMemo(() => {
@@ -402,7 +452,7 @@ function Scene({
     });
     return map;
   }, [cards, sheets, pinned, group, blank]);
-  const done = Boolean(wood) && cards.every((card) => byCard.has(card)) && (season === null || christmas !== null);
+  const done = Boolean(wood) && cards.every((card) => byCard.has(card)) && (season === null || christmas !== null) && (!desk.trail || cover !== null);
 
   useEffect(() => {
     if (!done) return;
@@ -418,7 +468,22 @@ function Scene({
       <Room palette={palette} wall={-0.75} />
       <Easel palette={palette} wood={wood} />
       {christmas && <EaselChristmas palette={palette} art={christmas} />}
+      {desk.trail && (
+        <group
+          position={EASEL_FILE.at}
+          rotation={[EASEL_FILE.turn, 0, 0]}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (event.delta <= 6) handlers.onTrail();
+          }}
+        >
+          <group ref={file} position={[0, 0, -TRAIL_FILE.depth / 2]}>
+            <TrailFile palette={palette} cover={cover ?? undefined} solved={desk.trail.solved} closed={desk.trail.closed} />
+          </group>
+        </group>
+      )}
       <Cards
+        trail={file}
         cards={cards}
         held={board.held}
         boardKey={`${board.group}:${board.page}`}

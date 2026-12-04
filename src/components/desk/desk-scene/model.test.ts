@@ -5,6 +5,8 @@ import {
   initialHold,
   MAX_SHEETS,
   sheetJitter,
+  trailLine,
+  trailWords,
   type DeskInput,
   type Hold,
 } from "./model";
@@ -45,7 +47,8 @@ const input = (overrides: Partial<DeskInput> = {}): DeskInput => ({
       },
     ],
   },
-  stats: { total: 3, thisWeek: 1, currentStreak: 2, longestStreak: 4 },
+  stats: { total: 3, currentStreak: 2 },
+  trail: null,
   ...overrides,
 });
 
@@ -107,7 +110,7 @@ describe("deskLayout", () => {
     expect(deskLayout(input()).tray).toBe(3);
     expect(deskLayout(input()).streak).toBe(2);
     const busy = deskLayout(
-      input({ stats: { total: 400, thisWeek: 0, currentStreak: 0, longestStreak: 0 } }),
+      input({ stats: { total: 400, currentStreak: 0 } }),
     );
     expect(busy.tray).toBe(MAX_SHEETS);
     expect(busy.solved).toBe(400);
@@ -176,5 +179,33 @@ describe("holdReducer", () => {
     expect(holdReducer(start, { type: "next" })).toBe(start);
     expect(holdReducer(start, { type: "putDown" })).toBe(start);
     expect(holdReducer(start, { type: "pickUp", pile: 5 })).toBe(start);
+  });
+});
+
+describe("the trail's file", () => {
+  const trail = (released: number, solved: number, closed = false) => ({ released, solved, closed, firstClue: "20 December" });
+
+  it("carries the server's counts and the first clue's day", () => {
+    expect(deskLayout(input()).trail).toBeNull();
+    expect(deskLayout(input({ trail: { released: 0, solved: 0, closed: false } })).trail).toEqual({
+      released: 0,
+      solved: 0,
+      closed: false,
+      firstClue: "20 December",
+    });
+  });
+
+  it("says the state in one line, and nothing once closed", () => {
+    expect(trailLine(trail(0, 0))).toBe("First clue 20 December");
+    expect(trailLine(trail(1, 0))).toBe("1 of 7 clue is in");
+    expect(trailLine(trail(3, 0))).toBe("3 of 7 clues are in");
+    expect(trailLine(trail(5, 3))).toBe("3 of 7 solved");
+    expect(trailLine(trail(7, 7, true))).toBeNull();
+  });
+
+  it("names the file in the link list", () => {
+    expect(trailWords(trail(0, 0))).toBe("The Snowed-In Case, first clue 20 December");
+    expect(trailWords(trail(5, 3))).toBe("The Snowed-In Case, 3 of 7 solved");
+    expect(trailWords(trail(7, 7, true))).toBe("The Snowed-In Case, closed");
   });
 });

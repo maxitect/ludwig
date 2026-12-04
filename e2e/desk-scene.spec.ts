@@ -173,6 +173,109 @@ test.describe("the working desk", { tag: "@visual" }, () => {
   });
 });
 
+const heading = (page: Page) => page.getByRole("heading", { level: 1, name: "Your Desk" });
+
+test("the Desk's heading is real text over the scene, on its own box", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signUp(page, uniqueEmail("desk-heading-style"));
+  await page.goto("/");
+  const title = heading(page);
+  await expect(title).toBeVisible();
+  const style = await title.evaluate((node) => {
+    const group = node.parentElement!;
+    const box = group.getBoundingClientRect();
+    const computed = getComputedStyle(group);
+    return {
+      pointerEvents: computed.pointerEvents,
+      userSelect: getComputedStyle(node).userSelect,
+      cursor: computed.cursor,
+      width: box.width,
+      viewport: window.innerWidth,
+    };
+  });
+  expect(style.pointerEvents).not.toBe("none");
+  expect(style.userSelect).not.toBe("none");
+  expect(style.cursor).toBe("text");
+  expect(style.width).toBeLessThan(style.viewport / 2);
+});
+
+test.describe("the Desk's heading over the drawn scene", { tag: "@visual" }, () => {
+  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
+  test.slow();
+  test.use({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+
+  test("is selected, copied and leaves the scene around it pressable", async ({ page }) => {
+    await signUp(page, uniqueEmail("desk-heading"));
+    await twoInProgress(page);
+    await page.goto("/");
+    await ready(page);
+    const scene = hero(page);
+    const title = heading(page);
+    const box = (await title.boundingBox())!;
+    const y = box.y + box.height / 2;
+    const selected = () => page.evaluate(() => window.getSelection()?.toString() ?? "");
+
+    for (const theme of ["paper", "ink"]) {
+      await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
+      await page.mouse.move(box.x + 1, y);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width - 1, y, { steps: 8 });
+      await page.mouse.up();
+      expect((await selected()).trim().toLowerCase()).toBe("your desk");
+      await page.screenshot({ path: `.verification/T230/selection-${theme}.png` });
+      await page.keyboard.press("ControlOrMeta+c");
+      expect((await page.evaluate(() => navigator.clipboard.readText())).trim().toLowerCase()).toBe("your desk");
+      await page.mouse.click(5, 450);
+      await page.evaluate(() => window.getSelection()?.removeAllRanges());
+    }
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "paper"));
+
+    await title.dblclick({ position: { x: box.width * 0.15, y: box.height / 2 } });
+    expect((await selected()).trim().toLowerCase()).toMatch(/^(your|desk)$/);
+    await title.click({ clickCount: 3 });
+    expect((await selected()).trim().toLowerCase()).toBe("your desk");
+
+    await page.evaluate(() => window.getSelection()?.removeAllRanges());
+    for (const x of [box.x - 40, box.x + box.width + 40]) {
+      await page.mouse.click(x, y);
+      expect(await selected()).toBe("");
+      await expect(scene).not.toHaveAttribute("data-held");
+    }
+
+    await press(scene, "continue");
+    await expect(scene).toHaveAttribute("data-held", "continue");
+    const front = await page.locator("[data-desk-status]").textContent();
+    await page.mouse.move(box.x + 1, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, 450, { steps: 10 });
+    await page.mouse.move(box.x + box.width / 2 - 400, 600, { steps: 10 });
+    await page.mouse.up();
+    await expect(scene).toHaveAttribute("data-held", "continue");
+    await expect(page.locator("[data-desk-status]")).toHaveText(front!);
+  });
+
+  test("while a drawer is open the faded heading takes no presses", async ({ page }) => {
+    await signUp(page, uniqueEmail("desk-heading-drawer"));
+    await page.goto("/");
+    await ready(page);
+    const scene = hero(page);
+    const title = heading(page);
+    const box = (await title.boundingBox())!;
+    const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const topIsHeading = () =>
+      page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("h1") !== null, centre);
+    expect(await topIsHeading()).toBe(true);
+
+    await page.getByRole("button", { name: "Look at the drawers" }).click();
+    await press(scene, "drawer-left-middle");
+    await expect(scene).toHaveAttribute("data-open", "left-middle");
+    await expect(title.locator("..")).toHaveCSS("opacity", "0");
+    expect(await topIsHeading()).toBe(false);
+    await expect(page.locator("[data-desk-note]")).toHaveCSS("cursor", "text");
+  });
+});
+
 test.describe("a lost WebGL context", { tag: "@visual" }, () => {
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 1280, height: 800 } });

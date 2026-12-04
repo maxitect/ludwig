@@ -1,5 +1,5 @@
 import { formatDuration } from "@/utils/format-duration";
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { plural } from "./chart-model";
 
 type Stats = {
@@ -48,10 +48,10 @@ export function StatTiles({
   fastest,
 }: {
   stats: Stats;
-  categories: DeskCharts["categories"];
-  fastest: DeskCharts["fastest"];
+  categories: CasebookChartData["categories"];
+  fastest: CasebookChartData["fastest"];
 }) {
-  const favourite = categories.reduce<DeskCharts["categories"][number] | null>(
+  const favourite = categories.reduce<CasebookChartData["categories"][number] | null>(
     (best, row) => (row.solved > (best?.solved ?? 0) ? row : best),
     null,
   );
@@ -81,7 +81,7 @@ export function StatTiles({
         <Count value={stats.thisWeek} className={small} />
       </Tile>
       <Tile label="Favourite category">
-        <dd className="font-display text-2xl leading-tight font-bold uppercase">
+        <dd className="font-display text-xl leading-tight font-bold break-words uppercase sm:text-2xl">
           {favourite ? favourite.name : "None yet"}
           {favourite && (
             <span className="block text-base font-light">

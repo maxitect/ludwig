@@ -61,7 +61,10 @@ test("the Desk lists an unfinished puzzle until it is solved", async ({
     continuing.getByRole("link", { name: anagram.title }),
   ).toHaveCount(0);
   await expect(page.getByText("Nothing in progress")).toBeVisible();
-  const stats = page.getByRole("region", { name: "Your stats" });
+  await expect(page.getByRole("region", { name: "Your stats" })).toHaveCount(0);
+
+  await page.goto("/casebook");
+  const stats = page.getByRole("region", { name: "Stats" });
   await expect(stats.locator("dd").first()).toHaveText("1");
 });
 

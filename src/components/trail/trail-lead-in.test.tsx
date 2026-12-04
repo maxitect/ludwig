@@ -36,4 +36,20 @@ describe("TrailLeadIn", () => {
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
   });
+
+  it("stays put for a press on a link, so the header does not move under the finger", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    render(
+      <>
+        <a href="/snowed-in">Back to the case file</a>
+        <TrailLeadIn slug="the-guest-register" />
+      </>,
+    );
+    fireEvent.pointerDown(screen.getByRole("link"));
+    expect(screen.getByRole("button").getAttribute("aria-expanded")).toBe("true");
+  });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { scaleLinear } from "d3-scale";
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { ChartFrame, DataTable, useIntro } from "./chart-parts";
 import { plural } from "./chart-model";
 import { formatDuration } from "@/utils/format-duration";
@@ -14,7 +14,7 @@ export function CategoryBars({
   selected,
   onSelect,
 }: {
-  categories: DeskCharts["categories"];
+  categories: CasebookChartData["categories"];
   selected: string | null;
   onSelect: (key: string | null) => void;
 }) {

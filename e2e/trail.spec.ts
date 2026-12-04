@@ -43,7 +43,7 @@ test("the landing, the soft lock, the case file and the accusation, signed out",
     "Ines Bell went on leave",
   );
 
-  await page.getByRole("link", { name: "The case file" }).click();
+  await page.getByRole("link", { name: "The case file", exact: true }).click();
   await page.waitForURL("**/snowed-in");
   await expect(steps(page, "solved")).toHaveCount(1);
   await expect(steps(page, "open")).toHaveCount(1);

@@ -1,6 +1,7 @@
 import type { Palette } from "@/components/three/palette";
 import { rasterise } from "@/components/three/rasterise";
 import type { Sheet } from "./model";
+import { COVER_LABEL } from "@/components/trail/cover";
 import { plateLayout } from "./nameplate";
 
 /** A sheet's layout in CSS pixels at 1x (the 4:3 of `SHEET`); textures are drawn at a multiple of this. */
@@ -445,5 +446,99 @@ export async function drawTag(palette: Palette, faces: Faces, name: string) {
   const first = (name.trim().split(/\s+/)[0] ?? "").toUpperCase();
   const shown = fit(c, first, (size) => `700 ${size}px ${faces.display}`, 40, width - 56);
   c.fillText(shown, width / 2 + 14, height / 2 + 3);
+  return canvas;
+}
+
+/**
+ * The Snowed-In Case's file cover, in the dress of the page's file (T242): the grey board with its two spine rules,
+ * and the typed hotel label (over-line, rule, the title on three lines) set large enough to read on the desk at 1024 and on
+ * the easel at 360. Under the title, seven ruled boxes, one per step (a ruled diagonal: not out; empty: out; a red tick:
+ * solved) and the state's `line`, or, once closed, the red double-ruled CLOSED stamp. The right of the board is bare,
+ * for the cord. Drawn at 640 x 480 units (2 to the millimetre), `scale` times over.
+ */
+export async function drawTrailCover(
+  palette: Palette,
+  faces: Faces,
+  { released, solved, line, scale = 1.5 }: { released: number; solved: number; line: string | null; scale?: number },
+) {
+  const [width, height] = [640, 480];
+  await Promise.all([loadFace(700, 60, faces.display), loadFace(300, 24, faces.display), loadFace(600, 18, faces.sans)]);
+  const { canvas, c } = context(width * scale, height * scale);
+  c.scale(scale, scale);
+  const ink = palette.line.getStyle();
+  const red = palette.red.getStyle();
+  c.fillStyle = palette.sheetShade.getStyle();
+  c.fillRect(0, 0, width, height);
+  c.fillStyle = ink;
+  c.globalAlpha = 0.22;
+  c.fillRect(22, 0, 2.5, height);
+  c.fillRect(29, 0, 1.2, height);
+
+  const label = { x: 48, y: 26, w: 456, h: 428 };
+  c.fillRect(label.x + 7, label.y + 7, label.w, label.h);
+  c.globalAlpha = 1;
+  c.fillStyle = palette.sheet.getStyle();
+  c.fillRect(label.x, label.y, label.w, label.h);
+  c.strokeStyle = ink;
+  c.lineWidth = 4;
+  c.strokeRect(label.x, label.y, label.w, label.h);
+  c.lineWidth = 1.6;
+  c.strokeRect(label.x + 10, label.y + 10, label.w - 20, label.h - 20);
+
+  const left = label.x + 30;
+  const span = label.w - 60;
+  c.fillStyle = ink;
+  c.textBaseline = "alphabetic";
+  c.letterSpacing = "0.5px";
+  c.fillText(fit(c, COVER_LABEL.over.toUpperCase(), (size) => `700 ${size}px ${faces.display}`, 30, span), left, label.y + 50);
+  c.letterSpacing = "1px";
+  c.fillRect(left, label.y + 64, span, 4);
+  const title = COVER_LABEL.title.map((word) => word.toUpperCase());
+  const longest = title.reduce((a, b) => (b.length > a.length ? b : a));
+  fit(c, longest, (size) => `700 ${size}px ${faces.display}`, 66, span);
+  const titleSize = Number(/([\d.]+)px/.exec(c.font)?.[1] ?? 66);
+  title.forEach((word, index) => c.fillText(word, left, label.y + 68 + titleSize * (index + 1)));
+
+  const box = 42;
+  const gap = (span - 7 * box) / 6;
+  const row = label.y + 68 + titleSize * 3 + 26;
+  c.letterSpacing = "0px";
+  for (let step = 0; step < 7; step++) {
+    const x = left + step * (box + gap);
+    c.strokeStyle = ink;
+    c.lineWidth = 3;
+    c.strokeRect(x, row, box, box);
+    if (step >= released) {
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(x, row + box);
+      c.lineTo(x + box, row);
+      c.stroke();
+    } else if (step < solved) {
+      tick(c, x + box * 0.12, row + box * 0.1, box * 0.76, red);
+    }
+  }
+  if (line !== null) {
+    c.fillStyle = ink;
+    c.letterSpacing = "1px";
+    const shown = fit(c, line.toUpperCase(), (size) => `700 ${size}px ${faces.display}`, 44, span);
+    c.fillText(shown, left, row + box + 56);
+    return canvas;
+  }
+  c.save();
+  c.translate(left + span / 2, label.y + label.h - 38);
+  c.rotate((-8 * Math.PI) / 180);
+  c.strokeStyle = red;
+  c.lineWidth = 8;
+  c.strokeRect(-150, -40, 300, 80);
+  c.lineWidth = 2.5;
+  c.strokeRect(-139, -29, 278, 58);
+  c.fillStyle = red;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.letterSpacing = "5px";
+  c.font = `700 56px ${faces.display}`;
+  c.fillText("CLOSED", 2, 3);
+  c.restore();
   return canvas;
 }

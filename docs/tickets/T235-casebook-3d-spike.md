@@ -34,7 +34,7 @@ Today the Casebook on the desk is a closed `blood` book with a paper label (`des
 - **Deep links:** a URL per page (for example `/casebook#charts`) that opens the book at it.
 - **Budget:** chunk size, textures, frame cost.
 - **Prototype** in the kitchen sink: the pick-up and open from a desk mock, and turning between two real pages (the tiles and one chart).
-- **Write-up:** a "The Casebook (T235)" section in `docs/research/three-js-set-pieces.md`, then the build tickets (next free ids) with acceptance criteria, in the README.
+- **Write-up:** a "The Casebook (T235)" section in `docs/research/three-js-set-pieces.md`, then the build tickets as **T248 to T250** (reserved; use as many as the work needs) with acceptance criteria, in the README. The first is `requires_human: true`: the user confirms the hand-off and the page method on this spike's preview before anything is built.
 
 **Out**
 
@@ -45,13 +45,15 @@ Today the Casebook on the desk is a closed `blood` book with a paper label (`des
 
 - **Three.js spike: Opus implementer, brutal art-director review.** A book that is a box with a texture, a page turn that pops or tears, or a hand-off that cuts is NOT CLEAR.
 - Visual sign-off is the agent's own; the user reviews the prototype on the preview.
+- The desk mock in the kitchen sink has no session. Feed the two real pages (the tiles and one chart) a fixed value of the shape the Casebook's data functions return (`src/lib/data/casebook.ts`, `casebook-charts.ts`); do not call the data layer from it.
+- A persistent canvas in a shared layout would have to span the `(marketing)` Desk route and the `/casebook` route. Check which layouts the two share before costing that option; if they share only the root layout, say what moving the canvas there costs every other page.
 
 ## Acceptance criteria
 
 - [ ] **AC1**: Stills of the book open and closed, both themes, both sizes, are in the write-up.
   - _Verify (code):_ The image paths exist.
 - [ ] **AC2**: The prototype picks the book up off a desk mock, opens it and turns between two real pages by pointer, touch and keyboard.
-  - _Verify (browser):_ A Playwright run against the kitchen sink at 1440x900 and 390x844 with screenshots; frame times recorded.
+  - _Verify (browser):_ A Playwright run against the kitchen sink at 1440x900 and 390x844 with screenshots. Frame times for the page turn are recorded on the `mobile-perf` project (the throttled phone the landing's `@perf` test uses), not on an unthrottled desktop: the median and the worst frame, against 16.7 ms.
 - [ ] **AC3**: The write-up compares the hand-off methods, recommends one, and covers pages, selectable text, the easel, fallbacks, deep links and the budget.
   - _Verify (code):_ Read the section.
 - [ ] **AC4**: The build tickets are filed and listed in the README.

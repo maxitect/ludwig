@@ -32,12 +32,12 @@ What the desk has that the easel lacks:
   - a portfolio case leaning on the easel's leg, opened to show what is filed in it;
   - the easel's ledge as the desk top: the calendar pad, pencil and Casebook on it, the note under the pad;
   - drawers as further boards: flipping the board over or lifting a sheet of tracing paper to show what is pinned behind.
-- **One direction prototyped** in the kitchen sink (`src/app/dev/kitchen-sink/three-spike/`): finding the note, opening a locked and an unlocked place, taking a hidden card and opening a case file, by touch and keyboard, at 390x844.
+- **One direction prototyped** in the kitchen sink (`src/app/dev/kitchen-sink/three-spike/`): finding the note, opening a locked and an unlocked place, taking a hidden card and opening a case file, by touch and keyboard, at 390x844. The kitchen sink has no session, so feed the prototype a fixed value of the shape `getDeskDrawers` returns (`src/lib/data/desk-drawers.ts`), with one locked place, one unlocked, one hidden puzzle and one case file; do not call the data layer from it.
 - **The rules stay one:** locks, hidden puzzles and case files come from the same `getDeskDrawers` derivation and `content/desk.ts`, so a drawer opened on the desk is open on the easel and the reverse. Say how the desk's place names (`left-top` to `right-bottom`, `under-pad`) map to the easel, without new content.
 - **Fit:** the chosen direction keeps T231's rule that the whole scene and its buttons fit one screen under the header. Say what moves to make room.
 - **Accessibility:** the "In the drawers" list (T219) becomes visible on the easel, or the easel gets an equivalent; say which.
 - **Budget:** triangles, textures and chunk size added to the board's chunk.
-- **Write-up:** a "The easel's drawers (T232)" section in `docs/research/three-js-set-pieces.md` with a recommendation, then file the build ticket (next free id) with acceptance criteria, and add it to the README.
+- **Write-up:** a "The easel's drawers (T232)" section in `docs/research/three-js-set-pieces.md` with a recommendation, then file the build ticket as **T247** (reserved) for the recommended direction, with acceptance criteria and `requires_human: true`, and add it to the README. Its human step is the user confirming or changing the direction on this spike's preview; it is not built before that.
 
 **Out**
 
@@ -57,7 +57,7 @@ What the desk has that the easel lacks:
   - _Verify (browser):_ A Playwright run against the kitchen sink with screenshots.
 - [ ] **AC3**: The write-up recommends one direction, maps every desk place, and states the budget and what moves to keep the fit.
   - _Verify (code):_ Read the section.
-- [ ] **AC4**: The build ticket is filed and listed in the README.
+- [ ] **AC4**: The build ticket T247 is filed for the recommended direction, marked for the user's confirmation, and listed in the README.
   - _Verify (code):_ The file and the README row exist.
 - [ ] **AC5**: Gates pass.
   - _Verify (cli):_ `pnpm ticket:gates` prints `GATES PASS`.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { ActivityChart } from "./activity-chart";
 import { CategoryBars } from "./category-bars";
 import { SpeedChart } from "./speed-chart";
@@ -12,7 +12,7 @@ export default function ChartsView({
   charts,
   currentStreak,
 }: {
-  charts: DeskCharts;
+  charts: CasebookChartData;
   currentStreak: number;
 }) {
   const [category, setCategory] = useState<string | null>(null);

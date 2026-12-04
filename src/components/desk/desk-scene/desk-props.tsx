@@ -17,6 +17,7 @@ import { Kit, Part } from "@/components/three/desk-model";
 import type { Palette } from "@/components/three/palette";
 import { Book, Inked, paperRamp, Scaled, useDisposeAll } from "@/components/three/props";
 import { Block } from "@/components/three/solid";
+import { Tied } from "@/components/three/tied";
 import { AXIS, grainUV } from "@/components/three/wood";
 import { SHEET } from "./model";
 
@@ -333,6 +334,41 @@ export function FoundNote({ palette, face, position, rotation }: { palette: Pale
     <group position={position} rotation={rotation}>
       <Block size={[NOTE.width, NOTE.thickness, NOTE.depth]} colour={palette.sheet} line={palette.line} position={[0, NOTE.thickness / 2, 0]} />
       {face && <Printed texture={face} size={[NOTE.width, NOTE.depth]} position={[0, NOTE.thickness + 0.0002, 0]} />}
+    </group>
+  );
+}
+
+/** The Snowed-In Case's file, in metres: a wallet a little larger than the drawer folders, a sheet thicker per step solved. */
+export const TRAIL_FILE = { width: 0.32, depth: 0.24, board: 0.0014, papers: 0.002, paper: 0.0011, cord: 0.4, cordRadius: 0.0022 } as const;
+
+/** The file's height with `solved` steps' papers in it. */
+export const trailFileHeight = (solved: number) => 2 * TRAIL_FILE.board + TRAIL_FILE.papers + TRAIL_FILE.paper * solved;
+
+/**
+ * The Snowed-In Case's file lying flat (y up from its foot): a back board, the papers between the boards (their edges
+ * showing down the right side), the printed cover, and the red cord tied once front to back over the bare board right
+ * of the label, the bow halfway down, until the case is closed.
+ */
+export function TrailFile({ palette, cover, solved, closed }: { palette: Palette; cover?: CanvasTexture; solved: number; closed: boolean }) {
+  const { width: w, depth: d, board } = TRAIL_FILE;
+  const height = trailFileHeight(solved);
+  const papers = height - 2 * board;
+  const parts = useMemo(
+    () => ({
+      back: new RoundedBoxGeometry(w, board, d, 1, 0.0005),
+      papers: new RoundedBoxGeometry(w - 0.014, papers, d - 0.01, 1, 0.0006),
+      front: new RoundedBoxGeometry(w - 0.004, board, d - 0.002, 1, 0.0005),
+    }),
+    [w, d, board, papers],
+  );
+  useDisposeAll(parts);
+  return (
+    <group>
+      <Inked geometry={parts.back} colour={palette.sheetShade} line={palette.line} outline="both" floor={0} ramp={paperRamp()} position={[0, board / 2, 0]} />
+      <Inked geometry={parts.papers} colour={palette.sheet} line={palette.line} outline="edges" ramp={paperRamp()} position={[0.005, board + papers / 2, 0.003]} />
+      <Inked geometry={parts.front} colour={palette.sheetShade} line={palette.line} outline="both" ramp={paperRamp()} position={[-0.002, board + papers + board / 2, 0]} />
+      {cover && <Printed texture={cover} size={[w - 0.004, d - 0.002]} position={[-0.002, height + 0.0003, 0]} />}
+      {!closed && <Tied palette={palette} w={w} h={height} d={d} x={w * TRAIL_FILE.cord} once radius={TRAIL_FILE.cordRadius} edge={1} />}
     </group>
   );
 }

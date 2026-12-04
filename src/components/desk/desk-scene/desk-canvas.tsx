@@ -20,7 +20,7 @@ import { textureOf } from "@/components/three/rasterise";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import type { DeskSeason } from "@/config/season";
-import { CalendarPad, CaseFolder, Casebook, FOLDER, FoundNote, Nameplate, NAMEPLATE, OutTray, PileTab, TAB } from "./desk-props";
+import { CalendarPad, CaseFolder, Casebook, FOLDER, FoundNote, Nameplate, NAMEPLATE, OutTray, PileTab, TAB, TrailFile } from "./desk-props";
 import { DeskChristmas, useChristmasArt } from "./christmas";
 import { caseKey, findKey } from "./drawer-list";
 import {
@@ -34,11 +34,13 @@ import {
   placeOf,
   SHEET,
   sheetJitter,
+  TRAIL,
+  trailLine,
   type Desk,
   type Hold,
   type Sheet,
 } from "./model";
-import { drawFolder, drawLabel, drawNameplate, drawNote, drawPlain, drawSheet, type Faces, readFaces, TITLE } from "./sheet-art";
+import { drawFolder, drawLabel, drawNameplate, drawNote, drawPlain, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
 
 const HALF = DESK.top.width / 2;
@@ -109,6 +111,17 @@ const DRESSING = {
   bishop: [0.6, TOP, 0.22],
   note: [-0.525, TOP, 0.21],
   nameplate: [0, TOP, -0.307],
+} as const satisfies Record<string, [number, number, number]>;
+
+/**
+ * While the Snowed-In Case's file lies on the front right corner, the pencil lies along the desk's front edge below it
+ * and the pawn and bishop stand back between the nameplate and the tray (T233).
+ */
+const TRAIL_DRESSING = {
+  file: [0.525, TOP, 0.155],
+  pencil: [0.5, TOP, 0.315],
+  pawn: [0.245, TOP, -0.3],
+  bishop: [0.31, TOP, -0.315],
 } as const satisfies Record<string, [number, number, number]>;
 
 /** The calendar pad pushed back off what lies under it, and how fast it goes. */
@@ -410,6 +423,7 @@ function useArt(desk: Desk, palette: Palette) {
         textureOf(drawLabel(palette, faces, { width: 520, height: 190, lines: [{ text: "CASEBOOK", size: 78, y: 100 }] })),
       );
       made.set("nameplate", textureOf(await drawNameplate(palette, faces, desk.name, NAMEPLATE.plate)));
+      if (desk.trail) made.set(TRAIL, textureOf(await drawTrailCover(palette, faces, { ...desk.trail, line: trailLine(desk.trail) })));
       let number = 0;
       for (const drawer of desk.drawers) {
         if (drawer.locked) continue;
@@ -617,7 +631,7 @@ const ANCHORS_REST_MS = 250;
  * demand loop has then drawn nothing for a while, so a moving camera neither re-renders the hero every frame nor
  * publishes a position it is still passing through, even when a frame stalls mid-move.
  */
-function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string>; items: RefObject<Map<string, Group>>; drawers: Drawers; onAnchors: (anchors: string) => void }) {
+function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject<string>; items: RefObject<Map<string, Group>>; drawers: Drawers; trail: boolean; onAnchors: (anchors: string) => void }) {
   const published = useRef("");
   const previous = useRef("");
   const timer = useRef(0);
@@ -636,6 +650,7 @@ function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string
       at(CASEBOOK, projected.set(DRESSING.casebook[0], TOP + 0.04, DRESSING.casebook[2])),
       at("pad", projected.set(DRESSING.pad[0], TOP + 0.07, DRESSING.pad[2])),
       at("nameplate", projected.set(DRESSING.nameplate[0], TOP + NAMEPLATE.height / 2, DRESSING.nameplate[2])),
+      trail ? at(TRAIL, projected.set(TRAIL_DRESSING.file[0] - 0.04, TOP + 0.006, TRAIL_DRESSING.file[2])) : "",
       ...(Object.entries(DRAWER_OF) as [DeskPlace, readonly [1 | -1, number]][]).map(([place, [side, row]]) => {
         const [x, y, z] = drawerAt(side, row);
         return at(`drawer-${place}`, projected.set(x + side * 0.1, y, z + (drawers.open === place ? DESK.drawer.open : 0)));
@@ -706,6 +721,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady }: { de
 
   if (!wood || !art || !textures) return null;
   const empty = desk.piles.length === 0;
+  const placed = desk.trail ? TRAIL_DRESSING : DRESSING;
   const openDrawer = drawers.open ? DRAWER_OF[drawers.open] : undefined;
   const underPad = byPlace.get("under-pad");
   return (
@@ -771,24 +787,41 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady }: { de
       <Nameplate palette={palette} wood={wood} face={textures.get("nameplate")} position={[...DRESSING.nameplate]} />
       {christmas && <DeskChristmas palette={palette} art={christmas} nameplate={[...DRESSING.nameplate]} plateWidth={NAMEPLATE.width} top={TOP} />}
       <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
-      <Scaled by={PROP_UNIT * 0.6} position={[...DRESSING.pawn]}>
+      <Scaled by={PROP_UNIT * 0.6} position={[...placed.pawn]}>
         <Pawn palette={palette} position={[0, 0, 0]} />
       </Scaled>
-      <Scaled by={PROP_UNIT * 0.6} position={[...DRESSING.bishop]}>
+      <Scaled by={PROP_UNIT * 0.6} position={[...placed.bishop]}>
         <Bishop palette={palette} position={[0, 0, 0]} />
       </Scaled>
+      {desk.trail && (
+        <group
+          position={[...TRAIL_DRESSING.file]}
+          rotation={[0, -0.05, 0]}
+          onPointerOver={(event) => {
+            event.stopPropagation();
+            onHover(true);
+          }}
+          onPointerOut={() => onHover(false)}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (event.delta <= 6) handlers.onFollow(TRAIL);
+          }}
+        >
+          <TrailFile palette={palette} cover={textures.get(TRAIL)} solved={desk.trail.solved} closed={desk.trail.closed} />
+        </group>
+      )}
       {empty ? (
         <BlankSheet palette={palette} texture={textures.get("blank")} onPress={() => handlers.onFollow(BLANK)} />
       ) : (
         <>
-          <Scaled by={PROP_UNIT * 0.95} position={[...DRESSING.pencil]}>
+          <Scaled by={PROP_UNIT * 0.95} position={[...placed.pencil]} rotation={desk.trail ? [0, 0.04, 0] : undefined}>
             <Pencil palette={palette} position={[0, 0, 0]} />
           </Scaled>
           <Piles desk={desk} hold={hold} palette={palette} textures={textures} sharp={sharp} handlers={handlers} anchorsRef={pileAnchors} />
         </>
       )}
       {/* Last, so its frame callback reads the piles' anchors after they are posed. */}
-      <Anchors piles={pileAnchors} items={items} drawers={drawers} onAnchors={handlers.onAnchors} />
+      <Anchors piles={pileAnchors} items={items} drawers={drawers} trail={Boolean(desk.trail)} onAnchors={handlers.onAnchors} />
     </>
   );
 }

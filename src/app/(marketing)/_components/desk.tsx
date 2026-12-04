@@ -18,12 +18,9 @@ import {
 } from "@/components/puzzle/puzzle-card";
 import { PuzzleThumbnail, TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { DrawerShelfList } from "@/components/desk/desk-scene/drawer-list";
-import { DeskCharts } from "@/components/desk/desk-charts";
 import { BoardHero } from "@/components/desk/desk-scene/board-hero";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
 import { deskLayout } from "@/components/desk/desk-scene/model";
-import { StatTiles } from "@/components/desk/stat-tiles";
-import { CHARTS_MIN_SOLVES } from "@/config/desk";
 import { deskSeason } from "@/config/season";
 import { env } from "@/env";
 import { getDesk } from "@/lib/data/desk";
@@ -75,7 +72,6 @@ export async function Desk() {
       <RecommendedShelf recommended={desk.recommended} />
       <DrawersShelf drawers={desk.drawers} />
       <TrailCard />
-      <Stats stats={desk.stats} charts={desk.charts} />
     </DeskFrame>
   );
 }
@@ -93,11 +89,13 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
 /**
  * The page's heading. Over the 3D desk it is set into the top of the scene, and the name is on the desk's nameplate
  * (kept here for assistive technology); wherever the desk does not draw, the name shows under the heading. While a
- * drawer is slid out the camera frames the desk top where the heading sits, so it steps aside (still in the a11y tree).
+ * drawer is slid out the camera frames the desk top where the heading sits, so it steps aside (still in the a11y tree,
+ * and no longer catching presses). The box is the text's own, so the canvas around it still takes presses and the
+ * heading can be selected and copied like any text.
  */
 function DeskTitle({ name }: { name: string }) {
   return (
-    <hgroup className="flex flex-col gap-1 scene:pointer-events-none scene:absolute scene:inset-x-0 scene:top-0 scene:z-10 scene:items-center scene:pt-[clamp(1rem,2.6svh,2rem)] scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0">
+    <hgroup className="flex flex-col gap-1 scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0">
       <h1 className="font-display text-5xl font-bold tracking-[0.04em] uppercase scene:text-[clamp(1.75rem,2.6vw,3rem)] scene:tracking-[0.12em]">
         Your Desk
       </h1>
@@ -320,38 +318,6 @@ function RecommendedShelf({
           </li>
         ))}
       </ul>
-    </Shelf>
-  );
-}
-
-function Stats({
-  stats,
-  charts,
-}: {
-  stats: DeskData["stats"];
-  charts: DeskData["charts"];
-}) {
-  return (
-    <Shelf id="stats" title="Your stats">
-      <StatTiles
-        stats={stats}
-        categories={charts.categories}
-        fastest={charts.fastest}
-      />
-      {stats.total < CHARTS_MIN_SOLVES ? (
-        <div className="flex flex-col items-start gap-3">
-          <Walker />
-          <p>Solve a few more and the charts fill in.</p>
-        </div>
-      ) : (
-        <DeskCharts charts={charts} currentStreak={stats.currentStreak} />
-      )}
-      <Link
-        href="/casebook"
-        className="w-fit font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        Open the Casebook
-      </Link>
     </Shelf>
   );
 }

@@ -14,7 +14,7 @@ import {
   userDifficultyStats,
   userTypeStats,
 } from "@/db/schema";
-import { getDeskCharts } from "@/lib/data/desk-charts";
+import { getCasebookCharts } from "@/lib/data/casebook-charts";
 import { londonDate, londonWeekStart } from "@/utils/london-time";
 
 const HOUR = 3_600_000;
@@ -193,7 +193,7 @@ describe("user_difficulty_stats", () => {
   });
 });
 
-describe("getDeskCharts", () => {
+describe("getCasebookCharts", () => {
   it("reads only the given user's solves", async () => {
     const now = Date.now();
     const ago = (hours: number) => new Date(now - hours * HOUR).toISOString();
@@ -203,7 +203,7 @@ describe("getDeskCharts", () => {
     await solve(otherUserId, "t160-a3", ago(3), 2_000);
     await solve(otherUserId, "t160-s2", ago(4), 3_000);
 
-    const charts = await getDeskCharts(
+    const charts = await getCasebookCharts(
       userId,
       londonDate(new Date(now)),
       londonWeekStart(new Date(now)),

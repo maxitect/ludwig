@@ -63,7 +63,7 @@ export function PuzzleCard({
       </CardContent>
       <CardHeader>
         <CardTitle>
-          <Link href={href} className={stretchedLinkClass}>
+          <Link href={href} prefetch={false} className={stretchedLinkClass}>
             {title}
           </Link>
         </CardTitle>

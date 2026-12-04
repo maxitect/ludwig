@@ -56,6 +56,8 @@ const DESK_SHOT: Shot = {
 
 type View = "desk" | "easel";
 type Quad = [number, number][];
+/** Where a stop's two pages lie on screen. */
+type Spread = { left: Quad; right: Quad };
 
 /** Where the book's x = 0 sits relative to the closed book's middle, so the closed book is centred on its own footprint. */
 const CLOSED_MIDDLE = BOOK.hinge + BOARD.width / 2;
@@ -76,6 +78,8 @@ const STOPS: Record<View, Stop[]> = {
     { p: 1, centre: RECTO_MIDDLE, pages: [2, 3] },
   ],
 };
+/** Where the book opens: the first spread on the desk; on the easel the recto, which the cover uncovers in place. */
+const OPENS_AT: Record<View, number> = { desk: 0, easel: 1 };
 /** Which page a stop shows first, for deep links. */
 const stopOf = (view: View, key: PageKey) => {
   const page = PAGES.findIndex((entry) => entry.key === key);
@@ -152,7 +156,7 @@ function BookRig({
   motion: React.RefObject<Motion>;
   stop: number;
   onHandOff: (handOff: HandOff) => void;
-  onQuads: (quads: { left: Quad; right: Quad } | null) => void;
+  onQuads: (quads: Spread[]) => void;
   onFirstFrame: (frame: string) => void;
   onSettle: (stop: number) => void;
   onAnchor: (at: string) => void;
@@ -285,24 +289,21 @@ function BookRig({
         node.updateMatrixWorld(true);
         const project = (x: number, y: number, z: number) => {
           const point = scratch.v.set(x, y, z);
-          slide.current!.localToWorld(point).project(camera);
+          node.localToWorld(point).project(camera);
           return [((point.x + 1) / 2) * state.size.width, ((1 - point.y) / 2) * state.size.height] as [number, number];
         };
         const h = BOOK.height / 2;
         const r = SIDES.right;
         const l = SIDES.left;
-        const quads = {
-          right: [project(r.run, h, r.top), project(r.run + BOOK.flat, h, r.top), project(r.run + BOOK.flat, -h, r.top), project(r.run, -h, r.top)],
-          left: [project(-l.edge, h, l.top), project(-l.run, h, l.top), project(-l.run, -h, l.top), project(-l.edge, -h, l.top)],
-        };
+        const quads = stops.map(({ centre: c }) => ({
+          right: [project(r.run - c, h, r.top), project(r.run + BOOK.flat - c, h, r.top), project(r.run + BOOK.flat - c, -h, r.top), project(r.run - c, -h, r.top)],
+          left: [project(-l.edge - c, h, l.top), project(-l.run - c, h, l.top), project(-l.run - c, -h, l.top), project(-l.edge - c, -h, l.top)],
+        }));
         const key = JSON.stringify(quads);
         if (key !== lastQuads.current) {
           lastQuads.current = key;
           onQuads(quads);
         }
-      } else if (lastQuads.current) {
-        lastQuads.current = "";
-        onQuads(null);
       }
       if (first.current && stepped === zoom) {
         first.current = false;
@@ -482,7 +483,7 @@ export function CasebookSpike() {
   const [gap, setGap] = useState("");
   const [diff, setDiff] = useState("");
   const [anchor, setAnchor] = useState("");
-  const [quads, setQuads] = useState<{ left: Quad; right: Quad } | null>(null);
+  const [quads, setQuads] = useState<Spread[] | null>(null);
   const [stop, setStop] = useState(0);
   const [art, setArt] = useState<{ label: CanvasTexture; headband: CanvasTexture } | null>(null);
   const [pages, setPages] = useState<Map<number, CanvasTexture>>(new Map());
@@ -515,27 +516,29 @@ export function CasebookSpike() {
     art?.headband.dispose();
   }, [art]);
 
-  const restart = useCallback((next: "rest" | "held", at?: number) => {
+  const restart = useCallback(
+    (next: "rest" | "held", at?: number) => {
     setPhase(next);
     setHandOff(null);
     setCover(null);
     setGap("");
     setDiff("");
     setQuads(null);
-    const start = at ?? 0;
+    const start = at ?? OPENS_AT[view];
     motion.current = { from: start, to: start, q: 0, started: 0, dragging: false, bend: 0, corner: 0 };
     setStop(start);
     setKey((k) => k + 1);
-  }, []);
+    },
+    [view],
+  );
 
   useEffect(() => {
     const hash = location.hash.slice(1) as PageKey;
     if (PAGES.some((page) => page.key === hash)) restart("held", stopOf(view, hash));
-    // A deep link opens the book once, on arrival.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    else restart("rest");
+  }, [view, restart]);
 
-  const scale = quads ? Math.hypot(quads.right[3][0] - quads.right[0][0], quads.right[3][1] - quads.right[0][1]) / PAGE_PX.height : 1;
+  const scale = quads ? Math.hypot(quads[0].right[3][0] - quads[0].right[0][0], quads[0].right[3][1] - quads[0].right[0][1]) / PAGE_PX.height : 1;
   const paintAll = useCallback(async () => {
     if (!palette) return;
     const started = performance.now();
@@ -615,7 +618,7 @@ export function CasebookSpike() {
     if (phaseName !== "held" || !quads) return;
     const box = stageRef.current!.getBoundingClientRect();
     const x = event.clientX - box.left;
-    const width = Math.abs(quads.right[1][0] - quads.right[0][0]);
+    const width = Math.abs(quads[0].right[1][0] - quads[0].right[0][0]);
     const onText = (event.target as HTMLElement).closest("[data-book-page]");
     const edge = x > box.width * 0.86 || x < box.width * 0.14;
     if (event.pointerType === "mouse" && onText && !edge) return;
@@ -686,15 +689,18 @@ export function CasebookSpike() {
   const visiblePages = STOPS[view][stop].pages;
   const pageStyle = (index: number): CSSProperties => {
     const side = visiblePages.indexOf(index);
-    const quad = quads && side >= 0 ? (side === 0 ? quads.left : quads.right) : null;
+    const home = view === "desk" ? Math.floor(index / 2) : index;
+    const spread = quads?.[home];
+    const quad = spread ? (index % 2 === 0 ? spread.left : spread.right) : null;
+    const shown = (view === "desk" ? side >= 0 : index === stop) && Boolean(quad);
     return {
       position: "absolute",
       left: 0,
       top: 0,
       transformOrigin: "0 0",
       transform: quad ? matrixFor(quad) : "translate(-200vw, 0)",
-      opacity: quad && !turning ? 1 : 0,
-      pointerEvents: quad && !turning ? "auto" : "none",
+      opacity: shown && !turning ? 1 : 0,
+      pointerEvents: shown && !turning ? "auto" : "none",
     };
   };
 

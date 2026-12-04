@@ -19,6 +19,8 @@ const PAPER: CSSProperties = {
   ["--border" as string]: "var(--color-ink)",
   ["--muted" as string]: "var(--color-paper-shade)",
   color: "var(--color-ink)",
+  textSizeAdjust: "none",
+  WebkitTextSizeAdjust: "none",
 };
 
 export type PageKey = "title" | "tiles" | "weekly" | "categories";

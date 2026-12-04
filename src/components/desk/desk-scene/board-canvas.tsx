@@ -16,7 +16,7 @@ import { boardCards, type BoardState } from "./board-model";
 import { EaselChristmas, useChristmasArt } from "./christmas";
 import { TRAIL_FILE, TrailFile } from "./desk-props";
 import { type Desk, type DeskTrail, type Sheet, TRAIL, trailLine } from "./model";
-import { drawLabel, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
+import { drawLabel, drawNameplate, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
 
 const { card: C } = EASEL;
@@ -167,7 +167,7 @@ function Cards({
       if (!group) continue;
       const index = card - cards[0];
       const lifted = held === card;
-      if (lifted) heldPose(camera, state.size.width / state.size.height, target);
+      if (lifted) heldPose(camera, camera.aspect, target);
       else pinnedPose(index, count, target);
       const key = lifted ? "held" : "board";
       let cur = current.current.get(card);
@@ -202,7 +202,7 @@ function Cards({
       group.scale.setScalar(cur.scale);
       const cast = casts.current.get(card);
       if (cast) {
-        const perMetre = state.size.height / visibleHeight(camera);
+        const perMetre = (camera.view?.fullHeight ?? state.size.height) / visibleHeight(camera);
         const offset = HAND.cast / (perMetre * cur.scale);
         cast.position.set(offset, -offset, -0.0012);
         cast.visible = lifted && u === 1;
@@ -400,6 +400,30 @@ function useTrailCover(trail: DeskTrail | null, palette: Palette, faces: Faces) 
   return trail && cover?.palette === palette ? cover.texture : null;
 }
 
+/** The name board's plate, engraved with the player's name once per palette; a plate that fails to draw is thrown to the hero's error boundary. */
+function usePlate(name: string, palette: Palette, faces: Faces) {
+  const [plate, setPlate] = useState<{ palette: Palette; texture: CanvasTexture } | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  if (failure) throw failure;
+  useEffect(() => {
+    let live = true;
+    drawNameplate(palette, faces, name, EASEL.name.plate)
+      .then((canvas) => {
+        const texture = textureOf(canvas);
+        if (live) setPlate({ palette, texture });
+        else texture.dispose();
+      })
+      .catch((error: Error) => {
+        if (live) setFailure(error);
+      });
+    return () => {
+      live = false;
+    };
+  }, [name, palette, faces]);
+  useEffect(() => () => plate?.texture.dispose(), [plate]);
+  return plate?.palette === palette ? plate.texture : null;
+}
+
 /** The empty desk's one card: a blank sheet that leads to quick play. */
 function blankFace(palette: Palette, faces: Faces) {
   return textureOf(
@@ -440,6 +464,7 @@ function Scene({
   const sharp = useSharp(heldSheet, palette, faces);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const cover = useTrailCover(desk.trail, palette, faces);
+  const plate = usePlate(desk.name, palette, faces);
   const file = useRef<Group>(null);
   const blank = useMemo(() => (group ? null : blankFace(palette, faces)), [group, palette, faces]);
   useEffect(() => () => blank?.dispose(), [blank]);
@@ -452,7 +477,7 @@ function Scene({
     });
     return map;
   }, [cards, sheets, pinned, group, blank]);
-  const done = Boolean(wood) && cards.every((card) => byCard.has(card)) && (season === null || christmas !== null) && (!desk.trail || cover !== null);
+  const done = Boolean(wood) && cards.every((card) => byCard.has(card)) && (season === null || christmas !== null) && (!desk.trail || cover !== null) && plate !== null;
 
   useEffect(() => {
     if (!done) return;
@@ -466,7 +491,7 @@ function Scene({
     <>
       <KeyLight />
       <Room palette={palette} wall={-0.75} />
-      <Easel palette={palette} wood={wood} />
+      <Easel palette={palette} wood={wood} plate={plate ?? undefined} />
       {christmas && <EaselChristmas palette={palette} art={christmas} />}
       {desk.trail && (
         <group
@@ -501,6 +526,7 @@ export default function BoardCanvas({
   desk,
   season,
   board,
+  clear,
   onReady,
   onFailed,
   ...handlers
@@ -508,6 +534,8 @@ export default function BoardCanvas({
   desk: Desk;
   season: DeskSeason;
   board: BoardState;
+  /** Pixels at the canvas's foot kept clear for the hero's controls. */
+  clear: number;
   onReady: () => void;
   onFailed: () => void;
 }) {
@@ -526,7 +554,7 @@ export default function BoardCanvas({
       onPointerMissed={() => handlers.onPutBack()}
     >
       <ContextGuard onLost={onFailed} />
-      <FrontalRig shot={EASEL_SHOT} duration={0}>
+      <FrontalRig shot={EASEL_SHOT} duration={0} clear={clear}>
         <Scene desk={desk} season={season} board={board} palette={palette} handlers={handlers} onReady={onReady} />
       </FrontalRig>
     </Canvas>

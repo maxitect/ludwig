@@ -190,18 +190,24 @@ export function drawLabel(
   return canvas;
 }
 
-/** Texture pixels per millimetre of the nameplate, and the engraving's tracking and leading in em. */
+/**
+ * Texture pixels per millimetre of the nameplate, the engraving's tracking and leading in em, and the plate height the
+ * rule, screws and lettering are sized for (the desk's).
+ */
 const PLATE_PX = 6;
+const PLATE_HEIGHT = 0.052;
 const TRACKING = 0.08;
 const LEADING = 1.18;
 
 /**
  * The nameplate's nickel face, `plate` metres: the player's name engraved in the display face, tracked out and set by
- * `plateLayout` (one line, or two for a long name, never cut), inside an engraved rule, with a screw at each end.
+ * `plateLayout` (one line, or two for a long name, never cut), inside an engraved rule, with a screw at each end. The
+ * rule, screws and lettering grow with a taller plate.
  */
 export async function drawNameplate(palette: Palette, faces: Faces, name: string, plate: { width: number; height: number }) {
-  const mm = (value: number) => value * PLATE_PX;
-  const [width, height] = [mm(plate.width * 1000), mm(plate.height * 1000)];
+  const [width, height] = [plate.width * 1000 * PLATE_PX, plate.height * 1000 * PLATE_PX];
+  const grow = plate.height / PLATE_HEIGHT;
+  const mm = (value: number) => value * PLATE_PX * grow;
   const font = (size: number) => `700 ${size}px ${faces.display}`;
   await loadFace(700, mm(12), faces.display);
   const { canvas, c } = context(Math.round(width), Math.round(height));

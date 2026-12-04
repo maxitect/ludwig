@@ -37,7 +37,7 @@ T235 recommends handing the open book from the Desk's canvas to `/casebook`'s ow
 
 - **Art review: yes** (`docs/tickets/ART-REVIEW.md`), brutal art director: the hand-off must not cut, pop or fade an object that should move; the book must sit on the desk with weight before and after.
 - **Three.js ticket: Opus implementer.** Scene specs are `@visual`.
-- T235 measured a 0.00 mean frame difference between the Desk's last frame and the new canvas's first only once both scenes used the same shadow-only light and the book's own zoom; a press before the first spread was painted gave 5.2. Keep `compareFrames` as a spec.
+- T235 measured a 0.00 mean frame difference between the Desk's last frame and the new canvas's first only once both scenes used the same shadow-only light and the book's own zoom; placing the DOM pages before the matching frame was drawn gave 5.2 (the print went missing from the captured frame). Keep `compareFrames` as a spec.
 
 ## Acceptance criteria
 

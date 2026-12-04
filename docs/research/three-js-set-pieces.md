@@ -465,7 +465,7 @@ Why A: it costs no other page anything, keeps each route's scene its own lazy ch
 
 - **Back.** From the Casebook, the book closes (the opening reversed, 900 ms) and the held frame and backdrop are handed back the same way; the Desk starts its scene with the book in the held, closed pose and sets it down. The browser's back button cannot be delayed, so on `popstate` the Desk shows the Casebook's last frame (kept in module memory on `pagehide` of the route) until its own first frame, then closes and sets the book down there.
 - **Direct visit or reload.** No frame in memory: the Casebook's canvas draws the plain room (`Room`, no desk) behind the book already open at the page the URL names, with no animation. The prototype's "Direct visit" is this.
-- **Before the press is accepted, the first spread must be painted.** The prototype once measured a 5.2 mean difference: the press landed while the textures were still being drawn, so the two canvases drew different paper. The Desk paints the title and first pages when its scene is idle and only then publishes the book as pressable.
+- **The DOM pages wait for the hand-off frame.** The new canvas draws the first spread's print as textures (the Desk's last frame has it) and the DOM pages are placed only on the frame after the one that matches the Desk's. The prototype first published the pages' positions straight away; whenever the first frame waited a frame for the outline's zoom, React had already placed the DOM and dropped the printed textures, and the frames differed by 5.2 (the text). The first spread is painted while the Desk is idle, before the book is pressable, so both canvases have it.
 
 ## Pages
 

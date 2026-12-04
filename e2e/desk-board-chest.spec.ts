@@ -211,3 +211,68 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await page.screenshot({ path: ".verification/T247/ac3-desk.png" });
   });
 });
+
+/**
+ * Frame times while a move plays: every animation frame for the move's `ms` after `act`, the first two dropped (the
+ * input's own). A frame over 25 ms missed a 60 Hz vsync.
+ */
+async function frames(page: Page, act: () => Promise<void>, ms: number) {
+  await page.evaluate(() => {
+    const record = window as unknown as { __deltas: number[]; __measuring: boolean };
+    record.__deltas = [];
+    record.__measuring = true;
+    let last = performance.now();
+    const tick = (now: number) => {
+      if (!record.__measuring) return;
+      record.__deltas.push(now - last);
+      last = now;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await act();
+  await page.waitForTimeout(ms);
+  const deltas = (
+    await page.evaluate(() => {
+      const record = window as unknown as { __deltas: number[]; __measuring: boolean };
+      record.__measuring = false;
+      return record.__deltas;
+    })
+  ).slice(2);
+  const sorted = [...deltas].sort((a, b) => a - b);
+  const dropped = deltas.filter((delta) => delta > 25).length;
+  return { median: sorted[Math.floor(sorted.length / 2)], worst: sorted.at(-1)!, dropped, share: dropped / deltas.length };
+}
+
+test("the chest's moves keep frame on a throttled phone", { tag: "@perf" }, async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "CPU throttling is Chromium's");
+  test.setTimeout(180_000);
+  await signUp(page, uniqueEmail("chest-perf"));
+  await ready(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.waitForTimeout(1000);
+  const scene = board(page);
+  /** Each move's length: the hand's 60 ms lead and 260 ms rise, the camera's 700 ms ease, and a frame or two to land. */
+  const HAND_MS = 400;
+  const LOOK_MS = 750;
+  /** One 60 Hz frame: the worst frame of a move may miss one more vsync than the pick-up's (run-to-run jitter). */
+  const VSYNC = 16.7;
+  const pickUp = await frames(page, () => tap(page, "card0"), HAND_MS);
+  await expect(scene).toHaveAttribute("data-held", "0");
+  await page.getByRole("button", { name: "Put back", exact: true }).tap();
+  await expect(scene).toHaveAttribute("data-anchors", /(^| )chest:/, { timeout: 15_000 });
+  const lower = await frames(page, () => tap(page, "chest"), LOOK_MS);
+  await expect(scene).toHaveAttribute("data-view", "drawers");
+  const open = await frames(page, () => tap(page, "drawer-left-middle"), LOOK_MS);
+  await expect(scene).toHaveAttribute("data-open", "left-middle");
+  const take = await frames(page, () => tap(page, "find:[0-9a-f-]+"), HAND_MS);
+  await expect(scene).toHaveAttribute("data-held", /^find:/);
+  const line = (name: string, f: Awaited<ReturnType<typeof frames>>) =>
+    `${name}: median ${f.median.toFixed(1)} ms, worst ${f.worst.toFixed(1)} ms, ${f.dropped} dropped (${Math.round(f.share * 100)} %)`;
+  console.log([line("board pick-up", pickUp), line("lower to the chest", lower), line("open a drawer", open), line("take a card", take)].join("\n"));
+  for (const move of [lower, open, take]) {
+    expect(move.median).toBeLessThanOrEqual(pickUp.median + 1);
+    expect(move.worst).toBeLessThanOrEqual(pickUp.worst + VSYNC);
+  }
+});

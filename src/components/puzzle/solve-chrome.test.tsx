@@ -19,12 +19,14 @@ vi.mock("next/link", () => ({
     href,
     prefetch,
     children,
+    "aria-label": label,
   }: {
     href: string;
     prefetch?: boolean;
     children: React.ReactNode;
+    "aria-label"?: string;
   }) => (
-    <a href={href} data-prefetch={String(prefetch)}>
+    <a href={href} aria-label={label} data-prefetch={String(prefetch)}>
       {children}
     </a>
   ),
@@ -174,6 +176,36 @@ describe("SolveChrome trail footer", () => {
     cleanup();
     renderChrome(true, null, null, "anagram", { fact: "A fact." });
     expect(screen.queryByTestId("trail-fact")).toBeNull();
+  });
+});
+
+describe("SolveChrome back link", () => {
+  afterEach(() => {
+    sessionStorage.clear();
+    document.documentElement.removeAttribute("data-case-open");
+  });
+
+  it("goes back to the case file from a trail step, never prefetched, and leaves the file open there", () => {
+    sessionStorage.setItem("ludwig:launch-origin", "/this-week");
+    renderChrome(true, null, null, "anagram", { fact: null });
+    const links = screen.getAllByRole("link", { name: "Back to the case file" });
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      expect(link.getAttribute("href")).toBe("/snowed-in");
+      expect(link.getAttribute("data-prefetch")).toBe("false");
+    }
+    expect(sessionStorage.getItem("ludwig:snowed-in-open")).toBe("1");
+    expect(document.documentElement.hasAttribute("data-case-open")).toBe(true);
+  });
+
+  it("keeps the launch origin off the trail and leaves the case file alone", () => {
+    sessionStorage.setItem("ludwig:launch-origin", "/this-week");
+    renderChrome(true, null, null, "anagram", null);
+    expect(screen.getAllByRole("link", { name: "Back to This Week" })[0].getAttribute("href")).toBe(
+      "/this-week",
+    );
+    expect(screen.queryByRole("link", { name: "Back to the case file" })).toBeNull();
+    expect(sessionStorage.getItem("ludwig:snowed-in-open")).toBeNull();
   });
 });
 

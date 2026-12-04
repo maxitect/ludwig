@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backTarget } from "./launch-origin";
+import { backTarget, CASE_FILE_PATH } from "./launch-origin";
 
 const names = { sudoku: "Sudoku", "word-search": "The Fob-Off" };
 
@@ -22,6 +22,13 @@ describe("backTarget", () => {
     const own = { href: "/puzzles/sudoku", label: "Back to Sudoku" };
     expect(backTarget(null, "sudoku", "Sudoku", names)).toEqual(own);
     expect(backTarget("/puzzles/not-a-type", "sudoku", "Sudoku", names)).toEqual(own);
+  });
+
+  it("sends a trail step back to the case file", () => {
+    expect(backTarget(CASE_FILE_PATH, "sudoku", "Sudoku", names)).toEqual({
+      href: "/snowed-in",
+      label: "Back to the case file",
+    });
   });
 
   it("never links a crafted origin that names an object property", () => {

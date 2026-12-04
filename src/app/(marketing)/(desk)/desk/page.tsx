@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Walker } from "@/components/brand";
-import { Desk, DeskFrame } from "../_components/desk";
+import { Desk, DeskFrame } from "../../_components/desk";
 
 /** The signed-in Desk streams, and streamed content stays hidden without JavaScript, so the fallback says so. */
 export default function DeskPage() {

@@ -46,24 +46,33 @@ const puzzleHref = (puzzle: { typeKey: string; slug: string }) =>
   `/puzzles/${puzzle.typeKey}/${puzzle.slug}`;
 
 /**
- * A stale session cookie lands here through the proxy rewrite, so it shows the landing instead of redirecting back.
- * Checks the session row as `getDesk` does, so a revoked session inside the cookie cache also gets the landing.
+ * The Desk's 3D hero, in the layout the Desk and the Casebook share so its canvas lives through `/` and `/casebook`.
+ * Checks the session row as `getDesk` does; a stale or revoked session renders no stage.
  */
-export async function Desk() {
-  if (!(await getCurrentUser({ disableCookieCache: true }))) {
-    return <TitleSequence />;
-  }
+export async function DeskStage() {
+  if (!(await getCurrentUser({ disableCookieCache: true }))) return null;
   const desk = await getDesk();
   const layout = deskLayout(desk);
   const season = deskSeason(londonDate(new Date()), env.DESK_SEASON, env.VERCEL_ENV);
 
   return (
+    <div className="group/desk relative mx-auto w-full max-w-5xl px-4 pt-12 sm:px-8 scene:pt-0 board:pt-0">
+      <DeskTitle name={desk.name} />
+      <DeskHero desk={layout} season={season} />
+      <BoardHero desk={layout} season={season} />
+    </div>
+  );
+}
+
+/** A stale session cookie lands here through the proxy rewrite, so it shows the landing instead of redirecting back. */
+export async function Desk() {
+  if (!(await getCurrentUser({ disableCookieCache: true }))) {
+    return <TitleSequence />;
+  }
+  const desk = await getDesk();
+
+  return (
     <DeskFrame>
-      <div className="group/desk relative scene:-mt-12 board:-mt-12">
-        <DeskTitle name={desk.name} />
-        <DeskHero desk={layout} season={season} />
-        <BoardHero desk={layout} season={season} />
-      </div>
       <DrawerPreviews drawers={desk.drawers} />
       <ContinueShelf continuing={desk.continuing} />
       <FavouritesShelf favourites={desk.favourites} />

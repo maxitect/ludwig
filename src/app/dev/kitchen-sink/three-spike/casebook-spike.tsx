@@ -204,7 +204,7 @@ function BookRig({
   const invalidate = useThree((state) => state.invalidate);
   const [opening, setOpening] = useState<number | null>(null);
   const [open, setOpen] = useState(mode === "held" ? 1 : 0);
-  const [turning, setTurning] = useState(false);
+  const [turning, setTurning] = useState<"no" | "slide" | "leaf">("no");
   const [zoom, setZoom] = useState(400);
   const first = useRef(true);
   const spineHull = useRef<Mesh>(null);
@@ -213,12 +213,8 @@ function BookRig({
   const done = useRef(false);
   const lastQuads = useRef("");
   const lastAnchor = useRef("");
-  const settled = useRef(stop);
   const scratch = useMemo(() => ({ rest: new Vector3(), restQ: new Quaternion(), held: new Vector3(), heldQ: new Quaternion(), v: new Vector3() }), []);
 
-  useEffect(() => {
-    settled.current = stop;
-  }, [stop]);
   useEffect(() => {
     const press = () => {
       if (mode !== "rest" || opening !== null) return;
@@ -264,7 +260,8 @@ function BookRig({
       centre = lerp(a.centre, b.centre, k);
       const moving = m.from !== m.to;
       if (moving && a.p !== b.p) poseLeaf(leaf, p, m.bend, m.corner);
-      if (moving !== turning) setTurning(moving);
+      const kind = !moving ? "no" : a.p !== b.p ? "leaf" : "slide";
+      if (kind !== turning) setTurning(kind);
       if (moving && !m.dragging && m.q >= 1) onSettle(settle(m));
       if (moving) invalidate();
     }
@@ -343,19 +340,18 @@ function BookRig({
     }
   });
 
-  const m = motion.current;
   const stops = STOPS[view];
   const leafPages = { front: pages.get(1), back: pages.get(2) };
-  const [left, right] = stops[settled.current].pages;
+  const [left, right] = stops[stop].pages;
   const statics: PageTextures =
     mode === "rest"
       ? { left: pages.get(0), right: pages.get(1) }
-      : turning
+      : turning === "leaf"
         ? { left: pages.get(0), right: pages.get(3) }
-        : placed
+        : turning === "no" && placed
           ? {}
           : { left: pages.get(left), right: pages.get(right) };
-  const leafOn = turning && stops[m.from].p !== stops[m.to].p;
+  const leafOn = turning === "leaf";
 
   return (
     <group

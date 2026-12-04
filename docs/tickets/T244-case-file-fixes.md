@@ -27,7 +27,7 @@ A third user note the same day: opening a step from `/snowed-in` and pressing th
 
 **In**
 
-- **A trail step's back link returns to the case file.** On a trail step (`caseFile` set) the back link reads "Back to the case file" and goes to `/snowed-in`, however the step was reached: from the landing, another step's "Next clue", the Desk's file (T239) or a direct load. This applies to both the full link and the touch icon link with its `aria-label`, with `prefetch={false}` (T241). It lands on the open file, not the closed cover. Non-trail solve pages keep T223's back targets. A unit test on the back target and an e2e step that presses back from a step, both failing without the fix.
+- **A trail step's back link returns to the case file.** On a trail step (`caseFile` set) the back link reads "Back to the case file" and goes to `/snowed-in`, however the step was reached: from the landing, another step's "Next clue", the Desk's file (T239) or a direct load. This applies to both the full link and the touch icon link with its `aria-label`, with `prefetch={false}` (T241). It lands on the open file, not the closed cover: the file is open only when `sessionStorage` holds `CASE_OPEN_KEY` (`src/utils/case-file-open.ts`, read by a script in the head before first paint), and a step reached by a direct load or from the Desk has never set it. So a trail step's solve page calls `markCaseOpen()` (on mount or on the link's press), and the file is then open with no untie when the player arrives. Non-trail solve pages keep T223's back targets. A unit test on the back target and an e2e step that presses back from a step, both failing without the fix.
 
 - **The held card's pin shows whole.** On a picked-up index card (and anything else held in `pick-up.tsx` that carries a pin or clip, such as Exhibit A's paper clip), the pin sits over the card's top edge and outside the dialog, uncut, at every size. A tall card on a short screen still scrolls, without clipping the pin.
 
@@ -39,6 +39,7 @@ A third user note the same day: opening a step from `/snowed-in` and pressing th
   5. Then the cover swings open, as it does now.
 - The cord and loops change shape (SVG path morphs or animated strokes with `motion`), not scale as rigid groups. Keep the cord's weight, colour and ink edge from `cover.tsx`.
 - The timing feels physical, at about 0.8 to 1.4 s from press to open file. A second press during the untie doesn't restart or break it.
+- Today the press calls `markCaseOpen()` at once, which sets `data-case-open` and so the open state's CSS. If the untie is driven by `motion` rather than CSS alone, keep that one attribute as the source of truth for "open": the untie plays first and sets it when it ends, and keyboard focus landing in the contents (which opens the file today) still opens it at once, with no untie.
 - Reduced motion, no JavaScript, and a return in the same sitting are unchanged (the file is already open).
 - No layout shift and no extra work after the file is open. The steps stay reachable by keyboard and screen reader throughout.
 - The cover parts T239 reuses (`Cord`, `Bow`, `CoverTies`) keep their static drawing and exports.
@@ -61,7 +62,7 @@ A third user note the same day: opening a step from `/snowed-in` and pressing th
 - [ ] **AC1b**: A held index card's pin, and Exhibit A's clip, show whole over the card's edge.
   - _Verify (browser):_ Screenshots of each held item at 1440x900 and 390x844, and at 390x600 for a card that scrolls, in Paper and Ink.
 - [ ] **AC1c**: From each way of reaching a trail step, the back link reads "Back to the case file" and lands on `/snowed-in` with the file open; non-trail back targets are unchanged.
-  - _Verify (browser + unit):_ A spec against a local build with `TRAIL_AIR_DATE` released (desktop and mobile), and `launch-origin.test.ts` / `solve-chrome.test.tsx` with a new trail case.
+  - _Verify (browser + unit):_ A spec against a local build with `TRAIL_AIR_DATE` released (desktop and mobile), and `launch-origin.test.ts` / `solve-chrome.test.tsx` with a new trail case. The direct-load case runs in a fresh browser context (empty `sessionStorage`) and asserts `data-case-open` on `/snowed-in` after pressing back.
 - [ ] **AC2**: Reduced motion, no JavaScript and a same-sitting return show the file open with no animation. A double press mid-untie ends in the open file.
   - _Verify (browser):_ A spec for each case.
 - [ ] **AC3**: Load CLS stays under 0.01, there are no hydration or console errors, and `/snowed-in` still prerenders.

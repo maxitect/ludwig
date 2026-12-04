@@ -146,7 +146,8 @@ function OpenFlap({ behindLetter }: { behindLetter: boolean }) {
       viewBox="0 0 100 40"
       preserveAspectRatio="none"
     >
-      <path d="M0 40 L50 1 L100 40 Z" className="fill-paper-shade stroke-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      <path d="M0 40 L50 1 L100 40 Z" className="fill-paper stroke-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      <path d="M9 40 L50 9 L91 40" fill="none" className="stroke-ink" strokeWidth={1} opacity={0.3} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -195,6 +196,7 @@ function TrailStepItem({
       >
         <EnvelopeLines sealed={sealed} />
         <Postmark day={slot.postmark} className="absolute top-2 right-3 w-[4.5rem]" />
+        {state === "solved" && <RedTick className="absolute right-4 bottom-2 w-12" />}
         {sealed && <WaxSeal number={slot.position} className="absolute top-[46%] left-1/2 size-10 -translate-1/2" />}
         {number}
         <div className="relative flex min-w-0 flex-1 flex-col justify-end">
@@ -222,7 +224,6 @@ function TrailStepItem({
               <p className="m-0 font-display text-xs font-semibold tracking-[0.1em] text-ludwig-red uppercase">
                 Solved
               </p>
-              <RedTick className="absolute right-1 bottom-1 w-14" />
             </>
           ) : (
             <p aria-hidden="true" className="m-0 text-sm font-medium">

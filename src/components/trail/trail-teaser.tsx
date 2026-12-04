@@ -18,7 +18,7 @@ const SCENE_KEY = "room-12";
 const ROOM_LABEL =
   "An engraved room with a fireplace, a tall canopied bed and a row of empty chairs. Nobody is in it.";
 
-/** The first clue's opening day, from the air date alone; the air date itself is never printed. */
+/** The first clue's opening day, counted back from the air date. */
 export const firstClueLine = (airDate: string) =>
   `The first clue opens on ${formatDay(stepReleaseDate(1, airDate))}.`;
 
@@ -87,7 +87,8 @@ function Inside({ notice, stepsLink }: { notice: ReactNode; stepsLink: boolean }
       )}
       <article className="cf-item paper-sheet flex flex-col gap-4 p-5 sm:p-7" style={item(0, "-0.5deg")}>
         <p className="m-0 font-sans text-xs font-medium tracking-[0.14em] uppercase">
-          Hollin Moor Hotel · Christmas Eve
+          <span className="whitespace-nowrap">Hollin Moor Hotel ·</span>{" "}
+          <span className="whitespace-nowrap">Christmas Eve</span>
         </p>
         <Credit
           level={1}

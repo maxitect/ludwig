@@ -126,19 +126,21 @@ test.describe("the Casebook spike's page turn", { tag: ["@visual", "@perf"] }, (
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await stage(page).focus();
-    const deltas: number[] = [];
+    const turns: number[][] = [];
     for (const key of ["ArrowRight", "ArrowLeft", "ArrowRight", "ArrowLeft"]) {
-      deltas.push(
-        ...(await frames(page, async () => {
+      turns.push(
+        await frames(page, async () => {
           await page.keyboard.press(key);
           await expect(stage(page)).toHaveAttribute("data-turning", "true");
           await expect(stage(page)).toHaveAttribute("data-turning", "false", { timeout: 10_000 });
-        })),
+        }),
       );
     }
+    const deltas = turns.flat();
     const worst = Math.max(...deltas);
     const middle = median(deltas);
-    const line = `page turn, 4x CPU, ${deltas.length} frames: median ${middle.toFixed(1)} ms, worst ${worst.toFixed(1)} ms (budget 16.7 ms)`;
+    const perTurn = turns.map((turn, i) => `turn ${i + 1}: median ${median(turn).toFixed(1)}, worst ${Math.max(...turn).toFixed(1)} at ${turn.indexOf(Math.max(...turn))}/${turn.length}`).join("; ");
+    const line = `page turn, 4x CPU, ${deltas.length} frames: median ${middle.toFixed(1)} ms, worst ${worst.toFixed(1)} ms (budget 16.7 ms); ${perTurn}`;
     console.log(line);
     await info.attach("frame-times", { body: `${line}\n${deltas.map((d) => d.toFixed(1)).join(" ")}`, contentType: "text/plain" });
     expect(middle).toBeLessThanOrEqual(17.5);

@@ -39,6 +39,7 @@ import {
   SIDES,
   SPINE_SEGMENTS,
   spineGeometry,
+  unprinted,
   updateSpine,
 } from "./casebook-book";
 import { CASEBOOK_OWNER } from "./casebook-fixture";
@@ -202,6 +203,10 @@ function BookRig({
   useEffect(() => () => [leaf.front, leaf.back, leaf.edge, spine, spineEnds].forEach((g) => g.dispose()), [leaf, spine, spineEnds]);
 
   const invalidate = useThree((state) => state.invalidate);
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    pages.forEach((texture) => gl.initTexture(texture));
+  }, [pages, gl]);
   const [opening, setOpening] = useState<number | null>(null);
   const [open, setOpen] = useState(mode === "held" ? 1 : 0);
   const [turning, setTurning] = useState<"no" | "slide" | "leaf">("no");
@@ -378,13 +383,13 @@ function BookRig({
           pages={statics}
           cast
         />
-        {leafOn && (
-          <group>
+        {(
+          <group visible={leafOn}>
             <mesh geometry={leaf.front} castShadow>
-              <meshToonMaterial map={leafPages.front} gradientMap={paperRamp()} side={FrontSide} />
+              <meshToonMaterial map={leafPages.front ?? unprinted()} gradientMap={paperRamp()} side={FrontSide} />
             </mesh>
             <mesh geometry={leaf.back} castShadow>
-              <meshToonMaterial map={leafPages.back} gradientMap={paperRamp()} side={BackSide} />
+              <meshToonMaterial map={leafPages.back ?? unprinted()} gradientMap={paperRamp()} side={BackSide} />
             </mesh>
             <lineSegments geometry={leaf.edge}>
               <lineBasicMaterial color={palette.line} />
@@ -525,6 +530,7 @@ export function CasebookSpike() {
   const [paintMs, setPaintMs] = useState("");
   const [key, setKey] = useState(0);
   const [turning, setTurning] = useState(false);
+  const printed = useMemo(() => PAGES.map(({ key, Component }) => ({ key, element: <Component /> })), []);
   const motion = useRef<Motion>({ from: 0, to: 0, q: 0, started: 0, dragging: false, bend: 0, corner: 0 });
 
   useEffect(() => {
@@ -823,7 +829,7 @@ export function CasebookSpike() {
         )}
         {cover && <div data-held-frame aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[length:100%_100%]" style={{ backgroundImage: `url(${cover})` }} />}
         <div className="pointer-events-none absolute inset-0 [&_[data-book-page]]:select-text" data-pages>
-          {PAGES.map(({ key: pageKey, Component }, index) => (
+          {printed.map(({ key: pageKey, element }, index) => (
             <div
               key={pageKey}
               ref={(node) => {
@@ -831,7 +837,7 @@ export function CasebookSpike() {
               }}
               style={pageStyle(index)}
             >
-              <Component />
+              {element}
             </div>
           ))}
         </div>

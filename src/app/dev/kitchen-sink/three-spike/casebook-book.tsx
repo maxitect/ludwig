@@ -6,6 +6,7 @@ import {
   BufferGeometry,
   CanvasTexture,
   CylinderGeometry,
+  DataTexture,
   DoubleSide,
   ExtrudeGeometry,
   BackSide,
@@ -323,6 +324,20 @@ function texture(canvas: HTMLCanvasElement) {
   return made;
 }
 
+let blank: DataTexture | null = null;
+
+/**
+ * A one-texel map that leaves the colour as it is: a page's printed surface and the leaf keep the same material (and
+ * shader) whether or not they have a page to show, so starting a turn compiles and mounts nothing.
+ */
+export function unprinted() {
+  if (!blank) {
+    blank = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    blank.needsUpdate = true;
+  }
+  return blank;
+}
+
 export type PageTextures = { left?: Texture; right?: Texture };
 
 /**
@@ -394,11 +409,9 @@ export function CasebookBook({
       <lineSegments geometry={fixed.lines.right}>
         <lineBasicMaterial color={palette.line} />
       </lineSegments>
-      {pages.right && (
-        <mesh geometry={fixed.ribbon.right} receiveShadow>
-          <meshToonMaterial map={pages.right} gradientMap={paperRamp()} />
-        </mesh>
-      )}
+      <mesh geometry={fixed.ribbon.right} receiveShadow visible={Boolean(pages.right)}>
+        <meshToonMaterial map={pages.right ?? unprinted()} gradientMap={paperRamp()} />
+      </mesh>
       <mesh geometry={fixed.ribbon.right} position={[0, 0, 0.0001]} receiveShadow renderOrder={2}>
         <shadowMaterial color={shade.colour} opacity={shade.opacity * 0.7} />
       </mesh>
@@ -436,11 +449,9 @@ export function CasebookBook({
           <lineSegments geometry={fixed.lines.left}>
             <lineBasicMaterial color={palette.line} />
           </lineSegments>
-          {pages.left && (
-            <mesh geometry={fixed.ribbon.left} receiveShadow>
-              <meshToonMaterial map={pages.left} gradientMap={paperRamp()} />
-            </mesh>
-          )}
+          <mesh geometry={fixed.ribbon.left} receiveShadow visible={Boolean(pages.left)}>
+            <meshToonMaterial map={pages.left ?? unprinted()} gradientMap={paperRamp()} />
+          </mesh>
           <mesh geometry={fixed.ribbon.left} position={[0, 0, 0.0001]} receiveShadow renderOrder={2}>
             <shadowMaterial color={shade.colour} opacity={shade.opacity * 0.7} />
           </mesh>

@@ -67,7 +67,8 @@ export function CaseFile({
           className="m-0 [&>span:first-child]:text-sm [&>span:last-child]:text-2xl"
         />
         <p className="m-0 text-xs font-medium tracking-[0.1em] uppercase">
-          Death of Mrs Verity Quill · Inquiry by J. Taylor
+          <span className="whitespace-nowrap">Death of Mrs Verity Quill ·</span>{" "}
+          <span className="whitespace-nowrap">Inquiry by J. Taylor</span>
         </p>
       </div>
       <ol className="m-0 flex list-none flex-col gap-4 p-0">

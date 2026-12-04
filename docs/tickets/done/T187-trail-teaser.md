@@ -15,14 +15,14 @@ skills: []
 
 ## Context
 
-The Snowed-In Case (PLAN §3 M9) releases its first step six days before the Christmas special airs. The user wants the site to announce it from 5 December 2026, to gather interest before then; the show's producers see a private preview first, from about 2 December (T181). This is still the first M9 ticket, built and merged at once and shown to the public by date: it needs only the plot in `docs/research/snowed-in-case.md`, and it creates three things later tickets build on (the air-date constant, the route and the engraving).
+The Snowed-In Case (PLAN §3 M9) releases its first step six days before the Christmas special airs. The user wants the site to announce it from 5 December 2026, to gather interest before then; a private preview comes first, from about 2 December (T181). This is still the first M9 ticket, built and merged at once and shown to the public by date: it needs only the plot in `docs/research/snowed-in-case.md`, and it creates three things later tickets build on (the air-date constant, the route and the engraving).
 
 ## Scope
 
 **In**
 
 - **The air-date constant.** `src/config/trail.ts` with the tentative air date (`2026-12-25`) and a function giving the release date of step _n_ of 7 (the air date minus 7 − _n_ days). T179 adds the environment override and everything else.
-- **The teaser date.** The same file holds the date the teaser becomes public, `2026-12-05`. On production before that date `/snowed-in` answers 404, the home and Desk cards and the nav entry do not render, and the sitemap omits the route. Outside production (`VERCEL_ENV` other than `production`, and local development) the teaser is always shown, so previews, which are protected, can be reviewed and sent to the producers.
+- **The teaser date.** The same file holds the date the teaser becomes public, `2026-12-05`. On production before that date `/snowed-in` answers 404, the home and Desk cards and the nav entry do not render, and the sitemap omits the route. Outside production (`VERCEL_ENV` other than `production`, and local development) the teaser is always shown, so previews, which are protected, can be reviewed and shared.
 - **Names.** The plot's names are placeholders. Check the hotel and each of the seven characters against real hotels and living or well-known people, change any that collide, and update the plot document. After this ticket the names are fixed, because they are public.
 - **The engraving.** Choose the public-domain engraving for Room 12 (step 3's scene), record its source, artist, date and the holding institution's public-domain statement, prepare it with `scripts/dev/prepare-scene.ts` and add it to `src/puzzles/spot-difference/scenes.ts`. Only the unaltered original is used here; T183 makes the altered copy.
 - **The teaser page, `/snowed-in`:**

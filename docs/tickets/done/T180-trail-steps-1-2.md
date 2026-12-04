@@ -15,7 +15,7 @@ skills: []
 
 ## Context
 
-The first two steps of The Snowed-In Case. They are also the two working puzzles in the private preview sent to the show's producers (T181), so they are on the critical path for about 4 December.
+The first two steps of The Snowed-In Case. They are also the two working puzzles in the private preview (T181), so they are on the critical path for about 4 December.
 
 ## Scope
 

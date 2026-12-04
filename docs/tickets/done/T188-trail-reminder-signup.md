@@ -15,7 +15,7 @@ skills: ["/zod4", "/db-trigger", "resend:email-best-practices"]
 
 ## Context
 
-The teaser (T187), public from 5 December, gathers interest for two weeks before the first clue. Visitors who will not make an account should still be able to ask for a reminder. The count of confirmed addresses is also a number for the January follow-up with the show's producers.
+The teaser (T187), public from 5 December, gathers interest for two weeks before the first clue. Visitors who will not make an account should still be able to ask for a reminder.
 
 ## Scope
 

@@ -15,7 +15,7 @@ skills: []
 
 ## Context
 
-The outreach to the show's makers offered a festive puzzle trail for the Christmas special (expected between 24 December 2026 and 1 January 2027, date not announced). The decisions taken on 2026-11-30 are recorded in PLAN §3 M9. The plot, the victim, the suspects with their motives and the elimination table are already in `docs/research/snowed-in-case.md` (agreed with the user, 2026-11-30). This ticket completes it into the design document every other M9 ticket builds from. It produces a document and no code.
+The site is to have a festive puzzle trail for the Christmas special (expected between 24 December 2026 and 1 January 2027, date not announced). The decisions taken on 2026-11-30 are recorded in PLAN §3 M9. The plot, the victim, the suspects with their motives and the elimination table are already in `docs/research/snowed-in-case.md` (agreed with the user, 2026-11-30). This ticket completes it into the design document every other M9 ticket builds from. It produces a document and no code.
 
 ## Scope
 

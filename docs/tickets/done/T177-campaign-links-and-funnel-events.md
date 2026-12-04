@@ -1,6 +1,6 @@
 ---
 id: T177
-title: "Campaign links and funnel events: which outreach brought a visit, and what the visitor did"
+title: "Campaign links and funnel events: which tagged link brought a visit, and what the visitor did"
 milestone: M5
 epic: E1
 depends_on: [T176]
@@ -11,18 +11,18 @@ spec: ["SPEC §7.7"]
 skills: []
 ---
 
-# T177: Campaign links and funnel events: which outreach brought a visit, and what the visitor did
+# T177: Campaign links and funnel events: which tagged link brought a visit, and what the visitor did
 
 ## Context
 
-T176 records page views and referrers. A link opened from an email client usually has no referrer, so it shows as direct traffic, and a page view does not say whether the visitor played anything. The outreach to the show's makers (first emails 2026-11-26, follow-up planned for about 2026-12-01) needs two answers: did a given email bring a visit, and did that visitor open or solve a puzzle.
+T176 records page views and referrers. A link opened from a mail or chat client usually has no referrer, so it shows as direct traffic, and a page view does not say whether the visitor played anything. Sharing a link raises two questions: did it bring a visit, and did that visitor open or solve a puzzle.
 
 ## Scope
 
 **In**
 
 - **Plan check first.** Find out, from the current Vercel docs and the live project, what the Hobby plan gives us: whether UTM parameters are reported, whether custom events are available, how many, and how many properties per event. Put the answer and its source at the top of the report. Everything below depends on it. If neither UTM reporting nor custom events is available on Hobby, stop and report `BLOCKED` with the options and their monthly cost. Do not buy or enable a paid add-on; that is the user's decision.
-- **Campaign links.** A documented way to tag a link per recipient or per batch, using whichever mechanism the plan check supports, in this order of preference:
+- **Campaign links.** A documented way to tag a link per share or per batch, using whichever mechanism the plan check supports, in this order of preference:
   1. standard UTM parameters (`utm_source`, `utm_medium`, `utm_campaign`), read with the Vercel MCP `aggregate_pageviews` by `utmSource` or `utmCampaign`;
   2. if UTM reporting is not on the plan but custom events are: one `campaign_visit` event with `source` and `campaign` properties, fired once per landing when the parameters are present.
 
@@ -34,8 +34,8 @@ T176 records page views and referrers. A link opened from an email client usuall
 **Out**
 
 - Per-user tracking, session replay, heatmaps, or storing visits or events in our own database.
-- Email open tracking (pixels) in outreach or in Resend emails.
-- Rewriting links in emails already sent.
+- Email open tracking (pixels), in any email.
+- Rewriting links already shared.
 - A paid plan or add-on, unless the user chooses one after the plan check.
 
 ## Notes
@@ -43,7 +43,7 @@ T176 records page views and referrers. A link opened from an email client usuall
 - Use the installed `@vercel/analytics` docs for `track` and its limits (property count, value types, length). Server-side `track` exists but is out: actions stay thin.
 - The event budget is shared with page views. Estimate events per visit and state the monthly headroom against T176's allowance.
 - The solve flow already distinguishes a first start from a resumed attempt and a first solve from a re-check. Reuse that; an event per keystroke or per check is a bug.
-- Signed-out play is stored in `localStorage` (T020). Events must fire for signed-out visitors too, since outreach recipients will not have accounts.
+- Signed-out play is stored in `localStorage` (T020). Events must fire for signed-out visitors too, since people following a shared link will not have accounts.
 
 ## Acceptance criteria
 
@@ -59,7 +59,7 @@ T176 records page views and referrers. A link opened from an email client usuall
   - _Verify (code):_ every `track` call goes through the wrapper; its property types allow only the fields listed in SPEC §7.7.
 - [ ] **AC6**: Nothing fires outside production.
   - _Verify (browser):_ the T176 AC2 script, extended to start and solve a puzzle on a local production build, still records zero `/_vercel/` requests.
-- [ ] **AC7**: `docs/analytics.md` answers both outreach questions with runnable queries.
+- [ ] **AC7**: `docs/analytics.md` answers both questions with runnable queries.
   - _Verify (cli):_ run each query in the document against production and paste the output.
 - [ ] **AC8**: Gates and the PLAN §5.3 definition of done pass.
   - _Verify (cli):_ `pnpm typecheck && pnpm lint && pnpm test && pnpm build` exits 0.

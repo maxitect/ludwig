@@ -15,7 +15,7 @@ skills: []
 
 ## Context
 
-T181's review found an axe `scrollable-region-focusable` violation on `/puzzles/acrostic/the-guest-register` at desktop widths. The 24-line guest register (T180) overflows the board cell, which scrolls (`panel:overflow-y-auto` on the `BoardCell` in `src/puzzles/acrostic/solver.tsx`) and holds nothing focusable, so a keyboard user cannot scroll it. This is step 1 of the Christmas trail, which the producers see on the private preview (T181).
+T181's review found an axe `scrollable-region-focusable` violation on `/puzzles/acrostic/the-guest-register` at desktop widths. The 24-line guest register (T180) overflows the board cell, which scrolls (`panel:overflow-y-auto` on the `BoardCell` in `src/puzzles/acrostic/solver.tsx`) and holds nothing focusable, so a keyboard user cannot scroll it. This is step 1 of the Christmas trail, which is on the private preview (T181).
 
 ## Scope
 

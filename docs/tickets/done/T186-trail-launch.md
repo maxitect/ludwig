@@ -15,7 +15,7 @@ skills: []
 
 ## Context
 
-The trail is built and the teaser (T187) already links to it. This ticket turns the teaser's cards into live ones from the day step 1 is released, guards the trail with an end-to-end spec, and prepares the two things the campaign needs afterwards: a one-line change when the BBC announces the air date, and honest numbers for the January follow-up.
+The trail is built and the teaser (T187) already links to it. This ticket turns the teaser's cards into live ones from the day step 1 is released, guards the trail with an end-to-end spec, and prepares two things needed afterwards: a one-line change when the BBC announces the air date, and honest traffic numbers.
 
 ## Scope
 
@@ -31,7 +31,7 @@ The trail is built and the teaser (T187) already links to it. This ticket turns 
 
 - Custom analytics events or UTM reporting (T177, blocked on the Hobby plan). Page views by route and counts from our own database are the measure.
 - Emailing existing users about the trail. If wanted, it is a new ticket: the opt-in emails cover favourites and streaks only (T157).
-- The January follow-up email itself.
+- Anything done with the numbers.
 
 ## Notes
 

@@ -1,8 +1,8 @@
 # Tickets
 
-The execution protocol is in [`INSTRUCTIONS.md`](./INSTRUCTIONS.md) and the ticket format is in [`_TEMPLATE.md`](./_TEMPLATE.md). Reports go in `reports/<id>.md`. Tickets whose status is `done` live in [`done/`](./done/); `pnpm ticket:archive` moves them.
+The execution protocol is in [`INSTRUCTIONS.md`](./INSTRUCTIONS.md) and the ticket format is in [`_TEMPLATE.md`](./_TEMPLATE.md). Reports go in `reports/<id>.md`. Tickets whose status is `done` or `dropped` live in [`done/`](./done/); `pnpm ticket:archive` moves them.
 
-The orchestrator updates the status column below: `todo` → `in-progress` → `review` → `done` (or `blocked`). A ticket can start once everything in its **Depends on** column is `done`. **Mig** marks tickets that create migrations; serialise those (`/ludwig-orchestrate` skill). **Human** marks tickets that need the user to act.
+The orchestrator updates the status column below: `todo` → `in-progress` → `review` → `done` (or `blocked`, or `dropped` if it will not be done). A ticket can start once everything in its **Depends on** column is `done`. **Mig** marks tickets that create migrations; serialise those (`/ludwig-orchestrate` skill). **Human** marks tickets that need the user to act.
 
 ## M0: Foundations and risk spikes
 
@@ -171,7 +171,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T174](./done/T174-desktop-solve-panel-audit.md) | Audit the desktop solve panel after T170: scrolling, spacing, what should fold away, and classic gears | T170 | | | done |
 | [T175](./done/T175-desktop-solve-panel-remediation.md) | Desktop solve panel, second pass: sections that fold instead of scrollbars, even spacing, and classic gears in the layout (built from T174's audit) | T174 | | | done |
 | [T176](./done/T176-vercel-web-analytics-and-speed-insights.md) | Vercel Web Analytics and Speed Insights on production | — | | ✔ | done |
-| [T177](./T177-campaign-links-and-funnel-events.md) | Campaign links and funnel events: which outreach brought a visit, and what the visitor did | T176 | | ✔ | blocked |
+| [T177](./done/T177-campaign-links-and-funnel-events.md) | Campaign links and funnel events: which tagged link brought a visit, and what the visitor did | T176 | | ✔ | dropped |
 | [T196](./done/T196-e2e-shard-time-audit.md) | Audit E2E shard time and cut the slow shard down (landing-walls first) | — | | | done |
 | [T197](./done/T197-ci-merge-gate-and-apt-hang.md) | Merge only on a finished `all-checks`, and stop the apt install hanging a shard for 30 minutes | T196 | | | done |
 | [T198](./done/T198-ci-test-tiers.md) | Take slow visual and animation specs out of CI and run them locally | T197 | | | done |
@@ -265,7 +265,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T178](./done/T178-snowed-in-case-design.md) | The Snowed-In Case: complete the plot into the design document | T187 | | | done |
 | [T179](./done/T179-trail-schedule-and-landing.md) | Trail plumbing: the air-date anchor, the volume, the `/snowed-in` landing and the soft lock | T178, T187 | | | done |
 | [T180](./done/T180-trail-steps-1-2.md) | Trail content: step 1 (the guest register) and step 2 (the note under the door) | T178, T179 | | | done |
-| [T181](./done/T181-trail-private-preview.md) | Private preview of the trail for the producers: landing plus steps 1 and 2 | T180 | | | done |
+| [T181](./done/T181-trail-private-preview.md) | Private preview of the trail: landing plus steps 1 and 2 | T180 | | | done |
 | [T182](./done/T182-type-accusation.md) | Puzzle type: accusation (who, how and when, settled by the facts collected) | T178 | ✔ | | done |
 | [T183](./done/T183-trail-steps-3-4.md) | Trail content: step 3 (spot the difference) and step 4 (gear train) | T178, T179, T187 | | | done |
 | [T184](./done/T184-trail-steps-5-6.md) | Trail content: step 5 (reverse chess) and step 6 (the staff rota) | T178, T179 | | | done |

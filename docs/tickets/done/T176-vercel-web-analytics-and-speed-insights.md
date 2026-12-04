@@ -15,7 +15,7 @@ skills: []
 
 ## Context
 
-On 2026-11-26 outreach emails went to Jon Petrie and to Big Talk. A day later we could not tell whether anyone had opened the site. Web Analytics returned no rows (no package installed, product not enabled), request metrics and firewall history need Observability Plus, and Hobby keeps runtime logs for one hour. The only evidence was a 25-hour firewall window with no referrers, plus sign-ups and attempts in the database.
+We could not tell whether anyone had opened the site. Web Analytics returned no rows (no package installed, product not enabled), request metrics and firewall history need Observability Plus, and Hobby keeps runtime logs for one hour. The only evidence was a 25-hour firewall window with no referrers, plus sign-ups and attempts in the database.
 
 This ticket turns on the two free Vercel products, so visitors, pages, referrers, countries, devices and real-user Core Web Vitals are recorded from now on. Campaign links and funnel events are T177.
 

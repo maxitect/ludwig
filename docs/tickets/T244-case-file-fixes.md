@@ -1,6 +1,6 @@
 ---
 id: T244
-title: "The case file's cord unties like a real bow, and a held card's pin is no longer cut off"
+title: "Case file fixes: the cord unties like a real bow, a held card's pin is not cut off, and a step's back link returns to the case file"
 milestone: M9
 epic: E13
 depends_on: []
@@ -8,10 +8,10 @@ migrations: false
 requires_human: false
 preview: true
 spec: ["SPEC §5.3"]
-skills: []
+skills: ["/fix"]
 ---
 
-# T244: The case file's untie animation
+# T244: Case file fixes (untie, pin, back link)
 
 ## Context
 
@@ -21,9 +21,13 @@ Today (T242, `src/components/trail/case-file.css`, "Untying"): the whole bow sca
 
 A second user note the same day: pressing a suspect's index card opens it large in a dialog, and its drawing pin is cut off at the top instead of standing out over the dialog's edge. Likely cause: the held dialog in `src/components/trail/pick-up.tsx` has `overflow-y-auto`, which clips the `Pin` drawn at `-top-4` (`trail-teaser.tsx`).
 
+A third user note the same day: opening a step from `/snowed-in` and pressing the solve page's back link goes to the puzzle type's page, not back to the case file. Cause: `SolveChrome` passes `caseFile ? null : launchOrigin` to `backTarget` (`src/components/puzzle/solve-chrome.tsx`), so a trail step always falls back to its type page, and `/snowed-in` is not a launch page in `src/utils/launch-origin.ts` (`hubLabels`).
+
 ## Scope
 
 **In**
+
+- **A trail step's back link returns to the case file.** On a trail step (`caseFile` set) the back link reads "Back to the case file" and goes to `/snowed-in`, however the step was reached: from the landing, another step's "Next clue", the Desk's file (T239) or a direct load. This applies to both the full link and the touch icon link with its `aria-label`, with `prefetch={false}` (T241). It lands on the open file, not the closed cover. Non-trail solve pages keep T223's back targets. A unit test on the back target and an e2e step that presses back from a step, both failing without the fix.
 
 - **The held card's pin shows whole.** On a picked-up index card (and anything else held in `pick-up.tsx` that carries a pin or clip, such as Exhibit A's paper clip), the pin sits over the card's top edge and outside the dialog, uncut, at every size. A tall card on a short screen still scrolls, without clipping the pin.
 
@@ -42,6 +46,7 @@ A second user note the same day: pressing a suspect's index card opens it large 
 **Out**
 
 - The file's layout, contents or the Desk's 3D file (T239).
+- Back links on non-trail solve pages.
 
 ## Notes
 
@@ -55,6 +60,8 @@ A second user note the same day: pressing a suspect's index card opens it large 
   - _Verify (browser):_ A frame strip and a video at 1440x900 and 390x844, Paper and Ink, attached to the report.
 - [ ] **AC1b**: A held index card's pin, and Exhibit A's clip, show whole over the card's edge.
   - _Verify (browser):_ Screenshots of each held item at 1440x900 and 390x844, and at 390x600 for a card that scrolls, in Paper and Ink.
+- [ ] **AC1c**: From each way of reaching a trail step, the back link reads "Back to the case file" and lands on `/snowed-in` with the file open; non-trail back targets are unchanged.
+  - _Verify (browser + unit):_ A spec against a local build with `TRAIL_AIR_DATE` released (desktop and mobile), and `launch-origin.test.ts` / `solve-chrome.test.tsx` with a new trail case.
 - [ ] **AC2**: Reduced motion, no JavaScript and a same-sitting return show the file open with no animation. A double press mid-untie ends in the open file.
   - _Verify (browser):_ A spec for each case.
 - [ ] **AC3**: Load CLS stays under 0.01, there are no hydration or console errors, and `/snowed-in` still prerenders.

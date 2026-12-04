@@ -344,8 +344,7 @@ const newPose = (): Pose => ({ position: new Vector3(), quaternion: new Quaterni
  */
 function Held({ held, items, textures, palette, onOpen }: { held: string | null; items: RefObject<Map<string, Group>>; textures: Map<string, CanvasTexture>; palette: Palette; onOpen: (key: string) => void }) {
   const group = useRef<Group>(null);
-  const from = useMemo(newPose, []);
-  const to = useMemo(newPose, []);
+  const poses = useRef({ from: newPose(), to: newPose() });
   const started = useRef(0);
   const shown = useRef<string | null>(null);
   const invalidate = useThree((state) => state.invalidate);
@@ -354,6 +353,7 @@ function Held({ held, items, textures, palette, onOpen }: { held: string | null;
   }, [held, invalidate]);
   useFrame((state) => {
     const node = group.current;
+    const { from, to } = poses.current;
     items.current.forEach((item, key) => {
       item.visible = key !== held;
     });
@@ -365,8 +365,7 @@ function Held({ held, items, textures, palette, onOpen }: { held: string | null;
         source.updateWorldMatrix(true, false);
         source.matrixWorld.decompose(from.position, from.quaternion, new Vector3());
         from.quaternion.multiply(flat);
-        from.scale = source.getWorldScale(new Vector3()).x;
-        if (held?.startsWith("find:") && held.includes("under-the-pad")) from.scale *= NOTE.width / SHEET.width;
+        from.scale = (source.getWorldScale(new Vector3()).x * (source.userData.width ?? SHEET.width)) / SHEET.width;
       }
       started.current = performance.now();
     }
@@ -519,6 +518,7 @@ export function PlanChest({
               else items.current.delete(findKey(noteSheet.id));
             }}
             position={[...NOTE_AT]}
+            userData={{ width: NOTE.width }}
             rotation={[0, 0.09, 0]}
             onClick={(event) => {
               if (state.open !== "under-pad") return;

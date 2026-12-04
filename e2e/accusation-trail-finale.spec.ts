@@ -152,7 +152,7 @@ test("the trail is played from the first step to a closed case, signed out", asy
   }
   await shoot(page, "7-summing-up", project);
 
-  await page.getByRole("link", { name: "The case file" }).click();
+  await page.getByRole("link", { name: "The case file", exact: true }).click();
   await page.waitForURL("**/snowed-in");
   await expect(page.getByTestId("case-closed")).toContainText(CLOSING);
   await expect(page.getByTestId("case-stamp")).toHaveText("Closed");
@@ -199,7 +199,7 @@ test("a step's solved footer carries its fact and a way back to the case", async
   await expect(
     page.getByRole("link", { name: "Make the accusation" }),
   ).toHaveAttribute("href", "/puzzles/accusation/the-accusation");
-  await page.getByRole("link", { name: "The case file" }).click();
+  await page.getByRole("link", { name: "The case file", exact: true }).click();
   await page.waitForURL("**/snowed-in");
 });
 

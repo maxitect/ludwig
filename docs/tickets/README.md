@@ -328,6 +328,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T230](./done/T230-desk-heading-selectable-text.md) | The Desk's heading is real text over the scene: selectable and copyable | — | | | done |
 | [T231](./T231-easel-in-portrait-and-fit.md) | The easel shows wherever the screen is taller than wide, with no banner, a nameplate under the board, and the whole scene on one screen | T230 | | | todo |
 | [T232](./T232-easel-drawers-spike.md) | Spike: the drawers, hidden puzzles, case files and props on the easel | T231 | | | todo |
+| [T247](./T247-easel-plan-chest.md) | The easel's plan chest: the desk's six drawers, the note under the pad and the case files on portrait screens (**waits for the user's pick on T232's preview**; three.js) | T232 | | ✔ | todo |
 | [T233](./done/T233-christmas-desk-spike.md) | Spike: the Snowed-In Case on the Desk, and a Christmas dressing in season (**report fast: dressing up before 20 December**) | — | | | done |
 | [T234](./done/T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | done |
 | [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |

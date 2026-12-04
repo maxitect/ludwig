@@ -1,10 +1,14 @@
+import { formatDay, stepReleaseDate, TRAIL_STEPS } from "@/config/trail";
 import type { getDesk } from "@/lib/data/desk";
 
 type DeskData = Awaited<ReturnType<typeof getDesk>>;
 export type DeskInput = Pick<
   DeskData,
-  "name" | "continuing" | "today" | "week" | "recommended" | "stats" | "drawers"
+  "name" | "continuing" | "today" | "week" | "recommended" | "stats" | "drawers" | "trail"
 >;
+
+/** The Snowed-In Case's file as the Desk draws it: the server's counts, and the day the first clue opens. */
+export type DeskTrail = NonNullable<DeskData["trail"]> & { firstClue: string };
 
 /** One place on the Desk as the server sent it: a locked drawer carries its message and nothing else. */
 export type Drawer = DeskData["drawers"][number];
@@ -25,9 +29,10 @@ export const PILES = [
   { key: "recommended", label: "Recommended" },
 ] as const;
 
-/** The keys of the hero's two links that are not puzzles: the Casebook, and the blank sheet on an empty desk. */
+/** The keys of the hero's links that are not puzzles: the Casebook, the blank sheet on an empty desk, and the trail's file. */
 export const CASEBOOK = "casebook";
 export const BLANK = "blank";
+export const TRAIL = "trail";
 
 export type PileKey = (typeof PILES)[number]["key"];
 
@@ -58,6 +63,8 @@ export type Desk = {
   tray: number;
   solved: number;
   streak: number;
+  /** The Snowed-In Case's file, while the trail's card shows. */
+  trail: DeskTrail | null;
 };
 
 const COLUMN = SHEET.width / 2 + 0.022;
@@ -138,8 +145,24 @@ export function deskLayout(input: DeskInput): Desk {
     tray: Math.min(input.stats.total, MAX_SHEETS),
     solved: input.stats.total,
     streak: input.stats.currentStreak,
+    trail: input.trail && { ...input.trail, firstClue: formatDay(stepReleaseDate(1)) },
   };
 }
+
+/**
+ * The trail file's one line of state: the first clue's day before any step is out, then how many are out, then how
+ * many are solved; null once the case is closed, when the CLOSED stamp says it.
+ */
+export function trailLine(trail: DeskTrail) {
+  if (trail.closed) return null;
+  if (trail.solved > 0) return `${trail.solved} of ${TRAIL_STEPS} solved`;
+  if (trail.released > 0) return `${trail.released} of ${TRAIL_STEPS} ${trail.released === 1 ? "clue is" : "clues are"} in`;
+  return `First clue ${trail.firstClue}`;
+}
+
+/** The file's name in the hero's link list and the scene's description: "The Snowed-In Case, 3 of 7 solved". */
+export const trailWords = (trail: DeskTrail) =>
+  `The Snowed-In Case, ${(trailLine(trail) ?? "closed").replace(/^First/, "first")}`;
 
 /** A small deterministic wobble per sheet, so a pile looks handled and server and client agree. Radians and metres. */
 export function sheetJitter(pileIndex: number, sheetIndex: number) {

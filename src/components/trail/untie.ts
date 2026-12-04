@@ -2,7 +2,7 @@ import { COVER, KNOT, TAG_HOLE } from "./cover";
 
 /** From the press to the last strand off the board, in ms. */
 export const UNTIE_MS = 900;
-/** When the cover is free to swing open: the loops are through, the knot is gone and the strands are peeling away. */
+/** When the cover is free to swing open: the loops are through, the knot is gone and the strands are falling open. */
 export const UNTIE_OPEN_AT = 700;
 
 type Point = readonly [number, number];
@@ -26,39 +26,62 @@ const along = (a: Point, u: Point, d: number, n: Point, s: number): Point => [
 
 /**
  * One of the four runs of cord from the board's edge (where it wraps round the back) to the knot. Once the knot is
- * loose it goes slack and lifts, then peels back from the knot: its free end curls over and the run slips back round
- * the edge by `peel` units, so a short run leaves the board and a long one is left lying loose and curled.
+ * loose it goes slack and lifts, then falls open: its free end leaves the crossing and the run bends away to one side
+ * (`bend`, in radians of turn), keeping its length but for a little (`slip`) drawn back round the edge.
  */
 const STRANDS = {
-  left: { anchor: [-OVER, KNOT.y], peel: 236, start: 470 },
-  right: { anchor: [COVER.width + OVER, KNOT.y], peel: 210, start: 400 },
-  up: { anchor: [KNOT.x, -OVER], peel: 262, start: 480 },
-  down: { anchor: [KNOT.x, COVER.height + OVER], peel: 300, start: 420 },
-} as const satisfies Record<string, { anchor: Point; peel: number; start: number }>;
+  left: { anchor: [-OVER, KNOT.y], bend: 0.6, slip: 40, start: 470 },
+  right: { anchor: [COVER.width + OVER, KNOT.y], bend: 1.3, slip: 20, start: 400 },
+  up: { anchor: [KNOT.x, -OVER], bend: 0.45, slip: 60, start: 480 },
+  down: { anchor: [KNOT.x, COVER.height + OVER], bend: -1.8, slip: 40, start: 420 },
+} as const satisfies Record<string, { anchor: Point; bend: number; slip: number; start: number }>;
 
 type Strand = keyof typeof STRANDS;
 
 function strand(name: Strand, t: number, slack: number, lift: Point) {
-  const { anchor, peel, start } = STRANDS[name];
+  const { anchor, bend, slip, start } = STRANDS[name];
   const length = Math.hypot(KNOT.x - anchor[0], KNOT.y - anchor[1]);
   const u: Point = [(KNOT.x - anchor[0]) / length, (KNOT.y - anchor[1]) / length];
   const n: Point = [-u[1], u[0]];
   const p = easeInOut(phase(t, start, start + 420));
-  const reach = length - peel * p;
-  const sag = slack * Math.min(length * 0.07, 22);
-  const curl = 46 * easeOut(p) * clamp01(reach / 60);
-  const a = add(anchor, lift);
-  const c1 = add(along(anchor, u, reach * 0.4, n, sag * 1.3), lift);
-  const c2 = add(along(anchor, u, reach + curl * 0.8, n, sag + curl * 0.2), lift);
-  const end = add(along(anchor, u, reach, n, curl), lift);
-  return { d: `M${pt(a)} C${pt(c1)} ${pt(c2)} ${pt(end)}`, end, p };
+  const reach = length - slip * p;
+  const turn = bend * p;
+  const small = Math.abs(turn) < 1e-3;
+  const ahead = small ? 1 : Math.sin(turn) / turn;
+  const aside = small ? 0 : (1 - Math.cos(turn)) / turn;
+  const handle = small ? reach / 3 : (reach * 4 * Math.tan(turn / 4)) / (3 * turn);
+  const tangent: Point = [Math.cos(turn) * u[0] + Math.sin(turn) * n[0], Math.cos(turn) * u[1] + Math.sin(turn) * n[1]];
+  const sag = slack * (1 - p) * Math.min(length * 0.07, 22);
+  const end = along(anchor, u, reach * ahead, n, reach * aside);
+  const c1 = along(anchor, u, handle, n, sag * 1.3);
+  const c2: Point = [end[0] - tangent[0] * handle + n[0] * sag, end[1] - tangent[1] * handle + n[1] * sag];
+  return {
+    d: `M${pt(add(anchor, lift))} C${pt(add(c1, lift))} ${pt(add(c2, lift))} ${pt(add(end, lift))}`,
+    end,
+    turn,
+    tangent,
+    free: easeOut(phase(t, start, start + 200)),
+    open: p,
+  };
 }
 
-/** A tail from `from` to `from + to`, its bends going from the bow's lazy S (`taut` 0) to a straight pull (`taut` 1). */
-function tail(from: Point, to: Point, side: 1 | -1, taut: number) {
-  const c1 = add(from, [lerp(side * 10, to[0] / 3, taut), lerp(22, to[1] / 3, taut)]);
-  const c2 = add(from, [lerp(side * 6, (to[0] * 2) / 3, taut), lerp(48, (to[1] * 2) / 3, taut)]);
-  return `M${pt(from)} C${pt(c1)} ${pt(c2)} ${pt(add(from, to))}`;
+/**
+ * A tail from `from` to `from + to`, its bends going from the bow's lazy S (`taut` 0) to a straight pull (`taut` 1).
+ * Once its run is loose (`free`) the knot's hidden corner rounds off, and as the run falls open (`open`) the tail turns
+ * with it and straightens out of its doubled-back bend, until run and tail are one cord.
+ */
+function tail(from: Point, to: Point, side: 1 | -1, taut: number, run: { turn: number; tangent: Point; free: number; open: number }) {
+  const [cos, sin] = [Math.cos(run.turn), Math.sin(run.turn)];
+  const spin = ([x, y]: Point): Point => [x * cos - y * sin, x * sin + y * cos];
+  const reach = Math.hypot(to[0], to[1]);
+  const toward = (bowed: Point, along: number, x: number): Point => [
+    lerp(bowed[0], run.tangent[0] * reach * along, x),
+    lerp(bowed[1], run.tangent[1] * reach * along, x),
+  ];
+  const c1 = toward(spin([lerp(side * 10, to[0] / 3, taut), lerp(22, to[1] / 3, taut)]), 0.35, run.free);
+  const c2 = toward(spin([lerp(side * 6, (to[0] * 2) / 3, taut), lerp(48, (to[1] * 2) / 3, taut)]), 0.7, run.open);
+  const end = toward(spin(to), 1, run.open);
+  return `M${pt(from)} C${pt(add(from, c1))} ${pt(add(from, c2))} ${pt(add(from, end))}`;
 }
 
 /** A loop of the bow drawn back through the knot: `length` shortens it, `open` closes it to a narrow bight first. */
@@ -90,7 +113,7 @@ function knot(t: number) {
  * The cord, bow, holly and tag `t` ms after the press, as each part's `d` (or, for the holly and tag, `transform`).
  * At 0 it is the tied cover as `CoverTies` draws it. One tail is pulled; its loop narrows and slips through the
  * knot, then the other; the knot loosens and unwinds; the runs go slack and lift; then each peels back from the
- * crossing and falls open, the holly tipping aside and the tag dragged off with the cord that carries it.
+ * crossing and falls open to one side, the holly tipping aside and the tag dragged off with the cord that carries it.
  */
 export function untieFrame(t: number) {
   const slack = easeOut(phase(t, 330, 520));
@@ -108,16 +131,18 @@ export function untieFrame(t: number) {
   const pull = easeOut(phase(t, 0, 240));
   const rightTail = tail(
     runs.right.end,
-    [lerp(24, 80, pull) * (1 - 0.6 * runs.right.p), lerp(78, 128, pull) * (1 - 0.6 * runs.right.p)],
+    [lerp(24, 80, pull), lerp(78, 128, pull)],
     1,
     pull * (1 - easeOut(phase(t, 240, 460))),
+    runs.right,
   );
   const follow = easeOut(phase(t, 150, 360));
   const leftTail = tail(
     runs.down.end,
-    [lerp(-24, -32, follow) * (1 - 0.6 * runs.down.p), lerp(78, 104, follow) * (1 - 0.6 * runs.down.p)],
+    [lerp(-24, -32, follow), lerp(78, 104, follow)],
     -1,
     follow * 0.6 * (1 - easeOut(phase(t, 360, 520))),
+    runs.down,
   );
 
   const rightOut = phase(t, 20, 240);

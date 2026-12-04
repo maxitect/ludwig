@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COVER, KNOT } from "./cover";
 import { UNTIE_MS, UNTIE_OPEN_AT, untieFrame } from "./untie";
 
 const GONE = "M0 0";
@@ -6,8 +7,8 @@ const GONE = "M0 0";
 describe("untieFrame", () => {
   it("starts as the tied cover: straight runs through the knot, both loops, the knot wrap", () => {
     const tied = untieFrame(0);
-    expect(tied.left).toBe("M-6 512 C153.2 512 392 512 392 512");
-    expect(tied.up).toBe("M392 -6 C392 201.2 392 512 392 512");
+    expect(tied.left).toBe("M-6 512 C126.7 512 259.3 512 392 512");
+    expect(tied.up).toBe("M392 -6 C392 166.7 392 339.3 392 512");
     expect(tied["shadow-left"]).toBe(tied.left);
     expect(tied["loop-right"]).not.toBe(GONE);
     expect(tied["loop-left"]).not.toBe(GONE);
@@ -36,12 +37,16 @@ describe("untieFrame", () => {
     expect(loose.left).not.toContain("392 512");
   });
 
-  it("ends with the short runs slipped off round the board's edges and the long ones lying loose on it", () => {
+  it("ends with every run fallen open to its own side, its cord still there rather than drawn away", () => {
     const end = (d: string) => d.split(" ").slice(-2).map(Number);
     const last = untieFrame(UNTIE_MS);
-    expect(end(last.right)[0]).toBeGreaterThan(500);
-    expect(end(last.down)[1]).toBeGreaterThan(700);
-    expect(end(last.left)[0]).toBeGreaterThan(0);
-    expect(end(last.up)[1]).toBeGreaterThan(0);
+    const ends = (["left", "right", "up", "down"] as const).map((run) => end(last[run]));
+    for (const [x, y] of ends) {
+      expect(Math.hypot(x - KNOT.x, y - KNOT.y)).toBeGreaterThan(60);
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(COVER.width);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(COVER.height);
+    }
   });
 });

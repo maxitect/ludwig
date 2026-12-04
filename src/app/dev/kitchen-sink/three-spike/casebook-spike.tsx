@@ -253,7 +253,7 @@ function BookRig({
       angle = Math.PI * (1 - turn);
       centre = lerp(CLOSED_MIDDLE, stops[stop].centre, turn);
       if ((opening !== null || hold !== null) && Math.round(turn * 12) / 12 !== open) setOpen(Math.round(turn * 12) / 12);
-      if (opening !== null && t < OPEN.open[1]) invalidate();
+      if (opening !== null && !done.current) invalidate();
     } else {
       node.position.copy(scratch.held);
       node.quaternion.copy(scratch.heldQ);
@@ -301,7 +301,7 @@ function BookRig({
       }
     }
 
-    if (mode === "rest" && opening !== null && performance.now() - opening >= OPEN.open[1] && !done.current && stepped === zoom) {
+    if (mode === "rest" && opening !== null && performance.now() - opening >= OPEN.open[1] && !done.current && stepped === zoom && open === 1) {
       done.current = true;
       const { gl, scene } = state;
       node.updateMatrixWorld(true);

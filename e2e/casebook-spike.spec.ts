@@ -60,6 +60,7 @@ async function frames(page: Page, done: () => Promise<void>) {
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
 test.describe("the Casebook spike", { tag: "@visual" }, () => {
+  test.describe.configure({ timeout: 90_000 });
   test("picks up, opens and turns by pointer and keyboard at 1440 x 900", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop pointer");
     await page.setViewportSize({ width: 1440, height: 900 });

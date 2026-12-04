@@ -37,7 +37,7 @@
   --cf-h: calc(var(--cf-w) * 1.4);
   --cf-tab: 1.75rem;
   --cf-swing: 820ms;
-  --cf-off: 420ms;
+  --cf-off: 560ms;
   --cf-landed: calc(var(--cf-off) + var(--cf-swing) - 60ms);
 
   position: relative;
@@ -60,7 +60,10 @@
   display: grid;
   padding-top: var(--cf-tab);
   max-height: 1000rem;
-  transition: max-height 0s linear var(--cf-landed);
+  clip-path: inset(-2rem);
+  transition:
+    max-height 0s linear var(--cf-landed),
+    clip-path 0s linear var(--cf-landed);
 
   @media (min-width: 64rem) {
     grid-template-columns: 1fr 1fr;
@@ -179,12 +182,20 @@
   background-color: var(--color-paper-shade);
 }
 
+/* Untying: the bow's loops pull through the knot, then the loose cord is drawn off the side of the board. */
+.cf-bow {
+  transform-box: fill-box;
+  transform-origin: 50% 40%;
+  scale: 0.12 0.3;
+  transition: scale 200ms cubic-bezier(0.55, 0, 0.9, 0.4);
+}
+
 .cf-ties {
   translate: 120% 6%;
   rotate: 5deg;
   transition:
-    translate var(--cf-off) cubic-bezier(0.55, 0, 0.8, 0.3),
-    rotate var(--cf-off) cubic-bezier(0.55, 0, 0.8, 0.3);
+    translate 380ms cubic-bezier(0.55, 0, 0.8, 0.3) 180ms,
+    rotate 380ms cubic-bezier(0.55, 0, 0.8, 0.3) 180ms;
 }
 
 .cf-hint {
@@ -202,6 +213,7 @@
     .cf-spread {
       max-height: calc(var(--cf-h) + var(--cf-tab));
       overflow: clip;
+      clip-path: inset(-2rem -2rem 0 -2rem);
     }
 
     .cf-inside {
@@ -221,6 +233,10 @@
     .cf-ties {
       translate: 0 0;
       rotate: 0deg;
+    }
+
+    .cf-bow {
+      scale: 1;
     }
 
     .cf-hint {

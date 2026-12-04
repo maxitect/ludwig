@@ -61,8 +61,8 @@ export function HollySprig({ size = 1, ...props }: { size?: number } & Component
           <path d={leaf} className="fill-ink stroke-ink" strokeWidth={2} strokeLinejoin="miter" />
           <path
             d={`M4 0 L${80 * size} 0 ${[0.25, 0.45, 0.65].map((t) => `M${t * 86 * size} 0 l${10 * size} ${-9 * size} M${t * 86 * size} 0 l${10 * size} ${9 * size}`).join(" ")}`}
-            className="stroke-ink-soft"
-            strokeWidth={1.4}
+            className="stroke-paper-deep"
+            strokeWidth={1.1}
             fill="none"
           />
         </g>
@@ -156,8 +156,8 @@ export function CrosswordTag({ name, id }: { name: string; id: string }) {
   );
 }
 
-/** The case file's front cover: the board, its printed label and filing block. The cord, holly and tag are drawn separately (`CoverTies`) so they can come off. */
-export function CoverBoard() {
+/** The case file's front cover: the board, its printed label and filing block, and the CLOSED stamp once the case is closed. The cord, holly and tag are drawn separately (`CoverTies`) so they can come off. */
+export function CoverBoard({ closed = false }: { closed?: boolean }) {
   const { x, y, width, height, over, kicker, title } = COVER_LABEL;
   return (
     <g>
@@ -206,6 +206,20 @@ export function CoverBoard() {
           </g>
         ))}
       </g>
+      {closed && <ClosedStamp />}
+    </g>
+  );
+}
+
+/** CLOSED struck in red across the label's foot, double-ruled like the Desk's closed folders. */
+export function ClosedStamp() {
+  return (
+    <g transform={`translate(${COVER_LABEL.x + 214} ${COVER_LABEL.y + COVER_LABEL.height + 22}) rotate(-9)`} className="stroke-ludwig-red">
+      <rect x={-104} y={-34} width={208} height={68} fill="none" strokeWidth={6} />
+      <rect x={-95} y={-25} width={190} height={50} fill="none" strokeWidth={2} />
+      <text y={14} textAnchor="middle" className="fill-ludwig-red stroke-none font-display" fontSize={40} fontWeight={700} letterSpacing={4}>
+        CLOSED
+      </text>
     </g>
   );
 }
@@ -224,7 +238,9 @@ export function CoverTies({ tagName = "For John", tagId }: { tagName?: string; t
         <CrosswordTag name={tagName.toUpperCase()} id={tagId} />
       </g>
       <g transform={`translate(${KNOT.x} ${KNOT.y})`}>
-        <Bow />
+        <g className="cf-bow">
+          <Bow />
+        </g>
       </g>
     </g>
   );

@@ -28,7 +28,7 @@ export function CaseFileFolder({ inside, back }: { inside: ReactNode; back: Reac
   const insideRef = useRef<HTMLDivElement>(null);
   const open = () => {
     markCaseOpen();
-    insideRef.current?.focus({ preventScroll: true });
+    insideRef.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   };
   return (
     <div className="case-file" data-testid="case-folder">
@@ -45,7 +45,7 @@ export function CaseFileFolder({ inside, back }: { inside: ReactNode; back: Reac
           <span aria-hidden="true" className="cf-face cf-rear" />
         </button>
         <div className="cf-spread" onFocus={markCaseOpen}>
-          <div ref={insideRef} tabIndex={-1} className="cf-board cf-inside outline-none">
+          <div ref={insideRef} className="cf-board cf-inside">
             <Tab className="lg:hidden" />
             {inside}
           </div>

@@ -73,19 +73,28 @@ function ExhibitPhoto({ large = false }: { large?: boolean }) {
   );
 }
 
-function Inside() {
+function Inside({ notice, stepsLink }: { notice: ReactNode; stepsLink: boolean }) {
   const { credit, sourceUrl } = scenes[SCENE_KEY];
   return (
     <div className="flex flex-col gap-8">
+      {stepsLink && (
+        <a
+          href="#steps-heading"
+          className="-mb-4 self-end font-display text-sm font-semibold tracking-[0.08em] uppercase underline underline-offset-4 lg:hidden"
+        >
+          Go to the steps
+        </a>
+      )}
       <article className="cf-item paper-sheet flex flex-col gap-4 p-5 sm:p-7" style={item(0, "-0.5deg")}>
         <p className="m-0 font-sans text-xs font-medium tracking-[0.14em] uppercase">
           Hollin Moor Hotel · Christmas Eve
         </p>
         <Credit
           level={1}
+          tabIndex={-1}
           top="A Christmas mystery"
           bottom="The Snowed-In Case"
-          className="m-0 border-b-2 border-border pb-3 [&>span:last-child]:text-4xl [&>span:last-child]:leading-[1.05]"
+          className="m-0 border-b-2 border-border pb-3 [&>span:last-child]:text-[1.7rem] [&>span:last-child]:leading-[1.05] sm:[&>span:last-child]:text-4xl"
         />
         <div className="flex flex-col gap-3">
           {PREMISE.map((paragraph) => (
@@ -125,8 +134,12 @@ function Inside() {
         </figcaption>
       </figure>
 
+      <div className="cf-item" style={item(2, "0.6deg")}>
+        {notice}
+      </div>
+
       <section aria-labelledby="ledger-heading" className="flex flex-col gap-5">
-        <div className="cf-item" style={item(2, "0deg")}>
+        <div className="cf-item" style={item(3, "0deg")}>
           <Credit
             id="ledger-heading"
             top="Everyone owed her something"
@@ -139,7 +152,7 @@ function Inside() {
             <li
               key={suspect.name}
               className="cf-item flex"
-              style={item(3 + index, SUSPECT_TILT[index])}
+              style={item(4 + index, SUSPECT_TILT[index])}
             >
               <PickUp
                 label={`Pick up ${suspect.name}'s card`}
@@ -171,7 +184,6 @@ function Notice({
     <section
       aria-labelledby="notice-heading"
       className="paper-sheet relative flex flex-col gap-3 p-5 sm:p-6"
-      style={{ transform: "rotate(0.6deg)" }}
     >
       <Pin className="absolute -top-3 left-6 size-6" />
       <Credit
@@ -215,13 +227,15 @@ export function TrailTeaser({
     <GridPaper className="flex-1">
       <main className="flex flex-col items-center gap-10 overflow-x-clip px-4 pt-6 pb-12">
         <CaseFileFolder
-          inside={<Inside />}
-          back={
-            <div className="flex flex-col gap-8">
-              <Notice airDate={airDate} firstClueOpen={firstClueOpen} reminder={reminder} />
-              {steps}
-            </div>
+          inside={
+            <Inside
+              stepsLink={Boolean(steps)}
+              notice={
+                <Notice airDate={airDate} firstClueOpen={firstClueOpen} reminder={reminder} />
+              }
+            />
           }
+          back={steps}
         />
         <p className="m-0 max-w-2xl text-center text-sm">
           An unofficial fan piece with an original story. It is not connected to

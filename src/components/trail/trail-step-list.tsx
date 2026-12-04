@@ -99,7 +99,7 @@ export function TrailStepList({
           bottom="The steps"
           className="m-0 [&>span:first-child]:text-sm [&>span:last-child]:text-2xl"
         />
-        <ol className="m-0 grid list-none gap-x-4 gap-y-6 p-0 sm:grid-cols-2">
+        <ol className="m-0 flex list-none flex-col gap-5 p-0">
           {slots.map((slot, index) => (
             <TrailStepItem
               key={slot.position}
@@ -131,15 +131,21 @@ function EnvelopeLines({ sealed }: { sealed: boolean }) {
           <path d="M0 0 L50 46 L100 0 Z" className="fill-paper-shade stroke-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
         </>
       ) : (
-        <path d="M0 100 L46 40 H54 L100 100" fill="none" className="stroke-ink" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+        <path d="M0 100 L50 48 L100 100 M0 0 L22 30 M100 0 L78 30" fill="none" className="stroke-ink" strokeWidth={1.5} opacity={0.3} vectorEffect="non-scaling-stroke" />
       )}
     </svg>
   );
 }
 
-function OpenFlap() {
+/** The opened flap, standing up behind whatever comes out of the envelope; `behindLetter` tucks it under the letter's foot. */
+function OpenFlap({ behindLetter }: { behindLetter: boolean }) {
   return (
-    <svg aria-hidden="true" className="absolute bottom-[calc(100%-2px)] left-0 h-10 w-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+    <svg
+      aria-hidden="true"
+      className={cn("relative z-0 -mb-0.5 block h-10 w-full shrink-0", behindLetter && "-mt-[5.5rem]")}
+      viewBox="0 0 100 40"
+      preserveAspectRatio="none"
+    >
       <path d="M0 40 L50 1 L100 40 Z" className="fill-paper-shade stroke-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -161,17 +167,12 @@ function TrailStepItem({
   return (
     <li
       data-state={state}
-      className={cn(
-        "relative flex flex-col",
-        (state === "open" || slot.position === TILT.length) && "sm:col-span-2",
-        !sealed && "pt-10",
-      )}
+      className="relative flex flex-col"
       style={{ rotate: TILT[(slot.position - 1) % TILT.length] }}
     >
       <span className="sr-only">Step {slot.position}</span>
-      {!sealed && <OpenFlap />}
       {state === "open" && slot.released && (
-        <div className="paper-sheet relative z-10 mx-[6%] -mb-12 flex flex-col gap-2 p-4 pb-16 shadow-none sm:p-5 sm:pb-16">
+        <div className="paper-sheet relative z-10 mx-[6%] flex flex-col gap-2 p-4 pb-16 shadow-none sm:p-5 sm:pb-16">
           <p className="m-0 font-display text-xs font-semibold tracking-[0.1em] uppercase">
             Step {slot.position} · Today&apos;s clue
           </p>
@@ -185,10 +186,11 @@ function TrailStepItem({
           {slot.leadIn && <p className="m-0 max-w-2xl">{slot.leadIn}</p>}
         </div>
       )}
+      {!sealed && <OpenFlap behindLetter={state === "open"} />}
       <div
         className={cn(
-          "paper-sheet relative z-20 flex min-h-40 flex-1 items-end gap-3 p-3 pt-0",
-          state === "open" && "min-h-24",
+          "paper-sheet relative z-20 flex min-h-32 flex-1 items-end gap-3 p-3 pt-0",
+          !sealed && "min-h-24",
         )}
       >
         <EnvelopeLines sealed={sealed} />

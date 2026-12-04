@@ -110,14 +110,14 @@ export function untieFrame(t: number) {
     runs.right.end,
     [lerp(24, 80, pull) * (1 - 0.6 * runs.right.p), lerp(78, 128, pull) * (1 - 0.6 * runs.right.p)],
     1,
-    pull * (1 - slack * 0.7),
+    pull * (1 - easeOut(phase(t, 240, 460))),
   );
   const follow = easeOut(phase(t, 150, 360));
   const leftTail = tail(
     runs.down.end,
     [lerp(-24, -32, follow) * (1 - 0.6 * runs.down.p), lerp(78, 104, follow) * (1 - 0.6 * runs.down.p)],
     -1,
-    follow * 0.6 * (1 - slack * 0.7),
+    follow * 0.6 * (1 - easeOut(phase(t, 360, 520))),
   );
 
   const rightOut = phase(t, 20, 240);

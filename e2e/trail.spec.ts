@@ -1,5 +1,5 @@
-import { openCaseFile } from "./helpers/case-file";
 import { expect, test, type Page } from "@playwright/test";
+import { openCaseFile } from "./helpers/case-file";
 import { currentAirDate, isCardWindowOver } from "../src/config/trail";
 import { londonDate } from "../src/utils/london-time";
 import { openPuzzle } from "./helpers/solve";

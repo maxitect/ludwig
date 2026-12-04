@@ -31,7 +31,7 @@ User request (2026-12-03): turn the Christmas spot the difference (step 3 of the
   - **Phones and touch.** The views stack, as the 2D type does on touch. Pinch zooms both views.
   - **Fallbacks.** The puzzle stays solvable without WebGL and with reduced motion. For example, build-time renders of both views from a fixed set of viewpoints, each with its regions projected to pixels. Pick one way and justify it.
   - **Budget.** Chunk size, triangles, textures and frame cost on a mid-range phone.
-- **Room 12 in 3D.** Model the room after Marot's composition, in the house style (ink line, paper, the walnut where it belongs, one red): the canopy bed, the row of chairs, the hearth and andirons, the window on the right wall, the sconces, the rug, the oval panel.
+- **Room 12 in 3D.** A whole room, modelled, in a mid-century modern style, as if Frank Lloyd Wright had designed it: long horizontal lines, built-in joinery, walnut and ivory finishes, a low hearth that anchors the plan, leaded art glass in the window, and furniture that belongs to the architecture. A hint of art deco only if it earns its place: the art director decides. It no longer follows Marot's composition; what the facts and differences need (a bed, seating, the hearth, a window on a side wall, lamps, a rug, a wall panel) is redesigned in this style.
   - The seven differences of the step 3 design: the frosted window with unmarked snow, the night's ash with a thread of smoke, and the five ordinary ones.
   - The two fact-carrying differences each get a note that states what the player has found, which makes the fact stronger than the print could.
   - The design's rules still hold: no figure and no body, nothing that draws the eye to a weapon, and both facts findable at 390px.
@@ -47,7 +47,15 @@ User request (2026-12-03): turn the Christmas spot the difference (step 3 of the
 
 ## Notes
 
-- **Three.js ticket: Opus implementer** (spawn `ticket-implementer` with `model: "opus"`). **Reviewer: a brutal art director** (memory `brutal-art-review-for-3d`). The reviewer judges the room as a professional 3D artist and set designer would, close up and at the opening camera, in both themes, on desktop and phone. Any of these is NOT CLEAR: a room that reads as a game level, differences that are obvious from the opening frame, a zoom that clips through geometry, or notes that read like a tutorial.
+- **Three.js ticket: Opus implementer** (spawn `ticket-implementer` with `model: "opus"`).
+- **Art review: yes** (`docs/tickets/ART-REVIEW.md`), and here the art director leads the ticket from the start, with a veto at each of these gates. The implementer hands back at every gate and does not pass it until the art director clears it.
+  1. **Direction**, before any code: references, a plan and two elevations, the material and colour palette, the light, the furniture list, and the art deco decision with its reason.
+  2. **Greybox:** massing, proportion and the opening camera.
+  3. **Materials and light:** both themes, close up.
+  4. **Differences and investigation:** the altered room, the zoom, the notes.
+  5. **Final**, on the preview.
+- Also NOT CLEAR: a room that reads as a game level or a furniture catalogue, pastiche in place of architecture, walnut that reads as brown plastic, differences obvious from the opening frame, a zoom that clips through geometry, notes that read like a tutorial.
+- Walnut and ivory come from the design tokens. A colour or material the tokens lack is proposed at the direction gate as a design-system change for the user to approve.
 - The difficulty should come from looking, not from hunting with the camera: each difference is visible from the opening view at 1440x900, and zooming confirms it.
 - This is the first type with a 3D board. Reuse `src/components/three/` (palette, ink outline, rasterise, zoom) rather than starting again.
 - Scene interaction specs are `@visual` (memory `three-js-specs-not-in-ci`). The checker and `verify` tests are unit tests and run in CI.

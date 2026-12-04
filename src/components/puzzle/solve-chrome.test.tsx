@@ -14,6 +14,22 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/actions/puzzles", () => actions);
 
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    prefetch,
+    children,
+  }: {
+    href: string;
+    prefetch?: boolean;
+    children: React.ReactNode;
+  }) => (
+    <a href={href} data-prefetch={String(prefetch)}>
+      {children}
+    </a>
+  ),
+}));
+
 const solverStub = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("@/puzzles/solvers", () => ({
   getSolver: () => solverStub.current,
@@ -158,6 +174,27 @@ describe("SolveChrome trail footer", () => {
     cleanup();
     renderChrome(true, null, null, "anagram", { fact: "A fact." });
     expect(screen.queryByTestId("trail-fact")).toBeNull();
+  });
+});
+
+describe("SolveChrome onward links", () => {
+  it("never prefetch: a prefetch of a route reached by a dynamic navigation comes back empty on Vercel and the first press does nothing", () => {
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", { fact: null }, {
+      nextHref: "/puzzles/caesar/next",
+      nextLabel: "Next clue",
+    });
+    for (const name of ["Next clue", "The case file"]) {
+      expect(
+        screen.getByRole("link", { name }).getAttribute("data-prefetch"),
+      ).toBe("false");
+    }
+    cleanup();
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", null, {
+      nextHref: "/puzzles/caesar/next",
+    });
+    expect(
+      screen.getByRole("link", { name: "Next in volume" }).getAttribute("data-prefetch"),
+    ).toBe("false");
   });
 });
 

@@ -621,11 +621,15 @@ function SolveBoard({
             {caseFile ? (
               <div className="flex flex-wrap gap-3 desk:basis-full">
                 <Button asChild variant="secondary">
-                  <Link href="/snowed-in">The case file</Link>
+                  <Link href="/snowed-in" prefetch={false}>
+                    The case file
+                  </Link>
                 </Button>
                 {nextHref && (
                   <Button asChild variant="secondary">
-                    <Link href={nextHref}>{nextLabel}</Link>
+                    <Link href={nextHref} prefetch={false}>
+                      {nextLabel}
+                    </Link>
                   </Button>
                 )}
               </div>
@@ -633,7 +637,9 @@ function SolveBoard({
               <div className="flex flex-wrap gap-3">
                 {nextHref && (
                   <Button asChild variant="secondary">
-                    <Link href={nextHref}>{nextLabel}</Link>
+                    <Link href={nextHref} prefetch={false}>
+                      {nextLabel}
+                    </Link>
                   </Button>
                 )}
                 <Button

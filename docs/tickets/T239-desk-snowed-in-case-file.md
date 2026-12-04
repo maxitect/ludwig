@@ -3,7 +3,7 @@ id: T239
 title: "The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved"
 milestone: M12
 epic: E16
-depends_on: [T233]
+depends_on: [T233, T242]
 migrations: false
 requires_human: false
 preview: true
@@ -38,6 +38,9 @@ The prototype is on `/dev/kitchen-sink` → "Three.js set pieces" → `christmas
 
 ## Notes
 
+- **Art review: yes** (`docs/tickets/ART-REVIEW.md`).
+- It is the same object as the file on `/snowed-in` (T242): reuse its cover design, so pressing the file on the Desk lands on that file.
+- Also NOT CLEAR: a cover that cannot be read at 1024x768 on the desk or 360px wide on the easel.
 - **Three.js ticket: built by an Opus implementer, reviewed by a brutal art director** (memory `brutal-art-review-for-3d`). The cover must be legible at 1024 x 768 on the desk and 360 px wide on the easel; the cord must read as cord, not a red line glitch.
 - Test every state with `TRAIL_AIR_DATE` (T179): a future date for teaser, one that releases three steps for "open", and the playthrough fixtures for part solved and closed. Signed-in only (the Desk is).
 - `Tied` (the cord) is shared with T238: whichever ticket lands second imports the first one's copy rather than moving the prototype's again.

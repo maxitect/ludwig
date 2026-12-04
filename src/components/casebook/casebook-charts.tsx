@@ -6,7 +6,7 @@ import { Walker } from "@/components/brand";
 const ChartsView = dynamic(() => import("./charts-view"), {
   ssr: false,
   loading: () => (
-    <div className="min-h-96">
+    <div className="min-h-96 lg:min-h-[65.5rem]">
       <Walker />
     </div>
   ),

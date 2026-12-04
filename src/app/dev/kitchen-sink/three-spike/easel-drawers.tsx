@@ -25,12 +25,12 @@ import { chestShot, PlanChest } from "./plan-chest";
 import { FIXTURES, type Fixture } from "./preview-fixtures";
 import { drawSheet } from "./sheet-art";
 
-const DIRECTIONS = ["chest", "portfolio", "back"] as const;
+const DIRECTIONS = ["none", "chest", "portfolio", "back"] as const;
 type Direction = (typeof DIRECTIONS)[number];
 
-/** The chest needs 160 mm more under the ledge; the other two keep the shipped easel. */
-const RAISE: Record<Direction, number> = { chest: 0.16, portfolio: 0, back: 0 };
-const WIDE: Record<Direction, number> = { chest: 0.46, portfolio: 0.5, back: 0.46 };
+/** The chest needs 180 mm more under the ledge; `none` is the easel as T231 shipped it, the budget's reference. */
+const RAISE: Record<Direction, number> = { none: 0, chest: 0.18, portfolio: 0, back: 0 };
+const WIDE: Record<Direction, number> = { none: 0.46, chest: 0.46, portfolio: 0.5, back: 0.46 };
 /** The band at the hero's foot (T231): 4rem of controls the framing keeps clear of. */
 const BAND = 64;
 const GROUPS = ["Continue", "Today", "This week", "Recommended"] as const;
@@ -157,15 +157,19 @@ function Scene({ direction, palette, wood, textures, trail, state, held, handler
         <PlanChest palette={palette} wood={wood} drawers={SPIKE_DRAWERS} state={state} held={held} textures={textures} trail={trail} handlers={handlers} />
       )}
       {direction !== "chest" && trail && <FloorFile palette={palette} cover={textures.get("trail")} />}
-      {direction !== "chest" && <FloorPad palette={palette} page={textures.get("pad")} />}
+      {(direction === "portfolio" || direction === "back") && <FloorPad palette={palette} page={textures.get("pad")} />}
       {direction === "portfolio" && <Portfolio palette={palette} tabs={tabs} locked={LOCKED} />}
       <FrameInfo onInfo={onInfo} />
     </>
   );
 }
 
-function Stage({ direction, ...props }: Omit<SceneProps, "wood"> & { shot: Shot; onMissed: () => void }) {
+function Wooded(props: Omit<SceneProps, "wood">) {
   const wood = useWood("walnut", "toon", isInk(props.palette));
+  return wood ? <Scene wood={wood} {...props} /> : null;
+}
+
+function Stage({ shot, onMissed, ...props }: Omit<SceneProps, "wood"> & { shot: Shot; onMissed: () => void }) {
   return (
     <Canvas
       flat
@@ -173,13 +177,13 @@ function Stage({ direction, ...props }: Omit<SceneProps, "wood"> & { shot: Shot;
       dpr={[1, 2]}
       shadows={{ type: BasicShadowMap }}
       gl={{ antialias: true }}
-      camera={{ fov: fovOf(props.shot.lens), position: [0, 2, 3], near: 0.05, far: 40 }}
+      camera={{ fov: fovOf(shot.lens), position: [0, 2, 3], near: 0.05, far: 40 }}
       style={{ position: "absolute", inset: 0 }}
       raycaster={{ params: { Line: { threshold: 0.001 }, Points: { threshold: 0.001 }, Mesh: {}, LOD: {}, Sprite: {} } }}
-      onPointerMissed={props.onMissed}
+      onPointerMissed={onMissed}
     >
-      <FrontalRig shot={props.shot} duration={700} clear={BAND}>
-        {wood && <Scene direction={direction} wood={wood} {...props} />}
+      <FrontalRig shot={shot} duration={700} clear={BAND}>
+        <Wooded {...props} />
       </FrontalRig>
     </Canvas>
   );
@@ -257,7 +261,10 @@ export function EaselDrawers() {
       : state.view === "drawers"
         ? "Looking at the plan chest's drawers."
         : "The cards are on the board.";
-  const shot = chestShot(state, easelShot(easelFrame(RAISE[direction]), WIDE[direction]));
+  const shot = useMemo(() => {
+    const frame = easelFrame(RAISE[direction]);
+    return chestShot(state, easelShot(frame, WIDE[direction]), frame.ledgeY + 0.12);
+  }, [state, direction]);
   const live = Boolean(palette && textures);
 
   useEffect(() => {
@@ -270,7 +277,7 @@ export function EaselDrawers() {
 
   return (
     <div className="flex flex-col gap-2" data-dev="easel-drawers">
-      <div className={stage ? "fixed top-[var(--site-header)] right-2 z-[61] flex max-w-[calc(100vw-1rem)] flex-wrap gap-2 bg-card p-1 text-xs" : "flex flex-wrap gap-x-4 gap-y-2"} data-controls>
+      <div className={stage ? "fixed top-[var(--site-header)] right-2 z-[41] flex max-w-[calc(100vw-1rem)] flex-wrap gap-2 bg-card p-1 text-xs" : "flex flex-wrap gap-x-4 gap-y-2"} data-controls>
         <Choice label="direction" options={DIRECTIONS} value={direction} onChange={(next) => { setDirection(next); setHeld(null); act({ type: "look", view: "desk" }); }} />
         <Choice label="trail" options={["on", "off"] as const} value={trail} onChange={setTrail} />
         <button type="button" className="border-2 border-border px-1.5 py-0.5 text-xs" onClick={() => setStage((s) => !s)}>
@@ -287,7 +294,7 @@ export function EaselDrawers() {
         data-anchors={anchors}
         data-frame-info={info}
         className={cn(
-          stage ? "fixed inset-x-0 top-[var(--site-header)] bottom-0 z-[60]" : "relative h-[778px] w-full max-w-[390px] border-2 border-border",
+          stage ? "fixed inset-x-0 top-[var(--site-header)] bottom-0 z-40" : "relative h-[778px] w-full max-w-[390px] border-2 border-border",
           "overflow-hidden bg-card text-card-foreground",
           focused && "outline-3 -outline-offset-3 outline-ring outline-solid",
         )}

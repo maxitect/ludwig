@@ -29,7 +29,7 @@ export const CHEST = {
   gap: 0.003,
   face: 0.018,
   side: 0.008,
-  open: 0.24,
+  open: 0.3,
 } as const;
 
 const INNER = CHEST.height - CHEST.top - CHEST.plinth;
@@ -56,34 +56,26 @@ const FILE_AT = [0, CHEST.height, CHEST.front - CHEST.depth + 0.012 + TRAIL_FILE
 
 const shotBox = { x: CHEST.width / 2 + 0.03 };
 
-/** The camera lowered to the chest: its fronts fill the width. */
-export const CHEST_SHOT: Shot = {
-  pitch: 8,
-  lens: 50,
-  box: { min: [-shotBox.x, 0, CHEST.front - 0.02], max: [shotBox.x, CHEST.height + 0.02, CHEST.front + 0.03] },
-  margin: 0.9,
-};
+/**
+ * The camera's three looks at the chest. Each frames the chest's width and runs up to `above` (the ledge), so on a
+ * portrait screen the chest sits in the lower half under the name board, rather than floating over an empty floor.
+ */
+export function chestShots(above: number) {
+  return {
+    /** Lowered to the chest: its fronts fill the width. */
+    drawers: { pitch: 8, lens: 50, box: { min: [-shotBox.x, 0, CHEST.front - 0.02], max: [shotBox.x, above, CHEST.front + 0.03] }, margin: 0.9 },
+    /** A drawer slid out: the camera rises to look down into it. */
+    open: { pitch: 56, lens: 50, box: { min: [-shotBox.x, 0, CHEST.front - 0.1], max: [shotBox.x, above - 0.2, CHEST.front + CHEST.open + 0.01] }, margin: 0.94 },
+    /** Down on the chest top, at the pad and what it hides. */
+    top: { pitch: 40, lens: 50, box: { min: [-shotBox.x, CHEST.height - 0.02, CHEST.front - CHEST.depth], max: [shotBox.x, above - 0.1, CHEST.front + 0.02] }, margin: 0.94 },
+  } satisfies Record<string, Shot>;
+}
 
-/** A drawer slid out: the camera rises to look down into it. */
-export const OPEN_SHOT: Shot = {
-  pitch: 40,
-  lens: 50,
-  box: { min: [-shotBox.x, 0, CHEST.front - 0.08], max: [shotBox.x, CHEST.height + 0.03, CHEST.front + CHEST.open + 0.01] },
-  margin: 0.94,
-};
-
-/** Looking down on the chest top, at the pad and what it hides. */
-export const TOP_SHOT: Shot = {
-  pitch: 34,
-  lens: 50,
-  box: { min: [-shotBox.x, CHEST.height - 0.02, CHEST.front - CHEST.depth], max: [shotBox.x, CHEST.height + 0.16, CHEST.front + 0.02] },
-  margin: 0.94,
-};
-
-export function chestShot(drawers: Drawers, easel: Shot): Shot {
-  if (drawers.open === "under-pad") return TOP_SHOT;
-  if (drawers.open) return OPEN_SHOT;
-  return drawers.view === "drawers" ? CHEST_SHOT : easel;
+export function chestShot(drawers: Drawers, easel: Shot, above: number): Shot {
+  const shots = chestShots(above);
+  if (drawers.open === "under-pad") return shots.top;
+  if (drawers.open) return shots.open;
+  return drawers.view === "drawers" ? shots.drawers : easel;
 }
 
 function useWoodKit(wood: [Material, Material], palette: Palette) {
@@ -244,7 +236,7 @@ function Contents({
   ];
   let rise = 0;
   return (
-    <group position={[0, 0, -CHEST.face - 0.016 - (FOLDER.depth * ITEM) / 2]}>
+    <group position={[0, 0, -CHEST.face - 0.056 - (FOLDER.depth * ITEM) / 2]}>
       {things.map((thing, index) => {
         const y = rise;
         rise += (thing.folder ? 2 * FOLDER.board + FOLDER.papers : SHEET.thickness) * ITEM;
@@ -412,11 +404,22 @@ function Held({ held, items, textures, palette, onOpen }: { held: string | null;
 const projected = new Vector3();
 const REST_MS = 250;
 
-/** Where things are on screen as fractions of the canvas, published once the frames have stopped for 250 ms. */
+/**
+ * Where things are on screen as fractions of the canvas, published once the frames have stopped for 250 ms, and
+ * cleared when the view changes so nothing reads a place the camera is leaving. The timer is not cleared on unmount:
+ * the first frame runs before passive effects, so strict mode's effect replay would clear it and nothing re-arms it.
+ */
 function Anchors({ drawers, items, held, onAnchors }: { drawers: Drawers; items: RefObject<Map<string, Group>>; held: string | null; onAnchors: (anchors: string) => void }) {
   const last = useRef("");
   const timer = useRef(0);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const settle = `${drawers.view}:${drawers.open}:${drawers.tried}:${held}`;
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    last.current = "";
+    onAnchors("");
+    invalidate();
+  }, [settle, onAnchors, invalidate]);
   useFrame(({ camera }) => {
     const at = (key: string, point: Vector3) => {
       point.project(camera);
@@ -434,7 +437,7 @@ function Anchors({ drawers, items, held, onAnchors }: { drawers: Drawers; items:
     items.current.forEach((group, key) => {
       if (key === held) return;
       group.updateWorldMatrix(true, false);
-      list.push(at(key, group.localToWorld(projected.set(0, 0, 0))));
+      list.push(at(key, group.localToWorld(projected.set(0, 0.004, -0.05))));
     });
     const next = list.join(" ");
     if (next === last.current) return;

@@ -9,6 +9,7 @@ import {
   type CanvasTexture,
   FrontSide,
   type Group,
+  type Mesh,
   type PerspectiveCamera,
   Quaternion,
   Vector3,
@@ -19,7 +20,7 @@ import { DESK, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
 import { EASEL, EASEL_SHOT, Easel } from "@/components/three/easel";
 import { FrontalCanvas, type Shot } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
-import { paperRamp, Pencil, Scaled } from "@/components/three/props";
+import { hullGeometry, OUTLINE_PX, paperRamp, Pencil, Scaled } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { KeyLight, Room, useWood } from "@/components/three/room";
 import { usePalette } from "@/components/three/use-palette";
@@ -92,6 +93,8 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const TILT = (16 * Math.PI) / 180;
 const TURN_MS = 620;
 const OPEN = { lift: [0, 300], travel: [220, 900], open: [820, 1520] } as const;
+/** Moments of the pick-up to freeze on for stills: in the lift, mid-travel, held shut, and a quarter and half open. */
+const SCRUB = { off: null, lift: 150, travel: 560, closed: 820, quarter: 1010, half: 1170 } as const;
 const phase = (t: number, [a, b]: readonly [number, number]) => clamp((t - a) / (b - a));
 
 /** The pose that holds the open book square to the camera, tilted back a little, sized to the frame. */
@@ -126,6 +129,22 @@ export type Motion = {
   corner: number;
 };
 
+/** Moves a turn on by the clock (or to the progress a still pins it at), unless a finger holds it. */
+function advance(m: Motion, reduce: boolean) {
+  if (m.from !== m.to && !m.dragging) {
+    const pinned = (window as { __casebookTurnAt?: number }).__casebookTurnAt;
+    m.q = pinned ?? (reduce ? 1 : clamp((performance.now() - m.started) / TURN_MS));
+  }
+  return m;
+}
+
+/** Ends a finished turn at its destination and returns it. */
+function settle(m: Motion) {
+  m.from = m.to;
+  m.q = 0;
+  return m.to;
+}
+
 type HandOff = { held: string; backdrop: string; at: number };
 
 /**
@@ -147,6 +166,8 @@ function BookRig({
   onSettle,
   onAnchor,
   reduce,
+  hold,
+  placed,
 }: {
   palette: Palette;
   view: View;
@@ -161,6 +182,8 @@ function BookRig({
   onSettle: (stop: number) => void;
   onAnchor: (at: string) => void;
   reduce: boolean;
+  hold: number | null;
+  placed: boolean;
 }) {
   const root = useRef<Group>(null);
   const slide = useRef<Group>(null);
@@ -184,6 +207,9 @@ function BookRig({
   const [turning, setTurning] = useState(false);
   const [zoom, setZoom] = useState(400);
   const first = useRef(true);
+  const spineHull = useRef<Mesh>(null);
+  const lastAngle = useRef(-1);
+  const hullZoom = useRef(0);
   const done = useRef(false);
   const lastQuads = useRef("");
   const lastAnchor = useRef("");
@@ -215,7 +241,7 @@ function BookRig({
     let angle = Math.PI;
     let centre = CLOSED_MIDDLE;
     if (mode === "rest") {
-      const t = opening === null ? 0 : performance.now() - opening;
+      const t = hold !== null ? hold : opening === null ? 0 : performance.now() - opening;
       const lift = ease(phase(t, OPEN.lift));
       const travel = ease(phase(t, OPEN.travel));
       const turn = ease(phase(t, OPEN.open));
@@ -224,16 +250,13 @@ function BookRig({
       node.quaternion.copy(scratch.restQ).slerp(scratch.heldQ, travel);
       angle = Math.PI * (1 - turn);
       centre = lerp(CLOSED_MIDDLE, stops[stop].centre, turn);
-      if (opening !== null && Math.round(turn * 12) / 12 !== open) setOpen(Math.round(turn * 12) / 12);
+      if ((opening !== null || hold !== null) && Math.round(turn * 12) / 12 !== open) setOpen(Math.round(turn * 12) / 12);
       if (opening !== null && t < OPEN.open[1]) invalidate();
     } else {
       node.position.copy(scratch.held);
       node.quaternion.copy(scratch.heldQ);
       angle = 0;
-      const m = motion.current;
-      if (m.from !== m.to && !m.dragging) {
-        m.q = reduce ? 1 : clamp((performance.now() - m.started) / TURN_MS);
-      }
+      const m = advance(motion.current, reduce);
       const k = m.dragging ? m.q : ease(m.q);
       const [a, b] = [stops[m.from], stops[m.to]];
       const p = lerp(a.p, b.p, k);
@@ -241,11 +264,7 @@ function BookRig({
       const moving = m.from !== m.to;
       if (moving && a.p !== b.p) poseLeaf(leaf, p, m.bend, m.corner);
       if (moving !== turning) setTurning(moving);
-      if (moving && !m.dragging && m.q >= 1) {
-        m.from = m.to;
-        m.q = 0;
-        onSettle(m.to);
-      }
+      if (moving && !m.dragging && m.q >= 1) onSettle(settle(m));
       if (moving) invalidate();
     }
     front.current.rotation.y = angle;
@@ -257,9 +276,18 @@ function BookRig({
       setZoom(stepped);
       invalidate();
     }
-    updateSpine(spine, angle, spineEnds);
+    if (angle !== lastAngle.current || stepped !== hullZoom.current) {
+      lastAngle.current = angle;
+      hullZoom.current = stepped;
+      updateSpine(spine, angle, spineEnds);
+      const hull = spineHull.current;
+      if (hull) {
+        hull.geometry.dispose();
+        hull.geometry = hullGeometry(spine, OUTLINE_PX / stepped);
+      }
+    }
 
-    if (mode === "rest" && opening === null) {
+    if (mode === "rest" && opening === null && hold === null) {
       node.updateMatrixWorld(true);
       const at = scratch.v.set(0, 0, 2 * BOOK.hinge);
       node.localToWorld(at).project(camera);
@@ -317,7 +345,15 @@ function BookRig({
   const m = motion.current;
   const stops = STOPS[view];
   const leafPages = { front: pages.get(1), back: pages.get(2) };
-  const statics: PageTextures = turning ? { left: pages.get(0), right: pages.get(3) } : {};
+  const [left, right] = stops[settled.current].pages;
+  const statics: PageTextures =
+    mode === "rest"
+      ? { left: pages.get(0), right: pages.get(1) }
+      : turning
+        ? { left: pages.get(0), right: pages.get(3) }
+        : placed
+          ? {}
+          : { left: pages.get(left), right: pages.get(right) };
   const leafOn = turning && stops[m.from].p !== stops[m.to].p;
 
   return (
@@ -341,8 +377,9 @@ function BookRig({
           front={front}
           spine={spine}
           spineEnds={spineEnds}
+          spineHull={spineHull}
           pages={statics}
-          cast={mode === "rest" && opening === null}
+          cast
         />
         {leafOn && (
           <group>
@@ -474,6 +511,7 @@ export function CasebookSpike() {
   const stageRef = useRef<HTMLDivElement>(null);
   const pageRefs = useRef<(HTMLElement | null)[]>([]);
   const [stage, setStage] = useState(false);
+  const [hold, setHold] = useState<keyof typeof SCRUB>("off");
   const [orientation, setOrientation] = useState<"auto" | View>("auto");
   const [aspect, setAspect] = useState(1.6);
   const view: View = orientation === "auto" ? (aspect < 1 ? "easel" : "desk") : orientation;
@@ -489,6 +527,7 @@ export function CasebookSpike() {
   const [pages, setPages] = useState<Map<number, CanvasTexture>>(new Map());
   const [paintMs, setPaintMs] = useState("");
   const [key, setKey] = useState(0);
+  const [turning, setTurning] = useState(false);
   const motion = useRef<Motion>({ from: 0, to: 0, q: 0, started: 0, dragging: false, bend: 0, corner: 0 });
 
   useEffect(() => {
@@ -527,15 +566,19 @@ export function CasebookSpike() {
     const start = at ?? OPENS_AT[view];
     motion.current = { from: start, to: start, q: 0, started: 0, dragging: false, bend: 0, corner: 0 };
     setStop(start);
+    setTurning(false);
     setKey((k) => k + 1);
     },
     [view],
   );
 
   useEffect(() => {
-    const hash = location.hash.slice(1) as PageKey;
-    if (PAGES.some((page) => page.key === hash)) restart("held", stopOf(view, hash));
-    else restart("rest");
+    const frame = requestAnimationFrame(() => {
+      const hash = location.hash.slice(1) as PageKey;
+      if (PAGES.some((page) => page.key === hash)) restart("held", stopOf(view, hash));
+      else restart("rest");
+    });
+    return () => cancelAnimationFrame(frame);
   }, [view, restart]);
 
   const scale = quads ? Math.hypot(quads[0].right[3][0] - quads[0].right[0][0], quads[0].right[3][1] - quads[0].right[0][1]) / PAGE_PX.height : 1;
@@ -564,8 +607,8 @@ export function CasebookSpike() {
   }, [palette, scale]);
 
   useEffect(() => {
-    if (phaseName !== "held" || !quads) return;
-    const timer = window.setTimeout(() => void paintAll(), 900);
+    if (phaseName === "held" && !quads) return;
+    const timer = window.setTimeout(() => void paintAll(), phaseName === "rest" ? 300 : 900);
     return () => window.clearTimeout(timer);
   }, [phaseName, quads, paintAll]);
 
@@ -579,7 +622,7 @@ export function CasebookSpike() {
       m.started = performance.now();
       m.bend = to > m.from ? -0.55 : 0.55;
       m.corner = 0.25;
-      setKey((k) => k);
+      setTurning(true);
       window.dispatchEvent(new Event("casebook-wake"));
     },
     [view, pages],
@@ -588,6 +631,7 @@ export function CasebookSpike() {
   const onSettle = useCallback(
     (to: number) => {
       setStop(to);
+      setTurning(false);
       const page = PAGES[STOPS[view][to].pages[view === "desk" ? 1 : STOPS[view][to].centre > 0 ? 1 : 0]];
       history.replaceState(null, "", `#${page.key}`);
     },
@@ -639,6 +683,7 @@ export function CasebookSpike() {
       d.forward = dx < 0;
       m.to = to;
       m.dragging = true;
+      setTurning(true);
       m.bend = d.forward ? -0.55 : 0.55;
       const box = stageRef.current!.getBoundingClientRect();
       m.corner = ((event.clientY - box.top) / box.height - 0.5) * -0.8;
@@ -685,7 +730,6 @@ export function CasebookSpike() {
   };
 
   const shot = view === "desk" ? DESK_SHOT : EASEL_SHOT;
-  const turning = motion.current.from !== motion.current.to;
   const visiblePages = STOPS[view][stop].pages;
   const pageStyle = (index: number): CSSProperties => {
     const side = visiblePages.indexOf(index);
@@ -708,6 +752,7 @@ export function CasebookSpike() {
     <div className="flex flex-col gap-2" data-dev="casebook-book">
       <div data-controls className={stage ? "fixed left-2 top-2 z-[62] flex max-w-[calc(100vw-1rem)] flex-wrap gap-2 bg-card p-1" : "flex flex-wrap gap-x-4 gap-y-2"}>
         <Choice label="view" options={["auto", "desk", "easel"] as const} value={orientation} onChange={setOrientation} />
+        <Choice label="scrub" options={Object.keys(SCRUB) as (keyof typeof SCRUB)[]} value={hold} onChange={setHold} />
         <button type="button" data-action="reset" className="border-2 border-border px-1.5 py-0.5 text-xs" onClick={() => restart("rest")}>
           Put it back
         </button>
@@ -774,25 +819,25 @@ export function CasebookSpike() {
               onSettle={onSettle}
               onAnchor={setAnchor}
               reduce={reduce}
+              hold={SCRUB[hold]}
+              placed={Boolean(quads)}
             />
           </FrontalCanvas>
         )}
-        {cover && <img src={cover} alt="" data-held-frame className="pointer-events-none absolute inset-0 size-full" />}
-        {phaseName === "held" && (
-          <div className="pointer-events-none absolute inset-0 [&_[data-book-page]]:select-text" data-pages>
-            {PAGES.map(({ key: pageKey, Component }, index) => (
-              <div
-                key={pageKey}
-                ref={(node) => {
-                  pageRefs.current[index] = node;
-                }}
-                style={pageStyle(index)}
-              >
-                <Component />
-              </div>
-            ))}
-          </div>
-        )}
+        {cover && <div data-held-frame aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[length:100%_100%]" style={{ backgroundImage: `url(${cover})` }} />}
+        <div className="pointer-events-none absolute inset-0 [&_[data-book-page]]:select-text" data-pages>
+          {PAGES.map(({ key: pageKey, Component }, index) => (
+            <div
+              key={pageKey}
+              ref={(node) => {
+                pageRefs.current[index] = node;
+              }}
+              style={pageStyle(index)}
+            >
+              <Component />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

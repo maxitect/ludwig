@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useMemo } from "react";
+import { type RefObject, useMemo } from "react";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -8,7 +8,9 @@ import {
   CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
+  BackSide,
   type Group,
+  type Mesh,
   RepeatWrapping,
   Shape,
   SRGBColorSpace,
@@ -97,14 +99,33 @@ function surface(which: "left" | "right", open: number, steps = 16) {
   return points;
 }
 
-/** A text block: the page surface over the board, extruded the page's height, its head and tail faces showing the curve. */
+/** How far the closed book's rounded back sits from the spine line at height `z`: the spine's inner arc. */
+function roundedBack(z: number) {
+  const { hinge: h, board: t } = BOOK;
+  const [d, r] = [z - h, h - t];
+  return Math.abs(d) < r ? h - Math.sqrt(r * r - d * d) : h;
+}
+
+/**
+ * A text block: the page surface over the board, extruded the page's height. Its spine side follows the rounded back
+ * inside the spine while the book is shut and straightens to the gutter as it opens (`open`).
+ */
 function blockGeometry(which: "left" | "right", open: number) {
   const points = surface(which, open);
-  const shape = new Shape();
   const sign = which === "right" ? 1 : -1;
-  shape.moveTo(0, BOOK.board);
+  const back = (z: number) => sign * (1 - open) * roundedBack(z);
+  const [, root] = points[0];
+  points.forEach(([x, z], i) => {
+    points[i] = [sign * Math.max(Math.abs(x), Math.abs(back(z))), z];
+  });
+  const shape = new Shape();
+  shape.moveTo(back(BOOK.board), BOOK.board);
   shape.lineTo(points.at(-1)![0], BOOK.board);
   for (const [x, z] of [...points].reverse()) shape.lineTo(x, z);
+  for (let i = 1; i < 8; i++) {
+    const z = root + ((BOOK.board - root) * i) / 8;
+    shape.lineTo(back(z), z);
+  }
   shape.closePath();
   return new ExtrudeGeometry(shape, { depth: BOOK.height, bevelEnabled: false, curveSegments: 1 })
     .rotateX(Math.PI / 2)
@@ -163,9 +184,10 @@ export const SPINE_SEGMENTS = 20;
  */
 export function spinePoints(angle: number, out: Float32Array) {
   const { hinge: h, board: t } = BOOK;
-  const [ax, az] = [h, 0];
-  const bxr = -h * Math.cos(angle) - h * Math.sin(angle);
-  const bzr = h + h * Math.sin(angle) - h * Math.cos(angle);
+  const [over, proud] = [0.0015, 0.0003];
+  const [ax, az] = [h + over, -proud];
+  const bxr = -(h + over) * Math.cos(angle) - (h + proud) * Math.sin(angle);
+  const bzr = h + (h + over) * Math.sin(angle) - (h + proud) * Math.cos(angle);
   const [cx, cz] = [bxr - ax, bzr - az];
   const chord = Math.hypot(cx, cz);
   const closedness = angle / Math.PI;
@@ -316,6 +338,7 @@ export function CasebookBook({
   front,
   spine,
   spineEnds,
+  spineHull,
   pages,
   cast,
 }: {
@@ -326,6 +349,7 @@ export function CasebookBook({
   front: RefObject<Group | null>;
   spine: BufferGeometry;
   spineEnds: BufferGeometry;
+  spineHull: RefObject<Mesh | null>;
   pages: PageTextures;
   cast: boolean;
 }) {
@@ -343,10 +367,16 @@ export function CasebookBook({
         geometry.setAttribute("position", new BufferAttribute(new Float32Array([-w, -hh, 0, w, -hh, 0, w, -hh, 0, w, hh, 0, w, hh, 0, -w, hh, 0, -w, hh, 0, -w, -hh, 0]), 3));
         return geometry;
       })(),
+      joint: (() => {
+        const [x, y] = [BOARD.width / 2 - 0.0006, BOARD.height / 2 - 0.0012];
+        const geometry = new BufferGeometry();
+        geometry.setAttribute("position", new BufferAttribute(new Float32Array([x, -y, -0.0002, x, y, -0.0002, x - 0.0045, -y, -0.0002, x - 0.0045, y, -0.0002]), 3));
+        return geometry;
+      })(),
     }),
     [t, h],
   );
-  useDisposeAll({ board: fixed.board, band: fixed.band, tooling: fixed.tooling, l: fixed.lines.left, r: fixed.lines.right, rl: fixed.ribbon.left, rr: fixed.ribbon.right });
+  useDisposeAll({ board: fixed.board, band: fixed.band, tooling: fixed.tooling, joint: fixed.joint, l: fixed.lines.left, r: fixed.lines.right, rl: fixed.ribbon.left, rr: fixed.ribbon.right });
   const step = Math.round(open * 12) / 12;
   const blocks = useMemo(() => ({ left: blockGeometry("left", step), right: blockGeometry("right", step) }), [step]);
   useDisposeAll(blocks);
@@ -357,6 +387,9 @@ export function CasebookBook({
   return (
     <group>
       <Inked {...cloth} geometry={fixed.board} position={[boardX, 0, t / 2]} />
+      <lineSegments geometry={fixed.joint} position={[boardX, 0, 0]} rotation={[0, 0, Math.PI]}>
+        <lineBasicMaterial color={palette.line} />
+      </lineSegments>
       <Inked geometry={blocks.right} colour={palette.sheet} line={palette.line} outline="edges" ramp={paperRamp()} cast={cast} />
       <lineSegments geometry={fixed.lines.right}>
         <lineBasicMaterial color={palette.line} />
@@ -368,6 +401,9 @@ export function CasebookBook({
       )}
       <mesh geometry={fixed.ribbon.right} position={[0, 0, 0.0001]} receiveShadow renderOrder={2}>
         <shadowMaterial color={shade.colour} opacity={shade.opacity * 0.7} />
+      </mesh>
+      <mesh ref={spineHull}>
+        <meshBasicMaterial color={palette.line} side={BackSide} />
       </mesh>
       <mesh geometry={spine} castShadow={cast}>
         <meshToonMaterial color={palette.blood} side={DoubleSide} gradientMap={toonGradient()} />
@@ -384,6 +420,9 @@ export function CasebookBook({
       <group ref={front} position={[0, 0, h]}>
         <group position={[0, 0, -h]}>
           <Inked {...cloth} geometry={fixed.board} position={[-boardX, 0, t / 2]} />
+          <lineSegments geometry={fixed.joint} position={[-boardX, 0, 0]}>
+            <lineBasicMaterial color={palette.line} />
+          </lineSegments>
           <lineSegments geometry={fixed.tooling} position={[-boardX, 0, -0.0002]}>
             <lineBasicMaterial color={palette.line} />
           </lineSegments>

@@ -151,7 +151,7 @@ Drawn whole, the chest adds about 47,000 triangles and 290 draw calls. Most of i
 
 **Art notes for the build.** The key, at 390, reads as a ring under the escutcheon rather than a key; it is the desk's key at the desk's size, and the chest views are closer than the desk's drawer view, so it should be judged there. The drawer's front hides the near part of what lies in it from the 56 degree look; the contents are set 56 mm back for that. At 390 the open drawer's look leaves the lower third of the screen as bare floor above the caption: the camera only pitches on the centre line, so it cannot close in on one bank, and the frame has to hold the chest's width.
 
-**The Casebook at the easel.** T235 stood the closed Casebook on the floor at the right foot (x = 0.33 m), which with the chest there is in front of the right bank (the chest runs to x = 0.31 m) and would hide drawers 4 to 6 and the right lock. Whether the book goes on the easel at all is the user's call in T248, once T247's direction is confirmed; T250 places it only on a yes, from the easel's constants, clear of the chest, the file and the parcels. The chest leaves two places that could take it: the top's front left, the pad's mirror, where it can lie flat as it does on the desk, and the floor outside the right leg's foot (at 390 x 844 a book there reaches the frame's edge).
+**The Casebook at the easel.** T235 stood the closed Casebook on the floor at the right foot (x = 0.33 m), which with the chest there is in front of the right bank (the chest runs to x = 0.31 m) and would hide drawers 4 to 6 and the right lock. Whether the book goes on the easel at all is the user's call in T248, once T247's direction is confirmed; T250 places it only on a yes, from the easel's constants, clear of the chest, the file and the parcels. The chest leaves two places that could take it: the top's front left, the pad's mirror, where it can lie flat as it does on the desk, and the floor outside the right leg's foot (at 390 x 844 a book there reaches the frame's edge). The user's answer (T248, 2026-12-04): yes, standing on the floor beside the chest, on the side the parcels do not take (T247); T250 places it.
 
 ### Not recommended
 
@@ -501,7 +501,7 @@ User request (2026-12-03): the Casebook gets the Desk's treatment. Pressing the 
 
 ## Recommendation
 
-1. **Hand-off: animate on the Desk, hand over the last frame, navigate.** The book lifts, comes to the camera and opens in the Desk's own canvas; its last frame and the desk behind it are handed to `/casebook`, whose own canvas draws the book from the identical pose and takes over when its first frame is ready. Measured in the prototype: the new canvas's first frame differs from the Desk's last by **0.00 mean, 0.00 % of pixels** at 1440 x 900 and 390 x 844 in both themes. A persistent canvas in a shared layout is not recommended (below).
+1. **Hand-off: animate on the Desk, hand over the last frame, navigate** (overturned by the user in T248: one continuous canvas, see "User sign-off (T248)" below). The book lifts, comes to the camera and opens in the Desk's own canvas; its last frame and the desk behind it are handed to `/casebook`, whose own canvas draws the book from the identical pose and takes over when its first frame is ready. Measured in the prototype: the new canvas's first frame differs from the Desk's last by **0.00 mean, 0.00 % of pixels** at 1440 x 900 and 390 x 844 in both themes. A persistent canvas in a shared layout is not recommended (below).
 2. **Pages: real DOM laid over the spread, drawn into textures only while a leaf moves.** At rest each visible page is the page's own HTML, placed on the paper with a CSS `matrix3d` (the homography from the page's box to the four projected corners of its flat area). Text is text, the D3 charts are the real SVG components, sharp at any size. When a turn starts, the four pages involved are drawn as textures from that same DOM, the DOM hides in the same commit, the leaf turns, and the arriving pages' DOM shows again as the textures go.
 3. **The turn: a leaf that bends, not a hinge.** Each row of the leaf is integrated along its arc length from the spine, so the paper never stretches or tears: its angle is the turn, the two pages' gutter curves blended by the turn, and a bend greatest mid-turn that leans from tail to head with the corner a finger lifts. Pointer drag, touch swipe, tap on a page's outer half and the arrow keys all drive the same progress; a drag released before 40 % falls back.
 4. **Portrait: one page at a time, the book slides.** Where the easel shows, the camera frames one page; going from a recto to the next verso turns the leaf while the book slides by a page, going from a verso to its recto only slides it. The camera never moves sideways (house rule); the book does, as a hand would move it.
@@ -519,6 +519,10 @@ User request (2026-12-03): the Casebook gets the Desk's treatment. Pressing the 
 | Open, 390 x 844 | ![](casebook-3d/open-390-paper.jpg) | ![](casebook-3d/open-390-ink.jpg) |
 | Turning, 390 x 844 | ![](casebook-3d/turning-390-paper.jpg) | ![](casebook-3d/turning-390-ink.jpg) |
 
+## User sign-off (T248)
+
+The user reviewed the preview on 2026-12-04. **Hand-off: B, one continuous canvas**, not the recommended A: "one continuous canvas would be best (so the casebook tab simply opens the desk with casebook open basically)". `/casebook` is the Desk's scene with the book already picked up and open, and going from the Desk to the Casebook is that same canvas animating; a direct visit shows the desk with the book already open, with no animation. The build shares one layout between the Desk and `/casebook` (a nested route group), so the canvas is never torn down between them (T249). **Pages: real DOM laid over the spread**, as recommended, but with a bug to fix first: in Firefox (not Chrome), after a turn settles, both pages lose their text and graphics, leaving the rule lines, a red underline and fragments of glyphs, while a browser screenshot shows everything present. The user: "keep as real text overlaid is the preferred option but it needs to ensure that it is on top and visible to avoid the bug" (T249 reproduces, fixes and proves it from the screen, not a DOM capture). **The look** (cover, label, red, the step at the gutter) and **the portrait slide** are approved as they are. **The easel: yes**, the book stands on the floor beside the plan chest (the user confirmed T247's plan chest the same day), on the side the Christmas parcels do not take; where the parcels go is still the user's call (T247). The last-frame hand-off below is kept as the spike's record; with one canvas it is not built.
+
 ## The book
 
 A quarto ledger, in metres (`BOOK` in `casebook-book.tsx`): 240 mm pages, 3 mm `blood` boards with 3 mm squares and 0.9 mm rounded corners, a 20 mm text block. Every part has the house line: the boards and the spine take the 2 px hull, the paper hairlines.
@@ -534,7 +538,7 @@ Art findings fixed in the spike, each from a still: the hull was 4x too heavy on
 
 ## The hand-off
 
-The Desk is `src/app/(marketing)/desk` and the Casebook `src/app/(app)/casebook`: they share **only the root layout**.
+The user chose B (T248); this section is the spike's record of A. The Desk is `src/app/(marketing)/desk` and the Casebook `src/app/(app)/casebook`: they share **only the root layout**.
 
 | | A. Animate on the Desk, hand over the frame, navigate (recommended) | B. One persistent canvas across both routes |
 |---|---|---|
@@ -598,4 +602,4 @@ Each page has an id and a hash: `/casebook#tiles`, `#weekly`, `#categories`, and
 
 ## Build tickets
 
-T248 (the user's sign-off on this preview, `requires_human`), then T249 (`/casebook` as the book, its pages and turning) and T250 (the book on the Desk and the easel, the pick-up and the hand-off, and back).
+T248 (the user's sign-off on this preview, `requires_human`; answered 2026-12-04), then T249 (the stage the Desk and `/casebook` share, `/casebook` as the Desk's scene with the book open, its pages and turning, and the Firefox fix) and T250 (the closed book on the Desk and beside the easel's plan chest, and the pick-up, open, close and set-down in the one canvas as the URL changes).

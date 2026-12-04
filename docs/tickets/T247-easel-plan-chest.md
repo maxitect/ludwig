@@ -38,11 +38,12 @@ T232's spike recommends a low plan chest between the easel's legs as the easel's
 
 - New hidden puzzles, case files or locks (content is unchanged).
 - The desk's out-tray, pencil, pawn and bishop on the easel (T218's "no extras on phones" stands).
-- The Casebook at the easel: whether it goes on the easel at all, and where, is decided in T248 (the user, once this ticket's direction is confirmed) and built in T250, which places it from the easel's constants clear of the chest, the file and the parcels. The chest leaves room for it or not as the user decides there; this ticket draws nothing for it. (T235's prototype stood it at the right foot, x = 0.33 m, in front of the chest's right bank: that place is not free with the chest.)
+- The Casebook at the easel: the user said yes in T248 (2026-12-04). The book stands on the floor beside the chest, outside its footprint, on the side the parcels do not take; T250 places it from the easel's constants, clear of the chest's drawers and the file. This ticket draws nothing for it, and leaves the floor beside the chest clear. (T235's prototype stood it at the right foot, x = 0.33 m, in front of the chest's right bank: that place is not free with the chest.)
 - The parcels at the easel's foot: with the chest there, T238's parcels are not drawn at the easel (this replaces T238 AC2's "the easel shows ... the parcels"); the holly on the board carries the season.
 
 ## Notes
 
+- **Direction confirmed (2026-12-04).** The user reviewed T232's preview and confirmed the plan chest ("easel drawers look good"). Where the Christmas parcels go at the easel is still the user's call (likely the other side of the chest from the Casebook); until that answer is recorded here, the parcels lines below stand as written.
 - Three.js ticket: Opus implementer, brutal art-director review (`docs/tickets/ART-REVIEW.md`). Scene-interaction specs are `@visual` (never in CI); `e2e/easel-drawers-spike.spec.ts` is the prototype's and becomes the hero's.
 - Data: nothing new. The board hero already receives the Desk's `drawers` (`getDeskDrawers`), so a drawer opened on the desk is open on the easel and the reverse.
 - T232 found that the first `useFrame` can run before passive effects, so a publish timer cleared in an effect's cleanup is cleared by strict mode's replay and the anchors never appear in development. Clear and re-arm on a change of view, as `desk-canvas.tsx`'s `Anchors` does, rather than only on unmount.
@@ -50,7 +51,7 @@ T232's spike recommends a low plan chest between the easel's legs as the easel's
 
 ## Acceptance criteria
 
-- [ ] **AC0**: The user has confirmed the direction on T232's preview, and the answer is recorded in Notes.
+- [x] **AC0**: The user has confirmed the direction on T232's preview, and the answer is recorded in Notes.
   - _Verify (code):_ The Notes line exists.
 - [ ] **AC1**: On a portrait screen the easel shows the chest between its legs with six drawers; the two top drawers carry the desk's lock, the key left in an opened one; from 360 x 780 to 1024 x 1366 the easel, the chest and the controls fit one screen under the header. T231's checks still hold on the raised easel: a 40-character name reads on the name board at 360 x 780, and with the trail on the file's title is not covered by the name board or any control and a tap on it opens `/snowed-in`.
   - _Verify (browser):_ Stills in Paper and Ink at 360 x 780, 390 x 844, 768 x 1024 and 1024 x 1366; the CI fit spec (`desk-layout.spec.ts`), `desk-board.spec.ts`'s check that no control covers the `trail` anchor, and `desk-trail.spec.ts`'s tap at the easel still pass.

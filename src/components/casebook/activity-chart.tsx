@@ -2,7 +2,7 @@
 
 import { scaleLinear } from "d3-scale";
 import { useState } from "react";
-import { HEAT_WEEKS } from "@/config/desk";
+import { HEAT_WEEKS } from "@/config/casebook";
 import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import {
   ChartFrame,

@@ -8,7 +8,7 @@ import {
   userSolves,
   userTypeStats,
 } from "@/db/schema";
-import { HEAT_WEEKS, SPARK_SOLVES } from "@/config/desk";
+import { HEAT_WEEKS, SPARK_SOLVES } from "@/config/casebook";
 import { addDays } from "@/utils/london-time";
 
 /**

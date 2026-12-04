@@ -1,4 +1,4 @@
-import { HEAT_WEEKS } from "@/config/desk";
+import { HEAT_WEEKS } from "@/config/casebook";
 import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { addDays, daysSinceEpoch } from "@/utils/london-time";
 

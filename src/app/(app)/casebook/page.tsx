@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Credit, GridPaper, Walker } from "@/components/brand";
 import { CasebookCharts } from "@/components/casebook/casebook-charts";
 import { StatTiles } from "@/components/casebook/stat-tiles";
-import { CHARTS_MIN_SOLVES } from "@/config/desk";
+import { CHARTS_MIN_SOLVES } from "@/config/casebook";
 import { getCasebook } from "@/lib/data/casebook";
 import { getCurrentUser } from "@/lib/data/user";
 import { formatDuration } from "@/utils/format-duration";

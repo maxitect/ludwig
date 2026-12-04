@@ -5,7 +5,7 @@ import { max } from "d3-array";
 import { scaleLinear } from "d3-scale";
 import { Button } from "@/components/ui/button";
 import type { CasebookChartData } from "@/lib/data/casebook-charts";
-import { SPARK_SOLVES } from "@/config/desk";
+import { SPARK_SOLVES } from "@/config/casebook";
 import { formatDuration } from "@/utils/format-duration";
 import { ChartFrame, DataTable, Tip, useIntro, useTip } from "./chart-parts";
 import { plural } from "./chart-model";

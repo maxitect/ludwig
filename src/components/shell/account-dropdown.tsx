@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useOpenRequested } from "@/components/after-hydration";
 import {
   DropdownMenu,
@@ -23,6 +25,7 @@ type AccountDropdownProps = { name: string; theme: Theme };
 
 export function AccountDropdown({ name, theme }: AccountDropdownProps) {
   const openRequested = useOpenRequested();
+  const pathname = usePathname();
 
   async function signOut() {
     await authClient.signOut();
@@ -40,6 +43,15 @@ export function AccountDropdown({ name, theme }: AccountDropdownProps) {
       <DropdownMenuContent align="end">
         <ThemeRadioGroup persistedTheme={theme} />
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link
+            href="/settings"
+            prefetch={false}
+            aria-current={pathname === "/settings" ? "page" : undefined}
+          >
+            Settings
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={signOut}>Sign out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

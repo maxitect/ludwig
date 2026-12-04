@@ -221,9 +221,10 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           swipe.current = event.clientX;
         }}
         onPointerUp={(event) => {
-          if (swipe.current === null || hold.pile === null) return;
-          const dx = event.clientX - swipe.current;
+          const from = swipe.current;
           swipe.current = null;
+          if (from === null || hold.pile === null) return;
+          const dx = event.clientX - from;
           if (Math.abs(dx) > SWIPE_PX) sift(dx < 0 ? 1 : -1);
         }}
       >
@@ -386,7 +387,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
         {live && focused && held && (
           <p
             aria-hidden="true"
-            className="paper-sheet absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate px-3 py-2 text-sm outline-3 outline-offset-2 outline-ring outline-solid sm:max-w-[50%]"
+            className="paper-sheet absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] cursor-text truncate px-3 py-2 text-sm outline-3 outline-offset-2 outline-ring outline-solid sm:max-w-[50%]"
           >
             <span className="font-display font-bold tracking-[0.04em] uppercase">
               {held.label} {front + 1}/{held.sheets.length}
@@ -398,7 +399,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           <p
             aria-hidden="true"
             data-desk-note
-            className="paper-sheet absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] px-3 py-2 text-sm text-pretty sm:max-w-[min(32rem,55%)]"
+            className="paper-sheet absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] cursor-text px-3 py-2 text-sm text-pretty sm:max-w-[min(32rem,55%)]"
           >
             <span className="font-display font-bold tracking-[0.04em] uppercase">
               {shown && PLACE_NAMES[shown.place]}

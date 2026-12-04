@@ -411,3 +411,109 @@ Measured in the prototype (`gl.info` of the last frame, shadow pass included; `.
 If T239 slips past 15 December, the trail is still on the Desk as its card, so shipping the dressing alone loses nothing. T231 (the easel's framing) and T232 may land in between: T238 and T239 place their easel pieces from `EASEL`'s constants and are checked against whichever easel is on `main`.
 
 **Other Christmas puzzles.** The trail is the season's only planned content. A seasonal daily (a Christmas crossword or word search, say) was not asked for and is not filed: a question for the user.
+
+
+# The Casebook (T235)
+
+User request (2026-12-03): the Casebook gets the Desk's treatment. Pressing the book on the desk picks it up and opens it, and `/casebook` is then that book in three.js, each page one of the things the Casebook shows (T234: streaks and totals, the charts, per category, the solved list). Prototype: `/dev/kitchen-sink`, "Three.js set pieces", `casebook-book` (`casebook-spike.tsx` the controller, `casebook-book.tsx` the model and the leaf, `casebook-pages.tsx` the pages, `paint-page.ts` the painter, `casebook-fixture.ts` a fixed value of `getCasebook`'s shape; no session, no data layer). View `auto` follows the stage's aspect like T231: the desk mock when wider than tall, the easel when taller. "Scrub" freezes the pick-up for stills; "Direct visit" opens the book as a reload of `/casebook` would. `e2e/casebook-spike.spec.ts` drives it (`@visual`, never in CI). Raw stills, contact sheets and the scripts that made them are in `.verification/T235/` (not committed).
+
+## Recommendation
+
+1. **Hand-off: animate on the Desk, hand over the last frame, navigate.** The book lifts, comes to the camera and opens in the Desk's own canvas; its last frame and the desk behind it are handed to `/casebook`, whose own canvas draws the book from the identical pose and takes over when its first frame is ready. Measured in the prototype: the new canvas's first frame differs from the Desk's last by **0.00 mean, 0.00 % of pixels** at 1440 x 900 and 390 x 844 in both themes. A persistent canvas in a shared layout is not recommended (below).
+2. **Pages: real DOM laid over the spread, drawn into textures only while a leaf moves.** At rest each visible page is the page's own HTML, placed on the paper with a CSS `matrix3d` (the homography from the page's box to the four projected corners of its flat area). Text is text, the D3 charts are the real SVG components, sharp at any size. When a turn starts, the four pages involved are drawn as textures from that same DOM, the DOM hides in the same commit, the leaf turns, and the arriving pages' DOM shows again as the textures go.
+3. **The turn: a leaf that bends, not a hinge.** Each row of the leaf is integrated along its arc length from the spine, so the paper never stretches or tears: its angle is the turn, the two pages' gutter curves blended by the turn, and a bend greatest mid-turn that leans from tail to head with the corner a finger lifts. Pointer drag, touch swipe, tap on a page's outer half and the arrow keys all drive the same progress; a drag released before 40 % falls back.
+4. **Portrait: one page at a time, the book slides.** Where the easel shows, the camera frames one page; going from a recto to the next verso turns the leaf while the book slides by a page, going from a verso to its recto only slides it. The camera never moves sideways (house rule); the book does, as a hand would move it.
+
+| | Paper | Ink |
+|---|---|---|
+| Closed, on the desk, 1440 x 900 | ![](casebook-3d/closed-on-desk-1440-paper.jpg) | ![](casebook-3d/closed-on-desk-1440-ink.jpg) |
+| Closed, held to the camera, 1440 x 900 | ![](casebook-3d/closed-held-1440-paper.jpg) | ![](casebook-3d/closed-held-1440-ink.jpg) |
+| Opening, 1440 x 900 | ![](casebook-3d/opening-1440-paper.jpg) | ![](casebook-3d/opening-1440-ink.jpg) |
+| Open, 1440 x 900 | ![](casebook-3d/open-1440-paper.jpg) | ![](casebook-3d/open-1440-ink.jpg) |
+| Turning, 1440 x 900 | ![](casebook-3d/turning-1440-paper.jpg) | ![](casebook-3d/turning-1440-ink.jpg) |
+| Closed, at the easel's foot, 390 x 844 | ![](casebook-3d/closed-at-easel-390-paper.jpg) | ![](casebook-3d/closed-at-easel-390-ink.jpg) |
+| Closed, held, 390 x 844 | ![](casebook-3d/closed-held-390-paper.jpg) | ![](casebook-3d/closed-held-390-ink.jpg) |
+| Opening, 390 x 844 | ![](casebook-3d/opening-390-paper.jpg) | ![](casebook-3d/opening-390-ink.jpg) |
+| Open, 390 x 844 | ![](casebook-3d/open-390-paper.jpg) | ![](casebook-3d/open-390-ink.jpg) |
+| Turning, 390 x 844 | ![](casebook-3d/turning-390-paper.jpg) | ![](casebook-3d/turning-390-ink.jpg) |
+
+## The book
+
+A quarto ledger, in metres (`BOOK` in `casebook-book.tsx`): 240 mm pages, 3 mm `blood` boards with 3 mm squares and 0.9 mm rounded corners, a 20 mm text block. Every part has the house line: the boards and the spine take the 2 px hull, the paper hairlines.
+
+- **Boards** with a blind-ruled frame 9 mm in, a joint groove 4.5 mm from the spine, and the paper label: LUDWIG. over CASEBOOK over the owner's name and a red rule, inside a double rule (`drawCoverLabel`).
+- **Spine**: a cloth strip whose arc is solved each frame for the cover's angle (`spinePoints`): a round back when shut, relaxing to a shallow hollow under the gutter when open, as a case binding's does. It runs 1.5 mm onto each board, so no gap shows at the joint. Its hull is rebuilt when the angle changes (170 vertices, cheap).
+- **Text block**: each half extruded from its page profile, its spine side following the rounded back inside the spine while shut and straightening to the gutter as it opens; ruled leaf edges down the fore edge and along the tail. Opened near the front, the left block is 1.4 mm and the right 18.6 mm, so the spread steps down at the gutter as a ledger opened at its first pages does: the record fills the first leaves and the rest are blank.
+- **Pages** curve down into the gutter over 22 mm (`rootAngle`, solved so the curve meets the block's height); the printed area is the flat part, so the gutter margin is blank paper and the DOM never has to bend.
+- **Head and tail bands**: a striped `blood` and paper cord at each end of the gutter.
+- **Pose**: held square to the camera and tilted back 16 degrees, so the tail edges of the blocks and boards show and the spread is a book, not a card. At 9 degrees (the first pass) it read as a flat print.
+
+Art findings fixed in the spike, each from a still: the hull was 4x too heavy on the held book (the zoom was the desk's, not the book's distance; the book now publishes its own `Zoom`); the left block poked out past the round spine when shut (now a rounded back); a hairline of page showed at the joint (now the cloth overlaps); the pages were blank while the cover opened and the print popped in at the hand-off (the first spread is now painted before the press and drawn on the pages from the first frame of the opening); the chart's axis labels were 7 px on the page (set at 15 px on the page). From the review (T235's art review, on a GPU as well as SwiftShader): the printed surfaces kept the open book's gutter curve while shut and showed as a white hairline along the closed book's spine (each print now lies on its block's surface for the opening step, inside the rounded back); the head and tail bands' wraps were a third of a millimetre and ran along the cord, so they blurred into a pale smudge (16 wraps around the cord, 1.3 mm each); the ruled leaf edges every 1.6 mm packed into a solid black bar along the tail of the 18.6 mm block (every 4 mm now). The stills above were remade after those fixes in Chromium on a GPU (Metal): headless SwiftShader also draws a dotted red hairline on the verso about 12 mm from the gutter (the board's hinge edge), which a GPU does not.
+
+## The hand-off
+
+The Desk is `src/app/(marketing)/desk` and the Casebook `src/app/(app)/casebook`: they share **only the root layout**.
+
+| | A. Animate on the Desk, hand over the frame, navigate (recommended) | B. One persistent canvas across both routes |
+|---|---|---|
+| How | The Desk's canvas lifts, brings to the camera and opens the book (1.5 s: lift 0 to 300 ms, travel 220 to 900, open 820 to 1520, each eased). On its last frame it renders twice more: the frame, and the frame without the book. Both go into module memory (they survive a client navigation), `router.push('/casebook#…', { transitionTypes: ['casebook'] })` runs, and `/casebook` shows the held frame over its stage while its own canvas starts, with the frame-without-the-book as the stage's backdrop. Its first frame poses the book identically (same camera, same light, same pose maths), then the held frame goes. | A client component in the root layout owns one `<Canvas>`, mounted on `/desk` and `/casebook` and positioned over each page's hero by its rect; the scene switches content on route change. |
+| Measured | First frame of the new canvas against the Desk's last: 0.00 mean difference, 0.00 % of pixels at both sizes and themes (`compareFrames`). Gap from the Desk's last frame to the new canvas's first: about 1 s on the dev server with SwiftShader, covered by the held frame, so nothing is seen to cut | Not prototyped |
+| Cost to every other page | None | The root layout gains a client component and a pathname check on every page; the Desk scene's data (piles, previews, drawers) would have to reach a layout through a store or portals instead of the Desk page's props; the canvas must follow the Desk hero's scroll and size, and the Desk hero is inside the page's `Suspense`. Every Desk interaction spec would move with it |
+| Risk | The two scenes must draw the book identically; any lighting or zoom difference shows as a pop. The prototype found two (a shadow-only light and the hull's zoom) and fixed both; the build keeps the frame comparison as a test | One canvas surviving a cross-group route change is untested in Next 16 with Cache Components; a WebGL context lost there loses both scenes |
+
+Why A: it costs no other page anything, keeps each route's scene its own lazy chunk, and the frame comparison proves the seam is invisible. The View Transition does the rest: with `transitionTypes: ['casebook']` (Next 16 `router.push`, `node_modules/next/dist/docs/01-app/02-guides/view-transitions.md`), the stage is a named `<ViewTransition>` on both pages (`casebook-stage`, `share="morph"`), so if the Desk was scrolled the stage morphs to where the Casebook's stage is. The guide's caveat applies: the morph pairs only if the destination renders in the same commit as the navigation, so the Casebook's stage and its held frame sit **outside** the page's session `Suspense` (they need no session); the pages' DOM streams in behind it. The site header and footer do not move. The existing bullet-hole transition is unaffected: it runs only on its own type.
+
+- **Back.** From the Casebook, the book closes (the opening reversed, 900 ms) and the held frame and backdrop are handed back the same way; the Desk starts its scene with the book in the held, closed pose and sets it down. The browser's back button cannot be delayed, so on `popstate` the Desk shows the Casebook's last frame (kept in module memory on `pagehide` of the route) until its own first frame, then closes and sets the book down there.
+- **Direct visit or reload.** No frame in memory: the Casebook's canvas draws the plain room (`Room`, no desk) behind the book already open at the page the URL names, with no animation. The prototype's "Direct visit" is this.
+- **The DOM pages wait for the hand-off frame.** The new canvas draws the first spread's print as textures (the Desk's last frame has it) and the DOM pages are placed only on the frame after the one that matches the Desk's. The prototype first published the pages' positions straight away; whenever the first frame waited a frame for the outline's zoom, React had already placed the DOM and dropped the printed textures, and the frames differed by 5.2 (the text). The first spread is painted while the Desk is idle, before the book is pressable, so both canvases have it.
+- **Capture only once the book is fully open.** The Desk captures its last frame on the first frame at which the opening's clock has run out, the hull's zoom has settled **and** the committed opening step is 1 (the book's `open` state, which React commits a frame after the motion asks for it). Capturing on the clock alone took the frame before the last step's geometry was committed and differed from the new canvas's first by 1.5.
+
+## Pages
+
+| | Rasterised DOM (as `rasterise.ts` for sheets) | Canvas drawing per page | Real DOM laid over the page (recommended, with textures in motion) |
+|---|---|---|---|
+| Sharp D3 charts | At the texture's resolution only; soft held close | Charts redrawn by hand: a second renderer for every chart | Yes: the real SVG |
+| Selectable, in the accessibility tree | No: a second hidden copy needed | No | Yes |
+| Interactive (chart tooltips, keyboard marks, links) | No | No | Yes: transformed DOM hit-tests correctly |
+| Under a turning leaf | Yes | Yes | No: the DOM is above the canvas, so a page must be a texture while anything moves over it |
+
+So both: DOM at rest, textures in motion, from the same DOM. `paintPage` walks the laid-out page (its transform taken off for the read): boxes, borders (dotted ones too) and each word at the box the browser gave it with the computed font, letter spacing and case, and each `<svg>` through `rasterise` with its fonts embedded. It is about 130 lines and paints what a printed page uses, not arbitrary HTML. Cost: **12 to 33 ms for all four pages** (median about 20 ms) on the development machine at 1.3x (1440) and 1.7x (390) the page's size; textures are painted when a spread settles and the chart's draw-in has finished (900 ms), never at the start of a turn. The pages are paper in both themes: the page pins the semantic tokens the shared charts read (`--foreground`, `--muted-foreground`, `--border`, `--card`) to Paper's inside itself.
+
+- **Pages sit at their home quad all the time** and only their opacity changes. Moving a page off-screen and back made Chromium show it mid-relayout for about a second after a turn on the phone profile (the chart's labels drifted off their grid lines); with the page never moved, it does not happen.
+- **A page longer than one spread** (the solved list as it grows) is paginated on the server: a page's CSS size is fixed (380 x 585 px, the printed area of a 240 mm page), its rows are one line each (titles clamped), so rows per page is a constant and the list flows over as many leaves as it needs. No client measurement, no layout shift.
+- **The charts on a page** are the T234 components with their frame taken off; the build gives them a book layout (labels at 15 px, the activity heatmap on its own page) rather than shrinking the dashboard.
+
+## Selectable text and assistive technology
+
+T230's rule holds because the page is its HTML. Every page of the book is server-rendered as an `<article>` in reading order, with its own heading; the visible spread's pages are at full opacity, the rest at 0 and `pointer-events: none` but **in the accessibility tree** (not `display: none`, not `inert`), so a screen reader reads the whole Casebook in order and search sees it (the route is signed-in, so search is moot today). When focus or the virtual cursor enters a page not on the spread, the book turns to it (`focusin`), as the Desk's link list picks up its sheet. The spec selects a figure on the tiles page (`19`) through a DOM range. A mouse drag that starts on text selects it; a drag from a page's outer 14 % (or on touch, any horizontal swipe) turns the page.
+
+## Where there is no desk
+
+The easel (T231) has no Casebook today. The prototype stands the book on the floor at the easel's right foot, cover out, leaning back on the leg (`restPose`): about 70 px wide at 390 x 844, its label readable, a tap target well over 44 px. A tap lifts it to the camera and opens it exactly as on the desk, onto the recto (the cover swings out of frame and the first page is uncovered in place). Where the book stands meets T232. T232 recommends a plan chest between the easel's legs (T247: the ledge raised 180 mm, the pad on the chest's top at the front right, the Snowed-In Case's file behind it against the rear leg), and its T247 keeps the Casebook **off** the easel (T218's "no extras on phones"). So whether the book comes to the easel at all is the user's call in T248, with T247's answer in hand. If it does, it stands on the floor beside the chest, clear of the chest's drawers, the file and the parcels, placed from `EASEL`'s constants of whichever easel is on `main`; the hand-off needs only that rest pose. If it does not, the board hero keeps its link to `/casebook` and the book opens from there as on a direct visit.
+
+**Reduced motion, no JavaScript, no WebGL:** today's 2D Casebook. It is the same server-rendered pages in normal flow (the `scene:` variant lays them out as a book only where the scene shows), so nothing new is drawn for the fallback. Under reduced motion with WebGL, the Casebook shows the 2D page too: a book that opens without moving is a picture of a book.
+
+## Deep links
+
+Each page has an id and a hash: `/casebook#tiles`, `#weekly`, `#categories`, and the build's `#charts`, `#activity`, `#recent`. Opening the book (from the Desk or a direct visit) goes to the spread holding that id; a settled turn replaces the hash (`history.replaceState`, so back still goes to the Desk). Without the scene the hash is an ordinary anchor into the 2D page. The prototype honours the hash on arrival (`/dev/kitchen-sink#weekly`).
+
+## Budget
+
+| | Measured |
+|---|---|
+| Code | Model 4.1 KB, painter 1.4 KB, controller 7.0 KB gzipped (esbuild, `three`, r3f and React external; the controller includes prototype-only scrubbing). The build adds about 12 KB to the scene chunk; `three` and r3f (about 240 KB, T162) are the Desk's chunk, cached when coming from the Desk and paid once on a direct visit |
+| Casebook frame | 3,940 triangles, 42 draw calls at rest; 6,600 and 49 mid-turn, shadow pass included (`.verification/T235/budget.txt`). The Desk's own frame is 83,500 and 413 |
+| Textures | Four page textures at the page's on-screen size times the device ratio, capped at 3x: 563 x 760 (1.7 MB with mipmaps) at 1440 x 900, 727 x 983 (2.9 MB) at 390 x 844 DPR 2. Only the two spreads either side of the current one are kept. Cover label 720 x 440 (1.3 MB). No textures over the wire |
+| Frame cost of a turn | `mobile-perf` (390 x 844, touch, 4x CPU throttle, production build, SwiftShader), four turns, two runs (`.verification/T235/perf.txt`): **median 16.7 ms** in both; turns 2 to 4 drop at most one or two frames (worst 33 to 50 ms); the first turn has one long frame at its start, 133 and 233 ms (first use of the leaf's and the printed surfaces' material). Getting there: the leaf and printed surfaces stay mounted and only toggle `visible` with a one-texel map when empty (mounting them per turn cost 50 to 200 ms each turn), the page elements are memoised (a turn re-rendered the D3 chart), and each texture is uploaded when painted (`initTexture`). The build pre-compiles the leaf's material once the book opens (draw it once hidden under the recto) to remove the first-turn frame. As T162 says, headless rAF is vsync-locked and SwiftShader is not a phone GPU: this proves the main thread keeps up, not GPU cost |
+| Paint | 12 to 33 ms for four pages, at rest only |
+
+## Not in the prototype
+
+- The real routes, the View Transition, closing the book and the back gesture: the prototype swaps canvases inside the kitchen sink (a new `<Canvas>` mounted as a route change would mount it), which is what the frame comparison measures. "Put it back" resets the desk; it does not animate the close.
+- Turning to a page when focus enters it, and the Previous / Next controls: described above, not built.
+- The activity heatmap, type tiles, speed chart and solved list as pages; the prototype has the title page, the tiles, the weekly chart and the category table.
+- Keep `castShadow` constant through the motion: the first pass turned it off for the flight, and the cover board was not drawn for several frames. The book casts on the desk as it lifts, which reads as a book leaving the desk.
+
+## Build tickets
+
+T248 (the user's sign-off on this preview, `requires_human`), then T249 (`/casebook` as the book, its pages and turning) and T250 (the book on the Desk and the easel, the pick-up and the hand-off, and back).

@@ -331,6 +331,9 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T233](./done/T233-christmas-desk-spike.md) | Spike: the Snowed-In Case on the Desk, and a Christmas dressing in season (**report fast: dressing up before 20 December**) | — | | | done |
 | [T234](./done/T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | done |
 | [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |
+| [T248](./T248-casebook-3d-sign-off.md) | Sign-off: the user confirms the Casebook's hand-off and page method on T235's preview | T235 | | ✔ | todo |
+| [T249](./T249-casebook-as-a-book.md) | The Casebook as a book: `/casebook` opens on the book in three.js, its pages the Casebook's sections, turned by pointer, touch and keyboard (three.js, art review) | T248 | | | todo |
+| [T250](./T250-casebook-pick-up-hand-off.md) | Picking up the Casebook: the book on the Desk and the easel lifts, opens and hands over to `/casebook` in one motion, and back sets it down (three.js, art review) | T249 | | | todo |
 | [T236](./T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D: the type, its checker, its proof and its solver, on a plain test room (**last: only once everything else here is done; never holds up the trail**; three.js; stack with T245) | T229–T235 | ✔ | | todo |
 | [T245](./T245-room-12-in-3d.md) | Room 12 in 3D: a whole modelled room, the seven differences of step 3 and a note of evidence on each (three.js, art review in five gates) | T236 | | | todo |
 | [T246](./T246-room-12-3d-as-step-3.md) | The 3D Room 12 takes the engraving's place as step 3, if merged before 22 December (**dropped if it misses that**) | T245 | | ✔ | todo |

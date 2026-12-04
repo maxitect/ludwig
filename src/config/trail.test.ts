@@ -38,11 +38,11 @@ describe("stepReleaseDate", () => {
 });
 
 describe("isTeaserVisible", () => {
-  const justBefore = new Date("2026-12-04T23:59:59Z");
-  const onTheDay = new Date("2026-12-05T00:00:00Z");
+  const justBefore = new Date("2026-12-11T23:59:59Z");
+  const onTheDay = new Date("2026-12-12T00:00:00Z");
 
   it("hides the teaser on production before the teaser date", () => {
-    expect(TEASER_DATE).toBe("2026-12-05");
+    expect(TEASER_DATE).toBe("2026-12-12");
     expect(isTeaserVisible("production", justBefore)).toBe(false);
   });
 
@@ -57,7 +57,7 @@ describe("isTeaserVisible", () => {
   });
 
   it("follows a moved teaser date", () => {
-    expect(isTeaserVisible("production", onTheDay, "2026-12-10")).toBe(false);
+    expect(isTeaserVisible("production", onTheDay, "2026-12-15")).toBe(false);
   });
 });
 

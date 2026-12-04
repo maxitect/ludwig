@@ -179,9 +179,9 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T200](./done/T200-unit-shard-time.md) | Cut the unit job's time, which now sets every CI run's wall time | T198 | | | done |
 | [T201](./done/T201-slow-unit-files.md) | Speed up the slowest non-property unit test files | T200 | | | done |
 | [T220](./done/T220-unwind-layout-test-flake.md) | Make the Reverse Chess unwind layout test reliable under load | — | | | done |
-| [T228](./T228-unwind-layout-test-flake-again.md) | The Reverse Chess unwind layout test still fails under gate load after T220 | — | | | todo |
+| [T228](./done/T228-unwind-layout-test-flake-again.md) | The Reverse Chess unwind layout test still fails under gate load after T220 | — | | | done |
 | [T237](./T237-account-menu-settings-link.md) | A Settings item in the account menu | — | | | todo |
-| [T240](./T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | todo |
+| [T240](./done/T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | done |
 
 ## M6: Radio Times set
 
@@ -295,7 +295,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 |---|---|---|---|---|---|
 | [T205](./done/T205-authored-dailies-plumbing.md) | Authored dailies: a content file can be the daily of a date, hidden until that day | — | ✔ | | done |
 | [T206](./done/T206-mini-crossword-pipeline.md) | Daily Mini crossword: the authoring pipeline and the first 30, for the user to judge | T205 | | ✔ | done |
-| [T207](./T207-mini-crossword-year.md) | Daily Mini crossword: the rest of the year (335 more), in reviewed batches | T206 | | ✔ | todo |
+| [T207](./done/T207-mini-crossword-year.md) | Daily Mini crossword: the rest of the year (335 more), in reviewed batches | T206 | | ✔ | done |
 | [T208](./done/T208-daily-anagrams.md) | Daily anagram: a year of dated anagrams | T205 | | ✔ | done |
 | [T209](./done/T209-daily-chess-problems.md) | Daily chess problem: a year of mates from the Lichess puzzle database | T205 | | | done |
 | [T210](./done/T210-word-ladder-generator-daily.md) | Word ladder generator, and a generated daily word ladder | — | | | done |
@@ -321,13 +321,13 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T225](./done/T225-sheet-preview-fonts.md) | Puzzle previews drawn on the Desk's sheets embed their fonts | — | | | done |
 | [T226](./done/T226-desk-webgl-context-loss.md) | The 3D Desk survives a lost WebGL context, and stops losing it in the user's Firefox | T222 | | ✔ | done |
 | [T227](./done/T227-desk-nameplate-key-and-fit.md) | Desk polish: the name on a nameplate, a real key in the lock, no Locked tag, and the scene fits under the header | T226 | | | done |
-| [T229](./T229-desk-case-file-open-until-solved.md) | A case file stays open until its puzzles are solved: the report unfolds as you crack it, and CLOSED comes last | — | ✔ | | todo |
+| [T229](./done/T229-desk-case-file-open-until-solved.md) | A case file stays open until its puzzles are solved: the report unfolds as you crack it, and CLOSED comes last | — | ✔ | | done |
 | [T230](./T230-desk-heading-selectable-text.md) | The Desk's heading is real text over the scene: selectable and copyable | — | | | todo |
 | [T231](./T231-easel-in-portrait-and-fit.md) | The easel shows wherever the screen is taller than wide, with no banner, a nameplate under the board, and the whole scene on one screen | T230 | | | todo |
 | [T232](./T232-easel-drawers-spike.md) | Spike: the drawers, hidden puzzles, case files and props on the easel | T231 | | | todo |
-| [T233](./T233-christmas-desk-spike.md) | Spike: the Snowed-In Case on the Desk, and a Christmas dressing in season (**report fast: dressing up before 20 December**) | — | | | todo |
+| [T233](./done/T233-christmas-desk-spike.md) | Spike: the Snowed-In Case on the Desk, and a Christmas dressing in season (**report fast: dressing up before 20 December**) | — | | | done |
 | [T234](./T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | todo |
 | [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |
 | [T236](./T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D (zoom in to investigate), starting with Room 12 (**last: only once everything else here is done; never holds up the trail**) | T229–T235 | ✔ | | todo |
-| [T238](./T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | todo |
+| [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
 | [T239](./T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233 | | | todo |

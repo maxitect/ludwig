@@ -84,6 +84,88 @@ The easel replaced the `sm` width switch: the hero is chosen by shape, the easel
 - **The nameplate is a name board.** A walnut board 680 x 110 mm hangs from the ledge across the front legs, its back on the legs where they come furthest forward, with a 500 x 84 mm nickel plate engraved by `drawNameplate` (the desk's engraving, its rule, screws and lettering grown with the plate's height). A plate on the ledge would have covered the bottom row of cards, and at the desk's size (298 x 52 mm) the name was about 4 px tall at 360. The board also does the cross rail's job, so the separate rail at 450 mm went: with both, the rail read as a second dark plank just under the name board.
 - **Landscape phones get the desk.** The desk hero's 22rem floor gave way to the space under the header (`min(max(22rem, 62.5vw), 100svh - --site-header)`), the heading shrinks with the screen's height (`min(2.6vw, 5.5svh)`), and its buttons take 44 px under a coarse pointer at any size. The desk at 844 x 390 keeps every pile, the drawers and Look at the drawers on one screen.
 
+## The easel's drawers (T232)
+
+User question (2026-12-03): with the easel on every portrait screen (T231), tablets included, how do the desk's drawers and bonuses carry over? Until now the easel had none of them, so a player on a phone or a portrait tablet could not reach the hidden puzzles, the case files or the locked drawers, and could not find the note under the calendar pad.
+
+Prototype: `/dev/kitchen-sink`, "Three.js set pieces", `easel-drawers` (`src/app/dev/kitchen-sink/three-spike/`: `easel-drawers.tsx` the page, `plan-chest.tsx` the chest and its interaction, `easel-directions.tsx` the other two directions, `easel-frame.tsx` the easel with a raisable ledge, `easel-drawers-fixture.ts` the data). Choose a direction (`none` is the easel as T231 shipped it), the trail on or off, and "Stage" to fill the screen under the header as the hero does, with the hero's 4rem control band at the foot. The kitchen sink has no session, so the chest is fed `SPIKE_DRAWERS`, a fixed value of `getDeskDrawers`'s shape: the left top drawer opened by the note's key (the key left in its lock) holding the Pawnbroker's Window with one lead solved, Odds and Ends in the left middle drawer, the right top drawer locked at 12 of 20 solves, and the note under the pad. The stills are in `docs/research/easel-drawers/`, made by `.verification/T232/stills.mjs` (not committed) on a development build in headless Chromium at DPR 2.
+
+### Recommendation: a plan chest between the easel's legs
+
+A low walnut plan chest, 620 mm wide, 360 mm tall and 420 mm deep, stands on the floor between the easel's legs, its front just behind the front legs' feet: two banks of three shallow drawers, the desk's two pedestals side by side. Each drawer has a plan chest's nickel label holder, a card in a frame with a lip below it to pull by, its card typed 1 to 6. The two top drawers carry the desk's escutcheon, its keyhole empty while locked and the desk's key left in it once opened (the same parts, exported from `desk-model.tsx`). The calendar pad, with the streak, stands on the chest's top at the front right with the note under it; the Snowed-In Case's file stands on the top behind them, leaning back as it leans on the floor today. It reads as one piece of studio furniture, the easel and the chest it stands over, not as a menu: the drawers are the desk's drawers, in the same walnut, with the same lock and key.
+
+| | Paper | Ink |
+|---|---|---|
+| Plan chest, 390 x 844 | ![](easel-drawers/chest-390-paper.jpg) | ![](easel-drawers/chest-390-ink.jpg) |
+| Plan chest, 768 x 1024 | ![](easel-drawers/chest-768-paper.jpg) | ![](easel-drawers/chest-768-ink.jpg) |
+| Today's easel (T231), 390 x 844 | ![](easel-drawers/none-390-paper.jpg) | ![](easel-drawers/none-390-ink.jpg) |
+| Today's easel (T231), 768 x 1024 | ![](easel-drawers/none-768-paper.jpg) | ![](easel-drawers/none-768-ink.jpg) |
+
+**How it works.** The board hero takes the desk's `drawersReducer` unchanged: its `desk` view is the easel, `drawers` the chest. A press on the chest from the easel lowers the camera to it (8 degrees, framed up to the ledge so the chest sits in the lower half under the name board rather than over an empty floor), the band's group toggles give way to Back to the board, and the page's Your Desk heading fades out as the desk's does while a drawer is open (the board's card titles are behind it there). A press on a drawer opens it: it slides out 300 mm and the camera rises to 56 degrees to look in. A locked drawer rattles (the desk's 400 ms, 6 mm) and the caption over the band gives its message. What lies in a drawer is drawn at 0.72 of the desk's size (an index card and a smaller file, to fit a 245 mm drawer), case files under cards, each offset so it shows an edge to press. A case file opens the desk's `CaseFileDialog`. A hidden puzzle's card is taken into the hand as a board card is (T218's held card, 260 ms to the camera, square to it) with Open and Put back in the band; a press on it opens the puzzle. A press on the pad slides it 130 mm towards the middle and the camera looks down on the top (40 degrees) at the note, which is taken into the hand the same way. Every move is the rig's 700 ms ease.
+
+| | Paper | Ink |
+|---|---|---|
+| The chest, lowered to | ![](easel-drawers/chest-drawers-390-paper.jpg) | ![](easel-drawers/chest-drawers-390-ink.jpg) |
+| A locked drawer tried | ![](easel-drawers/chest-locked-390-paper.jpg) | ![](easel-drawers/chest-locked-390-ink.jpg) |
+| The left top drawer open, its case file | ![](easel-drawers/chest-open-390-paper.jpg) | ![](easel-drawers/chest-open-390-ink.jpg) |
+| The left middle drawer open, a hidden card | ![](easel-drawers/chest-card-390-paper.jpg) | ![](easel-drawers/chest-card-390-ink.jpg) |
+| The hidden card in the hand | ![](easel-drawers/chest-held-390-paper.jpg) | ![](easel-drawers/chest-held-390-ink.jpg) |
+| The pad slid aside, the note | ![](easel-drawers/chest-pad-390-paper.jpg) | ![](easel-drawers/chest-pad-390-ink.jpg) |
+
+**The rules stay one.** The board hero already receives the Desk's whole payload, `drawers` included (`getDeskDrawers`, derived from the player's solves on each read, with `content/desk.ts`'s locks and case files), so the chest needs no new data, no new content and no new derivation: a drawer opened on the desk is open on the easel and the reverse, and a locked one sends no contents to either. Each place maps to one thing:
+
+| Desk place | On the easel |
+|---|---|
+| `left-top` | Left bank, top drawer (card 1), with the lock and, once opened, the key |
+| `left-middle` | Left bank, middle drawer (card 2) |
+| `left-bottom` | Left bank, bottom drawer (card 3) |
+| `right-top` | Right bank, top drawer (card 4), with the lock and, once opened, the key |
+| `right-middle` | Right bank, middle drawer (card 5) |
+| `right-bottom` | Right bank, bottom drawer (card 6) |
+| `under-pad` | Under the calendar pad on the chest's top |
+
+`PLACE_NAMES` stay as they are ("Left top drawer"): the banks are left and right, the drawers top, middle and bottom, so the list's words are true of the chest too.
+
+**Fit: what moves.** T231's rule holds: the easel, the chest and the band fit one screen under the header at 390 x 844 and 768 x 1024 (the stills are the whole stage). To make room:
+
+- **The ledge rises 180 mm** (0.6 to 0.78 m; the front legs and the rear prop grow 180 mm at the top, the feet stay), and the board and the name board go up with it. The name board's foot is then 636 mm off the floor, so the file on the chest top clears it. The framed easel grows from 1.9 to 2.08 m, and on a portrait phone, where the height sets the framing, the easel draws at 1.9 / 2.08 = 0.91 of its size: a card about 96 px wide at 360 x 780 instead of 105, about 114 px at 390 x 844 instead of 124. The cards still read (the stills are at 390).
+- **The Snowed-In Case's file moves** from the floor to the chest top, leaning back 32 degrees, set 100 mm in from the back so its top edge shows a clear gap under the name board (at the back edge the name board hid its top line; 12 mm in, its top touched the board's foot at 390). Its cover reads as before. Its top stops about 150 mm short of the rear leg, which none of the camera's looks can show.
+- **T238's parcels go** at the easel: the floor between the legs is the chest's. The holly on the board's corner carries the season there.
+- **The band** keeps its 4rem: the group toggles at the easel, Back to the board at the chest, Open and Put back with a card in hand. The caption sits on the scene just above the band, as the desk's does.
+
+**Accessibility.** The easel gets the desk's equivalent, not a visible list: the same "In the drawers" `DrawerList` joins the board hero's link lists, invisible until focused like the board's own, and focus drives the camera (a drawer's button lowers it to the chest, Enter opens or tries it, Tab reaches what is inside, and focus on a hidden puzzle's link takes it into the hand, as focus on a card's link takes the card). The status line says what a place holds or what opens it. Where the scene does not show (reduced motion, no WebGL), the shelves already carry the visible drawer list (T219).
+
+**Budget.** Measured in the prototype at 390 x 844 (`gl.info` of the resting frame, shadow pass included; `.verification/T232/budget.txt`):
+
+| | Triangles | Draw calls |
+|---|---|---|
+| Today's easel (T231), trail on | 22,364 | 109 |
+| Plan chest, every drawer's box drawn, trail on | 69,750 | 402 |
+| Plan chest, shut drawers' boxes not drawn, trail on | 49,298 | 272 |
+| Plan chest, shut drawers' boxes not drawn, trail off | 45,272 | 258 |
+| Plan chest, left top drawer open (its view), trail on | 46,796 | 287 |
+| Portfolio, trail on | 30,914 | 178 |
+| Board's back, trail on | 28,102 | 180 |
+
+Drawn whole, the chest adds about 47,000 triangles and 290 draw calls. Most of it is the drawer boxes and their contents, which cannot be seen while shut, so the prototype draws a drawer's box and contents only while it is open or moving: that takes 20,452 triangles and 130 draw calls out, and the chest then adds about 27,000 and 163, well under the desk's own frame (117,150 and 508, T233), which landscape phones already draw. T247 caps the resting frame at 52,000 and 290 and asks for a throttled-phone frame check of the chest's moves. Textures are drawn at load, so nothing more goes over the wire: six label cards at 248 x 88, the case file covers and the note as on the desk, a hidden card at 512 x 384 in the drawer and 1024 x 768 in the hand. Code: the chest, its drawers and its interaction are 10.2 KB minified, 4.1 KB gzipped (esbuild, `three`, React and the house's modules external), under 2 % of a scene chunk (about 240 KB, T233); it belongs in the board's chunk, not a second one.
+
+**Art notes for the build.** The key, at 390, reads as a ring under the escutcheon rather than a key; it is the desk's key at the desk's size, and the chest views are closer than the desk's drawer view, so it should be judged there. The drawer's front hides the near part of what lies in it from the 56 degree look; the contents are set 56 mm back for that. At 390 the open drawer's look leaves the lower third of the screen as bare floor above the caption: the camera only pitches on the centre line, so it cannot close in on one bank, and the frame has to hold the chest's width.
+
+**The Casebook at the easel.** T235 stood the closed Casebook on the floor at the right foot (x = 0.33 m), which with the chest there is in front of the right bank (the chest runs to x = 0.31 m) and would hide drawers 4 to 6 and the right lock. Whether the book goes on the easel at all is the user's call in T248, once T247's direction is confirmed; T250 places it only on a yes, from the easel's constants, clear of the chest, the file and the parcels. The chest leaves two places that could take it: the top's front left, the pad's mirror, where it can lie flat as it does on the desk, and the floor outside the right leg's foot (at 390 x 844 a book there reaches the frame's edge).
+
+### Not recommended
+
+| | Paper | Ink |
+|---|---|---|
+| Portfolio, 390 x 844 | ![](easel-drawers/portfolio-390-paper.jpg) | ![](easel-drawers/portfolio-390-ink.jpg) |
+| Portfolio, 768 x 1024 | ![](easel-drawers/portfolio-768-paper.jpg) | ![](easel-drawers/portfolio-768-ink.jpg) |
+| The board's back, 390 x 844 | ![](easel-drawers/back-390-paper.jpg) | ![](easel-drawers/back-390-ink.jpg) |
+| The board's back, 768 x 1024 | ![](easel-drawers/back-768-paper.jpg) | ![](easel-drawers/back-768-ink.jpg) |
+
+- **A portfolio leaning on the right leg** (grey board, a gusset, tied with red cord, six divider tabs standing out of its top edge, a locked place sealed in red wax on its tab). For: one object, a real thing at an easel, and it keeps the shipped easel. Against: at a size that holds a card it is a 620 x 460 mm slab across the easel's foot, covering the file and half the floor; its tabs are 82 mm wide, about 25 px at 390, too small to press or read; a portfolio has no lock, so the desk's lock and key, the thing the note's hint leads to, become wax seals and the key has nowhere to go; opening it needs a second set piece (the portfolio opened flat on the floor) that the camera has to find. The calendar pad has no surface and stands on the floor.
+- **The board's back** (turn the board round on its ledge; six grey pockets pinned two by three where the cards were, typed with the place's name; a locked place's flap sealed in red wax). For: no new furniture, no change to the framing, pockets as big as cards. Against: it is the "drawers as further boards" idea and it reads as one: a grid of six labelled buttons in place of the cards, a menu with pins in it; turning the board hides every card and needs its own control in the band (Turn the board back), so the drawers and the puzzles can never be seen together; the lock and key, again, become seals. The pad has no surface here either.
+- **The ledge as the desk top** (the pad, the pencil and the Casebook on the ledge, the note under the pad). Not sketched as a direction of its own: the ledge is 75 mm deep and carries the board's foot, so a 110 mm pad on it covers the bottom right card, and it answers only the pad, not the drawers. The chest takes its one useful part, the pad on a surface at the easel.
+
 ## Shipped piece: Desk hero (T162, replaced)
 
 `src/components/desk/desk-scene/`. Server renders the static SVG; after hydration plus 250 ms the client imports `desk-canvas.tsx` (never earlier, never on reduced motion), and swaps SVG for canvas once the first frame is drawn. Arrow keys orbit up to 16 degrees in 4-degree steps; the mouse maps horizontal position to the same orbit, touch drags. The figure has an accessible name and a hidden list of what is on the desk.

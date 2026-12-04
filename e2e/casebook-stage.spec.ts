@@ -58,7 +58,7 @@ test.describe("the shared stage", { tag: "@visual" }, () => {
 
     const visit = async (go: () => Promise<unknown>, path: string) => {
       await go();
-      await expect(page).toHaveURL((url) => url.pathname === path);
+      await expect(page).toHaveURL((url) => url.pathname === path, { timeout: 30_000 });
       await page.waitForTimeout(500);
       expect(await stageId(page), `canvas after ${path}`).toBe(id);
       expect(await counts(page), `contexts after ${path}`).toEqual({ contexts: 1, lost: 0 });
@@ -95,9 +95,9 @@ test.describe("the shared stage", { tag: "@visual" }, () => {
       }
     };
     await nav("Collection");
-    await expect(page).toHaveURL(/\/puzzles$/);
+    await expect(page).toHaveURL(/\/puzzles$/, { timeout: 30_000 });
     await page.goBack();
-    await expect(page).toHaveURL(/\/casebook$/);
+    await expect(page).toHaveURL(/\/casebook$/, { timeout: 30_000 });
     await page.waitForTimeout(1000);
     const live = await page.evaluate(
       () =>

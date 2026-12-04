@@ -81,7 +81,7 @@ function Entry({ label, children }: { label: string; children: ReactNode }) {
 
 /** T234's charts on a page, with their frame taken off: the page is the frame. Axis labels are set at 15 px on the page. */
 const chartClass =
-  "mt-4 [&_section]:gap-2 [&_section]:border-0 [&_section]:p-0 [&_h3]:text-[12px] [&_.text-sm]:text-[15px] [&_ul.grid]:grid-cols-2!";
+  "mt-4 [&_section]:gap-2 [&_section]:border-0 [&_section]:p-0 [&_h3]:text-[12px] [&_.text-sm]:text-[15px] [&_ul.grid]:grid-cols-2! [&_ul.grid]:gap-2 [&_ul.grid_li]:p-2 [&_ul.grid_li_svg]:h-6";
 
 const solvedOn = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/London",

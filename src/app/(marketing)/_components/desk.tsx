@@ -60,6 +60,7 @@ export async function DeskStage() {
       <DeskTitle name={desk.name} />
       <DeskHero desk={layout} season={season} />
       <BoardHero desk={layout} season={season} />
+      <ScenePreviews desk={desk} />
     </div>
   );
 }
@@ -73,7 +74,6 @@ export async function Desk() {
 
   return (
     <>
-      <DrawerPreviews drawers={desk.drawers} />
       <ContinueShelf continuing={desk.continuing} />
       <FavouritesShelf favourites={desk.favourites} />
       <TodayShelf today={desk.today} />
@@ -330,13 +330,23 @@ function DrawersShelf({ drawers }: { drawers: DeskData["drawers"] }) {
   );
 }
 
-/** The loose sheets in the open drawers, rendered for the 3D desk to rasterise (`data-preview`); never displayed. */
-function DrawerPreviews({ drawers }: { drawers: DeskData["drawers"] }) {
-  const sheets = drawers.flatMap((drawer) => (drawer.locked ? [] : drawer.sheets));
-  if (sheets.length === 0) return null;
+/**
+ * Every sheet the scenes draw (the piles' and the open drawers' loose sheets), rendered for them to rasterise
+ * (`data-preview`); never displayed. In the stage, so `/casebook` (which has no shelves) draws the same desk.
+ */
+function ScenePreviews({ desk }: { desk: DeskData }) {
+  const sheets = [
+    ...desk.continuing.map(({ puzzle }) => puzzle),
+    ...desk.today,
+    ...desk.week,
+    ...desk.recommended.picks,
+    ...desk.drawers.flatMap((drawer) => (drawer.locked ? [] : drawer.sheets)),
+  ];
+  const unique = [...new Map(sheets.map((sheet) => [sheet.id, sheet])).values()];
+  if (unique.length === 0) return null;
   return (
     <div hidden>
-      {sheets.map((sheet) => (
+      {unique.map((sheet) => (
         <PuzzleThumbnail key={sheet.id} typeKey={sheet.typeKey} puzzleId={sheet.id} />
       ))}
     </div>

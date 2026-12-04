@@ -25,9 +25,12 @@ type BookStage = {
   setQuads: (quads: BookQuads | null) => void;
   canvas: HTMLCanvasElement | null;
   setCanvas: (canvas: HTMLCanvasElement | null) => void;
-  /** Whether the pages a turn either way needs are painted. */
+  /** The current rest, as the scene and the stop: what a turn and a paint belong to. */
+  restKey: string;
+  /** Whether the pages a turn either way from this rest needs are painted. */
   painted: boolean;
-  setPainted: (painted: boolean) => void;
+  /** Called by the scene with the rest it painted the pages around. */
+  setPaintedFor: (restKey: string) => void;
   motionRef: RefObject<Motion>;
   /** Set by the scene: asks its demand frame loop for a frame. */
   wakeRef: RefObject<() => void>;
@@ -60,19 +63,23 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
   const pagesRef = useRef<(HTMLElement | null)[]>([]);
   const [view, setView] = useState<BookView | null>(null);
   const [at, setAt] = useState(0);
-  const [turning, setTurning] = useState(false);
+  /** The rest a turn started from: a turn belongs to its scene and rest, so a new rest or scene ends it. */
+  const [turnFrom, setTurnFrom] = useState<string | null>(null);
   const [quads, setQuads] = useState<BookQuads | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
-  const [painted, setPainted] = useState(false);
+  const [paintedFor, setPaintedFor] = useState<string | null>(null);
   const motionRef = useRef<Motion>(restMotion(0));
   const wakeRef = useRef<() => void>(() => {});
   const stop = view ? stopOfPage(view, at) : 0;
+  const restKey = `${view}:${stop}`;
+  const turning = turnFrom === restKey;
+  const painted = paintedFor === restKey;
 
   useEffect(() => {
     if (route !== "casebook" || keys.length === 0) return;
     const open = () => {
       setAt(pageOfHash(keys));
-      setTurning(false);
+      setTurnFrom(null);
     };
     const frame = requestAnimationFrame(open);
     window.addEventListener("hashchange", open);
@@ -86,21 +93,31 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
     if (view) motionRef.current = restMotion(stop);
   }, [view, stop]);
 
+  /** Rests the book at a page and names it in the URL, replacing the entry so back still leaves the Casebook. */
+  const rest = useCallback(
+    (page: number) => {
+      setAt(page);
+      setTurnFrom(null);
+      const key = keys[page];
+      if (key) window.history.replaceState(window.history.state, "", `#${key}`);
+    },
+    [keys],
+  );
+
   const go = useCallback(
     (to: number) => {
       if (!view) return;
       const m = motionRef.current;
       if (m.from !== m.to || to < 0 || to >= stopCount(view, keys.length) || to === m.from) return;
-      if (Math.abs(to - m.from) > 1) {
-        setAt(namedPage(view, to, keys.length));
+      if (Math.abs(to - m.from) > 1 || !painted) {
+        rest(namedPage(view, to, keys.length));
         return;
       }
-      if (!painted) return;
       Object.assign(m, { to, q: 0, started: performance.now(), dragging: false, bend: to > m.from ? -0.55 : 0.55, corner: 0.25 });
-      setTurning(true);
+      setTurnFrom(restKey);
       wakeRef.current();
     },
-    [view, keys.length, painted],
+    [view, keys.length, painted, restKey, rest],
   );
 
   const grab = useCallback(
@@ -109,23 +126,18 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
       const m = motionRef.current;
       if (m.from !== m.to || to < 0 || to >= stopCount(view, keys.length)) return false;
       Object.assign(m, { to, q: 0, dragging: true, bend: to > m.from ? -0.55 : 0.55 });
-      setTurning(true);
+      setTurnFrom(restKey);
       wakeRef.current();
       return true;
     },
-    [view, keys.length, painted],
+    [view, keys.length, painted, restKey],
   );
 
   const settle = useCallback(
     (to: number) => {
-      if (!view) return;
-      const page = namedPage(view, to, keys.length);
-      setAt(page);
-      setTurning(false);
-      const key = keys[page];
-      if (key) window.history.replaceState(window.history.state, "", `#${key}`);
+      if (view) rest(namedPage(view, to, keys.length));
     },
-    [view, keys],
+    [view, keys.length, rest],
   );
 
   const value = useMemo(
@@ -143,15 +155,16 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
       setQuads,
       canvas,
       setCanvas,
+      restKey,
       painted,
-      setPainted,
+      setPaintedFor,
       motionRef,
       wakeRef,
       go,
       grab,
       settle,
     }),
-    [route, keys, view, at, stop, turning, quads, canvas, painted, go, grab, settle],
+    [route, keys, view, at, stop, restKey, turning, quads, canvas, painted, go, grab, settle],
   );
   return <BookStageContext value={value}>{children}</BookStageContext>;
 }

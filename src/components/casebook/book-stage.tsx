@@ -161,6 +161,7 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
       data-book-held={held || undefined}
       data-book-stop={held ? stop : undefined}
       data-book-turning={held ? turning : undefined}
+      data-book-painted={held ? stage.painted : undefined}
       role={open ? "region" : undefined}
       aria-label={open ? "The Casebook" : undefined}
       aria-describedby={held ? "casebook-keys" : undefined}

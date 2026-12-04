@@ -15,11 +15,11 @@ export default function DeskLayout({ children }: LayoutProps<"/">) {
     <BookStageProvider>
       <GridPaper className="flex-1 overflow-x-clip has-[.title-sequence]:contents">
         <StageFrame>
-          <Suspense fallback={null}>
+          <Suspense fallback={<span hidden data-footer-pending />}>
             <DeskStage />
           </Suspense>
           {children}
-          <Suspense fallback={null}>
+          <Suspense fallback={<span hidden data-footer-pending />}>
             <CasebookStage />
           </Suspense>
         </StageFrame>

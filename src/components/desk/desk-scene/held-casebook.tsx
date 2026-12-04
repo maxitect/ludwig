@@ -64,7 +64,7 @@ function heldPose(camera: PerspectiveCamera, aspect: number, view: BookView, pos
 
 /** Paints the pages around a rest from their DOM, once the spread has settled and again when a page's DOM changes. */
 function usePageTextures(palette: Palette, scale: number) {
-  const { pagesRef, keys, view, stop, turning, setPainted } = useBookStage();
+  const { pagesRef, keys, view, stop, restKey, turning, setPaintedFor } = useBookStage();
   const gl = useThree((state) => state.gl);
   const [textures, setTextures] = useState<Map<number, CanvasTexture>>(new Map());
   const kept = useRef(textures);
@@ -90,17 +90,22 @@ function usePageTextures(palette: Palette, scale: number) {
     kept.current.forEach((texture) => texture.dispose());
     kept.current = made;
     setTextures(made);
-    setPainted(true);
-  }, [view, stop, keys.length, pagesRef, palette, scale, gl, setPainted]);
+    setPaintedFor(restKey);
+  }, [view, stop, restKey, keys.length, pagesRef, palette, scale, gl, setPaintedFor]);
 
   useEffect(() => {
     if (turning || !view) return;
-    let timer = window.setTimeout(() => void paint(), PAINT_AFTER_MS);
-    const root = pagesRef.current.find(Boolean)?.parentElement?.parentElement;
-    const observer = new MutationObserver(() => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => void paint(), PAINT_AFTER_MS);
-    });
+    let timer = 0;
+    const later = () => {
+      if (timer) return;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        void paint();
+      }, PAINT_AFTER_MS);
+    };
+    later();
+    const root = pagesRef.current.find(Boolean)?.parentElement;
+    const observer = new MutationObserver(later);
     if (root) observer.observe(root, { childList: true, subtree: true });
     return () => {
       window.clearTimeout(timer);

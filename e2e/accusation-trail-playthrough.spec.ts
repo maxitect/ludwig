@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openCaseFile } from "./helpers/case-file";
 import { clickCheck } from "./helpers/solve";
 
 const solved = (page: Page) => expect(page.getByText(/Solved in/).filter({ visible: true })).toBeVisible();
@@ -22,8 +23,9 @@ test("the whole trail, played through the page's links, signed out", async ({
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/snowed-in");
-  await expect(page.getByTestId("case-file").filter({ visible: true })).toHaveCount(0);
+  await expect(facts(page)).toHaveCount(0);
   await expect(page.locator("li[data-state=locked]")).toHaveCount(6);
+  await openCaseFile(page);
 
   // 1 acrostic
   await next(page, "The Guest Register", "/puzzles/acrostic/the-guest-register");

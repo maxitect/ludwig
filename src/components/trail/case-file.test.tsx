@@ -20,6 +20,7 @@ beforeEach(() => {
 
 const slots: TrailSlot[] = [1, 2, 3, 4, 5, 6, 7].map((position) => ({
   position,
+  postmark: `${19 + position} December`,
   released: true,
   id: `id-${position}`,
   title: `Title ${position}`,
@@ -73,10 +74,11 @@ const shown = () =>
   [...document.querySelectorAll("[data-fact]")].map((li) => li.textContent);
 
 describe("the case file", () => {
-  it("shows nothing at all while no step is solved", () => {
+  it("is a blank report while no step is solved: six ruled lines and no fact", () => {
     renderList([]);
-    expect(screen.queryByTestId("case-file")).toBeNull();
-    expect(screen.queryByText("The case file")).toBeNull();
+    expect(screen.getByTestId("case-file")).toBeTruthy();
+    expect(shown()).toEqual([]);
+    expect(screen.getAllByText(/^Step \d: not yet known\.$/)).toHaveLength(6);
   });
 
   it("shows exactly the facts of the solved steps, in step order", () => {
@@ -90,16 +92,18 @@ describe("the case file", () => {
     expect(screen.queryByTestId("case-closed")).toBeNull();
   });
 
-  it("shows no blank line for a step that is not solved", () => {
+  it("leaves the line of a step that is not solved blank", () => {
     renderList([2]);
     expect(shown()).toEqual(["2Step 2: Fact 2."]);
+    expect(screen.getByText("Step 1: not yet known.")).toBeTruthy();
+    expect(screen.queryByText("Step 2: not yet known.")).toBeNull();
   });
 
   it("shows all six facts and the finished state once step 7 is solved", () => {
     renderList([1, 2, 3, 4, 5, 6, 7]);
     expect(shown()).toHaveLength(6);
     expect(screen.getByTestId("case-closed").textContent).toContain(CLOSING);
-    expect(screen.getByTestId("case-stamp").textContent).toBe("Solved.");
+    expect(screen.getByTestId("case-stamp").textContent).toBe("Closed");
     expect(screen.queryByRole("button")).toBeNull();
   });
 

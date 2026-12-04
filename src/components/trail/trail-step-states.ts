@@ -1,8 +1,9 @@
-/** An unreleased slot carries no title, id or link, so none of them reach the client. */
+/** An unreleased slot carries no title, id or link, so none of them reach the client. `postmark` is the step's release day ("20 December"), stamped on its envelope. */
 export type TrailSlot =
-  | { position: number; released: false; opens: string | null }
+  | { position: number; postmark: string; released: false; opens: string | null }
   | {
       position: number;
+      postmark: string;
       released: true;
       id: string;
       title: string;

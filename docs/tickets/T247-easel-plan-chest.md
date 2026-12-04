@@ -38,7 +38,7 @@ T232's spike recommends a low plan chest between the easel's legs as the easel's
 
 - New hidden puzzles, case files or locks (content is unchanged).
 - The desk's out-tray, pencil, pawn and bishop on the easel (T218's "no extras on phones" stands).
-- The Casebook at the easel: T250 places it (T235's spike, T248's sign-off). This ticket leaves room for it and draws nothing there. T235's prototype stands the book on the floor at the right foot (`restPose`, x = 0.33 m, just in front of the feet), which is in front of the chest's right bank (the chest runs to x = 0.31 m, its front at z = 0.075 m) and would hide drawers 4 to 6 and the right lock. The places the chest leaves free are the chest top's front left (the pad's mirror, the book lying flat as it lies on the desk) and the floor outside the right leg's foot (at 390 x 844 a book there reaches the frame's edge); T248 records which, and T250 builds it.
+- The Casebook at the easel: whether it goes on the easel at all, and where, is decided in T248 (the user, once this ticket's direction is confirmed) and built in T250, which places it from the easel's constants clear of the chest, the file and the parcels. The chest leaves room for it or not as the user decides there; this ticket draws nothing for it. (T235's prototype stood it at the right foot, x = 0.33 m, in front of the chest's right bank: that place is not free with the chest.)
 - The parcels at the easel's foot: with the chest there, T238's parcels are not drawn at the easel (this replaces T238 AC2's "the easel shows ... the parcels"); the holly on the board carries the season.
 
 ## Notes

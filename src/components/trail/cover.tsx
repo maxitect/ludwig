@@ -238,9 +238,7 @@ export function CoverTies({ tagName = "For John", tagId }: { tagName?: string; t
         <CrosswordTag name={tagName.toUpperCase()} id={tagId} />
       </g>
       <g transform={`translate(${KNOT.x} ${KNOT.y})`}>
-        <g className="cf-bow">
-          <Bow />
-        </g>
+        <Bow />
       </g>
     </g>
   );

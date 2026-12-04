@@ -112,7 +112,8 @@ function Inside({ notice, stepsLink }: { notice: ReactNode; stepsLink: boolean }
           label="Pick up Exhibit A, the engraving of Room 12"
           title="Exhibit A: Room 12"
           held={
-            <div className="flex flex-col gap-3">
+            <div className="relative flex flex-col gap-3">
+              <PaperClip className="absolute -top-8 left-[14%] z-10 h-20 w-7" />
               <ExhibitPhoto large />
               <p className="m-0 bg-popover p-2 text-sm">
                 Engraving by {credit.artist}, {credit.year},{" "}

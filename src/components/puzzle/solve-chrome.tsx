@@ -26,8 +26,10 @@ import {
 } from "@/config/solve-layout";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
+import { markCaseOpen } from "@/utils/case-file-open";
 import {
   backTarget,
+  CASE_FILE_PATH,
   readLaunchOrigin,
   subscribeLaunchOrigin,
 } from "@/utils/launch-origin";
@@ -210,6 +212,11 @@ function SolveBoard({
     section?.setAttribute("data-solve-mode", "");
     return () => section?.removeAttribute("data-solve-mode");
   }, []);
+  // A player who reaches a step has been into the case file: going back finds it open, with nothing left to untie.
+  const inTrail = Boolean(caseFile);
+  useEffect(() => {
+    if (inTrail) markCaseOpen();
+  }, [inTrail]);
   useEffect(() => {
     let current = true;
     readProgress(puzzleId).then((entry) => {
@@ -253,7 +260,7 @@ function SolveBoard({
     () => null,
   );
   const back = backTarget(
-    caseFile ? null : launchOrigin,
+    caseFile ? CASE_FILE_PATH : launchOrigin,
     typeKey,
     typeName,
     typeNames,
@@ -432,10 +439,11 @@ function SolveBoard({
       >
         <header className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))]">
           <div className="desk:hidden touch:hidden">
-            <BackLink href={back.href} label={back.label} />
+            <BackLink href={back.href} label={back.label} prefetch={caseFile ? false : undefined} />
           </div>
           <Link
             href={back.href}
+            prefetch={caseFile ? false : undefined}
             aria-label={back.label}
             className="hidden size-11 shrink-0 items-center justify-center focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring desk:flex touch:flex"
           >

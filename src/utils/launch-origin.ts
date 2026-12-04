@@ -9,6 +9,9 @@ const hubLabels: Record<string, string> = {
   "/puzzles": "the Collection",
 };
 
+/** Where a trail step's back link always goes, however the step was reached. Never stored as a launch origin. */
+export const CASE_FILE_PATH = "/snowed-in";
+
 const TYPE_PAGE = /^\/puzzles\/[a-z0-9-]+$/;
 const SOLVE_PAGE = /^\/puzzles\/[a-z0-9-]+\/[^/]+$/;
 const PLAY_PAGE = /^\/play(\/|$)/;
@@ -68,7 +71,7 @@ export function readLaunchOrigin(): string | null {
   return path !== null && isLaunchPage(path) ? path : null;
 }
 
-/** Where a solve page's back link goes: the page the puzzle was opened from, else its type page. A type page is linked only for a known type, by its name. */
+/** Where a solve page's back link goes: the page the puzzle was opened from (the case file, for a trail step), else its type page. A type page is linked only for a known type, by its name. */
 export function backTarget(
   origin: string | null,
   typeKey: string,
@@ -77,6 +80,9 @@ export function backTarget(
 ) {
   const own = { href: `/puzzles/${typeKey}`, label: `Back to ${typeName}` };
   if (origin === null) return own;
+  if (origin === CASE_FILE_PATH) {
+    return { href: CASE_FILE_PATH, label: "Back to the case file" };
+  }
   if (Object.hasOwn(hubLabels, origin)) {
     return { href: origin, label: `Back to ${hubLabels[origin]}` };
   }

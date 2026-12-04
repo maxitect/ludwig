@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/utils/cn";
 
-/** Something lying in the case file that can be picked up: pressing it holds it up large over the page. */
+/** Something lying in the case file that can be picked up: pressing it holds it up large over the page. The held view keeps room above it, inside its scroll box, for a pin or clip standing over the top edge. */
 export function PickUp({
   label,
   title,
@@ -41,7 +41,7 @@ export function PickUp({
       <DialogContent
         aria-describedby={undefined}
         className={cn(
-          "cf-held max-h-[calc(100dvh-2rem)] overflow-y-auto border-0 bg-transparent p-0 shadow-none [transform:none] sm:max-w-3xl",
+          "cf-held max-h-[calc(100dvh-2rem)] overflow-y-auto border-0 bg-transparent p-0 pt-8 shadow-none [transform:none] sm:max-w-3xl [&>[data-slot=dialog-close]]:top-11",
           heldClassName,
         )}
       >

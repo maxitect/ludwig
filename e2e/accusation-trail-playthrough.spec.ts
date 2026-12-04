@@ -6,7 +6,7 @@ const solved = (page: Page) => expect(page.getByText(/Solved in/).filter({ visib
 const facts = (page: Page) => page.locator("[data-fact]").filter({ visible: true });
 
 async function next(page: Page, name: string, url: string) {
-  await page.getByRole("link", { name }).click();
+  await page.getByRole("link", { name, exact: true }).click();
   await page.waitForURL(`**${url}`);
   await page.waitForLoadState("networkidle");
 }

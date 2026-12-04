@@ -214,7 +214,7 @@ function Cards({
       group.scale.setScalar(cur.scale);
       const cast = casts.current.get(card);
       if (cast) {
-        const perMetre = (camera.view?.fullHeight ?? state.size.height) / visibleHeight(camera);
+        const perMetre = (camera.view?.enabled ? camera.view.fullHeight : state.size.height) / visibleHeight(camera);
         const offset = HAND.cast / (perMetre * cur.scale);
         cast.position.set(offset, -offset, -0.0012);
         cast.visible = lifted && u === 1;

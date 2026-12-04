@@ -5,7 +5,7 @@ milestone: M12
 epic: E16
 depends_on: [T232]
 migrations: false
-requires_human: true
+requires_human: false
 preview: true
 spec: ["SPEC §6.3", "docs/research/three-js-set-pieces.md"]
 skills: []

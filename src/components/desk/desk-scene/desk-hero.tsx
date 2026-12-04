@@ -221,9 +221,10 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           swipe.current = event.clientX;
         }}
         onPointerUp={(event) => {
-          if (swipe.current === null || hold.pile === null) return;
-          const dx = event.clientX - swipe.current;
+          const from = swipe.current;
           swipe.current = null;
+          if (from === null || hold.pile === null) return;
+          const dx = event.clientX - from;
           if (Math.abs(dx) > SWIPE_PX) sift(dx < 0 ? 1 : -1);
         }}
       >

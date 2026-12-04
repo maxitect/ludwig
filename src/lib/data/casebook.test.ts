@@ -250,7 +250,7 @@ describe("getCasebook", () => {
     await solve(1, await londonDayOffset(0), 7000);
     const casebook = await getCasebook();
     expect(casebook.stats).toMatchObject({ total: 2, currentStreak: 2 });
-    expect(casebook.categories.map(({ solves }) => solves)).toEqual([2]);
+    expect(casebook.categories.map(({ bestDurationMs }) => bestDurationMs)).toEqual([5000]);
     expect(casebook.recent.map(({ puzzleSlug }) => puzzleSlug)).toEqual([
       "t023-1",
       "t023-0",

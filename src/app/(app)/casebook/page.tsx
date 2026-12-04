@@ -88,12 +88,6 @@ async function Casebook() {
                   Category
                 </th>
                 <th scope="col" className="p-3">
-                  Solved
-                </th>
-                <th scope="col" className="p-3">
-                  Median
-                </th>
-                <th scope="col" className="p-3">
                   Best
                 </th>
                 <th scope="col" className="p-3">
@@ -107,10 +101,6 @@ async function Casebook() {
                   <th scope="row" className="p-3 font-bold">
                     {category.name}
                   </th>
-                  <td className="p-3">{category.solves}</td>
-                  <td className="p-3">
-                    {formatDuration(category.medianDurationMs)}
-                  </td>
                   <td className="p-3">
                     {formatDuration(category.bestDurationMs)}
                   </td>

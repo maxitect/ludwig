@@ -32,8 +32,6 @@ export async function getCasebook() {
       .select({
         key: userCategoryStats.categoryKey,
         name: userCategoryStats.categoryName,
-        solves: userCategoryStats.solves,
-        medianDurationMs: userCategoryStats.medianDurationMs,
         bestDurationMs: userCategoryStats.bestDurationMs,
         avgHints: userCategoryStats.avgHints,
       })

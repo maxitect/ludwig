@@ -3,7 +3,7 @@
 import { max } from "d3-array";
 import { scaleSqrt } from "d3-scale";
 import { Badge } from "@/components/ui/badge";
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { formatDuration } from "@/utils/format-duration";
 import { ChartFrame, DataTable, Tip, useIntro, useTip } from "./chart-parts";
 import { plural } from "./chart-model";
@@ -14,7 +14,7 @@ const BOX = 100;
 export function SpeedChart({
   difficulties,
 }: {
-  difficulties: DeskCharts["difficulties"];
+  difficulties: CasebookChartData["difficulties"];
 }) {
   const byLevel = new Map(difficulties.map((row) => [row.difficulty, row]));
   const slowest = max(difficulties, ({ medianDurationMs }) => medianDurationMs) ?? 1;

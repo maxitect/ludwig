@@ -3,6 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Credit, GridPaper, Walker } from "@/components/brand";
+import { CasebookCharts } from "@/components/casebook/casebook-charts";
+import { StatTiles } from "@/components/casebook/stat-tiles";
+import { CHARTS_MIN_SOLVES } from "@/config/casebook";
 import { getCasebook } from "@/lib/data/casebook";
 import { getCurrentUser } from "@/lib/data/user";
 import { formatDuration } from "@/utils/format-duration";
@@ -54,9 +57,23 @@ async function Casebook() {
 
   return (
     <>
-      <section aria-label="Streaks" className="grid gap-4 sm:grid-cols-2">
-        <StreakTile label="Current streak" days={casebook.currentStreak} />
-        <StreakTile label="Longest streak" days={casebook.longestStreak} />
+      <section aria-label="Stats" className="flex flex-col gap-4">
+        <StatTiles
+          stats={casebook.stats}
+          categories={casebook.charts.categories}
+          fastest={casebook.charts.fastest}
+        />
+        {casebook.stats.total < CHARTS_MIN_SOLVES ? (
+          <div className="flex flex-col items-start gap-3">
+            <Walker />
+            <p>Solve a few more and the charts fill in.</p>
+          </div>
+        ) : (
+          <CasebookCharts
+            charts={casebook.charts}
+            currentStreak={casebook.stats.currentStreak}
+          />
+        )}
       </section>
 
       <section className="flex flex-col gap-4">
@@ -69,12 +86,6 @@ async function Casebook() {
               <tr className="border-b-2 border-border">
                 <th scope="col" className="p-3">
                   Category
-                </th>
-                <th scope="col" className="p-3">
-                  Solved
-                </th>
-                <th scope="col" className="p-3">
-                  Median
                 </th>
                 <th scope="col" className="p-3">
                   Best
@@ -90,10 +101,6 @@ async function Casebook() {
                   <th scope="row" className="p-3 font-bold">
                     {category.name}
                   </th>
-                  <td className="p-3">{category.solves}</td>
-                  <td className="p-3">
-                    {formatDuration(category.medianDurationMs)}
-                  </td>
                   <td className="p-3">
                     {formatDuration(category.bestDurationMs)}
                   </td>
@@ -135,18 +142,5 @@ async function Casebook() {
         </ul>
       </section>
     </>
-  );
-}
-
-function StreakTile({ label, days }: { label: string; days: number }) {
-  return (
-    <div className="flex flex-col border-2 border-border bg-background p-4">
-      <span className="font-display text-lg font-light tracking-[0.04em] uppercase">
-        {label}
-      </span>
-      <span className="font-display text-5xl font-bold">
-        {days} {days === 1 ? "day" : "days"}
-      </span>
-    </div>
   );
 }

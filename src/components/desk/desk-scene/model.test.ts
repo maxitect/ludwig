@@ -47,7 +47,7 @@ const input = (overrides: Partial<DeskInput> = {}): DeskInput => ({
       },
     ],
   },
-  stats: { total: 3, thisWeek: 1, currentStreak: 2, longestStreak: 4 },
+  stats: { total: 3, currentStreak: 2 },
   trail: null,
   ...overrides,
 });
@@ -110,7 +110,7 @@ describe("deskLayout", () => {
     expect(deskLayout(input()).tray).toBe(3);
     expect(deskLayout(input()).streak).toBe(2);
     const busy = deskLayout(
-      input({ stats: { total: 400, thisWeek: 0, currentStreak: 0, longestStreak: 0 } }),
+      input({ stats: { total: 400, currentStreak: 0 } }),
     );
     expect(busy.tray).toBe(MAX_SHEETS);
     expect(busy.solved).toBe(400);

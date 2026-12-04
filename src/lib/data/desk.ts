@@ -4,7 +4,6 @@ import { db } from "@/db";
 import { TRAIL_STEPS } from "@/config/trail";
 import { userSolves, userStreaks } from "@/db/schema";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
-import { getDeskCharts } from "@/lib/data/desk-charts";
 import { getDeskDrawers } from "@/lib/data/desk-drawers";
 import { attemptsWithSavedState } from "@/lib/data/saved-state";
 import { getFavouriteShelf } from "@/lib/data/favourites";
@@ -13,7 +12,7 @@ import { getRecommendations } from "@/lib/data/recommendations";
 import { getTrailSteps, isTrailCardOver, isTrailTeaserOpen } from "@/lib/data/trail";
 import { requireUser } from "@/lib/data/user";
 import { getWeeklySchedule } from "@/lib/data/weekly";
-import { londonDate, londonMidnight, londonWeekStart } from "@/utils/london-time";
+import { londonDate, londonWeekStart } from "@/utils/london-time";
 
 const CONTINUE_LIMIT = 8;
 
@@ -43,7 +42,7 @@ export async function getDesk() {
   const today = londonDate(now);
   const weekStart = londonWeekStart(now);
 
-  const [continuing, favourites, todays, weeks, totals, streaks, charts, recommended, drawers, trail] = await Promise.all([
+  const [continuing, favourites, todays, weeks, totals, streaks, recommended, drawers, trail] = await Promise.all([
     db.query.attempts.findMany({
       where: {
         userId,
@@ -82,20 +81,13 @@ export async function getDesk() {
     }),
     getWeeklySchedule(weekStart),
     db
-      .select({
-        total: sql<number>`count(*)::integer`,
-        thisWeek: sql<number>`(count(*) filter (where ${userSolves.completedAt} >= ${londonMidnight(weekStart)}))::integer`,
-      })
+      .select({ total: sql<number>`count(*)::integer` })
       .from(userSolves)
       .where(eq(userSolves.userId, userId)),
     db
-      .select({
-        current: userStreaks.currentStreak,
-        longest: userStreaks.longestStreak,
-      })
+      .select({ current: userStreaks.currentStreak })
       .from(userStreaks)
       .where(eq(userStreaks.userId, userId)),
-    getDeskCharts(userId, today, weekStart),
     getRecommendations(),
     getDeskDrawers(userId),
     getDeskTrail(),
@@ -120,11 +112,8 @@ export async function getDesk() {
     week: pair.map(withSolved),
     stats: {
       total: totals[0]?.total ?? 0,
-      thisWeek: totals[0]?.thisWeek ?? 0,
       currentStreak: streaks[0]?.current ?? 0,
-      longestStreak: streaks[0]?.longest ?? 0,
     },
-    charts,
     recommended,
     drawers,
     trail,

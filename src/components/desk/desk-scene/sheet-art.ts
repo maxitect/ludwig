@@ -450,8 +450,8 @@ export async function drawTag(palette: Palette, faces: Faces, name: string) {
 }
 
 /**
- * The Snowed-In Case's file cover, the page's file (T242) laid on its side: the grey board with its two spine rules,
- * and the typed hotel label (over-line, rule, CASE FILE, the title) set large enough to read on the desk at 1024 and on
+ * The Snowed-In Case's file cover, in the dress of the page's file (T242): the grey board with its two spine rules,
+ * and the typed hotel label (over-line, rule, the title on three lines) set large enough to read on the desk at 1024 and on
  * the easel at 360. Under the title, seven ruled boxes, one per step (a ruled diagonal: not out; empty: out; a red tick:
  * solved) and the state's `line`, or, once closed, the red double-ruled CLOSED stamp. The right of the board is bare,
  * for the cord. Drawn at 640 x 480 units (2 to the millimetre), `scale` times over.
@@ -526,18 +526,18 @@ export async function drawTrailCover(
     return canvas;
   }
   c.save();
-  c.translate(left + span - 112, row + box + 30);
-  c.rotate((-9 * Math.PI) / 180);
+  c.translate(left + span - 118, row + box + 50);
+  c.rotate((-6 * Math.PI) / 180);
   c.strokeStyle = red;
   c.lineWidth = 6;
-  c.strokeRect(-112, -34, 224, 68);
+  c.strokeRect(-112, -31, 224, 62);
   c.lineWidth = 2;
-  c.strokeRect(-103, -25, 206, 50);
+  c.strokeRect(-103, -22, 206, 44);
   c.fillStyle = red;
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.letterSpacing = "4px";
-  c.font = `700 42px ${faces.display}`;
+  c.font = `700 40px ${faces.display}`;
   c.fillText("CLOSED", 2, 3);
   c.restore();
   return canvas;

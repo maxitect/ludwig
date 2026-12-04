@@ -200,7 +200,7 @@ These types come from the Radio Times special (section 1.2.1) and from KrazyDad'
 /reverse-chess             Flagship hub (modes, intro "how it works")
 /gears                     Flagship hub (intro "how it works", daily diagram, curated diagrams, Mode B: Classic Gear Train)
 /this-week                 "Two puzzles a week": the current weekly pair
-/casebook                  Your record (T234): stat tiles (streaks, solved, this week, favourite category, fastest solve), then the charts (T160; from 3 solves, below that a line saying they fill in), then per-category stats, then the latest solves. Each figure shows once
+/casebook                  Your record (T234): stat tiles (streaks, solved, this week, favourite category, fastest solve), then the charts (T160; from 3 solves, below that a line saying they fill in), then a per-category table of best time and average hints (solves and median per category are in the category chart), then the latest solves. Each figure shows once
 /settings                  Display name, theme (paper/ink), notation (algebraic/descriptive)
 /snowed-in                 The Snowed-In Case landing (T187, T179): premise, Room 12 engraving, the seven steps with their states, six suspects and the start date. Public. On production it is 404 until `TEASER_DATE` (`src/config/trail.ts`); previews and development always show it
 /dev/kitchen-sink          Every design-system component in both themes (dev and preview builds only; 404 in production)

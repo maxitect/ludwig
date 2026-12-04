@@ -10,6 +10,7 @@ import type { Palette } from "@/components/three/palette";
 import { CHEST, ChestCarcass, ChestDrawer, chestDrawerAt } from "@/components/three/plan-chest";
 import { paperRamp } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
+import { useShadowDirty } from "@/components/three/shadow-gate";
 import { Block } from "@/components/three/solid";
 import { CalendarPad, CaseFolder, FOLDER, FoundNote, NOTE, TRAIL_FILE } from "./desk-props";
 import { atChest } from "./board-model";
@@ -66,7 +67,8 @@ const NUMERALS = Object.fromEntries(Object.keys(DRAWER_OF).map((place, i) => [pl
 
 /**
  * The chest's art, drawn once per palette: the six label cards, the streak on the pad, the case files' covers, the
- * note and the hidden puzzles' cards. A drawing that fails is thrown to the hero's error boundary.
+ * note and the hidden puzzles' cards, each also at 1024 x 768 for the hand (there are few of them, and drawn here
+ * none is rasterised in the frame it is taken). A drawing that fails is thrown to the hero's error boundary.
  */
 export function useChestArt(drawers: Drawer[], streak: number, palette: Palette, faces: Faces) {
   const [art, setArt] = useState<{ palette: Palette; textures: Map<string, CanvasTexture> } | null>(null);
@@ -101,14 +103,12 @@ export function useChestArt(drawers: Drawer[], streak: number, palette: Palette,
           made.set(caseKey(caseFile.slug), textureOf(await drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })));
         }
         for (const sheet of drawer.sheets) {
-          made.set(
-            findKey(sheet.id),
-            textureOf(
-              drawer.place === "under-pad"
-                ? await drawNote(palette, faces, sheet)
-                : await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }),
-            ),
-          );
+          if (drawer.place === "under-pad") {
+            made.set(findKey(sheet.id), textureOf(await drawNote(palette, faces, sheet)));
+            continue;
+          }
+          made.set(findKey(sheet.id), textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk })));
+          made.set(`held:${findKey(sheet.id)}`, textureOf(await drawSheet(sheet, palette, faces, { scale: 4, weight: 1, title: TITLE.held })));
         }
         if (!live) break;
       }
@@ -189,6 +189,7 @@ function SlidingPad({ palette, page, open, onPress }: { palette: Palette; page?:
   const group = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
   const shown = useRef(open ? 1 : 0);
+  const moved = useShadowDirty();
   useEffect(() => invalidate(), [open, invalidate]);
   useFrame((_, delta) => {
     const node = group.current;
@@ -197,7 +198,10 @@ function SlidingPad({ palette, page, open, onPress }: { palette: Palette; page?:
     const next = shown.current + (target - shown.current) * Math.min(1, Math.min(delta, 1 / 30) * 9);
     shown.current = Math.abs(target - next) < 0.002 ? target : next;
     node.position.x = PAD_AT[0] - PAD_SLIDE * shown.current;
-    if (shown.current !== target) invalidate();
+    if (shown.current !== target) {
+      moved();
+      invalidate();
+    }
   });
   return (
     <group
@@ -222,16 +226,20 @@ const noHit = () => null;
  * A find taken from a drawer or from under the pad, as a board card is taken (T218's held card): it rises from where
  * it lay to the camera, square to it, in 260 ms after a 60 ms lead, and hides where it lay. A press on it opens it.
  */
-function Held({ handRef, held, items, textures, sharp, palette, onOpen }: { handRef: RefObject<Group | null>; held: string | null; items: Items; textures: Map<string, CanvasTexture>; sharp: CanvasTexture | null; palette: Palette; onOpen: (key: string) => void }) {
+function Held({ handRef, held, items, textures, palette, onOpen }: { handRef: RefObject<Group | null>; held: string | null; items: Items; textures: Map<string, CanvasTexture>; palette: Palette; onOpen: (key: string) => void }) {
+  const gl = useThree((state) => state.gl);
+  useEffect(() => textures.forEach((texture, key) => key.startsWith("held:") && gl.initTexture(texture)), [textures, gl]);
   const cast = useRef<Group>(null);
   const poses = useRef({ from: newPose(), to: newPose() });
   const started = useRef(0);
   const shown = useRef<string | null>(null);
   const [aspect, setAspect] = useState(C.height / C.width);
   const invalidate = useThree((state) => state.invalidate);
+  const moved = useShadowDirty();
   useEffect(() => {
     invalidate();
-  }, [held, invalidate]);
+    moved();
+  }, [held, invalidate, moved]);
   useFrame((state) => {
     const node = handRef.current;
     const { from, to } = poses.current;
@@ -266,9 +274,12 @@ function Held({ handRef, held, items, textures, sharp, palette, onOpen }: { hand
       cast.current.position.set(offset, -offset, -0.0012);
       cast.current.visible = u === 1;
     }
-    if (u < 1) state.invalidate();
+    if (u < 1) {
+      moved();
+      state.invalidate();
+    }
   });
-  const texture = sharp ?? (held ? textures.get(held) : undefined);
+  const texture = held ? (textures.get(`held:${held}`) ?? textures.get(held)) : undefined;
   const height = C.width * aspect;
   return (
     <group
@@ -350,7 +361,6 @@ export function EaselChest({
   state,
   held,
   textures,
-  sharp,
   items,
   handRef,
   handlers,
@@ -361,7 +371,6 @@ export function EaselChest({
   state: Drawers;
   held: string | null;
   textures: Map<string, CanvasTexture>;
-  sharp: CanvasTexture | null;
   items: Items;
   /** The find in the hand, for its `held` anchor. */
   handRef: RefObject<Group | null>;
@@ -424,7 +433,7 @@ export function EaselChest({
         )}
         <SlidingPad palette={palette} page={textures.get("pad")} open={state.open === "under-pad"} onPress={() => handlers.onPress("under-pad", false)} />
       </group>
-      <Held handRef={handRef} held={held} items={items} textures={textures} sharp={sharp} palette={palette} onOpen={handlers.onOpenFind} />
+      <Held handRef={handRef} held={held} items={items} textures={textures} palette={palette} onOpen={handlers.onOpenFind} />
     </Kit>
   );
 }

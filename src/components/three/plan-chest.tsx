@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { Board, escutcheonGeometry, Key, KEYHOLE_ROUND, keyholeGeometry, MAX_STEP, PLATE_FACE, RATTLE } from "./desk-model";
 import type { Palette } from "./palette";
 import { Inked, paperRamp, useDisposeAll } from "./props";
+import { useShadowDirty } from "./shadow-gate";
 
 /**
  * The plan chest that stands between the easel's legs, in metres: two banks of three shallow drawers (the desk's two
@@ -111,7 +112,9 @@ function Lock({ palette, keyed, x }: { palette: Palette; keyed: boolean; x: numb
 /**
  * One drawer, inside a `Kit`: front, label holder, lock (on a top drawer), the box behind, and `children` lying in it.
  * Slides and rattles as the desk's do. The box and its contents are drawn only while the drawer is open or moving:
- * shut, none of it can be seen, and drawn it is most of the chest's triangles and draw calls.
+ * shut, none of it can be seen, and drawn it is most of the chest's triangles and draw calls. They are drawn in the
+ * first frame too, before the hero shows the canvas, so their geometry and textures are on the GPU before a drawer
+ * first opens and the open does not stall on the upload.
  */
 export function ChestDrawer({
   at,
@@ -139,6 +142,8 @@ export function ChestDrawer({
   const target = open ? CHEST.open : 0;
   const shown = useRef(target);
   const box = useRef<Group>(null);
+  const warm = useRef(true);
+  const moved = useShadowDirty();
   const rattled = useRef({ count: rattle, at: -Infinity });
   useEffect(() => invalidate(), [target, invalidate]);
   useEffect(() => {
@@ -154,8 +159,15 @@ export function ChestDrawer({
     const t = (performance.now() - rattled.current.at) / 1000 / RATTLE.seconds;
     const shake = t >= 0 && t < 1 ? RATTLE.travel * Math.abs(Math.sin(t * Math.PI * RATTLE.shakes)) * (1 - t) : 0;
     node.position.z = at[2] + shown.current + shake;
-    if (box.current) box.current.visible = shown.current > 0 || target > 0;
-    if (shown.current !== target || shake !== 0) invalidate();
+    if (box.current) box.current.visible = warm.current || shown.current > 0 || target > 0;
+    if (warm.current) {
+      warm.current = false;
+      invalidate();
+    }
+    if (shown.current !== target || shake !== 0) {
+      moved();
+      invalidate();
+    }
   });
   const boxH = FRONT_H - 0.014;
   const boxY = -FRONT_H / 2 + 0.004 + boxH / 2;
@@ -168,7 +180,7 @@ export function ChestDrawer({
         <LabelHolder palette={palette} label={label} />
         {lock && <Lock palette={palette} keyed={lock === "keyed"} x={Math.sign(at[0]) * 0.098} />}
       </group>
-      <group ref={box} visible={open}>
+      <group ref={box}>
         <Board size={[CHEST.side, boxH, LENGTH]} at={[-sideX, boxY, boxZ]} grain="z" crease={false} />
         <Board size={[CHEST.side, boxH, LENGTH]} at={[sideX, boxY, boxZ]} grain="z" crease={false} />
         <Board size={[2 * sideX - CHEST.side, boxH, CHEST.side]} at={[0, boxY, -CHEST.face - LENGTH + CHEST.side / 2]} grain="x" crease={false} />

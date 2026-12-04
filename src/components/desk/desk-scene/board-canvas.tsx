@@ -8,6 +8,7 @@ import { fovOf, FrontalRig } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
 import { paperRamp } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
+import { ShadowGate, useShadowDirty } from "@/components/three/shadow-gate";
 import { KeyLight, Room, useWood } from "@/components/three/room";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
@@ -16,7 +17,6 @@ import { atChest, boardCards, type BoardState } from "./board-model";
 import { EaselChristmas, useChristmasArt } from "./christmas";
 import { TRAIL_FILE, TrailFile } from "./desk-props";
 import { CHEST_FILE, type ChestHandlers, chestAnchors, chestShot, EaselChest, useChestArt } from "./chest";
-import { findOf } from "./drawer-list";
 import { type Desk, type DeskTrail, type Drawers, type Sheet, TRAIL, trailLine } from "./model";
 import { drawLabel, drawNameplate, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
@@ -132,6 +132,7 @@ function Cards({
   handlers: Pick<BoardHandlers, "onTake" | "onOpen">;
 }) {
   const invalidate = useThree((state) => state.invalidate);
+  const moved = useShadowDirty();
   const groups = useRef(new Map<number, Group>());
   const pins = useRef(new Map<number, Group>());
   const casts = useRef(new Map<number, Group>());
@@ -216,7 +217,10 @@ function Cards({
       }
       if (u < 1) moving = true;
     }
-    if (moving) state.invalidate();
+    if (moving) {
+      moved();
+      state.invalidate();
+    }
     anchorsRef.current = anchorsOf(shown, held, groups.current, trail.current, camera);
   });
 
@@ -486,8 +490,7 @@ function Scene({
   const cards = useMemo(() => (group ? boardCards(board) : [0]), [board, group]);
   const sheets = useMemo(() => (group ? cards.map((card) => group.sheets[card]) : []), [group, cards]);
   const pinned = usePinned(sheets, palette, faces);
-  const taken = findOf(desk.drawers, found);
-  const heldSheet = group && board.held !== null ? group.sheets[board.held] : taken && !taken.note ? taken.sheet : null;
+  const heldSheet = group && board.held !== null ? group.sheets[board.held] : null;
   const sharp = useSharp(heldSheet, palette, faces);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const cover = useTrailCover(desk.trail, palette, faces);
@@ -542,7 +545,6 @@ function Scene({
           state={drawers}
           held={found}
           textures={chest}
-          sharp={taken && !taken.note ? sharp : null}
           items={items}
           handRef={hand}
           handlers={handlers}
@@ -574,7 +576,7 @@ function Scene({
         sharp={sharp && board.held !== null ? { card: board.held, texture: sharp } : null}
         handlers={handlers}
       />
-      <Anchors settle={`${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} onAnchors={handlers.onAnchors} />
+      <Anchors settle={`${board.group}:${board.page}:${board.held}:${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} onAnchors={handlers.onAnchors} />
     </>
   );
 }
@@ -622,8 +624,10 @@ export default function BoardCanvas({
       onPointerMissed={() => handlers.onPutBack()}
     >
       <ContextGuard onLost={onFailed} />
-      <FrontalRig shot={shot} duration={LOOK_MS} clear={clear}>
-        <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} />
+      <FrontalRig shot={shot} duration={LOOK_MS} clear={clear} holdZoom>
+        <ShadowGate>
+          <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} />
+        </ShadowGate>
       </FrontalRig>
     </Canvas>
   );

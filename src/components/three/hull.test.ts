@@ -1,0 +1,54 @@
+import { BoxGeometry, LatheGeometry, Matrix3, Vector2, Vector3 } from "three";
+import { describe, expect, it } from "vitest";
+import { hullGeometry } from "./props";
+
+/** The hull as T214 built it, every corner's mitre solved at the given thickness: the cached build must match it to a micron (Float32). */
+function reference(source: BoxGeometry | LatheGeometry, thickness: number, floor?: number) {
+  const geometry = source.index ? source.toNonIndexed() : source.clone();
+  geometry.computeVertexNormals();
+  const position = geometry.getAttribute("position");
+  const normal = geometry.getAttribute("normal");
+  const key = (i: number) => `${Math.round(position.getX(i) * 1e4)},${Math.round(position.getY(i) * 1e4)},${Math.round(position.getZ(i) * 1e4)}`;
+  const faces = new Map<string, Vector3[]>();
+  for (let i = 0; i < position.count; i++) {
+    const n = new Vector3().fromBufferAttribute(normal, i);
+    if (n.lengthSq() < 0.5) continue;
+    const seen = faces.get(key(i)) ?? [];
+    if (!seen.some((other) => other.dot(n) > 0.999)) seen.push(n);
+    faces.set(key(i), seen);
+  }
+  const out: number[] = [];
+  for (let i = 0; i < position.count; i++) {
+    const normals = faces.get(key(i)) ?? [];
+    const m = [0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01];
+    const sum = new Vector3();
+    for (const n of normals) {
+      const v = n.toArray();
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) m[r * 3 + c] += v[r] * v[c];
+      sum.add(n);
+    }
+    const move = sum.multiplyScalar(thickness).applyMatrix3(new Matrix3().fromArray(m).invert()).clampLength(0, thickness * 2.5);
+    const p = new Vector3().fromBufferAttribute(position, i).add(normals.length ? move : new Vector3());
+    if (floor !== undefined) p.y = Math.max(p.y, floor + 0.002);
+    out.push(p.x, p.y, p.z);
+  }
+  return out;
+}
+
+describe("hullGeometry", () => {
+  const box = new BoxGeometry(0.3, 0.02, 0.2);
+  const lathe = new LatheGeometry([new Vector2(0, 0), new Vector2(0.01, 0.002), new Vector2(0.008, 0.02), new Vector2(0, 0.025)], 16);
+
+  it.each([
+    ["a box", box, undefined],
+    ["a box on a floor", box, -0.01],
+    ["a lathe", lathe, undefined],
+  ] as const)("grows %s as the solved mitre does, at every thickness", (_, source, floor) => {
+    for (const thickness of [0.001, 0.0037, 0.002]) {
+      const hull = Array.from(hullGeometry(source, thickness, floor).getAttribute("position").array);
+      const expected = reference(source, thickness, floor);
+      expect(hull).toHaveLength(expected.length);
+      hull.forEach((value, i) => expect(value).toBeCloseTo(expected[i], 6));
+    }
+  });
+});

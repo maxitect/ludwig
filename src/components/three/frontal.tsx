@@ -56,9 +56,22 @@ const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2
 /**
  * Moves the camera to `shot`, easing pitch, lens and framing together over `duration` ms, and publishes pixels per metre.
  * `clear` keeps that many pixels at the canvas's foot out of the framing (controls over the scene stand there): the
- * shot is fitted to the canvas above them, and the view runs on below unframed.
+ * shot is fitted to the canvas above them, and the view runs on below unframed. With `holdZoom`, pixels per metre is
+ * published only once a move ends: each new value rebuilds every outline's hull, which mid-move costs whole frames.
  */
-export function FrontalRig({ shot, duration, clear = 0, children }: { shot: Shot; duration: number; clear?: number; children: ReactNode }) {
+export function FrontalRig({
+  shot,
+  duration,
+  clear = 0,
+  holdZoom = false,
+  children,
+}: {
+  shot: Shot;
+  duration: number;
+  clear?: number;
+  holdZoom?: boolean;
+  children: ReactNode;
+}) {
   const invalidate = useThree((state) => state.invalidate);
   const from = useRef<Shot>(shot);
   const shown = useRef<Shot>(shot);
@@ -97,7 +110,7 @@ export function FrontalRig({ shot, duration, clear = 0, children }: { shot: Shot
     camera.updateProjectionMatrix();
     const perMetre = height / (2 * framed.distance * framed.tan);
     const stepped = 2 ** (Math.round(Math.log2(perMetre) * 12) / 12);
-    setZoom(stepped);
+    if (!holdZoom || u === 1) setZoom(stepped);
     if (u < 1) invalidate();
   });
   return <Zoom value={zoom}>{children}</Zoom>;

@@ -227,6 +227,7 @@ test.describe("the Desk's heading over the drawn scene", { tag: "@visual" }, () 
       await page.keyboard.press("ControlOrMeta+c");
       expect((await page.evaluate(() => navigator.clipboard.readText())).trim().toLowerCase()).toBe("your desk");
       await page.mouse.click(5, 450);
+      await page.evaluate(() => window.getSelection()?.removeAllRanges());
     }
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "paper"));
 

@@ -6,7 +6,7 @@ import { addDays, londonMidnight } from "@/utils/london-time";
 export const AIR_DATE = "2026-12-26";
 
 /** The day the teaser becomes public on production; previews and development always show it. */
-export const TEASER_DATE = "2026-12-12";
+export const TEASER_DATE = "2026-12-05";
 
 export const TRAIL_STEPS = 7;
 

@@ -239,7 +239,7 @@ Plus **This Week**: the `weekly_pairs` seed and the `/this-week` page.
 - **Release.** One step a day, the accusation on the air date. Every date derives from one constant, 26 December 2026 (confirmed, 9pm Boxing Day), changed if the broadcast moves.
 - **Name and route.** The Snowed-In Case, `/snowed-in`, a volume of its own.
 - **Preview.** The landing and steps 1 and 2 on a protected preview, from 2 December.
-- **Teaser.** From 12 December `/snowed-in` is public as a teaser: the premise, the six suspects and the Room 12 engraving, linked from the home page, the Desk and the nav. Anyone can leave an email address, confirmed by double opt-in, for one reminder when the first clue opens; the addresses are deleted 14 days after the air date.
+- **Teaser.** From 5 December `/snowed-in` is public as a teaser: the premise, the six suspects and the Room 12 engraving, linked from the home page, the Desk and the nav. Anyone can leave an email address, confirmed by double opt-in, for one reminder when the first clue opens; the addresses are deleted 14 days after the air date.
 - **Air date.** Agents look for the BBC's announcement at the start and end of every M9 ticket and change the constant themselves (README, M9).
 
 **Exit criteria:** the whole trail can be played signed out on production from step 1's release date, and the accusation opens on the air date.

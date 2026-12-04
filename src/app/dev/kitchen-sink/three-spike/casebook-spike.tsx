@@ -41,11 +41,12 @@ import {
   spineGeometry,
   unprinted,
   updateSpine,
-} from "./casebook-book";
+} from "@/components/three/casebook-book";
 import { CASEBOOK_OWNER } from "./casebook-fixture";
-import { PAGE_PX, PAGES, type PageKey } from "./casebook-pages";
+import { PAGE_PX } from "@/config/casebook";
+import { PAGES, type PageKey } from "./casebook-pages";
 import { Choice } from "./desk-study";
-import { paintPage } from "./paint-page";
+import { paintPage } from "@/components/three/paint-page";
 
 const TOP = PLANES.topY;
 const HALF = DESK.top.width / 2;

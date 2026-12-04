@@ -24,6 +24,7 @@ import {
   trailWords,
 } from "./model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
+import { useBookStage } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<
   typeof import("./desk-canvas").default
@@ -52,6 +53,7 @@ const WHEEL = { travel: 40, rest: 160 } as const;
 export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const inShape = useDeskShape() === "landscape";
+  const casebook = useBookStage().route === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
   const links = useRef(new Map<string, HTMLElement>());
@@ -65,7 +67,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const [hold, dispatch] = useReducer(holdReducer, desk, initialHold);
   const [drawers, act] = useReducer(drawersReducer, initialDrawers);
   const showScene = Scene !== null && !reduceMotion && !failed;
-  const live = showScene && ready;
+  const live = showScene && ready && !casebook;
   const held = hold.pile === null ? null : desk.piles[hold.pile];
   const front = hold.pile === null ? 0 : hold.fronts[hold.pile];
 
@@ -121,12 +123,12 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
     [hold.pile, front],
   );
 
-  /** Turned to portrait, the easel takes over: the pile goes down, and the drawers and any report close. */
+  /** Turned to portrait the easel takes over, and on `/casebook` the book is in hand: the pile goes down, and the drawers and any report close. */
   useEffect(() => {
-    if (inShape) return;
+    if (inShape && !casebook) return;
     dispatch({ type: "putDown" });
     act({ type: "look", view: "desk" });
-  }, [inShape]);
+  }, [inShape, casebook]);
 
   useEffect(() => {
     if (hold.pile === null || !live) return;
@@ -200,6 +202,8 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   return (
     <section
       aria-labelledby="desk-hero-title"
+      aria-hidden={casebook || undefined}
+      inert={casebook}
       className="hidden scene:block"
       data-desk-failed={failed ?? undefined}
     >
@@ -220,7 +224,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
       )}
       <div
         ref={hero}
-        data-desk-scene={live ? "webgl" : "static"}
+        data-desk-scene={showScene && ready ? "webgl" : "static"}
         data-held={held?.key}
         data-view={drawers.view}
         data-open={drawers.open ?? undefined}
@@ -244,7 +248,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           ref={lists}
           className={cn(
             "mx-auto grid h-full max-w-5xl content-center gap-4 px-4 pt-24 pb-4 sm:grid-cols-2 sm:px-8 lg:grid-cols-4",
-            live && "pointer-events-none opacity-0",
+            (live || casebook) && "pointer-events-none opacity-0",
           )}
           onFocus={() => setFocused(true)}
           onBlur={(event) => {
@@ -392,6 +396,8 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
                 onFollow={follow}
                 onHover={setHover}
                 onAnchors={setAnchors}
+                casebook={casebook}
+                ready={ready}
               />
             </SceneBoundary>
           </div>

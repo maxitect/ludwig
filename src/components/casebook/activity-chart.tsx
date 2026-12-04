@@ -13,12 +13,11 @@ import {
 } from "./chart-parts";
 import { heatCells, longDay, plural, shortMonth } from "./chart-model";
 
-const CELL = 16;
-const PITCH = 20;
-const LEFT = 26;
-const TOP = 18;
-const WIDTH = LEFT + HEAT_WEEKS * PITCH;
-const HEIGHT = TOP + 7 * PITCH;
+/** The dashboard's heatmap, and the book page's (T249): smaller cells, so its labels are 15 px on the printed page. */
+const LAYOUTS = {
+  dashboard: { CELL: 16, PITCH: 20, LEFT: 26, TOP: 18, month: 11, text: "text-[10px]" },
+  page: { CELL: 8.6, PITCH: 10.8, LEFT: 40, TOP: 24, month: 15, text: "text-[15px]" },
+} as const;
 const WEEKDAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""];
 
 const inner = scaleLinear().domain([0, 4]).range([0.35, 1]).clamp(true);
@@ -26,10 +25,15 @@ const inner = scaleLinear().domain([0, 4]).range([0.35, 1]).clamp(true);
 export function ActivityChart({
   charts,
   currentStreak,
+  layout = "dashboard",
 }: {
   charts: CasebookChartData;
   currentStreak: number;
+  layout?: keyof typeof LAYOUTS;
 }) {
+  const { CELL, PITCH, LEFT, TOP, month, text } = LAYOUTS[layout];
+  const WIDTH = LEFT + HEAT_WEEKS * PITCH;
+  const HEIGHT = TOP + 7 * PITCH;
   const cells = heatCells(charts, currentStreak);
   const [active, setActive] = useState(cells.length - 1);
   const { frame, tip, show, hide } = useTip();
@@ -66,7 +70,7 @@ export function ActivityChart({
               key={row}
               x={0}
               y={TOP + row * PITCH + CELL - 3}
-              className="fill-muted-foreground font-display text-[10px] font-bold uppercase"
+              className={`fill-muted-foreground font-display ${text} font-bold uppercase`}
             >
               {name}
             </text>
@@ -77,8 +81,8 @@ export function ActivityChart({
               <text
                 key={day}
                 x={LEFT + week * PITCH}
-                y={11}
-                className="fill-muted-foreground font-display text-[10px] font-bold uppercase"
+                y={month}
+                className={`fill-muted-foreground font-display ${text} font-bold uppercase`}
               >
                 {shortMonth(day)}
               </text>

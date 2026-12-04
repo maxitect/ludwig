@@ -12,6 +12,7 @@ import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { boardReducer, initialBoard, pagesOf } from "./board-model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { BLANK, type Desk, TRAIL, trailLine, trailWords } from "./model";
+import { useBookStage } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
 
@@ -44,6 +45,7 @@ const SWIPE_PX = 40;
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const inShape = useDeskShape() === "portrait";
+  const casebook = useBookStage().route === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
@@ -57,7 +59,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const [anchors, setAnchors] = useState("");
   const [board, dispatch] = useReducer(boardReducer, desk, initialBoard);
   const showScene = Scene !== null && !reduceMotion && !failed;
-  const live = showScene && ready;
+  const live = showScene && ready && !casebook;
   const group = desk.piles[board.group];
   const pages = group ? pagesOf(group.sheets.length) : 1;
   const held = group && board.held !== null ? group.sheets[board.held] : null;
@@ -103,10 +105,10 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     dispatch({ type: "putBack" });
   }, [dropEntry]);
 
-  /** Turned to landscape, the desk takes over and the held card goes back. */
+  /** Turned to landscape the desk takes over, and on `/casebook` the book is in hand: the held card goes back. */
   useEffect(() => {
-    if (!inShape) putBack();
-  }, [inShape, putBack]);
+    if (!inShape || casebook) putBack();
+  }, [inShape, casebook, putBack]);
   const show = useCallback(
     (to: number) => {
       dropEntry();
@@ -174,6 +176,8 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   return (
     <section
       aria-labelledby="board-hero-title"
+      aria-hidden={casebook || undefined}
+      inert={casebook}
       className="hidden board:block"
       data-desk-failed={failed ?? undefined}
     >
@@ -194,7 +198,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
       )}
       <div
         ref={hero}
-        data-board-scene={live ? "webgl" : "static"}
+        data-board-scene={showScene && ready ? "webgl" : "static"}
         data-group={group?.key}
         data-held={board.held ?? undefined}
         data-anchors={live ? anchors : undefined}
@@ -216,7 +220,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           ref={lists}
           className={cn(
             "flex h-full flex-col gap-4 overflow-y-auto p-4 pt-14",
-            live && "pointer-events-none opacity-0",
+            (live || casebook) && "pointer-events-none opacity-0",
           )}
           onFocus={() => setFocused(true)}
           onBlur={(event) => {
@@ -316,6 +320,8 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onTrail={() => follow(TRAIL)}
                 onAnchors={setAnchors}
                 clear={clear}
+                casebook={casebook}
+                ready={ready}
               />
             </SceneBoundary>
           </div>

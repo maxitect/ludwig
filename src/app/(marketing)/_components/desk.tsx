@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GridPaper, Walker } from "@/components/brand";
+import { Walker } from "@/components/brand";
 import {
   Card,
   CardContent,
@@ -56,7 +56,7 @@ export async function DeskStage() {
   const season = deskSeason(londonDate(new Date()), env.DESK_SEASON, env.VERCEL_ENV);
 
   return (
-    <div className="group/desk relative mx-auto w-full max-w-5xl px-4 pt-12 sm:px-8 scene:pt-0 board:pt-0">
+    <div className="group/desk relative scene:-mt-12 board:-mt-12 group-data-[stage=casebook]/stage:hidden group-data-[stage=casebook]/stage:book:block">
       <DeskTitle name={desk.name} />
       <DeskHero desk={layout} season={season} />
       <BoardHero desk={layout} season={season} />
@@ -67,12 +67,12 @@ export async function DeskStage() {
 /** A stale session cookie lands here through the proxy rewrite, so it shows the landing instead of redirecting back. */
 export async function Desk() {
   if (!(await getCurrentUser({ disableCookieCache: true }))) {
-    return <TitleSequence />;
+    return <TitleSequence as="div" />;
   }
   const desk = await getDesk();
 
   return (
-    <DeskFrame>
+    <>
       <DrawerPreviews drawers={desk.drawers} />
       <ContinueShelf continuing={desk.continuing} />
       <FavouritesShelf favourites={desk.favourites} />
@@ -81,17 +81,7 @@ export async function Desk() {
       <RecommendedShelf recommended={desk.recommended} />
       <DrawersShelf drawers={desk.drawers} />
       <TrailCard />
-    </DeskFrame>
-  );
-}
-
-export function DeskFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <GridPaper className="flex-1 overflow-x-clip">
-      <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
-        {children}
-      </main>
-    </GridPaper>
+    </>
   );
 }
 
@@ -105,7 +95,7 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
  */
 function DeskTitle({ name }: { name: string }) {
   return (
-    <hgroup className="flex flex-col gap-1 scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:absolute board:top-3 board:left-[max(1rem,env(safe-area-inset-left))] board:z-10 board:w-max board:cursor-text">
+    <hgroup className="flex flex-col gap-1 group-data-[stage=casebook]/stage:hidden scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:absolute board:top-3 board:left-[max(1rem,env(safe-area-inset-left))] board:z-10 board:w-max board:cursor-text">
       <h1 className="font-display text-5xl font-bold tracking-[0.04em] uppercase scene:text-[clamp(1.25rem,min(2.6vw,5.5svh),3rem)] scene:tracking-[0.12em] board:text-base board:leading-7 board:tracking-[0.12em]">
         Your Desk
       </h1>

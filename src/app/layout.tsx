@@ -6,6 +6,7 @@ import { InitScript } from "@/components/shell/init-script";
 import { ServiceWorkerRegistration } from "@/components/shell/service-worker-registration";
 import { themeColors } from "@/config/theme-colors";
 import { env } from "@/env";
+import { caseOpenInitScript } from "@/utils/case-file-open";
 import { reduceMotionInitScript } from "@/utils/reduce-motion";
 import { themeInitScript } from "@/utils/theme";
 import { fontVariables } from "./fonts";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <InitScript html={themeInitScript} />
         <InitScript html={reduceMotionInitScript} />
+        <InitScript html={caseOpenInitScript} />
       </head>
       <body className="group/body flex min-h-dvh flex-col">
         {children}

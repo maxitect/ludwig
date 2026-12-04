@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { DeskSeason } from "@/config/season";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
@@ -30,7 +31,7 @@ const SWIPE_PX = 40;
  * Taking a card adds a history entry, so the system back gesture puts it back. If WebGL fails the hero marks itself
  * failed, with the reason in `data-desk-failed`, and the page's shelves come back.
  */
-export function BoardHero({ desk }: { desk: Desk }) {
+export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const hero = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
@@ -151,6 +152,12 @@ export function BoardHero({ desk }: { desk: Desk }) {
       <h2 id="board-hero-title" className="sr-only">
         On your drawing board
       </h2>
+      {season === "christmas" && (
+        <p className="sr-only">
+          It is Christmas at the easel: a sprig of holly is pinned to the board&apos;s corner and two parcels wrapped in a
+          crossword page stand at its foot.
+        </p>
+      )}
       <div
         ref={hero}
         data-board-scene={live ? "webgl" : "static"}
@@ -245,6 +252,7 @@ export function BoardHero({ desk }: { desk: Desk }) {
             <SceneBoundary onError={sceneFailed}>
               <Scene
                 desk={desk}
+                season={season}
                 board={board}
                 onReady={markReady}
                 onFailed={contextLost}

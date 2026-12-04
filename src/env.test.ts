@@ -90,3 +90,16 @@ describe("TRAIL_AIR_DATE", () => {
     expect(() => parseEnv({ ...validEnv, TRAIL_AIR_DATE: "Boxing Day" })).toThrow(/TRAIL_AIR_DATE/);
   });
 });
+
+describe("DESK_SEASON", () => {
+  it("is optional and treats an empty value as unset", () => {
+    expect(parseEnv(validEnv).DESK_SEASON).toBeUndefined();
+    expect(parseEnv({ ...validEnv, DESK_SEASON: "" }).DESK_SEASON).toBeUndefined();
+  });
+
+  it("accepts christmas and none and rejects anything else", () => {
+    expect(parseEnv({ ...validEnv, DESK_SEASON: "christmas" }).DESK_SEASON).toBe("christmas");
+    expect(parseEnv({ ...validEnv, DESK_SEASON: "none" }).DESK_SEASON).toBe("none");
+    expect(() => parseEnv({ ...validEnv, DESK_SEASON: "easter" })).toThrow(/DESK_SEASON/);
+  });
+});

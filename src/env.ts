@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { deskSeasonSchema } from "@/config/season";
 import { airDateSchema } from "@/config/trail";
 
 const envSchema = z
@@ -22,6 +23,11 @@ const envSchema = z
       .optional()
       .transform((value) => value || undefined)
       .pipe(airDateSchema.optional()),
+    DESK_SEASON: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined)
+      .pipe(deskSeasonSchema.optional()),
     NODE_ENV: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
     VERCEL_URL: z.string().optional(),

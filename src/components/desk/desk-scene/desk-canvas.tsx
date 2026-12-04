@@ -19,7 +19,9 @@ import { KeyLight, Room, useWood } from "@/components/three/room";
 import { textureOf } from "@/components/three/rasterise";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
+import type { DeskSeason } from "@/config/season";
 import { CalendarPad, CaseFolder, Casebook, FOLDER, FoundNote, Nameplate, NAMEPLATE, OutTray, PileTab, TAB } from "./desk-props";
+import { DeskChristmas, useChristmasArt } from "./christmas";
 import { caseKey, findKey } from "./drawer-list";
 import {
   BLANK,
@@ -660,12 +662,13 @@ function Anchors({ piles, items, drawers, onAnchors }: { piles: RefObject<string
   return null;
 }
 
-function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void }) {
+function Scene({ desk, season, hold, drawers, palette, handlers, onReady }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const art = useArt(desk, palette);
+  const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const sharp = useSharp(desk, hold, palette, art?.faces);
   const invalidate = useThree((state) => state.invalidate);
-  const done = Boolean(wood && art);
+  const done = Boolean(wood && art && (season === null || christmas));
   const pileAnchors = useRef("");
   const items = useRef(new Map<string, Group>());
   const { onPress, onHover } = handlers;
@@ -766,6 +769,7 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
         </group>
       )}
       <Nameplate palette={palette} wood={wood} face={textures.get("nameplate")} position={[...DRESSING.nameplate]} />
+      {christmas && <DeskChristmas palette={palette} art={christmas} nameplate={[...DRESSING.nameplate]} plateWidth={NAMEPLATE.width} top={TOP} />}
       <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
       <Scaled by={PROP_UNIT * 0.6} position={[...DRESSING.pawn]}>
         <Pawn palette={palette} position={[0, 0, 0]} />
@@ -792,6 +796,7 @@ function Scene({ desk, hold, drawers, palette, handlers, onReady }: { desk: Desk
 /** The Desk's WebGL scene: T217's desk in its room under the frontal camera, with the player's piles on it. */
 export default function DeskCanvas({
   desk,
+  season,
   hold,
   drawers,
   onReady,
@@ -799,6 +804,7 @@ export default function DeskCanvas({
   ...handlers
 }: Handlers & {
   desk: Desk;
+  season: DeskSeason;
   hold: Hold;
   drawers: Drawers;
   onReady: () => void;
@@ -824,7 +830,7 @@ export default function DeskCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS}>
-        <Scene desk={desk} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} />
+        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} />
       </FrontalRig>
     </Canvas>
   );

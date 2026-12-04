@@ -236,7 +236,7 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     await page.keyboard.press("ArrowRight");
     await expect(region(page)).toHaveAttribute("data-book-stop", "2");
     await settled(page);
-    await expect.poll(() => new URL(page.url()).hash).toBe("#strongest");
+    await expect.poll(() => new URL(page.url()).hash).toBe(isMobile ? "#charts" : "#strongest");
     const hash = new URL(page.url()).hash;
     expect(await page.evaluate(() => history.length)).toBe(length);
     const pagesThere = await shown(page);

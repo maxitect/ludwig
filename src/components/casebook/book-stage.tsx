@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PAGE_PX } from "@/config/casebook";
@@ -50,6 +50,22 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
   const stops = view ? stopCount(view, pages.length) : 0;
 
   useEffect(() => setKeys(keys.split(" ")), [keys, setKeys]);
+
+  /** Focus entering a page off the spread turns the book to it. */
+  const toFocus = useCallback(
+    (target: EventTarget | null) => {
+      if (!held || !view || !(target instanceof Element)) return;
+      const page = target.closest("[data-book-page]");
+      const index = page ? pages.findIndex(({ key }) => key === page.getAttribute("data-book-page")) : -1;
+      if (index >= 0 && !pagesOf(view, stop).includes(index)) go(stopOfPage(view, index));
+    },
+    [held, view, stop, pages, go],
+  );
+
+  /** Focus can move on while a page turns; once the turn settles, the book follows it. */
+  useEffect(() => {
+    if (!turning) toFocus(document.activeElement);
+  }, [turning, stop, toFocus]);
 
   useLayoutEffect(() => {
     const node = region.current;
@@ -175,12 +191,7 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
       onPointerCancel={() => {
         drag.current = null;
       }}
-      onFocus={(event) => {
-        if (!held || !view) return;
-        const page = (event.target as HTMLElement).closest("[data-book-page]");
-        const index = page ? pages.findIndex(({ key }) => key === page.getAttribute("data-book-page")) : -1;
-        if (index >= 0 && !shown.includes(index)) go(stopOfPage(view, index));
-      }}
+      onFocus={(event) => toFocus(event.target)}
       style={held ? box ?? undefined : undefined}
       className={cn(
         "outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",

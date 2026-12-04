@@ -7,6 +7,7 @@ const THREE_MARKER = "THREE.";
 /**
  * Holds the hero in its static state with no WebGL needed: the WebGL 2 probe answers, and the scene's chunk (the one
  * script carrying three.js) is never answered, so the hero keeps the size CSS gives it and never fails.
+ * A chunk held before `load` holds `load` too, so navigations under it wait for DOMContentLoaded only.
  */
 async function holdScene(page: Page) {
   await page.addInitScript(() => {
@@ -17,7 +18,7 @@ async function holdScene(page: Page) {
     } as typeof original;
   });
   await page.route("**/_next/static/**/*.js", async (route) => {
-    const response = await route.fetch();
+    const response = await route.fetch({ maxRetries: 2 });
     if ((await response.text()).includes(THREE_MARKER)) return;
     await route.fulfill({ response });
   });
@@ -25,13 +26,14 @@ async function holdScene(page: Page) {
 
 test.describe("the Desk's hero under the header", () => {
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board");
+  test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
   test("fills the space under the header at desktop sizes, with the one heading over it", async ({ page }) => {
     await holdScene(page);
     await signUp(page, uniqueEmail("desk-layout"), NAME);
     for (const [width, height] of [[1280, 800], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440]]) {
       await page.setViewportSize({ width, height });
-      await page.goto("/");
+      await page.goto("/", { waitUntil: "domcontentloaded" });
       const hero = page.locator("[data-desk-scene]");
       await expect(hero).toBeVisible();
       await expect(page.locator("[data-desk-failed]")).toHaveCount(0);

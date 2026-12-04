@@ -275,6 +275,8 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T188](./done/T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |
 | [T194](./done/T194-trail-theme-pass.md) | Trail theme pass: every word a trail player sees fits the snowed-in hotel and the plot (rota site wording first) | T182, T183, T184 | | | done |
 | [T195](./done/T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | done |
+| [T241](./T241-next-step-link-first-press.md) | The link to the next trail step does nothing on its first press | — | | | todo |
+| [T242](./T242-snowed-in-case-file-page.md) | The `/snowed-in` page becomes a Christmas case file you open and rummage through (three-viewport art review) | — | | | todo |
 
 ## M10: Quick play
 
@@ -330,4 +332,4 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |
 | [T236](./T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D (zoom in to investigate), starting with Room 12 (**last: only once everything else here is done; never holds up the trail**) | T229–T235 | ✔ | | todo |
 | [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
-| [T239](./T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233 | | | todo |
+| [T239](./T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | todo |

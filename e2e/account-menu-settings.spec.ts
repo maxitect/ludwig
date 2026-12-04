@@ -1,18 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
-import { hydrated } from "./helpers/solve";
 
-async function openMenu(page: Page) {
+async function accountTrigger(page: Page) {
   await signUp(page, uniqueEmail("settings-link"), "Menu Tester");
   await page.goto("/puzzles");
-  const account = page.getByRole("button", { name: /Menu Tester/ }).first();
-  await hydrated(account);
-  await account.click();
-  await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+  const trigger = page
+    .locator('button[aria-haspopup="menu"]')
+    .filter({ hasText: "Menu Tester" })
+    .first();
+  await expect(trigger).toBeVisible();
+  return trigger;
 }
 
 test("the account menu opens Settings with a click", async ({ page }) => {
-  await openMenu(page);
+  await (await accountTrigger(page)).click();
   await page.getByRole("menuitem", { name: "Settings" }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(
@@ -21,13 +22,16 @@ test("the account menu opens Settings with a click", async ({ page }) => {
 });
 
 test("the account menu opens Settings from the keyboard", async ({ page }) => {
-  await openMenu(page);
+  const trigger = await accountTrigger(page);
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitemradio", { name: "Paper" })).toBeFocused();
   const settings = page.getByRole("menuitem", { name: "Settings" });
-  for (let i = 0; i < 6; i++) {
-    if (await settings.evaluate((el) => el === document.activeElement)) break;
-    await page.keyboard.press("ArrowDown");
-  }
-  await expect(settings).toBeFocused();
+  await expect(async () => {
+    if (!(await settings.evaluate((el) => el === document.activeElement)))
+      await page.keyboard.press("ArrowDown");
+    await expect(settings).toBeFocused({ timeout: 250 });
+  }).toPass();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole("menu")).toHaveCount(0);

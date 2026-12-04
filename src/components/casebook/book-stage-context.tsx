@@ -1,16 +1,29 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, type ReactNode, type RefObject, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  type RefObject,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { type BookView, type Motion, namedPage, restMotion, stopCount, stopOfPage } from "./book-model";
 
 type Quad = [number, number][];
 /** Where the verso and the recto lie in the scene's canvas, in its CSS px, corners clockwise from the head at the spine side's left. */
 export type BookQuads = { left: Quad; right: Quad };
 
+type Route = "desk" | "casebook";
+
 type BookStage = {
   /** `casebook` on `/casebook`, where the book is open in hand; anywhere else in the stage it is the Desk. */
-  route: "desk" | "casebook";
+  route: Route;
   keys: string[];
   setKeys: (keys: string[]) => void;
   pagesRef: RefObject<(HTMLElement | null)[]>;
@@ -46,8 +59,29 @@ const BookStageContext = createContext<BookStage | null>(null);
 
 export function useBookStage() {
   const stage = use(BookStageContext);
+  const hydrated = useSyncExternalStore(never, () => true, () => false);
   if (!stage) throw new Error("useBookStage needs a BookStageProvider");
-  return stage;
+  return hydrated || !served ? stage : { ...stage, route: served };
+}
+
+const never = () => () => {};
+
+/** The route the server rendered the page for, read back from the frame's `data-stage` when the page first hydrates. */
+let served: Route | null = null;
+
+/**
+ * The route the stage renders, the server's one while a part of it hydrates: a navigation can start before a streamed
+ * part (the Casebook's pages, the Desk's hero) has hydrated, and React does not patch attributes that differ from the
+ * server's while it hydrates, so hydrating with the new route left the Desk's `inert` and `aria-hidden` on the open
+ * book. Once a part has hydrated it follows the pathname, and React patches the difference.
+ */
+function useStageRoute(): Route {
+  const live = usePathname() === "/casebook" ? "casebook" : "desk";
+  const hydrated = useSyncExternalStore(never, () => true, () => false);
+  if (hydrated || typeof document === "undefined") return live;
+  const rendered = document.querySelector("main[data-stage]")?.getAttribute("data-stage");
+  served ??= rendered === "casebook" || rendered === "desk" ? rendered : live;
+  return served;
 }
 
 /** The page a URL hash names, or 0. */
@@ -58,7 +92,7 @@ const pageOfHash = (keys: string[]) => Math.max(0, keys.indexOf(window.location.
  * canvas (through r3f's context bridge) and by the pages laid over it.
  */
 export function BookStageProvider({ children }: { children: ReactNode }) {
-  const route: BookStage["route"] = usePathname() === "/casebook" ? "casebook" : "desk";
+  const route = useStageRoute();
   const [keys, setKeys] = useState<string[]>([]);
   const pagesRef = useRef<(HTMLElement | null)[]>([]);
   const [view, setView] = useState<BookView | null>(null);

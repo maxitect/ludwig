@@ -231,11 +231,13 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     const length = await page.evaluate(() => history.length);
     await region(page).focus();
     await page.keyboard.press("ArrowRight");
+    await expect(region(page)).toHaveAttribute("data-book-stop", "1");
     await settled(page);
     await page.keyboard.press("ArrowRight");
+    await expect(region(page)).toHaveAttribute("data-book-stop", "2");
     await settled(page);
+    await expect.poll(() => new URL(page.url()).hash).toBe("#strongest");
     const hash = new URL(page.url()).hash;
-    expect(hash).not.toBe("");
     expect(await page.evaluate(() => history.length)).toBe(length);
     const pagesThere = await shown(page);
     await page.goBack();

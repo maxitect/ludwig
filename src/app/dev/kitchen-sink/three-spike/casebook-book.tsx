@@ -12,7 +12,6 @@ import {
   BackSide,
   type Group,
   type Mesh,
-  RepeatWrapping,
   Shape,
   SRGBColorSpace,
   type Texture,
@@ -108,17 +107,23 @@ function roundedBack(z: number) {
 }
 
 /**
+ * The page surface as it lies on its block: the gutter curve for `open`, held inside the rounded back while the book is
+ * shut so neither the block nor its print pokes out through the spine.
+ */
+function blockSurface(which: "left" | "right", open: number, steps = 16) {
+  const sign = which === "right" ? 1 : -1;
+  const back = (z: number) => sign * (1 - open) * roundedBack(z);
+  const points = surface(which, open, steps).map(([x, z]): [number, number] => [sign * Math.max(Math.abs(x), Math.abs(back(z))), z]);
+  return { points, back };
+}
+
+/**
  * A text block: the page surface over the board, extruded the page's height. Its spine side follows the rounded back
  * inside the spine while the book is shut and straightens to the gutter as it opens (`open`).
  */
 function blockGeometry(which: "left" | "right", open: number) {
-  const points = surface(which, open);
-  const sign = which === "right" ? 1 : -1;
-  const back = (z: number) => sign * (1 - open) * roundedBack(z);
+  const { points, back } = blockSurface(which, open);
   const [, root] = points[0];
-  points.forEach(([x, z], i) => {
-    points[i] = [sign * Math.max(Math.abs(x), Math.abs(back(z))), z];
-  });
   const shape = new Shape();
   shape.moveTo(back(BOOK.board), BOOK.board);
   shape.lineTo(points.at(-1)![0], BOOK.board);
@@ -138,7 +143,7 @@ function leafLines(which: "left" | "right") {
   const s = SIDES[which];
   const sign = which === "right" ? 1 : -1;
   const lines: number[] = [];
-  const count = Math.max(1, Math.round((s.top - BOOK.board) / 0.0016));
+  const count = Math.max(1, Math.round((s.top - BOOK.board) / 0.004));
   for (let i = 1; i < count; i++) {
     const z = BOOK.board + ((s.top - BOOK.board) * i) / count;
     const x = sign * (s.edge + 0.0002);
@@ -150,9 +155,9 @@ function leafLines(which: "left" | "right") {
   return geometry;
 }
 
-/** A page's printed surface as a ribbon over its block, u from the gutter (recto) or the fore edge (verso). */
-function ribbon(which: "left" | "right") {
-  const points = surface(which, 1, 24);
+/** A page's printed surface as a ribbon over its block at `open`, u from the gutter (recto) or the fore edge (verso). */
+function ribbon(which: "left" | "right", open: number) {
+  const { points } = blockSurface(which, open, 24);
   const lengths = [0];
   for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   const total = lengths.at(-1)!;
@@ -301,20 +306,17 @@ export function drawCoverLabel(palette: Palette, faces: Faces, name: string) {
   return texture(canvas);
 }
 
-/** The headband's silk: alternate blood and paper wraps, as a bound book's are worked. */
+/** The headband's silk: alternate blood and paper wraps around the cord (along its length, the cylinder's v), as a bound book's are worked. */
 export function drawHeadband(palette: Palette) {
   const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 8;
+  canvas.width = 8;
+  canvas.height = 64;
   const c = canvas.getContext("2d")!;
   for (let i = 0; i < 16; i++) {
     c.fillStyle = (i % 2 ? palette.sheet : palette.blood).getStyle();
-    c.fillRect(i * 4, 0, 4, 8);
+    c.fillRect(0, i * 4, 8, 4);
   }
-  const made = texture(canvas);
-  made.wrapS = RepeatWrapping;
-  made.repeat.set(4, 1);
-  return made;
+  return texture(canvas);
 }
 
 function texture(canvas: HTMLCanvasElement) {
@@ -373,7 +375,6 @@ export function CasebookBook({
     () => ({
       board: new RoundedBoxGeometry(BOARD.width, BOARD.height, t, 2, 0.0009),
       lines: { left: leafLines("left"), right: leafLines("right") },
-      ribbon: { left: ribbon("left"), right: ribbon("right") },
       band: new CylinderGeometry(0.0013, 0.0013, 1.6 * h, 16, 1).rotateZ(Math.PI / 2),
       tooling: (() => {
         const inset = 0.009;
@@ -391,9 +392,12 @@ export function CasebookBook({
     }),
     [t, h],
   );
-  useDisposeAll({ board: fixed.board, band: fixed.band, tooling: fixed.tooling, joint: fixed.joint, l: fixed.lines.left, r: fixed.lines.right, rl: fixed.ribbon.left, rr: fixed.ribbon.right });
+  useDisposeAll({ board: fixed.board, band: fixed.band, tooling: fixed.tooling, joint: fixed.joint, l: fixed.lines.left, r: fixed.lines.right });
   const step = Math.round(open * 12) / 12;
-  const blocks = useMemo(() => ({ left: blockGeometry("left", step), right: blockGeometry("right", step) }), [step]);
+  const blocks = useMemo(
+    () => ({ left: blockGeometry("left", step), right: blockGeometry("right", step), printLeft: ribbon("left", step), printRight: ribbon("right", step) }),
+    [step],
+  );
   useDisposeAll(blocks);
   const shade = shadeOf(palette);
   const cloth = { colour: palette.blood, line: palette.line, cast };
@@ -409,10 +413,10 @@ export function CasebookBook({
       <lineSegments geometry={fixed.lines.right}>
         <lineBasicMaterial color={palette.line} />
       </lineSegments>
-      <mesh geometry={fixed.ribbon.right} receiveShadow visible={Boolean(pages.right)}>
+      <mesh geometry={blocks.printRight} receiveShadow visible={Boolean(pages.right)}>
         <meshToonMaterial map={pages.right ?? unprinted()} gradientMap={paperRamp()} />
       </mesh>
-      <mesh geometry={fixed.ribbon.right} position={[0, 0, 0.0001]} receiveShadow renderOrder={2}>
+      <mesh geometry={blocks.printRight} position={[0, 0, 0.0001]} receiveShadow renderOrder={2}>
         <shadowMaterial color={shade.colour} opacity={shade.opacity * 0.7} />
       </mesh>
       <mesh ref={spineHull}>
@@ -427,7 +431,7 @@ export function CasebookBook({
       {open > 0.95 && headband &&
         [-1, 1].map((end) => (
           <mesh key={end} geometry={fixed.band} position={[0, end * (BOOK.height / 2 + 0.0004), BOOK.root - 0.002]}>
-            <meshToonMaterial map={headband} />
+            <meshToonMaterial map={headband} gradientMap={toonGradient()} />
           </mesh>
         ))}
       <group ref={front} position={[0, 0, h]}>
@@ -449,10 +453,10 @@ export function CasebookBook({
           <lineSegments geometry={fixed.lines.left}>
             <lineBasicMaterial color={palette.line} />
           </lineSegments>
-          <mesh geometry={fixed.ribbon.left} receiveShadow visible={Boolean(pages.left)}>
+          <mesh geometry={blocks.printLeft} receiveShadow visible={Boolean(pages.left)}>
             <meshToonMaterial map={pages.left ?? unprinted()} gradientMap={paperRamp()} />
           </mesh>
-          <mesh geometry={fixed.ribbon.left} position={[0, 0, 0.0001]} receiveShadow renderOrder={2}>
+          <mesh geometry={blocks.printLeft} position={[0, 0, 0.0001]} receiveShadow renderOrder={2}>
             <shadowMaterial color={shade.colour} opacity={shade.opacity * 0.7} />
           </mesh>
         </group>

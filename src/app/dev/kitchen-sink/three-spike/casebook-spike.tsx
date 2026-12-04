@@ -371,20 +371,19 @@ function BookRig({
       }}
     >
       <Zoom value={zoom}>
-      <group ref={slide}>
-        <CasebookBook
-          palette={palette}
-          label={art.label}
-          headband={art.headband}
-          open={open}
-          front={front}
-          spine={spine}
-          spineEnds={spineEnds}
-          spineHull={spineHull}
-          pages={statics}
-          cast
-        />
-        {(
+        <group ref={slide}>
+          <CasebookBook
+            palette={palette}
+            label={art.label}
+            headband={art.headband}
+            open={open}
+            front={front}
+            spine={spine}
+            spineEnds={spineEnds}
+            spineHull={spineHull}
+            pages={statics}
+            cast
+          />
           <group visible={leafOn}>
             <mesh geometry={leaf.front} castShadow>
               <meshToonMaterial map={leafPages.front ?? unprinted()} gradientMap={paperRamp()} side={FrontSide} />
@@ -396,9 +395,8 @@ function BookRig({
               <lineBasicMaterial color={palette.line} />
             </lineSegments>
           </group>
-        )}
-        <BookShadowLight />
-      </group>
+          <BookShadowLight />
+        </group>
       </Zoom>
     </group>
   );
@@ -561,17 +559,17 @@ export function CasebookSpike() {
 
   const restart = useCallback(
     (next: "rest" | "held", at?: number) => {
-    setPhase(next);
-    setHandOff(null);
-    setCover(null);
-    setGap("");
-    setDiff("");
-    setQuads(null);
-    const start = at ?? OPENS_AT[view];
-    motion.current = { from: start, to: start, q: 0, started: 0, dragging: false, bend: 0, corner: 0 };
-    setStop(start);
-    setTurning(false);
-    setKey((k) => k + 1);
+      setPhase(next);
+      setHandOff(null);
+      setCover(null);
+      setGap("");
+      setDiff("");
+      setQuads(null);
+      const start = at ?? OPENS_AT[view];
+      motion.current = { from: start, to: start, q: 0, started: 0, dragging: false, bend: 0, corner: 0 };
+      setStop(start);
+      setTurning(false);
+      setKey((k) => k + 1);
     },
     [view],
   );
@@ -784,7 +782,7 @@ export function CasebookSpike() {
         data-paint={paintMs}
         tabIndex={0}
         role="region"
-        aria-label={phaseName === "rest" ? "The Casebook on the desk. Press Enter to open it." : "The Casebook. Left and right arrow keys turn the pages."}
+        aria-label={phaseName === "rest" ? "The Casebook on the desk. Press Enter to open it." : "The Casebook. The arrow keys and Page Up and Page Down turn the pages."}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

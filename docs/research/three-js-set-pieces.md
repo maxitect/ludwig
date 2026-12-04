@@ -166,6 +166,29 @@ Drawn whole, the chest adds about 47,000 triangles and 290 draw calls. Most of i
 - **The board's back** (turn the board round on its ledge; six grey pockets pinned two by three where the cards were, typed with the place's name; a locked place's flap sealed in red wax). For: no new furniture, no change to the framing, pockets as big as cards. Against: it is the "drawers as further boards" idea and it reads as one: a grid of six labelled buttons in place of the cards, a menu with pins in it; turning the board hides every card and needs its own control in the band (Turn the board back), so the drawers and the puzzles can never be seen together; the lock and key, again, become seals. The pad has no surface here either.
 - **The ledge as the desk top** (the pad, the pencil and the Casebook on the ledge, the note under the pad). Not sketched as a direction of its own: the ledge is 75 mm deep and carries the board's foot, so a 110 mm pad on it covers the bottom right card, and it answers only the pad, not the drawers. The chest takes its one useful part, the pad on a surface at the easel.
 
+## Shipped piece: the easel's plan chest (T247)
+
+T232's recommendation, built: the user confirmed the plan chest on T232's preview (2026-12-04). The model (the carcass, the drawers with their label holders, the desk's lock and key) is `src/components/three/plan-chest.tsx`; the dressing and interaction (the pad and the note, what lies in a drawer, the held find, the anchors, the camera's looks) are `src/components/desk/desk-scene/chest.tsx`, mounted by `board-canvas.tsx`. `EASEL` itself took the 180 mm raise (ledge at 780 mm, `EASEL_SHOT` to 2.08 m), so the drawing board, the Christmas sprig and every spike that draws the easel follow it. The kitchen sink's `easel-drawers` prototype and its spec were removed; this section and the stills above keep the record.
+
+What changed from the prototype:
+
+- **The parcels stay** (user, 2026-12-04): on the floor beside the chest, on its left, 20 mm off its end and behind the left leg's foot, placed from `CHEST` (`EASEL_PARCELS` in `christmas.tsx`). The chest's right is kept clear for the Casebook (T250).
+- **One hand.** A find is held with the board card's pose and cast (`hand.ts`, shared by the board's cards and the chest), its sharp 1024 x 768 face drawn with the chest's art at load (there are few), so taking it rasterises nothing.
+- **One publisher for the anchors** (`Anchors` in `board-canvas.tsx`): the board's cards, the file, the chest's places and the held find, published once two frames agree and the loop has been idle 250 ms, cleared on any change of look, group, board or hand. The timer is re-armed by each frame, never cleared on unmount, which was the prototype's strict-mode fix.
+- **Frame cost.** Three changes keep the chest's moves near the board's: the shadow map is redrawn only on frames where something but the camera moved (`ShadowGate`, `src/components/three/shadow-gate.tsx`: the looks at the chest reuse it, 189 draw calls a frame instead of 257); `FrontalRig`'s `holdZoom` publishes the outline zoom only when a move ends; and `hullGeometry` solves each solid's mitre once and rescales it for a new zoom (unit-tested against the old build), so the end-of-move rebuild (a 95 ms task on a 4x-throttled CPU before) is no longer the move's worst frame. A shut drawer's box is drawn in the first frame (before the hero shows the canvas) so its geometry and textures are uploaded before any drawer opens.
+- **Shadows on Ink.** The board on Ink shows the legs and, since the raise, the rear prop behind it as faint dotted lines at the largest portrait sizes (1024 x 1366); the diagonals are on `main` too. Not addressed here.
+
+Measured on production builds (headless Chromium, 390 x 844, Christmas on, trail on; `.verification/T247/`):
+
+| | Triangles | Draw calls |
+|---|---|---|
+| At rest, a new player (left top locked) | 45,246 | 263 |
+| At rest, the key found (left top keyed) | 50,126 | 277 |
+| Left middle drawer open (its view) | 43,786 | 267 |
+| Left top drawer open, its case file (its view) | 49,266 | 289 |
+
+The board's chunk grew from 8,996 to 12,690 bytes gzipped (+3.6 KB); nothing else the portrait Desk loads after hydration changed. On a 4x-throttled CPU the chest's moves hold a 16.7 ms median frame like the board's pick-up, with worst frames of 50 to 83 ms for the looks (the pick-up's 83 to 133 ms, its face's raster); but the scene has 2.5 times the easel's draw calls, and a move of 700 ms on this machine misses a vsync on 40 to 60 % of its frames where `main`'s pick-up misses 23 to 41 % (`e2e/desk-board-chest.spec.ts`, `@perf`). A real mid-range phone has not been measured.
+
 ## Shipped piece: Desk hero (T162, replaced)
 
 `src/components/desk/desk-scene/`. Server renders the static SVG; after hydration plus 250 ms the client imports `desk-canvas.tsx` (never earlier, never on reduced motion), and swaps SVG for canvas once the first frame is drawn. Arrow keys orbit up to 16 degrees in 4-degree steps; the mouse maps horizontal position to the same orbit, touch drags. The figure has an accessible name and a hidden list of what is on the desk.

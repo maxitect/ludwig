@@ -90,8 +90,9 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
  * The page's heading. Over the 3D desk it is set into the top of the scene, and over the easel small at its top left;
  * the name is on the scene's nameplate (kept here for assistive technology), and wherever neither scene draws, the name
  * shows under the heading. While a
- * drawer is slid out the camera frames the desk top where the heading sits, so it steps aside (still in the a11y tree,
- * and no longer catching presses). The box is the text's own, so the canvas around it still takes presses and the
+ * drawer is slid out the camera frames the desk top where the heading sits, and while the easel's camera is at its plan
+ * chest the board's cards are behind it (`data-chest`), so it steps aside (still in the a11y tree, and no longer
+ * catching presses). The box is the text's own, so the canvas around it still takes presses and the
  * heading can be selected and copied like any text.
  */
 function DeskTitle({ name }: { name: string }) {

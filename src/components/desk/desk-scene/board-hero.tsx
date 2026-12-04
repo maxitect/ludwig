@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { DeskSeason } from "@/config/season";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/utils/cn";
+import { useDeskShape } from "@/utils/use-desk-shape";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { boardReducer, initialBoard, pagesOf } from "./board-model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
@@ -33,12 +34,15 @@ const SWIPE_PX = 40;
  */
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
+  const inShape = useDeskShape() === "portrait";
   const hero = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
   const links = useRef(new Map<string, HTMLAnchorElement>());
   const pushed = useRef(false);
   const swipe = useRef<number | null>(null);
-  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || !inShape);
+  const [clear, setClear] = useState(0);
   const [ready, setReady] = useState(false);
   const [focused, setFocused] = useState(false);
   const [anchors, setAnchors] = useState("");
@@ -55,6 +59,14 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     pushed.current = false;
     window.history.back();
     return true;
+  }, []);
+
+  useEffect(() => {
+    const node = band.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setClear(node.offsetHeight));
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -81,6 +93,11 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     dropEntry();
     dispatch({ type: "putBack" });
   }, [dropEntry]);
+
+  /** Turned to landscape, the desk takes over and the held card goes back. */
+  useEffect(() => {
+    if (!inShape) putBack();
+  }, [inShape, putBack]);
   const show = useCallback(
     (to: number) => {
       dropEntry();
@@ -171,7 +188,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
         data-held={board.held ?? undefined}
         data-anchors={live ? anchors : undefined}
         className={cn(
-          "relative ml-[calc(50%-50vw)] h-[max(34rem,calc(100svh-4.5rem))] w-screen touch-pan-y overflow-hidden border-y-2 border-border bg-card text-card-foreground",
+          "relative ml-[calc(50%-50vw)] h-[calc(100svh-var(--site-header))] w-screen touch-pan-y overflow-hidden border-b-2 border-border bg-card text-card-foreground",
           live && focused && "outline-3 -outline-offset-3 outline-ring outline-solid",
         )}
         onPointerDown={(event) => {
@@ -187,7 +204,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
         <div
           ref={lists}
           className={cn(
-            "flex h-full flex-col gap-4 overflow-y-auto p-4",
+            "flex h-full flex-col gap-4 overflow-y-auto p-4 pt-14",
             live && "pointer-events-none opacity-0",
           )}
           onFocus={() => setFocused(true)}
@@ -287,76 +304,81 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onOpen={open}
                 onTrail={() => follow(TRAIL)}
                 onAnchors={setAnchors}
+                clear={clear}
               />
             </SceneBoundary>
           </div>
         )}
-        {live && held && (
-          <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2 px-2">
-            <Button variant="secondary" size="sm" disabled={board.held === 0} onClick={previous}>
-              Previous
-            </Button>
-            <Button variant="secondary" size="sm" onClick={putBack}>
-              Put back
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={board.held === group.sheets.length - 1}
-              onClick={next}
+        {live && !held && pages > 1 && (
+          <>
+            <p className="paper-sheet absolute top-3 right-[max(1rem,env(safe-area-inset-right))] px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase">
+              Board {board.page + 1} of {pages}
+            </p>
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-[max(0.25rem,env(safe-area-inset-left))]"
+              style={{ bottom: clear }}
             >
-              Next
-            </Button>
-          </div>
-        )}
-        {live && !held && desk.piles.length > 0 && (
-          <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-2 px-2">
-            {pages > 1 && (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  aria-label="Previous board"
-                  disabled={board.page === 0}
-                  onClick={() => dispatch({ type: "turn", by: -1 })}
-                >
-                  <ChevronLeft />
-                </Button>
-                <p className="paper-sheet px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase">
-                  Board {board.page + 1} of {pages}
-                </p>
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  aria-label="Next board"
-                  disabled={board.page === pages - 1}
-                  onClick={() => dispatch({ type: "turn", by: 1 })}
-                >
-                  <ChevronRight />
-                </Button>
-              </div>
-            )}
-            {desk.piles.length > 1 && (
-              <ToggleGroup
-                type="single"
-                size="sm"
-                aria-label="Groups on the board"
-                data-board-groups
-                value={String(board.group)}
-                onValueChange={(value) => {
-                  if (value) show(Number(value));
-                }}
-                className="max-w-full overflow-x-auto"
+              <Button
+                variant="secondary"
+                size="icon"
+                aria-label="Previous board"
+                className="pointer-events-auto"
+                disabled={board.page === 0}
+                onClick={() => dispatch({ type: "turn", by: -1 })}
               >
-                {desk.piles.map((pile, g) => (
-                  <ToggleGroupItem key={pile.key} value={String(g)} className="px-2">
-                    {pile.label}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            )}
-          </div>
+                <ChevronLeft />
+              </Button>
+              <Button
+                variant="secondary"
+                size="icon"
+                aria-label="Next board"
+                className="pointer-events-auto"
+                disabled={board.page === pages - 1}
+                onClick={() => dispatch({ type: "turn", by: 1 })}
+              >
+                <ChevronRight />
+              </Button>
+            </div>
+          </>
         )}
+        <div
+          ref={band}
+          data-board-band
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-center justify-center gap-2 px-2 pb-[env(safe-area-inset-bottom)] *:pointer-events-auto"
+        >
+          {live && held && (
+            <>
+              <Button variant="secondary" size="sm" disabled={board.held === 0} onClick={previous}>
+                Previous
+              </Button>
+              <Button variant="secondary" size="sm" onClick={putBack}>
+                Put back
+              </Button>
+              <Button variant="secondary" size="sm" disabled={board.held === group.sheets.length - 1} onClick={next}>
+                Next
+              </Button>
+            </>
+          )}
+          {live && !held && desk.piles.length > 1 && (
+            <ToggleGroup
+              type="single"
+              size="sm"
+              aria-label="Groups on the board"
+              data-board-groups
+              value={String(board.group)}
+              onValueChange={(value) => {
+                if (value) show(Number(value));
+              }}
+              className="max-w-full overflow-x-auto"
+            >
+              {desk.piles.map((pile, g) => (
+                <ToggleGroupItem key={pile.key} value={String(g)} className="shrink px-2 text-center leading-tight whitespace-normal">
+                  {pile.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+        </div>
       </div>
       <p role="status" data-board-status className="sr-only">
         {status}

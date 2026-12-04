@@ -271,6 +271,7 @@ test.describe("the Desk's heading over the drawn scene", { tag: "@visual" }, () 
     await expect(scene).toHaveAttribute("data-open", "left-middle");
     await expect(title.locator("..")).toHaveCSS("opacity", "0");
     expect(await topIsHeading()).toBe(false);
+    await expect(page.locator("[data-desk-note]")).toHaveCSS("cursor", "text");
   });
 });
 

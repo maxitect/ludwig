@@ -1,6 +1,6 @@
 ---
 id: T244
-title: "The case file's cord unties like a real bow: a tail pulled, the loops slipping through the knot, the cord falling away"
+title: "The case file's cord unties like a real bow, and a held card's pin is no longer cut off"
 milestone: M9
 epic: E13
 depends_on: []
@@ -19,9 +19,13 @@ User note (2026-12-04, on the released `trail-preview`): "the animation for how 
 
 Today (T242, `src/components/trail/case-file.css`, "Untying"): the whole bow scales down to a squashed dot (`scale: 0.12 0.3` over 200 ms), then the cord group (`.cf-ties`) slides off to the right as one rigid piece (380 ms). Nothing reads as a bow being untied: the loops don't move, the knot doesn't loosen, the cord never goes slack.
 
+A second user note the same day: pressing a suspect's index card opens it large in a dialog, and its drawing pin is cut off at the top instead of standing out over the dialog's edge. Likely cause: the held dialog in `src/components/trail/pick-up.tsx` has `overflow-y-auto`, which clips the `Pin` drawn at `-top-4` (`trail-teaser.tsx`).
+
 ## Scope
 
 **In**
+
+- **The held card's pin shows whole.** On a picked-up index card (and anything else held in `pick-up.tsx` that carries a pin or clip, such as Exhibit A's paper clip), the pin sits over the card's top edge and outside the dialog, uncut, at every size. A tall card on a short screen still scrolls, without clipping the pin.
 
 - An untie a player recognises at a glance, as a sequence:
   1. One tail is pulled (the press is the pull).
@@ -49,6 +53,8 @@ Today (T242, `src/components/trail/case-file.css`, "Untying"): the whole bow sca
 
 - [ ] **AC1**: The untie shows the five beats in Scope, in order. The bow never just vanishes and the cord never leaves as one rigid piece.
   - _Verify (browser):_ A frame strip and a video at 1440x900 and 390x844, Paper and Ink, attached to the report.
+- [ ] **AC1b**: A held index card's pin, and Exhibit A's clip, show whole over the card's edge.
+  - _Verify (browser):_ Screenshots of each held item at 1440x900 and 390x844, and at 390x600 for a card that scrolls, in Paper and Ink.
 - [ ] **AC2**: Reduced motion, no JavaScript and a same-sitting return show the file open with no animation. A double press mid-untie ends in the open file.
   - _Verify (browser):_ A spec for each case.
 - [ ] **AC3**: Load CLS stays under 0.01, there are no hydration or console errors, and `/snowed-in` still prerenders.

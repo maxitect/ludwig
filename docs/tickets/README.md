@@ -278,7 +278,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T241](./done/T241-next-step-link-first-press.md) | The link to the next trail step does nothing on its first press | — | | | done |
 | [T242](./done/T242-snowed-in-case-file-page.md) | The `/snowed-in` page becomes a Christmas case file you open and rummage through (three-viewport art review) | — | | | done |
 | [T243](./T243-trail-back-link-to-case-file.md) | A trail step's back link returns to the case file, not the puzzle type's page | — | | | todo |
-| [T244](./T244-case-file-untie-animation.md) | The case file's cord unties like a real bow (art review) | — | | | todo |
+| [T244](./T244-case-file-untie-animation.md) | The case file's cord unties like a real bow, and a held card's pin is not cut off (art review) | — | | | todo |
 
 ## M10: Quick play
 

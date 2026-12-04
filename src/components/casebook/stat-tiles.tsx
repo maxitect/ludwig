@@ -81,7 +81,7 @@ export function StatTiles({
         <Count value={stats.thisWeek} className={small} />
       </Tile>
       <Tile label="Favourite category">
-        <dd className="font-display text-2xl leading-tight font-bold uppercase">
+        <dd className="font-display text-xl leading-tight font-bold break-words uppercase sm:text-2xl">
           {favourite ? favourite.name : "None yet"}
           {favourite && (
             <span className="block text-base font-light">

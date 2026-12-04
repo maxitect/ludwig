@@ -180,7 +180,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T201](./done/T201-slow-unit-files.md) | Speed up the slowest non-property unit test files | T200 | | | done |
 | [T220](./done/T220-unwind-layout-test-flake.md) | Make the Reverse Chess unwind layout test reliable under load | — | | | done |
 | [T228](./done/T228-unwind-layout-test-flake-again.md) | The Reverse Chess unwind layout test still fails under gate load after T220 | — | | | done |
-| [T237](./T237-account-menu-settings-link.md) | A Settings item in the account menu | — | | | todo |
+| [T237](./done/T237-account-menu-settings-link.md) | A Settings item in the account menu | — | | | done |
 | [T240](./done/T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | done |
 
 ## M6: Radio Times set
@@ -275,8 +275,8 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T188](./done/T188-trail-reminder-signup.md) | Trail reminder: leave an email address, confirm it, one email when the first clue opens | T187 | ✔ | | done |
 | [T194](./done/T194-trail-theme-pass.md) | Trail theme pass: every word a trail player sees fits the snowed-in hotel and the plot (rota site wording first) | T182, T183, T184 | | | done |
 | [T195](./done/T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | done |
-| [T241](./T241-next-step-link-first-press.md) | The link to the next trail step does nothing on its first press | — | | | todo |
-| [T242](./T242-snowed-in-case-file-page.md) | The `/snowed-in` page becomes a Christmas case file you open and rummage through (three-viewport art review) | — | | | todo |
+| [T241](./done/T241-next-step-link-first-press.md) | The link to the next trail step does nothing on its first press | — | | | done |
+| [T242](./done/T242-snowed-in-case-file-page.md) | The `/snowed-in` page becomes a Christmas case file you open and rummage through (three-viewport art review) | — | | | done |
 
 ## M10: Quick play
 
@@ -324,12 +324,12 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T226](./done/T226-desk-webgl-context-loss.md) | The 3D Desk survives a lost WebGL context, and stops losing it in the user's Firefox | T222 | | ✔ | done |
 | [T227](./done/T227-desk-nameplate-key-and-fit.md) | Desk polish: the name on a nameplate, a real key in the lock, no Locked tag, and the scene fits under the header | T226 | | | done |
 | [T229](./done/T229-desk-case-file-open-until-solved.md) | A case file stays open until its puzzles are solved: the report unfolds as you crack it, and CLOSED comes last | — | ✔ | | done |
-| [T230](./T230-desk-heading-selectable-text.md) | The Desk's heading is real text over the scene: selectable and copyable | — | | | todo |
+| [T230](./done/T230-desk-heading-selectable-text.md) | The Desk's heading is real text over the scene: selectable and copyable | — | | | done |
 | [T231](./T231-easel-in-portrait-and-fit.md) | The easel shows wherever the screen is taller than wide, with no banner, a nameplate under the board, and the whole scene on one screen | T230 | | | todo |
 | [T232](./T232-easel-drawers-spike.md) | Spike: the drawers, hidden puzzles, case files and props on the easel | T231 | | | todo |
 | [T233](./done/T233-christmas-desk-spike.md) | Spike: the Snowed-In Case on the Desk, and a Christmas dressing in season (**report fast: dressing up before 20 December**) | — | | | done |
-| [T234](./T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | todo |
+| [T234](./done/T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | done |
 | [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |
 | [T236](./T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D (zoom in to investigate), starting with Room 12 (**last: only once everything else here is done; never holds up the trail**) | T229–T235 | ✔ | | todo |
 | [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
-| [T239](./T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | todo |
+| [T239](./done/T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | done |

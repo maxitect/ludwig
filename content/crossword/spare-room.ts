@@ -52,7 +52,7 @@ export const content = {
     { direction: "down", row: 2, col: 3, clueText: "Many", segments: [8] },
     { direction: "across", row: 3, col: 7, clueText: "Have to", segments: [4] },
     { direction: "down", row: 3, col: 9, clueText: "Sittings of a court", segments: [8] },
-    { direction: "across", row: 4, col: 1, clueText: "Round object kicked in football", segments: [4] },
+    { direction: "across", row: 4, col: 1, clueText: "Sphere in a match", segments: [4] },
     { direction: "down", row: 4, col: 2, clueText: "Accomplish", segments: [7] },
     { direction: "down", row: 4, col: 4, clueText: "Edge of a cup", segments: [3] },
     { direction: "across", row: 4, col: 6, clueText: "Destiny", segments: [4] },

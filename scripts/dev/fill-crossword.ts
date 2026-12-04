@@ -215,9 +215,14 @@ function fillPattern(white: Pattern, words: ListedWord[], avoid: Set<string>, sa
  * A Mini grid from a seed: the same seed, list and avoid set always give the same grid.
  * `avoid` holds the words the grid must not use.
  */
-export function fillMini(seed: number, words: ListedWord[], avoid: Set<string> = new Set()) {
+export function fillMini(
+  seed: number,
+  words: ListedWord[],
+  avoid: Set<string> = new Set(),
+  attempts = ATTEMPTS,
+) {
   const rng = mulberry32(seed);
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     const white = randomPattern(rng);
     const letters = fillPattern(white, words, avoid, seed);
     if (letters) {
@@ -228,7 +233,7 @@ export function fillMini(seed: number, words: ListedWord[], avoid: Set<string> =
       }));
     }
   }
-  throw new Error(`no fill for seed ${seed} in ${ATTEMPTS} patterns`);
+  throw new Error(`no fill for seed ${seed} in ${attempts} patterns`);
 }
 
 /** The clue slots of a filled grid, in clue order, each with its answer. */

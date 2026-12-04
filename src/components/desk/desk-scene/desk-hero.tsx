@@ -24,7 +24,7 @@ import {
   trailWords,
 } from "./model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
-import { useBookStage } from "@/components/casebook/book-stage-context";
+import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<
   typeof import("./desk-canvas").default
@@ -53,7 +53,7 @@ const WHEEL = { travel: 40, rest: 160 } as const;
 export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const inShape = useDeskShape() === "landscape";
-  const casebook = useBookStage().route === "casebook";
+  const casebook = useStageRouteOf() === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
   const links = useRef(new Map<string, HTMLElement>());

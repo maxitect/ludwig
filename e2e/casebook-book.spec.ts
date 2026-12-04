@@ -306,12 +306,13 @@ test.describe("the Casebook's page turn", { tag: ["@visual", "@perf"] }, () => {
           return store.__frames.slice(1);
         }),
       );
-      await page.waitForTimeout(2500);
+      await expect(region(page)).toHaveAttribute("data-book-painted", "true", { timeout: 30_000 });
+      await page.waitForTimeout(500);
     }
     const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
     const deltas = turns.flat();
     const line = `page turn, 4x CPU, ${deltas.length} frames: median ${median(deltas).toFixed(1)} ms, worst ${Math.max(...deltas).toFixed(1)} ms; ${turns
-      .map((turn, i) => `turn ${i + 1}: median ${median(turn).toFixed(1)}, worst ${Math.max(...turn).toFixed(1)}`)
+      .map((turn, i) => `turn ${i + 1}: median ${median(turn).toFixed(1)}, worst ${Math.max(...turn).toFixed(1)} at ${turn.indexOf(Math.max(...turn))}/${turn.length}`)
       .join("; ")}`;
     console.log(line);
     await info.attach("frame-times", { body: line, contentType: "text/plain" });

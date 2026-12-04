@@ -7,7 +7,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   type CanvasTexture,
-  type DirectionalLight,
+  DirectionalLight,
   FrontSide,
   type Group,
   type Mesh,
@@ -47,6 +47,9 @@ const VERSO_MIDDLE = -(SIDES.left.run + BOOK.flat / 2);
 const centreOf = (view: BookView, stop: number) => (view === "desk" ? 0 : stop % 2 === 0 ? VERSO_MIDDLE : RECTO_MIDDLE);
 /** How long after a spread settles its neighbours are painted: past the charts' draw-in. */
 const PAINT_AFTER_MS = 900;
+
+/** Keeps (or lets update again) the shadow maps of lights that nothing moving shades. */
+const keepShadows = (lights: DirectionalLight[], keep: boolean) => lights.forEach((light) => (light.shadow.autoUpdate = !keep));
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -132,6 +135,7 @@ function BookShadowLight() {
   return (
     <directionalLight
       ref={light}
+      userData={{ book: true }}
       position={[-0.08, 0.16, 0.5]}
       intensity={0.0001}
       castShadow
@@ -159,7 +163,10 @@ export function HeldCasebook({ palette, view, shown }: { palette: Palette; view:
   const reduce = useReduceMotion();
   const invalidate = useThree((state) => state.invalidate);
   const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
   const root = useRef<Group>(null);
+  /** The scene's own shadow-casting lights: a turn moves nothing they shade, so their shadow maps are kept while it runs. */
+  const sceneLights = useRef<DirectionalLight[]>([]);
   const slide = useRef<Group>(null);
   const front = useRef<Group>(null);
   const spineHull = useRef<Mesh>(null);
@@ -205,6 +212,15 @@ export function HeldCasebook({ palette, view, shown }: { palette: Palette; view:
 
   useEffect(() => invalidate(), [textures, warm, kind, shown, invalidate]);
 
+  useEffect(() => {
+    const found: DirectionalLight[] = [];
+    scene.traverse((node) => {
+      if (node instanceof DirectionalLight && node.castShadow && !node.userData.book) found.push(node);
+    });
+    sceneLights.current = found;
+    return () => keepShadows(found, false);
+  }, [scene]);
+
   useFrame((state) => {
     const camera = state.camera as PerspectiveCamera;
     const node = root.current;
@@ -215,6 +231,7 @@ export function HeldCasebook({ palette, view, shown }: { palette: Palette; view:
 
     const m = motionRef.current;
     const moving = m.from !== m.to;
+    keepShadows(sceneLights.current, moving);
     if (moving && !m.dragging) m.q = reduce ? 1 : clamp((performance.now() - m.started) / TURN_MS);
     const k = m.dragging ? m.q : ease(m.q);
     const turn = moving ? turnOf(view, m.from, m.to) : null;
@@ -283,14 +300,18 @@ export function HeldCasebook({ palette, view, shown }: { palette: Palette; view:
   const leafFaces = leafPages(spread);
   const placed = stage.quads !== null;
   const at = view === "desk" ? stage.stop : Math.floor(stage.stop / 2);
+  /** The warm-up frame draws the leaf and both printed surfaces once, in bare paper under the DOM pages. */
+  const warming = warm && painted && kind === "no";
   const statics: PageTextures =
     kind === "leaf"
       ? { left: textures.get(leafFaces.left), right: textures.get(leafFaces.right) }
-      : kind === "no" && placed
-        ? {}
-        : { left: textures.get(2 * at), right: textures.get(2 * at + 1) };
-  const leafOn = kind === "leaf" || (warm && painted);
-  const leafMaps = kind === "leaf" ? { front: textures.get(leafFaces.front), back: textures.get(leafFaces.back) } : { front: textures.get(2 * at + 1), back: undefined };
+      : warming
+        ? { left: unprinted(), right: unprinted() }
+        : kind === "no" && placed
+          ? {}
+          : { left: textures.get(2 * at), right: textures.get(2 * at + 1) };
+  const leafOn = kind === "leaf" || warming;
+  const leafMaps = kind === "leaf" ? { front: textures.get(leafFaces.front), back: textures.get(leafFaces.back) } : { front: undefined, back: undefined };
 
   return (
     <group ref={root}>

@@ -12,7 +12,7 @@ import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { boardReducer, initialBoard, pagesOf } from "./board-model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { BLANK, type Desk, TRAIL, trailLine, trailWords } from "./model";
-import { useBookStage } from "@/components/casebook/book-stage-context";
+import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
 
@@ -45,7 +45,7 @@ const SWIPE_PX = 40;
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const inShape = useDeskShape() === "portrait";
-  const casebook = useBookStage().route === "casebook";
+  const casebook = useStageRouteOf() === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);

@@ -56,6 +56,15 @@ type BookStage = {
 };
 
 const BookStageContext = createContext<BookStage | null>(null);
+/** The route alone, for the parts that only show or hide by it (the heroes, the frame): a turn does not re-render them. */
+const StageRouteContext = createContext<Route>("desk");
+
+/** The stage's route, as `useBookStage().route`, without re-rendering on every turn. */
+export function useStageRouteOf() {
+  const route = use(StageRouteContext);
+  const hydrated = useSyncExternalStore(never, () => true, () => false);
+  return hydrated || !served ? route : served;
+}
 
 export function useBookStage() {
   const stage = use(BookStageContext);
@@ -200,5 +209,9 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
     }),
     [route, keys, view, at, stop, restKey, turning, quads, canvas, painted, go, grab, settle],
   );
-  return <BookStageContext value={value}>{children}</BookStageContext>;
+  return (
+    <StageRouteContext value={route}>
+      <BookStageContext value={value}>{children}</BookStageContext>
+    </StageRouteContext>
+  );
 }

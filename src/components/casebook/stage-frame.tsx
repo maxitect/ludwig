@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useBookStage } from "./book-stage-context";
+import { useStageRouteOf } from "./book-stage-context";
 
 /**
  * The stage's `main`, marked with the route (`data-stage`), so the Desk's and the Casebook's server-rendered parts can
@@ -9,7 +9,7 @@ import { useBookStage } from "./book-stage-context";
  * frame steps aside (`display: contents`) and the landing is its own page.
  */
 export function StageFrame({ children }: { children: ReactNode }) {
-  const { route } = useBookStage();
+  const route = useStageRouteOf();
   return (
     <main
       data-stage={route}

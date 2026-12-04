@@ -36,7 +36,8 @@ const EDGE = 0.14;
  * scene shows (`book:`), the pages of the book in it. On `/casebook` each visible page sits on its quad of the open
  * spread with a `matrix3d`, in a layer above the canvas, and only its opacity changes; it is the region the book turns
  * in, by pointer, touch, keys and the Previous / Next pair. On the Desk's URLs the pages are laid out (so they can be
- * painted) but not shown, inert and out of the accessibility tree.
+ * painted) but not shown, inert and out of the accessibility tree. In Firefox each page carries a no-op `filter`, so
+ * WebRender rasters it flat and then warps it: under a projective `matrix3d` alone it tears the text (T249).
  */
 export function BookStage({ pages }: { pages: { key: string; title: string; node: ReactNode }[] }) {
   const stage = useBookStage();
@@ -208,7 +209,7 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
             stage.pagesRef.current[index] = element;
           }}
           style={pageStyle(index)}
-          className="book:absolute book:top-0 book:left-0 book:origin-top-left book:[filter:contrast(1.0001)] [&_[data-book-page]]:select-text"
+          className="book:absolute book:top-0 book:left-0 book:origin-top-left supports-[-moz-appearance:none]:book:[filter:contrast(1.0001)] [&_[data-book-page]]:select-text"
         >
           {node}
         </div>

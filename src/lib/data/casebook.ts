@@ -1,14 +1,25 @@
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { userCategoryStats, userSolves, userStreaks } from "@/db/schema";
+import { getCasebookCharts } from "@/lib/data/casebook-charts";
 import { requireUser } from "@/lib/data/user";
+import { londonDate, londonMidnight, londonWeekStart } from "@/utils/london-time";
 
 const RECENT_SOLVES = 10;
 
 export async function getCasebook() {
   const { id: userId } = await requireUser();
-  const [streaks, categories, recent] = await Promise.all([
+  const now = new Date();
+  const weekStart = londonWeekStart(now);
+  const [totals, streaks, charts, categories, recent] = await Promise.all([
+    db
+      .select({
+        total: sql<number>`count(*)::integer`,
+        thisWeek: sql<number>`(count(*) filter (where ${userSolves.completedAt} >= ${londonMidnight(weekStart)}))::integer`,
+      })
+      .from(userSolves)
+      .where(eq(userSolves.userId, userId)),
     db
       .select({
         current: userStreaks.currentStreak,
@@ -16,6 +27,7 @@ export async function getCasebook() {
       })
       .from(userStreaks)
       .where(eq(userStreaks.userId, userId)),
+    getCasebookCharts(userId, londonDate(now), weekStart),
     db
       .select({
         key: userCategoryStats.categoryKey,
@@ -45,8 +57,13 @@ export async function getCasebook() {
       .limit(RECENT_SOLVES),
   ]);
   return {
-    currentStreak: streaks[0]?.current ?? 0,
-    longestStreak: streaks[0]?.longest ?? 0,
+    stats: {
+      total: totals[0]?.total ?? 0,
+      thisWeek: totals[0]?.thisWeek ?? 0,
+      currentStreak: streaks[0]?.current ?? 0,
+      longestStreak: streaks[0]?.longest ?? 0,
+    },
+    charts,
     categories,
     recent,
   };

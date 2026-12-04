@@ -234,19 +234,22 @@ describe("getCasebook", () => {
   });
 
   it("is empty for a user without solves", async () => {
-    expect(await getCasebook()).toEqual({
+    const casebook = await getCasebook();
+    expect(casebook.stats).toEqual({
+      total: 0,
+      thisWeek: 0,
       currentStreak: 0,
       longestStreak: 0,
-      categories: [],
-      recent: [],
     });
+    expect(casebook.categories).toEqual([]);
+    expect(casebook.recent).toEqual([]);
   });
 
   it("returns streaks, category stats and the latest solves first", async () => {
     await solve(0, await londonDayOffset(-1), 5000);
     await solve(1, await londonDayOffset(0), 7000);
     const casebook = await getCasebook();
-    expect(casebook.currentStreak).toBe(2);
+    expect(casebook.stats).toMatchObject({ total: 2, currentStreak: 2 });
     expect(casebook.categories.map(({ solves }) => solves)).toEqual([2]);
     expect(casebook.recent.map(({ puzzleSlug }) => puzzleSlug)).toEqual([
       "t023-1",

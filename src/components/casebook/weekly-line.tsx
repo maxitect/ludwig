@@ -4,7 +4,7 @@ import { max } from "d3-array";
 import { scaleLinear } from "d3-scale";
 import { curveStepAfter, line } from "d3-shape";
 import { useState } from "react";
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { ChartFrame, DataTable, Tip, useIntro, useTip } from "./chart-parts";
 import { cumulativeWeeks, longDay, plural } from "./chart-model";
 
@@ -12,7 +12,7 @@ const WIDTH = 560;
 const HEIGHT = 200;
 const PAD = { top: 12, right: 12, bottom: 34, left: 34 };
 
-export function WeeklyLine({ charts }: { charts: DeskCharts }) {
+export function WeeklyLine({ charts }: { charts: CasebookChartData }) {
   const points = cumulativeWeeks(charts);
   const pairWeeks = new Set(charts.pairWeeks);
   const [index, setIndex] = useState<number | null>(null);

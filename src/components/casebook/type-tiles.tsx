@@ -4,7 +4,7 @@ import { useState } from "react";
 import { max } from "d3-array";
 import { scaleLinear } from "d3-scale";
 import { Button } from "@/components/ui/button";
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { SPARK_SOLVES } from "@/config/desk";
 import { formatDuration } from "@/utils/format-duration";
 import { ChartFrame, DataTable, Tip, useIntro, useTip } from "./chart-parts";
@@ -19,7 +19,7 @@ export function TypeTiles({
   types,
   categoryName,
 }: {
-  types: DeskCharts["types"];
+  types: CasebookChartData["types"];
   categoryName: string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -67,7 +67,7 @@ export function TypeTiles({
   );
 }
 
-function TypeTile({ type }: { type: DeskCharts["types"][number] }) {
+function TypeTile({ type }: { type: CasebookChartData["types"][number] }) {
   const intro = useIntro<SVGSVGElement>();
   const { frame, tip, show, hide } = useTip<HTMLLIElement>();
   const slowest = max(type.recent) ?? 1;

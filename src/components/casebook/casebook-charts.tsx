@@ -12,7 +12,7 @@ const ChartsView = dynamic(() => import("./charts-view"), {
   ),
 });
 
-/** The only door to D3: the charts load in their own chunk, after the Desk's shelves. */
-export function DeskCharts(props: React.ComponentProps<typeof ChartsView>) {
+/** The only door to D3: the charts load in their own chunk, after the Casebook's tiles. */
+export function CasebookCharts(props: React.ComponentProps<typeof ChartsView>) {
   return <ChartsView {...props} />;
 }

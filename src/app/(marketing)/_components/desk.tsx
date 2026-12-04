@@ -18,12 +18,9 @@ import {
 } from "@/components/puzzle/puzzle-card";
 import { PuzzleThumbnail, TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { DrawerShelfList } from "@/components/desk/desk-scene/drawer-list";
-import { DeskCharts } from "@/components/desk/desk-charts";
 import { BoardHero } from "@/components/desk/desk-scene/board-hero";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
 import { deskLayout } from "@/components/desk/desk-scene/model";
-import { StatTiles } from "@/components/desk/stat-tiles";
-import { CHARTS_MIN_SOLVES } from "@/config/desk";
 import { deskSeason } from "@/config/season";
 import { env } from "@/env";
 import { getDesk } from "@/lib/data/desk";
@@ -75,7 +72,6 @@ export async function Desk() {
       <RecommendedShelf recommended={desk.recommended} />
       <DrawersShelf drawers={desk.drawers} />
       <TrailCard />
-      <Stats stats={desk.stats} charts={desk.charts} />
     </DeskFrame>
   );
 }
@@ -320,38 +316,6 @@ function RecommendedShelf({
           </li>
         ))}
       </ul>
-    </Shelf>
-  );
-}
-
-function Stats({
-  stats,
-  charts,
-}: {
-  stats: DeskData["stats"];
-  charts: DeskData["charts"];
-}) {
-  return (
-    <Shelf id="stats" title="Your stats">
-      <StatTiles
-        stats={stats}
-        categories={charts.categories}
-        fastest={charts.fastest}
-      />
-      {stats.total < CHARTS_MIN_SOLVES ? (
-        <div className="flex flex-col items-start gap-3">
-          <Walker />
-          <p>Solve a few more and the charts fill in.</p>
-        </div>
-      ) : (
-        <DeskCharts charts={charts} currentStreak={stats.currentStreak} />
-      )}
-      <Link
-        href="/casebook"
-        className="w-fit font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        Open the Casebook
-      </Link>
     </Shelf>
   );
 }

@@ -1,5 +1,5 @@
 import { HEAT_WEEKS } from "@/config/desk";
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { addDays, daysSinceEpoch } from "@/utils/london-time";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
@@ -30,7 +30,7 @@ export type HeatCell = {
 };
 
 /** One cell per London day from the first Monday on screen up to today; days after today are not drawn. */
-export function heatCells(charts: DeskCharts, currentStreak: number): HeatCell[] {
+export function heatCells(charts: CasebookChartData, currentStreak: number): HeatCell[] {
   const solves = new Map(charts.days.map(({ day, solves }) => [day, solves]));
   const lastDay = charts.days.at(-1)?.day;
   const streakStart =
@@ -59,7 +59,7 @@ export function heatCells(charts: DeskCharts, currentStreak: number): HeatCell[]
 export type WeekPoint = { week: string; solves: number; total: number };
 
 /** Cumulative solves at the end of each of the last weeks, starting from everything solved before the first. */
-export function cumulativeWeeks(charts: DeskCharts): WeekPoint[] {
+export function cumulativeWeeks(charts: CasebookChartData): WeekPoint[] {
   const bySolves = new Map(
     charts.weeks.map(({ week, solves }) => [week, solves]),
   );

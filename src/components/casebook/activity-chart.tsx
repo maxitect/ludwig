@@ -3,7 +3,7 @@
 import { scaleLinear } from "d3-scale";
 import { useState } from "react";
 import { HEAT_WEEKS } from "@/config/desk";
-import type { DeskCharts } from "@/lib/data/desk-charts";
+import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import {
   ChartFrame,
   DataTable,
@@ -27,7 +27,7 @@ export function ActivityChart({
   charts,
   currentStreak,
 }: {
-  charts: DeskCharts;
+  charts: CasebookChartData;
   currentStreak: number;
 }) {
   const cells = heatCells(charts, currentStreak);

@@ -12,10 +12,10 @@ import { HEAT_WEEKS, SPARK_SOLVES } from "@/config/desk";
 import { addDays } from "@/utils/london-time";
 
 /**
- * Every chart on the Desk, read from the `user_*` views. Weeks begin on Monday in Europe/London.
+ * Every chart on the Casebook, read from the `user_*` views. Weeks begin on Monday in Europe/London.
  * `today` is the London date and `weekStart` the Monday of the current week.
  */
-export async function getDeskCharts(
+export async function getCasebookCharts(
   userId: string,
   today: string,
   weekStart: string,
@@ -136,4 +136,4 @@ export async function getDeskCharts(
   };
 }
 
-export type DeskCharts = Awaited<ReturnType<typeof getDeskCharts>>;
+export type CasebookChartData = Awaited<ReturnType<typeof getCasebookCharts>>;

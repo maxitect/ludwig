@@ -149,7 +149,10 @@ function Lock({ palette, keyed, x }: { palette: Palette; keyed: boolean; x: numb
   );
 }
 
-/** One drawer: front, label holder, lock on a top drawer, the box behind, and what lies in it. Slides and rattles as the desk's do. */
+/**
+ * One drawer: front, label holder, lock on a top drawer, the box behind, and what lies in it. Slides and rattles as the
+ * desk's do. The box and its contents are drawn only while the drawer is open or moving: shut, nothing of them shows.
+ */
 function ChestDrawer({
   at,
   index,
@@ -172,6 +175,7 @@ function ChestDrawer({
   children?: ReactNode;
 }) {
   const group = useRef<Group>(null);
+  const box = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
   const target = open ? CHEST.open : 0;
   const shown = useRef(target);
@@ -190,6 +194,7 @@ function ChestDrawer({
     const t = (performance.now() - rattled.current.at) / 1000 / RATTLE.seconds;
     const shake = t >= 0 && t < 1 ? RATTLE.travel * Math.abs(Math.sin(t * Math.PI * RATTLE.shakes)) * (1 - t) : 0;
     node.position.z = at[2] + shown.current + shake;
+    if (box.current) box.current.visible = shown.current > 0 || target > 0;
     if (shown.current !== target || shake !== 0) invalidate();
   });
   const boxH = FRONT_H - 0.014;
@@ -203,11 +208,13 @@ function ChestDrawer({
         <LabelHolder palette={palette} label={label} />
         {lock && <Lock palette={palette} keyed={lock === "keyed"} x={Math.sign(at[0]) * 0.098} />}
       </group>
-      <Board size={[CHEST.side, boxH, LENGTH]} at={[-sideX, boxY, boxZ]} grain="z" crease={false} />
-      <Board size={[CHEST.side, boxH, LENGTH]} at={[sideX, boxY, boxZ]} grain="z" crease={false} />
-      <Board size={[2 * sideX - CHEST.side, boxH, CHEST.side]} at={[0, boxY, -CHEST.face - LENGTH + CHEST.side / 2]} grain="x" crease={false} />
-      <Board size={[2 * sideX + CHEST.side, 0.005, LENGTH]} at={[0, boxY - boxH / 2 + 0.0025, boxZ]} grain="x" crease={false} hull={false} />
-      <group position={[0, boxY - boxH / 2 + 0.005, 0]}>{children}</group>
+      <group ref={box} visible={open}>
+        <Board size={[CHEST.side, boxH, LENGTH]} at={[-sideX, boxY, boxZ]} grain="z" crease={false} />
+        <Board size={[CHEST.side, boxH, LENGTH]} at={[sideX, boxY, boxZ]} grain="z" crease={false} />
+        <Board size={[2 * sideX - CHEST.side, boxH, CHEST.side]} at={[0, boxY, -CHEST.face - LENGTH + CHEST.side / 2]} grain="x" crease={false} />
+        <Board size={[2 * sideX + CHEST.side, 0.005, LENGTH]} at={[0, boxY - boxH / 2 + 0.0025, boxZ]} grain="x" crease={false} hull={false} />
+        <group position={[0, boxY - boxH / 2 + 0.005, 0]}>{children}</group>
+      </group>
     </group>
   );
 }

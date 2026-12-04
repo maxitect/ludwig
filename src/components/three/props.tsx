@@ -99,12 +99,18 @@ function mitreSlit(facing: number, { height = 0.99, slope = 0.85, width = 0.022,
   return geometry;
 }
 
-/** Per source geometry: its non-indexed copy with normals, and each vertex's mitred move for a hull 1 unit thick. */
-const hullBases = new WeakMap<BufferGeometry, { base: BufferGeometry; unit: Float32Array }>();
+/**
+ * Per source geometry: its non-indexed copy with normals, and each vertex's mitred move for a hull 1 unit thick, kept
+ * while the source's positions are unchanged (a geometry reshaped in place bumps its position attribute's version).
+ */
+const hullBases = new WeakMap<BufferGeometry, { version: number; base: BufferGeometry; unit: Float32Array }>();
 
 function hullBase(source: BufferGeometry) {
+  const from = source.getAttribute("position");
+  const version = from instanceof BufferAttribute ? from.version : from.data.version;
   const known = hullBases.get(source);
-  if (known) return known;
+  if (known?.version === version) return known;
+  known?.base.dispose();
   const base = source.index ? source.toNonIndexed() : source.clone();
   base.computeVertexNormals();
   const position = base.getAttribute("position");
@@ -132,7 +138,7 @@ function hullBase(source: BufferGeometry) {
   }
   const unit = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) moves.get(key(i))?.toArray(unit, i * 3);
-  const made = { base, unit };
+  const made = { version, base, unit };
   hullBases.set(source, made);
   return made;
 }

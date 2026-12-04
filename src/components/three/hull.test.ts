@@ -51,4 +51,12 @@ describe("hullGeometry", () => {
       hull.forEach((value, i) => expect(value).toBeCloseTo(expected[i], 6));
     }
   });
+
+  it("follows a geometry reshaped in place", () => {
+    const source = new BoxGeometry(0.1, 0.1, 0.1);
+    hullGeometry(source, 0.002);
+    source.scale(2, 1, 1);
+    const hull = Array.from(hullGeometry(source, 0.002).getAttribute("position").array);
+    reference(source, 0.002).forEach((value, i) => expect(hull[i]).toBeCloseTo(value, 6));
+  });
 });

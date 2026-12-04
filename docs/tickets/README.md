@@ -277,7 +277,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T195](./done/T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | done |
 | [T241](./done/T241-next-step-link-first-press.md) | The link to the next trail step does nothing on its first press | — | | | done |
 | [T242](./done/T242-snowed-in-case-file-page.md) | The `/snowed-in` page becomes a Christmas case file you open and rummage through (three-viewport art review) | — | | | done |
-| [T244](./T244-case-file-fixes.md) | Case file fixes: the cord unties like a real bow, a held card's pin is not cut off, and a step's back link returns to the case file (art review) | — | | | todo |
+| [T244](./done/T244-case-file-fixes.md) | Case file fixes: the cord unties like a real bow, a held card's pin is not cut off, and a step's back link returns to the case file (art review) | — | | | done |
 
 ## M10: Quick play
 
@@ -326,12 +326,12 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T227](./done/T227-desk-nameplate-key-and-fit.md) | Desk polish: the name on a nameplate, a real key in the lock, no Locked tag, and the scene fits under the header | T226 | | | done |
 | [T229](./done/T229-desk-case-file-open-until-solved.md) | A case file stays open until its puzzles are solved: the report unfolds as you crack it, and CLOSED comes last | — | ✔ | | done |
 | [T230](./done/T230-desk-heading-selectable-text.md) | The Desk's heading is real text over the scene: selectable and copyable | — | | | done |
-| [T231](./T231-easel-in-portrait-and-fit.md) | The easel shows wherever the screen is taller than wide, with no banner, a nameplate under the board, and the whole scene on one screen | T230 | | | todo |
-| [T232](./T232-easel-drawers-spike.md) | Spike: the drawers, hidden puzzles, case files and props on the easel | T231 | | | todo |
+| [T231](./done/T231-easel-in-portrait-and-fit.md) | The easel shows wherever the screen is taller than wide, with no banner, a nameplate under the board, and the whole scene on one screen | T230 | | | done |
+| [T232](./done/T232-easel-drawers-spike.md) | Spike: the drawers, hidden puzzles, case files and props on the easel | T231 | | | done |
 | [T247](./T247-easel-plan-chest.md) | The easel's plan chest: the desk's six drawers, the note under the pad and the case files on portrait screens (**waits for the user's pick on T232's preview**; three.js) | T232 | | ✔ | todo |
 | [T233](./done/T233-christmas-desk-spike.md) | Spike: the Snowed-In Case on the Desk, and a Christmas dressing in season (**report fast: dressing up before 20 December**) | — | | | done |
 | [T234](./done/T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | done |
-| [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |
+| [T235](./done/T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | done |
 | [T248](./T248-casebook-3d-sign-off.md) | Sign-off: the user confirms the Casebook's hand-off and page method on T235's preview | T235 | | ✔ | todo |
 | [T249](./T249-casebook-as-a-book.md) | The Casebook as a book: `/casebook` opens on the book in three.js, its pages the Casebook's sections, turned by pointer, touch and keyboard (three.js, art review) | T248 | | | todo |
 | [T250](./T250-casebook-pick-up-hand-off.md) | Picking up the Casebook: the book on the Desk and the easel lifts, opens and hands over to `/casebook` in one motion, and back sets it down (three.js, art review) | T249 | | | todo |

@@ -96,7 +96,7 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
  */
 function DeskTitle({ name }: { name: string }) {
   return (
-    <hgroup className="flex flex-col gap-1 scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:absolute board:top-3 board:left-[max(1rem,env(safe-area-inset-left))] board:z-10 board:w-max board:cursor-text">
+    <hgroup className="flex flex-col gap-1 scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:absolute board:top-3 board:left-[max(1rem,env(safe-area-inset-left))] board:z-10 board:w-max board:cursor-text board:transition-opacity board:duration-300 board:group-has-[[data-chest]]/desk:pointer-events-none board:group-has-[[data-chest]]/desk:opacity-0">
       <h1 className="font-display text-5xl font-bold tracking-[0.04em] uppercase scene:text-[clamp(1.25rem,min(2.6vw,5.5svh),3rem)] scene:tracking-[0.12em] board:text-base board:leading-7 board:tracking-[0.12em]">
         Your Desk
       </h1>

@@ -9,13 +9,16 @@ import type { Palette } from "./palette";
 import { Inked, paperRamp, useDisposeAll } from "./props";
 import { AXIS, grainUV } from "./wood";
 
-/** The easel and its board, in metres. The board leans back on a ledge between two raked front legs; a third leg props it. */
+/**
+ * The easel and its board, in metres. The board leans back on a ledge between two raked front legs; a third leg props
+ * it. The ledge stands 780 mm up (T247 raised it 180 mm, the legs growing at the top) so the plan chest fits under it.
+ */
 export const EASEL = {
-  head: { y: 1.86, z: -0.1, half: 0.085 },
+  head: { y: 2.04, z: -0.1, half: 0.085 },
   foot: { z: 0.14, half: 0.4 },
-  rear: { head: [0, 1.8, -0.14], foot: [0, 0, -0.62] },
+  rear: { head: [0, 1.98, -0.14], foot: [0, 0, -0.62] },
   leg: { top: 0.032, foot: 0.036 },
-  ledge: { y: 0.6, width: 0.98, depth: 0.075, height: 0.028 },
+  ledge: { y: 0.78, width: 0.98, depth: 0.075, height: 0.028 },
   board: { width: 0.86, height: 1.06, thickness: 0.022, border: 0.03 },
   card: { width: 0.36, height: 0.27, gapX: 0.045, gapY: 0.05, stand: 0.003 },
   /** The name board fixed across the front legs under the ledge, and the nickel plate engraved with the player's name. */
@@ -25,8 +28,8 @@ export const EASEL = {
 /** Cards on one board: two columns by three rows, so a pinned card stays about 130 px wide at 390. */
 export const CARDS_PER_BOARD = 6;
 
-/** T217's frontal camera for the easel: pitch 6 degrees, a 40 mm lens, the whole easel at 0.92 of the frame. */
-export const EASEL_SHOT: Shot = { pitch: 6, lens: 40, box: { min: [-0.46, 0, -0.1], max: [0.46, 1.9, 0.2] }, margin: 0.92 };
+/** T217's frontal camera for the easel: pitch 6 degrees, a 40 mm lens, the whole (raised) easel at 0.92 of the frame. */
+export const EASEL_SHOT: Shot = { pitch: 6, lens: 40, box: { min: [-0.46, 0, -0.1], max: [0.46, 2.08, 0.2] }, margin: 0.92 };
 
 const { board: B, card: C, ledge: L } = EASEL;
 /** The board leans back this far: the front legs' rake. */

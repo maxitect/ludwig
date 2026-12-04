@@ -16,6 +16,7 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { CARD_Z, EASEL, onBoard } from "@/components/three/easel";
+import { CHEST } from "@/components/three/plan-chest";
 import type { Palette } from "@/components/three/palette";
 import { hullGeometry, Inked, OUTLINE_PX, paperRamp, useDisposeAll } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
@@ -231,15 +232,23 @@ export function DeskChristmas({ palette, art, nameplate, plateWidth, top }: { pa
 const corner = new Vector3();
 const facing = new Quaternion();
 
+/** The easel's lower parcel, and where the pair stands: its right side 20 mm off the chest's left end, its front 20 mm behind the chest's. */
+const EASEL_PARCELS = (() => {
+  const lower: At = [0.22, 0.12, 0.16];
+  const [x, z] = reach(lower[0], lower[2], 0.06);
+  return { lower, at: [-(CHEST.width / 2 + CHEST.overhang) - 0.02 - x, 0, CHEST.front - 0.02 - z] as At };
+})();
+
 /**
  * The easel's Christmas: the sprig pinned at the board's top right corner, two leaves laid along the frame (left along
  * the top, down the side) and the small one out past the corner, so none reaches a card; and the parcels on the floor
- * inside the left leg, behind its foot, where the group toggles over the hero's foot do not cover them. The small leaf
+ * beside the plan chest, on its left (the Casebook takes its right), outside its footprint and clear of the drawers'
+ * travel, behind the left leg's foot, framed above the controls. The small leaf
  * casts no shadow: past the board's edge it would fall alone on the wall beside the name board, a smudge cut off from
  * the board's own shadow, which the name board hides.
  */
 export function EaselChristmas({ palette, art }: { palette: Palette; art: ChristmasArt }) {
-  const { board, foot } = EASEL;
+  const { board } = EASEL;
   onBoard(board.width / 2 - board.border / 2, board.height / 2 - board.border / 2, CARD_Z + 0.002, 0, corner, facing);
   const leaves: Leaf[] = [
     { turn: Math.PI + 0.06, lift: 0.08, twist: 0.25 },
@@ -251,7 +260,7 @@ export function EaselChristmas({ palette, art }: { palette: Palette; art: Christ
       <group position={corner} quaternion={facing}>
         <Holly palette={palette} leaves={leaves} size={2} position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} />
       </group>
-      <Parcels palette={palette} art={art} lower={[0.22, 0.12, 0.16]} upper={[0.13, 0.08, 0.1]} position={[-foot.half + 0.13, 0, foot.z - 0.3]} />
+      <Parcels palette={palette} art={art} lower={EASEL_PARCELS.lower} upper={[0.13, 0.08, 0.1]} position={EASEL_PARCELS.at} />
     </>
   );
 }

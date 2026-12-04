@@ -9,9 +9,10 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/utils/cn";
 import { useDeskShape } from "@/utils/use-desk-shape";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { boardReducer, initialBoard, pagesOf } from "./board-model";
+import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
+import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
-import { BLANK, type Desk, TRAIL, trailLine, trailWords } from "./model";
+import { BLANK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
 
@@ -34,12 +35,20 @@ function boardSides(anchors: string) {
 /** A sideways drag longer than this browses the held card's group; a left drag is the next card. */
 const SWIPE_PX = 40;
 
+/** What an open place holds, or what opens a locked one, for the caption over the band and the status line. */
+function placeWords(drawer: Desk["drawers"][number]) {
+  if (drawer.locked) return `Locked. ${drawer.message}`;
+  const things = [...drawer.caseFiles.map(({ title }) => `case file, ${title}`), ...drawer.sheets.map(({ title }) => title)];
+  return things.length === 0 ? "Nothing here." : `${things.join("; ")}. Press one to take it out.`;
+}
+
 /**
- * The Desk's hero on phones: the player's groups as cards pinned to a drawing board on an easel. It renders a labelled
- * list of real links per group, which the scene presents; the WebGL chunk loads only once the hero is displayed (under
- * `sm`, with scripting and motion, `board:` in `globals.css`), after hydration. Until its first frame the lists show.
- * Taking a card adds a history entry, so the system back gesture puts it back. If WebGL fails the hero marks itself
- * failed, with the reason in `data-desk-failed`, and the page's shelves come back.
+ * The Desk's hero on portrait screens: the player's groups as cards pinned to a drawing board on an easel, and the
+ * desk's drawers in the plan chest between its legs. It renders a labelled list of real links per group and the
+ * drawer list, which the scene presents; the WebGL chunk loads only once the hero is displayed (`board:` in
+ * `globals.css`, with scripting and motion), after hydration. Until its first frame the lists show. Taking a card or a
+ * find adds a history entry, so the system back gesture puts it back. If WebGL fails the hero marks itself failed, with
+ * the reason in `data-desk-failed`, and the page's shelves come back.
  */
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
@@ -47,7 +56,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const hero = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
-  const links = useRef(new Map<string, HTMLAnchorElement>());
+  const links = useRef(new Map<string, HTMLElement>());
   const pushed = useRef(false);
   const swipe = useRef<number | null>(null);
   const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || !inShape);
@@ -56,11 +65,16 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const [focused, setFocused] = useState(false);
   const [anchors, setAnchors] = useState("");
   const [board, dispatch] = useReducer(boardReducer, desk, initialBoard);
+  const [drawers, act] = useReducer(drawersReducer, initialDrawers);
+  /** The find in the hand: a reducer, so putting it back can run in the effects that put the board card back. */
+  const [found, setFound] = useReducer((_: string | null, key: string | null) => key, null);
   const showScene = Scene !== null && !reduceMotion && !failed;
   const live = showScene && ready;
   const group = desk.piles[board.group];
   const pages = group ? pagesOf(group.sheets.length) : 1;
   const held = group && board.held !== null ? group.sheets[board.held] : null;
+  const taken = findOf(desk.drawers, found);
+  const chest = live && atChest(drawers);
 
   /** Drops the history entry a take added; true if there was one. */
   const dropEntry = useCallback(() => {
@@ -83,30 +97,75 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
       if (!pushed.current) return;
       pushed.current = false;
       dispatch({ type: "putBack" });
+      setFound(null);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  /** Taking into the hand from rest adds the one history entry the back gesture drops. */
+  const pushEntry = useCallback(() => {
+    if (pushed.current) return;
+    window.history.pushState(null, "", window.location.href);
+    pushed.current = true;
+  }, []);
   const take = useCallback(
     (card: number, to?: number) => {
-      if (board.held === null && !pushed.current) {
-        window.history.pushState(null, "", window.location.href);
-        pushed.current = true;
-      }
+      pushEntry();
+      setFound(null);
+      act({ type: "look", view: "desk" });
       dispatch({ type: "take", card, group: to });
     },
-    [board.held],
+    [pushEntry],
+  );
+  /** A hidden puzzle or the note, taken from its drawer or from under the pad into the hand. */
+  const takeFind = useCallback(
+    (key: string) => {
+      pushEntry();
+      dispatch({ type: "putBack" });
+      setFound(key);
+    },
+    [pushEntry],
   );
   const putBack = useCallback(() => {
     dropEntry();
     dispatch({ type: "putBack" });
+    setFound(null);
   }, [dropEntry]);
+  const lookAtChest = useCallback(() => {
+    putBack();
+    act({ type: "look", view: "drawers" });
+  }, [putBack]);
+  const toBoard = useCallback(() => {
+    putBack();
+    act({ type: "look", view: "desk" });
+  }, [putBack]);
+  const press = useCallback(
+    (place: DeskPlace, locked: boolean) => {
+      putBack();
+      act({ type: "press", place, locked });
+    },
+    [putBack],
+  );
+  const read = useCallback((slug: string) => act({ type: "read", slug }), []);
+  const register = useCallback((key: string, node: HTMLElement | null) => {
+    if (node) links.current.set(key, node);
+    else links.current.delete(key);
+  }, []);
+  /** Focus on a drawer's button lowers the camera to the chest, as focus on a card's link takes the card. */
+  const focusPlace = useCallback(
+    (place: DeskPlace) => {
+      if (!live) return;
+      putBack();
+      if (DRAWER_OF[place] && drawers.view !== "drawers") act({ type: "look", view: "drawers" });
+    },
+    [live, putBack, drawers.view],
+  );
 
-  /** Turned to landscape, the desk takes over and the held card goes back. */
+  /** Turned to landscape, the desk takes over: the held card goes back and the camera returns to the board. */
   useEffect(() => {
-    if (!inShape) putBack();
-  }, [inShape, putBack]);
+    if (!inShape) toBoard();
+  }, [inShape, toBoard]);
   const show = useCallback(
     (to: number) => {
       dropEntry();
@@ -132,6 +191,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     (card: number) => follow(group ? linkKey(board.group, card) : BLANK),
     [follow, group, board.group],
   );
+  const trail = useCallback(() => follow(TRAIL), [follow]);
 
   /** Within the link lists focus is the held card, so browsing there moves focus and focus does the taking. */
   const browse = useCallback(
@@ -162,14 +222,34 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     return () => node.removeEventListener("keydown", onKey);
   }, [board.held, live, putBack, browse]);
 
+  /** Escape at the chest puts a find back, then shuts what is open, then returns to the board, as on the desk. */
+  useEffect(() => {
+    if (!chest || drawers.reading) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (found) putBack();
+      else act({ type: "back" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [chest, drawers.reading, found, putBack]);
+
   const sides = boardSides(anchors);
 
-  const status =
-    held && board.held !== null
-      ? `Holding ${held.title}, card ${board.held + 1} of ${group.sheets.length} in ${group.label}.`
-      : live && group
-        ? `${group.label} on the board${pages > 1 ? `, board ${board.page + 1} of ${pages}` : ""}.`
-        : "";
+  const place = drawers.tried ?? drawers.open;
+  const shown = live && place ? desk.drawers.find((drawer) => drawer.place === place) : undefined;
+  const caption = taken ? `${taken.sheet.title}, ${taken.sheet.typeName}. Press it to open it.` : shown ? placeWords(shown) : null;
+  const status = taken
+    ? `Holding ${taken.sheet.title}.`
+    : shown
+      ? `${PLACE_NAMES[shown.place]}: ${placeWords(shown)}`
+      : held && board.held !== null
+        ? `Holding ${held.title}, card ${board.held + 1} of ${group.sheets.length} in ${group.label}.`
+        : chest
+          ? "Looking at the plan chest's drawers."
+          : live && group
+            ? `${group.label} on the board${pages > 1 ? `, board ${board.page + 1} of ${pages}` : ""}.`
+            : "";
 
   return (
     <section
@@ -183,12 +263,12 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
       {season === "christmas" && (
         <p className="sr-only">
           It is Christmas at the easel: a sprig of holly is pinned to the board&apos;s corner and two parcels wrapped in a
-          crossword page stand at its foot.
+          crossword page stand on the floor beside the plan chest, to its left.
         </p>
       )}
       {desk.trail && (
         <p className="sr-only">
-          The Snowed-In Case&apos;s file stands on the floor at the easel&apos;s foot,{" "}
+          The Snowed-In Case&apos;s file stands on the plan chest under the board,{" "}
           {desk.trail.closed ? "untied and stamped closed" : `tied with red cord: ${trailLine(desk.trail)?.replace(/^First/, "first")}`}.
         </p>
       )}
@@ -196,7 +276,11 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
         ref={hero}
         data-board-scene={live ? "webgl" : "static"}
         data-group={group?.key}
-        data-held={board.held ?? undefined}
+        data-held={found ?? board.held ?? undefined}
+        data-view={drawers.view}
+        data-open={drawers.open ?? undefined}
+        data-tried={drawers.tried ?? undefined}
+        data-chest={chest ? "" : undefined}
         data-anchors={live ? anchors : undefined}
         className={cn(
           "relative ml-[calc(50%-50vw)] h-[calc(100svh-var(--site-header))] w-screen touch-pan-y overflow-hidden border-b-2 border-border bg-card text-card-foreground",
@@ -218,7 +302,17 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
             "flex h-full flex-col gap-4 overflow-y-auto p-4 pt-14",
             live && "pointer-events-none opacity-0",
           )}
-          onFocus={() => setFocused(true)}
+          onFocus={(event) => {
+            setFocused(true);
+            const key = [...links.current].find(([, node]) => node === event.target)?.[0];
+            if (live && key?.startsWith("find:")) takeFind(key);
+          }}
+          onClick={(event) => {
+            const key = [...links.current].find(([, node]) => node === event.target)?.[0];
+            if (!key?.startsWith("find:") || !pushed.current) return;
+            event.preventDefault();
+            follow(key);
+          }}
           onBlur={(event) => {
             const to = event.relatedTarget;
             if (lists.current?.contains(to)) return;
@@ -280,6 +374,14 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
               </Link>
             </nav>
           )}
+          {desk.drawers.length > 0 && (
+            <nav aria-labelledby="board-drawers" className="paper-sheet p-3">
+              <h3 id="board-drawers" className="font-display text-sm font-bold tracking-[0.04em] uppercase">
+                In the drawers
+              </h3>
+              <DrawerList drawers={desk.drawers} state={drawers} onPress={press} onRead={read} register={register} onFocusPlace={focusPlace} />
+            </nav>
+          )}
           {desk.trail && (
             <nav aria-label="At the easel's foot" className="paper-sheet p-3">
               <Link
@@ -291,7 +393,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                   else links.current.delete(TRAIL);
                 }}
                 onFocus={() => {
-                  if (live) putBack();
+                  if (live) toBoard();
                 }}
               >
                 {trailWords(desk.trail)}
@@ -306,6 +408,8 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 desk={desk}
                 season={season}
                 board={board}
+                drawers={drawers}
+                found={found}
                 onReady={markReady}
                 onFailed={contextLost}
                 onTake={take}
@@ -313,14 +417,29 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onPrevious={previous}
                 onPutBack={putBack}
                 onOpen={open}
-                onTrail={() => follow(TRAIL)}
+                onTrail={trail}
                 onAnchors={setAnchors}
+                onLook={lookAtChest}
+                onPress={press}
+                onRead={read}
+                onTakeFind={takeFind}
+                onOpenFind={follow}
                 clear={clear}
               />
             </SceneBoundary>
           </div>
         )}
-        {live && !held && pages > 1 && (
+        {live && caption && (
+          <p
+            aria-hidden="true"
+            data-easel-caption
+            className="paper-sheet absolute inset-x-[max(0.75rem,env(safe-area-inset-left))] bottom-[calc(4.5rem+env(safe-area-inset-bottom))] cursor-text px-3 py-2 text-sm text-pretty"
+          >
+            <span className="font-display font-bold tracking-[0.04em] uppercase">{taken ? "In your hand" : shown && PLACE_NAMES[shown.place]}</span>{" "}
+            {caption}
+          </p>
+        )}
+        {live && !held && !chest && pages > 1 && (
           <>
             <p className="paper-sheet absolute top-3 right-[max(1rem,env(safe-area-inset-right))] px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase">
               Board {board.page + 1} of {pages}
@@ -354,6 +473,21 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           data-board-band
           className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-center justify-center gap-2 px-2 pb-[env(safe-area-inset-bottom)] *:pointer-events-auto"
         >
+          {live && found && (
+            <>
+              <Button variant="secondary" size="sm" onClick={() => follow(found)}>
+                Open
+              </Button>
+              <Button variant="secondary" size="sm" onClick={putBack}>
+                Put back
+              </Button>
+            </>
+          )}
+          {live && !found && chest && (
+            <Button variant="secondary" size="sm" onClick={toBoard}>
+              Back to the board
+            </Button>
+          )}
           {live && held && (
             <>
               <Button variant="secondary" size="sm" disabled={board.held === 0} onClick={previous}>
@@ -367,7 +501,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
               </Button>
             </>
           )}
-          {live && !held && desk.piles.length > 1 && (
+          {live && !held && !chest && desk.piles.length > 1 && (
             <ToggleGroup
               type="single"
               size="sm"
@@ -391,6 +525,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
       <p role="status" data-board-status className="sr-only">
         {status}
       </p>
+      <CaseFileDialog caseFile={caseFileOf(desk.drawers, drawers.reading)} onClose={() => act({ type: "back" })} />
     </section>
   );
 }

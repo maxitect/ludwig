@@ -5,14 +5,15 @@ import { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 
 /**
- * Daily traffic archive (T199): copies complete days of Vercel Web Analytics page views and visitors, site-wide
- * and per path, into `.private/traffic.sqlite` in the main checkout (git-excluded; the repo is public, so figures never
- * get committed). Fetches from the day after the last stored one (or 31 days back, the Hobby plan window) up to
- * yesterday, and upserts by day (and path), so re-runs and catch-ups never duplicate.
+ * Daily traffic archive (T199): copies complete days of Vercel Web Analytics page views and visitors, site-wide,
+ * per path and per dimension (referrer, country, device, OS, browser, route), into `.private/traffic.sqlite` in the main checkout (git-excluded; the repo is public, so figures never
+ * get committed). Fetches from the day after the last stored one (or 31 days back, the Hobby plan window, but never
+ * before analytics was switched on) up to yesterday, and upserts, so re-runs and catch-ups never duplicate.
  *
  * Endpoint: GET /v1/query/web-analytics/visits/aggregate through `vercel api`, the one behind the Vercel MCP's
  * `aggregate_pageviews`. Days are the API's UTC buckets; only days complete in both UTC and Europe/London are stored.
- * Per-path rows are the top 100 paths of each day (the API's `limit` cap).
+ * Per-path and per-dimension rows are the top 100 values of each day (the API's `limit` cap). UTM and flag dimensions
+ * need a paid plan.
  *
  * `pnpm traffic:archive` runs it. `pnpm traffic:install` writes the launchd agent to `.private/` and loads it.
  */
@@ -20,6 +21,9 @@ const PROJECT_ID = "prj_LjiTaW3OEqx9y01sCWPpXeBUM86I";
 const TEAM_ID = "team_711GDPInJ7HPDPbaBtUXNPZh";
 const LABEL = "com.ludwig.traffic-archive";
 const WINDOW_DAYS = 31;
+/** Web Analytics went live on this day; the API answers zero for earlier ones, which would read as no traffic. */
+const FIRST_DAY = "2026-11-27";
+const DIMENSIONS = ["referrerHostname", "country", "deviceType", "osName", "browserName", "route"] as const;
 const DAY_MS = 86_400_000;
 
 const responseSchema = z.object({
@@ -28,6 +32,12 @@ const responseSchema = z.object({
       visitors: z.number(),
       pageviews: z.number(),
       requestPath: z.string().optional(),
+      referrerHostname: z.string().optional(),
+      country: z.string().optional(),
+      deviceType: z.string().optional(),
+      osName: z.string().optional(),
+      browserName: z.string().optional(),
+      route: z.string().optional(),
     }),
   ),
 });
@@ -43,7 +53,7 @@ const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const londonDay = (ms: number) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(ms);
 
-function query(day: string, by: "day" | "requestPath") {
+function query(day: string, by: "day" | "requestPath" | (typeof DIMENSIONS)[number]) {
   const params = new URLSearchParams({
     projectId: PROJECT_ID,
     teamId: TEAM_ID,
@@ -52,7 +62,7 @@ function query(day: string, by: "day" | "requestPath") {
     by,
     environment: "production",
   });
-  if (by === "requestPath") params.set("limit", "100");
+  if (by !== "day") params.set("limit", "100");
   const run = () =>
     execFileSync(
       "vercel",
@@ -82,14 +92,18 @@ function archive() {
       day text not null, path text not null, visitors integer not null, pageviews integer not null,
       primary key (day, path)
     );
+    create table if not exists daily_dimension (
+      day text not null, dimension text not null, value text not null, visitors integer not null,
+      pageviews integer not null, primary key (day, dimension, value)
+    );
   `);
 
   const now = Date.now();
   const lastComplete = [londonDay(now - DAY_MS), isoDay(now - DAY_MS)].sort()[0];
   const last = lastDaySchema.parse(
-    db.prepare("select max(day) as day from daily_total").get(),
+    db.prepare("select max(day) as day from daily_dimension").get(),
   ).day;
-  const windowStart = isoDay(now - (WINDOW_DAYS - 1) * DAY_MS);
+  const windowStart = [isoDay(now - (WINDOW_DAYS - 1) * DAY_MS), FIRST_DAY].sort()[1];
   let day = last ? isoDay(Date.parse(last) + DAY_MS) : windowStart;
   if (day < windowStart) day = windowStart;
 
@@ -102,15 +116,27 @@ function archive() {
      on conflict (day, path) do update set visitors = excluded.visitors, pageviews = excluded.pageviews`,
   );
 
+  const upsertDimension = db.prepare(
+    `insert into daily_dimension (day, dimension, value, visitors, pageviews) values (?, ?, ?, ?, ?)
+     on conflict (day, dimension, value) do update set visitors = excluded.visitors, pageviews = excluded.pageviews`,
+  );
+
   let stored = 0;
   for (; day <= lastComplete; day = isoDay(Date.parse(day) + DAY_MS)) {
     const total = query(day, "day")[0];
     const paths = query(day, "requestPath");
+    const dimensions = DIMENSIONS.map((by) => ({ by, rows: query(day, by) }));
     db.exec("begin");
     upsertTotal.run(day, total?.visitors ?? 0, total?.pageviews ?? 0);
     for (const p of paths) {
       if (p.requestPath !== undefined) {
         upsertPath.run(day, p.requestPath, p.visitors, p.pageviews);
+      }
+    }
+    for (const { by, rows } of dimensions) {
+      for (const row of rows) {
+        const value = row[by];
+        if (value !== undefined) upsertDimension.run(day, by, value, row.visitors, row.pageviews);
       }
     }
     db.exec("commit");

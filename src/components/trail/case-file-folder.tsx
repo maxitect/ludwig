@@ -31,8 +31,8 @@ export function CaseFileFolder({ inside, back }: { inside: ReactNode; back: Reac
     insideRef.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   };
   return (
-    <div className="case-file" data-testid="case-folder">
-      <div className="cf-stage">
+    <div data-testid="case-folder">
+      <div className="case-file cf-stage">
         <button type="button" className="cf-cover" aria-label="Open the case file" onClick={open}>
           <span className="cf-face cf-front">
             <svg aria-hidden="true" viewBox={`0 0 ${COVER.width} ${COVER.height}`} className="overflow-hidden">
@@ -55,7 +55,7 @@ export function CaseFileFolder({ inside, back }: { inside: ReactNode; back: Reac
           </div>
         </div>
       </div>
-      <p className="cf-hint mt-6 text-center font-display text-sm font-semibold tracking-[0.08em] uppercase">
+      <p className="cf-hint mt-6 text-center font-display text-foreground text-sm font-semibold tracking-[0.08em] uppercase">
         Press the file to untie it
       </p>
     </div>

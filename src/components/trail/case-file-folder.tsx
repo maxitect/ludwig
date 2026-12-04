@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { markCaseOpen } from "@/utils/case-file-open";
 import { COVER, CoverBoard } from "./cover";
 import { untie, UntyingTies } from "./untying-ties";
@@ -30,6 +30,7 @@ export function CaseFileFolder({ inside, back }: { inside: ReactNode; back: Reac
   const insideRef = useRef<HTMLDivElement>(null);
   const tiesRef = useRef<SVGGElement>(null);
   const stopUntie = useRef<(() => void) | null>(null);
+  const [untying, setUntying] = useState(false);
   useEffect(() => () => stopUntie.current?.(), []);
   const open = () => {
     markCaseOpen();
@@ -38,6 +39,7 @@ export function CaseFileFolder({ inside, back }: { inside: ReactNode; back: Reac
   const press = () => {
     if (stopUntie.current) return;
     if (!tiesRef.current) return open();
+    setUntying(true);
     stopUntie.current = untie(tiesRef.current, open);
   };
   return (
@@ -65,9 +67,12 @@ export function CaseFileFolder({ inside, back }: { inside: ReactNode; back: Reac
           </div>
         </div>
       </div>
-      <p className="cf-hint mt-6 text-center font-display text-foreground text-sm font-semibold tracking-[0.08em] uppercase">
-        Press the file to untie it
-      </p>
+      {/* The hint goes with the press, so the page below settles while the shift still counts as the player's own. */}
+      {!untying && (
+        <p className="cf-hint mt-6 text-center font-display text-foreground text-sm font-semibold tracking-[0.08em] uppercase">
+          Press the file to untie it
+        </p>
+      )}
     </div>
   );
 }

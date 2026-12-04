@@ -50,9 +50,12 @@ export const PAD_AT = [0.225, CHEST.height, CHEST.front - 0.07] as const;
 const PAD_SLIDE = 0.13;
 const NOTE_AT = [0.228, CHEST.height, CHEST.front - 0.078] as const;
 
-/** The Snowed-In Case's file stands on the chest top against the rear leg, leaning back as T239 leans it on the floor. */
+/**
+ * The Snowed-In Case's file stands on the chest top, leaning back as T239 leans it on the floor, set 100 mm in from
+ * the back so its top edge shows a clear gap under the name board rather than touching it.
+ */
 const FILE_LEAN = (32 * Math.PI) / 180;
-const FILE_AT = [0, CHEST.height, CHEST.front - CHEST.depth + 0.012 + TRAIL_FILE.depth * Math.sin(FILE_LEAN)] as const;
+const FILE_AT = [0, CHEST.height, CHEST.front - CHEST.depth + 0.1 + TRAIL_FILE.depth * Math.sin(FILE_LEAN)] as const;
 
 const shotBox = { x: CHEST.width / 2 + 0.03 };
 

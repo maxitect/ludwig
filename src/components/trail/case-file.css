@@ -37,8 +37,7 @@
   --cf-h: calc(var(--cf-w) * 1.4);
   --cf-tab: 1.75rem;
   --cf-swing: 700ms;
-  --cf-off: 0ms;
-  --cf-landed: calc(var(--cf-off) + var(--cf-swing) - 60ms);
+  --cf-landed: calc(var(--cf-swing) * 0.75);
 
   position: relative;
   width: var(--cf-w);
@@ -53,7 +52,7 @@
 .cf-stage {
   position: relative;
   perspective: 2600px;
-  transition: translate var(--cf-swing) cubic-bezier(0.45, 0.05, 0.25, 1) var(--cf-off);
+  transition: translate var(--cf-swing) cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 .cf-spread {
@@ -78,8 +77,13 @@
   padding: clamp(1rem, 4%, 2rem);
 }
 
+/* On a phone the inside lies under the cover, so it shows as the cover lifts; side by side, it is where the cover lands. */
 .cf-inside {
   transition: opacity 0s linear var(--cf-landed);
+
+  @media (max-width: 63.999rem) {
+    transition-delay: 0s;
+  }
   box-shadow: 6px 6px 0 var(--cast-out);
 
   @media (min-width: 64rem) {
@@ -136,7 +140,7 @@
   transform: rotateY(-180deg);
   visibility: hidden;
   transition:
-    transform var(--cf-swing) cubic-bezier(0.45, 0.05, 0.25, 1) var(--cf-off),
+    transform var(--cf-swing) cubic-bezier(0.45, 0.05, 0.25, 1),
     visibility 0s linear var(--cf-landed);
 
   @media (min-width: 64rem) {

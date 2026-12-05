@@ -181,6 +181,17 @@ export function DrawerShelfList({ drawers }: { drawers: Drawer[] }) {
   );
 }
 
+/** A find (a hidden puzzle, or the note under the pad) by its `findKey`, and whether it is the note. */
+export function findOf(drawers: Drawer[], key: string | null) {
+  if (!key) return null;
+  for (const drawer of drawers) {
+    if (drawer.locked) continue;
+    const sheet = drawer.sheets.find((candidate) => findKey(candidate.id) === key);
+    if (sheet) return { sheet, note: drawer.place === "under-pad" };
+  }
+  return null;
+}
+
 export function caseFileOf(drawers: Drawer[], slug: string | null) {
   if (!slug) return null;
   for (const drawer of drawers) {

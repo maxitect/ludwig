@@ -100,17 +100,21 @@ function mitreSlit(facing: number, { height = 0.99, slope = 0.85, width = 0.022,
 }
 
 /**
- * An inverted-hull outline: a copy grown by `thickness` and drawn back faces only, so the visible rim of the solid is a
- * line of constant width from any angle. Every corner moves to where its faces meet once each has moved out by
- * `thickness` (a mitre), so a box keeps closed corners and a lathe keeps a smooth rim. Sharp points are clamped.
- * `floor` is the local height the solid stands on: the hull stops just above it, or the desk would hide the line
- * along the foot.
+ * Per source geometry: its non-indexed copy with normals, and each vertex's mitred move for a hull 1 unit thick, kept
+ * while the source's positions are unchanged (a geometry reshaped in place bumps its position attribute's version).
  */
-export function hullGeometry(source: BufferGeometry, thickness: number, floor?: number) {
-  const geometry = source.index ? source.toNonIndexed() : source.clone();
-  geometry.computeVertexNormals();
-  const position = geometry.getAttribute("position");
-  const normal = geometry.getAttribute("normal");
+const hullBases = new WeakMap<BufferGeometry, { version: number; base: BufferGeometry; unit: Float32Array }>();
+
+function hullBase(source: BufferGeometry) {
+  const from = source.getAttribute("position");
+  const version = from instanceof BufferAttribute ? from.version : from.data.version;
+  const known = hullBases.get(source);
+  if (known?.version === version) return known;
+  known?.base.dispose();
+  const base = source.index ? source.toNonIndexed() : source.clone();
+  base.computeVertexNormals();
+  const position = base.getAttribute("position");
+  const normal = base.getAttribute("normal");
   const key = (i: number) =>
     `${Math.round(position.getX(i) * 1e4)},${Math.round(position.getY(i) * 1e4)},${Math.round(position.getZ(i) * 1e4)}`;
   const faces = new Map<string, Vector3[]>();
@@ -130,17 +134,34 @@ export function hullGeometry(source: BufferGeometry, thickness: number, floor?: 
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) m[r * 3 + c] += v[r] * v[c];
       sum.add(n);
     }
-    const move = sum.multiplyScalar(thickness).applyMatrix3(new Matrix3().fromArray(m).invert());
-    moves.set(corner, move.clampLength(0, thickness * 2.5));
+    moves.set(corner, sum.applyMatrix3(new Matrix3().fromArray(m).invert()).clampLength(0, 2.5));
   }
-  const next = new Float32Array(position.count * 3);
-  const p = new Vector3();
-  for (let i = 0; i < position.count; i++) {
-    p.fromBufferAttribute(position, i);
-    const move = moves.get(key(i));
-    if (move) p.add(move);
-    if (floor !== undefined) p.y = Math.max(p.y, floor + 0.002);
-    next.set([p.x, p.y, p.z], i * 3);
+  const unit = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) moves.get(key(i))?.toArray(unit, i * 3);
+  const made = { version, base, unit };
+  hullBases.set(source, made);
+  return made;
+}
+
+/**
+ * An inverted-hull outline: a copy grown by `thickness` and drawn back faces only, so the visible rim of the solid is a
+ * line of constant width from any angle. Every corner moves to where its faces meet once each has moved out by
+ * `thickness` (a mitre), so a box keeps closed corners and a lathe keeps a smooth rim. Sharp points are clamped.
+ * `floor` is the local height the solid stands on: the hull stops just above it, or the desk would hide the line
+ * along the foot. The mitre is linear in `thickness`, so each source's moves are found once and a new zoom only
+ * rescales them (T247: the easel's camera moves change the zoom, and rebuilding every hull cost whole frames).
+ */
+export function hullGeometry(source: BufferGeometry, thickness: number, floor?: number) {
+  const { base, unit } = hullBase(source);
+  const geometry = base.clone();
+  const from = base.getAttribute("position");
+  const next = new Float32Array(from.count * 3);
+  for (let i = 0; i < from.count; i++) {
+    const at = i * 3;
+    next[at] = from.getX(i) + unit[at] * thickness;
+    next[at + 1] = from.getY(i) + unit[at + 1] * thickness;
+    next[at + 2] = from.getZ(i) + unit[at + 2] * thickness;
+    if (floor !== undefined) next[at + 1] = Math.max(next[at + 1], floor + 0.002);
   }
   geometry.setAttribute("position", new BufferAttribute(next, 3));
   return geometry;

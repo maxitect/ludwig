@@ -30,10 +30,6 @@ const CasebookSpike = dynamic(
   () => import("./casebook-spike").then((m) => m.CasebookSpike),
   { ssr: false },
 );
-const EaselDrawers = dynamic(
-  () => import("./easel-drawers").then((m) => m.EaselDrawers),
-  { ssr: false },
-);
 const PreviewRaster = dynamic(
   () => import("./preview-compare").then((m) => m.PreviewRaster),
   { ssr: false },
@@ -43,7 +39,7 @@ const PreviewCss3d = dynamic(
   { ssr: false },
 );
 
-const CANDIDATES = ["board-room", "gear-daily", "preview-raster", "preview-css3d", "props", "working-desk", "desk-study", "drawing-board", "christmas-desk", "casebook-book", "easel-drawers"] as const;
+const CANDIDATES = ["board-room", "gear-daily", "preview-raster", "preview-css3d", "props", "working-desk", "desk-study", "drawing-board", "christmas-desk", "casebook-book"] as const;
 
 /** The three.js spike: each candidate mounts only when chosen, so the page itself stays light. */
 export function ThreeSpike() {
@@ -71,7 +67,6 @@ export function ThreeSpike() {
       {candidate === "drawing-board" && <DrawingBoard />}
       {candidate === "christmas-desk" && <ChristmasDesk />}
       {candidate === "casebook-book" && <CasebookSpike />}
-      {candidate === "easel-drawers" && <EaselDrawers />}
     </div>
   );
 }

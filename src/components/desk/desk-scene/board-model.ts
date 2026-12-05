@@ -1,4 +1,7 @@
-import type { Desk } from "./model";
+import type { Desk, Drawers } from "./model";
+
+/** Whether the easel's camera is at the plan chest (lowered to its drawers, looking into one, or down on its top). */
+export const atChest = (drawers: Pick<Drawers, "view" | "open">) => drawers.view === "drawers" || drawers.open !== null;
 
 /** Cards pinned on one board (two columns by three rows); a group with more is shown a board at a time. */
 export const PER_BOARD = 6;

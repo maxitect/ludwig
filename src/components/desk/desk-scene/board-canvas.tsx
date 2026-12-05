@@ -2,57 +2,39 @@
 
 import { HeldCasebook } from "./held-casebook";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
 import { fovOf, FrontalRig } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
 import { paperRamp } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
+import { ShadowGate, useShadowDirty } from "@/components/three/shadow-gate";
 import { KeyLight, Room, useWood } from "@/components/three/room";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import type { DeskSeason } from "@/config/season";
-import { boardCards, type BoardState } from "./board-model";
+import { atChest, boardCards, type BoardState } from "./board-model";
 import { EaselChristmas, useChristmasArt } from "./christmas";
 import { TRAIL_FILE, TrailFile } from "./desk-props";
-import { type Desk, type DeskTrail, type Sheet, TRAIL, trailLine } from "./model";
+import { CHEST_FILE, type ChestHandlers, chestAnchors, chestShot, EaselChest, useChestArt } from "./chest";
+import { type Desk, type DeskTrail, type Drawers, type Sheet, TRAIL, trailLine } from "./model";
 import { drawLabel, drawNameplate, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
+import { castOffset, copyPose, ease, HAND, heldPose, newPose, type Pose } from "./hand";
 
 const { card: C } = EASEL;
 
-/**
- * The held card (T217, measured): 0.7 m in front of the camera, square to it, 0.9 of the canvas wide, lifted 7 % to
- * clear the controls, with a 4 px hard cast. 260 ms ease-out cubic after a 60 ms lead. A card pinned to a board that
- * has just come up drops in from in front of it, 200 ms, 50 ms apart.
- */
-const HAND = { distance: 0.7, share: 0.9, lift: 0.07, duration: 260, lead: 60, cast: 4 } as const;
-const PINNING = { duration: 200, stagger: 50, out: 0.06, up: 0.02 } as const;
+/** The camera's one move, to the chest and back, eased: 700 ms, as the desk's (T217). */
+const LOOK_MS = 700;
 
-type Pose = { position: Vector3; quaternion: Quaternion; scale: number };
-const newPose = (): Pose => ({ position: new Vector3(), quaternion: new Quaternion(), scale: 1 });
-const copyPose = (from: Pose): Pose => ({ position: from.position.clone(), quaternion: from.quaternion.clone(), scale: from.scale });
-const ease = (u: number) => 1 - (1 - u) ** 3;
+/** A card pinned to a board that has just come up drops in from in front of it, 200 ms, 50 ms apart. */
+const PINNING = { duration: 200, stagger: 50, out: 0.06, up: 0.02 } as const;
 
 function pinnedPose(index: number, count: number, out: Pose, lift = 0, rise = 0) {
   const slot = cardSlot(index, count);
   onBoard(slot.x, slot.y + rise, CARD_Z + lift, slot.roll, out.position, out.quaternion);
   out.scale = 1;
-}
-
-const forward = new Vector3();
-const up = new Vector3();
-const visibleHeight = (camera: PerspectiveCamera) => 2 * HAND.distance * Math.tan((camera.fov * Math.PI) / 360);
-
-/** The held card: square to the camera, `HAND.share` of the canvas wide, a little above centre. */
-function heldPose(camera: PerspectiveCamera, aspect: number, out: Pose) {
-  const height = visibleHeight(camera);
-  forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
-  up.set(0, 1, 0).applyQuaternion(camera.quaternion);
-  out.position.copy(camera.position).addScaledVector(forward, HAND.distance).addScaledVector(up, height * HAND.lift);
-  out.quaternion.copy(camera.quaternion);
-  out.scale = Math.min((HAND.share * height * aspect) / C.width, (0.6 * height) / C.height);
 }
 
 /** A card's move: `pin` drops it onto a board that has just come up, `hand` takes it to the camera or back. */
@@ -66,7 +48,7 @@ export type BoardHandlers = {
   onOpen: (card: number) => void;
   /** Opens the Snowed-In Case's file, standing at the easel's foot. */
   onTrail: () => void;
-  /** Where the board's cards, the held card and the trail's file are on screen, for tests and tooling. */
+  /** Where the board's cards, the held card, the trail's file and the chest's places are on screen, for tests and tooling. */
   onAnchors: (anchors: string) => void;
 };
 
@@ -134,17 +116,24 @@ function Cards({
   sharp,
   handlers,
   trail,
+  still,
+  anchorsRef,
 }: {
   trail: RefObject<Group | null>;
+  /** The easel framed whole: away from it, at the chest, the cards take no presses. */
+  still: boolean;
+  /** Where the cards and the file are on screen (`anchorsOf`), written each frame for `Anchors` to publish. */
+  anchorsRef: RefObject<string>;
   cards: number[];
   held: number | null;
   boardKey: string;
   palette: Palette;
   pinned: Map<number, CanvasTexture>;
   sharp: { card: number; texture: CanvasTexture } | null;
-  handlers: BoardHandlers;
+  handlers: Pick<BoardHandlers, "onTake" | "onOpen">;
 }) {
   const invalidate = useThree((state) => state.invalidate);
+  const moved = useShadowDirty();
   const groups = useRef(new Map<number, Group>());
   const pins = useRef(new Map<number, Group>());
   const casts = useRef(new Map<number, Group>());
@@ -153,7 +142,6 @@ function Cards({
   const casting = useRef(new Map<number, boolean>());
   const shownBoard = useRef<string | null>(null);
   const arrivals = useRef(0);
-  const published = useRef("");
   const target = useMemo(() => newPose(), []);
   const count = cards.length;
   const shown = cards.filter((card) => pinned.has(card) || sharp?.card === card);
@@ -215,8 +203,7 @@ function Cards({
       group.scale.setScalar(cur.scale);
       const cast = casts.current.get(card);
       if (cast) {
-        const perMetre = (camera.view?.enabled ? camera.view.fullHeight : state.size.height) / visibleHeight(camera);
-        const offset = HAND.cast / (perMetre * cur.scale);
+        const offset = castOffset(camera, state.size.height, cur.scale);
         cast.position.set(offset, -offset, -0.0012);
         cast.visible = lifted && u === 1;
       }
@@ -231,14 +218,11 @@ function Cards({
       }
       if (u < 1) moving = true;
     }
-    if (moving) state.invalidate();
-    else {
-      const anchors = anchorsOf(shown, held, groups.current, trail.current, camera);
-      if (anchors !== published.current) {
-        published.current = anchors;
-        handlers.onAnchors(anchors);
-      }
+    if (moving) {
+      moved();
+      state.invalidate();
     }
+    anchorsRef.current = anchorsOf(shown, held, groups.current, trail.current, camera);
   });
 
   return (
@@ -256,6 +240,7 @@ function Cards({
                 else groups.current.delete(card);
               }}
               onClick={(event: ThreeEvent<MouseEvent>) => {
+                if (!still) return;
                 event.stopPropagation();
                 if (event.delta > 6) return;
                 if (held === card) handlers.onOpen(card);
@@ -375,19 +360,6 @@ function useSharp(sheet: Sheet | null, palette: Palette, faces: Faces) {
   return sharp && sharp.id === id && sharp.palette === palette ? sharp.texture : null;
 }
 
-/** The trail's file tilts back from upright this far, standing on the floor between the legs against the rear leg. */
-const LEAN = (12 * Math.PI) / 180;
-const rearZ = (y: number) => EASEL.rear.foot[2] + (EASEL.rear.head[2] - EASEL.rear.foot[2]) * (y / EASEL.rear.head[1]);
-
-/**
- * Where the Snowed-In Case's file stands: its foot on the floor, its top edge against the rear leg's front face, its
- * cover square to the camera. Placed from `EASEL`, so it follows the easel's frame.
- */
-const EASEL_FILE = {
-  at: [0, 0, rearZ(TRAIL_FILE.depth * Math.cos(LEAN)) + EASEL.leg.foot / 2 + TRAIL_FILE.depth * Math.sin(LEAN) + 0.006] as [number, number, number],
-  turn: Math.PI / 2 - LEAN,
-};
-
 /** The file's cover, drawn once per state and palette; null until drawn, and always null with no trail. */
 function useTrailCover(trail: DeskTrail | null, palette: Palette, faces: Faces) {
   const [cover, setCover] = useState<{ palette: Palette; texture: CanvasTexture } | null>(null);
@@ -451,10 +423,54 @@ function blankFace(palette: Palette, faces: Faces) {
   );
 }
 
+/** How long the frame loop must stay idle, its last two frames agreeing, before the scene counts as at rest. */
+const ANCHORS_REST_MS = 250;
+
+/**
+ * Publishes where things are on screen once the scene is at rest: two frames in a row agree (a changed frame asks for
+ * one more, as the camera's rig runs after the scene's frame callbacks) and nothing is drawn for 250 ms. Cleared when
+ * the camera's look or the hand changes, so nothing reads a place the camera is leaving. The timer is re-armed by each
+ * frame rather than cleared on unmount: the first frame can run before passive effects, and strict mode's effect
+ * replay would clear it with nothing left to re-arm it (T232).
+ */
+function Anchors({ settle, read, onAnchors }: { settle: string; read: (camera: PerspectiveCamera) => string; onAnchors: (anchors: string) => void }) {
+  const previous = useRef("");
+  const published = useRef("");
+  const timer = useRef(0);
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    previous.current = "";
+    published.current = "";
+    onAnchors("");
+    invalidate();
+  }, [settle, onAnchors, invalidate]);
+  useFrame(({ camera }) => {
+    const next = read(camera as PerspectiveCamera);
+    window.clearTimeout(timer.current);
+    const still = next === previous.current;
+    previous.current = next;
+    if (!still) {
+      invalidate();
+      return;
+    }
+    timer.current = window.setTimeout(() => {
+      if (next === published.current) return;
+      published.current = next;
+      onAnchors(next);
+    }, ANCHORS_REST_MS);
+  });
+  return null;
+}
+
+type SceneHandlers = BoardHandlers & ChestHandlers;
+
 function Scene({
   desk,
   season,
   board,
+  drawers,
+  found,
   palette,
   handlers,
   onReady,
@@ -462,8 +478,10 @@ function Scene({
   desk: Desk;
   season: DeskSeason;
   board: BoardState;
+  drawers: Drawers;
+  found: string | null;
   palette: Palette;
-  handlers: BoardHandlers;
+  handlers: SceneHandlers;
   onReady: () => void;
 }) {
   const wood = useWood("walnut", "toon", isInk(palette));
@@ -478,7 +496,11 @@ function Scene({
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const cover = useTrailCover(desk.trail, palette, faces);
   const plate = usePlate(desk.name, palette, faces);
+  const chest = useChestArt(desk.drawers, desk.streak, palette, faces);
   const file = useRef<Group>(null);
+  const items = useRef(new Map<string, Group>());
+  const hand = useRef<Group>(null);
+  const boardAnchors = useRef("");
   const blank = useMemo(() => (group ? null : blankFace(palette, faces)), [group, palette, faces]);
   useEffect(() => () => blank?.dispose(), [blank]);
   const byCard = useMemo(() => {
@@ -490,7 +512,17 @@ function Scene({
     });
     return map;
   }, [cards, sheets, pinned, group, blank]);
-  const done = Boolean(wood) && cards.every((card) => byCard.has(card)) && (season === null || christmas !== null) && (!desk.trail || cover !== null) && plate !== null;
+  const done =
+    Boolean(wood) &&
+    cards.every((card) => byCard.has(card)) &&
+    (season === null || christmas !== null) &&
+    (!desk.trail || cover !== null) &&
+    plate !== null &&
+    chest !== null;
+  const read = useCallback(
+    (camera: PerspectiveCamera) => [boardAnchors.current, chestAnchors(drawers, items.current, found, hand.current, camera)].join(" "),
+    [drawers, found],
+  );
 
   useEffect(() => {
     if (!done) return;
@@ -506,10 +538,23 @@ function Scene({
       <Room palette={palette} wall={-0.75} />
       <Easel palette={palette} wood={wood} plate={plate ?? undefined} />
       {christmas && <EaselChristmas palette={palette} art={christmas} />}
+      {chest && (
+        <EaselChest
+          palette={palette}
+          wood={wood}
+          drawers={desk.drawers}
+          state={drawers}
+          held={found}
+          textures={chest}
+          items={items}
+          handRef={hand}
+          handlers={handlers}
+        />
+      )}
       {desk.trail && (
         <group
-          position={EASEL_FILE.at}
-          rotation={[EASEL_FILE.turn, 0, 0]}
+          position={CHEST_FILE.at}
+          rotation={[CHEST_FILE.turn, 0, 0]}
           onClick={(event) => {
             event.stopPropagation();
             if (event.delta <= 6) handlers.onTrail();
@@ -522,6 +567,8 @@ function Scene({
       )}
       <Cards
         trail={file}
+        still={!atChest(drawers)}
+        anchorsRef={boardAnchors}
         cards={cards}
         held={board.held}
         boardKey={`${board.group}:${board.page}`}
@@ -530,22 +577,29 @@ function Scene({
         sharp={sharp && board.held !== null ? { card: board.held, texture: sharp } : null}
         handlers={handlers}
       />
+      <Anchors settle={`${board.group}:${board.page}:${board.held}:${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} onAnchors={handlers.onAnchors} />
     </>
   );
 }
 
-/** The phone Desk's WebGL scene: T217's drawing board on its easel, with one group's cards pinned to it. */
+/**
+ * The portrait Desk's WebGL scene: T217's drawing board on its easel with one group's cards pinned to it, and the plan
+ * chest between its legs holding the desk's drawers (T247). The camera lowers to the chest and looks into it as the
+ * `drawers` state says, each move the rig's 700 ms ease.
+ */
 export default function BoardCanvas({
   desk,
   season,
   board,
+  drawers,
+  found,
   clear,
   onReady,
   onFailed,
   casebook,
   ready,
   ...handlers
-}: BoardHandlers & {
+}: SceneHandlers & {
   /** Whether the hero shows the canvas yet: the book's pages are laid on it only once it does. */
   ready: boolean;
   /** On `/casebook`: the book is held open in front of the camera, one page in frame (T249). */
@@ -553,12 +607,16 @@ export default function BoardCanvas({
   desk: Desk;
   season: DeskSeason;
   board: BoardState;
+  drawers: Drawers;
+  /** The find taken from a drawer or from under the pad into the hand, by its key. */
+  found: string | null;
   /** Pixels at the canvas's foot kept clear for the hero's controls. */
   clear: number;
   onReady: () => void;
   onFailed: () => void;
 }) {
   const palette = usePalette();
+  const shot = useMemo(() => chestShot(drawers), [drawers]);
   if (!palette) return null;
   return (
     <Canvas
@@ -573,9 +631,11 @@ export default function BoardCanvas({
       onPointerMissed={() => handlers.onPutBack()}
     >
       <ContextGuard onLost={onFailed} />
-      <FrontalRig shot={EASEL_SHOT} duration={0} clear={clear}>
-        <Scene desk={desk} season={season} board={board} palette={palette} handlers={handlers} onReady={onReady} />
-        {casebook && <HeldCasebook palette={palette} view="easel" shown={ready} />}
+      <FrontalRig shot={shot} duration={LOOK_MS} clear={clear} holdZoom>
+        <ShadowGate>
+          <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} />
+          {casebook && <HeldCasebook palette={palette} view="easel" shown={ready} />}
+        </ShadowGate>
       </FrontalRig>
     </Canvas>
   );

@@ -6,7 +6,7 @@ import { forceContext } from "./helpers/webgl";
 
 /** three.js's log prefix, in every chunk that carries it; the desk's and the board's chunks print their own words. */
 const THREE_MARKER = "THREE.";
-const DESK_MARKER = '"STREAK"';
+const DESK_MARKER = '"tray"';
 const BOARD_MARKER = '"A BLANK SHEET"';
 
 test.skip(({ isMobile }) => !isMobile, "the drawing board is the phone Desk");
@@ -282,11 +282,12 @@ const inside = (box: Box, outer: Box) =>
   box.x + box.width <= outer.x + outer.width + 0.5 &&
   box.y + box.height <= outer.y + outer.height + 0.5;
 
-/** Every button and group toggle shown in the hero, with its box. */
+/** Every button and group toggle shown in the hero, with its box; the link lists' buttons (the drawer list) sit unseen under the scene. */
 async function heroControls(hero: Locator) {
   const boxes: { name: string; box: Box }[] = [];
   for (const control of [...(await hero.getByRole("button").all()), ...(await hero.getByRole("radio").all())]) {
     if (!(await control.isVisible())) continue;
+    if (await control.evaluate((node) => node.closest("nav") !== null)) continue;
     const name = (await control.textContent()) || ((await control.getAttribute("aria-label")) ?? "");
     boxes.push({ name, box: (await control.boundingBox())! });
   }

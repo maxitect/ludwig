@@ -9,6 +9,15 @@ import { seedCasebook } from "./helpers/casebook";
  * for the scene to draw, so they are `@visual`: local only, never in CI (T222).
  */
 
+/**
+ * A hardware GPU (ANGLE on Metal on a Mac), as T247's chest check. With software GL (SwiftShader, headless Chromium's
+ * default) the GPU process rasterises the Desk's whole scene on the CPU, which the CPU throttle does not touch: a turn's
+ * first frame then waits 67 to 100 ms on `ReadPixels`, measuring this machine rather than a phone's slower CPU. The
+ * whole file runs on it: every test here is `@visual`, so local only, and the art is judged as a GPU draws it.
+ */
+const GPU = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"];
+test.use({ launchOptions: { args: GPU } });
+
 const region = (page: Page) => page.locator("[data-book-region]");
 const stopOf = async (page: Page) => Number(await region(page).getAttribute("data-book-stop"));
 
@@ -281,16 +290,7 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
   });
 });
 
-/**
- * A hardware GPU (ANGLE on Metal on a Mac), as T247's chest check. With software GL (SwiftShader, headless Chromium's
- * default) the GPU process rasterises the Desk's whole scene on the CPU, which the CPU throttle does not touch: a turn's
- * first frame then waits 67 to 100 ms on `ReadPixels`, measuring this machine rather than a phone's slower CPU.
- */
-const GPU = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"];
-
 test.describe("the Casebook's page turn", { tag: ["@visual", "@perf"] }, () => {
-  test.use({ launchOptions: { args: GPU } });
-
   test("frame times of four page turns on the throttled phone", async ({ page, browserName, isMobile }, info) => {
     test.skip(browserName !== "chromium" || !isMobile, "the mobile-perf project measures this");
     test.setTimeout(300_000);

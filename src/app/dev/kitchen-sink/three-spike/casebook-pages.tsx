@@ -4,10 +4,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { WeeklyLine } from "@/components/casebook/weekly-line";
 import { plural } from "@/components/casebook/chart-model";
 import { formatDuration } from "@/utils/format-duration";
+import { PAGE_PX } from "@/config/casebook";
 import { CASEBOOK_FIXTURE, CASEBOOK_OWNER } from "./casebook-fixture";
-
-/** A page's printed area in CSS px: fixed, so a page's layout (and a long list's pagination) never depends on the screen. */
-export const PAGE_PX = { width: 380, height: 585 } as const;
 
 /** A book's pages are paper in both themes: the semantic tokens the shared charts read are pinned to Paper's inside one. */
 const PAPER: CSSProperties = {

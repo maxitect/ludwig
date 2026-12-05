@@ -8,11 +8,14 @@ import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { ChartFrame, DataTable, Tip, useIntro, useTip } from "./chart-parts";
 import { cumulativeWeeks, longDay, plural } from "./chart-model";
 
-const WIDTH = 560;
-const HEIGHT = 200;
-const PAD = { top: 12, right: 12, bottom: 34, left: 34 };
+/** The dashboard's chart, and the book page's (T249): narrower, so its labels are 15 px on the printed page. */
+const LAYOUTS = {
+  dashboard: { WIDTH: 560, HEIGHT: 200, PAD: { top: 12, right: 12, bottom: 34, left: 34 }, text: "text-[10px]", dates: 3 },
+  page: { WIDTH: 324, HEIGHT: 230, PAD: { top: 12, right: 8, bottom: 44, left: 34 }, text: "text-[15px]", dates: 2 },
+} as const;
 
-export function WeeklyLine({ charts }: { charts: CasebookChartData }) {
+export function WeeklyLine({ charts, layout = "dashboard" }: { charts: CasebookChartData; layout?: keyof typeof LAYOUTS }) {
+  const { WIDTH, HEIGHT, PAD, text, dates } = LAYOUTS[layout];
   const points = cumulativeWeeks(charts);
   const pairWeeks = new Set(charts.pairWeeks);
   const [index, setIndex] = useState<number | null>(null);
@@ -96,7 +99,7 @@ export function WeeklyLine({ charts }: { charts: CasebookChartData }) {
                 x={PAD.left - 6}
                 y={y(tick) + 4}
                 textAnchor="end"
-                className="fill-muted-foreground font-display text-[10px] font-bold"
+                className={`fill-muted-foreground font-display ${text} font-bold`}
               >
                 {tick}
               </text>
@@ -123,15 +126,15 @@ export function WeeklyLine({ charts }: { charts: CasebookChartData }) {
               />
             ) : null,
           )}
-          {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
+          {(dates === 3 ? [0, Math.floor(points.length / 2), points.length - 1] : [0, points.length - 1]).map((i) => (
             <text
               key={i}
               x={x(i)}
               y={HEIGHT - 4}
               textAnchor={i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}
-              className="fill-muted-foreground font-display text-[10px] font-bold uppercase"
+              className={`fill-muted-foreground font-display ${text} font-bold uppercase`}
             >
-              {longDay(points[i].week).replace(/^\w+ /, "")}
+              {longDay(points[i].week).replace(/^\w+, /, "")}
             </text>
           ))}
           {index !== null && (

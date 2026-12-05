@@ -483,6 +483,11 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
               </Button>
             </>
           )}
+          {live && !found && chest && drawers.open && drawers.open !== "under-pad" && (
+            <Button variant="secondary" size="sm" onClick={() => act({ type: "back" })}>
+              Back to the drawers
+            </Button>
+          )}
           {live && !found && chest && (
             <Button variant="secondary" size="sm" onClick={toBoard}>
               Back to the board

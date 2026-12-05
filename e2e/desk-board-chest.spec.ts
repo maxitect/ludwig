@@ -114,6 +114,8 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await shoot(page, "touch-5-case-file");
     await report.getByRole("button", { name: "Close" }).first().tap();
     await expect(report).toBeHidden();
+    await page.getByRole("button", { name: "Back to the drawers", exact: true }).tap();
+    await expect(scene).not.toHaveAttribute("data-open", /./);
 
     await tap(page, "drawer-left-middle");
     await expect(scene).toHaveAttribute("data-open", "left-middle");

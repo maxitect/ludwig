@@ -232,11 +232,15 @@ export function DeskChristmas({ palette, art, nameplate, plateWidth, top }: { pa
 const corner = new Vector3();
 const facing = new Quaternion();
 
-/** The easel's lower parcel, and where the pair stands: its right side 20 mm off the chest's left end, its front 20 mm behind the chest's. */
+/**
+ * The easel's lower parcel, and where the pair stands: its right side 100 mm off the chest's left end, so on a phone
+ * the looks at the chest leave the pair wholly out of frame (no sliver at the edge) while the easel's shot keeps it
+ * whole; its front 20 mm behind the chest's.
+ */
 const EASEL_PARCELS = (() => {
-  const lower: At = [0.22, 0.12, 0.16];
+  const lower: At = [0.19, 0.12, 0.16];
   const [x, z] = reach(lower[0], lower[2], 0.06);
-  return { lower, at: [-(CHEST.width / 2 + CHEST.overhang) - 0.02 - x, 0, CHEST.front - 0.02 - z] as At };
+  return { lower, at: [-(CHEST.width / 2 + CHEST.overhang) - 0.1 - x, 0, CHEST.front - 0.02 - z] as At };
 })();
 
 /**

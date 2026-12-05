@@ -19,8 +19,9 @@ const up = new Vector3();
 const rel = new Vector3();
 
 /**
- * Frames a box with a camera on the x = 0 centre line, pitched down by `pitch` degrees, with no yaw and no roll: it
- * moves along its own view axis to fit and along its up axis to centre, so only the vertical angle is ever free.
+ * Frames a box with a camera on the box's own centre line in x (x = 0 for every centred shot), pitched down by `pitch`
+ * degrees, with no yaw and no roll: it moves along its own view axis to fit and along its up axis to centre, so only
+ * the vertical angle is ever free. Only the easel chest's close-ups use an off-centre box.
  */
 export function fit(shot: Shot, aspect: number) {
   const p = (shot.pitch * Math.PI) / 180;
@@ -28,7 +29,8 @@ export function fit(shot: Shot, aspect: number) {
   forward.set(0, -Math.sin(p), -Math.cos(p));
   up.set(0, Math.cos(p), -Math.sin(p));
   const points = corners(shot.box);
-  const target = new Vector3(0, (shot.box.min[1] + shot.box.max[1]) / 2, (shot.box.min[2] + shot.box.max[2]) / 2);
+  const { min, max } = shot.box;
+  const target = new Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
   let distance = 3;
   const position = new Vector3();
   for (let step = 0; step < 60; step++) {

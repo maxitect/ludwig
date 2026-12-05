@@ -7,7 +7,7 @@ import { Kit } from "@/components/three/desk-model";
 import { EASEL, EASEL_SHOT } from "@/components/three/easel";
 import type { Shot } from "@/components/three/frontal";
 import type { Palette } from "@/components/three/palette";
-import { CHEST, ChestCarcass, ChestDrawer, chestDrawerAt } from "@/components/three/plan-chest";
+import { CHEST, CHEST_FRONT, ChestCarcass, ChestDrawer, chestDrawerAt } from "@/components/three/plan-chest";
 import { paperRamp } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { useShadowDirty } from "@/components/three/shadow-gate";
@@ -43,22 +43,41 @@ const ABOVE = EASEL.ledge.y + 0.12;
 const SIDE = CHEST.width / 2 + 0.03;
 
 /**
- * The camera's three looks at the chest. Each frames the chest's width and runs up to the ledge, so on a portrait
- * screen the chest sits in the lower half under the name board rather than over an empty floor.
+ * The camera's looks at the chest. Lowered to it, the shot frames the chest's width and runs up to the ledge, so on a
+ * portrait screen the chest sits in the lower half under the name board rather than over an empty floor. The close-ups
+ * (a drawer slid out, the pad lifted) slide sideways onto that drawer's bank or the pad's half of the top, the one
+ * exception to the house's centre-line camera, so what they hold fills a phone's width.
  */
 const CHEST_SHOTS = {
-  /** Lowered to the chest: its fronts fill the width. */
   drawers: { pitch: 8, lens: 50, box: { min: [-SIDE, 0, CHEST.front - 0.02], max: [SIDE, ABOVE, CHEST.front + 0.03] }, margin: 0.9 },
-  /** A drawer slid out: the camera rises to look down into it. */
-  open: { pitch: 56, lens: 50, box: { min: [-SIDE, 0, CHEST.front - 0.1], max: [SIDE, ABOVE - 0.2, CHEST.front + CHEST.open + 0.01] }, margin: 0.94 },
-  /** Down on the chest top, at the pad and what it hides. */
-  top: { pitch: 40, lens: 50, box: { min: [-SIDE, CHEST.height - 0.02, CHEST.front - CHEST.depth], max: [SIDE, ABOVE - 0.1, CHEST.front + 0.02] }, margin: 0.94 },
+  top: {
+    pitch: 40,
+    lens: 50,
+    box: { min: [PAD_AT[0] - PAD_SLIDE - 0.09, CHEST.height - 0.01, CHEST.front - 0.2], max: [CHEST.width / 2 + 0.01, CHEST.height + 0.11, CHEST.front + 0.01] },
+    margin: 0.94,
+  },
 } satisfies Record<string, Shot>;
+
+/** A drawer slid out: the camera crosses to its bank and rises to look down into it. */
+const OPEN_SHOTS = Object.fromEntries(
+  (Object.entries(DRAWER_OF) as [DeskPlace, readonly [1 | -1, number]][]).map(([place, [side, row]]) => {
+    const [x, y] = chestDrawerAt(side, row);
+    const half = CHEST_FRONT.width / 2 + 0.012;
+    const shot: Shot = {
+      pitch: 56,
+      lens: 50,
+      box: { min: [x - half, y - CHEST_FRONT.height / 2, CHEST.front], max: [x + half, y + CHEST_FRONT.height / 2, CHEST.front + CHEST.open + 0.01] },
+      margin: 0.94,
+    };
+    return [place, shot];
+  }),
+) as Partial<Record<DeskPlace, Shot>>;
 
 /** The easel framed whole, or one of the chest's looks: the board hero's `drawers` state decides. */
 export function chestShot(drawers: Drawers): Shot {
   if (drawers.open === "under-pad") return CHEST_SHOTS.top;
-  if (drawers.open) return CHEST_SHOTS.open;
+  const open = drawers.open && OPEN_SHOTS[drawers.open];
+  if (open) return open;
   return drawers.view === "drawers" ? CHEST_SHOTS.drawers : EASEL_SHOT;
 }
 

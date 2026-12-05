@@ -35,6 +35,8 @@ const INNER = CHEST.height - CHEST.top - CHEST.plinth;
 const FRONT_H = (INNER - 4 * CHEST.gap) / 3;
 const BANK = (CHEST.width - 2 * CHEST.end - CHEST.stile) / 2;
 const FRONT_W = BANK - 2 * CHEST.gap;
+/** A drawer front's width and height. */
+export const CHEST_FRONT = { width: FRONT_W, height: FRONT_H } as const;
 const LENGTH = CHEST.depth - CHEST.face - 0.02;
 
 /** Where a drawer's front face is centred: `side` -1 the left bank, `row` 0 the top. */

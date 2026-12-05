@@ -7,3 +7,5 @@ export const CHARTS_MIN_SOLVES = 3;
 export const PAGE_PX = { width: 380, height: 585 } as const;
 /** Solved-list rows on one printed page: each row is one line, so the list paginates on the server. */
 export const RECENT_ROWS_PER_PAGE = 8;
+/** Type tiles on one printed page (three rows of two), so the types continue over pages as the solved list does. */
+export const TYPES_PER_PAGE = 6;

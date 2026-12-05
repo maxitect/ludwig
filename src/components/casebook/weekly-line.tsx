@@ -134,7 +134,7 @@ export function WeeklyLine({ charts, layout = "dashboard" }: { charts: CasebookC
               textAnchor={i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}
               className={`fill-muted-foreground font-display ${text} font-bold uppercase`}
             >
-              {longDay(points[i].week).replace(/^\w+ /, "")}
+              {longDay(points[i].week).replace(/^\w+, /, "")}
             </text>
           ))}
           {index !== null && (

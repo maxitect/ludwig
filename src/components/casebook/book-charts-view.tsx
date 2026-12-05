@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { TYPES_PER_PAGE } from "@/config/casebook";
 import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import { ActivityChart } from "./activity-chart";
 import { CategoryBars } from "./category-bars";
@@ -26,10 +27,13 @@ export default function BookChartsView({
   chart,
   charts,
   currentStreak,
+  page = 0,
 }: {
   chart: BookChartKey;
   charts: CasebookChartData;
   currentStreak: number;
+  /** For the types, which page of them: a page holds `TYPES_PER_PAGE`, so it never needs T234's "Show all". */
+  page?: number;
 }) {
   const category = useSyncExternalStore(subscribe, () => picked, () => null);
   if (chart === "weekly") return <WeeklyLine charts={charts} layout="page" />;
@@ -38,7 +42,9 @@ export default function BookChartsView({
   if (chart === "types") {
     const types = category ? charts.types.filter(({ categoryKey }) => categoryKey === category) : charts.types;
     const name = charts.categories.find(({ key }) => key === category)?.name ?? null;
-    return <TypeTiles types={types} categoryName={name} />;
+    const onPage = types.slice(page * TYPES_PER_PAGE, (page + 1) * TYPES_PER_PAGE);
+    if (page > 0 && onPage.length === 0) return <p className="mt-4">No more types in {name ?? "this category"}.</p>;
+    return <TypeTiles types={onPage} categoryName={name} />;
   }
   return <SpeedChart difficulties={charts.difficulties} />;
 }

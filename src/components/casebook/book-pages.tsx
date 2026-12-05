@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Walker } from "@/components/brand";
-import { CHARTS_MIN_SOLVES, PAGE_PX, RECENT_ROWS_PER_PAGE } from "@/config/casebook";
+import { CHARTS_MIN_SOLVES, PAGE_PX, RECENT_ROWS_PER_PAGE, TYPES_PER_PAGE } from "@/config/casebook";
 import type { getCasebook } from "@/lib/data/casebook";
 import { cn } from "@/utils/cn";
 import { formatDuration } from "@/utils/format-duration";
@@ -50,12 +50,14 @@ function Page({ id, folio, running, children }: { id: string; folio: number; run
         {running}
       </header>
       <div className="flex flex-1 flex-col book:pt-5">{children}</div>
-      <footer
-        aria-hidden="true"
-        className={cn("absolute bottom-3 hidden font-display text-[11px] font-bold book:block", verso ? "left-7" : "right-7")}
-      >
-        {folio}
-      </footer>
+      {folio > 0 && (
+        <footer
+          aria-hidden="true"
+          className={cn("absolute bottom-3 hidden font-display text-[11px] font-bold book:block", verso ? "left-7" : "right-7")}
+        >
+          {folio}
+        </footer>
+      )}
     </article>
   );
 }
@@ -79,9 +81,12 @@ function Entry({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** T234's charts on a page, with their frame taken off: the page is the frame. Axis labels are set at 15 px on the page. */
+/**
+ * T234's charts on a page, with their frame taken off: the page is the frame. Axis labels are set at 15 px on the page.
+ * The page is paper in Ink too, so the rules the charts draw in `muted` on Ink's dark ground keep Paper's grid blue.
+ */
 const chartClass =
-  "mt-4 [&_section]:gap-2 [&_section]:border-0 [&_section]:p-0 [&_h3]:text-[12px] [&_.text-sm]:text-[15px] [&_ul.grid]:grid-cols-2! [&_ul.grid]:gap-2 [&_ul.grid_li]:p-2 [&_ul.grid_li_svg]:h-6";
+  "mt-4 [&_section]:gap-2 [&_section]:border-0 [&_section]:p-0 [&_h3]:text-[12px] [&_.text-sm]:text-[15px] [&_ul.grid]:grid-cols-2! [&_ul.grid]:gap-2 [&_ul.grid_li]:p-2 [&_ul.grid_li_svg]:h-6 ink:[&_[class~='ink:stroke-muted']]:stroke-grid-blue ink:[&_[class~='ink:border-muted']]:border-grid-blue ink:[&_[class~='ink:fill-muted']]:fill-grid-blue";
 
 const solvedOn = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/London",
@@ -90,10 +95,10 @@ const solvedOn = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 
-function chartPage(chart: BookChartKey, casebook: Casebook) {
+function chartPage(chart: BookChartKey, casebook: Casebook, page = 0) {
   return (
     <div className={chartClass}>
-      <BookCharts chart={chart} charts={casebook.charts} currentStreak={casebook.stats.currentStreak} />
+      <BookCharts chart={chart} charts={casebook.charts} currentStreak={casebook.stats.currentStreak} page={page} />
     </div>
   );
 }
@@ -111,6 +116,7 @@ export function casebookPages(casebook: Casebook, owner: string): BookPage[] {
     casebook.recent.slice(i * RECENT_ROWS_PER_PAGE, (i + 1) * RECENT_ROWS_PER_PAGE),
   );
   const { stats, charts } = casebook;
+  const typePages = Math.max(1, Math.ceil(charts.types.length / TYPES_PER_PAGE));
   const favourite = charts.categories.reduce<(typeof charts.categories)[number] | null>(
     (best, row) => (row.solved > (best?.solved ?? 0) ? row : best),
     null,
@@ -183,17 +189,19 @@ export function casebookPages(casebook: Casebook, owner: string): BookPage[] {
                 ["types", "Each type", "By type", "Each type", "types"],
                 ["speed", "Speed", "By difficulty", "Speed", "speed"],
               ] as const
-            ).map(([key, title, top, bottom, chart]) => ({
-              key,
-              title,
-              running: title,
-              body: (id: string) => (
-                <>
-                  <Heading id={id} top={top} bottom={bottom} />
-                  {chartPage(chart, casebook)}
-                </>
-              ),
-            }))),
+            ).flatMap(([key, title, top, bottom, chart]) =>
+              Array.from({ length: chart === "types" ? typePages : 1 }, (_, i) => ({
+                key: i === 0 ? key : `${key}-${i + 1}`,
+                title: i === 0 ? title : `${title}, continued (${i + 1})`,
+                running: title,
+                body: (id: string) => (
+                  <>
+                    <Heading id={id} top={i === 0 ? top : "Continued"} bottom={bottom} />
+                    {chartPage(chart, casebook, i)}
+                  </>
+                ),
+              })),
+            )),
         {
           key: "categories",
           title: "By category",
@@ -290,7 +298,7 @@ export function casebookPages(casebook: Casebook, owner: string): BookPage[] {
             </h2>
             <ol className="flex flex-col gap-1 text-[13px]">
               {bodies
-                .filter(({ key }) => !/^recent-\d/.test(key))
+                .filter(({ key }) => !/^(recent|types)-\d/.test(key))
                 .map(({ key, title: label }) => (
                   <li key={key} className="flex justify-between gap-2 border-b border-dotted border-current">
                     <a href={`#${key}`} className="underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring">

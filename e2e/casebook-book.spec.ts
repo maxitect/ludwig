@@ -273,50 +273,73 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
   });
 });
 
+/**
+ * A hardware GPU (ANGLE on Metal on a Mac), as T247's chest check. With software GL (SwiftShader, headless Chromium's
+ * default) the GPU process rasterises the Desk's whole scene on the CPU, which the CPU throttle does not touch: a turn's
+ * first frame then waits 67 to 100 ms on `ReadPixels`, measuring this machine rather than a phone's slower CPU.
+ */
+const GPU = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"];
+
 test.describe("the Casebook's page turn", { tag: ["@visual", "@perf"] }, () => {
+  test.use({ launchOptions: { args: GPU } });
+
   test("frame times of four page turns on the throttled phone", async ({ page, browserName, isMobile }, info) => {
     test.skip(browserName !== "chromium" || !isMobile, "the mobile-perf project measures this");
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
+    const renderer = await page.evaluate(() => {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      const debug = gl?.getExtension("WEBGL_debug_renderer_info");
+      return gl && debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : "none";
+    });
+    test.skip(/swiftshader|llvmpipe|software|none/i.test(renderer), `needs a hardware GPU, got ${renderer}`);
     await signedInWithSolves(page);
-    await openBook(page);
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await region(page).focus();
+    /** Three fresh loads, so each repeat's first turn is a first turn: the leaf's warm-up is part of what is measured. */
     const turns: number[][] = [];
-    for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft", "ArrowLeft"]) {
-      await page.evaluate(() => {
-        const store = window as unknown as { __frames: number[]; __sampling: boolean };
-        store.__frames = [];
-        store.__sampling = true;
-        let last = performance.now();
-        const tick = (now: number) => {
-          store.__frames.push(now - last);
-          last = now;
-          if (store.__sampling) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
-      await page.keyboard.press(key);
-      await expect(region(page)).toHaveAttribute("data-book-turning", "true");
-      await expect(region(page)).toHaveAttribute("data-book-turning", "false", { timeout: 10_000 });
-      turns.push(
+    for (let repeat = 0; repeat < 3; repeat++) {
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      await openBook(page);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await region(page).focus();
+      for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft", "ArrowLeft"]) {
         await page.evaluate(() => {
           const store = window as unknown as { __frames: number[]; __sampling: boolean };
-          store.__sampling = false;
-          return store.__frames.slice(1);
-        }),
-      );
-      await expect(region(page)).toHaveAttribute("data-book-painted", "true", { timeout: 30_000 });
-      await page.waitForTimeout(500);
+          store.__frames = [];
+          store.__sampling = true;
+          let last = performance.now();
+          const tick = (now: number) => {
+            store.__frames.push(now - last);
+            last = now;
+            if (store.__sampling) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+        await page.keyboard.press(key);
+        await expect(region(page)).toHaveAttribute("data-book-turning", "true");
+        await expect(region(page)).toHaveAttribute("data-book-turning", "false", { timeout: 10_000 });
+        turns.push(
+          await page.evaluate(() => {
+            const store = window as unknown as { __frames: number[]; __sampling: boolean };
+            store.__sampling = false;
+            return store.__frames.slice(1);
+          }),
+        );
+        await expect(region(page)).toHaveAttribute("data-book-painted", "true", { timeout: 30_000 });
+        await page.waitForTimeout(500);
+      }
     }
     const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
     const deltas = turns.flat();
-    const line = `page turn, 4x CPU, ${deltas.length} frames: median ${median(deltas).toFixed(1)} ms, worst ${Math.max(...deltas).toFixed(1)} ms; ${turns
-      .map((turn, i) => `turn ${i + 1}: median ${median(turn).toFixed(1)}, worst ${Math.max(...turn).toFixed(1)} at ${turn.indexOf(Math.max(...turn))}/${turn.length}`)
-      .join("; ")}`;
+    /** Frames that missed a 60 Hz vsync. */
+    const dropped = deltas.filter((delta) => delta > 25).length;
+    const line = `${renderer}\npage turn, 4x CPU, 3 x 4 turns, ${deltas.length} frames: median ${median(deltas).toFixed(1)} ms, worst ${Math.max(...deltas).toFixed(1)} ms, ${dropped} dropped (${((100 * dropped) / deltas.length).toFixed(1)} %)\n${turns
+      .map((turn, i) => `repeat ${Math.floor(i / 4) + 1} turn ${(i % 4) + 1}: median ${median(turn).toFixed(1)}, worst ${Math.max(...turn).toFixed(1)} at ${turn.indexOf(Math.max(...turn))}/${turn.length}`)
+      .join("\n")}`;
     console.log(line);
     await info.attach("frame-times", { body: line, contentType: "text/plain" });
     expect(median(deltas)).toBeLessThanOrEqual(16.7);
     expect(Math.max(...deltas)).toBeLessThanOrEqual(50);
+    /** One frame in twenty: a stray stall over twelve turns, as T247's check allows. */
+    expect(dropped / deltas.length).toBeLessThanOrEqual(0.05);
   });
 });

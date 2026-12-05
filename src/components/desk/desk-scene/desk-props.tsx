@@ -214,7 +214,8 @@ export const FOLDER = { width: 0.305, depth: 0.228, board: 0.0012, papers: 0.004
 
 /**
  * A manila case file lying flat: a back board with an index tab along its far edge, the report's papers between the
- * boards (their edges showing down the right side) and a front cover printed with the file's label.
+ * boards (their edges showing down the right side) and a front cover printed with the file's label. The back's hull
+ * stops inside the board, under its top: the hull's usual 2 mm floor is above a 1.2 mm board and capped the tab in ink.
  */
 export function CaseFolder({ palette, cover, position, rotation }: { palette: Palette; cover?: CanvasTexture; position: At; rotation?: At }) {
   const { width: w, depth: d, board, papers, tab } = FOLDER;
@@ -238,7 +239,7 @@ export function CaseFolder({ palette, cover, position, rotation }: { palette: Pa
   useDisposeAll(parts);
   return (
     <group position={position} rotation={rotation}>
-      <Inked geometry={parts.back} colour={palette.sheetShade} line={palette.line} outline="both" floor={0} ramp={paperRamp()} />
+      <Inked geometry={parts.back} colour={palette.sheetShade} line={palette.line} outline="both" floor={-board} ramp={paperRamp()} />
       <Inked geometry={parts.papers} colour={palette.sheet} line={palette.line} outline="edges" ramp={paperRamp()} position={[0.007, board + papers / 2, 0.002]} />
       <Inked geometry={parts.front} colour={palette.sheetShade} line={palette.line} outline="both" ramp={paperRamp()} position={[-0.003, board + papers + board / 2, 0]} />
       {cover && <Printed texture={cover} size={[w - 0.006, d]} position={[-0.003, 2 * board + papers + 0.0003, 0]} />}

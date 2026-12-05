@@ -90,13 +90,14 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
  * The page's heading. Over the 3D desk it is set into the top of the scene, and over the easel small at its top left;
  * the name is on the scene's nameplate (kept here for assistive technology), and wherever neither scene draws, the name
  * shows under the heading. While a
- * drawer is slid out the camera frames the desk top where the heading sits, so it steps aside (still in the a11y tree,
- * and no longer catching presses). The box is the text's own, so the canvas around it still takes presses and the
+ * drawer is slid out the camera frames the desk top where the heading sits, and while the easel's camera is at its plan
+ * chest the board's cards are behind it (`data-chest`), so it steps aside (still in the a11y tree, and no longer
+ * catching presses). The box is the text's own, so the canvas around it still takes presses and the
  * heading can be selected and copied like any text.
  */
 function DeskTitle({ name }: { name: string }) {
   return (
-    <hgroup className="flex flex-col gap-1 scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:absolute board:top-3 board:left-[max(1rem,env(safe-area-inset-left))] board:z-10 board:w-max board:cursor-text">
+    <hgroup className="flex flex-col gap-1 scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:absolute board:top-3 board:left-[max(1rem,env(safe-area-inset-left))] board:z-10 board:w-max board:cursor-text board:transition-opacity board:duration-300 board:group-has-[[data-chest]]/desk:pointer-events-none board:group-has-[[data-chest]]/desk:opacity-0">
       <h1 className="font-display text-5xl font-bold tracking-[0.04em] uppercase scene:text-[clamp(1.25rem,min(2.6vw,5.5svh),3rem)] scene:tracking-[0.12em] board:text-base board:leading-7 board:tracking-[0.12em]">
         Your Desk
       </h1>

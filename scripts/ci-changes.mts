@@ -164,6 +164,17 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
     ],
   ],
   [
+    "desk-board-chest.spec.ts",
+    [
+      /^src\/components\/(desk|three)\//,
+      /^src\/lib\/data\/desk(-drawers)?\.ts$/,
+      /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
+      /^content\/desk\.ts$/,
+      /^public\/textures\//,
+      /^src\/app\/globals\.css$/,
+    ],
+  ],
+  [
     "casebook-spike.spec.ts",
     [/^src\/app\/dev\/kitchen-sink\/three-spike\/(casebook-|paint-page)/, /^src\/components\/(three|casebook)\//],
   ],

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /**
  * The Casebook's heading. Its pages are the stage's (the layout's), so they are the open book in the Desk's scene where
  * one shows, and today's 2D Casebook under this heading where none does. Over the scene the heading sits at the top of
- * the frame, as the Desk's does.
+ * the frame, as the Desk's does, and steps aside while a leaf turns: the leaf rises through the top of the frame.
  */
 export default function CasebookPage() {
   return (
@@ -21,7 +21,7 @@ export default function CasebookPage() {
         level={1}
         top="Your progress"
         bottom="Casebook"
-        className="book:absolute book:top-[clamp(0.5rem,1.6svh,1.25rem)] book:left-1/2 book:z-20 book:flex book:w-max book:-translate-x-1/2 book:cursor-text book:items-baseline book:gap-2 book:tracking-[0.12em] book:*:text-[clamp(0.875rem,min(1.6vw,3svh),1.375rem)] book:*:leading-none"
+        className="book:absolute book:top-[clamp(0.5rem,1.6svh,1.25rem)] book:left-1/2 book:z-20 book:flex book:w-max book:-translate-x-1/2 book:cursor-text book:items-baseline book:gap-2 book:tracking-[0.12em] book:*:text-[clamp(0.875rem,min(1.6vw,3svh),1.375rem)] book:*:leading-none book:transition-opacity book:duration-150 book:group-has-[[data-book-leaf=true]]/stage:opacity-0"
       />
       <Suspense fallback={null}>
         <SignedIn />

@@ -13,7 +13,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { type BookView, type Motion, namedPage, restMotion, stopCount, stopOfPage } from "./book-model";
+import { type BookView, type Motion, namedPage, restMotion, stopCount, stopOfPage, turnOf } from "./book-model";
 
 type Quad = [number, number][];
 /** Where the verso and the recto lie in the scene's canvas, in its CSS px, corners clockwise from the head at the spine side's left. */
@@ -34,6 +34,8 @@ type BookStage = {
   at: number;
   stop: number;
   turning: boolean;
+  /** Whether the turn in progress turns a leaf (not the easel's slide between a verso and its recto). */
+  leafTurning: boolean;
   quads: BookQuads | null;
   setQuads: (quads: BookQuads | null) => void;
   canvas: HTMLCanvasElement | null;
@@ -106,8 +108,8 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
   const pagesRef = useRef<(HTMLElement | null)[]>([]);
   const [view, setView] = useState<BookView | null>(null);
   const [at, setAt] = useState(0);
-  /** The rest a turn started from: a turn belongs to its scene and rest, so a new rest or scene ends it. */
-  const [turnFrom, setTurnFrom] = useState<string | null>(null);
+  /** The rest a turn started from and the stop it heads for: a turn belongs to its scene and rest, so a new rest or scene ends it. */
+  const [turn, setTurn] = useState<{ from: string; to: number } | null>(null);
   const [quads, setQuads] = useState<BookQuads | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [paintedFor, setPaintedFor] = useState<string | null>(null);
@@ -115,14 +117,15 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
   const wakeRef = useRef<() => void>(() => {});
   const stop = view ? stopOfPage(view, at) : 0;
   const restKey = `${view}:${stop}`;
-  const turning = turnFrom === restKey;
+  const turning = turn?.from === restKey;
+  const leafTurning = turn !== null && turning && view !== null && turnOf(view, stop, turn.to).kind === "leaf";
   const painted = paintedFor === restKey;
 
   useEffect(() => {
     if (route !== "casebook" || keys.length === 0) return;
     const open = () => {
       setAt(pageOfHash(keys));
-      setTurnFrom(null);
+      setTurn(null);
     };
     const frame = requestAnimationFrame(open);
     window.addEventListener("hashchange", open);
@@ -140,7 +143,7 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
   const rest = useCallback(
     (page: number) => {
       setAt(page);
-      setTurnFrom(null);
+      setTurn(null);
       const key = keys[page];
       if (key) window.history.replaceState(window.history.state, "", `#${key}`);
     },
@@ -157,7 +160,7 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
         return;
       }
       Object.assign(m, { to, q: 0, started: performance.now(), dragging: false, bend: to > m.from ? -0.55 : 0.55, corner: 0.25 });
-      setTurnFrom(restKey);
+      setTurn({ from: restKey, to });
       wakeRef.current();
     },
     [view, keys.length, painted, restKey, rest],
@@ -169,7 +172,7 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
       const m = motionRef.current;
       if (m.from !== m.to || to < 0 || to >= stopCount(view, keys.length)) return false;
       Object.assign(m, { to, q: 0, dragging: true, bend: to > m.from ? -0.55 : 0.55 });
-      setTurnFrom(restKey);
+      setTurn({ from: restKey, to });
       wakeRef.current();
       return true;
     },
@@ -194,6 +197,7 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
       at,
       stop,
       turning,
+      leafTurning,
       quads,
       setQuads,
       canvas,
@@ -207,7 +211,7 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
       grab,
       settle,
     }),
-    [route, keys, view, at, stop, restKey, turning, quads, canvas, painted, go, grab, settle],
+    [route, keys, view, at, stop, restKey, turning, leafTurning, quads, canvas, painted, go, grab, settle],
   );
   return (
     <StageRouteContext value={route}>

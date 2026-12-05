@@ -140,10 +140,18 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     await openBook(page);
 
     await region(page).focus();
+    const heading = page.getByRole("heading", { level: 1, name: /Casebook/ });
     for (const [key, to] of [["ArrowRight", 1], ["PageDown", 2], ["ArrowLeft", 1], ["PageUp", 0]] as const) {
       await page.keyboard.press(key);
+      if (to === 1 && key === "ArrowRight") {
+        /** The leaf rises through the top of the frame, so the heading steps aside for it; the easel's slide leaves it. */
+        await expect(region(page)).toHaveAttribute("data-book-turning", "true");
+        await expect(region(page)).toHaveAttribute("data-book-leaf", String(!isMobile));
+        await expect(heading).toHaveCSS("opacity", isMobile ? "1" : "0");
+      }
       await expect(region(page)).toHaveAttribute("data-book-stop", String(to));
       await settled(page);
+      await expect(heading).toHaveCSS("opacity", "1");
     }
 
     await page.getByRole("button", { name: "Next", exact: true }).click();

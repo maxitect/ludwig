@@ -167,6 +167,17 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
     "casebook-spike.spec.ts",
     [/^src\/app\/dev\/kitchen-sink\/three-spike\/(casebook-|paint-page)/, /^src\/components\/(three|casebook)\//],
   ],
+  ["casebook-stage.spec.ts", [...deskScene, /^src\/app\/\(marketing\)\/\(desk\)\//, /^src\/components\/casebook\/(book-stage|stage-frame)/]],
+  [
+    "casebook-book.spec.ts",
+    [
+      ...deskScene,
+      /^src\/app\/\(marketing\)\/\(desk\)\//,
+      /^src\/app\/\(marketing\)\/_components\/casebook-stage\.tsx$/,
+      /^src\/components\/casebook\//,
+      /^src\/config\/casebook\.ts$/,
+    ],
+  ],
 ];
 const visualSpecs = visualGuards
   .filter(([spec, guard]) =>

@@ -32,6 +32,8 @@ describe("TrailLeadIn", () => {
     const button = screen.getByRole("button");
     expect(button.getAttribute("aria-expanded")).toBe("true");
     fireEvent.pointerDown(document.body);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(document.body);
     expect(button.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
@@ -49,7 +51,7 @@ describe("TrailLeadIn", () => {
         <TrailLeadIn slug="the-guest-register" />
       </>,
     );
-    fireEvent.pointerDown(screen.getByRole("link"));
+    fireEvent.click(screen.getByRole("link"));
     expect(screen.getByRole("button").getAttribute("aria-expanded")).toBe("true");
   });
 });

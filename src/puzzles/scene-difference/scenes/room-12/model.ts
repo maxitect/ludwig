@@ -39,12 +39,18 @@ const LEFT = { inner: -2700, outer: -2900 } as const;
 const DOOR = { z1: 900, z2: 1800, top: 2030 } as const;
 /** The firebox's lining: brick blackened by fires. */
 const LINING = 40;
-/** The top of the snowbound fell beyond the balcony: low enough that the lower half of the panes shows snow from the opening view. */
-const HORIZON = 1300;
-/** Firs along the fell's top, by z and height, so some stand in every view through the window. */
-const FIRS: readonly (readonly [number, number])[] = [
-  [-21500, 900], [-18200, 1200], [-15800, 800], [-10600, 1100], [-7900, 750], [-5200, 950],
-];
+/** The balcony outside the window: its deck under deep snow, and its rail along the edge. */
+const BALCONY = { edge: 3960, deck: 860, rail: 1300, z1: -4600, z2: 600 } as const;
+/** The near fell and the far one, each a snowfield standing `x` off with its ridge, a height at each z. */
+const FELLS = {
+  near: { x: 8000, ridge: (z: number) => 1350 + 380 * Math.sin(z / 2300) + 190 * Math.sin(z / 870 + 1) },
+  far: { x: 12500, ridge: (z: number) => 2900 + 520 * Math.sin(z / 4100 + 2) + 210 * Math.sin(z / 1300) },
+} as const;
+/** Firs along each ridge, by z and height, so some stand in every view through the window. */
+const FIRS = {
+  near: [[-11200, 1900], [-10500, 1400], [-9200, 1700], [-6300, 1500], [-5700, 2000], [-4000, 1300], [-2500, 1800], [-400, 1600], [400, 1200], [1900, 1700]],
+  far: [[-19400, 1500], [-18700, 1100], [-16300, 1300], [-12100, 1400], [-9800, 1200], [-9100, 1500], [-7000, 1100], [-3600, 1400], [-1500, 1200], [-800, 1500], [2600, 1300], [3500, 1100]],
+} as const;
 
 /** Where the lamps' and the fire's light comes from, in scene millimetres. */
 export const GLOWS = {
@@ -74,26 +80,58 @@ export function shellPieces(): Piece[] {
     wall([RIGHT.inner, 0, o2, RIGHT.outer, CEILING, max.z]),
     wall([RIGHT.inner, 0, o1, RIGHT.outer, sill, o2]),
     wall([RIGHT.inner, head, o1, RIGHT.outer, CEILING, o2]),
-    block([RIGHT.outer, 620, -2600, 4000, 860, 600], "snow"),
-    block([3960, 660, -2600, 4000, 1660, -2560], "ink"),
-    block([3960, 660, 560, 4000, 1660, 600], "ink"),
-    block([3950, 1620, -2600, 4010, 1680, 600], "snow"),
-    block([3960, 1560, -2600, 4000, 1620, 600], "ink"),
-    ...Array.from({ length: 10 }, (_, i) => block([3970, 660, -2400 + i * 300, 3990, 1560, -2380 + i * 300], "ink")),
-    block([4000, -3000, -40000, 13800, -2980, 12000], "snow"),
-    // Inside the camera's 30 m far plane along the most oblique sightline through the window, or the sky is clipped.
-    block([13800, -6000, -40000, 13820, 16000, 30000], "sky"),
-    block([12000, -3000, -40000, 12200, HORIZON, 30000], "snow"),
-    ...FIRS.flatMap(([z, height], i) => {
-      const x = 12100 + (i % 3) * 700;
-      return [
-        cone({ x, y: HORIZON - 120, z, radius: height * 0.3, height }, "ink"),
-        cone({ x, y: HORIZON - 120 + height * 0.55, z, radius: height * 0.14, height: height * 0.18 }, "snow"),
-        cone({ x, y: HORIZON - 120 + height * 0.18, z, radius: height * 0.24, height: height * 0.12 }, "snow"),
-      ];
-    }),
+    ...balcony(),
+    ...night(),
     block([GLASS + 15, 860, o1 - 30, RIGHT.outer + 60, 880, o2 + 30], "stone"),
     ...ceilingLights(),
+  ];
+}
+
+/** The balcony under its snow: the deck buried to the sill, balusters standing out of it, and a pillow of snow on the rail. */
+function balcony(): Piece[] {
+  const { edge, deck, rail, z1, z2 } = BALCONY;
+  const balusters: Piece[] = [];
+  for (let z = z1 + 250; z < z2 - 100; z += 450) balusters.push(block([edge + 12, deck - 100, z, edge + 28, rail - 60, z + 16], "ink"));
+  return [
+    block([RIGHT.outer, 620, z1, edge + 40, deck, z2], "snow"),
+    block([edge, deck - 100, z1, edge + 40, rail, z1 + 40], "ink"),
+    block([edge, deck - 100, z2 - 40, edge + 40, rail, z2], "ink"),
+    block([edge, rail - 60, z1, edge + 40, rail, z2], "ink"),
+    cushion([edge - 20, rail - 10, z1 - 20, edge + 60, rail + 80, z2 + 20], "snow", 30),
+    ...balusters,
+  ];
+}
+
+/** A fir in four tiers, snow lying on each: `base` is where it stands, half buried, behind the ridge's line. */
+function fir(x: number, z: number, base: number, height: number): Piece[] {
+  return [0, 1, 2, 3].flatMap((tier) => {
+    const y = base + height * (0.12 + tier * 0.21);
+    const [radius, tall] = [height * (0.22 - tier * 0.045), height * (0.42 - tier * 0.06)];
+    return [
+      cone({ x, y, z, radius, height: tall }, "ink"),
+      cone({ x, y: y + tall * 0.45, z, radius: radius * 0.62, height: tall * 0.55 }, "snow"),
+    ];
+  });
+}
+
+/**
+ * The moonlit night beyond the balcony: the near fell in snow, the far one bluer, each with firs along its ridge, and a
+ * moon in a dark sky. Unlit, and the same in both rooms.
+ */
+function night(): Piece[] {
+  const fell = ({ x, ridge }: (typeof FELLS)[keyof typeof FELLS], finish: Piece["finish"]) => {
+    const line: [number, number][] = [];
+    for (let z = -40000; z <= 30000; z += 500) line.push([z, ridge(z)]);
+    return pane([[-40000, -3000], ...line, [30000, -3000]], x, finish);
+  };
+  return [
+    fell(FELLS.near, "snow"),
+    fell(FELLS.far, "fell"),
+    ...FIRS.near.flatMap(([z, height]) => fir(FELLS.near.x - 300, z, FELLS.near.ridge(z) - 200, height)),
+    ...FIRS.far.flatMap(([z, height]) => fir(FELLS.far.x - 300, z, FELLS.far.ridge(z) - 150, height)),
+    // Inside the camera's 30 m far plane along the most oblique sightline through the window, or the sky is clipped.
+    block([13800, -6000, -40000, 13820, 16000, 30000], "sky"),
+    cylinder({ x: 13700, y: 5200, z: -3000, radius: 420, length: 20, along: "x" }, "glow"),
   ];
 }
 
@@ -447,6 +485,12 @@ const LEAVES = [WINDOW.z1, WINDOW.z1 + 600] as const;
 /** The glass, set in the wall's opening, its frame flush with the plaster and a reveal outside it. */
 const GLASS = 2715;
 
+/**
+ * The two leaves of art glass, drawn without the silhouette: seen edge-on from the opening, a hull round every came
+ * closed the panes up into a black lattice, so the snow behind them could not read.
+ */
+export const glazing = () => LEAVES.flatMap(leaf);
+
 /** One leaf's art glass: a border, a stem and a square at the head, with two of Wright's red squares. */
 function leaf(z0: number): Piece[] {
   const pieces: Piece[] = [];
@@ -488,7 +532,6 @@ function window(): Piece[] {
     block([2680, 880 - 120, z1 - 110, 2700, 860, z2 + 110], "walnut", "z"),
     block([2680, 860, z1 - 110, 2700, BAND.low, z1 - 40], "walnut", "y"),
     block([2680, 860, z2 + 40, 2700, BAND.low, z2 + 110], "walnut", "y"),
-    ...LEAVES.flatMap(leaf),
     block([2290, 0, -1810, 2700, 80, -490], "ink"),
     block([2250, 80, -1850, 2700, 420, -450], "walnut", "z"),
     mapped(cushion([2270, 420, -1830, 2690, 500, -470], "linen", 20), { size: [420, 420] }),
@@ -509,7 +552,7 @@ function snow(altered: boolean): Piece[] {
   const drift: [number, number][] = [[z1, sill]];
   for (let i = 0; i <= 24; i++) {
     const z = z1 + ((z2 - z1) * i) / 24;
-    drift.push([z, sill + 170 + 14 * Math.sin((i / 24) * Math.PI * 2.2) + 40 * Math.sin((i / 24) * Math.PI)]);
+    drift.push([z, sill + 290 + 18 * Math.sin((i / 24) * Math.PI * 2.2) + 60 * Math.sin((i / 24) * Math.PI)]);
   }
   drift.push([z2, sill]);
   const join = (z1 + z2) / 2;
@@ -525,8 +568,8 @@ function snow(altered: boolean): Piece[] {
   );
   return [
     { ...frost, map: { size: [600, 980], origin: [join - 300, 920] } },
-    ...[GLASS + 14, GLASS + 24, GLASS + 34, GLASS + 44].map((x) => pane(drift, x, "ivory")),
-    block([GLASS + 14, sill - 20, z1, GLASS + 45, sill + 60, z2], "ivory"),
+    ...[GLASS + 14, GLASS + 24, GLASS + 34, GLASS + 44].map((x) => pane(drift, x, "drift")),
+    block([GLASS + 14, sill - 20, z1, GLASS + 45, sill + 60, z2], "drift"),
   ];
 }
 

@@ -15,7 +15,7 @@ export const content = {
   sceneKey: "room-12",
   differences: [
     {
-      region: { min: { x: 2690, y: 860, z: -1770 }, max: { x: 2765, y: 1970, z: -530 } },
+      region: { min: { x: 2560, y: 860, z: -1770 }, max: { x: 2765, y: 1970, z: -530 } },
       note: "Frost has sealed the join of the two casements, and the snow lies smooth against the glass outside: the window was frozen shut under unbroken snow.",
     },
     {

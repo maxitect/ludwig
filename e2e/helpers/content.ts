@@ -7,6 +7,7 @@ import type { Content as CrosswordContent } from "../../src/puzzles/crossword/sc
 import type { Content as GearContent } from "../../src/puzzles/gears/schema";
 import type { Content as LogicGridContent } from "../../src/puzzles/logic-grid/schema";
 import { fromFen } from "../../src/puzzles/_shared/chess-fen";
+import { londonMidnight } from "../../src/utils/london-time";
 import type { ContentFile as ReverseChessContent } from "../../src/puzzles/reverse-chess/schema";
 import { solve as solveFutoshiki } from "../../src/puzzles/futoshiki/engine";
 import type { Content as FutoshikiContent } from "../../src/puzzles/futoshiki/schema";
@@ -24,6 +25,10 @@ const loader: Promise<typeof import("./import-content")> = tsImport(
   __filename,
 );
 
+/**
+ * The published puzzles of a type, curated first: a daily counts once its London midnight has passed, but sorts after
+ * every curated puzzle, so a caller taking the first one gets the same curated puzzle whatever the date.
+ */
 async function loadPublished<T>(typeKey: string) {
   const dir = path.join(contentDir, typeKey);
   const names = readdirSync(dir).filter((name) => name.endsWith(".ts"));
@@ -34,9 +39,14 @@ async function loadPublished<T>(typeKey: string) {
     ),
   );
   const now = new Date();
-  return files.filter(
-    ({ meta }) => meta.publishedAt && meta.publishedAt <= now && !meta.hidden,
-  );
+  const release = ({ publishedAt, daily }: ContentMeta) =>
+    daily ? londonMidnight(daily) : publishedAt;
+  return files
+    .filter(({ meta }) => {
+      const at = release(meta);
+      return at && at <= now && !meta.hidden;
+    })
+    .sort((a, b) => Number(!!a.meta.daily) - Number(!!b.meta.daily));
 }
 
 /** A hidden puzzle (published, listed nowhere, reached from the Desk), by type and slug, with its content. */

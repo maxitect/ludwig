@@ -24,7 +24,7 @@ test("the Desk lists an unfinished puzzle until it is solved", async ({
   await expect(
     page.getByRole("heading", { name: "Continue", level: 2 }),
   ).toBeVisible();
-  await expect(page.getByText("Nothing in progress")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Continue" }).getByText("Nothing in progress")).toBeVisible();
   await expect(
     page
       .getByRole("region", { name: "Continue" })
@@ -60,11 +60,11 @@ test("the Desk lists an unfinished puzzle until it is solved", async ({
   await expect(
     continuing.getByRole("link", { name: anagram.title }),
   ).toHaveCount(0);
-  await expect(page.getByText("Nothing in progress")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Continue" }).getByText("Nothing in progress")).toBeVisible();
   await expect(page.getByRole("region", { name: "Your stats" })).toHaveCount(0);
 
   await page.goto("/casebook");
-  const stats = page.getByRole("region", { name: "Stats" });
+  const stats = page.getByRole("article", { name: /Streaks and totals/ });
   await expect(stats.locator("dd").first()).toHaveText("1");
 });
 

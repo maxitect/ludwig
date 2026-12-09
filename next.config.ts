@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: false,
   cacheLife: {
     unpublished: { stale: 60, revalidate: 60, expire: 300 },
   },

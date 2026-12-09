@@ -22,7 +22,7 @@ import { Inked, paperRamp, useDisposeAll } from "@/components/three/props";
 import { shadeOf } from "@/components/three/room";
 import { toonGradient } from "@/components/three/solid";
 import type { Faces } from "@/components/desk/desk-scene/sheet-art";
-import { PAGE_PX } from "./casebook-pages";
+import { PAGE_PX } from "@/config/casebook";
 
 /** CSS px of the printed page per metre of paper: the page's DOM is laid out at this fixed size. */
 export const PX_PER_M = PAGE_PX.height / 0.24;

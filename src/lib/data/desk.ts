@@ -1,5 +1,6 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
+import { cache } from "react";
 import { db } from "@/db";
 import { TRAIL_STEPS } from "@/config/trail";
 import { userSolves, userStreaks } from "@/db/schema";
@@ -34,9 +35,10 @@ export async function getDeskTrail() {
 
 /**
  * Everything the signed-in home shows. Reads the session itself, so it is never cached across users.
- * Continue is one query: the unfinished attempts whose id appears in any type's attempt root table.
+ * Continue is one query: the unfinished attempts whose id appears in any type's attempt root table. Deduplicated per
+ * request, as the shared stage's hero and the Desk page's shelves both read it.
  */
-export async function getDesk() {
+export const getDesk = cache(async () => {
   const { id: userId, name } = await requireUser();
   const now = new Date();
   const today = londonDate(now);
@@ -118,4 +120,4 @@ export async function getDesk() {
     drawers,
     trail,
   };
-}
+});

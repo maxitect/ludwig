@@ -451,20 +451,13 @@ export function Solver({
       data-scene-mode={live ? "live" : "static"}
       data-camera={live ? JSON.stringify(pose.position, (_, value) => (typeof value === "number" ? Math.round(value) : value)) : undefined}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-lg">
-          Found{" "}
-          <span className="font-mono tabular-nums">
-            {found.size} of {differenceCount}
-          </span>{" "}
-          differences.
-        </p>
-        {live && (
-          <Button variant="secondary" size="sm" onClick={backToRoom}>
-            Back to the whole room
-          </Button>
-        )}
-      </div>
+      <p className="text-lg">
+        Found{" "}
+        <span className="font-mono tabular-nums">
+          {found.size} of {differenceCount}
+        </span>{" "}
+        differences.
+      </p>
       <p className="sr-only">
         {live
           ? "Drag to move the view, scroll or pinch to zoom, and tap to try a spot. With the keyboard, focus the rooms, move the highlighted square with the arrow keys and press Enter to try it; plus and minus zoom towards the square, Shift and an arrow key moves the view, and 0 goes back to the whole room."
@@ -531,9 +524,16 @@ export function Solver({
           />
         ))}
       </div>
-      <p role="status" aria-live="polite" className="min-h-6">
-        {status}
-      </p>
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
+        <p role="status" aria-live="polite" className="min-h-6">
+          {status}
+        </p>
+        {live && (
+          <Button variant="secondary" size="sm" onClick={backToRoom} className="shrink-0">
+            Back to the whole room
+          </Button>
+        )}
+      </div>
       {found.size > 0 && (
         <ol aria-label="Found differences" className="flex flex-col gap-3">
           {[...found].map(([index, { note }], order) => (

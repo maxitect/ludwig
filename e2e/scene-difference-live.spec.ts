@@ -240,7 +240,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       await page.waitForTimeout(800);
       const atWindow = await cameraOf(root);
       const { width } = page.viewportSize()!;
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await back.evaluate((node) => node.scrollIntoView({ block: "center" }));
       await page.screenshot({ path: `.verification/T246/back-${width}-${theme}.png` });
 
       for (const name of ["Room one", "Room two"]) {

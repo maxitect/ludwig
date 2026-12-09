@@ -61,8 +61,8 @@ export const GLOWS = {
 
 /**
  * The room's own shell, drawn here so the right wall can have its window cut through: an oak board floor, plaster
- * walls and ceiling, and outside the window the night: the balcony under its snow, and beyond its rail a snowfield
- * and firs under a dark sky. None of it casts a shadow; the catchers take the furniture's.
+ * walls and ceiling, and outside the window the night: the reveal in moonlight, the balcony under its snow, and beyond
+ * its rail a snowfield and firs under a dark sky. None of it casts a shadow; the catchers take the furniture's.
  */
 export function shellPieces(): Piece[] {
   const { min, max } = scene.bounds;
@@ -76,6 +76,7 @@ export function shellPieces(): Piece[] {
     wall([LEFT.outer, 0, min.z, LEFT.inner, CEILING, DOOR.z1]),
     wall([LEFT.outer, 0, DOOR.z2, LEFT.inner, CEILING, max.z]),
     wall([LEFT.outer, DOOR.top, DOOR.z1, LEFT.inner, CEILING, DOOR.z2]),
+    wall([LEFT.inner, 0, max.z, RIGHT.inner, CEILING, max.z + 20]),
     wall([RIGHT.inner, 0, min.z, RIGHT.outer, CEILING, o1]),
     wall([RIGHT.inner, 0, o2, RIGHT.outer, CEILING, max.z]),
     wall([RIGHT.inner, 0, o1, RIGHT.outer, sill, o2]),
@@ -83,6 +84,9 @@ export function shellPieces(): Piece[] {
     ...balcony(),
     ...night(),
     block([GLASS + 15, 860, o1 - 30, RIGHT.outer + 60, 880, o2 + 30], "stone"),
+    block([GLASS + 20, sill, o1, RIGHT.outer, head, o1 + 4], "fell"),
+    block([GLASS + 20, sill, o2 - 4, RIGHT.outer, head, o2], "fell"),
+    block([GLASS + 20, head - 4, o1, RIGHT.outer, head, o2], "fell"),
     ...ceilingLights(),
   ];
 }
@@ -109,7 +113,7 @@ function fir(x: number, z: number, base: number, height: number): Piece[] {
     const [radius, tall] = [height * (0.22 - tier * 0.06), height * (0.46 - tier * 0.08)];
     return [
       cone({ x, y, z, radius, height: tall, segments: 5 }, "ink"),
-      cone({ x, y: y + tall * 0.45, z, radius: radius * 0.62, height: tall * 0.55, segments: 5 }, "snow"),
+      cone({ x: x - 40, y: y + tall * 0.6, z, radius: radius * 0.44, height: tall * 0.4, segments: 5 }, "snow"),
     ];
   });
 }
@@ -259,6 +263,8 @@ export function quietPieces(): Piece[] {
     block([-2700, 0, -2380, -2680, 100, 850], "walnut", "z"),
     block([-2700, 0, 1850, -2680, 100, 3600], "walnut", "z"),
     block([2680, 0, -2380, 2700, 100, 3600], "walnut", "z"),
+    block([-2680, BAND.low, 3575, 2680, BAND.high, 3600], "walnut"),
+    block([-2680, 0, 3580, 2680, 100, 3600], "walnut"),
     ...[-1400, -200, 1000, 2200].map((z) => block([-2700, CEILING - 30, z - 40, 2700, CEILING, z + 40], "walnut")),
     block([-2700, CEILING - 30, -2400, 2700, CEILING, -2320], "walnut"),
   ];
@@ -450,7 +456,7 @@ function luggage(): Piece[] {
   return pieces;
 }
 
-/** The room's door, in the left wall near the corridor, with its number. */
+/** The room's door, in the left wall near the corridor, with its number. Seen from the room, +z is to the left. */
 function door(): Piece[] {
   const { z1, z2, top } = DOOR;
   const x = LEFT.inner;
@@ -464,7 +470,7 @@ function door(): Piece[] {
     block([leaf, 1500, (z1 + z2) / 2 - 90, leaf + 6, 1640, (z1 + z2) / 2 + 90], "stone"),
   ];
   const ink = (za: number, ya: number, zb: number, yb: number) =>
-    pieces.push(block([leaf + 6, 1500 + ya, (z1 + z2) / 2 + za, leaf + 10, 1500 + yb, (z1 + z2) / 2 + zb], "ink"));
+    pieces.push(block([leaf + 6, 1500 + ya, (z1 + z2) / 2 - zb, leaf + 10, 1500 + yb, (z1 + z2) / 2 - za], "ink"));
   ink(-50, 30, -38, 110);
   ink(0, 100, 50, 110);
   ink(38, 70, 50, 110);
@@ -551,7 +557,8 @@ function snow(altered: boolean): Piece[] {
   const drift: [number, number][] = [[z1, sill]];
   for (let i = 0; i <= 24; i++) {
     const z = z1 + ((z2 - z1) * i) / 24;
-    drift.push([z, sill + 290 + 18 * Math.sin((i / 24) * Math.PI * 2.2) + 60 * Math.sin((i / 24) * Math.PI)]);
+    const t = i / 24;
+    drift.push([z, sill + 230 + 130 * (2 * t - 1) ** 2 + 40 * t + 16 * Math.sin(t * Math.PI * 3.4)]);
   }
   drift.push([z2, sill]);
   const join = (z1 + z2) / 2;

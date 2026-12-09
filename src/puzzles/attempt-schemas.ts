@@ -26,6 +26,7 @@ import { attemptSchema as reflectionsAttempt } from "./reflections/schema";
 import { attemptSchema as reverseChessAttempt } from "./reverse-chess/schema";
 import { attemptSchema as rotaAttempt } from "./rota/schema";
 import { attemptSchema as sightlinesAttempt } from "./sightlines/schema";
+import { attemptSchema as sceneDifferenceAttempt } from "./scene-difference/schema";
 import { attemptSchema as spotDifferenceAttempt } from "./spot-difference/schema";
 import { attemptSchema as starBattleAttempt } from "./star-battle/schema";
 import { attemptSchema as sudokuAttempt } from "./sudoku/schema";
@@ -64,6 +65,7 @@ const attemptSchemas = {
   "reverse-chess": reverseChessAttempt,
   rota: rotaAttempt,
   sightlines: sightlinesAttempt,
+  "scene-difference": sceneDifferenceAttempt,
   "spot-difference": spotDifferenceAttempt,
   "star-battle": starBattleAttempt,
   sudoku: sudokuAttempt,

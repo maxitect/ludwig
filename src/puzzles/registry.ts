@@ -31,6 +31,7 @@ import { reflectionsModule } from "./reflections/module";
 import { reverseChessModule } from "./reverse-chess/module";
 import { rotaModule } from "./rota/module";
 import { sightlinesModule } from "./sightlines/module";
+import { sceneDifferenceModule } from "./scene-difference/module";
 import { spotDifferenceModule } from "./spot-difference/module";
 import { starBattleModule } from "./star-battle/module";
 import { sudokuModule } from "./sudoku/module";
@@ -186,6 +187,7 @@ const modules = {
   "reverse-chess": reverseChessModule,
   rota: rotaModule,
   sightlines: sightlinesModule,
+  "scene-difference": sceneDifferenceModule,
   "spot-difference": spotDifferenceModule,
   "star-battle": starBattleModule,
   sudoku: sudokuModule,

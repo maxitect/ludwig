@@ -28,6 +28,7 @@ import { Preview as reflectionsPreview } from "./reflections/preview";
 import { Preview as reverseChessPreview } from "./reverse-chess/preview";
 import { Preview as rotaPreview } from "./rota/preview";
 import { Preview as sightlinesPreview } from "./sightlines/preview";
+import { Preview as sceneDifferencePreview } from "./scene-difference/preview";
 import { Preview as spotDifferencePreview } from "./spot-difference/preview";
 import { Preview as starBattlePreview } from "./star-battle/preview";
 import { Preview as sudokuPreview } from "./sudoku/preview";
@@ -70,6 +71,7 @@ export const previews = {
   "reverse-chess": reverseChessPreview,
   rota: rotaPreview,
   sightlines: sightlinesPreview,
+  "scene-difference": sceneDifferencePreview,
   "spot-difference": spotDifferencePreview,
   "star-battle": starBattlePreview,
   sudoku: sudokuPreview,

@@ -84,6 +84,9 @@
   --color-ludwig-red: #C40C12;
   --color-blood: #75171A;
   --color-crayon: #8B2020;
+  /* 3D rooms only (T245): Roman brick, and the warm ivory of plaster and linen. */
+  --color-brick: #9C4E30;
+  --color-ivory: #F0E6D0;
   --color-shadow: #1E2B3B;
   --color-shadow-soft: #4C5462;
   --color-grid-blue: #004060;
@@ -149,6 +152,7 @@
   --secondary: var(--color-ink);
   --secondary-foreground: var(--color-paper);
   --muted: var(--color-paper-shade);
+  --plaster: var(--color-ivory);
   --muted-foreground: var(--color-ink-soft);
   --accent: var(--color-book-blue);
   --accent-foreground: var(--color-ink);
@@ -176,6 +180,7 @@
   --secondary: var(--color-paper);
   --secondary-foreground: var(--color-ink);
   --muted: color-mix(in srgb, var(--color-paper) 28%, var(--color-ink));
+  --plaster: color-mix(in srgb, var(--color-ivory) 40%, var(--color-ink));
   --muted-foreground: var(--color-paper-shade);
   --accent: var(--color-book-blue);
   --accent-foreground: var(--color-ink);
@@ -205,6 +210,7 @@
     --secondary: var(--color-paper);
     --secondary-foreground: var(--color-ink);
     --muted: color-mix(in srgb, var(--color-paper) 28%, var(--color-ink));
+    --plaster: color-mix(in srgb, var(--color-ivory) 40%, var(--color-ink));
     --muted-foreground: var(--color-paper-shade);
     --accent: var(--color-book-blue);
     --accent-foreground: var(--color-ink);

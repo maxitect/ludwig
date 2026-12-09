@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  ConeGeometry,
   CatmullRomCurve3,
   CylinderGeometry,
   ExtrudeGeometry,
@@ -20,12 +21,44 @@ import { AXIS, grainUV } from "@/components/three/wood";
 export type Span = readonly [number, number, number, number, number, number];
 export type Grain = keyof typeof AXIS;
 
-/** The surfaces of the room, each drawn as one merged mesh. */
-/** `ash` is paper-shade under the deep turned ramp, so a heap seen from above still shows its sides. */
-export type Finish = "walnut" | "ivory" | "stone" | "ash" | "ink" | "red";
+/**
+ * The surfaces of the room, each drawn as one merged mesh. `oak`, `plaster`, `brick`, `soot`, `linen`, `wool` and `rug`
+ * take a colour map tinted to the palette (`MAPPED`); `ash` is paper-shade under the deep turned ramp, so a heap seen
+ * from above still shows its sides; `glow`, `fire` and `flame` are lit from within (lamp shades, the fire's core, middle and edge); `snow` and `sky` are
+ * the night outside the window, unlit; `frost` is a drawn map of ice crystals, cut out by its alpha.
+ */
+export type Finish =
+  | "walnut"
+  | "oak"
+  | "plaster"
+  | "brick"
+  | "soot"
+  | "linen"
+  | "wool"
+  | "rug"
+  | "ivory"
+  | "stone"
+  | "ash"
+  | "ink"
+  | "red"
+  | "glow"
+  | "fire"
+  | "flame"
+  | "snow"
+  | "sky"
+  | "frost";
 
-/** One solid of the room: a geometry already placed in scene millimetres, its finish and, for walnut, its grain. */
-export type Piece = { geometry: BufferGeometry; finish: Finish; grain?: Grain };
+/** The finishes whose pieces carry planar UVs for a colour map. */
+export const MAPPED: ReadonlySet<Finish> = new Set(["oak", "plaster", "brick", "soot", "linen", "wool", "rug", "frost"]);
+
+/** How a mapped piece's map is laid: millimetres per tile across and up its faces, and where the first tile starts. */
+export type Mapping = { size: readonly [number, number]; origin?: readonly [number, number] };
+
+/** One solid of the room: a geometry already placed in scene millimetres, its finish, and its grain or its mapping. */
+export type Piece = { geometry: BufferGeometry; finish: Finish; grain?: Grain; map?: Mapping };
+
+/** Gives a mapped piece its mapping. */
+export const mapped = (piece: Piece, map: Mapping): Piece => ({ ...piece, map });
 
 const centre = (s: Span) => [(s[0] + s[3]) / 2, (s[1] + s[4]) / 2, (s[2] + s[5]) / 2] as const;
 const size = (s: Span) => [s[3] - s[0], s[4] - s[1], s[5] - s[2]] as const;
@@ -81,10 +114,44 @@ export function facing(points: readonly (readonly [number, number])[], z: number
   return { geometry, finish };
 }
 
-/** A thin tube through the given points: the still thread of smoke. */
-export function thread(points: readonly (readonly [number, number, number])[], radius: number, finish: Finish): Piece {
+/** A thin tube through the given points, its radius running from `from` at the start to `to` at the end. */
+export function thread(
+  points: readonly (readonly [number, number, number])[],
+  { from, to }: { from: number; to: number },
+  finish: Finish,
+): Piece {
   const curve = new CatmullRomCurve3(points.map(([x, y, z]) => new Vector3(x, y, z)));
-  return { geometry: new TubeGeometry(curve, 64, radius, 8, false), finish };
+  const geometry = new TubeGeometry(curve, 64, 1, 10, false);
+  const position = geometry.getAttribute("position");
+  const rings = 65;
+  const sides = position.count / rings;
+  const centre = new Vector3();
+  const at = new Vector3();
+  for (let ring = 0; ring < rings; ring++) {
+    const u = ring / (rings - 1);
+    curve.getPointAt(u, centre);
+    const radius = from + (to - from) * u;
+    for (let side = 0; side < sides; side++) {
+      const i = ring * sides + side;
+      at.fromBufferAttribute(position, i).sub(centre).multiplyScalar(radius).add(centre);
+      position.setXYZ(i, at.x, at.y, at.z);
+    }
+  }
+  geometry.computeVertexNormals();
+  return { geometry, finish };
+}
+
+/** A flat flame facing the room: a pointed tongue `width` wide and `height` tall, standing on (x, y) at depth z. */
+export function tongue({ x, y, z, width, height, lean = 0 }: { x: number; y: number; z: number; width: number; height: number; lean?: number }, finish: Finish): Piece {
+  const shape = new Shape();
+  const w = width / 2;
+  shape.moveTo(x - w, y);
+  shape.bezierCurveTo(x - w * 1.1, y + height * 0.45, x + lean - w * 0.2, y + height * 0.7, x + lean, y + height);
+  shape.bezierCurveTo(x + lean + w * 0.25, y + height * 0.65, x + w * 1.1, y + height * 0.4, x + w, y);
+  shape.closePath();
+  const geometry = new ShapeGeometry(shape, 12);
+  geometry.translate(0, 0, z);
+  return { geometry, finish };
 }
 
 /**
@@ -155,9 +222,50 @@ function concat(geometries: BufferGeometry[], names: readonly string[]) {
   return merged;
 }
 
-/** Every piece of one finish as one geometry. */
-export function mergeFinish(pieces: Piece[]) {
-  return concat(pieces.map(({ geometry }) => bare(geometry)), ["position", "normal"]);
+/** Default tiles by finish, in millimetres across and up. */
+const TILES: Partial<Record<Finish, readonly [number, number]>> = {
+  oak: [1600, 1600],
+  plaster: [1400, 1400],
+  brick: [1150, 560],
+  soot: [1150, 560],
+  linen: [420, 420],
+  wool: [420, 420],
+};
+
+/**
+ * Planar UVs: each triangle is projected on the plane its normal faces most (x-z for tops, x-y for fronts, z-y for
+ * ends), in tiles of `size` millimetres from `origin`, so neighbouring faces of a wall continue one map.
+ */
+function planar(source: BufferGeometry, { size: [su, sv], origin: [ou, ov] = [0, 0] }: Mapping) {
+  const geometry = bare(source);
+  const position = geometry.getAttribute("position");
+  const uv = new Float32Array(position.count * 2);
+  const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
+  for (let t = 0; t < position.count / 3; t++) {
+    a.fromBufferAttribute(position, 3 * t);
+    b.fromBufferAttribute(position, 3 * t + 1).sub(a);
+    c.fromBufferAttribute(position, 3 * t + 2).sub(a);
+    const n = b.cross(c);
+    const [nx, ny, nz] = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)];
+    for (let k = 0; k < 3; k++) {
+      const i = 3 * t + k;
+      const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+      const [u, v] = ny >= nx && ny >= nz ? [x, -z] : nz >= nx ? [x, y] : [z, y];
+      uv.set([(u - ou) / su, (v - ov) / sv], i * 2);
+    }
+  }
+  geometry.setAttribute("uv", new BufferAttribute(uv, 2));
+  return geometry;
+}
+
+/** Every piece of one finish as one geometry, with planar UVs where the finish takes a map. */
+export function mergeFinish(pieces: Piece[], finish: Finish) {
+  if (!MAPPED.has(finish)) return concat(pieces.map(({ geometry }) => bare(geometry)), ["position", "normal"]);
+  const tile = TILES[finish] ?? [1000, 1000];
+  return concat(
+    pieces.map(({ geometry, map }) => planar(geometry, map ?? { size: tile })),
+    ["position", "normal", "uv"],
+  );
 }
 
 /**
@@ -188,4 +296,9 @@ export function mergeWalnut(pieces: Piece[]) {
   merged.addGroup(0, sideCount, 0);
   merged.addGroup(sideCount, merged.getAttribute("position").count - sideCount, 1);
   return merged;
+}
+
+/** A cone standing on `y`: a fir, a lamp's finial. */
+export function cone({ x, y, z, radius, height, segments = 7 }: { x: number; y: number; z: number; radius: number; height: number; segments?: number }, finish: Finish): Piece {
+  return { geometry: new ConeGeometry(radius, height, segments).translate(x, y + height / 2, z), finish };
 }

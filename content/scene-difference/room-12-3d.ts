@@ -15,24 +15,24 @@ export const content = {
   sceneKey: "room-12",
   differences: [
     {
-      region: { min: { x: 2560, y: 880, z: -1770 }, max: { x: 2700, y: 1820, z: -530 } },
+      region: { min: { x: 2560, y: 880, z: -1770 }, max: { x: 2700, y: 1970, z: -530 } },
       note: "Frost has sealed the join of the two casements, and the snow lies smooth against the glass outside: the window was frozen shut under unbroken snow.",
     },
     {
-      region: { min: { x: -560, y: 245, z: -2370 }, max: { x: 560, y: 790, z: -2010 } },
-      note: "The logs laid at ten are a deep bed of ash, still smoking in the morning: the fire in Room 12 burned all night.",
+      region: { min: { x: -470, y: 245, z: -2370 }, max: { x: 470, y: 800, z: -2010 } },
+      note: "The fire that was burning at ten is a deep bed of ash, still smoking in the morning: the fire in Room 12 burned all night.",
     },
     {
       region: { min: { x: 640, y: 1310, z: -2000 }, max: { x: 960, y: 1720, z: -1820 } },
-      note: "The candle on the shelf has burnt down to a stub.",
+      note: "The candle on the shelf has burnt down by a third.",
     },
     {
       region: { min: { x: 650, y: 0, z: -1450 }, max: { x: 1650, y: 820, z: -40 } },
       note: "The barrel chair has been pulled back from the table and turned.",
     },
     {
-      region: { min: { x: -2350, y: 250, z: -600 }, max: { x: -1750, y: 560, z: -20 } },
-      note: "The coverlet has been turned back at one corner.",
+      region: { min: { x: -2380, y: 240, z: -1540 }, max: { x: -1830, y: 720, z: -1000 } },
+      note: "The coverlet has been turned back at the far corner, by the hearth.",
     },
     {
       region: { min: { x: -1130, y: 0, z: 90 }, max: { x: -690, y: 120, z: 530 } },

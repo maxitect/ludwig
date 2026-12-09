@@ -64,13 +64,26 @@ function shadowFrame({ min, max }: Box, light: Light) {
  * A room's shell in scene millimetres: the floor, the back wall and the side walls of `bounds` (the front stays open to
  * the camera), the key light (from `light` towards the origin) with its hard shadow, and the ambient light. Its children
  * are the furniture. The shadow covers `castVolume` if given (the furnished part of the room), otherwise a square as
- * wide as the room.
+ * wide as the room. A room that draws its own floor and walls (textured, with a window cut through) passes
+ * `surfaces={false}`, and `keyLight` and `ambient` set the two lights' strength.
  */
-export function RoomShell({ bounds, palette, light = LIGHT, castVolume, children }: {
+export function RoomShell({
+  bounds,
+  palette,
+  light = LIGHT,
+  castVolume,
+  surfaces = true,
+  keyLight = 2.3,
+  ambient = 0.95,
+  children,
+}: {
   bounds: Box;
   palette: Palette;
   light?: Light;
   castVolume?: Box;
+  surfaces?: boolean;
+  keyLight?: number;
+  ambient?: number;
   children: ReactNode;
 }) {
   const { min, max } = bounds;
@@ -83,13 +96,17 @@ export function RoomShell({ bounds, palette, light = LIGHT, castVolume, children
   return (
     <group>
       <color attach="background" args={[palette.room]} />
-      <Surface position={[middle.x, min.y, middle.z]} rotation={[-Math.PI / 2, 0, 0]} size={[width, depth]} colour={palette.mat} palette={palette} />
-      <Surface position={[middle.x, min.y + height / 2, min.z]} rotation={[0, 0, 0]} size={[width, height]} colour={palette.room} palette={palette} />
-      <Surface position={[min.x, min.y + height / 2, middle.z]} rotation={[0, Math.PI / 2, 0]} size={[depth, height]} colour={palette.room} palette={palette} />
-      <Surface position={[max.x, min.y + height / 2, middle.z]} rotation={[0, -Math.PI / 2, 0]} size={[depth, height]} colour={palette.room} palette={palette} />
+      {surfaces && (
+        <>
+          <Surface position={[middle.x, min.y, middle.z]} rotation={[-Math.PI / 2, 0, 0]} size={[width, depth]} colour={palette.mat} palette={palette} />
+          <Surface position={[middle.x, min.y + height / 2, min.z]} rotation={[0, 0, 0]} size={[width, height]} colour={palette.room} palette={palette} />
+          <Surface position={[min.x, min.y + height / 2, middle.z]} rotation={[0, Math.PI / 2, 0]} size={[depth, height]} colour={palette.room} palette={palette} />
+          <Surface position={[max.x, min.y + height / 2, middle.z]} rotation={[0, -Math.PI / 2, 0]} size={[depth, height]} colour={palette.room} palette={palette} />
+        </>
+      )}
       <directionalLight
         position={[...light]}
-        intensity={2.3}
+        intensity={keyLight}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={frame.left}
@@ -101,7 +118,7 @@ export function RoomShell({ bounds, palette, light = LIGHT, castVolume, children
         shadow-bias={-0.0005}
         shadow-normalBias={12}
       />
-      <ambientLight intensity={0.95} />
+      <ambientLight intensity={ambient} />
       {children}
     </group>
   );

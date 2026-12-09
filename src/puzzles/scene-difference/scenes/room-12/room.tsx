@@ -164,7 +164,7 @@ function useFinishes(palette: Palette) {
       fire: lit(mix(palette.ivory, palette.brick, 0.45)),
       flame: lit(mix(palette.brick, palette.red, 0.45)),
       snow: lit(mix(palette.sheet, palette.night, 0.45)),
-      sky: lit(mix(palette.night, palette.line, 0.3)),
+      sky: lit(palette.night),
       frost: settle(new MeshBasicMaterial({ color: palette.sheet, map: drawn.frost, alphaTest: 0.5, side: DoubleSide })),
     } satisfies Record<Finish, Material | Material[]>;
   }, [long, end, oak, plaster, fabric, brick, drawn, palette]);

@@ -43,8 +43,7 @@ const LINING = 40;
 const HORIZON = 1300;
 /** Firs along the fell's top, by z and height, so some stand in every view through the window. */
 const FIRS: readonly (readonly [number, number])[] = [
-  [-22000, 1500], [-20600, 1100], [-19400, 1800], [-18000, 1250], [-16900, 1600], [-15500, 1000], [-14300, 1700],
-  [-13000, 1200], [-11800, 1500], [-10500, 1050], [-9300, 1650], [-8000, 1150], [-6800, 1450], [-5500, 1000], [-4200, 1300],
+  [-21500, 900], [-18200, 1200], [-15800, 800], [-10600, 1100], [-7900, 750], [-5200, 950],
 ];
 
 /** Where the lamps' and the fire's light comes from, in scene millimetres. */

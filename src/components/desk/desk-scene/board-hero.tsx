@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DeskSeason } from "@/config/season";
@@ -54,7 +54,8 @@ function placeWords(drawer: Desk["drawers"][number]) {
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const inShape = useDeskShape() === "portrait";
-  const casebook = useStageRouteOf() === "casebook";
+  /** Deferred: the route's commit, in the pick-up's first frames, does not re-render the hero; it follows in a later render (T250). */
+  const casebook = useDeferredValue(useStageRouteOf()) === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
@@ -194,7 +195,6 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     [follow, group, board.group],
   );
   const trail = useCallback(() => follow(TRAIL), [follow]);
-  const openCasebook = useCallback(() => follow(CASEBOOK), [follow]);
 
   /** Within the link lists focus is the held card, so browsing there moves focus and focus does the taking. */
   const browse = useCallback(
@@ -439,7 +439,6 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onPutBack={putBack}
                 onOpen={open}
                 onTrail={trail}
-                onCasebook={openCasebook}
                 onAnchors={setAnchors}
                 onLook={lookAtChest}
                 onPress={press}

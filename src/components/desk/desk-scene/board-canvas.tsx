@@ -68,8 +68,6 @@ export type BoardHandlers = {
   onOpen: (card: number) => void;
   /** Opens the Snowed-In Case's file, standing at the easel's foot. */
   onTrail: () => void;
-  /** Opens the Casebook, standing beside the plan chest. */
-  onCasebook: () => void;
   /** Where the board's cards, the held card, the trail's file and the chest's places are on screen, for tests and tooling. */
   onAnchors: (anchors: string) => void;
 };
@@ -610,7 +608,7 @@ function Scene({
         sharp={sharp && board.held !== null ? { card: board.held, texture: sharp } : null}
         handlers={handlers}
       />
-      {book && <SceneCasebook palette={palette} view="easel" shown={ready} rest={BOOK_REST} label={label ?? undefined} onPress={handlers.onCasebook} />}
+      {book && <SceneCasebook palette={palette} view="easel" shown={ready} rest={BOOK_REST} label={label ?? undefined} />}
       <Anchors settle={`${board.group}:${board.page}:${board.held}:${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} onAnchors={handlers.onAnchors} />
     </>
   );

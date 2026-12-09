@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PAGE_PX } from "@/config/casebook";
@@ -68,10 +68,13 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
     if (!turning) toFocus(document.activeElement);
   }, [turning, stop, toFocus]);
 
-  useLayoutEffect(() => {
-    const node = region.current;
-    const parent = node?.offsetParent;
-    if (!node || !canvas || !parent || !open) {
+  /**
+   * The region over the canvas, placed from a `ResizeObserver` (its first call comes after layout), never in the
+   * commit: the route's commit is in the pick-up's first frames, and reading boxes there forced a layout (T250).
+   */
+  useEffect(() => {
+    const parent = region.current?.closest<HTMLElement>("main[data-stage]");
+    if (!canvas || !parent || !open) {
       setBox(null);
       return;
     }
@@ -79,7 +82,6 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
       const [c, p] = [canvas.getBoundingClientRect(), parent.getBoundingClientRect()];
       setBox({ left: c.left - p.left, top: c.top - p.top, width: c.width, height: c.height });
     };
-    place();
     const observer = new ResizeObserver(place);
     observer.observe(canvas);
     observer.observe(parent);

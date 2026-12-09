@@ -263,7 +263,6 @@ export function SceneCasebook({
   shown,
   rest,
   label,
-  onPress,
 }: {
   palette: Palette;
   view: BookView;
@@ -271,11 +270,9 @@ export function SceneCasebook({
   shown: boolean;
   rest: BookRest;
   label?: CanvasTexture;
-  /** A press on the book at rest: the hero follows its Casebook link. */
-  onPress: () => void;
 }) {
   const stage = useBookStage();
-  const { route, setView, setCanvas, setQuads, motionRef, wakeRef, settle, painted, pickUpRef, setLift } = stage;
+  const { route, setView, setCanvas, setQuads, motionRef, wakeRef, settle, painted, pickUpRef, setLift, pickUp } = stage;
   const casebook = route === "casebook";
   const reduce = useReduceMotion();
   const invalidate = useThree((state) => state.invalidate);
@@ -520,7 +517,8 @@ export function SceneCasebook({
         if (casebook) return;
         event.stopPropagation();
         if (event.delta > 6 || clock.current.dir !== 0 || clock.current.t !== 0) return;
-        onPress();
+        /** Straight to the pick-up, not through the link's click: a second click re-ran every click listener (T250). */
+        pickUp();
       }}
     >
       <Zoom value={zoom}>

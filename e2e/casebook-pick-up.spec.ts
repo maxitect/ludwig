@@ -19,6 +19,13 @@ test.use({ launchOptions: { args: GPU } });
 const region = (page: Page) => page.locator("[data-book-region]");
 const sceneOf = (page: Page, isMobile: boolean) => page.locator(isMobile ? "[data-board-scene]" : "[data-desk-scene]");
 
+/**
+ * The largest change the DOM's takeover may make. Under 1 on the phone; 1.3 on the desk, by the user's decision
+ * (T250): there the print (words painted in canvas) and the DOM (the browser's own text) differ only in the
+ * antialiasing at each glyph's edge, about 1.2 over the spread's two pages of type, with no offset between them.
+ */
+const takeoverLimit = (isMobile: boolean) => (isMobile ? 1 : 1.3);
+
 async function signedInWithSolves(page: Page) {
   const email = uniqueEmail("pick-up");
   await signUp(page, email, "Ada Lovelace");
@@ -212,7 +219,7 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     expect(m.held).toBeGreaterThanOrEqual(m.open);
     for (const step of result.edges) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
     expect(result.takeover, "the buttons appear with the DOM pages").toBeDefined();
-    for (const step of result.takeover!.steps) expect(step).toBeLessThan(1);
+    for (const step of result.takeover!.steps) expect(step).toBeLessThan(takeoverLimit(isMobile));
     await expect(page.getByRole("button", { name: "Put down" })).toBeVisible();
   });
 
@@ -252,7 +259,7 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     await save(result.span, info.outputPath("frames"), m["opening:start"]);
     for (const step of result.edges.filter((edge) => edge.at > 0)) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
     expect(result.takeover, "the buttons appear with the DOM pages").toBeDefined();
-    for (const step of result.takeover!.steps) expect(step).toBeLessThan(1);
+    for (const step of result.takeover!.steps) expect(step).toBeLessThan(takeoverLimit(isMobile));
   });
 
   test("back closes the book and sets it down, forward opens it again, and a URL change mid-motion turns it round", async ({ page, isMobile }, info) => {

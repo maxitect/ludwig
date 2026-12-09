@@ -742,7 +742,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
         <meshBasicMaterial visible={false} />
       </mesh>
       {book && (
-        <SceneCasebook palette={palette} view="desk" shown={ready} rest={BOOK_REST} label={cover ?? undefined} onPress={() => handlers.onFollow(CASEBOOK)} />
+        <SceneCasebook palette={palette} view="desk" shown={ready} rest={BOOK_REST} label={cover ?? undefined} />
       )}
       <SlidingPad
         palette={palette}

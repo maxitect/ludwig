@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DeskSeason } from "@/config/season";
 import { cn } from "@/utils/cn";
@@ -53,7 +53,8 @@ const WHEEL = { travel: 40, rest: 160 } as const;
 export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const inShape = useDeskShape() === "landscape";
-  const casebook = useStageRouteOf() === "casebook";
+  /** Deferred: the route's commit, in the pick-up's first frames, does not re-render the hero; it follows in a later render (T250). */
+  const casebook = useDeferredValue(useStageRouteOf()) === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
   const links = useRef(new Map<string, HTMLElement>());

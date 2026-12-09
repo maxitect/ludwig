@@ -65,6 +65,8 @@ type BookStage = {
   setLift: (lift: BookLift | null) => void;
   /** The Casebook's back control: back to the Desk the player came from in this tab, or else to the Desk. */
   leave: () => void;
+  /** Picks the book up from the Desk: the same as following a link to the Casebook there, without the link's click. */
+  pickUp: () => void;
 };
 
 const BookStageContext = createContext<BookStage | null>(null);
@@ -169,6 +171,14 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
    * at the page the book is at, without the router's scroll; the scene sees the pathname change and runs the motion.
    * A press while the book moves is ignored. Without a shown scene the link navigates as ever, to the 2D Casebook.
    */
+  const pickUp = useCallback(() => {
+    if (route !== "desk" || !view || pickUpRef.current.moving) return;
+    fromDesk.current = true;
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+    const key = keys[namedPage(view, stop, keys.length)];
+    router.push(key ? `/casebook#${key}` : "/casebook", { scroll: false });
+  }, [route, view, stop, keys, router]);
+
   useEffect(() => {
     if (route !== "desk" || !view) return;
     router.prefetch("/casebook");
@@ -179,15 +189,11 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
       const url = new URL(link.href);
       if (url.origin !== window.location.origin || url.pathname !== "/casebook" || !pickUpRef.current.ready) return;
       event.preventDefault();
-      if (pickUpRef.current.moving) return;
-      fromDesk.current = true;
-      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
-      const key = keys[namedPage(view, stop, keys.length)];
-      router.push(key ? `/casebook#${key}` : "/casebook", { scroll: false });
+      pickUp();
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [route, view, stop, keys, router]);
+  }, [route, view, router, pickUp]);
 
   const leave = useCallback(() => {
     if (fromDesk.current) router.back();
@@ -268,8 +274,9 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
       lift,
       setLift,
       leave,
+      pickUp,
     }),
-    [route, keys, view, at, stop, restKey, turning, leafTurning, quads, canvas, painted, go, grab, settle, lift, leave],
+    [route, keys, view, at, stop, restKey, turning, leafTurning, quads, canvas, painted, go, grab, settle, lift, leave, pickUp],
   );
   return (
     <StageRouteContext value={route}>

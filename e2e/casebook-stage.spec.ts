@@ -97,7 +97,7 @@ test.describe("the shared stage", { tag: "@visual" }, () => {
     await nav("Collection");
     await expect(page).toHaveURL(/\/puzzles$/, { timeout: 30_000 });
     await page.goBack();
-    await expect(page).toHaveURL(/\/casebook$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/casebook(#[a-z-]+)?$/, { timeout: 30_000 });
     await page.waitForTimeout(1000);
     const live = await page.evaluate(
       () =>

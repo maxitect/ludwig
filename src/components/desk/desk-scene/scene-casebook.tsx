@@ -84,14 +84,15 @@ export function lyingRest(at: readonly [number, number, number], yaw: number): B
 }
 
 /**
- * The closed book standing on the floor cover out, its middle at `x`, leaning back `lean` radians on its back board's
- * foot edge, which rests at `foot` (z).
+ * The closed book standing on the floor cover out, leaning back `lean` radians on its back board's foot edge, whose
+ * middle rests at (`x`, `foot`), turned `yaw` about the vertical through it.
  */
-export function standingRest(x: number, foot: number, lean: number): BookRest {
+export function standingRest(x: number, foot: number, lean: number, yaw: number): BookRest {
   const half = CLOSED_BOOK.height / 2;
+  const turn = new Quaternion().setFromAxisAngle(Y_AXIS, yaw);
   return {
-    position: new Vector3(x, half * Math.cos(lean), foot - half * Math.sin(lean)),
-    quaternion: new Quaternion().setFromAxisAngle(X_AXIS, -lean),
+    position: new Vector3(0, half * Math.cos(lean), -half * Math.sin(lean)).applyQuaternion(turn).add(new Vector3(x, 0, foot)),
+    quaternion: new Quaternion().setFromAxisAngle(X_AXIS, -lean).premultiply(turn),
   };
 }
 

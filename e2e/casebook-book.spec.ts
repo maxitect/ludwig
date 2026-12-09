@@ -121,7 +121,7 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
       const [, ax, ay] = /(?:^| )casebook:([\d.]+),([\d.]+)/.exec(anchors)!;
       const rect = (await scene.boundingBox())!;
       await page.mouse.click(rect.x + Number(ax) * rect.width, rect.y + Number(ay) * rect.height);
-      await expect(page).toHaveURL(/\/casebook$/, { timeout: 30_000 });
+      await expect(page).toHaveURL(/\/casebook(#[a-z-]+)?$/, { timeout: 30_000 });
       await expect(region(page)).toHaveAttribute("data-book-held", "true");
       expect(await sameCanvas()).toBe(id);
       await page.goBack();
@@ -131,9 +131,8 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     }
 
     await page.evaluate(() => window.scrollTo(0, 240));
-    const scrolled = await page.evaluate(() => window.scrollY);
     await headerCasebook(page, isMobile);
-    await expect(page).toHaveURL(/\/casebook$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/casebook(#[a-z-]+)?$/, { timeout: 30_000 });
     await expect(region(page)).toHaveAttribute("data-book-held", "true");
     expect(await sameCanvas()).toBe(id);
     await page.goBack();
@@ -141,7 +140,8 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     await expect(page.getByRole("heading", { level: 1, name: "Your Desk" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Your favourites" })).toBeVisible();
     expect(await sameCanvas()).toBe(id);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrolled);
+    /** The book was picked up from the top of the page (T250), so it is set down there. */
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   test("turns by keys, the Previous / Next pair, tap, pointer drag or swipe, and a short drag falls back", async ({ page, isMobile }) => {

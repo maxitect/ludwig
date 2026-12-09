@@ -35,7 +35,8 @@ const BOOK_SIDE: 1 | -1 = 1;
 /**
  * The Casebook standing on the floor beside the plan chest, cover out, leaning back on the easel's front leg on its
  * side: the back board's foot 40 mm out from the leg's face, its top edge against the leg, and its inner edge 12 mm
- * past the drawer fronts, so an open drawer's travel never reaches it. Mirrored by `BOOK_SIDE` alone.
+ * past the drawer fronts, so an open drawer's travel never reaches it; turned 10 degrees towards the middle, as a book
+ * stood down by hand is. Mirrored by `BOOK_SIDE` alone.
  */
 const BOOK_REST = (() => {
   const rake = (EASEL.foot.z - EASEL.head.z) / EASEL.head.y;
@@ -43,7 +44,8 @@ const BOOK_REST = (() => {
   const out = 0.04;
   const lean = Math.atan(rake) + Math.asin(out / (CLOSED_BOOK.height * Math.hypot(1, rake)));
   const drawers = chestDrawerAt(1, 0)[0] + CHEST_FRONT.width / 2 + 0.012;
-  return standingRest(BOOK_SIDE * (drawers + (BOOK_SIDE > 0 ? CLOSED_BOOK.spine : CLOSED_BOOK.fore)), face + out, lean);
+  const x = BOOK_SIDE * (drawers + (BOOK_SIDE > 0 ? CLOSED_BOOK.spine : CLOSED_BOOK.fore));
+  return standingRest(x, face + out, lean, (-BOOK_SIDE * 10 * Math.PI) / 180);
 })();
 
 /** A card pinned to a board that has just come up drops in from in front of it, 200 ms, 50 ms apart. */

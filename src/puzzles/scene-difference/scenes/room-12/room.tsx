@@ -22,7 +22,7 @@ import { endGrain, loadWood, woodMaterials } from "@/components/three/wood";
 import { RoomShell } from "../room-shell";
 import { type Finish, mergeFinish, mergeWalnut, type Piece, type Span } from "./build";
 import { frostPattern, loadMap, rugPattern } from "./maps";
-import { CATCHERS, changedPieces, fixedPieces, glazing, GLOWS, quietPieces, shellPieces } from "./model";
+import { CATCHERS, changedPieces, fixedPieces, GLOWS, quietPieces, shellPieces } from "./model";
 import { scene } from "./scene";
 
 /** What the key light's shadow has to cover: the furnished back half of the room, up to the datum band. */
@@ -248,7 +248,6 @@ const LIGHTING = {
 export function Room({ altered, palette }: { altered: boolean; palette: Palette }) {
   const materials = useFinishes(palette);
   const fixed = useMemo(() => fixedPieces(), []);
-  const glass = useMemo(() => glazing(), []);
   const quiet = useMemo(() => [...shellPieces(), ...quietPieces()], []);
   const changed = useMemo(() => Object.values(changedPieces(altered)).flat(), [altered]);
   const caught = useMemo(() => catchers(CATCHERS), []);
@@ -268,7 +267,6 @@ export function Room({ altered, palette }: { altered: boolean; palette: Palette 
       <Glows palette={palette} strength={lighting.glows} />
       <Pieces pieces={quiet} materials={materials} palette={palette} quiet />
       <Pieces pieces={fixed} materials={materials} palette={palette} outlined={OUTLINED.fixed} />
-      <Pieces pieces={glass} materials={materials} palette={palette} />
       <Pieces pieces={changed} materials={materials} palette={palette} outlined={OUTLINED.changed} />
       <mesh geometry={caught} receiveShadow>
         <shadowMaterial color={shade.colour} opacity={shade.opacity * CAST} side={DoubleSide} />

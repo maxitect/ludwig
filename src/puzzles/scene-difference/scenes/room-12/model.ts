@@ -48,8 +48,8 @@ const FELLS = {
 } as const;
 /** Firs along each ridge, by z and height, so some stand in every view through the window. */
 const FIRS = {
-  near: [[-11200, 1900], [-10500, 1400], [-9200, 1700], [-6300, 1500], [-5700, 2000], [-4000, 1300], [-2500, 1800], [-400, 1600], [400, 1200], [1900, 1700]],
-  far: [[-19400, 1500], [-18700, 1100], [-16300, 1300], [-12100, 1400], [-9800, 1200], [-9100, 1500], [-7000, 1100], [-3600, 1400], [-1500, 1200], [-800, 1500], [2600, 1300], [3500, 1100]],
+  near: [[-10500, 1700], [-9200, 1500], [-5700, 1900], [-4000, 1300], [-2500, 1700], [-400, 1500], [1900, 1600]],
+  far: [[-19000, 1400], [-16300, 1200], [-12100, 1400], [-9500, 1300], [-7000, 1100], [-3600, 1400], [-1100, 1300], [2600, 1200], [3500, 1000]],
 } as const;
 
 /** Where the lamps' and the fire's light comes from, in scene millimetres. */
@@ -87,7 +87,7 @@ export function shellPieces(): Piece[] {
   ];
 }
 
-/** The balcony under its snow: the deck buried to the sill, balusters standing out of it, and a pillow of snow on the rail. */
+/** The balcony under its snow: the deck buried to the sill, balusters standing out of it, and a ridge of snow on the rail. */
 function balcony(): Piece[] {
   const { edge, deck, rail, z1, z2 } = BALCONY;
   const balusters: Piece[] = [];
@@ -97,19 +97,19 @@ function balcony(): Piece[] {
     block([edge, deck - 100, z1, edge + 40, rail, z1 + 40], "ink"),
     block([edge, deck - 100, z2 - 40, edge + 40, rail, z2], "ink"),
     block([edge, rail - 60, z1, edge + 40, rail, z2], "ink"),
-    cushion([edge - 20, rail - 10, z1 - 20, edge + 60, rail + 80, z2 + 20], "snow", 30),
+    block([edge - 20, rail, z1 - 20, edge + 60, rail + 70, z2 + 20], "snow"),
     ...balusters,
   ];
 }
 
-/** A fir in four tiers, snow lying on each: `base` is where it stands, half buried, behind the ridge's line. */
+/** A fir in three tiers, snow lying on each: `base` is where it stands, half buried, behind the ridge's line. */
 function fir(x: number, z: number, base: number, height: number): Piece[] {
-  return [0, 1, 2, 3].flatMap((tier) => {
-    const y = base + height * (0.12 + tier * 0.21);
-    const [radius, tall] = [height * (0.22 - tier * 0.045), height * (0.42 - tier * 0.06)];
+  return [0, 1, 2].flatMap((tier) => {
+    const y = base + height * (0.12 + tier * 0.28);
+    const [radius, tall] = [height * (0.22 - tier * 0.06), height * (0.46 - tier * 0.08)];
     return [
-      cone({ x, y, z, radius, height: tall }, "ink"),
-      cone({ x, y: y + tall * 0.45, z, radius: radius * 0.62, height: tall * 0.55 }, "snow"),
+      cone({ x, y, z, radius, height: tall, segments: 5 }, "ink"),
+      cone({ x, y: y + tall * 0.45, z, radius: radius * 0.62, height: tall * 0.55, segments: 5 }, "snow"),
     ];
   });
 }
@@ -131,7 +131,7 @@ function night(): Piece[] {
     ...FIRS.far.flatMap(([z, height]) => fir(FELLS.far.x - 300, z, FELLS.far.ridge(z) - 150, height)),
     // Inside the camera's 30 m far plane along the most oblique sightline through the window, or the sky is clipped.
     block([13800, -6000, -40000, 13820, 16000, 30000], "sky"),
-    cylinder({ x: 13700, y: 5200, z: -3000, radius: 420, length: 20, along: "x" }, "glow"),
+    cylinder({ x: 13700, y: 5200, z: -3000, radius: 420, length: 20, along: "x", segments: 20 }, "glow"),
   ];
 }
 
@@ -486,15 +486,13 @@ const LEAVES = [WINDOW.z1, WINDOW.z1 + 600] as const;
 const GLASS = 2715;
 
 /**
- * The two leaves of art glass, drawn without the silhouette: seen edge-on from the opening, a hull round every came
- * closed the panes up into a black lattice, so the snow behind them could not read.
+ * One leaf's art glass: a border, a stem and a square at the head, with two of Wright's red squares. The cames are
+ * grey metal with no silhouette: seen edge-on from the opening, a hull round every came closed the panes into a black
+ * lattice, so the snow behind them could not read.
  */
-export const glazing = () => LEAVES.flatMap(leaf);
-
-/** One leaf's art glass: a border, a stem and a square at the head, with two of Wright's red squares. */
 function leaf(z0: number): Piece[] {
   const pieces: Piece[] = [];
-  const came = (z1: number, y1: number, z2: number, y2: number) => pieces.push(block([GLASS - 5, y1 - 2, z1 - 2, GLASS + 5, y2 + 2, z2 + 2], "ivory"));
+  const came = (z1: number, y1: number, z2: number, y2: number) => pieces.push(block([GLASS - 5, y1 - 2, z1 - 2, GLASS + 5, y2 + 2, z2 + 2], "stone"));
   const [zi, zo, yb, yt] = [z0 + 40, z0 + 560, 940, 1920];
   const m = (zi + zo) / 2;
   came(zi + 50, yb + 50, zi + 58, yt - 50);
@@ -532,6 +530,7 @@ function window(): Piece[] {
     block([2680, 880 - 120, z1 - 110, 2700, 860, z2 + 110], "walnut", "z"),
     block([2680, 860, z1 - 110, 2700, BAND.low, z1 - 40], "walnut", "y"),
     block([2680, 860, z2 + 40, 2700, BAND.low, z2 + 110], "walnut", "y"),
+    ...LEAVES.flatMap(leaf),
     block([2290, 0, -1810, 2700, 80, -490], "ink"),
     block([2250, 80, -1850, 2700, 420, -450], "walnut", "z"),
     mapped(cushion([2270, 420, -1830, 2690, 500, -470], "linen", 20), { size: [420, 420] }),

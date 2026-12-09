@@ -9,8 +9,9 @@ import { scene } from "./scene";
 const sizeOf = ({ min, max }: Box) => [max.x - min.x, max.y - min.y, max.z - min.z] as const;
 const centreOf = ({ min, max }: Box) => [(min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2] as const;
 
+/** The things cast shadows but take none: on a box the hard shadow map breaks up along the faces turned from the light. */
 function Thing({ box, colour, palette }: { box: Box; colour: Palette["mat"]; palette: Palette }) {
-  return <Block size={sizeOf(box)} position={centreOf(box)} colour={colour} line={palette.line} />;
+  return <Block size={sizeOf(box)} position={centreOf(box)} colour={colour} line={palette.line} receive={false} />;
 }
 
 /**

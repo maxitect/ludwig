@@ -4,6 +4,7 @@ import { poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
 import { scenes } from "../src/puzzles/scene-difference/scenes";
 import { openCaseFile } from "./helpers/case-file";
 import { clickCheck } from "./helpers/solve";
+import { withoutWebGL } from "./helpers/webgl";
 
 const scene = scenes[content.sceneKey];
 const opening = poseOfView(scene.viewpoints[0]);
@@ -28,13 +29,7 @@ test("the whole trail, played through the page's links, signed out", async ({
   );
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-      if (type === "webgl2" || type === "webgl") return null;
-      return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
-    } as typeof original;
-  });
+  await withoutWebGL(page);
   await page.goto("/snowed-in");
   await expect(facts(page)).toHaveCount(0);
   await expect(page.locator("li[data-state=locked]")).toHaveCount(6);

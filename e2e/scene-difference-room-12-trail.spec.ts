@@ -3,6 +3,7 @@ import { content, meta } from "../content/scene-difference/room-12-3d";
 import { poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
 import { scenes } from "../src/puzzles/scene-difference/scenes";
 import { hydrated, openPuzzle } from "./helpers/solve";
+import { withoutWebGL } from "./helpers/webgl";
 
 const puzzle = { typeKey: "scene-difference", slug: meta.slug };
 const scene = scenes[content.sceneKey];
@@ -36,13 +37,7 @@ test("without WebGL: misses once, keeps finds and notes over a reload, shows eac
   page,
   isMobile,
 }) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-      if (type === "webgl2" || type === "webgl") return null;
-      return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
-    } as typeof original;
-  });
+  await withoutWebGL(page);
   await openPuzzle(page, puzzle);
   const root = page.locator("[data-scene-mode]");
   const one = page.getByRole("img", { name: "Room one" });

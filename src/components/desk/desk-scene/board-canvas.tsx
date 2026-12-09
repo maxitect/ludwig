@@ -1,12 +1,13 @@
 "use client";
 
-import { HeldCasebook } from "./held-casebook";
+import { CLOSED_BOOK, restMiddle, SceneCasebook, standingRest, useCoverLabel } from "./scene-casebook";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
 import { fovOf, FrontalRig } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
+import { CHEST_FRONT, chestDrawerAt } from "@/components/three/plan-chest";
 import { paperRamp } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { ShadowGate, useShadowDirty } from "@/components/three/shadow-gate";
@@ -18,7 +19,7 @@ import { atChest, boardCards, type BoardState } from "./board-model";
 import { EaselChristmas, useChristmasArt } from "./christmas";
 import { TRAIL_FILE, TrailFile } from "./desk-props";
 import { CHEST_FILE, type ChestHandlers, chestAnchors, chestShot, EaselChest, useChestArt } from "./chest";
-import { type Desk, type DeskTrail, type Drawers, type Sheet, TRAIL, trailLine } from "./model";
+import { CASEBOOK, type Desk, type DeskTrail, type Drawers, type Sheet, TRAIL, trailLine } from "./model";
 import { drawLabel, drawNameplate, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
 import { castOffset, copyPose, ease, HAND, heldPose, newPose, type Pose } from "./hand";
@@ -27,6 +28,23 @@ const { card: C } = EASEL;
 
 /** The camera's one move, to the chest and back, eased: 700 ms, as the desk's (T217). */
 const LOOK_MS = 700;
+
+/** The Casebook's side of the plan chest: 1 its right (the Christmas parcels take its left, T247), -1 its left. */
+const BOOK_SIDE: 1 | -1 = 1;
+
+/**
+ * The Casebook standing on the floor beside the plan chest, cover out, leaning back on the easel's front leg on its
+ * side: the back board's foot 40 mm out from the leg's face, its top edge against the leg, and its inner edge 12 mm
+ * past the drawer fronts, so an open drawer's travel never reaches it. Mirrored by `BOOK_SIDE` alone.
+ */
+const BOOK_REST = (() => {
+  const rake = (EASEL.foot.z - EASEL.head.z) / EASEL.head.y;
+  const face = EASEL.foot.z + EASEL.leg.foot / 2;
+  const out = 0.04;
+  const lean = Math.atan(rake) + Math.asin(out / (CLOSED_BOOK.height * Math.hypot(1, rake)));
+  const drawers = chestDrawerAt(1, 0)[0] + CHEST_FRONT.width / 2 + 0.012;
+  return standingRest(BOOK_SIDE * (drawers + (BOOK_SIDE > 0 ? CLOSED_BOOK.spine : CLOSED_BOOK.fore)), face + out, lean);
+})();
 
 /** A card pinned to a board that has just come up drops in from in front of it, 200 ms, 50 ms apart. */
 const PINNING = { duration: 200, stagger: 50, out: 0.06, up: 0.02 } as const;
@@ -48,11 +66,15 @@ export type BoardHandlers = {
   onOpen: (card: number) => void;
   /** Opens the Snowed-In Case's file, standing at the easel's foot. */
   onTrail: () => void;
+  /** Opens the Casebook, standing beside the plan chest. */
+  onCasebook: () => void;
   /** Where the board's cards, the held card, the trail's file and the chest's places are on screen, for tests and tooling. */
   onAnchors: (anchors: string) => void;
 };
 
 const projected = new Vector3();
+/** A projected point as a fraction of the canvas, `x,y` from its top left. */
+const fractionOf = (point: Vector3) => `${((point.x + 1) / 2).toFixed(3)},${((1 - point.y) / 2).toFixed(3)}`;
 /** The held card's offset cast is drawing only: a tap on it belongs to the card. */
 const noHit = () => null;
 
@@ -474,6 +496,8 @@ function Scene({
   palette,
   handlers,
   onReady,
+  book,
+  ready,
 }: {
   desk: Desk;
   season: DeskSeason;
@@ -483,6 +507,8 @@ function Scene({
   palette: Palette;
   handlers: SceneHandlers;
   onReady: () => void;
+  book: boolean;
+  ready: boolean;
 }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const faces = useMemo(() => readFaces(), []);
@@ -497,6 +523,7 @@ function Scene({
   const cover = useTrailCover(desk.trail, palette, faces);
   const plate = usePlate(desk.name, palette, faces);
   const chest = useChestArt(desk.drawers, desk.streak, palette, faces);
+  const label = useCoverLabel(palette, desk.name);
   const file = useRef<Group>(null);
   const items = useRef(new Map<string, Group>());
   const hand = useRef<Group>(null);
@@ -518,10 +545,14 @@ function Scene({
     (season === null || christmas !== null) &&
     (!desk.trail || cover !== null) &&
     plate !== null &&
-    chest !== null;
+    chest !== null &&
+    label !== null;
   const read = useCallback(
-    (camera: PerspectiveCamera) => [boardAnchors.current, chestAnchors(drawers, items.current, found, hand.current, camera)].join(" "),
-    [drawers, found],
+    (camera: PerspectiveCamera) => {
+      const casebook = book ? ` ${CASEBOOK}:${fractionOf(restMiddle(BOOK_REST, projected).project(camera))}` : "";
+      return [boardAnchors.current, chestAnchors(drawers, items.current, found, hand.current, camera)].join(" ") + casebook;
+    },
+    [drawers, found, book],
   );
 
   useEffect(() => {
@@ -577,6 +608,7 @@ function Scene({
         sharp={sharp && board.held !== null ? { card: board.held, texture: sharp } : null}
         handlers={handlers}
       />
+      {book && <SceneCasebook palette={palette} view="easel" shown={ready} rest={BOOK_REST} label={label ?? undefined} onPress={handlers.onCasebook} />}
       <Anchors settle={`${board.group}:${board.page}:${board.held}:${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} onAnchors={handlers.onAnchors} />
     </>
   );
@@ -596,14 +628,14 @@ export default function BoardCanvas({
   clear,
   onReady,
   onFailed,
-  casebook,
+  book,
   ready,
   ...handlers
 }: SceneHandlers & {
-  /** Whether the hero shows the canvas yet: the book's pages are laid on it only once it does. */
+  /** Whether the hero shows the canvas yet: the book moves, and its pages are laid on it, only once it does. */
   ready: boolean;
-  /** On `/casebook`: the book is held open in front of the camera, one page in frame (T249). */
-  casebook: boolean;
+  /** Whether this scene holds the Casebook: the one in shape for the screen (T249, T250). */
+  book: boolean;
   desk: Desk;
   season: DeskSeason;
   board: BoardState;
@@ -633,8 +665,7 @@ export default function BoardCanvas({
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS} clear={clear} holdZoom>
         <ShadowGate>
-          <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} />
-          {casebook && <HeldCasebook palette={palette} view="easel" shown={ready} />}
+          <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} />
         </ShadowGate>
       </FrontalRig>
     </Canvas>

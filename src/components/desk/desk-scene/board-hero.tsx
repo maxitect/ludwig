@@ -12,7 +12,7 @@ import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
-import { BLANK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
+import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
@@ -194,6 +194,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     [follow, group, board.group],
   );
   const trail = useCallback(() => follow(TRAIL), [follow]);
+  const openCasebook = useCallback(() => follow(CASEBOOK), [follow]);
 
   /** Within the link lists focus is the held card, so browsing there moves focus and focus does the taking. */
   const browse = useCallback(
@@ -386,6 +387,22 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
               <DrawerList drawers={desk.drawers} state={drawers} onPress={press} onRead={read} register={register} onFocusPlace={focusPlace} />
             </nav>
           )}
+          <nav aria-label="Beside the plan chest" className="paper-sheet p-3">
+            <Link
+              href="/casebook"
+              prefetch={false}
+              className={listLinkClass}
+              ref={(node) => {
+                if (node) links.current.set(CASEBOOK, node);
+                else links.current.delete(CASEBOOK);
+              }}
+              onFocus={() => {
+                if (live) toBoard();
+              }}
+            >
+              The Casebook
+            </Link>
+          </nav>
           {desk.trail && (
             <nav aria-label="At the easel's foot" className="paper-sheet p-3">
               <Link
@@ -422,6 +439,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onPutBack={putBack}
                 onOpen={open}
                 onTrail={trail}
+                onCasebook={openCasebook}
                 onAnchors={setAnchors}
                 onLook={lookAtChest}
                 onPress={press}
@@ -429,7 +447,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onTakeFind={takeFind}
                 onOpenFind={follow}
                 clear={clear}
-                casebook={casebook}
+                book={inShape}
                 ready={ready}
               />
             </SceneBoundary>

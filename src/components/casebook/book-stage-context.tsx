@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
   type ReactNode,
@@ -20,6 +20,9 @@ type Quad = [number, number][];
 export type BookQuads = { left: Quad; right: Quad };
 
 type Route = "desk" | "casebook";
+
+/** Where the book in the scene is: shut at its rest, on its way to the camera, open in hand, or on its way back. */
+export type BookLift = "rest" | "opening" | "open" | "closing";
 
 type BookStage = {
   /** `casebook` on `/casebook`, where the book is open in hand; anywhere else in the stage it is the Desk. */
@@ -55,6 +58,13 @@ type BookStage = {
   grab: (to: number) => boolean;
   /** Called by the scene when a turn settles. */
   settle: (stop: number) => void;
+  /** Written by the scene's book: whether it is shown (so a press can pick it up) and whether it is moving. */
+  pickUpRef: RefObject<{ ready: boolean; moving: boolean }>;
+  /** Where the scene's book is; null with no book in a scene. */
+  lift: BookLift | null;
+  setLift: (lift: BookLift | null) => void;
+  /** The Casebook's back control: back to the Desk the player came from in this tab, or else to the Desk. */
+  leave: () => void;
 };
 
 const BookStageContext = createContext<BookStage | null>(null);
@@ -104,6 +114,7 @@ const pageOfHash = (keys: string[]) => Math.max(0, keys.indexOf(window.location.
  */
 export function BookStageProvider({ children }: { children: ReactNode }) {
   const route = useStageRoute();
+  const router = useRouter();
   const [keys, setKeys] = useState<string[]>([]);
   const pagesRef = useRef<(HTMLElement | null)[]>([]);
   const [view, setView] = useState<BookView | null>(null);
@@ -115,9 +126,14 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
   const [paintedFor, setPaintedFor] = useState<string | null>(null);
   const motionRef = useRef<Motion>(restMotion(0));
   const wakeRef = useRef<() => void>(() => {});
+  const pickUpRef = useRef({ ready: false, moving: false });
+  const [lift, setLift] = useState<BookLift | null>(null);
+  /** Whether the Casebook was opened from the Desk in this tab, so the entry behind it is the Desk. */
+  const fromDesk = useRef(false);
   const stop = view ? stopOfPage(view, at) : 0;
   const restKey = `${view}:${stop}`;
-  const turning = turn?.from === restKey;
+  /** A turn belongs to the open book: off `/casebook` none runs, and one left unfinished is dropped. */
+  const turning = route === "casebook" && turn?.from === restKey;
   const leafTurning = turn !== null && turning && view !== null && turnOf(view, stop, turn.to).kind === "leaf";
   const painted = paintedFor === restKey;
 
@@ -137,7 +153,46 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (view) motionRef.current = restMotion(stop);
-  }, [view, stop]);
+  }, [view, stop, route]);
+
+  /** Hidden (another route) or gone, the stage forgets that the Desk is behind the Casebook. */
+  useEffect(
+    () => () => {
+      fromDesk.current = false;
+    },
+    [],
+  );
+
+  /**
+   * On the Desk, with the book in a shown scene, a link to the Casebook (the book's own, the hero's list, the header's)
+   * picks the book up: the page goes to the top so the book is on screen, and the URL becomes the Casebook's at once,
+   * at the page the book is at, without the router's scroll; the scene sees the pathname change and runs the motion.
+   * A press while the book moves is ignored. Without a shown scene the link navigates as ever, to the 2D Casebook.
+   */
+  useEffect(() => {
+    if (route !== "desk" || !view) return;
+    router.prefetch("/casebook");
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== "_self")) return;
+      const url = new URL(link.href);
+      if (url.origin !== window.location.origin || url.pathname !== "/casebook" || !pickUpRef.current.ready) return;
+      event.preventDefault();
+      if (pickUpRef.current.moving) return;
+      fromDesk.current = true;
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+      const key = keys[namedPage(view, stop, keys.length)];
+      router.push(key ? `/casebook#${key}` : "/casebook", { scroll: false });
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [route, view, stop, keys, router]);
+
+  const leave = useCallback(() => {
+    if (fromDesk.current) router.back();
+    else router.push("/");
+  }, [router]);
 
   /** Rests the book at a page and names it in the URL, replacing the entry so back still leaves the Casebook. */
   const rest = useCallback(
@@ -210,8 +265,12 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
       go,
       grab,
       settle,
+      pickUpRef,
+      lift,
+      setLift,
+      leave,
     }),
-    [route, keys, view, at, stop, restKey, turning, leafTurning, quads, canvas, painted, go, grab, settle],
+    [route, keys, view, at, stop, restKey, turning, leafTurning, quads, canvas, painted, go, grab, settle, lift, leave],
   );
   return (
     <StageRouteContext value={route}>

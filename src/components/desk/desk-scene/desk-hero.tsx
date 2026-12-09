@@ -396,7 +396,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
                 onFollow={follow}
                 onHover={setHover}
                 onAnchors={setAnchors}
-                casebook={casebook}
+                book={inShape}
                 ready={ready}
               />
             </SceneBoundary>

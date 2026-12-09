@@ -10,12 +10,9 @@ import {
   EdgesGeometry,
   type Material,
   MeshToonMaterial,
-  Shape,
-  ShapeGeometry,
-  Vector2,
 } from "three";
 import { isInk, type Palette } from "@/components/three/palette";
-import { hullGeometry, paperRamp } from "@/components/three/props";
+import { hullGeometry, paperRamp, turnedRamp } from "@/components/three/props";
 import { shadeOf } from "@/components/three/room";
 import { toonGradient } from "@/components/three/solid";
 import { endGrain, loadWood, woodMaterials } from "@/components/three/wood";
@@ -31,7 +28,7 @@ const FURNISHED = { min: { x: -2700, y: 0, z: -2400 }, max: { x: 2700, y: 2100, 
  * room's width, so the shadows of shelves and bands, which run that way too, have straight edges, not steps.
  */
 const LIGHT = [0, 6000, 3000] as const;
-const FINISHES: readonly Finish[] = ["walnut", "ivory", "stone", "ink", "red"];
+const FINISHES: readonly Finish[] = ["walnut", "ivory", "stone", "ash", "ink", "red"];
 /** The silhouette's width in millimetres: about the house 2 px from the opening view. */
 const OUTLINE = 8;
 /** The room's cast is a share of the cast colour, as on the Desk. */
@@ -49,14 +46,14 @@ function settle<T extends Material>(material: T) {
  * Each finish's pieces as one geometry, with its crease lines and, where `outlined`, its inverted-hull silhouette:
  * creases alone lose a rounded ivory shade against an ivory wall. The masonry, the ink and the red inlays keep creases only.
  */
-function useMerged(pieces: Piece[], outlined: boolean) {
+function useMerged(pieces: Piece[], outlined: readonly Finish[]) {
   const merged = useMemo(
     () =>
       FINISHES.flatMap((finish) => {
         const own = pieces.filter((piece) => piece.finish === finish);
         if (!own.length) return [];
         const geometry = finish === "walnut" ? mergeWalnut(own) : mergeFinish(own);
-        const hull = outlined && (finish === "walnut" || finish === "ivory") ? hullGeometry(geometry, OUTLINE) : null;
+        const hull = outlined.includes(finish) ? hullGeometry(geometry, OUTLINE) : null;
         return [{ finish, geometry, edges: new EdgesGeometry(geometry, 25), hull }];
       }),
     [pieces, outlined],
@@ -90,6 +87,7 @@ function useFinishes(palette: Palette) {
       walnut: woodMaterials(long, end, "toon", isInk(palette)).map(settle),
       ivory: toon(palette.sheet, paperRamp()),
       stone: toon(palette.sheetShade),
+      ash: toon(palette.sheetShade, turnedRamp()),
       ink: toon(palette.line),
       red: toon(palette.red),
     } satisfies Record<Finish, Material | Material[]>;
@@ -99,13 +97,14 @@ function useFinishes(palette: Palette) {
   return materials;
 }
 
-function Pieces({ pieces, materials, palette, quiet = false }: {
+function Pieces({ pieces, materials, palette, outlined = [], quiet = false }: {
   pieces: Piece[];
   materials: ReturnType<typeof useFinishes>;
   palette: Palette;
+  outlined?: readonly Finish[];
   quiet?: boolean;
 }) {
-  const merged = useMerged(pieces, !quiet);
+  const merged = useMerged(pieces, outlined);
   return merged.map(({ finish, geometry, edges, hull }) => (
     <group key={finish}>
       <mesh geometry={geometry} material={materials[finish]} castShadow={!quiet} />
@@ -144,14 +143,6 @@ function catchers(spans: readonly Span[]) {
   return geometry;
 }
 
-/** The floor where the rug's corner lay, drawn as the floor is, over the rug's own top. */
-function bareFloor(points: readonly (readonly [number, number])[]) {
-  const geometry = new ShapeGeometry(new Shape(points.map(([x, z]) => new Vector2(x, -z))));
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, 14, 0);
-  return geometry;
-}
-
 /**
  * Room 12 in scene millimetres, as the night porter saw it at ten or as it was found in the morning. The furniture is
  * merged into one mesh per finish, so the room costs a handful of draw calls; each change is placed from `scene.ts`.
@@ -160,19 +151,20 @@ export function Room({ altered, palette }: { altered: boolean; palette: Palette 
   const materials = useFinishes(palette);
   const fixed = useMemo(() => fixedPieces(), []);
   const quiet = useMemo(() => quietPieces(), []);
-  const changes = useMemo(() => changedPieces(altered), [altered]);
-  const changed = useMemo(() => Object.values(changes.pieces).flat(), [changes]);
+  const { rug, changed } = useMemo(() => {
+    const { rug, ...others } = changedPieces(altered);
+    return { rug, changed: Object.values(others).flat() };
+  }, [altered]);
   const extra = useMemo(
     () => ({
       beds: lines(bricks.beds),
       heads: lines(bricks.heads),
       corners: lines(corners()),
       catchers: catchers(CATCHERS),
-      bare: changes.bareFloor ? bareFloor(changes.bareFloor) : null,
     }),
-    [changes],
+    [],
   );
-  useEffect(() => () => Object.values(extra).forEach((geometry) => geometry?.dispose()), [extra]);
+  useEffect(() => () => Object.values(extra).forEach((geometry) => geometry.dispose()), [extra]);
   const shade = shadeOf(palette);
   return (
     <RoomShell bounds={scene.bounds} palette={palette} light={LIGHT} castVolume={FURNISHED}>
@@ -181,13 +173,9 @@ export function Room({ altered, palette }: { altered: boolean; palette: Palette 
         <meshBasicMaterial color={palette.room} side={DoubleSide} />
       </mesh>
       <Pieces pieces={quiet} materials={materials} palette={palette} quiet />
-      <Pieces pieces={fixed} materials={materials} palette={palette} />
-      <Pieces pieces={changed} materials={materials} palette={palette} />
-      {extra.bare && (
-        <mesh geometry={extra.bare}>
-          <meshBasicMaterial color={palette.mat} />
-        </mesh>
-      )}
+      <Pieces pieces={fixed} materials={materials} palette={palette} outlined={["walnut", "ivory"]} />
+      <Pieces pieces={changed} materials={materials} palette={palette} outlined={["walnut", "ivory", "stone", "ash"]} />
+      <Pieces pieces={rug} materials={materials} palette={palette} outlined={["ivory"]} />
       <lineSegments geometry={extra.beds}>
         <lineBasicMaterial color={palette.line} transparent opacity={0.55} />
       </lineSegments>

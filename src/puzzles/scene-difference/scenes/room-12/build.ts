@@ -21,7 +21,8 @@ export type Span = readonly [number, number, number, number, number, number];
 export type Grain = keyof typeof AXIS;
 
 /** The surfaces of the room, each drawn as one merged mesh. */
-export type Finish = "walnut" | "ivory" | "stone" | "ink" | "red";
+/** `ash` is paper-shade under the deep turned ramp, so a heap seen from above still shows its sides. */
+export type Finish = "walnut" | "ivory" | "stone" | "ash" | "ink" | "red";
 
 /** One solid of the room: a geometry already placed in scene millimetres, its finish and, for walnut, its grain. */
 export type Piece = { geometry: BufferGeometry; finish: Finish; grain?: Grain };
@@ -86,9 +87,15 @@ export function thread(points: readonly (readonly [number, number, number])[], r
   return { geometry: new TubeGeometry(curve, 64, radius, 8, false), finish };
 }
 
-/** A low dome: the top half of a sphere squashed to `height`, resting on `y`. */
-export function mound({ x, y, z, width, height, depth }: { x: number; y: number; z: number; width: number; height: number; depth: number }, finish: Finish): Piece {
-  const geometry = new SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+/**
+ * A low heap: the top half of a coarse sphere squashed to `height`, resting on `y`, turned by `turn` radians. Its few
+ * facets meet at sharp angles, so the crease lines draw it as a heap of ash rather than a smooth dome.
+ */
+export function mound(
+  { x, y, z, width, height, depth, turn = 0 }: { x: number; y: number; z: number; width: number; height: number; depth: number; turn?: number },
+  finish: Finish,
+): Piece {
+  const geometry = new SphereGeometry(1, 9, 4, turn, Math.PI * 2, 0, Math.PI / 2);
   geometry.scale(width / 2, height, depth / 2).translate(x, y, z);
   return { geometry, finish };
 }

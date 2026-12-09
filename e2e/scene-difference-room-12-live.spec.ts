@@ -1,0 +1,153 @@
+import { mkdir } from "node:fs/promises";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { content, meta } from "../content/scene-difference/room-12-3d";
+import { insideBox, poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
+import { scenes } from "../src/puzzles/scene-difference/scenes";
+import { hydrated, openPuzzle } from "./helpers/solve";
+
+const puzzle = { typeKey: "scene-difference", slug: meta.slug };
+const scene = scenes[content.sceneKey];
+const opening = poseOfView(scene.viewpoints[0]);
+const count = content.differences.length;
+const SHOTS = ".verification/T245/live";
+/** The two differences that carry step 3's fact: the window and the fire. */
+const FACTS = [0, 1];
+
+/** A hardware GPU (ANGLE on Metal on a Mac), as the Desk's specs: the `@perf` pace means nothing on software GL. */
+test.use({ launchOptions: { args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] } });
+
+type Position = { x: number; y: number; z: number };
+
+test.beforeEach(async ({ page }) => {
+  test.skip(
+    (await page.request.get(`/puzzles/${puzzle.typeKey}/${puzzle.slug}`)).status() === 404,
+    "step 3 is not released here (seed with TRAIL_AIR_DATE in the past)",
+  );
+});
+
+function centreOf(index: number) {
+  const rect = projectBox(scene, opening, content.differences[index].region)!;
+  return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+}
+
+const cameraOf = async (root: Locator) => JSON.parse((await root.getAttribute("data-camera")) ?? "null") as Position;
+
+async function tapAt(page: Page, pane: Locator, point: { x: number; y: number }, isMobile: boolean) {
+  const box = (await pane.boundingBox())!;
+  const position = { x: point.x * box.width, y: point.y * box.height };
+  if (isMobile) await pane.tap({ position });
+  else await pane.click({ position });
+}
+
+async function openLive(page: Page) {
+  await openPuzzle(page, puzzle);
+  const root = page.locator("[data-scene-mode]");
+  await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+  await hydrated(page.getByRole("img", { name: "Room one" }));
+  return root;
+}
+
+/** The scene-interaction specs wait for WebGL to draw, so they are @visual: local only, never in CI (T222). */
+test.describe("Room 12 in 3D, live", { tag: "@visual" }, () => {
+  for (const theme of ["paper", "ink"] as const) {
+    test(`is solved in live mode, and the window and the fire are found and read (${theme})`, async ({ page, isMobile }, testInfo) => {
+      const size = isMobile ? "390" : "1440";
+      if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+      await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+      await mkdir(SHOTS, { recursive: true });
+      const root = await openLive(page);
+      const one = page.getByRole("img", { name: "Room one" });
+      const two = page.getByRole("img", { name: "Room two" });
+      const list = page.getByRole("list", { name: "Found differences" });
+      const start = await cameraOf(root);
+      await page.screenshot({ path: `${SHOTS}/${size}-${theme}-opening.png` });
+
+      for (const [step, i] of [...FACTS, 2, 3, 4, 5, 6].entries()) {
+        await expect(page.getByText(content.differences[i].note)).toHaveCount(0);
+        await tapAt(page, step % 2 ? one : two, centreOf(i), isMobile);
+        if (step < count - 1) await expect(page.getByText(`Found ${step + 1} of ${count} differences.`)).toBeVisible();
+        await expect(list.getByText(content.differences[i].note)).toBeVisible();
+        if (!FACTS.includes(i)) continue;
+        await list.getByRole("button", { name: `Difference ${i + 1}` }).click();
+        await page.waitForTimeout(1000);
+        const arrived = await cameraOf(root);
+        expect(arrived.z).toBeLessThan(start.z - 500);
+        expect(insideBox(scene.freeAir, arrived)).toBe(true);
+        await list.getByText(content.differences[i].note).scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${SHOTS}/${size}-${theme}-found-${i === 0 ? "window" : "fire"}.png`, fullPage: isMobile });
+        await page.getByRole("group", { name: "The two rooms" }).focus();
+        await page.keyboard.press("0");
+        await expect.poll(async () => (await cameraOf(root)).z, { timeout: 3000 }).toBeCloseTo(start.z, -1);
+        await page.waitForTimeout(800);
+      }
+      await expect(page.getByText(/Solved in/)).toBeVisible();
+      await page.screenshot({ path: `${SHOTS}/${size}-${theme}-solved.png`, fullPage: isMobile });
+      testInfo.annotations.push({ type: "shots", description: SHOTS });
+    });
+  }
+});
+
+/** Room 12's budget on a throttled phone with a hardware GPU (`mobile-perf`): triangles, draw calls and frame pace. */
+test.describe("Room 12 on a throttled phone", () => {
+  test("flies to the fire within a phone's frame budget", { tag: "@perf" }, async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "CPU throttling is Chromium's");
+    test.setTimeout(120_000);
+    await page.goto("/");
+    const renderer = await page.evaluate(() => {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "none";
+    });
+    test.skip(/swiftshader|llvmpipe|software|none/i.test(renderer), `needs a hardware GPU, got ${renderer}`);
+    await openLive(page);
+    const one = page.getByRole("img", { name: "Room one" });
+    const box = (await one.boundingBox())!;
+    const fire = centreOf(1);
+    await one.tap({ position: { x: fire.x * box.width, y: fire.y * box.height } });
+    await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
+    await page.waitForTimeout(300);
+    const canvas = page.locator("canvas");
+    const stats = { triangles: Number(await canvas.getAttribute("data-triangles")), calls: Number(await canvas.getAttribute("data-calls")) };
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    const deltas: number[] = [];
+    const list = page.getByRole("list", { name: "Found differences" });
+    for (let round = 0; round < 3; round++) {
+      await page.evaluate(() => {
+        const record = window as unknown as { __deltas: number[]; __measuring: boolean };
+        record.__deltas = [];
+        record.__measuring = true;
+        let last = performance.now();
+        const tick = (now: number) => {
+          if (!record.__measuring) return;
+          record.__deltas.push(now - last);
+          last = now;
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await list.getByRole("button", { name: "Difference 2" }).tap();
+      await page.waitForTimeout(750);
+      deltas.push(
+        ...(await page.evaluate(() => {
+          const record = window as unknown as { __deltas: number[]; __measuring: boolean };
+          record.__measuring = false;
+          return record.__deltas.slice(2);
+        })),
+      );
+      await page.getByRole("group", { name: "The two rooms" }).focus();
+      await page.keyboard.press("0");
+      await page.waitForTimeout(900);
+    }
+    const sorted = [...deltas].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    const dropped = deltas.filter((delta) => delta > 25).length / deltas.length;
+    console.log(
+      `${renderer}: ${stats.triangles} triangles, ${stats.calls} draw calls a frame; fly median ${median.toFixed(1)} ms, worst ${sorted.at(-1)!.toFixed(1)} ms, ${Math.round(dropped * 100)} % over 25 ms`,
+    );
+    expect(stats.triangles).toBeLessThanOrEqual(250_000);
+    expect(stats.calls).toBeLessThanOrEqual(600);
+    expect(median).toBeLessThanOrEqual(20);
+    expect(dropped).toBeLessThanOrEqual(0.1);
+  });
+});

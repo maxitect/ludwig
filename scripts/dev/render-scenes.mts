@@ -10,8 +10,9 @@ import { hashFile, sceneHash, THEMES } from "../../src/puzzles/scene-difference/
 
 /**
  * Renders every scene-difference viewpoint, in both themes, original and altered, through the dev-only route against a
- * running dev server, and writes lossless WebP at device pixel ratio 1 to `public/scene-difference/<key>/`, with the
- * hash `puzzles:verify` checks them against. `pnpm scenes:render [baseUrl]`, default http://localhost:3000.
+ * running dev server, and writes near-lossless WebP (no channel off by more than 2, so a walnut-grained close view
+ * stays under the 150 KB ceiling) at device pixel ratio 1 to `public/scene-difference/<key>/`, with the hash
+ * `puzzles:verify` checks them against. `pnpm scenes:render [baseUrl]`, default http://localhost:3000.
  */
 const base = process.argv[2] ?? "http://localhost:3000";
 const root = process.cwd();
@@ -46,7 +47,7 @@ for (const [key, scene] of Object.entries(scenes)) {
         const url = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL("image/png"));
         const png = Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
         const out = path.join(root, "public", renderPath(key, viewpoint, theme, version));
-        await sharp(png).webp({ lossless: true }).toFile(out);
+        await sharp(png).webp({ lossless: true, nearLossless: true, quality: 60 }).toFile(out);
         console.log(`${key}: ${path.relative(root, out)}`);
       }
     }

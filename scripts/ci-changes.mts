@@ -101,7 +101,7 @@ const shards = selected.length ? Math.min(2, Math.ceil(selected.length / 10)) : 
  * the accusation type, the epilogue or a step's content file) and on a push to main.
  */
 const trailSpecs = specs.filter((spec) =>
-  ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts", "trail-back-link.spec.ts"].includes(spec),
+  ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts", "trail-back-link.spec.ts", "scene-difference-room-12-trail.spec.ts"].includes(spec),
 );
 const trailChanged = appFiles.some(
   (file) =>

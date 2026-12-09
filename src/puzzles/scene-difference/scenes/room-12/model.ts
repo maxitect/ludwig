@@ -263,33 +263,52 @@ function window(): Piece[] {
   ];
 }
 
-/** Frost over the meeting stiles and in the lower corners, and the drift outside along the foot of both leaves. */
+/**
+ * Altered: rime built up along the meeting stiles, sealing the join, with fern frost growing out from it over both
+ * leaves; and outside, a smooth drift banked against the foot of the panes with no mark in it.
+ */
 function snow(altered: boolean): Piece[] {
   if (!altered) return [];
-  const frost = (cz: number, cy: number, rz: number, ry: number, seed: number) => {
-    const points: [number, number][] = [];
-    for (let i = 0; i < 28; i++) {
-      const t = (i / 28) * Math.PI * 2;
-      const reach = i % 2 ? 0.55 + 0.15 * Math.sin(seed * i) : 1;
-      points.push([cz + rz * reach * Math.cos(t), cy + ry * reach * Math.sin(t)]);
-    }
-    return pane(points, GLASS - 8, "ivory");
-  };
   const { after } = change("window");
   const [z1, z2] = [after!.min.z, after!.max.z];
+  const join = (z1 + z2) / 2;
+  const [face, crust] = [GLASS - 8, GLASS - 17];
+  const [low, high] = [950, 1800];
+  const rime: [number, number][] = [];
+  const steps = 36;
+  const width = (y: number) => 78 + 22 * Math.abs(Math.sin(((y - low) / 70) * Math.PI)) - (50 * (y - low)) / (high - low);
+  for (let i = 0; i <= steps; i++) {
+    const y = low + ((high - low) * i) / steps;
+    rime.push([join - width(y), y]);
+  }
+  for (let i = steps; i >= 0; i--) {
+    const y = low + ((high - low) * i) / steps;
+    rime.push([join + width(y) * 0.9, y]);
+  }
+  const fronds: Piece[] = [];
+  for (let i = 0; i < 9; i++) {
+    const y = low + 60 + i * 82;
+    const reach = (210 - i * 14) * (i % 2 ? 0.75 : 1);
+    for (const side of [-1, 1]) {
+      const root = join + side * (width(y) - 6);
+      const tip = root + side * reach;
+      const lift = reach * 0.8;
+      fronds.push(pane([[root, y - 9], [tip, y + lift - 5], [tip, y + lift + 5], [root, y + 9]], face, "ivory"));
+      for (const along of [0.35, 0.65]) {
+        const bz = root + side * reach * along;
+        const by = y + lift * along;
+        fronds.push(pane([[bz, by - 6], [bz + side * 48, by + 64], [bz + side * 40, by + 68], [bz - side * 4, by + 6]], face, "ivory"));
+        fronds.push(pane([[bz, by - 6], [bz + side * 64, by - 14], [bz + side * 64, by - 5], [bz - side * 4, by + 6]], face, "ivory"));
+      }
+    }
+  }
   const drift: [number, number][] = [[z1, 900]];
   for (let i = 0; i <= 24; i++) {
     const z = z1 + ((z2 - z1) * i) / 24;
-    drift.push([z, 1050 + 20 * Math.sin((i / 24) * Math.PI * 2.2) + 18 * Math.sin((i / 24) * Math.PI)]);
+    drift.push([z, 1090 + 16 * Math.sin((i / 24) * Math.PI * 2.2) + 50 * Math.sin((i / 24) * Math.PI)]);
   }
   drift.push([z2, 900]);
-  return [
-    frost(-1150, 1420, 150, 320, 3.1),
-    frost(-1690, 990, 120, 80, 1.7),
-    frost(-610, 990, 120, 80, 2.3),
-    pane(drift, 2670, "ivory"),
-    pane(drift, 2650, "ivory"),
-  ];
+  return [pane(rime, crust, "ivory"), ...fronds, pane(drift, 2670, "ivory"), pane(drift, 2650, "ivory")];
 }
 
 /** The logs laid at ten; in the morning a deep bed of ash, two burnt ends and a still thread of smoke. */
@@ -302,9 +321,26 @@ function fire(altered: boolean): Piece[] {
     ];
   }
   return [
-    mound({ x: 0, y: 250, z: -2210, width: 880, height: 120, depth: 230 }, "stone"),
+    ...[
+      [0, -2250, 860, 70, 260, 0],
+      [-210, -2190, 420, 100, 200, 0.4],
+      [170, -2230, 380, 90, 190, 1.1],
+      [-10, -2150, 340, 60, 130, 0.8],
+      [330, -2160, 240, 50, 120, 0.2],
+      [-370, -2240, 240, 55, 140, 1.4],
+    ].map(([x, z, width, height, depth, turn]) => mound({ x, y: 250, z, width, height, depth, turn }, "ash")),
+    block([-205, 386, -2215, -185, 396, -2195], "red"),
+    block([95, 352, -2235, 111, 360, -2219], "red"),
     cylinder({ x: -330, y: 300, z: -2170, radius: 40, length: 170, along: "x" }, "ink"),
     cylinder({ x: 340, y: 295, z: -2230, radius: 36, length: 150, along: "x" }, "ink"),
+    ...[
+      [-80, 385, -2190, 50],
+      [40, 330, -2160, 36],
+      [150, 352, -2240, 44],
+      [-230, 352, -2240, 30],
+      [260, 318, -2190, 28],
+      [-20, 340, -2280, 34],
+    ].map(([x, y, z, size]) => block([x - size / 2, y - size / 3, z - size / 2, x + size / 2, y + size / 3, z + size / 2], "ink")),
     thread(
       [
         [-40, 350, -2200],
@@ -319,14 +355,15 @@ function fire(altered: boolean): Piece[] {
   ];
 }
 
+/** A red Christmas pillar on a walnut stick: tall at ten, burnt down to a stub in a pool of its own wax by morning. */
 function candle(altered: boolean): Piece[] {
   const { before, after } = change("candle");
   const [x, z] = middle(before!);
   const top = (altered ? after! : before!).max.y;
   return [
     cylinder({ x, y: SHELF.high, z, radius: 45, length: 35 }, "walnut"),
-    cylinder({ x, y: SHELF.high + 35, z, radius: 16, length: top - SHELF.high - 35 - 12 }, "ivory"),
-    ...(altered ? [cylinder({ x, y: SHELF.high + 35, z, radius: 24, length: 6 }, "ivory")] : []),
+    cylinder({ x, y: SHELF.high + 35, z, radius: 26, length: top - SHELF.high - 35 - 12 }, "red"),
+    ...(altered ? [cylinder({ x, y: SHELF.high + 35, z, radius: 34, length: 8 }, "red")] : []),
     cylinder({ x, y: top - 12, z, radius: 2.5, length: 12, segments: 8 }, "ink"),
   ];
 }
@@ -349,44 +386,57 @@ function chair(altered: boolean): Piece[] {
     const t = ((100 + (160 * i) / 12) * Math.PI) / 180;
     pieces.push(block([290 * Math.sin(t) - 11, 400, 290 * Math.cos(t) - 11, 290 * Math.sin(t) + 11, 720, 290 * Math.cos(t) + 11], "walnut", "y"));
   }
-  return place(pieces, { at: [x, 0, z], yaw: altered ? -35 : -60 });
+  return place(pieces, { at: [x, 0, z], yaw: altered ? -42 : -60 });
 }
 
 const RUG: Span = [-1100, 0, -1400, 1500, 12, 500];
 
-/** The rug: an ivory field in a paper-shade border, with a red square inside each corner. */
-function rug(): Piece[] {
-  const [x1, , z1, x2, y2, z2] = RUG;
-  const lay = (span: [number, number, number, number], finish: Piece["finish"]) =>
-    block([span[0], y2, span[1], span[2], y2 + 1, span[3]], finish);
-  const pieces: Piece[] = [];
-  const inset = 90;
-  const band = 70;
-  pieces.push(
-    lay([x1 + inset, z1 + inset, x2 - inset, z1 + inset + band], "stone"),
-    lay([x1 + inset, z2 - inset - band, x2 - inset, z2 - inset], "stone"),
-    lay([x1 + inset, z1 + inset + band, x1 + inset + band, z2 - inset - band], "stone"),
-    lay([x2 - inset - band, z1 + inset + band, x2 - inset, z2 - inset - band], "stone"),
-  );
-  const red = inset + band + 60;
-  for (const [cx, cz] of [[x1 + red, z1 + red], [x2 - red, z1 + red], [x1 + red, z2 - red], [x2 - red, z2 - red]]) {
-    const sx = cx < 0 ? 1 : -1;
-    const sz = cz < -650 ? 1 : -1;
-    pieces.push(lay([Math.min(cx, cx + sx * 110), Math.min(cz, cz + sz * 110), Math.max(cx, cx + sx * 110), Math.max(cz, cz + sz * 110)], "red"));
-  }
-  return [slab([[x1, z1], [x2, z1], [x2, z2], [x1, z2]], 0, y2, "ivory"), ...pieces];
+type Flat = (readonly [number, number])[];
+
+/** The part of an outline in the x-z plane where `keep` is at least 0 (one edge of Sutherland-Hodgman). */
+function clip(outline: Flat, keep: (x: number, z: number) => number): Flat {
+  const kept: Flat = [];
+  outline.forEach(([x, z], i) => {
+    const [nx, nz] = outline[(i + 1) % outline.length];
+    const [a, b] = [keep(x, z), keep(nx, nz)];
+    if (a >= 0) kept.push([x, z]);
+    if ((a >= 0) !== (b >= 0)) {
+      const t = a / (a - b);
+      kept.push([x + (nx - x) * t, z + (nz - z) * t]);
+    }
+  });
+  return kept;
 }
 
-/** Altered, the rug's front corner is turned over onto itself, its paper-shade back up, and the floor shows where it lay. */
-function rugCorner(altered: boolean): { pieces: Piece[]; bare: (readonly [number, number])[] | null } {
-  if (!altered) return { pieces: [], bare: null };
+const rect = (x1: number, z1: number, x2: number, z2: number): Flat => [[x1, z1], [x2, z1], [x2, z2], [x1, z2]];
+
+/**
+ * The rug: an ivory field in a paper-shade border, with a red square inside each corner. Altered, its front corner is
+ * turned over onto itself, paper-shade back up: the field and its pattern stop at the fold, and the floor shows.
+ */
+function rug(altered: boolean): Piece[] {
+  const [x1, , z1, x2, y2, z2] = RUG;
   const { before } = change("rug");
-  const [x1, z2] = [before!.min.x, before!.max.z];
   const leg = before!.max.x - before!.min.x;
-  return {
-    pieces: [slab([[x1 + leg, z2], [x1, z2 - leg], [x1 + leg, z2 - leg]], RUG[4] + 1, 12, "stone")],
-    bare: [[x1 - 2, z2 + 2], [x1 + leg, z2 + 2], [x1 - 2, z2 - leg]],
+  const keep = altered ? (x: number, z: number) => x - x1 + (z2 - z) - leg : () => 1;
+  const lay = (outline: Flat, finish: Piece["finish"]) => {
+    const kept = clip(outline, keep);
+    return kept.length > 2 ? [slab(kept, y2, 1, finish)] : [];
   };
+  const [inset, band] = [90, 70];
+  const pieces: Piece[] = [
+    ...lay(rect(x1 + inset, z1 + inset, x2 - inset, z1 + inset + band), "stone"),
+    ...lay(rect(x1 + inset, z2 - inset - band, x2 - inset, z2 - inset), "stone"),
+    ...lay(rect(x1 + inset, z1 + inset + band, x1 + inset + band, z2 - inset - band), "stone"),
+    ...lay(rect(x2 - inset - band, z1 + inset + band, x2 - inset, z2 - inset - band), "stone"),
+  ];
+  const [red, side] = [inset + band + 60, 110];
+  for (const [cx, cz] of [[x1 + red, z1 + red], [x2 - red - side, z1 + red], [x1 + red, z2 - red - side], [x2 - red - side, z2 - red - side]]) {
+    pieces.push(...lay(rect(cx, cz, cx + side, cz + side), "red"));
+  }
+  pieces.push(slab(clip(rect(x1, z1, x2, z2), keep), 0, y2, "ivory"));
+  if (altered) pieces.push(slab([[x1 + leg, z2], [x1, z2 - leg], [x1 + leg, z2 - leg]], y2 + 1, 12, "stone"));
+  return pieces;
 }
 
 /** The print: a walnut frame, an ivory mat, a paper-shade ground with a hill in ink and a red sun. Altered, it hangs crooked from its nail. */
@@ -417,24 +467,23 @@ function print(altered: boolean): Piece[] {
 
 /** Everything that is the same in both rooms. */
 export function fixedPieces(): Piece[] {
-  return [...hearth(), ...casework(), ...books(), ...lamp(), ...bed(), ...nightTable(), ...table(), ...window(), ...rug()];
+  return [...hearth(), ...casework(), ...books(), ...lamp(), ...bed(), ...nightTable(), ...table(), ...window()];
 }
 
-/** Each change's pieces in one room, by the change's key. */
+/**
+ * Each change's pieces in one room, by the change's key. The rug is drawn whole by its change, since the turned corner
+ * cuts its field and pattern; its inlays take no silhouette.
+ */
 export function changedPieces(altered: boolean) {
-  const corner = rugCorner(altered);
   return {
-    pieces: {
-      window: snow(altered),
-      fire: fire(altered),
-      candle: candle(altered),
-      chair: chair(altered),
-      coverlet: coverlet(altered),
-      rug: corner.pieces,
-      print: print(altered),
-    } satisfies Record<string, Piece[]>,
-    bareFloor: corner.bare,
-  };
+    window: snow(altered),
+    fire: fire(altered),
+    candle: candle(altered),
+    chair: chair(altered),
+    coverlet: coverlet(altered),
+    rug: rug(altered),
+    print: print(altered),
+  } satisfies Record<(typeof scene.changes)[number]["key"], Piece[]>;
 }
 
 /** Planes that catch the key light's shadow on the furniture's lit tops and faces. */

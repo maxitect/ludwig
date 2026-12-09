@@ -1,6 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { content } from "../content/scene-difference/room-12-3d";
+import { poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
+import { scenes } from "../src/puzzles/scene-difference/scenes";
 import { openCaseFile } from "./helpers/case-file";
 import { clickCheck } from "./helpers/solve";
+
+const scene = scenes[content.sceneKey];
+const opening = poseOfView(scene.viewpoints[0]);
 
 const solved = (page: Page) => expect(page.getByText(/Solved in/).filter({ visible: true })).toBeVisible();
 const facts = (page: Page) => page.locator("[data-fact]").filter({ visible: true });
@@ -22,6 +28,13 @@ test("the whole trail, played through the page's links, signed out", async ({
   );
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      if (type === "webgl2" || type === "webgl") return null;
+      return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
+    } as typeof original;
+  });
   await page.goto("/snowed-in");
   await expect(facts(page)).toHaveCount(0);
   await expect(page.locator("li[data-state=locked]")).toHaveCount(6);
@@ -52,19 +65,18 @@ test("the whole trail, played through the page's links, signed out", async ({
   await solved(page);
   await expect(page.getByTestId("trail-fact").filter({ visible: true })).toContainText("come at eleven");
 
-  // 3 spot the difference
-  await next(page, "Next clue", "/puzzles/spot-difference/room-12");
-  const two = page.getByRole("img", { name: "Scene two" });
-  for (const d of [
-    { x: 696, y: 320, width: 104, height: 120 }, { x: 120, y: 440, width: 72, height: 120 },
-    { x: 104, y: 120, width: 96, height: 200 }, { x: 574, y: 176, width: 64, height: 144 },
-    { x: 908, y: 356, width: 64, height: 64 }, { x: 224, y: 512, width: 80, height: 118 },
-    { x: 320, y: 544, width: 80, height: 64 },
-  ]) {
-    const box = (await two.boundingBox())!;
-    await two.click({ position: { x: ((d.x + d.width / 2) / 1000) * box.width, y: ((d.y + d.height / 2) / 630) * box.height } });
+  // 3 Room 12 in 3D, in the type's static mode: the trail has to be solvable without WebGL
+  await next(page, "Next clue", "/puzzles/scene-difference/room-12-3d");
+  await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "static");
+  const panes = [page.getByRole("img", { name: "Room two" }), page.getByRole("img", { name: "Room one" })];
+  for (const [i, { region }] of content.differences.entries()) {
+    const pane = panes[i % 2];
+    const box = (await pane.boundingBox())!;
+    const rect = projectBox(scene, opening, region)!;
+    await pane.click({
+      position: { x: (rect.x + rect.width / 2) * box.width, y: (rect.y + rect.height / 2) * box.height },
+    });
   }
-  await page.getByText(/Solved in/).filter({ visible: true }).waitFor({ timeout: 4000 }).catch(() => clickCheck(page));
   await solved(page);
   await expect(page.getByTestId("trail-fact").filter({ visible: true })).toContainText("The window was frozen shut");
 

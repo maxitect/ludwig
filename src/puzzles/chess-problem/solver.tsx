@@ -4,6 +4,7 @@ import { Chess, type Move } from "chess.js";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
+import { useHydrated } from "@/utils/use-hydrated";
 import type { RetroDrop, Square } from "../_shared/chess-board";
 import { DeferredChessBoard } from "../_shared/chess-board/deferred-chess-board";
 import { fromFen } from "../_shared/chess-fen";
@@ -52,6 +53,7 @@ export function Solver({
   solved,
   wrongParts,
 }: SolverProps<typeof schema>) {
+  const hydrated = useHydrated();
   const start = useMemo(() => toFen(payload), [payload]);
   const [plies, setPlies] = useState<schema.AttemptPly[]>(
     () => initialState?.plies ?? [],
@@ -173,7 +175,7 @@ export function Solver({
         <div className="flex items-center justify-between gap-3">
           <SideToMove colour={whiteToMove ? "white" : "black"} />
           <div className="hidden gap-2 touch:flex">
-            <Button size="sm" onClick={requestCheck} disabled={solved}>
+            <Button size="sm" onClick={requestCheck} disabled={solved || !hydrated}>
               Check
             </Button>
             <Button

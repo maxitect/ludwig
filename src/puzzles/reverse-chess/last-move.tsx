@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/utils/use-hydrated";
 import type { RetroDrop } from "../_shared/chess-board";
 import { DeferredChessBoard } from "../_shared/chess-board/deferred-chess-board";
 import type { SolverProps } from "../solver-types";
@@ -36,6 +37,7 @@ export function LastMove({
   requestReset,
   solved,
 }: SolverProps<typeof schema>) {
+  const hydrated = useHydrated();
   const fen = useMemo(() => toFen(payload), [payload]);
   const [draft, setDraft] = useState<Draft | null>(() =>
     initialState?.plies[0] ? toDraft(initialState.plies[0]) : null,
@@ -87,7 +89,7 @@ export function LastMove({
         <div className="flex items-center justify-between gap-3">
           <SideToMove colour={payload.sideToMove} />
           <div className="hidden gap-2 touch:flex">
-            <Button size="sm" onClick={requestCheck} disabled={solved}>
+            <Button size="sm" onClick={requestCheck} disabled={solved || !hydrated}>
               Check
             </Button>
             <Button

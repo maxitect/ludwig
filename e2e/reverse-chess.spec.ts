@@ -89,6 +89,19 @@ test(
   },
 );
 
+test("Check stays disabled until the page hydrates, so an early press is not lost", async ({
+  page,
+}) => {
+  await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+  await page.goto("/puzzles/reverse-chess/four-steps");
+  const check = page.getByRole("button", { name: "Check", exact: true });
+  await expect(check).toBeVisible();
+  await expect(check).toBeDisabled();
+  await page.unroute(/\/_next\/static\/chunks\/.*\.js/);
+  await openPuzzle(page, { typeKey: "reverse-chess", slug: "four-steps" });
+  await expect(check).toBeEnabled();
+});
+
 test("sign up, solve a Reverse Chess uncapture and see it in the Casebook", async ({
   page,
 }) => {

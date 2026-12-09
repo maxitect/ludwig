@@ -13,7 +13,7 @@ export function StageFrame({ children }: { children: ReactNode }) {
   return (
     <main
       data-stage={route}
-      className="group/stage relative mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8 has-[>.title-sequence]:contents"
+      className="group/stage relative mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8 has-[>.title-sequence]:contents [@media(scripting:enabled)]:[&>[data-stage-pending]~*]:hidden"
     >
       {children}
     </main>

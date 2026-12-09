@@ -41,6 +41,7 @@ export const solvers: Readonly<Record<string, ComponentType<SolverProps>>> = {
   "reverse-chess": lazy(() => import("./reverse-chess/solver")),
   rota: lazy(() => import("./rota/solver")),
   sightlines: lazy(() => import("./sightlines/solver")),
+  "scene-difference": lazy(() => import("./scene-difference/solver")),
   "spot-difference": lazy(() => import("./spot-difference/solver")),
   "star-battle": lazy(() => import("./star-battle/solver")),
   sudoku: lazy(() => import("./sudoku/solver")),

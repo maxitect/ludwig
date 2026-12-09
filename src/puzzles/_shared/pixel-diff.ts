@@ -1,4 +1,4 @@
-import type { Region } from "./schema";
+import type { Region } from "./regions";
 
 export const BLOCK = 8;
 const CHANGE_THRESHOLD = 32;

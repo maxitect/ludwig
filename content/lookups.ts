@@ -242,6 +242,14 @@ export const types = [
     sort: 3,
   },
   {
+    key: "scene-difference",
+    categoryKey: "spatial",
+    name: "Spot the Difference in 3D",
+    description: "Find every change between two modelled rooms, close up.",
+    subtypeTable: "scene_difference_puzzles",
+    sort: 7,
+  },
+  {
     key: "detective-scene",
     categoryKey: "spatial",
     name: "Detective Scene",

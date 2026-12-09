@@ -115,7 +115,7 @@ export function frostPattern(palette: Palette) {
     c.lineCap = "round";
     c.lineJoin = "round";
     const centre = width / 2;
-    const crust = (y: number) => 52 + 16 * Math.abs(Math.sin(y / 17)) + 10 * Math.sin(y / 71);
+    const crust = (y: number) => 52 + 9 * Math.abs(Math.sin(y / 11)) + 8 * Math.abs(Math.sin(y / 29 + 1)) + 10 * Math.sin(y / 71);
     const draw = (colour: Color, edge: number) => {
       const random = seeded(245);
       c.strokeStyle = css(colour);

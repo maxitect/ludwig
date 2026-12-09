@@ -16,7 +16,7 @@ export async function withoutThreeChunks<Entry extends { url: string }>(
     entries.map(
       async ({ url }) =>
         !url.endsWith(".js") ||
-        !(await readFile(path.join(root, url), "utf8")).includes(THREE_MARKER),
+        !(await readFile(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ root, url), "utf8")).includes(THREE_MARKER),
     ),
   );
   return { manifest: entries.filter((_, index) => keep[index]), warnings: [] };

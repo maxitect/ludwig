@@ -1,0 +1,160 @@
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+index c59b28f1cb1d6f80c2b8c6087e8f95f9e57c959a..a00c5e8bdcc04196caafb57a72b697669e3a527b 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+@@ -23929,14 +23929,15 @@
+               ? ((node._stashedText = node.nodeValue), (node.nodeValue = ""))
+               : (node.nodeValue = node._stashedText || ""));
+         if (nextNode && 8 === nextNode.nodeType)
+-          if (((node = nextNode.data), node === SUSPENSE_END_DATA))
++          if (((node = nextNode.data), (node === SUSPENSE_END_DATA || node === ACTIVITY_END_DATA)))
+             if (0 === suspenseInstance) break;
+             else suspenseInstance--;
+           else
+             (node !== SUSPENSE_START_DATA &&
+               node !== SUSPENSE_PENDING_START_DATA &&
+               node !== SUSPENSE_QUEUED_START_DATA &&
+-              node !== SUSPENSE_FALLBACK_START_DATA) ||
++              node !== SUSPENSE_FALLBACK_START_DATA &&
++              node !== ACTIVITY_START_DATA) ||
+               suspenseInstance++;
+         node = nextNode;
+       } while (node);
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+index 4b0dfb0bf2f9855ad1152f0abbe88907ee51f17a..f37516864dee3e4afba92b0795544823f474b184 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+@@ -15496,11 +15496,11 @@ function hideOrUnhideDehydratedBoundary(suspenseInstance, isHidden) {
+           ? ((node._stashedText = node.nodeValue), (node.nodeValue = ""))
+           : (node.nodeValue = node._stashedText || ""));
+     if (nextNode && 8 === nextNode.nodeType)
+-      if (((node = nextNode.data), "/$" === node))
++      if (((node = nextNode.data), "/$" === node || "/&" === node))
+         if (0 === suspenseInstance) break;
+         else suspenseInstance--;
+       else
+-        ("$" !== node && "$?" !== node && "$~" !== node && "$!" !== node) ||
++        ("$" !== node && "$?" !== node && "$~" !== node && "$!" !== node && "&" !== node) ||
+           suspenseInstance++;
+     node = nextNode;
+   } while (node);
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+index ca70d27680d7add846390aefc9286531095a0b47..d276bc5b1b51e03be13aa22259d52735db35dc40 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+@@ -23937,14 +23937,15 @@
+               ? ((node._stashedText = node.nodeValue), (node.nodeValue = ""))
+               : (node.nodeValue = node._stashedText || ""));
+         if (nextNode && 8 === nextNode.nodeType)
+-          if (((node = nextNode.data), node === SUSPENSE_END_DATA))
++          if (((node = nextNode.data), (node === SUSPENSE_END_DATA || node === ACTIVITY_END_DATA)))
+             if (0 === suspenseInstance) break;
+             else suspenseInstance--;
+           else
+             (node !== SUSPENSE_START_DATA &&
+               node !== SUSPENSE_PENDING_START_DATA &&
+               node !== SUSPENSE_QUEUED_START_DATA &&
+-              node !== SUSPENSE_FALLBACK_START_DATA) ||
++              node !== SUSPENSE_FALLBACK_START_DATA &&
++              node !== ACTIVITY_START_DATA) ||
+               suspenseInstance++;
+         node = nextNode;
+       } while (node);
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+index e11a5a3c3593bd1e59bfcea0e31e2b4e663f54e3..87b07748d3c70d5bd544c519ef0466010778dd8f 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+@@ -17384,11 +17384,11 @@ function hideOrUnhideDehydratedBoundary(suspenseInstance, isHidden) {
+           ? ((node._stashedText = node.nodeValue), (node.nodeValue = ""))
+           : (node.nodeValue = node._stashedText || ""));
+     if (nextNode && 8 === nextNode.nodeType)
+-      if (((node = nextNode.data), "/$" === node))
++      if (((node = nextNode.data), "/$" === node || "/&" === node))
+         if (0 === suspenseInstance) break;
+         else suspenseInstance--;
+       else
+-        ("$" !== node && "$?" !== node && "$~" !== node && "$!" !== node) ||
++        ("$" !== node && "$?" !== node && "$~" !== node && "$!" !== node && "&" !== node) ||
+           suspenseInstance++;
+     node = nextNode;
+   } while (node);
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
+index 7f10926d2b34351b744dbb0cc73b15cd7e22b08c..80fd993e7017982b08352314dbdf1eb33252cceb 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
+@@ -25955,14 +25955,15 @@
+               ? ((node._stashedText = node.nodeValue), (node.nodeValue = ""))
+               : (node.nodeValue = node._stashedText || ""));
+         if (nextNode && 8 === nextNode.nodeType)
+-          if (((node = nextNode.data), node === SUSPENSE_END_DATA))
++          if (((node = nextNode.data), (node === SUSPENSE_END_DATA || node === ACTIVITY_END_DATA)))
+             if (0 === suspenseInstance) break;
+             else suspenseInstance--;
+           else
+             (node !== SUSPENSE_START_DATA &&
+               node !== SUSPENSE_PENDING_START_DATA &&
+               node !== SUSPENSE_QUEUED_START_DATA &&
+-              node !== SUSPENSE_FALLBACK_START_DATA) ||
++              node !== SUSPENSE_FALLBACK_START_DATA &&
++              node !== ACTIVITY_START_DATA) ||
+               suspenseInstance++;
+         node = nextNode;
+       } while (node);
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
+index 18dfb228813d49d4466e21893873b308f89f7e77..a5e21923699ee4b37994d4fd98f07d29a4c08eba 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
+@@ -17120,11 +17120,11 @@ function hideOrUnhideDehydratedBoundary(suspenseInstance, isHidden) {
+           ? ((node._stashedText = node.nodeValue), (node.nodeValue = ""))
+           : (node.nodeValue = node._stashedText || ""));
+     if (nextNode && 8 === nextNode.nodeType)
+-      if (((node = nextNode.data), "/$" === node))
++      if (((node = nextNode.data), "/$" === node || "/&" === node))
+         if (0 === suspenseInstance) break;
+         else suspenseInstance--;
+       else
+-        ("$" !== node && "$?" !== node && "$~" !== node && "$!" !== node) ||
++        ("$" !== node && "$?" !== node && "$~" !== node && "$!" !== node && "&" !== node) ||
+           suspenseInstance++;
+     node = nextNode;
+   } while (node);
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
+index b4c1d0e254f1b1958e67117bcc3733b05bbd8304..a68d731cf5ac236a314e74a981087aa3c16cf83b 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
+@@ -25963,14 +25963,15 @@
+               ? ((node._stashedText = node.nodeValue), (node.nodeValue = ""))
+               : (node.nodeValue = node._stashedText || ""));
+         if (nextNode && 8 === nextNode.nodeType)
+-          if (((node = nextNode.data), node === SUSPENSE_END_DATA))
++          if (((node = nextNode.data), (node === SUSPENSE_END_DATA || node === ACTIVITY_END_DATA)))
+             if (0 === suspenseInstance) break;
+             else suspenseInstance--;
+           else
+             (node !== SUSPENSE_START_DATA &&
+               node !== SUSPENSE_PENDING_START_DATA &&
+               node !== SUSPENSE_QUEUED_START_DATA &&
+-              node !== SUSPENSE_FALLBACK_START_DATA) ||
++              node !== SUSPENSE_FALLBACK_START_DATA &&
++              node !== ACTIVITY_START_DATA) ||
+               suspenseInstance++;
+         node = nextNode;
+       } while (node);
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
+index 0eeadb21ed97e0c32bc31d156b74deb45eedf3e9..369eecae533cae1c957365b73a6b2848f6def5e1 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
+@@ -19159,11 +19159,11 @@ function hideOrUnhideDehydratedBoundary(suspenseInstance, isHidden) {
+           ? ((node._stashedText = node.nodeValue), (node.nodeValue = ""))
+           : (node.nodeValue = node._stashedText || ""));
+     if (nextNode && 8 === nextNode.nodeType)
+-      if (((node = nextNode.data), "/$" === node))
++      if (((node = nextNode.data), "/$" === node || "/&" === node))
+         if (0 === suspenseInstance) break;
+         else suspenseInstance--;
+       else
+-        ("$" !== node && "$?" !== node && "$~" !== node && "$!" !== node) ||
++        ("$" !== node && "$?" !== node && "$~" !== node && "$!" !== node && "&" !== node) ||
+           suspenseInstance++;
+     node = nextNode;
+   } while (node);

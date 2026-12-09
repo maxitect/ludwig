@@ -340,3 +340,14 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T246](./T246-room-12-3d-as-step-3.md) | The 3D Room 12 takes the engraving's place as step 3, if merged before 22 December (**dropped if it misses that**) | T245 | | ✔ | todo |
 | [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
 | [T239](./done/T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | done |
+
+## M13: Visibility
+
+User request (2026-12-09): help more people find the site, and count what each effort brings on the free plan (PLAN §3 M13). Web Analytics on Hobby counts paths, not UTM tags, flags or custom events, so tagged links are distinct `/go/<tag>` paths (T252). T251 and T252 need nothing and can start at once. **T253 is time-critical:** merged and dry-run before 19 December, since step 1 of the trail opens on 20 December. T254 follows T251 and T252.
+
+| ID | Title | Depends on | Mig | Human | Status |
+|---|---|---|---|---|---|
+| [T251](./T251-search-basics.md) | Search basics: every public puzzle in the sitemap, a robots file, descriptions that say what the page is, link previews everywhere, and Search Console | — | | ✔ | todo |
+| [T252](./T252-share-result-and-tagged-links.md) | Share your result: a spoiler-free share on every solve, and tagged `/go/<tag>` links that Web Analytics can count on the free plan | — | | | todo |
+| [T253](./T253-trail-launch-posts.md) | Trail launch posts: the site's Bluesky account posts each clue as it opens and on the night of the special, and the owner gets the forum posts ready to paste (**merge by 19 December**) | T251, T252 | | ✔ | todo |
+| [T254](./T254-how-its-made-and-solver-communities.md) | How it's made: a public write-up of how every puzzle is proved to have one solution, and a launch kit for puzzle-solver and developer communities | T251, T252 | | ✔ | todo |

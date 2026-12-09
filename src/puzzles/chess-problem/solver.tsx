@@ -15,6 +15,7 @@ import type { SolverProps } from "../solver-types";
 import { moveToPly, plyLabel, plyToMove, toFen } from "./derive";
 import { defence, type MoveInput } from "./engine";
 import type * as schema from "./schema";
+import { useHydrated } from "@/utils/use-hydrated";
 
 const REPLY_DELAY_MS = 700;
 
@@ -52,6 +53,7 @@ export function Solver({
   solved,
   wrongParts,
 }: SolverProps<typeof schema>) {
+  const hydrated = useHydrated();
   const start = useMemo(() => toFen(payload), [payload]);
   const [plies, setPlies] = useState<schema.AttemptPly[]>(
     () => initialState?.plies ?? [],
@@ -173,7 +175,7 @@ export function Solver({
         <div className="flex items-center justify-between gap-3">
           <SideToMove colour={whiteToMove ? "white" : "black"} />
           <div className="hidden gap-2 touch:flex">
-            <Button size="sm" onClick={requestCheck} disabled={solved}>
+            <Button size="sm" onClick={requestCheck} disabled={solved || !hydrated}>
               Check
             </Button>
             <Button

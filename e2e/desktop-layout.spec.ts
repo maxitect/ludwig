@@ -19,7 +19,7 @@ import {
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { uncapturePuzzle } from "./helpers/content";
 import { completeAttemptFor, databaseAvailable } from "./helpers/db";
-import { clickCheck, crosswordCell, hydrated, openPuzzle } from "./helpers/solve";
+import { clickCheck, crosswordCell, openPuzzle } from "./helpers/solve";
 
 test.skip(({ isMobile }) => isMobile, "desktop layout only");
 test.setTimeout(180_000);
@@ -352,8 +352,6 @@ test.describe("journeys at 1280x650", () => {
         response.url().includes("/puzzles/reverse-chess/four-steps"),
       { timeout: 45_000 },
     );
-    // Check is server-rendered: a press before React hydrates it is lost, and no POST follows (T256).
-    await hydrated(page.getByRole("button", { name: "Check", exact: true }));
     await clickCheck(page);
     await checked;
     await expectSolvedInView(page);

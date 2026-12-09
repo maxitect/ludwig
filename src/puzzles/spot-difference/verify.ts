@@ -1,6 +1,6 @@
 import { access } from "node:fs/promises";
 import path from "node:path";
-import { changedBlocks, clusterBlocks } from "./pixel-diff";
+import { changedBlocks, clusterBlocks } from "../_shared/pixel-diff";
 import { regionInScene, regionsOverlap } from "../_shared/regions";
 import { getScene } from "./scenes";
 import type { Content, Region } from "./schema";

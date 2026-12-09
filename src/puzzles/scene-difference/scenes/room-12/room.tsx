@@ -32,6 +32,16 @@ const LIGHT = [0, 6000, 3000] as const;
 const FINISHES: readonly Finish[] = ["walnut", "ivory", "stone", "ash", "ink", "red"];
 /** The silhouette's width in millimetres: about the house 2 px from the opening view. */
 const OUTLINE = 8;
+/**
+ * Which finishes take the silhouette, by group. Constants, so a re-render (the solver re-renders the rooms on every
+ * frame of a camera move) never rebuilds the merged geometry.
+ */
+const OUTLINED = {
+  none: [],
+  fixed: ["walnut", "ivory"],
+  changed: ["walnut", "ivory", "stone", "ash"],
+  rug: ["ivory"],
+} as const satisfies Record<string, readonly Finish[]>;
 /** The room's cast is a share of the cast colour, as on the Desk. */
 const CAST = 0.45;
 
@@ -110,7 +120,7 @@ function useFinishes(palette: Palette) {
   return materials;
 }
 
-function Pieces({ pieces, materials, palette, outlined = [], quiet = false }: {
+function Pieces({ pieces, materials, palette, outlined = OUTLINED.none, quiet = false }: {
   pieces: Piece[];
   materials: ReturnType<typeof useFinishes>;
   palette: Palette;
@@ -186,9 +196,9 @@ export function Room({ altered, palette }: { altered: boolean; palette: Palette 
         <meshBasicMaterial color={palette.room} side={DoubleSide} />
       </mesh>
       <Pieces pieces={quiet} materials={materials} palette={palette} quiet />
-      <Pieces pieces={fixed} materials={materials} palette={palette} outlined={["walnut", "ivory"]} />
-      <Pieces pieces={changed} materials={materials} palette={palette} outlined={["walnut", "ivory", "stone", "ash"]} />
-      <Pieces pieces={rug} materials={materials} palette={palette} outlined={["ivory"]} />
+      <Pieces pieces={fixed} materials={materials} palette={palette} outlined={OUTLINED.fixed} />
+      <Pieces pieces={changed} materials={materials} palette={palette} outlined={OUTLINED.changed} />
+      <Pieces pieces={rug} materials={materials} palette={palette} outlined={OUTLINED.rug} />
       <lineSegments geometry={extra.beds}>
         <lineBasicMaterial color={palette.line} transparent opacity={0.55} />
       </lineSegments>

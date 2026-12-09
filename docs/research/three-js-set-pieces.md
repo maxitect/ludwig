@@ -663,3 +663,47 @@ Measured on the test room (`e2e/scene-difference-live.spec.ts`, `@perf`, `mobile
 
 - **The test room is listed, not hidden.** Decision 14 asked for `hidden: true`, but a hidden puzzle must lie in a place on the Desk (`hidden_puzzles_location_check`), where players would find it in a drawer. The fixture is published and listed instead, as the engraving type's `fixture-clandon` is. Merged in a stack with T245, production first lists the type with Room 12 beside the greybox; T245 or T246 decides whether the fixture stays listed.
 - **Renders are lossless and theme-specific**, so the static panes are exactly what the live view draws, in Paper and Ink. The page's grain overlay is not in them (the script reads the canvas, not the screen).
+
+# Room 12 in 3D (T245)
+
+Room 12 of the Hollin Moor as a `scene-difference` puzzle (`content/scene-difference/room-12-3d.ts`, scene `room-12`), modelled in the manner of Frank Lloyd Wright. The room is the same room as the engraving of step 3 in what it holds (a bed, seating, the hearth, a window on a side wall, lamps, a rug, a wall panel), redesigned as architecture.
+
+## Direction (gate 1)
+
+**References.** The Robie House living room (1910): the hearth as the fixed core of the plan, a long low firebox in Roman brick with raked horizontal joints and flush vertical ones, so the masonry reads as lines, not bricks. The Darwin D. Martin House (1905): the "Tree of Life" art glass, clear glass held in a rectilinear tracery of cames with a few small coloured squares. The Martin House barrel chair (1904, reissued for Wingspread in 1937): a half-cylinder of slats round a round seat. The Taliesin lamp (1925): stacked square shades on a column. Usonian houses: built-in walnut casework and a continuous band at door height that every opening stops at. Wright's red square, his signature tile, is the one accent.
+
+**Drawings, to scale, in millimetres** (`docs/research/room-12-3d/`): [plan](room-12-3d/plan.svg), [back wall elevation](room-12-3d/elevation-back.svg), [right wall elevation](room-12-3d/elevation-right.svg). The seven changes are numbered in red on them.
+
+**The room.** 5,400 wide, open to the camera at the front, walls 2,700 high, no ceiling in view. The plan is anchored by the hearth on the back wall's centre line: a chimney breast 2,400 wide, a firebox 1,100 wide and only 530 high under a stone lintel, and a raised hearth 3,000 long and 240 high that runs out past the breast at both ends as a ledge. Three horizontals tie the walls together: a walnut skirting, the walnut shelf at 1,260 to 1,310 running wall to wall across the breast and the casework (the mantel is this line, not an object on the chimney), and a walnut datum band at 1,980 to 2,060 on all three walls, which the window's head meets. Low walnut cabinets fill the back wall either side of the breast. The bed stands with its head on the left wall against a walnut headboard panel that is part of the wall, wider than the bed and capped with a shelf; a walnut night table and its lamp stand at the bed's side. On the right wall a pair of leaded casements sit in a deep walnut reveal over a built-in window seat. A barrel chair and a low walnut table stand on the rug in front of the hearth.
+
+**Materials and colour (tokens only).**
+
+| Surface | Token or material |
+|---|---|
+| Casework, bed, band, shelf, frames, table, chair | walnut, `Wood026` under the wood ramp (`src/components/three/wood.ts`) |
+| Plaster walls | `--card` through `RoomShell` (paper on Paper, ink on Ink) |
+| Ivory: mattress, pillows, cushions, lamp shades, lintel, candle, print mat | `--color-paper` |
+| Masonry, hearth, coverlet, print ground | `--color-paper-shade` |
+| Firebox, andirons, cames, the night outside, wicks | `--color-ink` |
+| Floor | `--muted` |
+| Wright's red square: glass squares, rug squares, one book, the coverlet's band, the print's sun | `--color-ludwig-red` |
+
+Missing from the tokens and proposed in the report: a Roman-brick ochre for the masonry, and a warmer ivory.
+
+**Light.** The house light, one directional key with a hard `BasicShadowMap` shadow from high in front and a little right (`RoomShell`), and the ambient. Its shadow camera is fitted to the furnished volume, not the whole room, so the 1024² map's texels are about 6 mm on the casework. The lamps are not lit: one light only.
+
+**Furniture list.** Chimney breast, firebox and lintel, raised hearth, two andirons; two back-wall cabinets with three doors each; the wall-to-wall shelf; books; the print; the Taliesin-style lamp; the candle on its walnut stick; the headboard panel and its cap shelf; the bed (plinth, mattress, coverlet, two pillows); the night table and its lamp; the window, its reveal, sill and seat; the barrel chair; the low table; the rug.
+
+**The seven changes** (numbers as on the drawings):
+
+1. The window: frost across the meeting stiles of the two leaves, and a smooth drift of snow along the foot of the panes outside, with no mark in it. Fact-carrying.
+2. The hearth: a fire laid on the andirons at ten; in the morning a deep bed of ash, two burnt log ends and a still thread of smoke rising into the flue. Fact-carrying. The smoke is modelled, so it is the same on every frame.
+3. The candle on the shelf over the breast: tall at ten, burnt down to a stub.
+4. The barrel chair: pulled back from the table and turned.
+5. The bed: the coverlet turned back at the corner nearest the room.
+6. The rug: its front corner turned over.
+7. The print over the left cabinet: hung crooked.
+
+None is a fire iron (the room has none), a figure, or anything that draws the eye to a weapon. The fire and the window are the two largest, and both have a close viewpoint for phones.
+
+**Art deco: no.** The Prairie vocabulary already carries the ornament, in the art glass, the square and the horizontal band. Deco's stepped and sunburst motifs would fight the horizontals and turn the room into a period pastiche of two periods. The room stays in one language.

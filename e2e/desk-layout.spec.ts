@@ -2,6 +2,9 @@ import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 
 const NAME = "Desk Layout Tester";
+
+/** The Desk hero's name, not the Casebook title page's copy laid out in the stage. */
+const deskName = (page: Page) => page.locator("main").getByText(NAME, { exact: true }).and(page.locator(":not([data-book-region] *)"));
 const THREE_MARKER = "THREE.";
 
 /**
@@ -65,7 +68,7 @@ test.describe("the Desk's hero under the header", () => {
     await page.goto("/");
     await expect(page.locator("[data-desk-failed]")).toHaveAttribute("data-desk-failed", "webgl2");
     await expect(page.getByRole("heading", { level: 1, name: "Your Desk" })).toBeVisible();
-    await expect(page.locator("main").getByText(NAME, { exact: true })).toBeVisible();
+    await expect(deskName(page)).toBeVisible();
   });
 });
 
@@ -120,7 +123,7 @@ test.describe("the Desk's hero by the screen's shape", () => {
       expect(title.y, size).toBeGreaterThanOrEqual(box.y);
       expect(title.x + title.width, size).toBeLessThan(width / 2);
       expect(title.height, size).toBeLessThan(32);
-      expect((await page.locator("main").getByText(NAME, { exact: true }).boundingBox())!.width, `${size}: no name banner`).toBeLessThanOrEqual(1);
+      expect((await deskName(page).boundingBox())!.width, `${size}: no name banner`).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => window.scrollY), size).toBe(0);
     }
     const heading = page.getByRole("heading", { level: 1, name: "Your Desk" });

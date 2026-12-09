@@ -175,6 +175,15 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
     ],
   ],
   [
+    "scene-difference-live.spec.ts",
+    [
+      /^src\/puzzles\/scene-difference\//,
+      /^src\/lib\/(actions|data)\/scene-difference\.ts$/,
+      /^src\/components\/(three|desk\/desk-scene\/(context-guard|lazy-scene)\.tsx)/,
+      /^content\/scene-difference\//,
+    ],
+  ],
+  [
     "casebook-spike.spec.ts",
     [/^src\/app\/dev\/kitchen-sink\/three-spike\/(casebook-|paint-page)/, /^src\/components\/(three|casebook)\//],
   ],

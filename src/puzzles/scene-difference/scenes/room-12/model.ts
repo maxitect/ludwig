@@ -80,8 +80,9 @@ export function shellPieces(): Piece[] {
     block([3950, 1620, -2600, 4010, 1680, 600], "snow"),
     block([3960, 1560, -2600, 4000, 1620, 600], "ink"),
     ...Array.from({ length: 10 }, (_, i) => block([3970, 660, -2400 + i * 300, 3990, 1560, -2380 + i * 300], "ink")),
-    block([4000, -3000, -40000, 20000, -2980, 12000], "snow"),
-    block([20000, -6000, -40000, 20020, 16000, 30000], "sky"),
+    block([4000, -3000, -40000, 13800, -2980, 12000], "snow"),
+    // Inside the camera's 30 m far plane along the most oblique sightline through the window, or the sky is clipped.
+    block([13800, -6000, -40000, 13820, 16000, 30000], "sky"),
     block([12000, -3000, -40000, 12200, HORIZON, 30000], "snow"),
     ...FIRS.flatMap(([z, height], i) => {
       const x = 12100 + (i % 3) * 700;

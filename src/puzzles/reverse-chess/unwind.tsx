@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
+import { useHydrated } from "@/utils/use-hydrated";
 import type { RetroDrop } from "../_shared/chess-board";
 import { DeferredChessBoard } from "../_shared/chess-board/deferred-chess-board";
 import type { SolverProps } from "../solver-types";
@@ -23,7 +24,6 @@ import {
   type Ply,
 } from "./retro-ply";
 import type * as schema from "./schema";
-import { useHydrated } from "@/utils/use-hydrated";
 
 type Invalid = { index: number; reason: RetroRejection };
 

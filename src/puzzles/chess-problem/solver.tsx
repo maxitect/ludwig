@@ -4,6 +4,7 @@ import { Chess, type Move } from "chess.js";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
+import { useHydrated } from "@/utils/use-hydrated";
 import type { RetroDrop, Square } from "../_shared/chess-board";
 import { DeferredChessBoard } from "../_shared/chess-board/deferred-chess-board";
 import { fromFen } from "../_shared/chess-fen";
@@ -15,7 +16,6 @@ import type { SolverProps } from "../solver-types";
 import { moveToPly, plyLabel, plyToMove, toFen } from "./derive";
 import { defence, type MoveInput } from "./engine";
 import type * as schema from "./schema";
-import { useHydrated } from "@/utils/use-hydrated";
 
 const REPLY_DELAY_MS = 700;
 

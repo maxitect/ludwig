@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/utils/use-hydrated";
 import type { RetroDrop } from "../_shared/chess-board";
 import { DeferredChessBoard } from "../_shared/chess-board/deferred-chess-board";
 import type { SolverProps } from "../solver-types";
@@ -19,7 +20,6 @@ import {
   type Draft,
 } from "./retro-ply";
 import type * as schema from "./schema";
-import { useHydrated } from "@/utils/use-hydrated";
 
 function evaluate(fen: string, draft: Draft | null) {
   if (!draft) return { result: null, valid: null };

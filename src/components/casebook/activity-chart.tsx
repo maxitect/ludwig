@@ -15,9 +15,11 @@ import { heatCells, longDay, plural, shortMonth } from "./chart-model";
 
 /** The dashboard's heatmap, and the book page's (T249): smaller cells, so its labels are 15 px on the printed page. */
 const LAYOUTS = {
-  dashboard: { CELL: 16, PITCH: 20, LEFT: 26, TOP: 18, month: 11, text: "text-[10px]" },
-  page: { CELL: 8.6, PITCH: 10.8, LEFT: 40, TOP: 24, month: 15, text: "text-[15px]" },
+  dashboard: { CELL: 16, PITCH: 20, LEFT: 26, TOP: 18, month: 11, size: 10, text: "text-[10px]" },
+  page: { CELL: 8.6, PITCH: 10.8, LEFT: 40, TOP: 24, month: 15, size: 15, text: "text-[15px]" },
 } as const;
+/** A bold uppercase display letter's advance, in ems, generous so a month label never runs off the chart. */
+const LETTER_EM = 0.8;
 const WEEKDAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""];
 
 const inner = scaleLinear().domain([0, 4]).range([0.35, 1]).clamp(true);
@@ -31,7 +33,7 @@ export function ActivityChart({
   currentStreak: number;
   layout?: keyof typeof LAYOUTS;
 }) {
-  const { CELL, PITCH, LEFT, TOP, month, text } = LAYOUTS[layout];
+  const { CELL, PITCH, LEFT, TOP, month, size, text } = LAYOUTS[layout];
   const WIDTH = LEFT + HEAT_WEEKS * PITCH;
   const HEIGHT = TOP + 7 * PITCH;
   const cells = heatCells(charts, currentStreak);
@@ -76,7 +78,12 @@ export function ActivityChart({
             </text>
           ))}
           {cells
-            .filter(({ row, day }) => row === 0 && day.slice(8) <= "07")
+            .filter(
+              ({ row, day, week }) =>
+                row === 0 &&
+                day.slice(8) <= "07" &&
+                LEFT + week * PITCH + shortMonth(day).length * size * LETTER_EM <= WIDTH,
+            )
             .map(({ week, day }) => (
               <text
                 key={day}

@@ -725,3 +725,28 @@ Code: `scenes/room-12/scene.ts` (data), `model.ts` (every piece in millimetres, 
 **Stills.** Greybox: `room-12-3d/gate2-opening-paper-original.jpg`, `gate2-views.jpg`. Materials and light: `gate3-opening-paper-original.jpg`, `gate3-opening-ink-original.jpg`, `gate3-views-paper.jpg`, `gate3-views-ink.jpg`. The differences: `gate4-opening-paper-original.jpg` beside `gate4-opening-paper-altered.jpg`, `gate4-views-paper-altered.jpg`, `gate4-views-ink-altered.jpg`, and the live solver after a fly to each fact, `gate4-live-*.jpg`. Final, on the PR's preview: `gate5-preview-1440-paper-opening.jpg`, `gate5-preview-1440-ink-opening.jpg`, `gate5-preview-390-paper-opening.jpg`, `gate5-preview-390-ink-found-fire.jpg`.
 
 **The greybox room** (`fixture-box-room`) is now a draft, never shown to a player; the type's end-to-end specs play Room 12 (see the T245 report).
+
+## Round 2: a lived-in room (after the art review)
+
+The first round was NOT CLEAR. The art director saw a well-proportioned greybox with walnut on it, and the user agreed ("it doesn't look like a room at all"). On 2026-12-09 the user changed the rules for 3D rooms (`.claude/rules/design-system.md`, "3D rooms"; SPEC §6.3):
+
+- CC0 photographic maps, tinted to the palette;
+- warm light from the lamps and the hearth;
+- two tokens, `brick` and `ivory`, with `--plaster` for the walls on Ink.
+
+Room 12 now has:
+
+- an oak board floor, plaster walls and ceiling, and a Roman-brick breast and hearth (ambientCG `WoodFloor051`, `Plaster001`, `Bricks059`, all CC0, 512², desaturated and tinted);
+- linen and wool weaves (`Fabric030`, CC0);
+- a drawn Wright rug (`rugPattern`) and a drawn frost (`frostPattern`);
+- three warm point lights, with lit shades and flames;
+- a night outside the window: the balcony under deep snow, its rail, a snowfield and firs;
+- fourteen pieces of set dressing: suitcase, tea tray, telephone, key, wireless set, cards, log basket, stationery, mirror, ceiling lights, grille, the numbered door, a throw, and a grate with andirons.
+
+The fire burns at ten and is ash by morning. The candle (ivory, burnt down by a third), the rug (a smaller turned corner) and the coverlet (turned back at the far corner) no longer read from the opening frame.
+
+Committed renders are now lossy WebP at quality 88. Textured close views are about 400 KB lossless, against the 150 KB ceiling, and the render proof compares 8 px blocks, as for the engravings.
+
+Budget, measured on `mobile-perf`: 76,458 triangles and 176 draw calls a frame for both rooms with their shadow passes, and a fly median of 16.7 ms. Texture memory: the shared walnut map (about 11 MB with mipmaps), four 512² maps (about 1.4 MB each with mipmaps) and two drawn maps, the rug (1024 x 748) and the frost (512 x 836), about 6.4 MB together with mipmaps. In all that is about 23 MB, uploaded once for both rooms in the one context.
+
+Stills: `room-12-3d/gate3r-*.jpg` (materials and light), `gate4r-*.jpg` (the differences, the live fly), `gate5r-*.jpg` (the preview).

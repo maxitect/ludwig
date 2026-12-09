@@ -154,4 +154,12 @@ describe("the camera", () => {
     expect(rect.y + rect.height).toBeLessThanOrEqual(1);
     expect(rect.height).toBeGreaterThan(0.8);
   });
+
+  it("frames a region on the back wall level and square on, standing off no nearer than free air", () => {
+    const room = scenes["room-12"];
+    const { region } = room12.differences.find(({ region }) => region.min.z === -2400 && region.min.y > 1000)!;
+    const pose = poseOf(room, frameRegion(room, region));
+    expect(pose.forward.z).toBeCloseTo(-1, 6);
+    expect(insideBox(room.freeAir, pose.position)).toBe(true);
+  });
 });

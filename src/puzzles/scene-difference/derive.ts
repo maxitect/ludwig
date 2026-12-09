@@ -169,17 +169,18 @@ function wallOrbit(scene: Scene, region: Box) {
   const yaw = ((((turn + 180) % 360) + 360) % 360) - 180;
   const pitch = -degrees(Math.asin(offset.y / Math.hypot(offset.x, offset.y, offset.z)));
   if (Math.abs(yaw) > scene.limits.yaw || Math.abs(pitch) > scene.limits.pitch) return null;
-  return { yaw, pitch };
+  return { orbit: { yaw, pitch }, axis, side };
 }
 
 /**
  * The camera that frames a found region, `fit`-style: on the line through the region's centre, as near as its corners
- * allow at the margin's share of the pane. A region flat on a wall is framed square on to the wall (`wallOrbit`), any
- * other from the opening direction. The caller sends it through `clampCamera`.
+ * allow at the margin's share of the pane. A region flat on a wall is framed square on to the wall (`wallOrbit`), and
+ * no nearer than the free-air face, so the move is not cut short off its centre; any other from the opening direction.
+ * The caller sends it through `clampCamera`.
  */
 export function frameRegion(scene: Scene, region: Box): Camera {
   const wall = wallOrbit(scene, region);
-  const orbit = wall ?? { yaw: 0, pitch: 0 };
+  const orbit = wall?.orbit ?? { yaw: 0, pitch: 0 };
   const margin = wall ? WALL_MARGIN : FRAME_MARGIN;
   const pose = poseOf(scene, { ...OPENING, ...orbit });
   const centre = boxCentre(region);
@@ -191,6 +192,11 @@ export function frameRegion(scene: Scene, region: Box): Camera {
     const sideways = Math.abs(dot(offset, pose.right)) / (margin * lens * scene.aspect);
     const upwards = Math.abs(dot(offset, pose.up)) / (margin * lens);
     distance = Math.max(distance, sideways - along, upwards - along);
+  }
+  if (wall) {
+    const { axis, side } = wall;
+    const face = (side > 0 ? scene.freeAir.max : scene.freeAir.min)[axis];
+    distance = Math.max(distance, side * (centre[axis] - face) + 1);
   }
   const shift = sub(sub(centre, scale(pose.forward, distance)), pose.position);
   return {

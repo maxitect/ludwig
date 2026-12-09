@@ -169,7 +169,7 @@ function useFinishes(palette: Palette) {
       fell: lit(mix(palette.sheet, palette.night, 0.32)),
       drift: lit(mix(palette.sheet, palette.ivory, 0.5)),
       sky: lit(palette.night),
-      frost: settle(new MeshBasicMaterial({ color: new Color(1, 1, 1), map: drawn.frost, alphaTest: 0.5, side: DoubleSide })),
+      frost: settle(new MeshBasicMaterial({ map: drawn.frost, alphaTest: 0.5, side: DoubleSide })),
     } satisfies Record<Finish, Material | Material[]>;
   }, [long, end, oak, plaster, fabric, brick, drawn, palette]);
   useEffect(() => () => Object.values(materials).flat().forEach((material) => material.dispose()), [materials]);

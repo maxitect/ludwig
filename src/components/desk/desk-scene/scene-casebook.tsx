@@ -69,7 +69,7 @@ export const CLOSED_BOOK = { spine: CLOSED_MIDDLE, fore: BOARD.width / 2, height
  */
 const PICK_UP = { lift: [0, 300], travel: [220, 900], open: [820, 1520], end: 1520, close: 900, rise: 0.06 } as const;
 /** The longest step the clock takes in one frame: a stalled frame (the route's commit) slows the motion rather than jumping it. */
-const MAX_STEP_MS = 34;
+const MAX_STEP_MS = 50;
 
 /** Where the closed book lies or stands before it is picked up. */
 export type BookRest = { position: Vector3; quaternion: Quaternion };

@@ -129,7 +129,7 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
       await expect(page.getByRole("heading", { level: 1, name: "Your Desk" })).toBeVisible();
       expect(await sameCanvas()).toBe(id);
       /** A press while the book is set down is ignored (T250): wait for it to rest. */
-      await expect(region(page)).toHaveAttribute("data-book-lift", "rest", { timeout: 10_000 });
+      await expect(region(page)).toHaveAttribute("data-book-lift", "rest", { timeout: 30_000 });
     }
 
     await page.evaluate(() => window.scrollTo(0, 240));

@@ -9,6 +9,7 @@ import {
   DoubleSide,
   EdgesGeometry,
   type Material,
+  type Texture,
   MeshToonMaterial,
 } from "three";
 import { isInk, type Palette } from "@/components/three/palette";
@@ -72,16 +73,28 @@ function useMerged(pieces: Piece[], outlined: readonly Finish[]) {
   return merged;
 }
 
+/** Sets a texture's anisotropic filtering and has it uploaded again. */
+function sharpen(texture: Texture, anisotropy: number) {
+  texture.anisotropy = anisotropy;
+  texture.needsUpdate = true;
+}
+
 /**
  * The room's finishes: walnut from the shared colour map under the wood ramp, and the rest toon-shaded in the brand
  * tokens. The walnut map is awaited (`use`), so a room is never drawn, or rendered for the static mode, without it.
  */
 function useFinishes(palette: Palette) {
   const gl = useThree((state) => state.gl);
+  const invalidate = useThree((state) => state.invalidate);
   const long = use(loadWood("walnut"));
   const end = useMemo(() => endGrain(long), [long]);
+  useEffect(() => {
+    const anisotropy = gl.capabilities.getMaxAnisotropy();
+    if (long.anisotropy === anisotropy) return;
+    sharpen(long, anisotropy);
+    invalidate();
+  }, [long, gl, invalidate]);
   const materials = useMemo(() => {
-    long.anisotropy = gl.capabilities.getMaxAnisotropy();
     const toon = (colour: Palette["mat"], ramp = toonGradient()) => settle(new MeshToonMaterial({ color: colour, gradientMap: ramp }));
     return {
       walnut: woodMaterials(long, end, "toon", isInk(palette)).map(settle),
@@ -91,7 +104,7 @@ function useFinishes(palette: Palette) {
       ink: toon(palette.line),
       red: toon(palette.red),
     } satisfies Record<Finish, Material | Material[]>;
-  }, [long, end, palette, gl]);
+  }, [long, end, palette]);
   useEffect(() => () => Object.values(materials).flat().forEach((material) => material.dispose()), [materials]);
   useEffect(() => () => end.dispose(), [end]);
   return materials;

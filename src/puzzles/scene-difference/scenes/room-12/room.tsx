@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useThree } from "@react-three/fiber";
+import { use, useEffect, useMemo } from "react";
 import {
+  BackSide,
   BufferAttribute,
   BufferGeometry,
   DoubleSide,
@@ -12,17 +14,26 @@ import {
   ShapeGeometry,
   Vector2,
 } from "three";
-import type { Palette } from "@/components/three/palette";
+import { isInk, type Palette } from "@/components/three/palette";
+import { hullGeometry, paperRamp } from "@/components/three/props";
 import { shadeOf } from "@/components/three/room";
 import { toonGradient } from "@/components/three/solid";
+import { endGrain, loadWood, woodMaterials } from "@/components/three/wood";
 import { RoomShell } from "../room-shell";
 import { type Finish, mergeFinish, mergeWalnut, type Piece, type Span } from "./build";
-import { CATCHERS, quietPieces, changedPieces, corners, fixedPieces, joints } from "./model";
+import { CATCHERS, changedPieces, corners, fixedPieces, joints, quietPieces } from "./model";
 import { scene } from "./scene";
 
 /** What the key light's shadow has to cover: the furnished back half of the room, up to the datum band. */
 const FURNISHED = { min: { x: -2700, y: 0, z: -2400 }, max: { x: 2700, y: 2100, z: 600 } };
+/**
+ * The key light, straight in front of the room and high. With no sideways lean the shadow map's rows run along the
+ * room's width, so the shadows of shelves and bands, which run that way too, have straight edges, not steps.
+ */
+const LIGHT = [0, 6000, 3000] as const;
 const FINISHES: readonly Finish[] = ["walnut", "ivory", "stone", "ink", "red"];
+/** The silhouette's width in millimetres: about the house 2 px from the opening view. */
+const OUTLINE = 8;
 /** The room's cast is a share of the cast colour, as on the Desk. */
 const CAST = 0.45;
 
@@ -34,23 +45,28 @@ function settle<T extends Material>(material: T) {
   return material;
 }
 
-/** Each finish's pieces as one geometry, with its crease lines. */
-function useMerged(pieces: Piece[]) {
+/**
+ * Each finish's pieces as one geometry, with its crease lines and, where `outlined`, its inverted-hull silhouette:
+ * creases alone lose a rounded ivory shade against an ivory wall. The masonry, the ink and the red inlays keep creases only.
+ */
+function useMerged(pieces: Piece[], outlined: boolean) {
   const merged = useMemo(
     () =>
       FINISHES.flatMap((finish) => {
         const own = pieces.filter((piece) => piece.finish === finish);
         if (!own.length) return [];
         const geometry = finish === "walnut" ? mergeWalnut(own) : mergeFinish(own);
-        return [{ finish, geometry, edges: new EdgesGeometry(geometry, 25) }];
+        const hull = outlined && (finish === "walnut" || finish === "ivory") ? hullGeometry(geometry, OUTLINE) : null;
+        return [{ finish, geometry, edges: new EdgesGeometry(geometry, 25), hull }];
       }),
-    [pieces],
+    [pieces, outlined],
   );
   useEffect(
     () => () => {
-      for (const { geometry, edges } of merged) {
+      for (const { geometry, edges, hull } of merged) {
         geometry.dispose();
         edges.dispose();
+        hull?.dispose();
       }
       for (const { geometry } of pieces) geometry.dispose();
     },
@@ -59,24 +75,48 @@ function useMerged(pieces: Piece[]) {
   return merged;
 }
 
-/** Greybox: every finish in one grey, so only massing and proportion are judged. */
+/**
+ * The room's finishes: walnut from the shared colour map under the wood ramp, and the rest toon-shaded in the brand
+ * tokens. The walnut map is awaited (`use`), so a room is never drawn, or rendered for the static mode, without it.
+ */
 function useFinishes(palette: Palette) {
+  const gl = useThree((state) => state.gl);
+  const long = use(loadWood("walnut"));
+  const end = useMemo(() => endGrain(long), [long]);
   const materials = useMemo(() => {
-    const grey = settle(new MeshToonMaterial({ color: palette.sheetShade, gradientMap: toonGradient() }));
-    return { walnut: grey, ivory: grey, stone: grey, ink: grey, red: grey } satisfies Record<Finish, Material>;
-  }, [palette]);
-  useEffect(() => () => materials.walnut.dispose(), [materials]);
+    long.anisotropy = gl.capabilities.getMaxAnisotropy();
+    const toon = (colour: Palette["mat"], ramp = toonGradient()) => settle(new MeshToonMaterial({ color: colour, gradientMap: ramp }));
+    return {
+      walnut: woodMaterials(long, end, "toon", isInk(palette)).map(settle),
+      ivory: toon(palette.sheet, paperRamp()),
+      stone: toon(palette.sheetShade),
+      ink: toon(palette.line),
+      red: toon(palette.red),
+    } satisfies Record<Finish, Material | Material[]>;
+  }, [long, end, palette, gl]);
+  useEffect(() => () => Object.values(materials).flat().forEach((material) => material.dispose()), [materials]);
+  useEffect(() => () => end.dispose(), [end]);
   return materials;
 }
 
-function Pieces({ pieces, materials, palette, cast = true }: { pieces: Piece[]; materials: ReturnType<typeof useFinishes>; palette: Palette; cast?: boolean }) {
-  const merged = useMerged(pieces);
-  return merged.map(({ finish, geometry, edges }) => (
+function Pieces({ pieces, materials, palette, quiet = false }: {
+  pieces: Piece[];
+  materials: ReturnType<typeof useFinishes>;
+  palette: Palette;
+  quiet?: boolean;
+}) {
+  const merged = useMerged(pieces, !quiet);
+  return merged.map(({ finish, geometry, edges, hull }) => (
     <group key={finish}>
-      <mesh geometry={geometry} material={materials[finish]} castShadow={cast} />
+      <mesh geometry={geometry} material={materials[finish]} castShadow={!quiet} />
       <lineSegments geometry={edges}>
         <lineBasicMaterial color={palette.line} />
       </lineSegments>
+      {hull && (
+        <mesh geometry={hull}>
+          <meshBasicMaterial color={palette.line} side={BackSide} />
+        </mesh>
+      )}
     </group>
   ));
 }
@@ -86,6 +126,8 @@ const lines = (points: number[]) => {
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(points), 3));
   return geometry;
 };
+
+const bricks = joints();
 
 /** Flat planes over the lit tops and faces, merged, that take the key light's shadow and nothing else. */
 function catchers(spans: readonly Span[]) {
@@ -122,7 +164,8 @@ export function Room({ altered, palette }: { altered: boolean; palette: Palette 
   const changed = useMemo(() => Object.values(changes.pieces).flat(), [changes]);
   const extra = useMemo(
     () => ({
-      joints: lines(joints()),
+      beds: lines(bricks.beds),
+      heads: lines(bricks.heads),
       corners: lines(corners()),
       catchers: catchers(CATCHERS),
       bare: changes.bareFloor ? bareFloor(changes.bareFloor) : null,
@@ -132,12 +175,12 @@ export function Room({ altered, palette }: { altered: boolean; palette: Palette 
   useEffect(() => () => Object.values(extra).forEach((geometry) => geometry?.dispose()), [extra]);
   const shade = shadeOf(palette);
   return (
-    <RoomShell bounds={scene.bounds} palette={palette} castVolume={FURNISHED}>
+    <RoomShell bounds={scene.bounds} palette={palette} light={LIGHT} castVolume={FURNISHED}>
       <mesh position={[0, 2700, 600]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[5400, 6000]} />
         <meshBasicMaterial color={palette.room} side={DoubleSide} />
       </mesh>
-      <Pieces pieces={quiet} materials={materials} palette={palette} cast={false} />
+      <Pieces pieces={quiet} materials={materials} palette={palette} quiet />
       <Pieces pieces={fixed} materials={materials} palette={palette} />
       <Pieces pieces={changed} materials={materials} palette={palette} />
       {extra.bare && (
@@ -145,8 +188,11 @@ export function Room({ altered, palette }: { altered: boolean; palette: Palette 
           <meshBasicMaterial color={palette.mat} />
         </mesh>
       )}
-      <lineSegments geometry={extra.joints}>
-        <lineBasicMaterial color={palette.line} transparent opacity={0.4} />
+      <lineSegments geometry={extra.beds}>
+        <lineBasicMaterial color={palette.line} transparent opacity={0.55} />
+      </lineSegments>
+      <lineSegments geometry={extra.heads}>
+        <lineBasicMaterial color={palette.line} transparent opacity={0.22} />
       </lineSegments>
       <lineSegments geometry={extra.corners}>
         <lineBasicMaterial color={palette.line} />

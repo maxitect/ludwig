@@ -23,28 +23,37 @@ const change = (key: string) => {
 const middle = ({ min, max }: Box) => [(min.x + max.x) / 2, (min.z + max.z) / 2] as const;
 
 const BREAST = { x: 1200, front: -2000 } as const;
-const FIRE = { x: 550, low: 240, high: 790, back: -2360 } as const;
+const FIRE = { x: 550, low: 240, high: 768, back: -2360 } as const;
 const SHELF = { low: 1260, high: 1310 } as const;
 const BAND = { low: 1980, high: 2060 } as const;
 const CEILING = 2700;
-const COURSE = 110;
+const COURSE = 88;
 
-/** The masonry's raked joints: horizontal lines only, every other course of Roman brick, on the breast's face and ends. */
-export function joints(): number[] {
-  const lines: number[] = [];
-  const along = (y: number, x1: number, x2: number, z: number) => lines.push(x1, y, z, x2, y, z);
-  const across = (y: number, x: number) => lines.push(x, y, -2400, x, y, BREAST.front);
-  for (let y = FIRE.low + COURSE; y < CEILING; y += COURSE) {
-    if (y < FIRE.high + 80) {
-      along(y, -BREAST.x, -650, BREAST.front + 1);
-      along(y, 650, BREAST.x, BREAST.front + 1);
-    } else {
-      along(y, -BREAST.x, BREAST.x, BREAST.front + 1);
+/** Roman brick: a long, low unit, its bed joints raked deep and its head joints flush. */
+const BRICK = 300;
+
+/**
+ * The masonry's joints on the breast's face and ends: `beds`, the raked horizontals that carry the room's line, and
+ * `heads`, the flush verticals, broken to bond, that only say it is brick.
+ */
+export function joints() {
+  const beds: number[] = [];
+  const heads: number[] = [];
+  const face = BREAST.front + 1;
+  const open = (y: number) => y < FIRE.high + 80;
+  for (let y = FIRE.low, row = 0; y < CEILING; y += COURSE, row++) {
+    if (y > FIRE.low) {
+      if (open(y)) beds.push(-BREAST.x, y, face, -650, y, face, 650, y, face, BREAST.x, y, face);
+      else beds.push(-BREAST.x, y, face, BREAST.x, y, face);
+      beds.push(-BREAST.x - 1, y, -2400, -BREAST.x - 1, y, BREAST.front, BREAST.x + 1, y, -2400, BREAST.x + 1, y, BREAST.front);
     }
-    across(y, -BREAST.x - 1);
-    across(y, BREAST.x + 1);
+    const top = Math.min(y + COURSE, CEILING);
+    for (let x = -BREAST.x + (row % 2 ? BRICK / 2 : BRICK); x < BREAST.x; x += BRICK) {
+      if (open(y) && x > -660 && x < 660) continue;
+      heads.push(x, y, face, x, top, face);
+    }
   }
-  return lines;
+  return { beds, heads };
 }
 
 /** The lines where the walls meet each other and the ceiling. */
@@ -151,10 +160,10 @@ function lamp(): Piece[] {
   const [x, z] = [2100, -2200];
   return [
     block([x - 100, 750, z - 100, x + 100, 770, z + 100], "walnut"),
-    block([x - 15, 770, z - 15, x + 15, 1110, z + 15], "walnut", "y"),
-    block([x - 150, 900, z - 150, x + 150, 915, z + 150], "walnut"),
-    cushion([x - 110, 1000, z - 110, x + 110, 1110, z + 110], "ivory", 6),
-    block([x - 160, 1110, z - 160, x + 160, 1125, z + 160], "walnut"),
+    block([x - 18, 770, z - 18, x + 18, 1130, z + 18], "walnut", "y"),
+    block([x - 150, 880, z - 150, x + 150, 895, z + 150], "walnut"),
+    cushion([x - 140, 985, z - 140, x + 140, 1130, z + 140], "ivory", 6),
+    block([x - 180, 1130, z - 180, x + 180, 1148, z + 180], "walnut"),
   ];
 }
 
@@ -167,7 +176,8 @@ function bed(): Piece[] {
     block([-2670, 300, -1450, -690, 470, -50], "ivory"),
     cushion([-2640, 470, -1390, -2330, 590, -770], "ivory", 40),
     cushion([-2640, 470, -720, -2330, 590, -100], "ivory", 40),
-    block([-1000, 286, -1472, -940, 494, -28], "red"),
+    block([-1010, 286, -1472, -998, 494, -28], "ink"),
+    block([-980, 286, -1472, -968, 494, -28], "ink"),
   ];
 }
 
@@ -212,7 +222,7 @@ const GLASS = 2636;
 /** One leaf's art glass: a border, a stem and a square at the head, with two of Wright's red squares. */
 function leaf(z0: number): Piece[] {
   const pieces: Piece[] = [];
-  const came = (z1: number, y1: number, z2: number, y2: number) => pieces.push(block([GLASS - 4, y1, z1, GLASS + 4, y2, z2], "stone"));
+  const came = (z1: number, y1: number, z2: number, y2: number) => pieces.push(block([GLASS - 5, y1 - 2, z1 - 2, GLASS + 5, y2 + 2, z2 + 2], "ivory"));
   const [zi, zo, yb, yt] = [z0 + 40, z0 + 560, 940, 1920];
   const m = (zi + zo) / 2;
   came(zi + 50, yb + 50, zi + 58, yt - 50);
@@ -362,7 +372,7 @@ function rug(): Piece[] {
   for (const [cx, cz] of [[x1 + red, z1 + red], [x2 - red, z1 + red], [x1 + red, z2 - red], [x2 - red, z2 - red]]) {
     const sx = cx < 0 ? 1 : -1;
     const sz = cz < -650 ? 1 : -1;
-    lay([Math.min(cx, cx + sx * 110), Math.min(cz, cz + sz * 110), Math.max(cx, cx + sx * 110), Math.max(cz, cz + sz * 110)], "red");
+    pieces.push(lay([Math.min(cx, cx + sx * 110), Math.min(cz, cz + sz * 110), Math.max(cx, cx + sx * 110), Math.max(cz, cz + sz * 110)], "red"));
   }
   return [slab([[x1, z1], [x2, z1], [x2, z2], [x1, z2]], 0, y2, "ivory"), ...pieces];
 }

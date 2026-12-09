@@ -7,6 +7,7 @@ import type { Box } from "../schema";
 
 /** Where the key light shines from, in scene millimetres, towards the floor's origin: high, in front and a little right. */
 const LIGHT = [800, 6000, 3000] as const;
+type Light = readonly [number, number, number];
 /** The room's cast is a share of the cast colour, as on the Desk (`room.tsx`). */
 const CAST = 0.45;
 
@@ -36,9 +37,9 @@ function Surface({ position, rotation, size, colour, palette }: {
  * The shadow camera's left, right, bottom and top that just hold `volume`, seen from the key light looking at the
  * origin: its corners on the light's right and up axes. One shadow map spread over less room has finer texels.
  */
-function shadowFrame({ min, max }: Box) {
-  const length = Math.hypot(...LIGHT);
-  const forward = LIGHT.map((value) => -value / length);
+function shadowFrame({ min, max }: Box, light: Light) {
+  const length = Math.hypot(...light);
+  const forward = light.map((value) => -value / length);
   const across = Math.hypot(forward[2], forward[0]);
   const right = [-forward[2] / across, 0, forward[0] / across];
   const up = [
@@ -61,17 +62,24 @@ function shadowFrame({ min, max }: Box) {
 
 /**
  * A room's shell in scene millimetres: the floor, the back wall and the side walls of `bounds` (the front stays open to
- * the camera), the key light with its hard shadow, and the ambient light. Its children are the furniture. The shadow
- * covers `castVolume` if given (the furnished part of the room), otherwise a square as wide as the room.
+ * the camera), the key light (from `light` towards the origin) with its hard shadow, and the ambient light. Its children
+ * are the furniture. The shadow covers `castVolume` if given (the furnished part of the room), otherwise a square as
+ * wide as the room.
  */
-export function RoomShell({ bounds, palette, castVolume, children }: { bounds: Box; palette: Palette; castVolume?: Box; children: ReactNode }) {
+export function RoomShell({ bounds, palette, light = LIGHT, castVolume, children }: {
+  bounds: Box;
+  palette: Palette;
+  light?: Light;
+  castVolume?: Box;
+  children: ReactNode;
+}) {
   const { min, max } = bounds;
   const width = max.x - min.x;
   const depth = max.z - min.z;
   const height = max.y - min.y;
   const middle = { x: (min.x + max.x) / 2, z: (min.z + max.z) / 2 };
   const reach = Math.max(width, depth) / 2;
-  const frame = castVolume ? shadowFrame(castVolume) : { left: -reach, right: reach, bottom: -reach, top: reach };
+  const frame = castVolume ? shadowFrame(castVolume, light) : { left: -reach, right: reach, bottom: -reach, top: reach };
   return (
     <group>
       <color attach="background" args={[palette.room]} />
@@ -80,7 +88,7 @@ export function RoomShell({ bounds, palette, castVolume, children }: { bounds: B
       <Surface position={[min.x, min.y + height / 2, middle.z]} rotation={[0, Math.PI / 2, 0]} size={[depth, height]} colour={palette.room} palette={palette} />
       <Surface position={[max.x, min.y + height / 2, middle.z]} rotation={[0, -Math.PI / 2, 0]} size={[depth, height]} colour={palette.room} palette={palette} />
       <directionalLight
-        position={[...LIGHT]}
+        position={[...light]}
         intensity={2.3}
         castShadow
         shadow-mapSize={[1024, 1024]}

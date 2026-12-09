@@ -155,6 +155,17 @@ describe("the camera", () => {
     expect(rect.height).toBeGreaterThan(0.8);
   });
 
+  it("comes back from a framed region to the opening view, through free air the whole way", () => {
+    const room = scenes["room-12"];
+    const framed = clampCamera(room, OPENING, frameRegion(room, room12.differences[0].region));
+    const home = clampCamera(room, OPENING, OPENING);
+    expect(home).toEqual(OPENING);
+    for (let u = 0; u <= 1; u += 0.02) {
+      expect(insideBox(room.freeAir, poseOf(room, easeCamera(framed, home, u)).position)).toBe(true);
+    }
+    expect(poseOf(room, home).position).toEqual(poseOfView(room.viewpoints[0]).position);
+  });
+
   it("frames a region on the back wall level and square on, standing off no nearer than free air", () => {
     const room = scenes["room-12"];
     const { region } = room12.differences.find(({ region }) => region.min.z === -2400 && region.min.y > 1000)!;

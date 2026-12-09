@@ -320,6 +320,12 @@ export function Solver({
     else setView(bestViewpoint(scene!, difference.region));
   }
 
+  function backToRoom() {
+    if (live) fly(OPENING);
+    else setView(0);
+    setStatus("Back to the whole room.");
+  }
+
   const gesture = {
     touchAction: live ? (atRest(camera) ? "pan-y" : "none") : "manipulation",
     onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
@@ -430,9 +436,7 @@ export function Solver({
       setStatus(event.key === "-" ? "Zoomed out." : "Zoomed in.");
     } else if (event.key === "0") {
       event.preventDefault();
-      if (live) fly(OPENING);
-      else setView(0);
-      setStatus("Back to the whole room.");
+      backToRoom();
     }
   }
 
@@ -447,13 +451,20 @@ export function Solver({
       data-scene-mode={live ? "live" : "static"}
       data-camera={live ? JSON.stringify(pose.position, (_, value) => (typeof value === "number" ? Math.round(value) : value)) : undefined}
     >
-      <p className="text-lg">
-        Found{" "}
-        <span className="font-mono tabular-nums">
-          {found.size} of {differenceCount}
-        </span>{" "}
-        differences.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-lg">
+          Found{" "}
+          <span className="font-mono tabular-nums">
+            {found.size} of {differenceCount}
+          </span>{" "}
+          differences.
+        </p>
+        {live && (
+          <Button variant="secondary" size="sm" onClick={backToRoom}>
+            Back to the whole room
+          </Button>
+        )}
+      </div>
       <p className="sr-only">
         {live
           ? "Drag to move the view, scroll or pinch to zoom, and tap to try a spot. With the keyboard, focus the rooms, move the highlighted square with the arrow keys and press Enter to try it; plus and minus zoom towards the square, Shift and an arrow key moves the view, and 0 goes back to the whole room."

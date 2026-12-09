@@ -626,3 +626,40 @@ Each page has an id and a hash: `/casebook#tiles`, `#weekly`, `#categories`, and
 ## Build tickets
 
 T248 (the user's sign-off on this preview, `requires_human`; answered 2026-12-04), then T249 (the stage the Desk and `/casebook` share, `/casebook` as the Desk's scene with the book open, its pages and turning, and the Firefox fix) and T250 (the closed book on the Desk and beside the easel's plan chest, and the pick-up, open, close and set-down in the one canvas as the URL changes).
+
+# Spot the difference in 3D (T236)
+
+A new puzzle type, `scene-difference`, beside the engraving type `spot-difference` (untouched but for `pixel-diff.ts`, now in `src/puzzles/_shared/`). Two modelled rooms, original and altered, that the player can move closer to and investigate. T236 builds the type on a greybox test room (`fixture-box-room`); T245 models Room 12 in it and T246 puts it into the trail.
+
+## Decisions, in brief
+
+- **Space.** Integer millimetres, y up, the floor at 0. A region is a box `{ min, max }`; it and its note are one row of `scene_difference_differences`, both **(S)**.
+- **A tap is a ray**, never a hit point or an object: `{ origin, direction }` from the camera through the tapped point of the pane (`rayThrough` in `derive.ts`). The server's slab test (`findDifferenceAlong` in `regions.ts`, no three.js) takes the first region the ray enters, so a removed thing, which leaves nothing to hit, is still found, and so is a region behind something in front of it, as anywhere inside a 2D rectangle is.
+- **Payload** `{ puzzleId, sceneKey, differenceCount }`, strict. A region and its note leave the server only through `tapRay` and `loadFound`. The final answer is one ray per region, from the opening camera to its centre.
+- **The scene is code**: `scenes/<key>/scene.ts` (pure data: bounds, the pane's aspect, the field of view, up to five viewpoints with the opening one first, the camera's limits and free-air box, the fixtures and the changes) and `room.tsx` (the drawing, which places each changed thing from `scene.ts`). No region, note or index lives there; `verify` matches changes to regions by containment.
+- **`puzzles:verify`** proves the count on the data (`verifyData`) and on the committed renders (`verifyRenders`: each luminance cluster inside one region's projection, grown to the 8 px block grid; every region holds one from the opening view), and fails stale renders by a hash of the scene's folder, the shared `room-shell.tsx` and `render-size.ts`, and the content (`public/scene-difference/<key>/renders.json`, written by `pnpm scenes:render`).
+- **The camera** is a pan, a dolly and a small orbit about the opening target, each clamped to `scene.limits`; its position is then held inside the free-air box by bisecting back along the move (`clampCamera`), so it stops at the box's face rather than passing through. A seeded test drives 2,000 random moves through it. Flying to a found difference frames its region square on from the opening direction (`frameRegion`, `fit`-style, exact rather than iterated as the camera never pitches away from the opening view to frame), through the same clamp, eased over 700 ms; with reduced motion it cuts.
+- **Two modes, one checker.** Live where WebGL 2 is there and the chunk loads (the Desk's `useLazyScene`, `SceneBoundary` and `ContextGuard`); static otherwise: the player picks a viewpoint and taps its committed renders, by the same projection and the same action. The solver root carries `data-scene-mode`.
+- **Input.** A pointer that goes up within 10 px, with no second pointer, is a tap; anything else moves the camera. Drag pans, right or Alt drag orbits, wheel and pinch dolly towards the pointer, and on touch at the opening view `touch-action: pan-y` leaves vertical drags to the page. Keyboard: the 2D type's cursor (arrows, Enter), `+` and `-`, Shift with an arrow to pan, `0` to reset. The found list under the panes is the keyboard and screen-reader route to each note.
+
+## One context: scissored viewports
+
+One `<Canvas>` lies under both panes (the panes are the DOM boxes over it, so CSS lays them out side by side or stacked and the pointer lands on them). The two rooms are two three.js `Scene`s, filled through r3f's `createPortal`, and a `useFrame` at priority 1 takes over rendering: it clears the whole canvas, then for each pane sets the viewport and scissor to the pane's inner box and renders that room with the one camera. Chosen over two canvases (two contexts, twice the memory, and two cameras to keep in step) and over rendering to two targets and compositing (an extra pass and copy for no gain). The cost is one shadow map per room, as each scene has its own light; they are 1024² here.
+
+## Budget
+
+Measured on the test room (`e2e/scene-difference-live.spec.ts`, `@perf`, `mobile-perf`: 390 x 844, touch, 4x CPU throttle, production build, ANGLE on Metal on an Apple M5).
+
+| | Measured |
+|---|---|
+| Code | The solver chunk 31.2 KB (12.0 KB gzipped), static mode included; the live canvas chunk 11.3 KB (4.4 KB gzipped). `three` and r3f are the Desk's shared chunk (948 KB, 247 KB gzipped), cached when coming from the Desk |
+| Frame | 296 triangles and 51 draw calls for both rooms, shadow passes included (`data-triangles` and `data-calls` on the canvas) |
+| Textures | None over the wire; two 1024² shadow maps (4 MB each). Static mode: sixteen lossless WebP renders, 124 KB in all, of which a viewpoint loads four (two themes, two versions) |
+| Frame cost of a fly | Three flies to a found difference: median 16.7 ms, worst 16.8 ms, none over 25 ms. On the dev server the same run dropped 23 % of frames (React's development build re-renders the solver each frame of the fly) |
+
+**Ceilings for T245 (Room 12).** Per room: at most 60,000 triangles and 150 draw calls at rest (so about 250,000 and 600 for the frame with both rooms and their shadow passes, three times the Desk's); one 1024² shadow map; textures only as the design rules allow, at most 8 MB of GPU memory a room; the room's own code at most 60 KB gzipped beyond `three` and r3f; each committed render at most 150 KB. The `@perf` fly must keep a median of 16.7 ms and at most 10 % of frames over 25 ms in a production build. If Room 12 cannot keep these, lower its detail before raising them.
+
+## Notes
+
+- **The test room is listed, not hidden.** Decision 14 asked for `hidden: true`, but a hidden puzzle must lie in a place on the Desk (`hidden_puzzles_location_check`), where players would find it in a drawer. The fixture is published and listed instead, as the engraving type's `fixture-clandon` is. Merged in a stack with T245, production first lists the type with Room 12 beside the greybox; T245 or T246 decides whether the fixture stays listed.
+- **Renders are lossless and theme-specific**, so the static panes are exactly what the live view draws, in Paper and Ink. The page's grain overlay is not in them (the script reads the canvas, not the screen).

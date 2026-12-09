@@ -25,8 +25,9 @@ async function signedInWithSolves(page: Page) {
   await seedCasebook(email);
 }
 
-/** The Desk at rest with its book shown and the first spread painted, so a press picks the book up. */
+/** The Desk at rest with its book shown and the first spread painted, so a press picks the book up; 1440 x 900 on the desk. */
 async function deskReady(page: Page, isMobile: boolean) {
+  if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const scene = sceneOf(page, isMobile);
   await expect(scene).toHaveAttribute(isMobile ? "data-board-scene" : "data-desk-scene", "webgl", { timeout: 90_000 });
@@ -108,16 +109,17 @@ async function screencast(page: Page) {
 /** A box on screen as shares of the viewport's width and height. */
 type Box = { left: number; top: number; width: number; height: number };
 
-/** The mean absolute difference of two frames, or of one box in them, per channel, 0 to 255. */
+/**
+ * The mean absolute difference of two frames per channel, 0 to 255: of the whole frame at 480 px wide (the motion's
+ * steps), or of one box in it at full resolution (the takeover, where the difference is a pixel's worth of type).
+ */
 async function difference(a: Buffer, b: Buffer, box?: Box) {
   const raw = async (input: Buffer) => {
-    let image = sharp(input).removeAlpha();
-    if (box) {
-      const { width = 0, height = 0 } = await sharp(input).metadata();
-      const region = { left: Math.round(box.left * width), top: Math.round(box.top * height), width: Math.round(box.width * width), height: Math.round(box.height * height) };
-      image = sharp(await image.extract(region).toBuffer());
-    }
-    return image.resize({ width: 480 }).raw().toBuffer();
+    const image = sharp(input).removeAlpha();
+    if (!box) return image.resize({ width: 480 }).raw().toBuffer();
+    const { width = 0, height = 0 } = await sharp(input).metadata();
+    const region = { left: Math.round(box.left * width), top: Math.round(box.top * height), width: Math.round(box.width * width), height: Math.round(box.height * height) };
+    return image.extract(region).raw().toBuffer();
   };
   const [x, y] = await Promise.all([raw(a), raw(b)]);
   if (x.length !== y.length) return 255;
@@ -127,22 +129,30 @@ async function difference(a: Buffer, b: Buffer, box?: Box) {
 }
 
 /**
- * The frame above the open book's buttons, as shares of the viewport: Put down, Previous and Next appear with the DOM
- * pages, so the takeover is measured over everything else on screen, the whole spread included.
+ * The open book's buttons, and the frame above them, as shares of the viewport. Put down, Previous and Next appear in
+ * the commit that places the DOM pages, so the first frame they show in is the takeover's, and the takeover is
+ * measured over everything above them, the whole spread included.
  */
-const aboveControls = (page: Page) =>
+const controlBoxes = (page: Page) =>
   page.evaluate(() => {
-    const top = Math.min(...[...document.querySelectorAll("[data-book-region] button")].map((node) => node.getBoundingClientRect().top));
-    return { left: 0, top: 0, width: 1, height: Math.min(innerHeight, top) / innerHeight };
+    const rects = [...document.querySelectorAll("[data-book-region] button")]
+      .filter((node) => /^(Put down|Previous|Next)$/.test(node.textContent?.trim() ?? ""))
+      .map((node) => node.getBoundingClientRect());
+    const top = Math.min(innerHeight, ...rects.map((r) => r.top));
+    return {
+      above: { left: 0, top: 0, width: 1, height: top / innerHeight },
+      controls: { left: 0, top: top / innerHeight, width: 1, height: (innerHeight - top) / innerHeight },
+    };
   });
 
 /**
  * The steps between consecutive frames from the last frame before the motion to a second after the DOM pages are
  * placed (or the book is set down). Inside the motion each step is the motion's own; the step into it (the press, the
  * route's commit) and every step after it (the DOM pages taking over, the heading, the controls) must be no larger than
- * the motion's largest, and the frame (above the book's buttons) must change by under 1 over the DOM's takeover.
+ * the motion's largest. Over the DOM's takeover (the frame the buttons first show in and the next) the frame above the
+ * buttons must change by under 1 at each step.
  */
-async function steps(frames: Frame[], start: number, end: number, takeover?: { at: number; box: Box }) {
+async function steps(frames: Frame[], start: number, end: number, boxes?: Awaited<ReturnType<typeof controlBoxes>>) {
   const first = Math.max(0, frames.findIndex((frame) => frame.at >= start) - 1);
   const last = frames.findIndex((frame) => frame.at > end + 1);
   const span = frames.slice(first, last < 0 ? undefined : last);
@@ -152,23 +162,20 @@ async function steps(frames: Frame[], start: number, end: number, takeover?: { a
   }
   const motion = Math.max(...out.filter((step) => step.inside).map((step) => step.diff));
   const edges = out.filter((step) => !step.inside);
-  /**
-   * The frames are stamped by the compositor's clock, the commit by the page's: the takeover's steps are those ending
-   * from 50 ms before it to 150 ms after, measured over the frame above the book's buttons, which appear with the pages.
-   */
-  let atTakeover: number | undefined;
-  if (takeover) {
-    atTakeover = 0;
-    for (let i = 1; i < span.length; i++) {
-      if (span[i].at < takeover.at - 0.05 || span[i].at > takeover.at + 0.15) continue;
-      atTakeover = Math.max(atTakeover, await difference(span[i - 1].data, span[i].data, takeover.box));
+  let takeover: { at: number; steps: number[] } | undefined;
+  if (boxes) {
+    for (let i = 1; i < span.length && !takeover; i++) {
+      if (span[i].at < end || (await difference(span[i - 1].data, span[i].data, boxes.controls)) < 0.5) continue;
+      const over = [];
+      for (let k = i; k < Math.min(span.length, i + 2); k++) over.push(await difference(span[k - 1].data, span[k].data, boxes.above));
+      takeover = { at: span[i].at - start, steps: over };
     }
   }
-  return { span, out, motion, edges, atTakeover };
+  return { span, out, motion, edges, takeover };
 }
 
 function log(info: { attach: (name: string, options: { body: string; contentType: string }) => Promise<void> }, name: string, result: Awaited<ReturnType<typeof steps>>) {
-  const body = `${name}: ${result.span.length} frames, motion's largest step ${result.motion.toFixed(2)}, edges ${result.edges.map((step) => `${step.at.toFixed(3)}s:${step.diff.toFixed(2)}`).join(" ")}${result.atTakeover === undefined ? "" : `, at the DOM's takeover ${result.atTakeover.toFixed(2)}`}\n${result.out.map((step) => `${step.at.toFixed(3)} ${step.diff.toFixed(2)}${step.inside ? "" : " edge"}`).join("\n")}`;
+  const body = `${name}: ${result.span.length} frames, motion's largest step ${result.motion.toFixed(2)}, edges ${result.edges.map((step) => `${step.at.toFixed(3)}s:${step.diff.toFixed(2)}`).join(" ")}${result.takeover === undefined ? "" : `, at the DOM's takeover (${result.takeover.at.toFixed(3)} s) ${result.takeover.steps.map((step) => step.toFixed(2)).join(" then ")}`}\n${result.out.map((step) => `${step.at.toFixed(3)} ${step.diff.toFixed(2)}${step.inside ? "" : " edge"}`).join("\n")}`;
   console.log(body.split("\n")[0]);
   return info.attach(name, { body, contentType: "text/plain" });
 }
@@ -199,12 +206,13 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     const frames = await stop();
     expect(await sameCanvas(page)).toBe("kept");
     const m = await marks(page);
-    const result = await steps(frames, m["opening:start"], m.open, { at: m.held, box: await aboveControls(page) });
+    const result = await steps(frames, m["opening:start"], m.open, await controlBoxes(page));
     await log(info, "pick-up", result);
     await save(result.span, info.outputPath("frames"), m["opening:start"]);
     expect(m.held).toBeGreaterThanOrEqual(m.open);
     for (const step of result.edges) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
-    expect(result.atTakeover).toBeLessThan(1);
+    expect(result.takeover, "the buttons appear with the DOM pages").toBeDefined();
+    for (const step of result.takeover!.steps) expect(step).toBeLessThan(1);
     await expect(page.getByRole("button", { name: "Put down" })).toBeVisible();
   });
 
@@ -239,11 +247,12 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     const m = await marks(page);
     expect(m["opening:scrollY"], "at the top before the book lifts").toBe(0);
     expect(await sameCanvas(page)).toBe("kept");
-    const result = await steps(frames, m["opening:start"], m.open, { at: m.held, box: await aboveControls(page) });
+    const result = await steps(frames, m["opening:start"], m.open, await controlBoxes(page));
     await log(info, "from-the-shelves", result);
     await save(result.span, info.outputPath("frames"), m["opening:start"]);
     for (const step of result.edges.filter((edge) => edge.at > 0)) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
-    expect(result.atTakeover).toBeLessThan(1);
+    expect(result.takeover, "the buttons appear with the DOM pages").toBeDefined();
+    for (const step of result.takeover!.steps) expect(step).toBeLessThan(1);
   });
 
   test("back closes the book and sets it down, forward opens it again, and a URL change mid-motion turns it round", async ({ page, isMobile }, info) => {

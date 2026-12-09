@@ -10,6 +10,7 @@ import {
   DirectionalLight,
   FrontSide,
   type Group,
+  LinearFilter,
   type Mesh,
   type OrthographicCamera,
   type PerspectiveCamera,
@@ -53,6 +54,8 @@ const CLOSED_MIDDLE = BOOK.hinge + BOARD.width / 2;
 const centreOf = (view: BookView, stop: number) => (view === "desk" ? 0 : stop % 2 === 0 ? VERSO_MIDDLE : RECTO_MIDDLE);
 /** How long after a spread settles its neighbours are painted: past the charts' draw-in. */
 const PAINT_AFTER_MS = 900;
+/** How far the printed surface lies above the page's block (`ribbon` in `casebook-book.tsx`): the DOM pages lie on the print. */
+const PRINT_RAISE = 0.0002;
 
 /**
  * The closed book, in metres from its middle: how far its spine and its fore edge reach across, its height and its
@@ -135,7 +138,7 @@ function heldPose(camera: PerspectiveCamera, aspect: number, view: BookView, pos
 }
 
 /** Paints the pages around a rest from their DOM, once the spread has settled and again when a page's DOM changes. */
-function usePageTextures(palette: Palette, scale: number) {
+function usePageTextures(palette: Palette) {
   const { pagesRef, keys, view, stop, restKey, turning, setPaintedFor } = useBookStage();
   const gl = useThree((state) => state.gl);
   const [textures, setTextures] = useState<Map<number, CanvasTexture>>(new Map());
@@ -143,8 +146,12 @@ function usePageTextures(palette: Palette, scale: number) {
 
   const paint = useCallback(async () => {
     if (!view) return;
-    /** At the page's size on screen, so the texture is drawn 1:1, as sharp as the DOM it stands in for. */
-    const pixels = Math.min(3, scale * window.devicePixelRatio);
+    /**
+     * At the page's own CSS size at the device's ratio, read without mipmaps, as the browser rasters the DOM page and
+     * warps it: of the sizes and filters measured, this print differs least from the DOM where the DOM takes over
+     * (T250; mipmapped, or at the page's size on screen, it drew softer and lighter).
+     */
+    const pixels = Math.min(3, window.devicePixelRatio);
     const made = new Map<number, CanvasTexture>();
     for (const index of paintedAround(view, stop, keys.length)) {
       const node = pagesRef.current[index];
@@ -157,6 +164,8 @@ function usePageTextures(palette: Palette, scale: number) {
         paper: palette.sheet.getStyle(),
       });
       const texture = textureOf(canvas);
+      texture.generateMipmaps = false;
+      texture.minFilter = LinearFilter;
       gl.initTexture(texture);
       made.set(index, texture);
     }
@@ -164,7 +173,7 @@ function usePageTextures(palette: Palette, scale: number) {
     kept.current = made;
     setTextures(made);
     setPaintedFor(restKey);
-  }, [view, stop, restKey, keys.length, pagesRef, palette, scale, gl, setPaintedFor]);
+  }, [view, stop, restKey, keys.length, pagesRef, palette, gl, setPaintedFor]);
 
   useEffect(() => {
     if (turning || !view) return;
@@ -300,8 +309,10 @@ export function SceneCasebook({
     const c = canvas.getContext("2d")!;
     c.fillStyle = palette.sheet.getStyle();
     c.fillRect(0, 0, 4, 4);
-    return textureOf(canvas);
-  }, [palette]);
+    const texture = textureOf(canvas);
+    gl.initTexture(texture);
+    return texture;
+  }, [palette, gl]);
   useEffect(() => () => [leaf.front, leaf.back, leaf.edge, spine, spineEnds, headband, blank].forEach((g) => g.dispose()), [leaf, spine, spineEnds, headband, blank]);
 
   /** The pick-up's clock: where it is (ms, 0 at rest, `PICK_UP.end` open in hand), which way it runs, and its last frame. */
@@ -310,7 +321,6 @@ export function SceneCasebook({
   const lastLift = useRef<Lift | null>(null);
   const [open, setOpen] = useState(casebook ? 1 : 0);
   const [zoom, setZoom] = useState(400);
-  const [scale, setScale] = useState(1);
   const [kind, setKind] = useState<"no" | "slide" | "leaf">("no");
   const [spread, setSpread] = useState(spreadOf(view, stage.stop));
   /**
@@ -319,7 +329,7 @@ export function SceneCasebook({
    */
   const warmed = useRef(false);
   const leafGroup = useRef<Group>(null);
-  const textures = usePageTextures(palette, scale);
+  const textures = usePageTextures(palette);
   const lastAngle = useRef(-1);
   const hullZoom = useRef(0);
   const lastQuads = useRef("");
@@ -466,15 +476,6 @@ export function SceneCasebook({
         lastQuads.current = "";
         setQuads(null);
       }
-      /** At rest, the pages are painted at the size they will be held at, so the opening's print matches the DOM's. */
-      if (c.t === 0) {
-        const across = RECTO_MIDDLE - centreOf(view, m.from);
-        const top = scratch.v.set(across, BOOK.height / 2, SIDES.right.top).applyQuaternion(scratch.heldQ).add(scratch.held).project(camera);
-        const [x, y] = [top.x, top.y];
-        const foot = scratch.v.set(across, -BOOK.height / 2, SIDES.right.top).applyQuaternion(scratch.heldQ).add(scratch.held).project(camera);
-        const held = Math.round((Math.hypot(((foot.x - x) / 2) * state.size.width, ((foot.y - y) / 2) * state.size.height) / PAGE_PX.height) * 100) / 100;
-        if (held !== scale) setScale(held);
-      }
       return;
     }
     if (inHand && !moving && stepped === zoom && shown) {
@@ -488,15 +489,13 @@ export function SceneCasebook({
       const { left: l, right: r } = SIDES;
       const [cl, cr] = view === "desk" ? [0, 0] : [VERSO_MIDDLE, RECTO_MIDDLE];
       const quads = {
-        right: [project(r.run - cr, h, r.top), project(r.run + BOOK.flat - cr, h, r.top), project(r.run + BOOK.flat - cr, -h, r.top), project(r.run - cr, -h, r.top)],
-        left: [project(-l.edge - cl, h, l.top), project(-l.run - cl, h, l.top), project(-l.run - cl, -h, l.top), project(-l.edge - cl, -h, l.top)],
+        right: [project(r.run - cr, h, r.top + PRINT_RAISE), project(r.run + BOOK.flat - cr, h, r.top + PRINT_RAISE), project(r.run + BOOK.flat - cr, -h, r.top + PRINT_RAISE), project(r.run - cr, -h, r.top + PRINT_RAISE)],
+        left: [project(-l.edge - cl, h, l.top + PRINT_RAISE), project(-l.run - cl, h, l.top + PRINT_RAISE), project(-l.run - cl, -h, l.top + PRINT_RAISE), project(-l.edge - cl, -h, l.top + PRINT_RAISE)],
       };
       const key = JSON.stringify(quads);
       if (key !== lastQuads.current) {
         lastQuads.current = key;
         setQuads(quads);
-        const [a, b] = [quads.right[0], quads.right[3]];
-        setScale(Math.round((Math.hypot(b[0] - a[0], b[1] - a[1]) / PAGE_PX.height) * 100) / 100);
       }
     }
   });

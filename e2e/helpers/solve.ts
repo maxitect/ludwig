@@ -69,11 +69,9 @@ export const expectCellLetter = (page: Page, cell: CrosswordCell) =>
     new RegExp(`, ${cell.letter}$`),
   );
 
-/** Check is an inline button on every viewport. It is server-rendered, and a press before React has hydrated it is lost, so wait for it. */
+/** Check is an inline button on every viewport. */
 export async function clickCheck(page: Page) {
-  const check = page.getByRole("button", { name: "Check", exact: true });
-  await hydrated(check);
-  await check.click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
 }
 
 export async function checkSolved(page: Page) {

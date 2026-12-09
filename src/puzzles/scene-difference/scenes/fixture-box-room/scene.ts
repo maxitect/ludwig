@@ -8,7 +8,7 @@ const box = (min: [number, number, number], max: [number, number, number]): Box 
 /**
  * A greybox test room for the scene-difference type: a back wall at z = -2000, side walls at x = ±2500, a cabinet, a
  * table and a shelf, and three changes. The crate moves, the post (clear of the wall) goes, the box on the table turns
- * from red to ink.
+ * from red to grey.
  */
 export const scene = {
   bounds: box([-2500, 0, -2000], [2500, 2700, 3200]),

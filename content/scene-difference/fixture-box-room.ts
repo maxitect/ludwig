@@ -23,7 +23,7 @@ export const content = {
     },
     {
       region: { min: { x: -250, y: 700, z: -1100 }, max: { x: 250, y: 1100, z: -700 } },
-      note: "The box on the table was red. Now it is the colour of ink.",
+      note: "The box on the table was red. Now it is grey.",
     },
   ],
 } satisfies Content;

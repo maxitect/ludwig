@@ -1,5 +1,8 @@
 /** Types whose solve page is wider than the default reading column, so two-up boards get room on desktop. */
-export const wideSolveTypes: ReadonlySet<string> = new Set(["spot-difference"]);
+export const wideSolveTypes: ReadonlySet<string> = new Set([
+  "spot-difference",
+  "scene-difference",
+]);
 
 /** Desktop solve layout (SPEC §4.5): board on the left, everything else in a panel on the right. */
 export const panelSolveTypes: ReadonlySet<string> = new Set([
@@ -60,6 +63,7 @@ export const boardOnlySolveTypes: ReadonlySet<string> = new Set([
 /** Keep their own layout on desktop. */
 export const excludedSolveTypes: ReadonlySet<string> = new Set([
   "spot-difference",
+  "scene-difference",
 ]);
 
 export function solveLayoutOf(typeKey: string) {

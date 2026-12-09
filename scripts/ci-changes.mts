@@ -184,6 +184,16 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
     ],
   ],
   [
+    // Runs only where step 3 is released: run the gate with `TRAIL_AIR_DATE` in the past.
+    "scene-difference-room-12-live.spec.ts",
+    [
+      /^src\/puzzles\/scene-difference\//,
+      /^src\/components\/three\//,
+      /^content\/scene-difference\/room-12-3d\.ts$/,
+      /^public\/textures\//,
+    ],
+  ],
+  [
     "casebook-spike.spec.ts",
     [/^src\/app\/dev\/kitchen-sink\/three-spike\/(casebook-|paint-page)/, /^src\/components\/(three|casebook)\//],
   ],

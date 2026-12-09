@@ -662,7 +662,7 @@ Measured on the test room (`e2e/scene-difference-live.spec.ts`, `@perf`, `mobile
 ## Notes
 
 - **The test room is listed, not hidden.** Decision 14 asked for `hidden: true`, but a hidden puzzle must lie in a place on the Desk (`hidden_puzzles_location_check`), where players would find it in a drawer. The fixture is published and listed instead, as the engraving type's `fixture-clandon` is. Merged in a stack with T245, production first lists the type with Room 12 beside the greybox; T245 or T246 decides whether the fixture stays listed.
-- **Renders are lossless and theme-specific**, so the static panes are exactly what the live view draws, in Paper and Ink. The page's grain overlay is not in them (the script reads the canvas, not the screen).
+- **Renders are near-lossless and theme-specific**, so the static panes are what the live view draws, in Paper and Ink. The page's grain overlay is not in them (the script reads the canvas, not the screen). T236 wrote them lossless; T245 changed `pnpm scenes:render` to near-lossless (quality 60, no channel more than 2 levels off), because Room 12's walnut-grained close views came to 184 KB lossless, over the 150 KB ceiling.
 
 # Room 12 in 3D (T245)
 
@@ -707,3 +707,19 @@ Missing from the tokens and proposed in the report: a Roman-brick ochre for the 
 None is a fire iron (the room has none), a figure, or anything that draws the eye to a weapon. The fire and the window are the two largest, and both have a close viewpoint for phones.
 
 **Art deco: no.** The Prairie vocabulary already carries the ornament, in the art glass, the square and the horizontal band. Deco's stepped and sunburst motifs would fight the horizontals and turn the room into a period pastiche of two periods. The room stays in one language.
+
+## As built (gates 2 to 4)
+
+The work went through five gates, each a commit with its stills and a written critique in `docs/tickets/reports/T245.md`. What moved from the direction while building, and why:
+
+- **Plan.** The cabinets stop 300 short of the breast and the raised hearth runs back to the wall in the gap (against the breast, the hearth ran across their doors). The window and its seat sit 150 further back, so the window is wholly in frame from the opening view. The rug runs 400 further forward. A ceiling at 2,700 carries walnut strips parallel to the back wall, two more horizontals that close the top of the frame. The drawings above show the room as built.
+- **Camera.** Eye at 1,600, 5,700 from the back wall, looking a little up at the breast, field of view 58 degrees: the first framing gave the bottom third of the frame to empty floor.
+- **Light.** The room's key light stands square in front (`light` on `RoomShell`). With the house light's small sideways lean, the shadow map's rows ran at 15 degrees to the shelves and every long shadow edge broke into steps; square to the room, the same 1024² map draws them straight. Side-wall trim and the ceiling strips cast no shadow.
+- **Masonry.** Bed joints alone read as weatherboard; flush head joints, faint and broken to bond, make it brick.
+- **Outline.** Walnut and ivory take the 2 px inverted hull (8 mm here); without it the lamp shades and pillows vanished against the ivory walls. Faces sit behind their crease lines (`polygonOffset`), so the dashed edges T236's reviewer saw on the shared `Solid` do not appear in this room.
+- **Red.** Kept to Wright's squares (the glass, the rug, the print's sun, one book), the candle and two embers. A red band across the coverlet was the loudest thing in the room and became two ink pinstripes.
+- **The changes.** The window's frost is rime crusted over the meeting stiles with fern frost growing from it (a star-shaped patch read as broken glass, which would have pointed at the window as a way in). The ash is a heap of overlapping lumps with charcoal and embers under the deep turned ramp (`ash`): a single dome read as a white plate. The candle is a red pillar, thick enough to register from the opening view. The rug's turned corner cuts the field and its pattern at the fold (`clip`), so the floor shows.
+
+Code: `scenes/room-12/scene.ts` (data), `model.ts` (every piece in millimetres, the seven changes, the masonry joints and the shadow catchers), `build.ts` (the geometry helpers, and the merge into one mesh per finish, walnut with grain-following UVs) and `room.tsx` (finishes, outlines, catchers). The furniture is one mesh per finish, so the room draws in a handful of calls.
+
+**Stills.** Greybox: `room-12-3d/gate2-opening-paper-original.jpg`, `gate2-views.jpg`. Materials and light: `gate3-opening-paper-original.jpg`, `gate3-opening-ink-original.jpg`, `gate3-views-paper.jpg`, `gate3-views-ink.jpg`. The differences: `gate4-opening-paper-original.jpg` beside `gate4-opening-paper-altered.jpg`, `gate4-views-paper-altered.jpg`, `gate4-views-ink-altered.jpg`, and the live solver after a fly to each fact, `gate4-live-*.jpg`.

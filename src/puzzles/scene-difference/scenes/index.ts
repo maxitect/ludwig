@@ -1,5 +1,6 @@
 import type { Scene } from "../schema";
 import { scene as fixtureBoxRoom } from "./fixture-box-room/scene";
+import { scene as room12 } from "./room-12/scene";
 
 /**
  * Every scene by key. Each one's drawing is `scenes/<key>/room.tsx` (registered in `rooms.ts`), and its committed renders
@@ -7,6 +8,7 @@ import { scene as fixtureBoxRoom } from "./fixture-box-room/scene";
  */
 export const scenes: Readonly<Record<string, Scene>> = {
   "fixture-box-room": fixtureBoxRoom,
+  "room-12": room12,
 };
 
 export const getScene = (key: string) => (Object.hasOwn(scenes, key) ? scenes[key] : undefined);

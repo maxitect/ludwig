@@ -13,6 +13,9 @@ export const TRAIL_STEPS = 7;
 /** Slug of the volume the trail's puzzles belong to; a step's `volume_position` is its number. */
 export const TRAIL_VOLUME = "the-snowed-in-case";
 
+/** Room 12 modelled in 3D (T245), which the summing-up links to once the case is closed. */
+export const ROOM_12_3D = { href: "/puzzles/scene-difference/room-12-3d", title: "Room 12 in 3D" } as const;
+
 export const airDateSchema = z.iso.date();
 
 /** `TRAIL_AIR_DATE` when set, so a preview can open the whole trail with a past date; otherwise `AIR_DATE`. A malformed value throws. */

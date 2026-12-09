@@ -5,9 +5,8 @@ export const meta = {
   slug: "fixture-box-room",
   title: "The Box Room",
   difficulty: 1,
-  publishedAt: new Date("2026-12-09T00:00:00Z"),
   reviewNote:
-    "A greybox test room for the scene-difference type (T236), judged only for function. Three changes: one moved, one removed (standing clear of the wall), one recoloured.",
+    "A greybox test room for the scene-difference type (T236), judged only for function. Three changes: one moved, one removed (standing clear of the wall), one recoloured. A draft (no publishedAt), so no player ever sees it: the unit tests and the render proof use it, and the end-to-end specs use Room 12 (T245).",
 } satisfies ContentMeta;
 
 export const content = {

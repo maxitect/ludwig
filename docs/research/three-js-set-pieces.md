@@ -665,9 +665,96 @@ Measured on the test room (`e2e/scene-difference-live.spec.ts`, `@perf`, `mobile
 | Textures | None over the wire; two 1024² shadow maps (4 MB each). Static mode: sixteen lossless WebP renders, 124 KB in all, of which a viewpoint loads four (two themes, two versions) |
 | Frame cost of a fly | Three flies to a found difference: median 16.7 ms, worst 16.8 ms, none over 25 ms. On the dev server the same run dropped 23 % of frames (React's development build re-renders the solver each frame of the fly) |
 
-**Ceilings for T245 (Room 12).** Per room: at most 60,000 triangles and 150 draw calls at rest (so about 250,000 and 600 for the frame with both rooms and their shadow passes, three times the Desk's); one 1024² shadow map; textures only as the design rules allow, at most 8 MB of GPU memory a room; the room's own code at most 60 KB gzipped beyond `three` and r3f; each committed render at most 150 KB. The `@perf` fly must keep a median of 16.7 ms and at most 10 % of frames over 25 ms in a production build. If Room 12 cannot keep these, lower its detail before raising them.
+**Ceilings for T245 (Room 12).** Per room: at most 60,000 triangles and 150 draw calls at rest (so about 250,000 and 600 for the frame with both rooms and their shadow passes, three times the Desk's); one 1024² shadow map; textures only as the design rules allow, at most 8 MB of GPU memory a room; the room's own code at most 60 KB gzipped beyond `three` and r3f; each committed render at most 150 KB. The `@perf` fly must keep a median of 16.7 ms and at most 10 % of frames over 25 ms in a production build. If Room 12 cannot keep these, lower its detail before raising them. **Raised for textured rooms (T245 review):** once 3D rooms could take CC0 maps (the user, 2026-12-09), the texture ceiling became 24 MB a page, both rooms and shared maps included (Room 12: about 23 MB, of which 11 MB is the Desk's walnut). The fly on `mobile-perf` holds 16.7 ms there.
 
 ## Notes
 
 - **The test room is listed, not hidden.** Decision 14 asked for `hidden: true`, but a hidden puzzle must lie in a place on the Desk (`hidden_puzzles_location_check`), where players would find it in a drawer. The fixture is published and listed instead, as the engraving type's `fixture-clandon` is. Merged in a stack with T245, production first lists the type with Room 12 beside the greybox; T245 or T246 decides whether the fixture stays listed.
-- **Renders are lossless and theme-specific**, so the static panes are exactly what the live view draws, in Paper and Ink. The page's grain overlay is not in them (the script reads the canvas, not the screen).
+- **Renders are near-lossless and theme-specific**, so the static panes are what the live view draws, in Paper and Ink. The page's grain overlay is not in them (the script reads the canvas, not the screen). T236 wrote them lossless; T245 changed `pnpm scenes:render` to near-lossless (quality 60, no channel more than 2 levels off), because Room 12's walnut-grained close views came to 184 KB lossless, over the 150 KB ceiling.
+
+# Room 12 in 3D (T245)
+
+Room 12 of the Hollin Moor as a `scene-difference` puzzle (`content/scene-difference/room-12-3d.ts`, scene `room-12`), modelled in the manner of Frank Lloyd Wright. The room is the same room as the engraving of step 3 in what it holds (a bed, seating, the hearth, a window on a side wall, lamps, a rug, a wall panel), redesigned as architecture.
+
+## Direction (gate 1)
+
+**References.** The Robie House living room (1910): the hearth as the fixed core of the plan, a long low firebox in Roman brick with raked horizontal joints and flush vertical ones, so the masonry reads as lines, not bricks. The Darwin D. Martin House (1905): the "Tree of Life" art glass, clear glass held in a rectilinear tracery of cames with a few small coloured squares. The Martin House barrel chair (1904, reissued for Wingspread in 1937): a half-cylinder of slats round a round seat. The Taliesin lamp (1925): stacked square shades on a column. Usonian houses: built-in walnut casework and a continuous band at door height that every opening stops at. Wright's red square, his signature tile, is the one accent.
+
+**Drawings, to scale, in millimetres** (`docs/research/room-12-3d/`): [plan](room-12-3d/plan.svg), [back wall elevation](room-12-3d/elevation-back.svg), [right wall elevation](room-12-3d/elevation-right.svg). The seven changes are numbered in red on them.
+
+**The room.** 5,400 wide, open to the camera at the front, walls 2,700 high, no ceiling in view. The plan is anchored by the hearth on the back wall's centre line: a chimney breast 2,400 wide, a firebox 1,100 wide and only 530 high under a stone lintel, and a raised hearth 3,000 long and 240 high that runs out past the breast at both ends as a ledge. Three horizontals tie the walls together: a walnut skirting, the walnut shelf at 1,260 to 1,310 running wall to wall across the breast and the casework (the mantel is this line, not an object on the chimney), and a walnut datum band at 1,980 to 2,060 on all three walls, which the window's head meets. Low walnut cabinets fill the back wall either side of the breast. The bed stands with its head on the left wall against a walnut headboard panel that is part of the wall, wider than the bed and capped with a shelf; a walnut night table and its lamp stand at the bed's side. On the right wall a pair of leaded casements sit in a deep walnut reveal over a built-in window seat. A barrel chair and a low walnut table stand on the rug in front of the hearth.
+
+**Materials and colour (tokens only).**
+
+| Surface | Token or material |
+|---|---|
+| Casework, bed, band, shelf, frames, table, chair | walnut, `Wood026` under the wood ramp (`src/components/three/wood.ts`) |
+| Plaster walls | `--card` through `RoomShell` (paper on Paper, ink on Ink) |
+| Ivory: mattress, pillows, cushions, lamp shades, lintel, candle, print mat | `--color-paper` |
+| Masonry, hearth, coverlet, print ground | `--color-paper-shade` |
+| Firebox, andirons, cames, the night outside, wicks | `--color-ink` |
+| Floor | `--muted` |
+| Wright's red square: glass squares, rug squares, one book, the coverlet's band, the print's sun | `--color-ludwig-red` |
+
+Missing from the tokens and proposed in the report: a Roman-brick ochre for the masonry, and a warmer ivory.
+
+**Light.** The house light, one directional key with a hard `BasicShadowMap` shadow from high in front and a little right (`RoomShell`), and the ambient. Its shadow camera is fitted to the furnished volume, not the whole room, so the 1024² map's texels are about 6 mm on the casework. The lamps are not lit: one light only.
+
+**Furniture list.** Chimney breast, firebox and lintel, raised hearth, two andirons; two back-wall cabinets with three doors each; the wall-to-wall shelf; books; the print; the Taliesin-style lamp; the candle on its walnut stick; the headboard panel and its cap shelf; the bed (plinth, mattress, coverlet, two pillows); the night table and its lamp; the window, its reveal, sill and seat; the barrel chair; the low table; the rug.
+
+**The seven changes** (numbers as on the drawings):
+
+1. The window: frost across the meeting stiles of the two leaves, and a smooth drift of snow along the foot of the panes outside, with no mark in it. Fact-carrying.
+2. The hearth: a fire laid on the andirons at ten; in the morning a deep bed of ash, two burnt log ends and a still thread of smoke rising into the flue. Fact-carrying. The smoke is modelled, so it is the same on every frame.
+3. The candle on the shelf over the breast: tall at ten, burnt down to a stub.
+4. The barrel chair: pulled back from the table and turned.
+5. The bed: the coverlet turned back at the corner nearest the room.
+6. The rug: its front corner turned over.
+7. The print over the left cabinet: hung crooked.
+
+None is a fire iron (the room has none), a figure, or anything that draws the eye to a weapon. The fire and the window are the two largest, and both have a close viewpoint for phones.
+
+**Art deco: no.** The Prairie vocabulary already carries the ornament, in the art glass, the square and the horizontal band. Deco's stepped and sunburst motifs would fight the horizontals and turn the room into a period pastiche of two periods. The room stays in one language.
+
+## As built (gates 2 to 4)
+
+The work went through five gates, each a commit with its stills and a written critique in `docs/tickets/reports/T245.md`. What moved from the direction while building, and why:
+
+- **Plan.** The cabinets stop 300 short of the breast and the raised hearth runs back to the wall in the gap (against the breast, the hearth ran across their doors). The window and its seat sit 150 further back, so the window is wholly in frame from the opening view. The rug runs 400 further forward. A ceiling at 2,700 carries walnut strips parallel to the back wall, two more horizontals that close the top of the frame. The drawings above show the room as built.
+- **Camera.** Eye at 1,600, 5,700 from the back wall, looking a little up at the breast, field of view 58 degrees: the first framing gave the bottom third of the frame to empty floor.
+- **Light.** The room's key light stands square in front (`light` on `RoomShell`). With the house light's small sideways lean, the shadow map's rows ran at 15 degrees to the shelves and every long shadow edge broke into steps; square to the room, the same 1024² map draws them straight. Side-wall trim and the ceiling strips cast no shadow.
+- **Masonry.** Bed joints alone read as weatherboard; flush head joints, faint and broken to bond, make it brick.
+- **Outline.** Walnut and ivory take the 2 px inverted hull (8 mm here); without it the lamp shades and pillows vanished against the ivory walls. Faces sit behind their crease lines (`polygonOffset`), so the dashed edges T236's reviewer saw on the shared `Solid` do not appear in this room.
+- **Red.** Kept to Wright's squares (the glass, the rug, the print's sun, one book), the candle and two embers. A red band across the coverlet was the loudest thing in the room and became two ink pinstripes.
+- **The changes.** The window's frost is rime crusted over the meeting stiles with fern frost growing from it (a star-shaped patch read as broken glass, which would have pointed at the window as a way in). The ash is a heap of overlapping lumps with charcoal and embers under the deep turned ramp (`ash`): a single dome read as a white plate. The candle is a red pillar, thick enough to register from the opening view. The rug's turned corner cuts the field and its pattern at the fold (`clip`), so the floor shows.
+
+Code: `scenes/room-12/scene.ts` (data), `model.ts` (every piece in millimetres, the seven changes, the masonry joints and the shadow catchers), `build.ts` (the geometry helpers, and the merge into one mesh per finish, walnut with grain-following UVs) and `room.tsx` (finishes, outlines, catchers). The furniture is one mesh per finish, so the room draws in a handful of calls.
+
+**Stills.** Greybox: `room-12-3d/gate2-opening-paper-original.jpg`, `gate2-views.jpg`. Materials and light: `gate3-opening-paper-original.jpg`, `gate3-opening-ink-original.jpg`, `gate3-views-paper.jpg`, `gate3-views-ink.jpg`. The differences: `gate4-opening-paper-original.jpg` beside `gate4-opening-paper-altered.jpg`, `gate4-views-paper-altered.jpg`, `gate4-views-ink-altered.jpg`, and the live solver after a fly to each fact, `gate4-live-*.jpg`. Final, on the PR's preview: `gate5-preview-1440-paper-opening.jpg`, `gate5-preview-1440-ink-opening.jpg`, `gate5-preview-390-paper-opening.jpg`, `gate5-preview-390-ink-found-fire.jpg`.
+
+**The greybox room** (`fixture-box-room`) is now a draft, never shown to a player; the type's end-to-end specs play Room 12 (see the T245 report).
+
+## Round 2: a lived-in room (after the art review)
+
+The first round was NOT CLEAR. The art director saw a well-proportioned greybox with walnut on it, and the user agreed ("it doesn't look like a room at all"). On 2026-12-09 the user changed the rules for 3D rooms (`.claude/rules/design-system.md`, "3D rooms"; SPEC §6.3):
+
+- CC0 photographic maps, tinted to the palette;
+- warm light from the lamps and the hearth;
+- two tokens, `brick` and `ivory`, with `--plaster` for the walls on Ink.
+
+Room 12 now has:
+
+- an oak board floor, plaster walls and ceiling, and a Roman-brick breast and hearth (ambientCG `WoodFloor051`, `Plaster001`, `Bricks059`, all CC0, 512², desaturated and tinted);
+- linen and wool weaves (`Fabric030`, CC0);
+- a drawn Wright rug (`rugPattern`) and a drawn frost (`frostPattern`);
+- three warm point lights, with lit shades and flames;
+- a night outside the window: the balcony under deep snow, its rail, a snowfield and firs;
+- fourteen pieces of set dressing: suitcase, tea tray, telephone, key, wireless set, cards, log basket, stationery, mirror, ceiling lights, grille, the numbered door, a throw, and a grate with andirons.
+
+The fire burns at ten and is ash by morning. The candle (ivory, burnt down by a third), the rug (a smaller turned corner) and the coverlet (turned back at the far corner) no longer read from the opening frame.
+
+Committed renders are now lossy WebP at quality 88. Textured close views are about 400 KB lossless, against the 150 KB ceiling, and the render proof compares 8 px blocks, as for the engravings.
+
+Budget, measured on `mobile-perf`: 76,458 triangles and 176 draw calls a frame for both rooms with their shadow passes, and a fly median of 16.7 ms. Texture memory: the shared walnut map (about 11 MB with mipmaps), four 512² maps (about 1.4 MB each with mipmaps) and two drawn maps, the rug (1024 x 748) and the frost (512 x 836), about 6.4 MB together with mipmaps. In all that is about 23 MB, uploaded once for both rooms in the one context.
+
+Stills: `room-12-3d/gate3r-*.jpg` (materials and light), `gate4r-*.jpg` (the differences, the live fly), `gate5r-*.jpg` (the preview).

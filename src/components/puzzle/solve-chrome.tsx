@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import {
   type ComponentType,
   type CSSProperties,
+  type ReactNode,
   Suspense,
   useCallback,
   useEffect,
@@ -25,6 +26,7 @@ import {
   solveSlotReserve,
 } from "@/config/solve-layout";
 import { anotherPuzzleLink } from "@/config/quick-play";
+import { ROOM_12_3D } from "@/config/trail";
 import { cn } from "@/utils/cn";
 import { markCaseOpen } from "@/utils/case-file-open";
 import {
@@ -134,7 +136,7 @@ const EPILOGUE_INSET = 28;
  * A summing-up in lines: the solved footer's one scroll area on desktop. It takes what the section has left
  * under the rest of the footer, whatever that holds (a lead-in, a fact, a second link), cut at a whole line.
  */
-function EpilogueLines({ lines, shown }: { lines: string[]; shown: boolean }) {
+function EpilogueLines({ lines, shown, coda }: { lines: string[]; shown: boolean; coda?: ReactNode }) {
   const list = useRef<HTMLOListElement>(null);
   const section = useRef<HTMLElement>(null);
   // Found from the list: a ref the chrome holds is still detached when this effect runs after a suspended reveal.
@@ -154,6 +156,7 @@ function EpilogueLines({ lines, shown }: { lines: string[]; shown: boolean }) {
             {line}
           </li>
         ))}
+        {coda && <li>{coda}</li>}
       </ol>
     </div>
   );
@@ -619,7 +622,22 @@ function SolveBoard({
               <p data-testid="epilogue">{epilogue}</p>
             )}
             {Array.isArray(epilogue) && (
-              <EpilogueLines lines={epilogue} shown={!awaitingEpilogue && !epilogueUncut} />
+              <EpilogueLines
+                lines={epilogue}
+                shown={!awaitingEpilogue && !epilogueUncut}
+                coda={
+                  caseFile &&
+                  typeKey === "accusation" && (
+                    <>
+                      The room, to walk round:{" "}
+                      <Link href={ROOM_12_3D.href} prefetch={false} className="underline underline-offset-4">
+                        {ROOM_12_3D.title}
+                      </Link>
+                      .
+                    </>
+                  )
+                }
+              />
             )}
             {caseFile?.fact && (
               <p data-testid="trail-fact" className="m-0 max-w-prose basis-full">

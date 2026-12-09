@@ -400,7 +400,8 @@ export function SceneCasebook({
     if (c.dir !== 0) {
       const step = Math.min(now - c.last, MAX_STEP_MS) * (c.dir > 0 ? 1 : PICK_UP.end / PICK_UP.close);
       c.t = Math.min(PICK_UP.end, Math.max(0, c.t + c.dir * step));
-      if (c.t === 0 || c.t === PICK_UP.end) c.dir = 0;
+      /** Only the end it heads for stops it: a first step of 0 ms (a frame in the same timer tick) leaves it where it started. */
+      if (c.t === (c.dir > 0 ? PICK_UP.end : 0)) c.dir = 0;
       moved();
       invalidate();
     }

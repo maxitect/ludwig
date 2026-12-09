@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
+import { useHydrated } from "@/utils/use-hydrated";
 import type { RetroDrop } from "../_shared/chess-board";
 import { DeferredChessBoard } from "../_shared/chess-board/deferred-chess-board";
 import type { SolverProps } from "../solver-types";
@@ -54,6 +55,7 @@ export function Unwind({
   requestReset,
   solved,
 }: SolverProps<typeof schema>) {
+  const hydrated = useHydrated();
   const fen = useMemo(() => toFen(payload), [payload]);
   const [plies, setPlies] = useState<Ply[]>(() => initialState?.plies ?? []);
   const [checked, setChecked] = useState(false);
@@ -124,7 +126,7 @@ export function Unwind({
         <div className="flex items-center justify-between gap-3">
           <SideToMove colour={fromFen(board).sideToMove} />
           <div className="hidden gap-2 touch:flex">
-            <Button size="sm" onClick={requestCheck} disabled={solved}>
+            <Button size="sm" onClick={requestCheck} disabled={solved || !hydrated}>
               Check
             </Button>
             <Button

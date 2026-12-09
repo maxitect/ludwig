@@ -144,32 +144,66 @@ export function clampCamera(scene: Scene, from: Camera, to: Camera): Camera {
   return mix(from, limited, low);
 }
 
-/** Part of the pane's half-height a framed region fills. */
+/** Part of the pane's half-height a framed region fills: seen from the opening direction, and square on to its wall. */
 const FRAME_MARGIN = 0.55;
+const WALL_MARGIN = 0.85;
+/** A region under this share of its width and its height thick, across x or z, lies flat on a wall. */
+const FLAT = 0.2;
+const degrees = (angle: number) => (angle * 180) / Math.PI;
 
 /**
- * The camera that frames a region square on from the opening direction, `fit`-style: on the line through the region's
- * centre, as near as the region's corners allow at `FRAME_MARGIN` of the pane. The caller sends it through `clampCamera`.
+ * The orbit that looks level and square on at a region lying flat on a wall (a window, a print), into the room along
+ * the wall's normal; null for any other region, or where the scene's limits do not allow that orbit.
+ */
+function wallOrbit(scene: Scene, region: Box) {
+  const { min, max } = region;
+  const size = { x: max.x - min.x, y: max.y - min.y, z: max.z - min.z };
+  const axis = (["x", "z"] as const).find((a) => size[a] < FLAT * size.y && size[a] < FLAT * size[a === "x" ? "z" : "x"]);
+  if (!axis) return null;
+  const centre = boxCentre(region);
+  const side = centre[axis] > (scene.bounds.min[axis] + scene.bounds.max[axis]) / 2 ? 1 : -1;
+  const forward = { x: axis === "x" ? side : 0, y: 0, z: axis === "z" ? side : 0 };
+  const { position, target } = scene.viewpoints[0];
+  const offset = sub(position, target);
+  const turn = degrees(Math.atan2(-forward.x, -forward.z) - Math.atan2(offset.x, offset.z));
+  const yaw = ((((turn + 180) % 360) + 360) % 360) - 180;
+  const pitch = -degrees(Math.asin(offset.y / Math.hypot(offset.x, offset.y, offset.z)));
+  if (Math.abs(yaw) > scene.limits.yaw || Math.abs(pitch) > scene.limits.pitch) return null;
+  return { orbit: { yaw, pitch }, axis, side };
+}
+
+/**
+ * The camera that frames a found region, `fit`-style: on the line through the region's centre, as near as its corners
+ * allow at the margin's share of the pane. A region flat on a wall is framed square on to the wall (`wallOrbit`), and
+ * no nearer than the free-air face, so the move is not cut short off its centre; any other from the opening direction.
+ * The caller sends it through `clampCamera`.
  */
 export function frameRegion(scene: Scene, region: Box): Camera {
-  const opening = poseOf(scene, OPENING);
+  const wall = wallOrbit(scene, region);
+  const orbit = wall?.orbit ?? { yaw: 0, pitch: 0 };
+  const margin = wall ? WALL_MARGIN : FRAME_MARGIN;
+  const pose = poseOf(scene, { ...OPENING, ...orbit });
   const centre = boxCentre(region);
   const lens = lensOf(scene);
   let distance = 0;
   for (const corner of corners(region)) {
     const offset = sub(corner, centre);
-    const along = dot(offset, opening.forward);
-    const sideways = Math.abs(dot(offset, opening.right)) / (FRAME_MARGIN * lens * scene.aspect);
-    const upwards = Math.abs(dot(offset, opening.up)) / (FRAME_MARGIN * lens);
+    const along = dot(offset, pose.forward);
+    const sideways = Math.abs(dot(offset, pose.right)) / (margin * lens * scene.aspect);
+    const upwards = Math.abs(dot(offset, pose.up)) / (margin * lens);
     distance = Math.max(distance, sideways - along, upwards - along);
   }
-  const shift = sub(sub(centre, scale(opening.forward, distance)), opening.position);
+  if (wall) {
+    const { axis, side } = wall;
+    const face = (side > 0 ? scene.freeAir.max : scene.freeAir.min)[axis];
+    distance = Math.max(distance, side * (centre[axis] - face) + 1);
+  }
+  const shift = sub(sub(centre, scale(pose.forward, distance)), pose.position);
   return {
-    panX: dot(shift, opening.right),
-    panY: dot(shift, opening.up),
-    dolly: dot(shift, opening.forward),
-    yaw: 0,
-    pitch: 0,
+    panX: dot(shift, pose.right),
+    panY: dot(shift, pose.up),
+    dolly: dot(shift, pose.forward),
+    ...orbit,
   };
 }
 

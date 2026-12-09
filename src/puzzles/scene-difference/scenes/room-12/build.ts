@@ -24,8 +24,9 @@ export type Grain = keyof typeof AXIS;
 /**
  * The surfaces of the room, each drawn as one merged mesh. `oak`, `plaster`, `brick`, `soot`, `linen`, `wool` and `rug`
  * take a colour map tinted to the palette (`MAPPED`); `ash` is paper-shade under the deep turned ramp, so a heap seen
- * from above still shows its sides; `glow`, `fire` and `flame` are lit from within (lamp shades, the fire's core, middle and edge); `wash` is the lamps' light thrown on the wall; `snow` and `sky` are
- * the night outside the window, unlit; `frost` is a drawn map of ice crystals, cut out by its alpha.
+ * from above still shows its sides; `glow`, `fire` and `flame` are lit from within (lamp shades, the fire's core, middle and edge); `wash` is the lamps' light thrown on the wall; `snow`, `fell` and `sky` are
+ * the moonlit night outside the window, unlit (the near snow, the far snow and the sky); `drift` is the snow banked
+ * against the glass, lit by the room's lamps; `frost` is a drawn map of ice crystals, cut out by its alpha.
  */
 export type Finish =
   | "walnut"
@@ -46,6 +47,8 @@ export type Finish =
   | "fire"
   | "flame"
   | "snow"
+  | "fell"
+  | "drift"
   | "sky"
   | "frost";
 

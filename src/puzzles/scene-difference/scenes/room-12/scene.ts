@@ -21,7 +21,7 @@ export const scene = {
     { key: "left", label: "The bed and the rug", position: { x: -300, y: 1500, z: 1500 }, target: { x: -1600, y: 300, z: -500 } },
     { key: "print", label: "The print", position: { x: -1300, y: 1600, z: 0 }, target: { x: -1950, y: 1550, z: -2400 } },
   ],
-  limits: { panX: 1800, panY: 800, dollyMin: -400, dollyMax: 3800, yaw: 20, pitch: 10 },
+  limits: { panX: 1800, panY: 800, dollyMin: -400, dollyMax: 6400, yaw: 90, pitch: 10 },
   fixtures: [
     { key: "breast", box: box([-1200, 0, -2400], [1200, 2700, -2000]) },
     { key: "hearth", box: box([-1500, 0, -2000], [1500, 240, -1500]) },

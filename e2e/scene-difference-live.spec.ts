@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 import { content, meta } from "../content/scene-difference/room-12-3d";
-import { insideBox, poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
+import { clampCamera, frameRegion, insideBox, OPENING, poseOf, poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
 import { scenes } from "../src/puzzles/scene-difference/scenes";
 import { hydrated, openPuzzle } from "./helpers/solve";
 
@@ -10,7 +10,7 @@ const puzzle = { typeKey: "scene-difference", slug: meta.slug };
 const scene = scenes[content.sceneKey];
 const opening = poseOfView(scene.viewpoints[0]);
 const count = content.differences.length;
-const SHOTS = ".verification/T245/live";
+const SHOTS = ".verification/T257/live";
 /** The two differences that carry step 3's fact: the window and the fire. */
 const FACTS = [0, 1];
 
@@ -88,6 +88,13 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
         const arrived = await cameraOf(root);
         expect(arrived.z).toBeLessThan(start.z - 500);
         expect(insideBox(scene.freeAir, arrived)).toBe(true);
+        if (i === 0) {
+          // The window is set in the side wall: the fly ends square on to it, level, with the glass filling the pane.
+          const square = poseOf(scene, clampCamera(scene, OPENING, frameRegion(scene, content.differences[0].region)));
+          expect(square.forward.x).toBeCloseTo(1, 3);
+          for (const axis of ["x", "y", "z"] as const) expect(arrived[axis]).toBeCloseTo(square.position[axis], -1);
+          await page.screenshot({ path: `${SHOTS}/${size}-${theme}-window-square.png` });
+        }
         await list.getByText(content.differences[i].note).scrollIntoViewIfNeeded();
         await page.screenshot({ path: `${SHOTS}/${size}-${theme}-found-${i === 0 ? "window" : "fire"}.png`, fullPage: isMobile });
         await page.getByRole("group", { name: "The two rooms" }).focus();

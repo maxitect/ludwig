@@ -51,11 +51,13 @@ const FINISHES: readonly Finish[] = [
   "fire",
   "flame",
   "snow",
+  "fell",
+  "drift",
   "sky",
   "frost",
 ];
 /** Finishes drawn without crease lines: the lit and the outside surfaces, and the frost. */
-const UNLINED: ReadonlySet<Finish> = new Set(["glow", "wash", "fire", "flame", "snow", "sky", "frost"]);
+const UNLINED: ReadonlySet<Finish> = new Set(["glow", "wash", "fire", "flame", "snow", "fell", "drift", "sky", "frost"]);
 /** The silhouette's width in millimetres: about the house 2 px from the opening view. */
 const OUTLINE = 8;
 /**
@@ -65,7 +67,7 @@ const OUTLINE = 8;
 const OUTLINED = {
   none: [],
   fixed: ["walnut", "ivory", "linen", "wool", "glow"],
-  changed: ["walnut", "ivory", "linen", "wool", "stone", "ash"],
+  changed: ["walnut", "ivory", "linen", "wool", "stone", "ash", "drift"],
 } as const satisfies Record<string, readonly Finish[]>;
 /** The room's cast is a share of the cast colour, as on the Desk. */
 const CAST = 0.45;
@@ -133,7 +135,7 @@ function useFinishes(palette: Palette) {
   const fabric = use(loadMap("fabric"));
   const brick = use(loadMap("brick"));
   const end = useMemo(() => endGrain(long), [long]);
-  const drawn = useMemo(() => ({ rug: rugPattern(palette), frost: frostPattern() }), [palette]);
+  const drawn = useMemo(() => ({ rug: rugPattern(palette), frost: frostPattern(palette) }), [palette]);
   useEffect(() => {
     const anisotropy = gl.capabilities.getMaxAnisotropy();
     if (long.anisotropy === anisotropy) return;
@@ -163,9 +165,11 @@ function useFinishes(palette: Palette) {
       wash: lit(palette.ivory),
       fire: lit(mix(palette.ivory, palette.brick, 0.45)),
       flame: lit(mix(palette.brick, palette.red, 0.45)),
-      snow: lit(mix(palette.sheet, palette.night, 0.45)),
+      snow: lit(mix(palette.sheet, palette.night, 0.1)),
+      fell: lit(mix(palette.sheet, palette.night, 0.32)),
+      drift: lit(mix(palette.sheet, palette.ivory, 0.5)),
       sky: lit(palette.night),
-      frost: settle(new MeshBasicMaterial({ color: palette.sheet, map: drawn.frost, alphaTest: 0.5, side: DoubleSide })),
+      frost: settle(new MeshBasicMaterial({ map: drawn.frost, alphaTest: 0.5, side: DoubleSide })),
     } satisfies Record<Finish, Material | Material[]>;
   }, [long, end, oak, plaster, fabric, brick, drawn, palette]);
   useEffect(() => () => Object.values(materials).flat().forEach((material) => material.dispose()), [materials]);

@@ -1,10 +1,12 @@
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { content } from "../../../content/scene-difference/fixture-box-room";
+import { content as room12 } from "../../../content/scene-difference/room-12-3d";
 import { mulberry32 } from "../_shared/prng";
 import {
   clampCamera,
   dollyToward,
+  easeCamera,
   frameRegion,
   insideBox,
   OPENING,
@@ -133,5 +135,31 @@ describe("the camera", () => {
       expect(rect.x + rect.width).toBeLessThanOrEqual(1);
       expect(rect.width).toBeGreaterThan(projectBox(scene, opening, region)!.width);
     }
+  });
+
+  it("flies square on to a region set in a wall, through free air the whole way, and fills the pane with it", () => {
+    const room = scenes["room-12"];
+    const { region } = room12.differences[0];
+    const target = clampCamera(room, OPENING, frameRegion(room, region));
+    expect(target).toEqual(frameRegion(room, region));
+    for (let u = 0; u <= 1; u += 0.02) {
+      expect(insideBox(room.freeAir, poseOf(room, easeCamera(OPENING, target, u)).position)).toBe(true);
+    }
+    const pose = poseOf(room, target);
+    expect(pose.forward.x).toBeCloseTo(1, 6);
+    const rect = projectBox(room, pose, region)!;
+    expect(rect.x).toBeGreaterThanOrEqual(0);
+    expect(rect.y).toBeGreaterThanOrEqual(0);
+    expect(rect.x + rect.width).toBeLessThanOrEqual(1);
+    expect(rect.y + rect.height).toBeLessThanOrEqual(1);
+    expect(rect.height).toBeGreaterThan(0.8);
+  });
+
+  it("frames a region on the back wall level and square on, standing off no nearer than free air", () => {
+    const room = scenes["room-12"];
+    const { region } = room12.differences.find(({ region }) => region.min.z === -2400 && region.min.y > 1000)!;
+    const pose = poseOf(room, frameRegion(room, region));
+    expect(pose.forward.z).toBeCloseTo(-1, 6);
+    expect(insideBox(room.freeAir, pose.position)).toBe(true);
   });
 });

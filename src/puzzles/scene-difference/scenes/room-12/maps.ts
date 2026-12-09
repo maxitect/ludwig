@@ -106,54 +106,63 @@ export function rugPattern(palette: Palette) {
 
 /**
  * Frost on the inside of the glass, as the morning finds it: a dense crust of ice along the meeting stiles, thinning
- * outward into fern crystals that branch at sixty degrees. Opaque strokes on a clear ground, cut out by its alpha.
+ * outward into fern crystals that branch at sixty degrees. Paper strokes edged in the night's blue, so the ice reads
+ * against the moonlit snow behind it, on a clear ground cut out by its alpha.
  */
-export function frostPattern() {
+export function frostPattern(palette: Palette) {
   const [width, height] = [512, 836];
-  const random = seeded(245);
   return canvasTexture(width, height, (c) => {
-    c.strokeStyle = "rgb(255, 255, 255)";
-    c.fillStyle = "rgb(255, 255, 255)";
     c.lineCap = "round";
+    c.lineJoin = "round";
     const centre = width / 2;
-    const crust = (y: number) => 34 + 18 * Math.abs(Math.sin(y / 23)) + 10 * Math.sin(y / 71);
-    c.beginPath();
-    c.moveTo(centre - crust(0), 0);
-    for (let y = 0; y <= height; y += 6) c.lineTo(centre - crust(y), y);
-    for (let y = height; y >= 0; y -= 6) c.lineTo(centre + crust(y + 40) * 0.9, y);
-    c.closePath();
-    c.fill();
-    const fern = (x: number, y: number, angle: number, length: number, depth: number) => {
-      const tx = x + Math.cos(angle) * length;
-      const ty = y + Math.sin(angle) * length;
-      c.lineWidth = Math.max(1.2, depth * 1.3);
+    const crust = (y: number) => 52 + 9 * Math.abs(Math.sin(y / 11)) + 8 * Math.abs(Math.sin(y / 29 + 1)) + 10 * Math.sin(y / 71);
+    const draw = (colour: Color, edge: number) => {
+      const random = seeded(245);
+      c.strokeStyle = css(colour);
+      c.fillStyle = css(colour);
+      c.lineWidth = edge * 2;
       c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(tx, ty);
-      c.stroke();
-      if (depth <= 0) return;
-      const branches = 3 + Math.floor(random() * 3);
-      for (let i = 1; i <= branches; i++) {
-        const t = i / (branches + 1);
-        const bx = x + (tx - x) * t;
-        const by = y + (ty - y) * t;
-        const reach = length * (0.45 - t * 0.25);
-        fern(bx, by, angle - Math.PI / 3, reach, depth - 1);
-        fern(bx, by, angle + Math.PI / 3, reach, depth - 1);
+      c.moveTo(centre - crust(0), 0);
+      for (let y = 0; y <= height; y += 6) c.lineTo(centre - crust(y), y);
+      for (let y = height; y >= 0; y -= 6) c.lineTo(centre + crust(y + 40) * 0.9, y);
+      c.closePath();
+      c.fill();
+      if (edge) c.stroke();
+      const fern = (x: number, y: number, angle: number, length: number, depth: number) => {
+        const tx = x + Math.cos(angle) * length;
+        const ty = y + Math.sin(angle) * length;
+        c.lineWidth = 1.5 + depth * 1.5 + edge * 2;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(tx, ty);
+        c.stroke();
+        if (depth <= 0) return;
+        const branches = 2 + Math.floor(random() * 2);
+        for (let i = 1; i <= branches; i++) {
+          const t = i / (branches + 1);
+          const bx = x + (tx - x) * t;
+          const by = y + (ty - y) * t;
+          const reach = length * (0.45 - t * 0.25);
+          fern(bx, by, angle - Math.PI / 3, reach, depth - 1);
+          fern(bx, by, angle + Math.PI / 3, reach, depth - 1);
+        }
+      };
+      for (let y = 40; y < height; y += 70 + random() * 50) {
+        for (const side of [-1, 1]) {
+          const length = (120 + random() * 90) * (1 - (y / height) * 0.3);
+          const angle = side < 0 ? Math.PI + (random() - 0.6) * 0.7 : (random() - 0.4) * 0.7;
+          fern(centre + side * (crust(y) - 6), y, angle, length, 2);
+        }
+      }
+      for (let i = 0; i < 120; i++) {
+        const spread = Math.pow(random(), 2.2) * (width / 2 - crust(0));
+        const x = centre + (random() < 0.5 ? -1 : 1) * (crust(0) + spread);
+        const y = random() * height;
+        const size = 2 + random() * 3;
+        c.fillRect(x - edge, y - edge, size + edge * 2, size + edge * 2);
       }
     };
-    for (let y = 30; y < height; y += 34 + random() * 30) {
-      for (const side of [-1, 1]) {
-        const length = (150 + random() * 90) * (1 - (y / height) * 0.35);
-        const angle = side < 0 ? Math.PI + (random() - 0.6) * 0.7 : (random() - 0.4) * 0.7;
-        fern(centre + side * (crust(y) - 6), y, angle, length, 2);
-      }
-    }
-    for (let i = 0; i < 260; i++) {
-      const spread = Math.pow(random(), 2.2) * (width / 2);
-      const x = centre + (random() < 0.5 ? -1 : 1) * (crust(0) + spread);
-      const y = random() * height;
-      c.fillRect(x, y, 2 + random() * 3, 2 + random() * 3);
-    }
+    draw(palette.night, 1);
+    draw(palette.sheet, 0);
   });
 }

@@ -81,9 +81,9 @@ export function PileTab({ palette, label, position, onPress }: { palette: Palett
 const CASEBOOK_SCALE = 0.25;
 
 /** The Casebook: a closed book in `blood` with its name on a paper label. */
-export function Casebook({ palette, label, position, onPress }: { palette: Palette; label?: CanvasTexture; position: At; onPress: (event: ThreeEvent<MouseEvent>) => void }) {
+export function Casebook({ palette, label, position, onPress, visible = true }: { palette: Palette; label?: CanvasTexture; position: At; onPress: (event: ThreeEvent<MouseEvent>) => void; visible?: boolean }) {
   return (
-    <group onClick={onPress}>
+    <group onClick={onPress} visible={visible}>
       <Scaled by={CASEBOOK_SCALE} position={position}>
         <Book
           palette={palette}

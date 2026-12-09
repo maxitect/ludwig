@@ -60,7 +60,7 @@ export const content = {
     {
       sentence:
         "The window was frozen shut under unbroken snow, and the fire in Room 12 burned all night.",
-      source: { typeKey: "spot-difference", slug: "room-12" },
+      source: { typeKey: "scene-difference", slug: "room-12-3d" },
       eliminates: ["By the window, from the balcony", "Down the chimney"],
     },
     {

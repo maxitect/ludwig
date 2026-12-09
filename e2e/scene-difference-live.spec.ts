@@ -221,6 +221,51 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     expect(await cameraOf(root)).toEqual(arrived);
   });
 
+  for (const theme of ["paper", "ink"] as const) {
+    test(`the button takes the camera from the window back to the whole room; with reduced motion it cuts (${theme})`, async ({
+      page,
+      isMobile,
+    }) => {
+      if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+      await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+      const root = await openLive(page);
+      const start = await cameraOf(root);
+      const back = page.getByRole("button", { name: "Back to the whole room" });
+      await expect(back).toBeVisible();
+      await tapAt(page, page.getByRole("img", { name: "Room two" }), centreOf(0), isMobile);
+      await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
+      const list = page.getByRole("list", { name: "Found differences" });
+      await list.getByRole("button", { name: "Difference 1" }).click();
+      await expect.poll(async () => (await cameraOf(root)).z).toBeLessThan(start.z - 500);
+      await page.waitForTimeout(800);
+      const atWindow = await cameraOf(root);
+      const { width } = page.viewportSize()!;
+      await back.evaluate((node) => node.scrollIntoView({ block: "center" }));
+      await page.screenshot({ path: `.verification/T246/back-${width}-${theme}.png` });
+
+      for (const name of ["Room one", "Room two"]) {
+        const pane = (await page.getByRole("img", { name }).boundingBox())!;
+        const button = (await back.boundingBox())!;
+        expect(button.y + button.height <= pane.y || button.y >= pane.y + pane.height).toBe(true);
+      }
+      await back.click();
+      await expect(root.getByRole("status")).toHaveText("Back to the whole room.");
+      await expect.poll(() => cameraOf(root), { timeout: 3000 }).toEqual(start);
+
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.reload();
+      await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+      await hydrated(list.getByRole("button", { name: "Difference 1" }));
+      await list.getByRole("button", { name: "Difference 1" }).click();
+      await page.waitForTimeout(60);
+      expect(await cameraOf(root)).toEqual(atWindow);
+      await back.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(60);
+      expect(await cameraOf(root)).toEqual(start);
+    });
+  }
+
   test("a pinch zooms and a one-finger drag at the opening zoom leaves the page to scroll", async ({ page, isMobile }) => {
     test.skip(!isMobile, "touch only");
     const root = await openLive(page);

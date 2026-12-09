@@ -64,3 +64,5 @@ The last part of the user's request of 2026-12-03 (see T236): if the 3D Room 12 
   - _Verify (deploy):_ `trail-preview` with step 3 open: solve it live and with WebGL disabled; the Desk's case file ticks it.
 - [ ] **AC6**: Gates pass.
   - _Verify (cli):_ `pnpm ticket:gates` prints `GATES PASS`.
+- [ ] **AC7**: While playing in live mode, a visible "Back to the whole room" button (design tokens, square, keyboard reachable) takes the camera from a framed difference back to the opening pose and orbit target: a flight, or a cut under reduced motion, through the camera limits. It shows on desktop and phone in both themes and covers neither a pane nor the notes. Added at the user's request, 2026-12-09.
+  - _Verify (browser + unit):_ `@visual` spec in `scene-difference-live.spec.ts` (fly to the window, press it, the camera equals the opening pose; again by keyboard with reduced motion), stills at 1440 and 390 in Paper and Ink; `derive.test.ts` for the way back.

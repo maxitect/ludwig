@@ -181,15 +181,6 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
       /^src\/lib\/(actions|data)\/scene-difference\.ts$/,
       /^src\/components\/(three|desk\/desk-scene\/(context-guard|lazy-scene)\.tsx)/,
       /^content\/scene-difference\//,
-    ],
-  ],
-  [
-    // Runs only where step 3 is released: run the gate with `TRAIL_AIR_DATE` in the past.
-    "scene-difference-room-12-live.spec.ts",
-    [
-      /^src\/puzzles\/scene-difference\//,
-      /^src\/components\/three\//,
-      /^content\/scene-difference\/room-12-3d\.ts$/,
       /^public\/textures\//,
     ],
   ],

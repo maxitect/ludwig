@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PAGE_PX } from "@/config/casebook";
@@ -41,7 +41,7 @@ const EDGE = 0.14;
  */
 export function BookStage({ pages }: { pages: { key: string; title: string; node: ReactNode }[] }) {
   const stage = useBookStage();
-  const { route, setKeys, view, stop, turning, quads, canvas, motionRef, wakeRef, go, grab } = stage;
+  const { route, setKeys, view, stop, turning, quads, canvas, motionRef, wakeRef, go, grab, lift, leave } = stage;
   const region = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<CSSProperties | null>(null);
   const keys = pages.map(({ key }) => key).join(" ");
@@ -68,10 +68,13 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
     if (!turning) toFocus(document.activeElement);
   }, [turning, stop, toFocus]);
 
-  useLayoutEffect(() => {
-    const node = region.current;
-    const parent = node?.offsetParent;
-    if (!node || !canvas || !parent || !open) {
+  /**
+   * The region over the canvas, placed from a `ResizeObserver` (its first call comes after layout), never in the
+   * commit: the route's commit is in the pick-up's first frames, and reading boxes there forced a layout (T250).
+   */
+  useEffect(() => {
+    const parent = region.current?.closest<HTMLElement>("main[data-stage]");
+    if (!canvas || !parent || !open) {
       setBox(null);
       return;
     }
@@ -79,7 +82,6 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
       const [c, p] = [canvas.getBoundingClientRect(), parent.getBoundingClientRect()];
       setBox({ left: c.left - p.left, top: c.top - p.top, width: c.width, height: c.height });
     };
-    place();
     const observer = new ResizeObserver(place);
     observer.observe(canvas);
     observer.observe(parent);
@@ -179,7 +181,8 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
       data-book-stop={held ? stop : undefined}
       data-book-turning={held ? turning : undefined}
       data-book-leaf={held ? stage.leafTurning : undefined}
-      data-book-painted={held ? stage.painted : undefined}
+      data-book-painted={view ? stage.painted : undefined}
+      data-book-lift={lift ?? undefined}
       role={open ? "region" : undefined}
       aria-label={open ? "The Casebook" : undefined}
       aria-describedby={held ? "casebook-keys" : undefined}
@@ -220,6 +223,15 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
           <p id="casebook-keys" className="sr-only">
             The arrow keys and Page Up and Page Down turn the pages. Showing {label}, {stop + 1} of {stops}.
           </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] pointer-coarse:h-11 pointer-coarse:min-w-11"
+            disabled={turning}
+            onClick={leave}
+          >
+            Put down
+          </Button>
           <div className="absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2">
             <Button variant="secondary" size="sm" className="pointer-coarse:h-11 pointer-coarse:min-w-11" disabled={stop === 0 || turning} onClick={() => go(stop - 1)}>
               <ChevronLeft aria-hidden="true" />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DeskSeason } from "@/config/season";
@@ -12,7 +12,7 @@ import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
-import { BLANK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
+import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
@@ -54,7 +54,8 @@ function placeWords(drawer: Desk["drawers"][number]) {
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const inShape = useDeskShape() === "portrait";
-  const casebook = useStageRouteOf() === "casebook";
+  /** Deferred: the route's commit, in the pick-up's first frames, does not re-render the hero; it follows in a later render (T250). */
+  const casebook = useDeferredValue(useStageRouteOf()) === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
@@ -386,6 +387,22 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
               <DrawerList drawers={desk.drawers} state={drawers} onPress={press} onRead={read} register={register} onFocusPlace={focusPlace} />
             </nav>
           )}
+          <nav aria-label="Beside the plan chest" className="paper-sheet p-3">
+            <Link
+              href="/casebook"
+              prefetch={false}
+              className={listLinkClass}
+              ref={(node) => {
+                if (node) links.current.set(CASEBOOK, node);
+                else links.current.delete(CASEBOOK);
+              }}
+              onFocus={() => {
+                if (live) toBoard();
+              }}
+            >
+              The Casebook
+            </Link>
+          </nav>
           {desk.trail && (
             <nav aria-label="At the easel's foot" className="paper-sheet p-3">
               <Link
@@ -429,7 +446,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onTakeFind={takeFind}
                 onOpenFind={follow}
                 clear={clear}
-                casebook={casebook}
+                book={inShape}
                 ready={ready}
               />
             </SceneBoundary>

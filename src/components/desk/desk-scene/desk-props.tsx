@@ -15,7 +15,7 @@ import {
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Kit, Part } from "@/components/three/desk-model";
 import type { Palette } from "@/components/three/palette";
-import { Book, Inked, paperRamp, Scaled, useDisposeAll } from "@/components/three/props";
+import { Inked, paperRamp, useDisposeAll } from "@/components/three/props";
 import { Block } from "@/components/three/solid";
 import { Tied } from "@/components/three/tied";
 import { AXIS, grainUV } from "@/components/three/wood";
@@ -74,24 +74,6 @@ export function PileTab({ palette, label, position, onPress }: { palette: Palett
     <group position={position} onClick={onPress}>
       <Inked geometry={geometry} colour={palette.sheetShade} line={palette.line} outline="edges" />
       {label && <Printed texture={label} size={[TAB.width - 0.02, TAB.out - 0.008]} position={[0, TAB.thickness + 0.0003, TAB.out / 2 - 0.002]} />}
-    </group>
-  );
-}
-
-const CASEBOOK_SCALE = 0.25;
-
-/** The Casebook: a closed book in `blood` with its name on a paper label. */
-export function Casebook({ palette, label, position, onPress, visible = true }: { palette: Palette; label?: CanvasTexture; position: At; onPress: (event: ThreeEvent<MouseEvent>) => void; visible?: boolean }) {
-  return (
-    <group onClick={onPress} visible={visible}>
-      <Scaled by={CASEBOOK_SCALE} position={position}>
-        <Book
-          palette={palette}
-          cover={palette.blood}
-          position={[0, 0, 0]}
-          label={label && <Printed texture={label} size={[0.52, 0.19]} position={[0, 0, 0]} />}
-        />
-      </Scaled>
     </group>
   );
 }

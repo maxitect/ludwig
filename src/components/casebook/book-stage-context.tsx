@@ -191,9 +191,8 @@ export function BookStageProvider({ children }: { children: ReactNode }) {
 
   const leave = useCallback(() => {
     if (fromDesk.current) router.back();
-    else router.push("/");
+    else router.push("/", { scroll: false });
   }, [router]);
-
   /** Rests the book at a page and names it in the URL, replacing the entry so back still leaves the Casebook. */
   const rest = useCallback(
     (page: number) => {

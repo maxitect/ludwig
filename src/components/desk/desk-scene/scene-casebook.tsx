@@ -143,7 +143,8 @@ function usePageTextures(palette: Palette, scale: number) {
 
   const paint = useCallback(async () => {
     if (!view) return;
-    const pixels = Math.min(3, Math.max(1, scale * window.devicePixelRatio));
+    /** At the page's size on screen, so the texture is drawn 1:1, as sharp as the DOM it stands in for. */
+    const pixels = Math.min(3, scale * window.devicePixelRatio);
     const made = new Map<number, CanvasTexture>();
     for (const index of paintedAround(view, stop, keys.length)) {
       const node = pagesRef.current[index];
@@ -289,7 +290,19 @@ export function SceneCasebook({
     return geometry;
   }, []);
   const headband = useMemo(() => drawHeadband(palette), [palette]);
-  useEffect(() => () => [leaf.front, leaf.back, leaf.edge, spine, spineEnds, headband].forEach((g) => g.dispose()), [leaf, spine, spineEnds, headband]);
+  /**
+   * The printed surfaces under the DOM pages at rest: bare paper in the painted pages' own paper colour, so the frame
+   * the DOM takes over in shows the same paper the textures did (with them hidden, the block's creases showed through).
+   */
+  const blank = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 4;
+    const c = canvas.getContext("2d")!;
+    c.fillStyle = palette.sheet.getStyle();
+    c.fillRect(0, 0, 4, 4);
+    return textureOf(canvas);
+  }, [palette]);
+  useEffect(() => () => [leaf.front, leaf.back, leaf.edge, spine, spineEnds, headband, blank].forEach((g) => g.dispose()), [leaf, spine, spineEnds, headband, blank]);
 
   /** The pick-up's clock: where it is (ms, 0 at rest, `PICK_UP.end` open in hand), which way it runs, and its last frame. */
   const clock = useRef({ t: casebook ? PICK_UP.end : 0, dir: 0, last: 0 });
@@ -300,8 +313,12 @@ export function SceneCasebook({
   const [scale, setScale] = useState(1);
   const [kind, setKind] = useState<"no" | "slide" | "leaf">("no");
   const [spread, setSpread] = useState(spreadOf(view, stage.stop));
-  /** The leaf is drawn once, lying under the recto's DOM page, so its material and shadow pass compile before the first turn. */
-  const [warm, setWarm] = useState(true);
+  /**
+   * Whether the leaf has been drawn once, so its material and shadow pass compile before the first turn: lying on the
+   * recto, writing no colour or depth, on the frame the opening ends (a direct visit: once the pages are painted).
+   */
+  const warmed = useRef(false);
+  const leafGroup = useRef<Group>(null);
   const textures = usePageTextures(palette, scale);
   const lastAngle = useRef(-1);
   const hullZoom = useRef(0);
@@ -351,7 +368,7 @@ export function SceneCasebook({
     invalidate();
   }, [route, reduce, shown, painted, invalidate]);
 
-  useEffect(() => invalidate(), [textures, warm, kind, shown, open, invalidate]);
+  useEffect(() => invalidate(), [textures, kind, shown, open, invalidate]);
 
   useEffect(() => {
     const found: DirectionalLight[] = [];
@@ -364,8 +381,7 @@ export function SceneCasebook({
 
   /** The DOM pages lie on the spread: only once the book is open in hand, on the frame after its opening's last. */
   const placed = casebook && open === 1 && stage.quads !== null;
-  /** The warm-up frame draws the leaf and both printed surfaces once, in bare paper under the DOM pages. */
-  const warming = warm && painted && kind === "no" && placed;
+  const recto = textures.get(2 * (view === "desk" ? stage.stop : Math.floor(stage.stop / 2)) + 1);
 
   useFrame((state) => {
     const camera = state.camera as PerspectiveCamera;
@@ -405,20 +421,22 @@ export function SceneCasebook({
     const centre = moving ? lerp(centreOf(view, m.from), centreOf(view, m.to), k) : lerp(CLOSED_MIDDLE, centreOf(view, m.from), opening);
     const nextKind = turn ? turn.kind : "no";
     if (nextKind !== kind) setKind(nextKind);
+    const warming = !warmed.current && inHand && !moving && kind === "no" && recto !== undefined;
     if (turn?.kind === "leaf") {
       if (turn.spread !== spread) setSpread(turn.spread);
       poseLeaf(leaf, lerp(turn.p[0], turn.p[1], k), m.bend, m.corner);
     } else if (warming) {
       poseLeaf(leaf, 0, 0, 0);
+      warmed.current = true;
     }
+    if (leafGroup.current) leafGroup.current.visible = kind === "leaf" || warming;
     if (moving && !m.dragging && m.q >= 1) {
       const to = m.to;
       m.from = to;
       m.q = 0;
       settle(to);
     }
-    if (moving) invalidate();
-    if (warming && !moving) window.requestAnimationFrame(() => setWarm(false));
+    if (moving || warming) invalidate();
 
     const step = Math.round(opening * 12) / 12;
     if (step !== open) setOpen(step);
@@ -448,6 +466,15 @@ export function SceneCasebook({
         lastQuads.current = "";
         setQuads(null);
       }
+      /** At rest, the pages are painted at the size they will be held at, so the opening's print matches the DOM's. */
+      if (c.t === 0) {
+        const across = RECTO_MIDDLE - centreOf(view, m.from);
+        const top = scratch.v.set(across, BOOK.height / 2, SIDES.right.top).applyQuaternion(scratch.heldQ).add(scratch.held).project(camera);
+        const [x, y] = [top.x, top.y];
+        const foot = scratch.v.set(across, -BOOK.height / 2, SIDES.right.top).applyQuaternion(scratch.heldQ).add(scratch.held).project(camera);
+        const held = Math.round((Math.hypot(((foot.x - x) / 2) * state.size.width, ((foot.y - y) / 2) * state.size.height) / PAGE_PX.height) * 100) / 100;
+        if (held !== scale) setScale(held);
+      }
       return;
     }
     if (inHand && !moving && stepped === zoom && shown) {
@@ -469,7 +496,7 @@ export function SceneCasebook({
         lastQuads.current = key;
         setQuads(quads);
         const [a, b] = [quads.right[0], quads.right[3]];
-        setScale(Math.hypot(b[0] - a[0], b[1] - a[1]) / PAGE_PX.height);
+        setScale(Math.round((Math.hypot(b[0] - a[0], b[1] - a[1]) / PAGE_PX.height) * 100) / 100);
       }
     }
   });
@@ -479,13 +506,12 @@ export function SceneCasebook({
   const statics: PageTextures =
     kind === "leaf"
       ? { left: textures.get(leafFaces.left), right: textures.get(leafFaces.right) }
-      : warming
-        ? { left: unprinted(), right: unprinted() }
-        : kind === "no" && placed
-          ? {}
-          : { left: textures.get(2 * at), right: textures.get(2 * at + 1) };
-  const leafOn = kind === "leaf" || warming;
-  const leafMaps = kind === "leaf" ? { front: textures.get(leafFaces.front), back: textures.get(leafFaces.back) } : { front: undefined, back: undefined };
+      : kind === "no" && placed
+        ? { left: blank, right: blank }
+        : { left: textures.get(2 * at), right: textures.get(2 * at + 1) };
+  /** Out of a turn the leaf is drawn only for its warm-up, writing no colour or depth, so it changes nothing seen. */
+  const leafMaps = kind === "leaf" ? { front: textures.get(leafFaces.front), back: textures.get(leafFaces.back) } : { front: recto, back: undefined };
+  const seen = kind === "leaf";
 
   return (
     <group
@@ -511,14 +537,14 @@ export function SceneCasebook({
             pages={statics}
             cast
           />
-          <group visible={leafOn}>
+          <group ref={leafGroup} visible={false}>
             <mesh geometry={leaf.front} castShadow>
-              <meshToonMaterial map={leafMaps.front ?? unprinted()} gradientMap={paperRamp()} side={FrontSide} />
+              <meshToonMaterial map={leafMaps.front ?? unprinted()} gradientMap={paperRamp()} side={FrontSide} colorWrite={seen} depthWrite={seen} />
             </mesh>
             <mesh geometry={leaf.back} castShadow>
-              <meshToonMaterial map={leafMaps.back ?? unprinted()} gradientMap={paperRamp()} side={BackSide} />
+              <meshToonMaterial map={leafMaps.back ?? unprinted()} gradientMap={paperRamp()} side={BackSide} colorWrite={seen} depthWrite={seen} />
             </mesh>
-            <lineSegments geometry={leaf.edge}>
+            <lineSegments geometry={leaf.edge} visible={seen}>
               <lineBasicMaterial color={palette.line} />
             </lineSegments>
           </group>

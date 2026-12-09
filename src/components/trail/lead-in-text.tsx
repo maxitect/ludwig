@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTouch } from "@/puzzles/_shared/puzzle-keyboard";
 
-/** A lead-in's text. On touch it is a button that folds to one line once play starts, and a tap unfolds it. A press on a link leaves it be: folding moves the header under the finger, and the link's click would miss. */
+/** A lead-in's text. On touch it is a button that folds to one line once play starts, and a tap unfolds it. It folds once a tap is over, never under the finger: folding moves the page, and a board that reads the tap's point, or a link's click, would miss. */
 export function LeadInText({ children }: { children: string }) {
   const touch = useTouch();
   const [folded, setFolded] = useState(false);
@@ -19,10 +19,10 @@ export function LeadInText({ children }: { children: string }) {
       }
     };
     document.addEventListener("input", fold);
-    document.addEventListener("pointerdown", fold);
+    document.addEventListener("click", fold);
     return () => {
       document.removeEventListener("input", fold);
-      document.removeEventListener("pointerdown", fold);
+      document.removeEventListener("click", fold);
     };
   }, [touch, folded]);
 

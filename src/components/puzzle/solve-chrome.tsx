@@ -53,6 +53,7 @@ import type { RungProblem } from "@/puzzles/word-ladder/schema";
 import { getSolver, ownsCheckButton, ownsTouchControls } from "@/puzzles/solvers";
 import type { SolverProps } from "@/puzzles/solver-types";
 import { formatDuration } from "@/utils/format-duration";
+import { useHydrated } from "@/utils/use-hydrated";
 import {
   clearProgress,
   completeProgress,
@@ -159,8 +160,6 @@ function EpilogueLines({ lines, shown }: { lines: string[]; shown: boolean }) {
   );
 }
 
-const neverChanges = () => () => {};
-
 function SolveBoard({
   puzzleId,
   typeKey,
@@ -193,11 +192,7 @@ function SolveBoard({
   const [awaitingEpilogue, setAwaitingEpilogue] = useState(false);
   // The epilogue is asked for once, and never after a solve here.
   const epilogueSettled = useRef(false);
-  const hydrated = useSyncExternalStore(
-    neverChanges,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const [rungProblems, setRungProblems] = useState<RungProblem[]>();
   const [wrongParts, setWrongParts] = useState<WrongPart[]>();
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -517,7 +512,7 @@ function SolveBoard({
           {!ownsTouchControls.has(typeKey) && (
             <div className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden">
               {!ownsCheckButton.has(typeKey) && (
-                <Button onClick={check} disabled={pending || solved}>
+                <Button onClick={check} disabled={!hydrated || pending || solved}>
                   Check
                 </Button>
               )}
@@ -541,7 +536,7 @@ function SolveBoard({
           )}
         >
           {!ownsCheckButton.has(typeKey) && (
-            <Button onClick={check} disabled={pending || solved}>
+            <Button onClick={check} disabled={!hydrated || pending || solved}>
               Check
             </Button>
           )}

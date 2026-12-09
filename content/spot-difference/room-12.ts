@@ -9,8 +9,6 @@ export const meta = {
   sourceNote:
     "Altered from Daniel Marot's engraving (public domain, Metropolitan Museum of Art). The changes are original to Ludwig.",
   publishedAt: stepPublishedAt(3),
-  volume: "the-snowed-in-case",
-  volumePosition: 3,
 } satisfies ContentMeta;
 
 export const content = {

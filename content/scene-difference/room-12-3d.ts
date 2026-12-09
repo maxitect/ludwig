@@ -7,6 +7,8 @@ export const meta = {
   title: "Room 12 in 3D",
   difficulty: 2,
   publishedAt: stepPublishedAt(3),
+  volume: "the-snowed-in-case",
+  volumePosition: 3,
   reviewNote:
     "Room 12 modelled in the manner of Frank Lloyd Wright (T245). The window and the fire carry step 3's fact, so the puzzle opens with step 3 and never before. The other five changes are ordinary.",
 } satisfies ContentMeta;

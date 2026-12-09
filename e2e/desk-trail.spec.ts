@@ -7,7 +7,7 @@ import { signUp, uniqueEmail } from "./helpers/auth";
 const STEPS = [
   { slug: "the-guest-register", title: "The Guest Register" },
   { slug: "the-note-under-the-door", title: "The Note Under the Door" },
-  { slug: "room-12", title: "Room 12" },
+  { slug: "room-12-3d", title: "Room 12 in 3D" },
   { slug: "the-hall-clock", title: "The Hall Clock" },
   { slug: "the-lounge-game", title: "The Lounge Game" },
   { slug: "the-night-rota", title: "The Night Rota" },

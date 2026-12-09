@@ -209,7 +209,7 @@ test.describe("the test room on a throttled phone", () => {
       return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "none";
     });
     test.skip(/swiftshader|llvmpipe|software|none/i.test(renderer), `needs a hardware GPU, got ${renderer}`);
-    const root = await openLive(page);
+    await openLive(page);
     const one = page.getByRole("img", { name: "Room one" });
     const box = (await one.boundingBox())!;
     const post = centreOf(1);

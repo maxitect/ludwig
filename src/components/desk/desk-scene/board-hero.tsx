@@ -13,6 +13,7 @@ import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { BLANK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
+import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
 
@@ -53,6 +54,7 @@ function placeWords(drawer: Desk["drawers"][number]) {
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
   const inShape = useDeskShape() === "portrait";
+  const casebook = useStageRouteOf() === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
@@ -69,7 +71,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   /** The find in the hand: a reducer, so putting it back can run in the effects that put the board card back. */
   const [found, setFound] = useReducer((_: string | null, key: string | null) => key, null);
   const showScene = Scene !== null && !reduceMotion && !failed;
-  const live = showScene && ready;
+  const live = showScene && ready && !casebook;
   const group = desk.piles[board.group];
   const pages = group ? pagesOf(group.sheets.length) : 1;
   const held = group && board.held !== null ? group.sheets[board.held] : null;
@@ -162,10 +164,10 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     [live, putBack, drawers.view],
   );
 
-  /** Turned to landscape, the desk takes over: the held card goes back and the camera returns to the board. */
+  /** Turned to landscape the desk takes over, and on `/casebook` the book is in hand: the held card goes back and the camera returns to the board. */
   useEffect(() => {
-    if (!inShape) toBoard();
-  }, [inShape, toBoard]);
+    if (!inShape || casebook) toBoard();
+  }, [inShape, casebook, toBoard]);
   const show = useCallback(
     (to: number) => {
       dropEntry();
@@ -254,6 +256,8 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   return (
     <section
       aria-labelledby="board-hero-title"
+      aria-hidden={casebook || undefined}
+      inert={casebook}
       className="hidden board:block"
       data-desk-failed={failed ?? undefined}
     >
@@ -274,7 +278,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
       )}
       <div
         ref={hero}
-        data-board-scene={live ? "webgl" : "static"}
+        data-board-scene={showScene && ready ? "webgl" : "static"}
         data-group={group?.key}
         data-held={found ?? board.held ?? undefined}
         data-view={drawers.view}
@@ -300,7 +304,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           ref={lists}
           className={cn(
             "flex h-full flex-col gap-4 overflow-y-auto p-4 pt-14",
-            live && "pointer-events-none opacity-0",
+            (live || casebook) && "pointer-events-none opacity-0",
           )}
           onFocus={(event) => {
             setFocused(true);
@@ -425,6 +429,8 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
                 onTakeFind={takeFind}
                 onOpenFind={follow}
                 clear={clear}
+                casebook={casebook}
+                ready={ready}
               />
             </SceneBoundary>
           </div>

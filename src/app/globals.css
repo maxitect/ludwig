@@ -66,6 +66,15 @@
   }
 }
 
+/* Either scene (the desk or the drawing board) shows, so the Casebook's pages are laid out as the pages of the book in it (T249). */
+@custom-variant book {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-reduce-motion]):not(:has([data-desk-failed])) *) {
+      @slot;
+    }
+  }
+}
+
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     @slot;

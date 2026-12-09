@@ -1,5 +1,6 @@
 "use client";
 
+import { HeldCasebook } from "./held-casebook";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
@@ -595,8 +596,14 @@ export default function BoardCanvas({
   clear,
   onReady,
   onFailed,
+  casebook,
+  ready,
   ...handlers
 }: SceneHandlers & {
+  /** Whether the hero shows the canvas yet: the book's pages are laid on it only once it does. */
+  ready: boolean;
+  /** On `/casebook`: the book is held open in front of the camera, one page in frame (T249). */
+  casebook: boolean;
   desk: Desk;
   season: DeskSeason;
   board: BoardState;
@@ -627,6 +634,7 @@ export default function BoardCanvas({
       <FrontalRig shot={shot} duration={LOOK_MS} clear={clear} holdZoom>
         <ShadowGate>
           <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} />
+          {casebook && <HeldCasebook palette={palette} view="easel" shown={ready} />}
         </ShadowGate>
       </FrontalRig>
     </Canvas>

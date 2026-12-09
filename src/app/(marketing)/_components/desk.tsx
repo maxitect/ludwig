@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GridPaper, Walker } from "@/components/brand";
+import { Walker } from "@/components/brand";
 import {
   Card,
   CardContent,
@@ -46,25 +46,34 @@ const puzzleHref = (puzzle: { typeKey: string; slug: string }) =>
   `/puzzles/${puzzle.typeKey}/${puzzle.slug}`;
 
 /**
- * A stale session cookie lands here through the proxy rewrite, so it shows the landing instead of redirecting back.
- * Checks the session row as `getDesk` does, so a revoked session inside the cookie cache also gets the landing.
+ * The Desk's 3D hero, in the layout the Desk and the Casebook share so its canvas lives through `/` and `/casebook`.
+ * Checks the session row as `getDesk` does; a stale or revoked session renders no stage.
  */
-export async function Desk() {
-  if (!(await getCurrentUser({ disableCookieCache: true }))) {
-    return <TitleSequence />;
-  }
+export async function DeskStage() {
+  if (!(await getCurrentUser({ disableCookieCache: true }))) return null;
   const desk = await getDesk();
   const layout = deskLayout(desk);
   const season = deskSeason(londonDate(new Date()), env.DESK_SEASON, env.VERCEL_ENV);
 
   return (
-    <DeskFrame>
-      <div className="group/desk relative scene:-mt-12 board:-mt-12">
-        <DeskTitle name={desk.name} />
-        <DeskHero desk={layout} season={season} />
-        <BoardHero desk={layout} season={season} />
-      </div>
-      <DrawerPreviews drawers={desk.drawers} />
+    <div className="group/desk relative scene:-mt-12 board:-mt-12 group-data-[stage=casebook]/stage:hidden group-data-[stage=casebook]/stage:book:block">
+      <DeskTitle name={desk.name} />
+      <DeskHero desk={layout} season={season} />
+      <BoardHero desk={layout} season={season} />
+      <ScenePreviews desk={desk} />
+    </div>
+  );
+}
+
+/** A stale session cookie lands here through the proxy rewrite, so it shows the landing instead of redirecting back. */
+export async function Desk() {
+  if (!(await getCurrentUser({ disableCookieCache: true }))) {
+    return <TitleSequence as="div" />;
+  }
+  const desk = await getDesk();
+
+  return (
+    <>
       <ContinueShelf continuing={desk.continuing} />
       <FavouritesShelf favourites={desk.favourites} />
       <TodayShelf today={desk.today} />
@@ -72,17 +81,7 @@ export async function Desk() {
       <RecommendedShelf recommended={desk.recommended} />
       <DrawersShelf drawers={desk.drawers} />
       <TrailCard />
-    </DeskFrame>
-  );
-}
-
-export function DeskFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <GridPaper className="flex-1 overflow-x-clip">
-      <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
-        {children}
-      </main>
-    </GridPaper>
+    </>
   );
 }
 
@@ -97,7 +96,7 @@ export function DeskFrame({ children }: { children: React.ReactNode }) {
  */
 function DeskTitle({ name }: { name: string }) {
   return (
-    <hgroup className="flex flex-col gap-1 scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:absolute board:top-3 board:left-[max(1rem,env(safe-area-inset-left))] board:z-10 board:w-max board:cursor-text board:transition-opacity board:duration-300 board:group-has-[[data-chest]]/desk:pointer-events-none board:group-has-[[data-chest]]/desk:opacity-0">
+    <hgroup className="flex flex-col gap-1 group-data-[stage=casebook]/stage:hidden scene:absolute scene:top-[clamp(1rem,2.6svh,2rem)] scene:left-1/2 scene:z-10 scene:w-max scene:-translate-x-1/2 scene:cursor-text scene:items-center scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:absolute board:top-3 board:left-[max(1rem,env(safe-area-inset-left))] board:z-10 board:w-max board:cursor-text board:transition-opacity board:duration-300 board:group-has-[[data-chest]]/desk:pointer-events-none board:group-has-[[data-chest]]/desk:opacity-0">
       <h1 className="font-display text-5xl font-bold tracking-[0.04em] uppercase scene:text-[clamp(1.25rem,min(2.6vw,5.5svh),3rem)] scene:tracking-[0.12em] board:text-base board:leading-7 board:tracking-[0.12em]">
         Your Desk
       </h1>
@@ -332,13 +331,23 @@ function DrawersShelf({ drawers }: { drawers: DeskData["drawers"] }) {
   );
 }
 
-/** The loose sheets in the open drawers, rendered for the 3D desk to rasterise (`data-preview`); never displayed. */
-function DrawerPreviews({ drawers }: { drawers: DeskData["drawers"] }) {
-  const sheets = drawers.flatMap((drawer) => (drawer.locked ? [] : drawer.sheets));
-  if (sheets.length === 0) return null;
+/**
+ * Every sheet the scenes draw (the piles' and the open drawers' loose sheets), rendered for them to rasterise
+ * (`data-preview`); never displayed. In the stage, so `/casebook` (which has no shelves) draws the same desk.
+ */
+function ScenePreviews({ desk }: { desk: DeskData }) {
+  const sheets = [
+    ...desk.continuing.map(({ puzzle }) => puzzle),
+    ...desk.today,
+    ...desk.week,
+    ...desk.recommended.picks,
+    ...desk.drawers.flatMap((drawer) => (drawer.locked ? [] : drawer.sheets)),
+  ];
+  const unique = [...new Map(sheets.map((sheet) => [sheet.id, sheet])).values()];
+  if (unique.length === 0) return null;
   return (
     <div hidden>
-      {sheets.map((sheet) => (
+      {unique.map((sheet) => (
         <PuzzleThumbnail key={sheet.id} typeKey={sheet.typeKey} puzzleId={sheet.id} />
       ))}
     </div>

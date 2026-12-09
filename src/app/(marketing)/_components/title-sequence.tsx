@@ -95,9 +95,10 @@ function WallPieceGlyph({
   );
 }
 
-export function TitleSequence() {
+/** `as="div"` where the landing stands inside a page that already has its `main` (the Desk's stage, for a stale session). */
+export function TitleSequence({ as: Root = "main" }: { as?: "main" | "div" }) {
   return (
-    <main className="title-sequence">
+    <Root className="title-sequence">
       <ScrollFallback />
       <div className="seq-track">
         <div className="seq-stage">
@@ -190,6 +191,6 @@ export function TitleSequence() {
         </div>
       </section>
       <TrailCard className="mx-auto my-12 w-[calc(100%-2rem)]" />
-    </main>
+    </Root>
   );
 }

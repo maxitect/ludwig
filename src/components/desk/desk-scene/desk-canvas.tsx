@@ -20,6 +20,7 @@ import { textureOf } from "@/components/three/rasterise";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import type { DeskSeason } from "@/config/season";
+import { HeldCasebook } from "./held-casebook";
 import { CalendarPad, CaseFolder, Casebook, FOLDER, FoundNote, Nameplate, NAMEPLATE, OutTray, PileTab, TAB, TrailFile } from "./desk-props";
 import { DeskChristmas, useChristmasArt } from "./christmas";
 import { caseKey, findKey } from "./drawer-list";
@@ -677,7 +678,7 @@ function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject
   return null;
 }
 
-function Scene({ desk, season, hold, drawers, palette, handlers, onReady }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void }) {
+function Scene({ desk, season, hold, drawers, palette, handlers, onReady, casebook, ready }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; casebook: boolean; ready: boolean }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const art = useArt(desk, palette);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
@@ -740,7 +741,9 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady }: { de
         <planeGeometry args={[DESK.top.width, DESK.top.depth]} />
         <meshBasicMaterial visible={false} />
       </mesh>
+      {casebook && <HeldCasebook palette={palette} view="desk" shown={ready} />}
       <Casebook
+        visible={!casebook}
         palette={palette}
         label={textures.get("casebook")}
         position={[...DRESSING.casebook]}
@@ -834,14 +837,20 @@ export default function DeskCanvas({
   drawers,
   onReady,
   onFailed,
+  casebook,
+  ready,
   ...handlers
 }: Handlers & {
+  /** Whether the hero shows the canvas yet: the book's pages are laid on it only once it does. */
+  ready: boolean;
   desk: Desk;
   season: DeskSeason;
   hold: Hold;
   drawers: Drawers;
   onReady: () => void;
   onFailed: () => void;
+  /** On `/casebook`: the book is held open in front of the camera (T249). */
+  casebook: boolean;
 }) {
   const palette = usePalette();
   if (!palette) return null;
@@ -863,7 +872,7 @@ export default function DeskCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS}>
-        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} />
+        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} casebook={casebook} ready={ready} />
       </FrontalRig>
     </Canvas>
   );

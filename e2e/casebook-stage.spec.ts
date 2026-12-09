@@ -50,6 +50,8 @@ test.describe("the shared stage", { tag: "@visual" }, () => {
   test.slow();
 
   test("keeps one canvas and one context across the Desk and the Casebook", async ({ page, isMobile }) => {
+    /** Each step waits for the book to arrive (T250), which software GL draws at a few frames a second. */
+    test.setTimeout(240_000);
     await watchContexts(page);
     await signUp(page, uniqueEmail("stage"));
     await page.goto("/");

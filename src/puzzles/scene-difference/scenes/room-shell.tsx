@@ -53,7 +53,7 @@ export function RoomShell({ bounds: { min, max }, palette, children }: { bounds:
         position={[...LIGHT]}
         intensity={2.3}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-reach / 2}
         shadow-camera-right={reach / 2}
         shadow-camera-top={reach / 2}

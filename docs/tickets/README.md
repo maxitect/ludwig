@@ -182,7 +182,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T228](./done/T228-unwind-layout-test-flake-again.md) | The Reverse Chess unwind layout test still fails under gate load after T220 | — | | | done |
 | [T237](./done/T237-account-menu-settings-link.md) | A Settings item in the account menu | — | | | done |
 | [T240](./done/T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | done |
-| [T256](./T256-unwind-layout-test-flake-third.md) | The Reverse Chess unwind layout test still times out on the check POST under gate load (third pass, after T220 and T228) | — | | | todo |
+| [T256](./done/T256-unwind-layout-test-flake-third.md) | The Reverse Chess unwind layout test still times out on the check POST under gate load (third pass, after T220 and T228) | — | | | done |
 
 ## M6: Radio Times set
 
@@ -335,11 +335,11 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T235](./done/T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | done |
 | [T248](./done/T248-casebook-3d-sign-off.md) | Sign-off: the user confirms the Casebook's hand-off and page method on T235's preview | T235 | | ✔ | done |
 | [T249](./done/T249-casebook-as-a-book.md) | The Casebook as a book: `/casebook` is the Desk's own scene with the book open in hand (one layout, one canvas), its pages the Casebook's sections, turned by pointer, touch and keyboard, and the Firefox blank-page bug fixed (three.js, art review) | T248 | | | done |
-| [T250](./T250-casebook-pick-up-hand-off.md) | Picking up the Casebook: the book on the Desk and beside the easel's plan chest lifts and opens in the same canvas as the URL becomes `/casebook`, and back sets it down (three.js, art review) | T249, T247 | | | todo |
+| [T250](./done/T250-casebook-pick-up-hand-off.md) | Picking up the Casebook: the book on the Desk and beside the easel's plan chest lifts and opens in the same canvas as the URL becomes `/casebook`, and back sets it down (three.js, art review) | T249, T247 | | | done |
 | [T236](./done/T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D: the type, its checker, its proof and its solver, on a plain test room (**last: only once everything else here is done; never holds up the trail**; three.js; stack with T245) | T229–T235 | ✔ | | done |
 | [T245](./done/T245-room-12-in-3d.md) | Room 12 in 3D: a whole modelled room, the seven differences of step 3 and a note of evidence on each (three.js, art review in five gates) | T236 | | | done |
-| [T246](./T246-room-12-3d-as-step-3.md) | The 3D Room 12 takes the engraving's place as step 3, if merged before 22 December (**dropped if it misses that**) | T245 | | ✔ | todo |
-| [T257](./T257-room-12-window-reads-from-the-opening.md) | Room 12 in 3D: the window reads from the opening view, its frost and snow plain, and faces the player after the fly (three.js, art review) | T245 | | | todo |
+| [T246](./done/T246-room-12-3d-as-step-3.md) | The 3D Room 12 takes the engraving's place as step 3, if merged before 22 December (**dropped if it misses that**) | T245 | | ✔ | done |
+| [T257](./done/T257-room-12-window-reads-from-the-opening.md) | Room 12 in 3D: the window reads from the opening view, its frost and snow plain, and faces the player after the fly (three.js, art review) | T245 | | | done |
 | [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
 | [T239](./done/T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | done |
 

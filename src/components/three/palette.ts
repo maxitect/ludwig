@@ -10,6 +10,10 @@ const TOKENS = {
   blood: "--color-blood",
   cast: "--cast",
   room: "--card",
+  brick: "--color-brick",
+  ivory: "--color-ivory",
+  plaster: "--plaster",
+  night: "--color-shadow",
 } as const;
 
 export type Palette = Record<keyof typeof TOKENS, Color> & {
@@ -54,6 +58,10 @@ export function readPalette(): Palette {
     blood: pick("blood"),
     cast: pick("cast"),
     room: pick("room"),
+    brick: pick("brick"),
+    ivory: pick("ivory"),
+    plaster: pick("plaster"),
+    night: pick("night"),
     castOpacity: colours.cast.a / 255,
   };
 }

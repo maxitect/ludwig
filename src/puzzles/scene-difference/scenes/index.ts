@@ -1,0 +1,20 @@
+import type { Scene } from "../schema";
+import { scene as fixtureBoxRoom } from "./fixture-box-room/scene";
+import { scene as room12 } from "./room-12/scene";
+
+/**
+ * Every scene by key. Each one's drawing is `scenes/<key>/room.tsx` (registered in `rooms.ts`), and its committed renders
+ * are in `public/scene-difference/<key>/` (`pnpm scenes:render`).
+ */
+export const scenes: Readonly<Record<string, Scene>> = {
+  "fixture-box-room": fixtureBoxRoom,
+  "room-12": room12,
+};
+
+export const getScene = (key: string) => (Object.hasOwn(scenes, key) ? scenes[key] : undefined);
+
+export type Theme = "paper" | "ink";
+export type Version = "original" | "altered";
+
+export const renderPath = (key: string, viewpoint: string, theme: Theme, version: Version) =>
+  `/scene-difference/${key}/${viewpoint}-${theme}-${version}.webp`;

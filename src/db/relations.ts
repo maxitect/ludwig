@@ -767,6 +767,18 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.spotDifferenceAttemptFound.attemptId,
     }),
   },
+  sceneDifferencePuzzles: {
+    differences: r.many.sceneDifferenceDifferences({
+      from: r.sceneDifferencePuzzles.puzzleId,
+      to: r.sceneDifferenceDifferences.puzzleId,
+    }),
+  },
+  sceneDifferenceAttempts: {
+    found: r.many.sceneDifferenceAttemptFound({
+      from: r.sceneDifferenceAttempts.attemptId,
+      to: r.sceneDifferenceAttemptFound.attemptId,
+    }),
+  },
   weeklyPuzzles: {
     puzzle: r.one.puzzles({
       from: r.weeklyPuzzles.puzzleId,

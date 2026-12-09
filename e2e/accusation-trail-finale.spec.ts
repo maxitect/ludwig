@@ -144,6 +144,9 @@ test("the trail is played from the first step to a closed case, signed out", asy
   await expect(page.getByTestId("epilogue")).toContainText(
     "Maddox used the fire iron",
   );
+  await expect(
+    page.getByTestId("epilogue").getByRole("link", { name: "Room 12 in 3D" }),
+  ).toHaveAttribute("href", "/puzzles/scene-difference/room-12-3d");
   if (desktop(project)) {
     await page.waitForTimeout(800);
     const overrun = await footerOverrun(page);

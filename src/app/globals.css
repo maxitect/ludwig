@@ -48,18 +48,27 @@
   }
 }
 
-/* The Desk's 3D hero shows (and its shelves hide) from `sm` up, with scripting, with motion allowed by the OS and the account, until the scene reports that WebGL failed. */
+/* The Desk's 3D hero shows (and its shelves hide) where the viewport is at least as wide as it is tall, with scripting, with motion allowed by the OS and the account, until the scene reports that WebGL failed. The shape queries are `DESK_SHAPE` (`src/config/desk-shape.ts`). */
 @custom-variant scene {
-  @media (min-width: 40rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (aspect-ratio >= 1/1) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     &:where(:root:not([data-reduce-motion]):not(:has([data-desk-failed])) *) {
       @slot;
     }
   }
 }
 
-/* Under `sm` the hero is the drawing board instead (T218), on the same conditions. */
+/* Where the viewport is taller than it is wide the hero is the drawing board instead (T218, T231), on the same conditions. */
 @custom-variant board {
-  @media (max-width: 39.999rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (aspect-ratio < 1/1) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-reduce-motion]):not(:has([data-desk-failed])) *) {
+      @slot;
+    }
+  }
+}
+
+/* Either scene (the desk or the drawing board) shows, so the Casebook's pages are laid out as the pages of the book in it (T249). */
+@custom-variant book {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     &:where(:root:not([data-reduce-motion]):not(:has([data-desk-failed])) *) {
       @slot;
     }
@@ -84,6 +93,9 @@
   --color-ludwig-red: #C40C12;
   --color-blood: #75171A;
   --color-crayon: #8B2020;
+  /* 3D rooms only (T245): Roman brick, and the warm ivory of plaster and linen. */
+  --color-brick: #9C4E30;
+  --color-ivory: #F0E6D0;
   --color-shadow: #1E2B3B;
   --color-shadow-soft: #4C5462;
   --color-grid-blue: #004060;
@@ -149,6 +161,7 @@
   --secondary: var(--color-ink);
   --secondary-foreground: var(--color-paper);
   --muted: var(--color-paper-shade);
+  --plaster: var(--color-ivory);
   --muted-foreground: var(--color-ink-soft);
   --accent: var(--color-book-blue);
   --accent-foreground: var(--color-ink);
@@ -176,6 +189,7 @@
   --secondary: var(--color-paper);
   --secondary-foreground: var(--color-ink);
   --muted: color-mix(in srgb, var(--color-paper) 28%, var(--color-ink));
+  --plaster: color-mix(in srgb, var(--color-ivory) 40%, var(--color-ink));
   --muted-foreground: var(--color-paper-shade);
   --accent: var(--color-book-blue);
   --accent-foreground: var(--color-ink);
@@ -205,6 +219,7 @@
     --secondary: var(--color-paper);
     --secondary-foreground: var(--color-ink);
     --muted: color-mix(in srgb, var(--color-paper) 28%, var(--color-ink));
+    --plaster: color-mix(in srgb, var(--color-ivory) 40%, var(--color-ink));
     --muted-foreground: var(--color-paper-shade);
     --accent: var(--color-book-blue);
     --accent-foreground: var(--color-ink);

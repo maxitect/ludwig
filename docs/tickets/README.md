@@ -182,6 +182,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T228](./done/T228-unwind-layout-test-flake-again.md) | The Reverse Chess unwind layout test still fails under gate load after T220 | — | | | done |
 | [T237](./done/T237-account-menu-settings-link.md) | A Settings item in the account menu | — | | | done |
 | [T240](./done/T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | done |
+| [T256](./T256-unwind-layout-test-flake-third.md) | The Reverse Chess unwind layout test still times out on the check POST under gate load (third pass, after T220 and T228) | — | | | todo |
 
 ## M6: Radio Times set
 
@@ -277,7 +278,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T195](./done/T195-epilogue-on-revisit.md) | Show a solved puzzle's epilogue again on revisit (accusation summing-up first) | T185 | | | done |
 | [T241](./done/T241-next-step-link-first-press.md) | The link to the next trail step does nothing on its first press | — | | | done |
 | [T242](./done/T242-snowed-in-case-file-page.md) | The `/snowed-in` page becomes a Christmas case file you open and rummage through (three-viewport art review) | — | | | done |
-| [T244](./T244-case-file-fixes.md) | Case file fixes: the cord unties like a real bow, a held card's pin is not cut off, and a step's back link returns to the case file (art review) | — | | | todo |
+| [T244](./done/T244-case-file-fixes.md) | Case file fixes: the cord unties like a real bow, a held card's pin is not cut off, and a step's back link returns to the case file (art review) | — | | | done |
 
 ## M10: Quick play
 
@@ -326,13 +327,30 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T227](./done/T227-desk-nameplate-key-and-fit.md) | Desk polish: the name on a nameplate, a real key in the lock, no Locked tag, and the scene fits under the header | T226 | | | done |
 | [T229](./done/T229-desk-case-file-open-until-solved.md) | A case file stays open until its puzzles are solved: the report unfolds as you crack it, and CLOSED comes last | — | ✔ | | done |
 | [T230](./done/T230-desk-heading-selectable-text.md) | The Desk's heading is real text over the scene: selectable and copyable | — | | | done |
-| [T231](./T231-easel-in-portrait-and-fit.md) | The easel shows wherever the screen is taller than wide, with no banner, a nameplate under the board, and the whole scene on one screen | T230 | | | todo |
-| [T232](./T232-easel-drawers-spike.md) | Spike: the drawers, hidden puzzles, case files and props on the easel | T231 | | | todo |
+| [T231](./done/T231-easel-in-portrait-and-fit.md) | The easel shows wherever the screen is taller than wide, with no banner, a nameplate under the board, and the whole scene on one screen | T230 | | | done |
+| [T232](./done/T232-easel-drawers-spike.md) | Spike: the drawers, hidden puzzles, case files and props on the easel | T231 | | | done |
+| [T247](./done/T247-easel-plan-chest.md) | The easel's plan chest: the desk's six drawers, the note under the pad and the case files on portrait screens (plan chest confirmed by the user 2026-12-04; three.js) | T232 | | | done |
 | [T233](./done/T233-christmas-desk-spike.md) | Spike: the Snowed-In Case on the Desk, and a Christmas dressing in season (**report fast: dressing up before 20 December**) | — | | | done |
 | [T234](./done/T234-desk-stats-to-casebook.md) | Move the stats and charts from the Desk to the Casebook | — | | | done |
-| [T235](./T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | todo |
-| [T236](./T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D: the type, its checker, its proof and its solver, on a plain test room (**last: only once everything else here is done; never holds up the trail**; three.js; stack with T245) | T229–T235 | ✔ | | todo |
-| [T245](./T245-room-12-in-3d.md) | Room 12 in 3D: a whole modelled room, the seven differences of step 3 and a note of evidence on each (three.js, art review in five gates) | T236 | | | todo |
+| [T235](./done/T235-casebook-3d-spike.md) | Spike: the Casebook in three.js, picked up off the Desk and opened, its pages the Casebook's sections | T234 | | | done |
+| [T248](./done/T248-casebook-3d-sign-off.md) | Sign-off: the user confirms the Casebook's hand-off and page method on T235's preview | T235 | | ✔ | done |
+| [T249](./done/T249-casebook-as-a-book.md) | The Casebook as a book: `/casebook` is the Desk's own scene with the book open in hand (one layout, one canvas), its pages the Casebook's sections, turned by pointer, touch and keyboard, and the Firefox blank-page bug fixed (three.js, art review) | T248 | | | done |
+| [T250](./T250-casebook-pick-up-hand-off.md) | Picking up the Casebook: the book on the Desk and beside the easel's plan chest lifts and opens in the same canvas as the URL becomes `/casebook`, and back sets it down (three.js, art review) | T249, T247 | | | todo |
+| [T236](./done/T236-spot-difference-3d-room-12.md) | A new type, spot the difference in 3D: the type, its checker, its proof and its solver, on a plain test room (**last: only once everything else here is done; never holds up the trail**; three.js; stack with T245) | T229–T235 | ✔ | | done |
+| [T245](./done/T245-room-12-in-3d.md) | Room 12 in 3D: a whole modelled room, the seven differences of step 3 and a note of evidence on each (three.js, art review in five gates) | T236 | | | done |
 | [T246](./T246-room-12-3d-as-step-3.md) | The 3D Room 12 takes the engraving's place as step 3, if merged before 22 December (**dropped if it misses that**) | T245 | | ✔ | todo |
+| [T257](./T257-room-12-window-reads-from-the-opening.md) | Room 12 in 3D: the window reads from the opening view, its frost and snow plain, and faces the player after the fly (three.js, art review) | T245 | | | todo |
 | [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
 | [T239](./done/T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | done |
+
+## M13: Visibility
+
+User request (2026-12-09): help more people find the site, and count what each effort brings on the free plan (PLAN §3 M13). Web Analytics on Hobby counts paths, not UTM tags, flags or custom events, so tagged links are distinct `/go/<tag>` paths (T252). T251 and T252 need nothing and can start at once. **T253 is time-critical:** merged and dry-run before 19 December, since step 1 of the trail opens on 20 December. T254 follows T251 and T252.
+
+| ID | Title | Depends on | Mig | Human | Status |
+|---|---|---|---|---|---|
+| [T251](./T251-search-basics.md) | Search basics: every public puzzle in the sitemap, a robots file, descriptions that say what the page is, link previews everywhere, and Search Console | — | | ✔ | todo |
+| [T252](./T252-share-result-and-tagged-links.md) | Share your result: a spoiler-free share on every solve, and tagged `/go/<tag>` links that Web Analytics can count on the free plan | — | | | todo |
+| [T253](./T253-trail-launch-posts.md) | Trail launch posts: the site's Bluesky account posts each clue as it opens and on the night of the special, and the owner gets the forum posts ready to paste (**merge by 19 December**) | T251, T252 | | ✔ | todo |
+| [T254](./T254-how-its-made-and-solver-communities.md) | How it's made: a public write-up of how every puzzle is proved to have one solution, and a launch kit for puzzle-solver and developer communities | T251, T252 | | ✔ | todo |
+| [T255](./T255-own-analytics-with-consent.md) | Our own analytics in Postgres: anonymous play events for everyone, and with consent from a cookie banner, a visitor cookie that ties a visit's tag to what that visitor played | — | ✔ | ✔ | todo |

@@ -303,6 +303,11 @@ export const samplePayloads: Record<PuzzleTypeKey, unknown> = {
       { row: 5, col: 5, facing: "n", fovDeg: 360, name: "Observer 2" },
     ],
   },
+  "scene-difference": {
+    puzzleId: ids[0],
+    sceneKey: "fixture-box-room",
+    differenceCount: 3,
+  },
   "spot-difference": {
     puzzleId: ids[0],
     sceneKey: "fixture-clandon",

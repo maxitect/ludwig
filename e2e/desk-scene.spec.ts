@@ -378,9 +378,9 @@ test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () =>
   });
 });
 
-test.describe("touch at tablet width", { tag: "@visual" }, () => {
+test.describe("touch on a landscape tablet", { tag: "@visual" }, () => {
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
-  test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true });
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
 
   test("a tap picks a pile up and a sideways swipe sifts it", async ({ page }) => {
     await signUp(page, uniqueEmail("desk-touch"));

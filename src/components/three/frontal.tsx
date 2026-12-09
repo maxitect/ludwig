@@ -19,8 +19,9 @@ const up = new Vector3();
 const rel = new Vector3();
 
 /**
- * Frames a box with a camera on the x = 0 centre line, pitched down by `pitch` degrees, with no yaw and no roll: it
- * moves along its own view axis to fit and along its up axis to centre, so only the vertical angle is ever free.
+ * Frames a box with a camera on the box's own centre line in x (x = 0 for every centred shot), pitched down by `pitch`
+ * degrees, with no yaw and no roll: it moves along its own view axis to fit and along its up axis to centre, so only
+ * the vertical angle is ever free. Only the easel chest's close-ups use an off-centre box.
  */
 export function fit(shot: Shot, aspect: number) {
   const p = (shot.pitch * Math.PI) / 180;
@@ -28,7 +29,8 @@ export function fit(shot: Shot, aspect: number) {
   forward.set(0, -Math.sin(p), -Math.cos(p));
   up.set(0, Math.cos(p), -Math.sin(p));
   const points = corners(shot.box);
-  const target = new Vector3(0, (shot.box.min[1] + shot.box.max[1]) / 2, (shot.box.min[2] + shot.box.max[2]) / 2);
+  const { min, max } = shot.box;
+  const target = new Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
   let distance = 3;
   const position = new Vector3();
   for (let step = 0; step < 60; step++) {
@@ -53,8 +55,25 @@ export function fit(shot: Shot, aspect: number) {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 
-/** Moves the camera to `shot`, easing pitch, lens and framing together over `duration` ms, and publishes pixels per metre. */
-export function FrontalRig({ shot, duration, children }: { shot: Shot; duration: number; children: ReactNode }) {
+/**
+ * Moves the camera to `shot`, easing pitch, lens and framing together over `duration` ms, and publishes pixels per metre.
+ * `clear` keeps that many pixels at the canvas's foot out of the framing (controls over the scene stand there): the
+ * shot is fitted to the canvas above them, and the view runs on below unframed. With `holdZoom`, pixels per metre is
+ * published only once a move ends: each new value rebuilds every outline's hull, which mid-move costs whole frames.
+ */
+export function FrontalRig({
+  shot,
+  duration,
+  clear = 0,
+  holdZoom = false,
+  children,
+}: {
+  shot: Shot;
+  duration: number;
+  clear?: number;
+  holdZoom?: boolean;
+  children: ReactNode;
+}) {
   const invalidate = useThree((state) => state.invalidate);
   const from = useRef<Shot>(shot);
   const shown = useRef<Shot>(shot);
@@ -65,6 +84,7 @@ export function FrontalRig({ shot, duration, children }: { shot: Shot; duration:
     started.current = performance.now();
     invalidate();
   }, [shot, invalidate]);
+  useEffect(() => invalidate(), [clear, invalidate]);
   useFrame((state) => {
     const camera = state.camera as PerspectiveCamera;
     const { size } = state;
@@ -79,16 +99,20 @@ export function FrontalRig({ shot, duration, children }: { shot: Shot; duration:
       box: { min: [mix(0, "min"), mix(1, "min"), mix(2, "min")], max: [mix(0, "max"), mix(1, "max"), mix(2, "max")] },
     };
     shown.current = now;
-    const framed = fit(now, size.width / size.height);
+    const height = Math.max(1, size.height - clear);
+    const framed = fit(now, size.width / height);
     camera.fov = framed.fov;
     camera.near = 0.05;
     camera.far = 40;
+    camera.aspect = size.width / height;
+    if (clear > 0) camera.setViewOffset(size.width, height, 0, 0, size.width, size.height);
+    else camera.clearViewOffset();
     camera.position.copy(framed.position);
     camera.lookAt(framed.target);
     camera.updateProjectionMatrix();
-    const perMetre = size.height / (2 * framed.distance * framed.tan);
+    const perMetre = height / (2 * framed.distance * framed.tan);
     const stepped = 2 ** (Math.round(Math.log2(perMetre) * 12) / 12);
-    setZoom(stepped);
+    if (!holdZoom || u === 1) setZoom(stepped);
     if (u < 1) invalidate();
   });
   return <Zoom value={zoom}>{children}</Zoom>;

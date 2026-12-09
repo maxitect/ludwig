@@ -207,7 +207,7 @@ const stadium = (path: Path, width: number, height: number, cy: number) => {
 
 const BEVEL = 0.0025;
 /** The longest step a slide takes in one frame: the demand loop's first frame after a rest reports the whole rest as its delta, which would snap the drawer open. */
-const MAX_STEP = 1 / 30;
+export const MAX_STEP = 1 / 30;
 
 /** A drawer front: a slab with rounded edges and a routed oval finger pull cut into it, front face at z = 0. */
 function frontGeometry() {
@@ -237,7 +237,7 @@ function pullFloorGeometry() {
   return new BoxGeometry(DESK.pull.width + 0.01, DESK.pull.height + 0.01, 0.004).translate(0, DESK.pull.rise, -D.front - 0.002 + 0.0005);
 }
 
-function escutcheonGeometry() {
+export function escutcheonGeometry() {
   const { width: w, height: h } = DESK.escutcheon;
   const shape = new Shape();
   const r = w / 2;
@@ -250,10 +250,10 @@ function escutcheonGeometry() {
 }
 
 /** The keyhole's round, above the escutcheon's centre, where a key's pipe goes in; and the plate's face, in front of its back. */
-const KEYHOLE_ROUND = 0.0035;
-const PLATE_FACE = 0.0014;
+export const KEYHOLE_ROUND = 0.0035;
+export const PLATE_FACE = 0.0014;
 
-function keyholeGeometry() {
+export function keyholeGeometry() {
   const shape = new Shape();
   shape.absarc(0, KEYHOLE_ROUND, 0.0023, -Math.PI / 2 + 0.6, (3 * Math.PI) / 2 - 0.6, false);
   shape.lineTo(-0.0019, -0.007);
@@ -262,7 +262,7 @@ function keyholeGeometry() {
   return new ExtrudeGeometry(shape, { depth: 0.0003, bevelEnabled: false, curveSegments: 16 });
 }
 
-const RATTLE = { seconds: 0.4, travel: 0.006, shakes: 3 } as const;
+export const RATTLE = { seconds: 0.4, travel: 0.006, shakes: 3 } as const;
 
 /** A drawer: front, pull, escutcheon (`keyhole` gives its side), and a box behind with sides, back and bottom. */
 function Drawer({
@@ -436,7 +436,7 @@ function keyShadowGeometry() {
   return [bow, stem(KEY.pipe, 0, KEY.reach), stem(KEY.shoulder, KEY.reach, KEY.reach + KEY.collar)];
 }
 
-function Key({ palette }: { palette: Palette }) {
+export function Key({ palette }: { palette: Palette }) {
   const parts = useMemo(() => {
     const along = (geometry: BufferGeometry, from: number, length: number) =>
       geometry.rotateX(Math.PI / 2).translate(0, 0, from + length / 2);

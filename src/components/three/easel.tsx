@@ -1,29 +1,35 @@
 "use client";
 
 import { useMemo } from "react";
-import { Euler, LatheGeometry, type Material, Matrix4, Quaternion, Vector2, Vector3 } from "three";
+import { type CanvasTexture, Euler, LatheGeometry, type Material, Matrix4, Quaternion, Vector2, Vector3 } from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Board, Kit, Part, taperedPost } from "./desk-model";
 import type { Shot } from "./frontal";
 import type { Palette } from "./palette";
-import { Inked, paperRamp } from "./props";
+import { Inked, paperRamp, useDisposeAll } from "./props";
 import { AXIS, grainUV } from "./wood";
 
-/** The easel and its board, in metres. The board leans back on a ledge between two raked front legs; a third leg props it. */
+/**
+ * The easel and its board, in metres. The board leans back on a ledge between two raked front legs; a third leg props
+ * it. The ledge stands 780 mm up (T247 raised it 180 mm, the legs growing at the top) so the plan chest fits under it.
+ */
 export const EASEL = {
-  head: { y: 1.86, z: -0.1, half: 0.085 },
+  head: { y: 2.04, z: -0.1, half: 0.085 },
   foot: { z: 0.14, half: 0.4 },
-  rear: { head: [0, 1.8, -0.14], foot: [0, 0, -0.62] },
+  rear: { head: [0, 1.98, -0.14], foot: [0, 0, -0.62] },
   leg: { top: 0.032, foot: 0.036 },
-  ledge: { y: 0.6, width: 0.98, depth: 0.075, height: 0.028 },
+  ledge: { y: 0.78, width: 0.98, depth: 0.075, height: 0.028 },
   board: { width: 0.86, height: 1.06, thickness: 0.022, border: 0.03 },
   card: { width: 0.36, height: 0.27, gapX: 0.045, gapY: 0.05, stand: 0.003 },
+  /** The name board fixed across the front legs under the ledge, and the nickel plate engraved with the player's name. */
+  name: { width: 0.68, height: 0.11, thickness: 0.018, plate: { width: 0.5, height: 0.084, thickness: 0.0012 } },
 } as const;
 
 /** Cards on one board: two columns by three rows, so a pinned card stays about 130 px wide at 390. */
 export const CARDS_PER_BOARD = 6;
 
-/** T217's frontal camera for the easel: pitch 6 degrees, a 40 mm lens, the whole easel at 0.92 of the frame. */
-export const EASEL_SHOT: Shot = { pitch: 6, lens: 40, box: { min: [-0.46, 0, -0.1], max: [0.46, 1.9, 0.2] }, margin: 0.92 };
+/** T217's frontal camera for the easel: pitch 6 degrees, a 40 mm lens, the whole (raised) easel at 0.92 of the frame. */
+export const EASEL_SHOT: Shot = { pitch: 6, lens: 40, box: { min: [-0.46, 0, -0.1], max: [0.46, 2.08, 0.2] }, margin: 0.92 };
 
 const { board: B, card: C, ledge: L } = EASEL;
 /** The board leans back this far: the front legs' rake. */
@@ -122,22 +128,46 @@ const POSTS = {
   right: [new Vector3(head.half, head.y, head.z), new Vector3(foot.half, 0, foot.z)],
   rear: [new Vector3(...rear.head), new Vector3(...rear.foot)],
 } as const;
-const halfAt = (y: number) => foot.half + (head.half - foot.half) * (y / head.y);
-/** The cross rail between the front legs: high enough that, seen from the camera, it passes over what stands on the floor behind it. */
-const RAIL_Y = 0.45;
 const LEDGE_Z = legZ(L.y) + leg.foot / 2 + L.depth / 2 - 0.01;
+const { name: N } = EASEL;
+/** The name board hangs from the ledge's underside, its back on the front legs' faces where they come furthest forward (at its foot). */
+const NAME_Y = L.y - L.height / 2 - N.height / 2;
+const NAME_Z = legZ(NAME_Y - N.height / 2) + leg.foot / 2 + N.thickness / 2;
 
-/** The easel: two raked front legs, a rear prop, a cross rail, the ledge with a lip, and the board on it. */
-export function Easel({ palette, wood }: { palette: Palette; wood: [Material, Material] }) {
+/** The nickel plate on the name board, its face drawn by the scene. */
+function NamePlate({ palette, face }: { palette: Palette; face?: CanvasTexture }) {
+  const { plate } = N;
+  const parts = useMemo(() => ({ plate: new RoundedBoxGeometry(plate.width, plate.height, plate.thickness, 1, 0.0005) }), [plate]);
+  useDisposeAll(parts);
+  return (
+    <group position={[0, NAME_Y, NAME_Z + N.thickness / 2 + plate.thickness / 2 + 0.0002]}>
+      <Inked geometry={parts.plate} colour={palette.sheetShade} line={palette.line} receive={false} />
+      {face && (
+        <mesh position={[0, 0, plate.thickness / 2 + 0.0002]}>
+          <planeGeometry args={[plate.width - 0.0008, plate.height - 0.0008]} />
+          <meshToonMaterial map={face} gradientMap={paperRamp()} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+/**
+ * The easel: two raked front legs, a rear prop, the ledge with a lip, the name board under it across the front legs
+ * (their cross rail, high enough that from the camera it passes over what stands on the floor behind it) with the
+ * player's name on its plate, and the board on the ledge.
+ */
+export function Easel({ palette, wood, plate }: { palette: Palette; wood: [Material, Material]; plate?: CanvasTexture }) {
   const kit = useMemo(() => ({ wood, palette }), [wood, palette]);
   return (
     <Kit value={kit}>
       <Post from={POSTS.left[0]} to={POSTS.left[1]} top={leg.top} foot={leg.foot} shift={0.1} />
       <Post from={POSTS.right[0]} to={POSTS.right[1]} top={leg.top} foot={leg.foot} shift={0.6} />
       <Post from={POSTS.rear[0]} to={POSTS.rear[1]} top={leg.top} foot={leg.foot} shift={0.35} />
-      <Board size={[2 * halfAt(RAIL_Y) + 0.02, 0.03, 0.02]} at={[0, RAIL_Y, legZ(RAIL_Y) - 0.03]} grain="x" />
       <Board size={[L.width, L.height, L.depth]} at={[0, L.y, LEDGE_Z]} grain="x" />
       <Board size={[L.width, 0.03, 0.012]} at={[0, L.y + L.height / 2 + 0.012, LEDGE_Z + L.depth / 2 - 0.006]} grain="x" />
+      <Board size={[N.width, N.height, N.thickness]} at={[0, NAME_Y, NAME_Z]} grain="x" shift={[0.37, 0.12]} />
+      <NamePlate palette={palette} face={plate} />
       <group position={BOARD_AT} quaternion={BOARD_TURN}>
         <Board size={[B.width, B.height, B.thickness]} at={[0, 0, 0]} grain="y" shift={[0.2, 0.1]} />
         <mesh position={[0, 0, B.thickness / 2 + 0.0006]} receiveShadow>

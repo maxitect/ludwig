@@ -74,6 +74,121 @@ The one long frame on a group switch is a card face being drawn (`rasterise`: co
 
 Tests: `board-model.test.ts`, `e2e/desk-board.spec.ts` (touch: tap, swipe, Next / Previous, Put back, the back gesture, a group toggle, tap to open and back; keyboard: focus takes, arrows browse, Escape, Enter; the board's chunk loads and the desk's never; reduced motion, no WebGL and a failed wood texture keep the shelves) and a held-card axe audit in `e2e/a11y.spec.ts`.
 
+## The easel in portrait, fitted to the screen (T231)
+
+The easel replaced the `sm` width switch: the hero is chosen by shape, the easel where the viewport is taller than wide (`(aspect-ratio < 1/1)`) and the desk otherwise, a square included. `DESK_SHAPE` (`src/config/desk-shape.ts`) holds both query strings; the `board` and `scene` variants in `globals.css` use the same text (a unit test reads the CSS), and `useDeskShape()` (`matchMedia`) tells each hero whether it may fetch its chunk and when to drop its state, so a portrait iPad now gets the easel and a landscape phone the desk. The range syntax works in Chromium and WebKit (Safari 16.4+), so the `max-aspect-ratio` fallback was not needed.
+
+- **The band fills the screen under the header** (`100svh - --site-header`), with no banner: YOUR DESK sits small at its top left (T230's text-over-the-scene rule) and the easel and every control show on first load from 360 x 780 to 1024 x 1366.
+- **Framed above the controls.** `FrontalRig` takes `clear`, the pixels at the canvas's foot the controls use: it fits the shot to the canvas above them and runs the view on below with a view offset (`setViewOffset`), so the room and floor stay continuous while the easel's foot, the parcels and the file always stand above the toggles. The held card is sized and centred in the same framed area. At 360 x 780 the easel is about 300 px per metre (a card about 105 px wide); on a portrait tablet it grows with the band.
+- **Board arrows beside the board.** Previous board and Next board left the toggle row (two rows of controls pushed the floor off screen) and stand beside the board's edges at its middle, placed from the `board-left` / `board-right` anchors the scene publishes; Board 1 of 2 moved to the top right. The toggles' labels wrap (THIS / WEEK) so four groups fit 360 px.
+- **The nameplate is a name board.** A walnut board 680 x 110 mm hangs from the ledge across the front legs, its back on the legs where they come furthest forward, with a 500 x 84 mm nickel plate engraved by `drawNameplate` (the desk's engraving, its rule, screws and lettering grown with the plate's height). A plate on the ledge would have covered the bottom row of cards, and at the desk's size (298 x 52 mm) the name was about 4 px tall at 360. The board also does the cross rail's job, so the separate rail at 450 mm went: with both, the rail read as a second dark plank just under the name board.
+- **Landscape phones get the desk.** The desk hero's 22rem floor gave way to the space under the header (`min(max(22rem, 62.5vw), 100svh - --site-header)`), the heading shrinks with the screen's height (`min(2.6vw, 5.5svh)`), and its buttons take 44 px under a coarse pointer at any size. The desk at 844 x 390 keeps every pile, the drawers and Look at the drawers on one screen.
+
+## The easel's drawers (T232)
+
+User question (2026-12-03): with the easel on every portrait screen (T231), tablets included, how do the desk's drawers and bonuses carry over? Until now the easel had none of them, so a player on a phone or a portrait tablet could not reach the hidden puzzles, the case files or the locked drawers, and could not find the note under the calendar pad.
+
+Prototype: `/dev/kitchen-sink`, "Three.js set pieces", `easel-drawers` (`src/app/dev/kitchen-sink/three-spike/`: `easel-drawers.tsx` the page, `plan-chest.tsx` the chest and its interaction, `easel-directions.tsx` the other two directions, `easel-frame.tsx` the easel with a raisable ledge, `easel-drawers-fixture.ts` the data). Choose a direction (`none` is the easel as T231 shipped it), the trail on or off, and "Stage" to fill the screen under the header as the hero does, with the hero's 4rem control band at the foot. The kitchen sink has no session, so the chest is fed `SPIKE_DRAWERS`, a fixed value of `getDeskDrawers`'s shape: the left top drawer opened by the note's key (the key left in its lock) holding the Pawnbroker's Window with one lead solved, Odds and Ends in the left middle drawer, the right top drawer locked at 12 of 20 solves, and the note under the pad. The stills are in `docs/research/easel-drawers/`, made by `.verification/T232/stills.mjs` (not committed) on a development build in headless Chromium at DPR 2.
+
+### Recommendation: a plan chest between the easel's legs
+
+A low walnut plan chest, 620 mm wide, 360 mm tall and 420 mm deep, stands on the floor between the easel's legs, its front just behind the front legs' feet: two banks of three shallow drawers, the desk's two pedestals side by side. Each drawer has a plan chest's nickel label holder, a card in a frame with a lip below it to pull by, its card typed 1 to 6. The two top drawers carry the desk's escutcheon, its keyhole empty while locked and the desk's key left in it once opened (the same parts, exported from `desk-model.tsx`). The calendar pad, with the streak, stands on the chest's top at the front right with the note under it; the Snowed-In Case's file stands on the top behind them, leaning back as it leans on the floor today. It reads as one piece of studio furniture, the easel and the chest it stands over, not as a menu: the drawers are the desk's drawers, in the same walnut, with the same lock and key.
+
+| | Paper | Ink |
+|---|---|---|
+| Plan chest, 390 x 844 | ![](easel-drawers/chest-390-paper.jpg) | ![](easel-drawers/chest-390-ink.jpg) |
+| Plan chest, 768 x 1024 | ![](easel-drawers/chest-768-paper.jpg) | ![](easel-drawers/chest-768-ink.jpg) |
+| Today's easel (T231), 390 x 844 | ![](easel-drawers/none-390-paper.jpg) | ![](easel-drawers/none-390-ink.jpg) |
+| Today's easel (T231), 768 x 1024 | ![](easel-drawers/none-768-paper.jpg) | ![](easel-drawers/none-768-ink.jpg) |
+
+**How it works.** The board hero takes the desk's `drawersReducer` unchanged: its `desk` view is the easel, `drawers` the chest. A press on the chest from the easel lowers the camera to it (8 degrees, framed up to the ledge so the chest sits in the lower half under the name board rather than over an empty floor), the band's group toggles give way to Back to the board, and the page's Your Desk heading fades out as the desk's does while a drawer is open (the board's card titles are behind it there). A press on a drawer opens it: it slides out 300 mm and the camera rises to 56 degrees to look in. A locked drawer rattles (the desk's 400 ms, 6 mm) and the caption over the band gives its message. What lies in a drawer is drawn at 0.72 of the desk's size (an index card and a smaller file, to fit a 245 mm drawer), case files under cards, each offset so it shows an edge to press. A case file opens the desk's `CaseFileDialog`. A hidden puzzle's card is taken into the hand as a board card is (T218's held card, 260 ms to the camera, square to it) with Open and Put back in the band; a press on it opens the puzzle. A press on the pad slides it 130 mm towards the middle and the camera looks down on the top (40 degrees) at the note, which is taken into the hand the same way. Every move is the rig's 700 ms ease.
+
+| | Paper | Ink |
+|---|---|---|
+| The chest, lowered to | ![](easel-drawers/chest-drawers-390-paper.jpg) | ![](easel-drawers/chest-drawers-390-ink.jpg) |
+| A locked drawer tried | ![](easel-drawers/chest-locked-390-paper.jpg) | ![](easel-drawers/chest-locked-390-ink.jpg) |
+| The left top drawer open, its case file | ![](easel-drawers/chest-open-390-paper.jpg) | ![](easel-drawers/chest-open-390-ink.jpg) |
+| The left middle drawer open, a hidden card | ![](easel-drawers/chest-card-390-paper.jpg) | ![](easel-drawers/chest-card-390-ink.jpg) |
+| The hidden card in the hand | ![](easel-drawers/chest-held-390-paper.jpg) | ![](easel-drawers/chest-held-390-ink.jpg) |
+| The pad slid aside, the note | ![](easel-drawers/chest-pad-390-paper.jpg) | ![](easel-drawers/chest-pad-390-ink.jpg) |
+
+**The rules stay one.** The board hero already receives the Desk's whole payload, `drawers` included (`getDeskDrawers`, derived from the player's solves on each read, with `content/desk.ts`'s locks and case files), so the chest needs no new data, no new content and no new derivation: a drawer opened on the desk is open on the easel and the reverse, and a locked one sends no contents to either. Each place maps to one thing:
+
+| Desk place | On the easel |
+|---|---|
+| `left-top` | Left bank, top drawer (card 1), with the lock and, once opened, the key |
+| `left-middle` | Left bank, middle drawer (card 2) |
+| `left-bottom` | Left bank, bottom drawer (card 3) |
+| `right-top` | Right bank, top drawer (card 4), with the lock and, once opened, the key |
+| `right-middle` | Right bank, middle drawer (card 5) |
+| `right-bottom` | Right bank, bottom drawer (card 6) |
+| `under-pad` | Under the calendar pad on the chest's top |
+
+`PLACE_NAMES` stay as they are ("Left top drawer"): the banks are left and right, the drawers top, middle and bottom, so the list's words are true of the chest too.
+
+**Fit: what moves.** T231's rule holds: the easel, the chest and the band fit one screen under the header at 390 x 844 and 768 x 1024 (the stills are the whole stage). To make room:
+
+- **The ledge rises 180 mm** (0.6 to 0.78 m; the front legs and the rear prop grow 180 mm at the top, the feet stay), and the board and the name board go up with it. The name board's foot is then 636 mm off the floor, so the file on the chest top clears it. The framed easel grows from 1.9 to 2.08 m, and on a portrait phone, where the height sets the framing, the easel draws at 1.9 / 2.08 = 0.91 of its size: a card about 96 px wide at 360 x 780 instead of 105, about 114 px at 390 x 844 instead of 124. The cards still read (the stills are at 390).
+- **The Snowed-In Case's file moves** from the floor to the chest top, leaning back 32 degrees, set 100 mm in from the back so its top edge shows a clear gap under the name board (at the back edge the name board hid its top line; 12 mm in, its top touched the board's foot at 390). Its cover reads as before. Its top stops about 150 mm short of the rear leg, which none of the camera's looks can show.
+- **T238's parcels go** at the easel: the floor between the legs is the chest's. The holly on the board's corner carries the season there.
+- **The band** keeps its 4rem: the group toggles at the easel, Back to the board at the chest, Open and Put back with a card in hand. The caption sits on the scene just above the band, as the desk's does.
+
+**Accessibility.** The easel gets the desk's equivalent, not a visible list: the same "In the drawers" `DrawerList` joins the board hero's link lists, invisible until focused like the board's own, and focus drives the camera (a drawer's button lowers it to the chest, Enter opens or tries it, Tab reaches what is inside, and focus on a hidden puzzle's link takes it into the hand, as focus on a card's link takes the card). The status line says what a place holds or what opens it. Where the scene does not show (reduced motion, no WebGL), the shelves already carry the visible drawer list (T219).
+
+**Budget.** Measured in the prototype at 390 x 844 (`gl.info` of the resting frame, shadow pass included; `.verification/T232/budget.txt`):
+
+| | Triangles | Draw calls |
+|---|---|---|
+| Today's easel (T231), trail on | 22,364 | 109 |
+| Plan chest, every drawer's box drawn, trail on | 69,750 | 402 |
+| Plan chest, shut drawers' boxes not drawn, trail on | 49,298 | 272 |
+| Plan chest, shut drawers' boxes not drawn, trail off | 45,272 | 258 |
+| Plan chest, left top drawer open (its view), trail on | 46,796 | 287 |
+| Portfolio, trail on | 30,914 | 178 |
+| Board's back, trail on | 28,102 | 180 |
+
+Drawn whole, the chest adds about 47,000 triangles and 290 draw calls. Most of it is the drawer boxes and their contents, which cannot be seen while shut, so the prototype draws a drawer's box and contents only while it is open or moving: that takes 20,452 triangles and 130 draw calls out, and the chest then adds about 27,000 and 163, well under the desk's own frame (117,150 and 508, T233), which landscape phones already draw. T247 caps the resting frame at 52,000 and 290 and asks for a throttled-phone frame check of the chest's moves. Textures are drawn at load, so nothing more goes over the wire: six label cards at 248 x 88, the case file covers and the note as on the desk, a hidden card at 512 x 384 in the drawer and 1024 x 768 in the hand. Code: the chest, its drawers and its interaction are 10.2 KB minified, 4.1 KB gzipped (esbuild, `three`, React and the house's modules external), under 2 % of a scene chunk (about 240 KB, T233); it belongs in the board's chunk, not a second one.
+
+**Art notes for the build.** The key, at 390, reads as a ring under the escutcheon rather than a key; it is the desk's key at the desk's size, and the chest views are closer than the desk's drawer view, so it should be judged there. The drawer's front hides the near part of what lies in it from the 56 degree look; the contents are set 56 mm back for that. At 390 the open drawer's look leaves the lower third of the screen as bare floor above the caption: the camera only pitches on the centre line, so it cannot close in on one bank, and the frame has to hold the chest's width. T247's review: on the centre line the drawer and the note stayed a third of a phone's width, their lettering unreadable, so the user allowed the chest's close-ups to slide sideways onto the open drawer's bank (56 degrees) and the pad's half of the top (40 degrees); the parcels stand 100 mm off the chest's left end so no chest look cuts a sliver of them, and the lowered look stays centred.
+
+**The Casebook at the easel.** T235 stood the closed Casebook on the floor at the right foot (x = 0.33 m), which with the chest there is in front of the right bank (the chest runs to x = 0.31 m) and would hide drawers 4 to 6 and the right lock. Whether the book goes on the easel at all is the user's call in T248, once T247's direction is confirmed; T250 places it only on a yes, from the easel's constants, clear of the chest, the file and the parcels. The chest leaves two places that could take it: the top's front left, the pad's mirror, where it can lie flat as it does on the desk, and the floor outside the right leg's foot (at 390 x 844 a book there reaches the frame's edge). The user's answer (T248, 2026-12-04): yes, standing on the floor beside the chest, on the side the parcels do not take (T247); T250 places it.
+
+### Not recommended
+
+| | Paper | Ink |
+|---|---|---|
+| Portfolio, 390 x 844 | ![](easel-drawers/portfolio-390-paper.jpg) | ![](easel-drawers/portfolio-390-ink.jpg) |
+| Portfolio, 768 x 1024 | ![](easel-drawers/portfolio-768-paper.jpg) | ![](easel-drawers/portfolio-768-ink.jpg) |
+| The board's back, 390 x 844 | ![](easel-drawers/back-390-paper.jpg) | ![](easel-drawers/back-390-ink.jpg) |
+| The board's back, 768 x 1024 | ![](easel-drawers/back-768-paper.jpg) | ![](easel-drawers/back-768-ink.jpg) |
+
+- **A portfolio leaning on the right leg** (grey board, a gusset, tied with red cord, six divider tabs standing out of its top edge, a locked place sealed in red wax on its tab). For: one object, a real thing at an easel, and it keeps the shipped easel. Against: at a size that holds a card it is a 620 x 460 mm slab across the easel's foot, covering the file and half the floor; its tabs are 82 mm wide, about 25 px at 390, too small to press or read; a portfolio has no lock, so the desk's lock and key, the thing the note's hint leads to, become wax seals and the key has nowhere to go; opening it needs a second set piece (the portfolio opened flat on the floor) that the camera has to find. The calendar pad has no surface and stands on the floor.
+- **The board's back** (turn the board round on its ledge; six grey pockets pinned two by three where the cards were, typed with the place's name; a locked place's flap sealed in red wax). For: no new furniture, no change to the framing, pockets as big as cards. Against: it is the "drawers as further boards" idea and it reads as one: a grid of six labelled buttons in place of the cards, a menu with pins in it; turning the board hides every card and needs its own control in the band (Turn the board back), so the drawers and the puzzles can never be seen together; the lock and key, again, become seals. The pad has no surface here either.
+- **The ledge as the desk top** (the pad, the pencil and the Casebook on the ledge, the note under the pad). Not sketched as a direction of its own: the ledge is 75 mm deep and carries the board's foot, so a 110 mm pad on it covers the bottom right card, and it answers only the pad, not the drawers. The chest takes its one useful part, the pad on a surface at the easel.
+
+## Shipped piece: the easel's plan chest (T247)
+
+T232's recommendation, built: the user confirmed the plan chest on T232's preview (2026-12-04). The model (the carcass, the drawers with their label holders, the desk's lock and key) is `src/components/three/plan-chest.tsx`; the dressing and interaction (the pad and the note, what lies in a drawer, the held find, the anchors, the camera's looks) are `src/components/desk/desk-scene/chest.tsx`, mounted by `board-canvas.tsx`. `EASEL` itself took the 180 mm raise (ledge at 780 mm, `EASEL_SHOT` to 2.08 m), so the drawing board, the Christmas sprig and every spike that draws the easel follow it. The kitchen sink's `easel-drawers` prototype and its spec were removed; this section and the stills above keep the record.
+
+What changed from the prototype:
+
+- **The parcels stay** (user, 2026-12-04): on the floor beside the chest, on its left, 20 mm off its end and behind the left leg's foot, placed from `CHEST` (`EASEL_PARCELS` in `christmas.tsx`). The chest's right is kept clear for the Casebook (T250).
+- **One hand.** A find is held with the board card's pose and cast (`hand.ts`, shared by the board's cards and the chest), its sharp 1024 x 768 face drawn with the chest's art at load (there are few), so taking it rasterises nothing.
+- **One publisher for the anchors** (`Anchors` in `board-canvas.tsx`): the board's cards, the file, the chest's places and the held find, published once two frames agree and the loop has been idle 250 ms, cleared on any change of look, group, board or hand. The timer is re-armed by each frame, never cleared on unmount, which was the prototype's strict-mode fix.
+- **Frame cost.** Three changes keep the chest's moves near the board's: the shadow map is redrawn only on frames where something but the camera moved (`ShadowGate`, `src/components/three/shadow-gate.tsx`: the looks at the chest reuse it, 189 draw calls a frame instead of 257); `FrontalRig`'s `holdZoom` publishes the outline zoom only when a move ends; and `hullGeometry` solves each solid's mitre once and rescales it for a new zoom (unit-tested against the old build), so the end-of-move rebuild (a 95 ms task on a 4x-throttled CPU before) is no longer the move's worst frame. A shut drawer's box is drawn in the first frame (before the hero shows the canvas) so its geometry and textures are uploaded before any drawer opens.
+- **Shadows on Ink.** The board on Ink shows the legs and, since the raise, the rear prop behind it as faint dotted lines at the largest portrait sizes (1024 x 1366); the diagonals are on `main` too. Not addressed here.
+
+Measured on production builds (headless Chromium, 390 x 844, Christmas on, trail on; `.verification/T247/`):
+
+| | Triangles | Draw calls |
+|---|---|---|
+| At rest, a new player (left top locked) | 45,246 | 263 |
+| At rest, the key found (left top keyed) | 50,126 | 277 |
+| Left middle drawer open (its view) | 43,786 | 267 |
+| Left top drawer open, its case file (its view) | 49,266 | 289 |
+
+The board's chunk grew from 8,996 to 12,690 bytes gzipped (+3.6 KB); nothing else the portrait Desk loads after hydration changed. Frame pacing (`e2e/desk-board-chest.spec.ts`, `@perf`: 390 x 844, 4x CPU throttle, production build, each move three times): on headless Chromium's default software GL (SwiftShader) the GPU work is the CPU rasterising the scene in a process the throttle does not touch, so the figures measure the machine and its load: `main`'s own pick-up missed a vsync on 15 to 52 % of its frames from run to run, unthrottled as much as throttled, and the chest's extra draw calls cost there (the branch's pick-up 41 to 60 %, 24 to 30 % with the chest hidden). On the machine's GPU (ANGLE on Metal) the throttled CPU is what limits the frame, as on a phone: `main`'s pick-up drops no frame (nine pick-ups), and on the branch the chest's moves drop none in five runs (lower, open a drawer, take a card; 16.7 ms median), the pick-up one frame of about a hundred (its first, 33 to 50 ms). Hiding the chest changes nothing there, so its draw calls are not the phone's cost. The spec runs on the GPU and skips where only software GL exists. A real mid-range phone has not been measured.
+
 ## Shipped piece: Desk hero (T162, replaced)
 
 `src/components/desk/desk-scene/`. Server renders the static SVG; after hydration plus 250 ms the client imports `desk-canvas.tsx` (never earlier, never on reduced motion), and swaps SVG for canvas once the first frame is drawn. Arrow keys orbit up to 16 degrees in 4-degree steps; the mouse maps horizontal position to the same orbit, touch drags. The figure has an accessible name and a hidden list of what is on the desk.
@@ -278,7 +393,7 @@ Outlines: every structural part has the 2 px mitred hull, and hairline creases d
 
 The Desk's drawers open, and some are locked. Code: `desk-canvas.tsx` (shots, `DrawerContents`, `SlidingPad`, `Anchors`), `desk-model.tsx` (`DrawerDressing`: lock, key, rattle, press, contents), `desk-props.tsx` (`CaseFolder`, `FoundNote`), `sheet-art.ts` (`drawFolder`, `drawNote`), `drawer-list.tsx` (the list and the report dialog), `model.ts` (`drawersReducer`). Stills and strips are in `.verification/T219/` (not committed).
 
-- **Three shots, pitch only.** The desk top (40 degrees, T215), the drawer view (8 degrees, T217's `BOXES.drawers` at margin 0.9) and an open drawer (36 degrees, framing both pedestals from the desk's front edge to the slid-out drawer at margin 0.94). The camera stays on the centre line, so the open drawer is a third of the frame wide at any aspect; framing one pedestal would need a sideways move, which the house rule forbids. Every move is the rig's 700 ms ease; a drawer slides in about 200 ms at the same time.
+- **Three shots, pitch only.** The desk top (40 degrees, T215), the drawer view (8 degrees, T217's `BOXES.drawers` at margin 0.9) and an open drawer (36 degrees, framing both pedestals from the desk's front edge to the slid-out drawer at margin 0.94). The camera stays on the centre line, so the open drawer is a third of the frame wide at any aspect; framing one pedestal would need a sideways move, which the house rule forbids on the desk (the easel chest's close-ups are its one exception, T247). Every move is the rig's 700 ms ease; a drawer slides in about 200 ms at the same time.
 - **Contents lie on the drawer floor** and slide with it: case files under loose cards, each offset 4 mm across and 26 mm back so every one shows an edge to press. A loose card is its puzzle's sheet at desk size, rasterised from a `PuzzleThumbnail` rendered hidden beside the hero; a case file is a manila folder (back board with an index tab, the report's papers showing down the right edge, a front cover) printed with a typed label and a red CLOSED stamp. Unlocked drawers keep their contents drawn when shut, so nothing pops out of a closing drawer.
 - **Locks are seen.** A locked top drawer shows its escutcheon with an empty keyhole (T227 dropped T219's LOCKED luggage tag: no key reads as locked); once open, the key is left in the lock (see "Desk polish (T227)"). A press on a locked drawer rattles it 6 mm three times over 400 ms and the caption gives the content's hint or what opens it.
 - **The find under the pad.** A folded note lies under the calendar pad with its corners showing; pressing the pad slides it 130 mm aside (it does not lift: a pad hanging in the air read as a glitch) and the note can be pressed.
@@ -337,7 +452,7 @@ The file shows while the trail's card does (SPEC section 5.3: from the teaser's 
 | Closed | Step 7 solved (the accusation held) | Seven ticks and a red CLOSED stamp in place of the line | Off: the file is open on the desk, done with |
 
 - **Desk.** The file takes the front right corner (x 0.525, z 0.155 from the top's centre), the one place a 320 x 240 mm object fits without covering a pile, a tab, the tray or the pad. While it is there the pencil lies at the desk's front edge below it and the pawn and bishop stand back between the nameplate and the tray; outside the trail's window they return to T227's places. The piles' block ends at x 0.32 and the file starts at 0.365; the drawers are below the top.
-- **Easel (T218 today, T231 next).** The board holds six cards and nothing else, so the file stands on the floor between the front legs, leaning back on the cross rail, cover square to the camera: about 120 px wide at 390, its title about 13 px and legible. T231 puts a nameplate on the ledge under the board; the file is below the ledge and the two do not meet. T231 frames the whole easel, so the floor between the legs stays in shot. A tap opens `/snowed-in`. It is not a seventh card and not a group toggle: a group would need the steps as cards, which brings the unreleased-step question to the board for no gain over the landing.
+- **Easel (T218 today, T231 next).** The board holds six cards and nothing else, so the file stands on the floor between the front legs, leaning back on the cross rail, cover square to the camera: about 120 px wide at 390, its title about 13 px and legible. T231 put the nameplate on a name board under the ledge; the file is below it and the two do not meet. T231 frames the whole easel, so the floor between the legs stays in shot. A tap opens `/snowed-in`. It is not a seventh card and not a group toggle: a group would need the steps as cards, which brings the unreleased-step question to the board for no gain over the landing.
 - **Shelves, reduced motion, no WebGL.** No new fallback. The Desk's shelves page already carries the trail's card (T186) with the same count; that is the trail's place there. The file's link sits in the hero's link list (like the Casebook's), so a keyboard user gets "The Snowed-In Case, 3 of 7 solved" wherever the hero shows.
 
 Not recommended:
@@ -401,3 +516,255 @@ Measured in the prototype (`gl.info` of the last frame, shadow pass included; `.
 If T239 slips past 15 December, the trail is still on the Desk as its card, so shipping the dressing alone loses nothing. T231 (the easel's framing) and T232 may land in between: T238 and T239 place their easel pieces from `EASEL`'s constants and are checked against whichever easel is on `main`.
 
 **Other Christmas puzzles.** The trail is the season's only planned content. A seasonal daily (a Christmas crossword or word search, say) was not asked for and is not filed: a question for the user.
+
+
+# The Casebook (T235)
+
+User request (2026-12-03): the Casebook gets the Desk's treatment. Pressing the book on the desk picks it up and opens it, and `/casebook` is then that book in three.js, each page one of the things the Casebook shows (T234: streaks and totals, the charts, per category, the solved list). Prototype: `/dev/kitchen-sink`, "Three.js set pieces", `casebook-book` (`casebook-spike.tsx` the controller, `casebook-book.tsx` the model and the leaf, `casebook-pages.tsx` the pages, `paint-page.ts` the painter, `casebook-fixture.ts` a fixed value of `getCasebook`'s shape; no session, no data layer). View `auto` follows the stage's aspect like T231: the desk mock when wider than tall, the easel when taller. "Scrub" freezes the pick-up for stills; "Direct visit" opens the book as a reload of `/casebook` would. `e2e/casebook-spike.spec.ts` drives it (`@visual`, never in CI). Raw stills, contact sheets and the scripts that made them are in `.verification/T235/` (not committed).
+
+## Recommendation
+
+1. **Hand-off: animate on the Desk, hand over the last frame, navigate** (overturned by the user in T248: one continuous canvas, see "User sign-off (T248)" below). The book lifts, comes to the camera and opens in the Desk's own canvas; its last frame and the desk behind it are handed to `/casebook`, whose own canvas draws the book from the identical pose and takes over when its first frame is ready. Measured in the prototype: the new canvas's first frame differs from the Desk's last by **0.00 mean, 0.00 % of pixels** at 1440 x 900 and 390 x 844 in both themes. A persistent canvas in a shared layout is not recommended (below).
+2. **Pages: real DOM laid over the spread, drawn into textures only while a leaf moves.** At rest each visible page is the page's own HTML, placed on the paper with a CSS `matrix3d` (the homography from the page's box to the four projected corners of its flat area). Text is text, the D3 charts are the real SVG components, sharp at any size. When a turn starts, the four pages involved are drawn as textures from that same DOM, the DOM hides in the same commit, the leaf turns, and the arriving pages' DOM shows again as the textures go.
+3. **The turn: a leaf that bends, not a hinge.** Each row of the leaf is integrated along its arc length from the spine, so the paper never stretches or tears: its angle is the turn, the two pages' gutter curves blended by the turn, and a bend greatest mid-turn that leans from tail to head with the corner a finger lifts. Pointer drag, touch swipe, tap on a page's outer half and the arrow keys all drive the same progress; a drag released before 40 % falls back.
+4. **Portrait: one page at a time, the book slides.** Where the easel shows, the camera frames one page; going from a recto to the next verso turns the leaf while the book slides by a page, going from a verso to its recto only slides it. The camera never moves sideways (house rule); the book does, as a hand would move it.
+
+| | Paper | Ink |
+|---|---|---|
+| Closed, on the desk, 1440 x 900 | ![](casebook-3d/closed-on-desk-1440-paper.jpg) | ![](casebook-3d/closed-on-desk-1440-ink.jpg) |
+| Closed, held to the camera, 1440 x 900 | ![](casebook-3d/closed-held-1440-paper.jpg) | ![](casebook-3d/closed-held-1440-ink.jpg) |
+| Opening, 1440 x 900 | ![](casebook-3d/opening-1440-paper.jpg) | ![](casebook-3d/opening-1440-ink.jpg) |
+| Open, 1440 x 900 | ![](casebook-3d/open-1440-paper.jpg) | ![](casebook-3d/open-1440-ink.jpg) |
+| Turning, 1440 x 900 | ![](casebook-3d/turning-1440-paper.jpg) | ![](casebook-3d/turning-1440-ink.jpg) |
+| Closed, at the easel's foot, 390 x 844 | ![](casebook-3d/closed-at-easel-390-paper.jpg) | ![](casebook-3d/closed-at-easel-390-ink.jpg) |
+| Closed, held, 390 x 844 | ![](casebook-3d/closed-held-390-paper.jpg) | ![](casebook-3d/closed-held-390-ink.jpg) |
+| Opening, 390 x 844 | ![](casebook-3d/opening-390-paper.jpg) | ![](casebook-3d/opening-390-ink.jpg) |
+| Open, 390 x 844 | ![](casebook-3d/open-390-paper.jpg) | ![](casebook-3d/open-390-ink.jpg) |
+| Turning, 390 x 844 | ![](casebook-3d/turning-390-paper.jpg) | ![](casebook-3d/turning-390-ink.jpg) |
+
+## User sign-off (T248)
+
+The user reviewed the preview on 2026-12-04. **Hand-off: B, one continuous canvas**, not the recommended A: "one continuous canvas would be best (so the casebook tab simply opens the desk with casebook open basically)". `/casebook` is the Desk's scene with the book already picked up and open, and going from the Desk to the Casebook is that same canvas animating; a direct visit shows the desk with the book already open, with no animation. The build shares one layout between the Desk and `/casebook` (a nested route group), so the canvas is never torn down between them (T249). **Pages: real DOM laid over the spread**, as recommended, but with a bug to fix first: in Firefox (not Chrome), after a turn settles, both pages lose their text and graphics, leaving the rule lines, a red underline and fragments of glyphs, while a browser screenshot shows everything present. The user: "keep as real text overlaid is the preferred option but it needs to ensure that it is on top and visible to avoid the bug" (T249 reproduces, fixes and proves it from the screen, not a DOM capture). **The look** (cover, label, red, the step at the gutter) and **the portrait slide** are approved as they are. **The easel: yes**, the book stands on the floor beside the plan chest (the user confirmed T247's plan chest the same day), on the side the Christmas parcels do not take; where the parcels go is still the user's call (T247). The last-frame hand-off below is kept as the spike's record; with one canvas it is not built.
+
+## Build (T249): the stage and the Firefox cause
+
+**The stage, decided and proved.** A nested route group gives the Desk and the Casebook one layout, `src/app/(marketing)/(desk)/layout.tsx`, over `desk/` and `casebook/`; the URLs and the proxy are unchanged. The layout renders the Desk's hero (the canvas) and the Casebook's printed pages, each read in its own `Suspense`, and a client provider reads the pathname: on `/casebook` the scene holds the book open. AC0's spec (`e2e/casebook-stage.spec.ts`) stamps the canvas, counts the WebGL contexts made on canvases in the document and listens for `webglcontextlost`: across `/` (the proxy's rewrite to `/desk`) to `/casebook` by the header, back, forward, the wordmark home, the hero's Casebook link and back, a hard load of `/desk` then the header's link, the same `<canvas>` and one context, none lost, on `next dev` and on a production build, at 1280 x 720 and on the phone profile. Leaving the group for `/puzzles` (the header's Collection) and coming back by back leaves one live context, and in both builds it is the same canvas: Activity hid the stage and kept it.
+
+**The Firefox bug: its cause.** Reproduced on the prototype in the installed Firefox (161, driven over WebDriver BiDi, `channel: "moz-firefox"`), with the screen captured by the OS window capture (`screencapture -l`, the window floated out of the tiling window manager and sized as a popup, so the viewport is exactly 1440 x 900): the pages' text and SVG are drawn in torn bands (WFFK BY WFFK for WEEK BY WEEK, the top half of CASEBOOK, the body copy as fragments) while every box and border (the rule lines, the dotted contents leaders, the red rule, the fastest-solve frame) is whole, and Playwright's `page.screenshot` of the same moment shows the page complete. It is there **before any turn and before the painter has run** (captured on the frame the pages are first placed, 300 ms after, and again after the paint and after a turn), so neither the painter's transform read (`paint-page.ts` taking the page's transform off and back) nor the texture-to-DOM swap nor a fractional opacity is the cause, and moving the layer (`z-index`, `isolation`), `will-change: transform`, `backface-visibility`, `overflow` on the page, `translateZ(0)`, `preserve-3d` and an opacity of 0.99 all left it torn. It is Firefox's WebRender drawing text and images under a projective transform (a `matrix3d` whose perspective terms are not zero, which the homography always has here): it rasterises glyphs in screen space under the perspective and drops parts of them, where it draws rectangles directly. **The fix:** a no-op `filter` (`contrast(1.0001)`) on each page's wrapper. A filter makes WebRender render the page into an offscreen surface in the page's own flat space first and then warp that surface by the `matrix3d`, so the text is rasterised flat, like any text, and only the finished picture is projected. Measured from the screen in Firefox after one, two and three turns, at 1440 x 900 and 390 x 844, in Paper and Ink: the share of ink pixels in each visible page's region on screen is 0.95 to 1.07 of the DOM capture's (it was 0.71 to 0.86 torn, with the page's rules and borders still counting). Chrome and WebKit draw the same pages whole with or without the filter.
+
+**The hidden book: a React bug, fixed by upgrading `next`.** Leaving `/` for `/casebook` before the Desk page had hydrated left the open book blank (`display: none`, no Previous / Next, dead keys). Next hides the page it leaves with Activity. The Desk page's Activity was still dehydrated (its server HTML between `<!--&-->` and `<!--/&-->`), and the React canary bundled in `next` 16.3.7 hides a dehydrated Activity by walking its siblings to the first `<!--/$-->` at depth 0, counting only Suspense markers: it walks past `<!--/&-->` and sets `display: none` on everything after it in `main`, here the stage's Casebook pages, which stay hidden. React fixed this upstream in facebook/react#37814 ("Stop hiding siblings after a dehydrated Activity", 2026-10-12). `next` 16.5.1 bundles React 19.3.0-canary-89d7b2b4-20261123, which has the fix (16.3.8 and 16.4.6 do not), so T249 upgrades `next` to 16.5.1. Do not go back below 16.5.1 while the stage shares one layout.
+
+## The book
+
+A quarto ledger, in metres (`BOOK` in `casebook-book.tsx`): 240 mm pages, 3 mm `blood` boards with 3 mm squares and 0.9 mm rounded corners, a 20 mm text block. Every part has the house line: the boards and the spine take the 2 px hull, the paper hairlines.
+
+- **Boards** with a blind-ruled frame 9 mm in, a joint groove 4.5 mm from the spine, and the paper label: LUDWIG. over CASEBOOK over the owner's name and a red rule, inside a double rule (`drawCoverLabel`).
+- **Spine**: a cloth strip whose arc is solved each frame for the cover's angle (`spinePoints`): a round back when shut, relaxing to a shallow hollow under the gutter when open, as a case binding's does. It runs 1.5 mm onto each board, so no gap shows at the joint. Its hull is rebuilt when the angle changes (170 vertices, cheap).
+- **Text block**: each half extruded from its page profile, its spine side following the rounded back inside the spine while shut and straightening to the gutter as it opens; ruled leaf edges down the fore edge and along the tail. Opened near the front, the left block is 1.4 mm and the right 18.6 mm, so the spread steps down at the gutter as a ledger opened at its first pages does: the record fills the first leaves and the rest are blank.
+- **Pages** curve down into the gutter over 22 mm (`rootAngle`, solved so the curve meets the block's height); the printed area is the flat part, so the gutter margin is blank paper and the DOM never has to bend.
+- **Head and tail bands**: a striped `blood` and paper cord at each end of the gutter.
+- **Pose**: held square to the camera and tilted back 16 degrees, so the tail edges of the blocks and boards show and the spread is a book, not a card. At 9 degrees (the first pass) it read as a flat print.
+
+Art findings fixed in the spike, each from a still: the hull was 4x too heavy on the held book (the zoom was the desk's, not the book's distance; the book now publishes its own `Zoom`); the left block poked out past the round spine when shut (now a rounded back); a hairline of page showed at the joint (now the cloth overlaps); the pages were blank while the cover opened and the print popped in at the hand-off (the first spread is now painted before the press and drawn on the pages from the first frame of the opening); the chart's axis labels were 7 px on the page (set at 15 px on the page). From the review (T235's art review, on a GPU as well as SwiftShader): the printed surfaces kept the open book's gutter curve while shut and showed as a white hairline along the closed book's spine (each print now lies on its block's surface for the opening step, inside the rounded back); the head and tail bands' wraps were a third of a millimetre and ran along the cord, so they blurred into a pale smudge (16 wraps around the cord, 1.3 mm each); the ruled leaf edges every 1.6 mm packed into a solid black bar along the tail of the 18.6 mm block (every 4 mm now). The stills above were remade after those fixes in Chromium on a GPU (Metal): headless SwiftShader also draws a dotted red hairline on the verso about 12 mm from the gutter (the board's hinge edge), which a GPU does not.
+
+## The hand-off
+
+The user chose B (T248); this section is the spike's record of A. The Desk is `src/app/(marketing)/desk` and the Casebook `src/app/(app)/casebook`: they share **only the root layout**.
+
+| | A. Animate on the Desk, hand over the frame, navigate (recommended) | B. One persistent canvas across both routes |
+|---|---|---|
+| How | The Desk's canvas lifts, brings to the camera and opens the book (1.5 s: lift 0 to 300 ms, travel 220 to 900, open 820 to 1520, each eased). On its last frame it renders twice more: the frame, and the frame without the book. Both go into module memory (they survive a client navigation), `router.push('/casebook#…', { transitionTypes: ['casebook'] })` runs, and `/casebook` shows the held frame over its stage while its own canvas starts, with the frame-without-the-book as the stage's backdrop. Its first frame poses the book identically (same camera, same light, same pose maths), then the held frame goes. | A client component in the root layout owns one `<Canvas>`, mounted on `/desk` and `/casebook` and positioned over each page's hero by its rect; the scene switches content on route change. |
+| Measured | First frame of the new canvas against the Desk's last: 0.00 mean difference, 0.00 % of pixels at both sizes and themes (`compareFrames`). Gap from the Desk's last frame to the new canvas's first: about 1 s on the dev server with SwiftShader, covered by the held frame, so nothing is seen to cut | Not prototyped |
+| Cost to every other page | None | The root layout gains a client component and a pathname check on every page; the Desk scene's data (piles, previews, drawers) would have to reach a layout through a store or portals instead of the Desk page's props; the canvas must follow the Desk hero's scroll and size, and the Desk hero is inside the page's `Suspense`. Every Desk interaction spec would move with it |
+| Risk | The two scenes must draw the book identically; any lighting or zoom difference shows as a pop. The prototype found two (a shadow-only light and the hull's zoom) and fixed both; the build keeps the frame comparison as a test | One canvas surviving a cross-group route change is untested in Next 16 with Cache Components; a WebGL context lost there loses both scenes |
+
+Why A: it costs no other page anything, keeps each route's scene its own lazy chunk, and the frame comparison proves the seam is invisible. The View Transition does the rest: with `transitionTypes: ['casebook']` (Next 16 `router.push`, `node_modules/next/dist/docs/01-app/02-guides/view-transitions.md`), the stage is a named `<ViewTransition>` on both pages (`casebook-stage`, `share="morph"`), so if the Desk was scrolled the stage morphs to where the Casebook's stage is. The guide's caveat applies: the morph pairs only if the destination renders in the same commit as the navigation, so the Casebook's stage and its held frame sit **outside** the page's session `Suspense` (they need no session); the pages' DOM streams in behind it. The site header and footer do not move. The existing bullet-hole transition is unaffected: it runs only on its own type.
+
+- **Back.** From the Casebook, the book closes (the opening reversed, 900 ms) and the held frame and backdrop are handed back the same way; the Desk starts its scene with the book in the held, closed pose and sets it down. The browser's back button cannot be delayed, so on `popstate` the Desk shows the Casebook's last frame (kept in module memory on `pagehide` of the route) until its own first frame, then closes and sets the book down there.
+- **Direct visit or reload.** No frame in memory: the Casebook's canvas draws the plain room (`Room`, no desk) behind the book already open at the page the URL names, with no animation. The prototype's "Direct visit" is this.
+- **The DOM pages wait for the hand-off frame.** The new canvas draws the first spread's print as textures (the Desk's last frame has it) and the DOM pages are placed only on the frame after the one that matches the Desk's. The prototype first published the pages' positions straight away; whenever the first frame waited a frame for the outline's zoom, React had already placed the DOM and dropped the printed textures, and the frames differed by 5.2 (the text). The first spread is painted while the Desk is idle, before the book is pressable, so both canvases have it.
+- **Capture only once the book is fully open.** The Desk captures its last frame on the first frame at which the opening's clock has run out, the hull's zoom has settled **and** the committed opening step is 1 (the book's `open` state, which React commits a frame after the motion asks for it). Capturing on the clock alone took the frame before the last step's geometry was committed and differed from the new canvas's first by 1.5.
+
+## Pages
+
+| | Rasterised DOM (as `rasterise.ts` for sheets) | Canvas drawing per page | Real DOM laid over the page (recommended, with textures in motion) |
+|---|---|---|---|
+| Sharp D3 charts | At the texture's resolution only; soft held close | Charts redrawn by hand: a second renderer for every chart | Yes: the real SVG |
+| Selectable, in the accessibility tree | No: a second hidden copy needed | No | Yes |
+| Interactive (chart tooltips, keyboard marks, links) | No | No | Yes: transformed DOM hit-tests correctly |
+| Under a turning leaf | Yes | Yes | No: the DOM is above the canvas, so a page must be a texture while anything moves over it |
+
+So both: DOM at rest, textures in motion, from the same DOM. `paintPage` walks the laid-out page (its transform taken off for the read): boxes, borders (dotted ones too) and each word at the box the browser gave it with the computed font, letter spacing and case, and each `<svg>` through `rasterise` with its fonts embedded. It is about 130 lines and paints what a printed page uses, not arbitrary HTML. Cost: **12 to 33 ms for all four pages** (median about 20 ms) on the development machine at 1.3x (1440) and 1.7x (390) the page's size; textures are painted when a spread settles and the chart's draw-in has finished (900 ms), never at the start of a turn. The pages are paper in both themes: the page pins the semantic tokens the shared charts read (`--foreground`, `--muted-foreground`, `--border`, `--card`) to Paper's inside itself.
+
+- **Pages sit at their home quad all the time** and only their opacity changes. Moving a page off-screen and back made Chromium show it mid-relayout for about a second after a turn on the phone profile (the chart's labels drifted off their grid lines); with the page never moved, it does not happen.
+- **A page longer than one spread** (the solved list as it grows) is paginated on the server: a page's CSS size is fixed (380 x 585 px, the printed area of a 240 mm page), its rows are one line each (titles clamped), so rows per page is a constant and the list flows over as many leaves as it needs. No client measurement, no layout shift.
+- **The charts on a page** are the T234 components with their frame taken off; the build gives them a book layout (labels at 15 px, the activity heatmap on its own page) rather than shrinking the dashboard.
+
+## Selectable text and assistive technology
+
+T230's rule holds because the page is its HTML. Every page of the book is server-rendered as an `<article>` in reading order, with its own heading; the visible spread's pages are at full opacity, the rest at 0 and `pointer-events: none` but **in the accessibility tree** (not `display: none`, not `inert`), so a screen reader reads the whole Casebook in order and search sees it (the route is signed-in, so search is moot today). When focus or the virtual cursor enters a page not on the spread, the book turns to it (`focusin`), as the Desk's link list picks up its sheet. The spec selects a figure on the tiles page (`19`) through a DOM range. A mouse drag that starts on text selects it; a drag from a page's outer 14 % (or on touch, any horizontal swipe) turns the page.
+
+## Where there is no desk
+
+The easel (T231) has no Casebook today. The prototype stands the book on the floor at the easel's right foot, cover out, leaning back on the leg (`restPose`): about 70 px wide at 390 x 844, its label readable, a tap target well over 44 px. A tap lifts it to the camera and opens it exactly as on the desk, onto the recto (the cover swings out of frame and the first page is uncovered in place). Where the book stands meets T232. T232 recommends a plan chest between the easel's legs (T247: the ledge raised 180 mm, the pad on the chest's top at the front right, the Snowed-In Case's file behind it against the rear leg), and its T247 keeps the Casebook **off** the easel (T218's "no extras on phones"). So whether the book comes to the easel at all is the user's call in T248, with T247's answer in hand. If it does, it stands on the floor beside the chest, clear of the chest's drawers, the file and the parcels, placed from `EASEL`'s constants of whichever easel is on `main`; the hand-off needs only that rest pose. If it does not, the board hero keeps its link to `/casebook` and the book opens from there as on a direct visit.
+
+**Reduced motion, no JavaScript, no WebGL:** today's 2D Casebook. It is the same server-rendered pages in normal flow (the `scene:` variant lays them out as a book only where the scene shows), so nothing new is drawn for the fallback. Under reduced motion with WebGL, the Casebook shows the 2D page too: a book that opens without moving is a picture of a book.
+
+## Deep links
+
+Each page has an id and a hash: `/casebook#tiles`, `#weekly`, `#categories`, and the build's `#charts`, `#activity`, `#recent`. Opening the book (from the Desk or a direct visit) goes to the spread holding that id; a settled turn replaces the hash (`history.replaceState`, so back still goes to the Desk). Without the scene the hash is an ordinary anchor into the 2D page. The prototype honours the hash on arrival (`/dev/kitchen-sink#weekly`).
+
+## Budget
+
+| | Measured |
+|---|---|
+| Code | Model 4.1 KB, painter 1.4 KB, controller 7.0 KB gzipped (esbuild, `three`, r3f and React external; the controller includes prototype-only scrubbing). The build adds about 12 KB to the scene chunk; `three` and r3f (about 240 KB, T162) are the Desk's chunk, cached when coming from the Desk and paid once on a direct visit |
+| Casebook frame | 3,940 triangles, 42 draw calls at rest; 6,600 and 49 mid-turn, shadow pass included (`.verification/T235/budget.txt`). The Desk's own frame is 83,500 and 413 |
+| Textures | Four page textures at the page's on-screen size times the device ratio, capped at 3x: 563 x 760 (1.7 MB with mipmaps) at 1440 x 900, 727 x 983 (2.9 MB) at 390 x 844 DPR 2. Only the two spreads either side of the current one are kept. Cover label 720 x 440 (1.3 MB). No textures over the wire |
+| Frame cost of a turn | `mobile-perf` (390 x 844, touch, 4x CPU throttle, production build, SwiftShader), four turns, two runs (`.verification/T235/perf.txt`): **median 16.7 ms** in both; turns 2 to 4 drop at most one or two frames (worst 33 to 50 ms); the first turn has one long frame at its start, 133 and 233 ms (first use of the leaf's and the printed surfaces' material). Getting there: the leaf and printed surfaces stay mounted and only toggle `visible` with a one-texel map when empty (mounting them per turn cost 50 to 200 ms each turn), the page elements are memoised (a turn re-rendered the D3 chart), and each texture is uploaded when painted (`initTexture`). The build pre-compiles the leaf's material once the book opens (draw it once hidden under the recto) to remove the first-turn frame. As T162 says, headless rAF is vsync-locked and SwiftShader is not a phone GPU: this proves the main thread keeps up, not GPU cost |
+| Paint | 12 to 33 ms for four pages, at rest only |
+
+## Not in the prototype
+
+- The real routes, the View Transition, closing the book and the back gesture: the prototype swaps canvases inside the kitchen sink (a new `<Canvas>` mounted as a route change would mount it), which is what the frame comparison measures. "Put it back" resets the desk; it does not animate the close.
+- Turning to a page when focus enters it, and the Previous / Next controls: described above, not built.
+- The activity heatmap, type tiles, speed chart and solved list as pages; the prototype has the title page, the tiles, the weekly chart and the category table.
+- Keep `castShadow` constant through the motion: the first pass turned it off for the flight, and the cover board was not drawn for several frames. The book casts on the desk as it lifts, which reads as a book leaving the desk.
+
+## Build tickets
+
+T248 (the user's sign-off on this preview, `requires_human`; answered 2026-12-04), then T249 (the stage the Desk and `/casebook` share, `/casebook` as the Desk's scene with the book open, its pages and turning, and the Firefox fix) and T250 (the closed book on the Desk and beside the easel's plan chest, and the pick-up, open, close and set-down in the one canvas as the URL changes).
+
+# Spot the difference in 3D (T236)
+
+A new puzzle type, `scene-difference`, beside the engraving type `spot-difference` (untouched but for `pixel-diff.ts`, now in `src/puzzles/_shared/`). Two modelled rooms, original and altered, that the player can move closer to and investigate. T236 builds the type on a greybox test room (`fixture-box-room`); T245 models Room 12 in it and T246 puts it into the trail.
+
+## Decisions, in brief
+
+- **Space.** Integer millimetres, y up, the floor at 0. A region is a box `{ min, max }`; it and its note are one row of `scene_difference_differences`, both **(S)**.
+- **A tap is a ray**, never a hit point or an object: `{ origin, direction }` from the camera through the tapped point of the pane (`rayThrough` in `derive.ts`). The server's slab test (`findDifferenceAlong` in `regions.ts`, no three.js) takes the first region the ray enters, so a removed thing, which leaves nothing to hit, is still found, and so is a region behind something in front of it, as anywhere inside a 2D rectangle is.
+- **Payload** `{ puzzleId, sceneKey, differenceCount }`, strict. A region and its note leave the server only through `tapRay` and `loadFound`. The final answer is one ray per region, from the opening camera to its centre.
+- **The scene is code**: `scenes/<key>/scene.ts` (pure data: bounds, the pane's aspect, the field of view, up to five viewpoints with the opening one first, the camera's limits and free-air box, the fixtures and the changes) and `room.tsx` (the drawing, which places each changed thing from `scene.ts`). No region, note or index lives there; `verify` matches changes to regions by containment.
+- **`puzzles:verify`** proves the count on the data (`verifyData`) and on the committed renders (`verifyRenders`: each luminance cluster inside one region's projection, grown to the 8 px block grid; every region holds one from the opening view), and fails stale renders by a hash of the scene's folder, the shared `room-shell.tsx` and `render-size.ts`, and the content (`public/scene-difference/<key>/renders.json`, written by `pnpm scenes:render`).
+- **The camera** is a pan, a dolly and a small orbit about the opening target, each clamped to `scene.limits`; its position is then held inside the free-air box by bisecting back along the move (`clampCamera`), so it stops at the box's face rather than passing through. A seeded test drives 2,000 random moves through it. Flying to a found difference frames its region square on from the opening direction (`frameRegion`, `fit`-style, exact rather than iterated as the camera never pitches away from the opening view to frame), through the same clamp, eased over 700 ms; with reduced motion it cuts.
+- **Two modes, one checker.** Live where WebGL 2 is there and the chunk loads (the Desk's `useLazyScene`, `SceneBoundary` and `ContextGuard`); static otherwise: the player picks a viewpoint and taps its committed renders, by the same projection and the same action. The solver root carries `data-scene-mode`.
+- **Input.** A pointer that goes up within 10 px, with no second pointer, is a tap; anything else moves the camera. Drag pans, right or Alt drag orbits, wheel and pinch dolly towards the pointer, and on touch at the opening view `touch-action: pan-y` leaves vertical drags to the page. Keyboard: the 2D type's cursor (arrows, Enter), `+` and `-`, Shift with an arrow to pan, `0` to reset. The found list under the panes is the keyboard and screen-reader route to each note.
+
+## One context: scissored viewports
+
+One `<Canvas>` lies under both panes (the panes are the DOM boxes over it, so CSS lays them out side by side or stacked and the pointer lands on them). The two rooms are two three.js `Scene`s, filled through r3f's `createPortal`, and a `useFrame` at priority 1 takes over rendering: it clears the whole canvas, then for each pane sets the viewport and scissor to the pane's inner box and renders that room with the one camera. Chosen over two canvases (two contexts, twice the memory, and two cameras to keep in step) and over rendering to two targets and compositing (an extra pass and copy for no gain). The cost is one shadow map per room, as each scene has its own light; they are 1024² here.
+
+## Budget
+
+Measured on the test room (`e2e/scene-difference-live.spec.ts`, `@perf`, `mobile-perf`: 390 x 844, touch, 4x CPU throttle, production build, ANGLE on Metal on an Apple M5).
+
+| | Measured |
+|---|---|
+| Code | The solver chunk 31.2 KB (12.0 KB gzipped), static mode included; the live canvas chunk 11.3 KB (4.4 KB gzipped). `three` and r3f are the Desk's shared chunk (948 KB, 247 KB gzipped), cached when coming from the Desk |
+| Frame | 296 triangles and 51 draw calls for both rooms, shadow passes included (`data-triangles` and `data-calls` on the canvas) |
+| Textures | None over the wire; two 1024² shadow maps (4 MB each). Static mode: sixteen lossless WebP renders, 124 KB in all, of which a viewpoint loads four (two themes, two versions) |
+| Frame cost of a fly | Three flies to a found difference: median 16.7 ms, worst 16.8 ms, none over 25 ms. On the dev server the same run dropped 23 % of frames (React's development build re-renders the solver each frame of the fly) |
+
+**Ceilings for T245 (Room 12).** Per room: at most 60,000 triangles and 150 draw calls at rest (so about 250,000 and 600 for the frame with both rooms and their shadow passes, three times the Desk's); one 1024² shadow map; textures only as the design rules allow, at most 8 MB of GPU memory a room; the room's own code at most 60 KB gzipped beyond `three` and r3f; each committed render at most 150 KB. The `@perf` fly must keep a median of 16.7 ms and at most 10 % of frames over 25 ms in a production build. If Room 12 cannot keep these, lower its detail before raising them. **Raised for textured rooms (T245 review):** once 3D rooms could take CC0 maps (the user, 2026-12-09), the texture ceiling became 24 MB a page, both rooms and shared maps included (Room 12: about 23 MB, of which 11 MB is the Desk's walnut). The fly on `mobile-perf` holds 16.7 ms there.
+
+## Notes
+
+- **The test room is listed, not hidden.** Decision 14 asked for `hidden: true`, but a hidden puzzle must lie in a place on the Desk (`hidden_puzzles_location_check`), where players would find it in a drawer. The fixture is published and listed instead, as the engraving type's `fixture-clandon` is. Merged in a stack with T245, production first lists the type with Room 12 beside the greybox; T245 or T246 decides whether the fixture stays listed.
+- **Renders are near-lossless and theme-specific**, so the static panes are what the live view draws, in Paper and Ink. The page's grain overlay is not in them (the script reads the canvas, not the screen). T236 wrote them lossless; T245 changed `pnpm scenes:render` to near-lossless (quality 60, no channel more than 2 levels off), because Room 12's walnut-grained close views came to 184 KB lossless, over the 150 KB ceiling.
+
+# Room 12 in 3D (T245)
+
+Room 12 of the Hollin Moor as a `scene-difference` puzzle (`content/scene-difference/room-12-3d.ts`, scene `room-12`), modelled in the manner of Frank Lloyd Wright. The room is the same room as the engraving of step 3 in what it holds (a bed, seating, the hearth, a window on a side wall, lamps, a rug, a wall panel), redesigned as architecture.
+
+## Direction (gate 1)
+
+**References.** The Robie House living room (1910): the hearth as the fixed core of the plan, a long low firebox in Roman brick with raked horizontal joints and flush vertical ones, so the masonry reads as lines, not bricks. The Darwin D. Martin House (1905): the "Tree of Life" art glass, clear glass held in a rectilinear tracery of cames with a few small coloured squares. The Martin House barrel chair (1904, reissued for Wingspread in 1937): a half-cylinder of slats round a round seat. The Taliesin lamp (1925): stacked square shades on a column. Usonian houses: built-in walnut casework and a continuous band at door height that every opening stops at. Wright's red square, his signature tile, is the one accent.
+
+**Drawings, to scale, in millimetres** (`docs/research/room-12-3d/`): [plan](room-12-3d/plan.svg), [back wall elevation](room-12-3d/elevation-back.svg), [right wall elevation](room-12-3d/elevation-right.svg). The seven changes are numbered in red on them.
+
+**The room.** 5,400 wide, open to the camera at the front, walls 2,700 high, no ceiling in view. The plan is anchored by the hearth on the back wall's centre line: a chimney breast 2,400 wide, a firebox 1,100 wide and only 530 high under a stone lintel, and a raised hearth 3,000 long and 240 high that runs out past the breast at both ends as a ledge. Three horizontals tie the walls together: a walnut skirting, the walnut shelf at 1,260 to 1,310 running wall to wall across the breast and the casework (the mantel is this line, not an object on the chimney), and a walnut datum band at 1,980 to 2,060 on all three walls, which the window's head meets. Low walnut cabinets fill the back wall either side of the breast. The bed stands with its head on the left wall against a walnut headboard panel that is part of the wall, wider than the bed and capped with a shelf; a walnut night table and its lamp stand at the bed's side. On the right wall a pair of leaded casements sit in a deep walnut reveal over a built-in window seat. A barrel chair and a low walnut table stand on the rug in front of the hearth.
+
+**Materials and colour (tokens only).**
+
+| Surface | Token or material |
+|---|---|
+| Casework, bed, band, shelf, frames, table, chair | walnut, `Wood026` under the wood ramp (`src/components/three/wood.ts`) |
+| Plaster walls | `--card` through `RoomShell` (paper on Paper, ink on Ink) |
+| Ivory: mattress, pillows, cushions, lamp shades, lintel, candle, print mat | `--color-paper` |
+| Masonry, hearth, coverlet, print ground | `--color-paper-shade` |
+| Firebox, andirons, cames, the night outside, wicks | `--color-ink` |
+| Floor | `--muted` |
+| Wright's red square: glass squares, rug squares, one book, the coverlet's band, the print's sun | `--color-ludwig-red` |
+
+Missing from the tokens and proposed in the report: a Roman-brick ochre for the masonry, and a warmer ivory.
+
+**Light.** The house light, one directional key with a hard `BasicShadowMap` shadow from high in front and a little right (`RoomShell`), and the ambient. Its shadow camera is fitted to the furnished volume, not the whole room, so the 1024² map's texels are about 6 mm on the casework. The lamps are not lit: one light only.
+
+**Furniture list.** Chimney breast, firebox and lintel, raised hearth, two andirons; two back-wall cabinets with three doors each; the wall-to-wall shelf; books; the print; the Taliesin-style lamp; the candle on its walnut stick; the headboard panel and its cap shelf; the bed (plinth, mattress, coverlet, two pillows); the night table and its lamp; the window, its reveal, sill and seat; the barrel chair; the low table; the rug.
+
+**The seven changes** (numbers as on the drawings):
+
+1. The window: frost across the meeting stiles of the two leaves, and a smooth drift of snow along the foot of the panes outside, with no mark in it. Fact-carrying.
+2. The hearth: a fire laid on the andirons at ten; in the morning a deep bed of ash, two burnt log ends and a still thread of smoke rising into the flue. Fact-carrying. The smoke is modelled, so it is the same on every frame.
+3. The candle on the shelf over the breast: tall at ten, burnt down to a stub.
+4. The barrel chair: pulled back from the table and turned.
+5. The bed: the coverlet turned back at the corner nearest the room.
+6. The rug: its front corner turned over.
+7. The print over the left cabinet: hung crooked.
+
+None is a fire iron (the room has none), a figure, or anything that draws the eye to a weapon. The fire and the window are the two largest, and both have a close viewpoint for phones.
+
+**Art deco: no.** The Prairie vocabulary already carries the ornament, in the art glass, the square and the horizontal band. Deco's stepped and sunburst motifs would fight the horizontals and turn the room into a period pastiche of two periods. The room stays in one language.
+
+## As built (gates 2 to 4)
+
+The work went through five gates, each a commit with its stills and a written critique in `docs/tickets/reports/T245.md`. What moved from the direction while building, and why:
+
+- **Plan.** The cabinets stop 300 short of the breast and the raised hearth runs back to the wall in the gap (against the breast, the hearth ran across their doors). The window and its seat sit 150 further back, so the window is wholly in frame from the opening view. The rug runs 400 further forward. A ceiling at 2,700 carries walnut strips parallel to the back wall, two more horizontals that close the top of the frame. The drawings above show the room as built.
+- **Camera.** Eye at 1,600, 5,700 from the back wall, looking a little up at the breast, field of view 58 degrees: the first framing gave the bottom third of the frame to empty floor.
+- **Light.** The room's key light stands square in front (`light` on `RoomShell`). With the house light's small sideways lean, the shadow map's rows ran at 15 degrees to the shelves and every long shadow edge broke into steps; square to the room, the same 1024² map draws them straight. Side-wall trim and the ceiling strips cast no shadow.
+- **Masonry.** Bed joints alone read as weatherboard; flush head joints, faint and broken to bond, make it brick.
+- **Outline.** Walnut and ivory take the 2 px inverted hull (8 mm here); without it the lamp shades and pillows vanished against the ivory walls. Faces sit behind their crease lines (`polygonOffset`), so the dashed edges T236's reviewer saw on the shared `Solid` do not appear in this room.
+- **Red.** Kept to Wright's squares (the glass, the rug, the print's sun, one book), the candle and two embers. A red band across the coverlet was the loudest thing in the room and became two ink pinstripes.
+- **The changes.** The window's frost is rime crusted over the meeting stiles with fern frost growing from it (a star-shaped patch read as broken glass, which would have pointed at the window as a way in). The ash is a heap of overlapping lumps with charcoal and embers under the deep turned ramp (`ash`): a single dome read as a white plate. The candle is a red pillar, thick enough to register from the opening view. The rug's turned corner cuts the field and its pattern at the fold (`clip`), so the floor shows.
+
+Code: `scenes/room-12/scene.ts` (data), `model.ts` (every piece in millimetres, the seven changes, the masonry joints and the shadow catchers), `build.ts` (the geometry helpers, and the merge into one mesh per finish, walnut with grain-following UVs) and `room.tsx` (finishes, outlines, catchers). The furniture is one mesh per finish, so the room draws in a handful of calls.
+
+**Stills.** Greybox: `room-12-3d/gate2-opening-paper-original.jpg`, `gate2-views.jpg`. Materials and light: `gate3-opening-paper-original.jpg`, `gate3-opening-ink-original.jpg`, `gate3-views-paper.jpg`, `gate3-views-ink.jpg`. The differences: `gate4-opening-paper-original.jpg` beside `gate4-opening-paper-altered.jpg`, `gate4-views-paper-altered.jpg`, `gate4-views-ink-altered.jpg`, and the live solver after a fly to each fact, `gate4-live-*.jpg`. Final, on the PR's preview: `gate5-preview-1440-paper-opening.jpg`, `gate5-preview-1440-ink-opening.jpg`, `gate5-preview-390-paper-opening.jpg`, `gate5-preview-390-ink-found-fire.jpg`.
+
+**The greybox room** (`fixture-box-room`) is now a draft, never shown to a player; the type's end-to-end specs play Room 12 (see the T245 report).
+
+## Round 2: a lived-in room (after the art review)
+
+The first round was NOT CLEAR. The art director saw a well-proportioned greybox with walnut on it, and the user agreed ("it doesn't look like a room at all"). On 2026-12-09 the user changed the rules for 3D rooms (`.claude/rules/design-system.md`, "3D rooms"; SPEC §6.3):
+
+- CC0 photographic maps, tinted to the palette;
+- warm light from the lamps and the hearth;
+- two tokens, `brick` and `ivory`, with `--plaster` for the walls on Ink.
+
+Room 12 now has:
+
+- an oak board floor, plaster walls and ceiling, and a Roman-brick breast and hearth (ambientCG `WoodFloor051`, `Plaster001`, `Bricks059`, all CC0, 512², desaturated and tinted);
+- linen and wool weaves (`Fabric030`, CC0);
+- a drawn Wright rug (`rugPattern`) and a drawn frost (`frostPattern`);
+- three warm point lights, with lit shades and flames;
+- a night outside the window: the balcony under deep snow, its rail, a snowfield and firs;
+- fourteen pieces of set dressing: suitcase, tea tray, telephone, key, wireless set, cards, log basket, stationery, mirror, ceiling lights, grille, the numbered door, a throw, and a grate with andirons.
+
+The fire burns at ten and is ash by morning. The candle (ivory, burnt down by a third), the rug (a smaller turned corner) and the coverlet (turned back at the far corner) no longer read from the opening frame.
+
+Committed renders are now lossy WebP at quality 88. Textured close views are about 400 KB lossless, against the 150 KB ceiling, and the render proof compares 8 px blocks, as for the engravings.
+
+Budget, measured on `mobile-perf`: 76,458 triangles and 176 draw calls a frame for both rooms with their shadow passes, and a fly median of 16.7 ms. Texture memory: the shared walnut map (about 11 MB with mipmaps), four 512² maps (about 1.4 MB each with mipmaps) and two drawn maps, the rug (1024 x 748) and the frost (512 x 836), about 6.4 MB together with mipmaps. In all that is about 23 MB, uploaded once for both rooms in the one context.
+
+Stills: `room-12-3d/gate3r-*.jpg` (materials and light), `gate4r-*.jpg` (the differences, the live fly), `gate5r-*.jpg` (the preview).
+
+# Room 12's window (T257)
+
+T245's review left two notes on the window. From the opening frame at 1440 it read small and almost black, and after the live fly it was still seen at a slant. The window carries half of step 3's fact through two differences, the frost and the drift, so it has to read plainly.
+
+- **A moonlit night.** The flat snowfield and its single black fell are gone. Outside now are the balcony, with its deck buried to the sill, sparse balusters and a pillow of snow on the rail. Beyond it are two fells as stage flats: the near one in snow (`mix(paper, shadow, 0.1)`) and the far one bluer (`fell`, 0.32). Firs stand along both ridges, three tiers each with snow on every tier, and a moon hangs in the `--color-shadow` sky. Everything outside is unlit and the same in both rooms, so the render proof sees only the changes. Snow fills nearly every pane from the opening view: the fells' ridges are set so that a sightline from the opening camera through the top of the glass still meets snow or firs.
+- **The cames are grey metal.** At the opening angle, a hull round every ivory came closed the panes into a black lattice, and that was most of the "almost black". The cames are now `stone` (paper-shade), which takes no silhouette, so they read as zinc leading and the snow shows between them.
+- **Frost and drift.** The frost is paper edged in the night's blue, drawn in two passes, so its ferns read against pale snow. The ferns are sparser and the crust edge is ragged. The drift is banked higher, about a third of the glass, and is lit by the room's lamps (`drift`, `mix(paper, ivory, 0.5)`, with a silhouette on its crest), so it reads as snow against lit glass. The balcony's rail carries a ridge of snow. From the opening, both read only when the two windows are compared.
+- **Square on after the fly.** `frameRegion` frames a region that lies flat on a wall, thinner across x or z than a fifth of its width and height, level and square on to that wall, with the region filling 0.85 of the pane. Room 12's limits allow it: orbit 90 degrees, dolly 6,400 mm. The camera stays inside the free-air box for the whole fly. The window now fills about 0.71 of the pane's width and 0.85 of its height at 1440x900 and 390x844. The print, the only other region on a wall, is now also framed level.
+- **Review (T257).** With the wider orbit a camera dollied in and turned side on could see out of the room's open front, so the room now has its fourth wall, with the skirting and the datum band carried across it. The outside of the window's opening is lined in the far fell's moonlit blue, so the near leaf, which looks onto the far jamb from the opening, reads pale in Ink too. The firs carry snow as caps on each tier rather than bands, the drift banks into the corners of the frame, and the door's number, now seen square on, reads 12 from the room. A wall framing stands off no nearer than the free-air face, so the print is framed nearer its centre.

@@ -101,7 +101,11 @@ const shards = selected.length ? Math.min(2, Math.ceil(selected.length / 10)) : 
  * the accusation type, the epilogue or a step's content file) and on a push to main.
  */
 const trailSpecs = specs.filter((spec) =>
+<<<<<<< HEAD
   ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts", "trail-back-link.spec.ts"].includes(spec),
+=======
+  ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts", "trail-back-link.spec.ts", "scene-difference-room-12-trail.spec.ts"].includes(spec),
+>>>>>>> origin/main
 );
 const trailChanged = appFiles.some(
   (file) =>
@@ -161,6 +165,42 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
       /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
       /^public\/textures\//,
       /^src\/app\/globals\.css$/,
+    ],
+  ],
+  [
+    "desk-board-chest.spec.ts",
+    [
+      /^src\/components\/(desk|three)\//,
+      /^src\/lib\/data\/desk(-drawers)?\.ts$/,
+      /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
+      /^content\/desk\.ts$/,
+      /^public\/textures\//,
+      /^src\/app\/globals\.css$/,
+    ],
+  ],
+  [
+    "scene-difference-live.spec.ts",
+    [
+      /^src\/puzzles\/scene-difference\//,
+      /^src\/lib\/(actions|data)\/scene-difference\.ts$/,
+      /^src\/components\/(three|desk\/desk-scene\/(context-guard|lazy-scene)\.tsx)/,
+      /^content\/scene-difference\//,
+      /^public\/textures\//,
+    ],
+  ],
+  [
+    "casebook-spike.spec.ts",
+    [/^src\/app\/dev\/kitchen-sink\/three-spike\/(casebook-|paint-page)/, /^src\/components\/(three|casebook)\//],
+  ],
+  ["casebook-stage.spec.ts", [...deskScene, /^src\/app\/\(marketing\)\/\(desk\)\//, /^src\/components\/casebook\/(book-stage|stage-frame)/]],
+  [
+    "casebook-book.spec.ts",
+    [
+      ...deskScene,
+      /^src\/app\/\(marketing\)\/\(desk\)\//,
+      /^src\/app\/\(marketing\)\/_components\/casebook-stage\.tsx$/,
+      /^src\/components\/casebook\//,
+      /^src\/config\/casebook\.ts$/,
     ],
   ],
 ];

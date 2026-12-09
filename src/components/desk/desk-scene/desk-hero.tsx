@@ -5,6 +5,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DeskSeason } from "@/config/season";
 import { cn } from "@/utils/cn";
+import { useDeskShape } from "@/utils/use-desk-shape";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { CaseFileDialog, caseFileOf, DrawerList, listLinkClass } from "./drawer-list";
 import {
@@ -23,6 +24,7 @@ import {
   trailWords,
 } from "./model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
+import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<
   typeof import("./desk-canvas").default
@@ -32,6 +34,9 @@ const loadScene = () => import("./desk-canvas");
 
 const linkKey = (pile: number, sheet: number) => `${pile}:${sheet}`;
 
+
+/** The hero's buttons keep a 44 px target under a finger at every size, landscape phones included. */
+const controlClass = "pointer-coarse:h-11 pointer-coarse:min-w-11";
 
 /** A sideways drag longer than this sifts the held pile; a left drag is next. */
 const SWIPE_PX = 40;
@@ -47,12 +52,14 @@ const WHEEL = { travel: 40, rest: 160 } as const;
  */
 export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
+  const inShape = useDeskShape() === "landscape";
+  const casebook = useStageRouteOf() === "casebook";
   const hero = useRef<HTMLDivElement>(null);
   const lists = useRef<HTMLDivElement>(null);
   const links = useRef(new Map<string, HTMLElement>());
   const quietFocus = useRef(false);
   const swipe = useRef<number | null>(null);
-  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || !inShape);
   const [ready, setReady] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
@@ -60,7 +67,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const [hold, dispatch] = useReducer(holdReducer, desk, initialHold);
   const [drawers, act] = useReducer(drawersReducer, initialDrawers);
   const showScene = Scene !== null && !reduceMotion && !failed;
-  const live = showScene && ready;
+  const live = showScene && ready && !casebook;
   const held = hold.pile === null ? null : desk.piles[hold.pile];
   const front = hold.pile === null ? 0 : hold.fronts[hold.pile];
 
@@ -115,6 +122,13 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
     },
     [hold.pile, front],
   );
+
+  /** Turned to portrait the easel takes over, and on `/casebook` the book is in hand: the pile goes down, and the drawers and any report close. */
+  useEffect(() => {
+    if (inShape && !casebook) return;
+    dispatch({ type: "putDown" });
+    act({ type: "look", view: "desk" });
+  }, [inShape, casebook]);
 
   useEffect(() => {
     if (hold.pile === null || !live) return;
@@ -188,6 +202,8 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   return (
     <section
       aria-labelledby="desk-hero-title"
+      aria-hidden={casebook || undefined}
+      inert={casebook}
       className="hidden scene:block"
       data-desk-failed={failed ?? undefined}
     >
@@ -208,13 +224,13 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
       )}
       <div
         ref={hero}
-        data-desk-scene={live ? "webgl" : "static"}
+        data-desk-scene={showScene && ready ? "webgl" : "static"}
         data-held={held?.key}
         data-view={drawers.view}
         data-open={drawers.open ?? undefined}
         data-anchors={live ? anchors : undefined}
         className={cn(
-          "relative ml-[calc(50%-50vw)] h-[clamp(22rem,62.5vw,calc(100svh-var(--site-header)))] w-screen touch-pan-y overflow-hidden border-b-2 border-border bg-card text-card-foreground",
+          "relative ml-[calc(50%-50vw)] h-[min(max(22rem,62.5vw),calc(100svh-var(--site-header)))] w-screen touch-pan-y overflow-hidden border-b-2 border-border bg-card text-card-foreground",
           hover && live && "cursor-pointer",
         )}
         onPointerDown={(event) => {
@@ -232,7 +248,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           ref={lists}
           className={cn(
             "mx-auto grid h-full max-w-5xl content-center gap-4 px-4 pt-24 pb-4 sm:grid-cols-2 sm:px-8 lg:grid-cols-4",
-            live && "pointer-events-none opacity-0",
+            (live || casebook) && "pointer-events-none opacity-0",
           )}
           onFocus={() => setFocused(true)}
           onBlur={(event) => {
@@ -380,6 +396,8 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
                 onFollow={follow}
                 onHover={setHover}
                 onAnchors={setAnchors}
+                casebook={casebook}
+                ready={ready}
               />
             </SceneBoundary>
           </div>
@@ -387,7 +405,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
         {live && focused && held && (
           <p
             aria-hidden="true"
-            className="paper-sheet absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] cursor-text truncate px-3 py-2 text-sm outline-3 outline-offset-2 outline-ring outline-solid sm:max-w-[50%]"
+            className="paper-sheet absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] max-w-[calc(100%-1.5rem)] cursor-text truncate px-3 py-2 text-sm outline-3 outline-offset-2 outline-ring outline-solid sm:max-w-[50%]"
           >
             <span className="font-display font-bold tracking-[0.04em] uppercase">
               {held.label} {front + 1}/{held.sheets.length}
@@ -399,7 +417,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           <p
             aria-hidden="true"
             data-desk-note
-            className="paper-sheet absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] cursor-text px-3 py-2 text-sm text-pretty sm:max-w-[min(32rem,55%)]"
+            className="paper-sheet absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] max-w-[calc(100%-1.5rem)] cursor-text px-3 py-2 text-sm text-pretty sm:max-w-[min(32rem,55%)]"
           >
             <span className="font-display font-bold tracking-[0.04em] uppercase">
               {shown && PLACE_NAMES[shown.place]}
@@ -412,23 +430,24 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           </p>
         )}
         {live && !held && (
-          <div className="absolute right-3 bottom-3 flex gap-2">
+          <div className="absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2">
             {drawers.view === "desk" ? (
-              <Button variant="secondary" size="sm" onClick={() => look("drawers")}>
+              <Button variant="secondary" size="sm" className={controlClass} onClick={() => look("drawers")}>
                 Look at the drawers
               </Button>
             ) : (
-              <Button variant="secondary" size="sm" onClick={() => look("desk")}>
+              <Button variant="secondary" size="sm" className={controlClass} onClick={() => look("desk")}>
                 Back to the desk top
               </Button>
             )}
           </div>
         )}
         {live && held && (
-          <div className="absolute right-3 bottom-3 flex gap-2">
+          <div className="absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2">
             <Button
               variant="secondary"
               size="sm"
+              className={controlClass}
               disabled={front === 0}
               onClick={previous}
             >
@@ -437,12 +456,13 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
             <Button
               variant="secondary"
               size="sm"
+              className={controlClass}
               disabled={front === held.sheets.length - 1}
               onClick={next}
             >
               Next
             </Button>
-            <Button variant="secondary" size="sm" onClick={putDown}>
+            <Button variant="secondary" size="sm" className={controlClass} onClick={putDown}>
               Put down
             </Button>
           </div>

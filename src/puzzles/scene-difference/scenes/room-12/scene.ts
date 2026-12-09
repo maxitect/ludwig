@@ -6,12 +6,12 @@ const box = (min: [number, number, number], max: [number, number, number]): Box 
 });
 
 /**
- * Room 12 of the Hollin Moor, as if Frank Lloyd Wright had built it: 5,400 wide, the back wall at z = -2400, the hearth
+ * Room 12 of the Hollin Moor, as if Frank Lloyd Wright had built it: 5,400 wide between its plaster faces (the bounds run 70 into the right wall, where the window glass and the snow against it lie), the back wall at z = -2400, the hearth
  * on its centre line, the bed's head on the left wall and the art-glass window on the right. The plan and elevations
  * are in `docs/research/room-12-3d/`. Seven changes, from the night porter's last look at ten to Christmas morning.
  */
 export const scene = {
-  bounds: box([-2700, 0, -2400], [2700, 2700, 3600]),
+  bounds: box([-2700, 0, -2400], [2770, 2700, 3600]),
   aspect: 4 / 3,
   fov: 58,
   viewpoints: [
@@ -35,12 +35,12 @@ export const scene = {
     { key: "night-table", box: box([-2680, 0, 100], [-2250, 500, 500]) },
     { key: "table", box: box([-700, 0, -1080], [500, 375, -620]) },
     { key: "suitcase", box: box([1560, 0, 300], [2140, 660, 680]) },
-    { key: "door", box: box([-2700, 0, 850], [-2660, 2080, 1850]) },
+    { key: "door", box: box([-2700, 0, 830], [-2680, 2100, 1870]) },
     { key: "window-seat", box: box([2250, 0, -1850], [2700, 500, -450]) },
   ],
   freeAir: box([-2200, 820, -1450], [2200, 2550, 3550]),
   changes: [
-    { key: "window", before: box([2600, 900, -1750], [2700, 920, -550]), after: box([2600, 900, -1750], [2700, 1910, -550]) },
+    { key: "window", before: box([2700, 870, -1750], [2762, 900, -550]), after: box([2700, 870, -1750], [2762, 1910, -550]) },
     { key: "fire", before: box([-400, 250, -2330], [400, 730, -2060]), after: box([-440, 250, -2360], [440, 790, -2080]) },
     { key: "candle", before: box([778, 1345, -1932], [822, 1645, -1888]), after: box([772, 1345, -1938], [828, 1545, -1882]) },
     { key: "chair", before: box([780, 0, -1020], [1420, 800, -380]), after: box([880, 0, -840], [1520, 800, -200]) },

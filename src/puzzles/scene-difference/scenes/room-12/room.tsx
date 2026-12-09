@@ -47,6 +47,7 @@ const FINISHES: readonly Finish[] = [
   "ink",
   "red",
   "glow",
+  "wash",
   "fire",
   "flame",
   "snow",
@@ -54,7 +55,7 @@ const FINISHES: readonly Finish[] = [
   "frost",
 ];
 /** Finishes drawn without crease lines: the lit and the outside surfaces, and the frost. */
-const UNLINED: ReadonlySet<Finish> = new Set(["glow", "fire", "flame", "snow", "sky", "frost"]);
+const UNLINED: ReadonlySet<Finish> = new Set(["glow", "wash", "fire", "flame", "snow", "sky", "frost"]);
 /** The silhouette's width in millimetres: about the house 2 px from the opening view. */
 const OUTLINE = 8;
 /**
@@ -159,10 +160,11 @@ function useFinishes(palette: Palette) {
       ink: toon(palette.line),
       red: toon(palette.red),
       glow: lit(palette.ivory),
+      wash: lit(palette.ivory),
       fire: lit(mix(palette.ivory, palette.brick, 0.45)),
       flame: lit(mix(palette.brick, palette.red, 0.45)),
-      snow: lit(mix(palette.sheet, palette.night, 0.22)),
-      sky: lit(mix(palette.night, palette.line, 0.35)),
+      snow: lit(mix(palette.sheet, palette.night, 0.45)),
+      sky: lit(mix(palette.night, palette.line, 0.3)),
       frost: settle(new MeshBasicMaterial({ color: palette.sheet, map: drawn.frost, alphaTest: 0.5, side: DoubleSide })),
     } satisfies Record<Finish, Material | Material[]>;
   }, [long, end, oak, plaster, fabric, brick, drawn, palette]);

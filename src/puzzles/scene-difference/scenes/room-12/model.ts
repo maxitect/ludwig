@@ -31,8 +31,21 @@ const SHELF = { low: 1260, high: 1310 } as const;
 const BAND = { low: 1980, high: 2060 } as const;
 const CEILING = 2700;
 const WINDOW = { z1: -1750, z2: -550, y1: 900, y2: 1960 } as const;
+/** The right wall's inner and outer faces: a solid wall the window is set into, not a skin it is stuck on. */
+const RIGHT = { inner: 2700, outer: 2960 } as const;
+/** The left wall's inner and outer faces, deep enough to give the door a reveal. */
+const LEFT = { inner: -2700, outer: -2900 } as const;
+/** The door's opening in the left wall. */
+const DOOR = { z1: 900, z2: 1800, top: 2030 } as const;
 /** The firebox's lining: brick blackened by fires. */
 const LINING = 40;
+/** The top of the snowbound fell beyond the balcony: low enough that the lower half of the panes shows snow from the opening view. */
+const HORIZON = 1300;
+/** Firs along the fell's top, by z and height, so some stand in every view through the window. */
+const FIRS: readonly (readonly [number, number])[] = [
+  [-22000, 1500], [-20600, 1100], [-19400, 1800], [-18000, 1250], [-16900, 1600], [-15500, 1000], [-14300, 1700],
+  [-13000, 1200], [-11800, 1500], [-10500, 1050], [-9300, 1650], [-8000, 1150], [-6800, 1450], [-5500, 1000], [-4200, 1300],
+];
 
 /** Where the lamps' and the fire's light comes from, in scene millimetres. */
 export const GLOWS = {
@@ -48,39 +61,38 @@ export const GLOWS = {
  */
 export function shellPieces(): Piece[] {
   const { min, max } = scene.bounds;
-  const { z1, z2, y1, y2 } = WINDOW;
+  const { z1, z2 } = WINDOW;
+  const [o1, o2, sill, head] = [z1 - 40, z2 + 40, 880, BAND.low];
   const wall = (span: Span) => mapped(block(span, "plaster"), { size: [1400, 1400] });
   return [
-    mapped(block([min.x, -20, min.z, max.x, 0, max.z], "oak"), { size: [1600, 1600] }),
-    wall([min.x, CEILING, min.z, max.x, CEILING + 20, max.z]),
-    wall([min.x, 0, min.z - 20, max.x, CEILING, min.z]),
-    wall([min.x - 20, 0, min.z, min.x, CEILING, max.z]),
-    wall([max.x, 0, min.z, max.x + 20, CEILING, z1]),
-    wall([max.x, 0, z2, max.x + 20, CEILING, max.z]),
-    wall([max.x, 0, z1, max.x + 20, y1, z2]),
-    wall([max.x, y2, z1, max.x + 20, CEILING, z2]),
-    block([2720, 620, -2600, 4000, 860, 600], "snow"),
+    mapped(block([LEFT.inner, -20, min.z, RIGHT.inner, 0, max.z], "oak"), { size: [1600, 1600] }),
+    wall([LEFT.inner, CEILING, min.z, RIGHT.inner, CEILING + 20, max.z]),
+    wall([LEFT.inner, 0, min.z - 20, RIGHT.inner, CEILING, min.z]),
+    wall([LEFT.outer, 0, min.z, LEFT.inner, CEILING, DOOR.z1]),
+    wall([LEFT.outer, 0, DOOR.z2, LEFT.inner, CEILING, max.z]),
+    wall([LEFT.outer, DOOR.top, DOOR.z1, LEFT.inner, CEILING, DOOR.z2]),
+    wall([RIGHT.inner, 0, min.z, RIGHT.outer, CEILING, o1]),
+    wall([RIGHT.inner, 0, o2, RIGHT.outer, CEILING, max.z]),
+    wall([RIGHT.inner, 0, o1, RIGHT.outer, sill, o2]),
+    wall([RIGHT.inner, head, o1, RIGHT.outer, CEILING, o2]),
+    block([RIGHT.outer, 620, -2600, 4000, 860, 600], "snow"),
     block([3960, 660, -2600, 4000, 1660, -2560], "ink"),
     block([3960, 660, 560, 4000, 1660, 600], "ink"),
     block([3950, 1620, -2600, 4010, 1680, 600], "snow"),
     block([3960, 1560, -2600, 4000, 1620, 600], "ink"),
     ...Array.from({ length: 10 }, (_, i) => block([3970, 660, -2400 + i * 300, 3990, 1560, -2380 + i * 300], "ink")),
-    block([4000, -3000, -16000, 20000, -2980, 12000], "snow"),
-    block([20000, -6000, -30000, 20020, 16000, 30000], "sky"),
-    ...[
-      [7200, -6200, 8000],
-      [8400, -4200, 9500],
-      [9600, -2300, 8600],
-      [8800, -500, 10000],
-      [10400, 1200, 9000],
-      [9000, 2800, 7800],
-      [11200, -3600, 9800],
-      [12000, 300, 8800],
-    ].flatMap(([x, z, height]) => [
-      cone({ x, y: -2980, z, radius: height * 0.26, height }, "ink"),
-      cone({ x, y: -2980 + height * 0.62, z, radius: height * 0.12, height: height * 0.16 }, "snow"),
-    ]),
-    block([2700, 860, -1820, 2940, 900, -480], "stone"),
+    block([4000, -3000, -40000, 20000, -2980, 12000], "snow"),
+    block([20000, -6000, -40000, 20020, 16000, 30000], "sky"),
+    block([12000, -3000, -40000, 12200, HORIZON, 30000], "snow"),
+    ...FIRS.flatMap(([z, height], i) => {
+      const x = 12100 + (i % 3) * 700;
+      return [
+        cone({ x, y: HORIZON - 120, z, radius: height * 0.3, height }, "ink"),
+        cone({ x, y: HORIZON - 120 + height * 0.55, z, radius: height * 0.14, height: height * 0.18 }, "snow"),
+        cone({ x, y: HORIZON - 120 + height * 0.18, z, radius: height * 0.24, height: height * 0.12 }, "snow"),
+      ];
+    }),
+    block([GLASS + 15, 860, o1 - 30, RIGHT.outer + 60, 880, o2 + 30], "stone"),
     ...ceilingLights(),
   ];
 }
@@ -205,8 +217,7 @@ function casework(): Piece[] {
 export function quietPieces(): Piece[] {
   return [
     block([-2700, BAND.low, -2375, -2675, BAND.high, 3600], "walnut", "z"),
-    block([2675, BAND.low, -2375, 2700, BAND.high, WINDOW.z1 - 40], "walnut", "z"),
-    block([2675, BAND.low, WINDOW.z2 + 40, 2700, BAND.high, 3600], "walnut", "z"),
+    block([2675, BAND.low, -2375, 2700, BAND.high, 3600], "walnut", "z"),
     block([-2700, 0, -2380, -2680, 100, 850], "walnut", "z"),
     block([-2700, 0, 1850, -2680, 100, 3600], "walnut", "z"),
     block([2680, 0, -2380, 2700, 100, 3600], "walnut", "z"),
@@ -266,6 +277,8 @@ function lamp(): Piece[] {
     block([x - 150, 880, z - 150, x + 150, 895, z + 150], "walnut"),
     cushion([x - 140, 985, z - 140, x + 140, 1130, z + 140], "glow", 6),
     block([x - 180, 1130, z - 180, x + 180, 1148, z + 180], "walnut"),
+    facing([[x - 150, 985], [x + 150, 985], [x + 330, 770], [x - 330, 770]], -2396, "wash"),
+    facing([[x - 170, 1148], [x + 170, 1148], [x + 260, 1258], [x - 260, 1258]], -2396, "wash"),
   ];
 }
 
@@ -327,6 +340,13 @@ function coverlet(altered: boolean): Piece[] {
 }
 
 /** The night table: its lamp, the telephone, and the room key on its fob. */
+/** A plane outline in the z-y plane at `x`, facing +x (into the room from the left wall). */
+function leftWall(points: readonly (readonly [number, number])[], x: number, finish: Piece["finish"]): Piece {
+  const piece = pane(points.map(([z, y]) => [-z, y] as const), 0, finish);
+  piece.geometry.rotateY(Math.PI).translate(x, 0, 0);
+  return piece;
+}
+
 function nightTable(): Piece[] {
   const [x, z] = [-2460, 260];
   return [
@@ -337,6 +357,8 @@ function nightTable(): Piece[] {
     block([x - 10, 515, z - 10, x + 10, 720, z + 10], "walnut", "y"),
     cushion([x - 100, 700, z - 100, x + 100, 840, z + 100], "glow", 6),
     block([x - 120, 840, z - 120, x + 120, 855, z + 120], "walnut"),
+    leftWall([[z - 120, 855], [z + 120, 855], [z + 250, 1220], [z - 250, 1220]], -2696, "wash"),
+    leftWall([[z - 100, 700], [z + 100, 700], [z + 200, 515], [z - 200, 515]], -2696, "wash"),
     block([-2420, 500, 370, -2290, 560, 480], "ink"),
     block([-2400, 560, 390, -2310, 575, 460], "ink"),
     cylinder({ x: -2355, y: 588, z: 425, radius: 16, length: 150, along: "z" }, "ink"),
@@ -381,24 +403,30 @@ function luggage(): Piece[] {
     block([x1 + 80, 448, z1 + 26, x1 + 120, 652, z2 - 26], "ink"),
     block([x2 - 120, 448, z1 + 26, x2 - 80, 652, z2 - 26], "ink"),
     block([(x1 + x2) / 2 - 60, 600, z2 - 32, (x1 + x2) / 2 + 60, 620, z2 - 26], "stone"),
+    block([x1 + 16, 586, z1 + 26, x2 - 16, 594, z2 - 26], "ink"),
+    block([(x1 + x2) / 2 - 70, 520, z2 - 30, (x1 + x2) / 2 - 56, 560, z2 - 6], "ink"),
+    block([(x1 + x2) / 2 + 56, 520, z2 - 30, (x1 + x2) / 2 + 70, 560, z2 - 6], "ink"),
+    cylinder({ x: (x1 + x2) / 2, y: 540, z: z2 - 12, radius: 10, length: 150, along: "x" }, "ink"),
+    ...[x1 + 20, x2 - 44].flatMap((x) => [block([x, 448, z2 - 34, x + 24, 476, z2 - 22], "stone"), block([x, 620, z2 - 34, x + 24, 648, z2 - 22], "stone")]),
   );
   return pieces;
 }
 
 /** The room's door, in the left wall near the corridor, with its number. */
 function door(): Piece[] {
-  const [z1, z2, top] = [900, 1800, 2030];
-  const x = -2700;
+  const { z1, z2, top } = DOOR;
+  const x = LEFT.inner;
+  const leaf = x - 70;
   const pieces: Piece[] = [
-    block([x, 0, z1, x + 30, top, z2], "walnut", "y"),
-    block([x, 0, z1 - 50, x + 45, top + 50, z1], "walnut", "y"),
-    block([x, 0, z2, x + 45, top + 50, z2 + 50], "walnut", "y"),
-    block([x, top, z1, x + 45, top + 50, z2], "walnut", "z"),
-    block([x + 30, 980, z2 - 120, x + 60, 1000, z2 - 60], "stone"),
-    block([x + 30, 1500, (z1 + z2) / 2 - 90, x + 36, 1640, (z1 + z2) / 2 + 90], "stone"),
+    block([leaf - 40, 0, z1, leaf, top, z2], "walnut", "y"),
+    block([x, 0, z1 - 70, x + 20, top + 70, z1], "walnut", "y"),
+    block([x, 0, z2, x + 20, top + 70, z2 + 70], "walnut", "y"),
+    block([x, top, z1 - 70, x + 20, top + 70, z2 + 70], "walnut", "z"),
+    block([leaf, 980, z2 - 120, leaf + 30, 1000, z2 - 60], "stone"),
+    block([leaf, 1500, (z1 + z2) / 2 - 90, leaf + 6, 1640, (z1 + z2) / 2 + 90], "stone"),
   ];
   const ink = (za: number, ya: number, zb: number, yb: number) =>
-    pieces.push(block([x + 36, 1500 + ya, (z1 + z2) / 2 + za, x + 40, 1500 + yb, (z1 + z2) / 2 + zb], "ink"));
+    pieces.push(block([leaf + 6, 1500 + ya, (z1 + z2) / 2 + za, leaf + 10, 1500 + yb, (z1 + z2) / 2 + zb], "ink"));
   ink(-50, 30, -38, 110);
   ink(0, 100, 50, 110);
   ink(38, 70, 50, 110);
@@ -416,7 +444,8 @@ function grille(): Piece[] {
 }
 
 const LEAVES = [WINDOW.z1, WINDOW.z1 + 600] as const;
-const GLASS = 2636;
+/** The glass, set in the wall's opening, its frame flush with the plaster and a reveal outside it. */
+const GLASS = 2715;
 
 /** One leaf's art glass: a border, a stem and a square at the head, with two of Wright's red squares. */
 function leaf(z0: number): Piece[] {
@@ -451,10 +480,14 @@ function leaf(z0: number): Piece[] {
 function window(): Piece[] {
   const { z1, z2, y2 } = WINDOW;
   return [
-    block([2560, y2, z1 - 40, 2700, BAND.low, z2 + 40], "walnut", "z"),
-    block([2560, 880, z1 - 40, 2700, y2, z1], "walnut", "y"),
-    block([2560, 880, z2, 2700, y2, z2 + 40], "walnut", "y"),
-    block([2530, 860, z1 - 70, 2700, 900, z2 + 70], "walnut", "z"),
+    block([GLASS - 20, y2, z1 - 40, GLASS + 20, BAND.low, z2 + 40], "walnut", "z"),
+    block([GLASS - 20, 880, z1 - 40, GLASS + 20, y2, z1], "walnut", "y"),
+    block([GLASS - 20, 880, z2, GLASS + 20, y2, z2 + 40], "walnut", "y"),
+    block([GLASS - 20, 880, z1, GLASS + 20, 900, z2], "walnut", "z"),
+    block([2660, 860, z1 - 110, GLASS - 20, 880, z2 + 110], "walnut", "z"),
+    block([2680, 880 - 120, z1 - 110, 2700, 860, z2 + 110], "walnut", "z"),
+    block([2680, 860, z1 - 110, 2700, BAND.low, z1 - 40], "walnut", "y"),
+    block([2680, 860, z2 + 40, 2700, BAND.low, z2 + 110], "walnut", "y"),
     ...LEAVES.flatMap(leaf),
     block([2290, 0, -1810, 2700, 80, -490], "ink"),
     block([2250, 80, -1850, 2700, 420, -450], "walnut", "z"),
@@ -472,7 +505,7 @@ function snow(altered: boolean): Piece[] {
   const { after } = change("window");
   const [z1, z2] = [after!.min.z, after!.max.z];
   const sill = 900;
-  if (!altered) return [block([2660, sill, z1, 2930, sill + 18, z2], "snow")];
+  if (!altered) return [block([GLASS + 20, sill - 20, z1, GLASS + 45, sill - 2, z2], "snow")];
   const drift: [number, number][] = [[z1, sill]];
   for (let i = 0; i <= 24; i++) {
     const z = z1 + ((z2 - z1) * i) / 24;
@@ -492,8 +525,8 @@ function snow(altered: boolean): Piece[] {
   );
   return [
     { ...frost, map: { size: [600, 980], origin: [join - 300, 920] } },
-    ...[2650, 2700, 2760, 2820].map((x) => pane(drift, x, "ivory")),
-    block([2650, sill, z1, 2930, sill + 60, z2], "ivory"),
+    ...[GLASS + 14, GLASS + 24, GLASS + 34, GLASS + 44].map((x) => pane(drift, x, "ivory")),
+    block([GLASS + 14, sill - 20, z1, GLASS + 45, sill + 60, z2], "ivory"),
   ];
 }
 
@@ -511,7 +544,7 @@ function fire(altered: boolean): Piece[] {
         [80, 340, 180, 350, 35],
         [200, 335, 160, 290, -20],
         [290, 330, 110, 200, 40],
-      ].flatMap(([x, y, width, height, lean]) => [
+      ].map(([x, y, width, height, lean]) => [x, y, width * 0.85, height * 0.5, lean * 0.6]).flatMap(([x, y, width, height, lean]) => [
         tongue({ x, y, z: -2124, width, height, lean }, "flame"),
         tongue({ x: x + lean * 0.15, y: y + 6, z: -2120, width: width * 0.72, height: height * 0.72, lean: lean * 0.7 }, "fire"),
         tongue({ x: x + lean * 0.1, y: y + 10, z: -2116, width: width * 0.4, height: height * 0.42, lean: lean * 0.4 }, "glow"),
@@ -613,7 +646,7 @@ export const RUG_SIZE = [RUG[3] - RUG[0], RUG[5] - RUG[2]] as const;
 
 /**
  * The rug, its pattern drawn on its map (`rugPattern` in `maps.ts`). Altered, its front corner is turned over onto
- * itself, paper-shade back up: the field is cut at the fold and the floor shows.
+ * itself, its border lying back on the field: the corner is cut at the fold and the floor shows.
  */
 function rug(altered: boolean): Piece[] {
   const [x1, , z1, x2, y2, z2] = RUG;
@@ -621,7 +654,7 @@ function rug(altered: boolean): Piece[] {
   const leg = before!.max.x - before!.min.x;
   const keep = altered ? (x: number, z: number) => x - x1 + (z2 - z) - leg : () => 1;
   const pieces: Piece[] = [mapped(slab(clip(rect(x1, z1, x2, z2), keep), 0, y2, "rug"), { size: RUG_SIZE, origin: [x1, -z2] })];
-  if (altered) pieces.push(slab([[x1 + leg, z2], [x1, z2 - leg], [x1 + leg, z2 - leg]], y2 + 1, 12, "stone"));
+  if (altered) pieces.push(mapped(slab([[x1 + leg, z2], [x1, z2 - leg], [x1 + leg, z2 - leg]], y2 + 1, 10, "rug"), { size: RUG_SIZE, origin: [x1, -z2] }));
   return pieces;
 }
 

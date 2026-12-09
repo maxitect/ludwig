@@ -355,30 +355,42 @@ test.describe("the Casebook's pick-up", { tag: ["@visual", "@perf"] }, () => {
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
       await deskReady(page, true);
       await page.waitForTimeout(1000);
-      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-      await page.evaluate(() => {
-        const store = window as unknown as { __frames: number[]; __sampling: boolean };
-        store.__frames = [];
-        store.__sampling = true;
-        let last = performance.now();
-        const tick = (now: number) => {
-          store.__frames.push(now - last);
-          last = now;
-          if (store.__sampling) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
       const at = await bookPoint(page, true);
-      await page.touchscreen.tap(at.x, at.y);
-      await expect(region(page)).toHaveAttribute("data-book-lift", "opening", { timeout: 30_000 });
-      await expect(region(page)).toHaveAttribute("data-book-held", "true", { timeout: 30_000 });
-      runs.push(
-        await page.evaluate(() => {
-          const store = window as unknown as { __frames: number[]; __sampling: boolean };
-          store.__sampling = false;
-          return store.__frames.slice(1);
-        }),
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      /**
+       * The page samples its frames and notes the motion itself, and the test waits on one promise: a polling `expect`
+       * builds an aria snapshot each try, 25 to 40 ms of the main thread at 4x, which measured the harness, not the
+       * pick-up (T250 review).
+       */
+      const done = page.evaluate(
+        () =>
+          new Promise<{ frames: number[]; opening: boolean }>((resolve) => {
+            const node = document.querySelector("[data-book-region]")!;
+            const frames: number[] = [];
+            let opening = false;
+            let sampling = true;
+            let last = performance.now();
+            const tick = (now: number) => {
+              frames.push(now - last);
+              last = now;
+              if (sampling) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+            const observer = new MutationObserver(() => {
+              if (node.getAttribute("data-book-lift") === "opening") opening = true;
+              if (node.getAttribute("data-book-held") !== "true") return;
+              sampling = false;
+              observer.disconnect();
+              resolve({ frames: frames.slice(1), opening });
+            });
+            observer.observe(node, { attributes: true });
+          }),
       );
+      await page.waitForTimeout(100);
+      await page.touchscreen.tap(at.x, at.y);
+      const { frames, opening } = await done;
+      expect(opening, "the book was picked up, not cut to open").toBe(true);
+      runs.push(frames);
     }
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];

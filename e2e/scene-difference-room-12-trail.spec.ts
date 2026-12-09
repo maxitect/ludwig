@@ -3,6 +3,7 @@ import { content, meta } from "../content/scene-difference/room-12-3d";
 import { poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
 import { scenes } from "../src/puzzles/scene-difference/scenes";
 import { hydrated, openPuzzle } from "./helpers/solve";
+import { withoutWebGL } from "./helpers/webgl";
 
 const puzzle = { typeKey: "scene-difference", slug: meta.slug };
 const scene = scenes[content.sceneKey];
@@ -32,17 +33,11 @@ async function tapAt(page: Page, pane: Locator, point: { x: number; y: number },
   else await pane.click({ position });
 }
 
-test("without WebGL: misses once, keeps finds and notes over a reload, shows each note only once found, and solves", async ({
+test("without WebGL: finds on the first tap, misses once, keeps finds and notes over a reload, shows each note only once found, and solves", async ({
   page,
   isMobile,
 }) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-      if (type === "webgl2" || type === "webgl") return null;
-      return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
-    } as typeof original;
-  });
+  await withoutWebGL(page);
   await openPuzzle(page, puzzle);
   const root = page.locator("[data-scene-mode]");
   const one = page.getByRole("img", { name: "Room one" });
@@ -55,15 +50,16 @@ test("without WebGL: misses once, keeps finds and notes over a reload, shows eac
   await expect(page.locator("canvas")).toHaveCount(0);
   const list = page.getByRole("list", { name: "Found differences" });
 
-  await tapAt(page, two, { x: 0.5, y: 0.04 }, isMobile);
-  await expect(page.getByRole("status").filter({ hasText: "Nothing there." })).toBeVisible();
-
-  for (const i of [0, 1]) {
+  // The first tap, on the small fire, finds: on a phone the trail's lead-in folds only once the tap is over, so the
+  // board stays put under it.
+  for (const [n, i] of [1, 0].entries()) {
     await expect(page.getByText(content.differences[i].note)).toHaveCount(0);
     await tapAt(page, i ? one : two, centreOf(i), isMobile);
-    await expect(page.getByText(`Found ${i + 1} of ${count} differences.`)).toBeVisible();
+    await expect(page.getByText(`Found ${n + 1} of ${count} differences.`)).toBeVisible();
     await expect(list.getByText(content.differences[i].note)).toBeVisible();
   }
+  await tapAt(page, two, { x: 0.5, y: 0.04 }, isMobile);
+  await expect(page.getByRole("status").filter({ hasText: "Nothing there." })).toBeVisible();
   await expect(page.getByTestId("found-mark")).toHaveCount(4);
 
   await page.reload();

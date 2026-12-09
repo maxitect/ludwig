@@ -152,6 +152,32 @@ describe("seed", () => {
     ]);
   });
 
+  it.each([
+    ["the puzzle taking the position is read first", "a", "b"],
+    ["the puzzle leaving the volume is read first", "b", "a"],
+  ])("hands a volume position to another puzzle when it leaves the volume: %s", async (_name, taker, leaver) => {
+    write(leaver, contentFile(leaver, items, 3));
+    await run();
+    freshDir();
+    write(leaver, contentFile(leaver, items).replace(/, volume: "__fixture-volume", volumePosition: \d+/, ""));
+    write(taker, contentFile(taker, items, 3));
+
+    const swapped = await run();
+    expect(swapped.failures).toEqual([]);
+    const rows = await db
+      .select({ slug: puzzles.slug, position: puzzles.volumePosition })
+      .from(puzzles)
+      .where(eq(puzzles.typeKey, "__fixture"))
+      .orderBy(puzzles.slug);
+    expect(rows).toEqual([
+      { slug: "a", position: taker === "a" ? 3 : null },
+      { slug: "b", position: taker === "b" ? 3 : null },
+    ]);
+
+    const again = await run();
+    expect(again.types.__fixture).toEqual({ inserted: 0, updated: 0, skipped: 2, removed: 0 });
+  });
+
   it("replaces child rows instead of merging them", async () => {
     write("a", contentFile("a", items));
     await run();

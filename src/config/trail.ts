@@ -13,9 +13,6 @@ export const TRAIL_STEPS = 7;
 /** Slug of the volume the trail's puzzles belong to; a step's `volume_position` is its number. */
 export const TRAIL_VOLUME = "the-snowed-in-case";
 
-/** Room 12 modelled in 3D (T245), which the summing-up links to once the case is closed. */
-export const ROOM_12_3D = { href: "/puzzles/scene-difference/room-12-3d", title: "Room 12 in 3D" } as const;
-
 export const airDateSchema = z.iso.date();
 
 /** `TRAIL_AIR_DATE` when set, so a preview can open the whole trail with a past date; otherwise `AIR_DATE`. A malformed value throws. */
@@ -107,7 +104,7 @@ export const LEAD_INS: Readonly<Record<string, string>> = {
     "The register for Christmas Eve. The manager says Mrs Pym starts every line with a letter of her own housekeeping note, so that the desk can read it at a glance. Read it.",
   "the-note-under-the-door":
     "A folded note was under John's door on Christmas morning. It is in Mrs Quill's hand and in a shift cipher. It was not meant for him.",
-  "room-12":
+  "room-12-3d":
     "Room 12 as the night porter last saw it at ten, and as it was found on Christmas morning. Find what changed.",
   "the-hall-clock":
     "The hall clock is the hotel's pride. The manager says it used to work the old service lift as well, through a train of wheels in the wall, and that nobody has tried it in years. The clock's wheel is the driver and the lift's drum is the target. Connect them.",

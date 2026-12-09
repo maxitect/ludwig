@@ -320,6 +320,12 @@ export function Solver({
     else setView(bestViewpoint(scene!, difference.region));
   }
 
+  function backToRoom() {
+    if (live) fly(OPENING);
+    else setView(0);
+    setStatus("Back to the whole room.");
+  }
+
   const gesture = {
     touchAction: live ? (atRest(camera) ? "pan-y" : "none") : "manipulation",
     onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
@@ -430,9 +436,7 @@ export function Solver({
       setStatus(event.key === "-" ? "Zoomed out." : "Zoomed in.");
     } else if (event.key === "0") {
       event.preventDefault();
-      if (live) fly(OPENING);
-      else setView(0);
-      setStatus("Back to the whole room.");
+      backToRoom();
     }
   }
 
@@ -520,9 +524,16 @@ export function Solver({
           />
         ))}
       </div>
-      <p role="status" aria-live="polite" className="min-h-6">
-        {status}
-      </p>
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
+        <p role="status" aria-live="polite" className="min-h-6">
+          {status}
+        </p>
+        {live && (
+          <Button variant="secondary" size="sm" onClick={backToRoom} className="shrink-0">
+            Back to the whole room
+          </Button>
+        )}
+      </div>
       {found.size > 0 && (
         <ol aria-label="Found differences" className="flex flex-col gap-3">
           {[...found].map(([index, { note }], order) => (

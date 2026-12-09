@@ -161,7 +161,7 @@ test.describe("the working desk", { tag: "@visual" }, () => {
     await ready(page);
     await expect(page.getByRole("navigation", { name: "Also on the desk" })).toContainText("1 solved · streak 1");
     await press(hero(page), "casebook");
-    await page.waitForURL("**/casebook");
+    await page.waitForURL((url) => url.pathname === "/casebook");
   });
 
   test("the scene chunk loads after hydration", async ({ page }) => {

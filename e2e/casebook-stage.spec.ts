@@ -59,6 +59,9 @@ test.describe("the shared stage", { tag: "@visual" }, () => {
     const visit = async (go: () => Promise<unknown>, path: string) => {
       await go();
       await expect(page).toHaveURL((url) => url.pathname === path, { timeout: 30_000 });
+      /** A press while the book moves is ignored (T250), so each step waits for it to arrive: open in hand, or down. */
+      const moving = path === "/casebook" ? /^(rest|opening|closing)$/ : /^(open|opening|closing)$/;
+      await expect(page.locator("[data-book-region]")).not.toHaveAttribute("data-book-lift", moving, { timeout: 10_000 });
       await page.waitForTimeout(500);
       expect(await stageId(page), `canvas after ${path}`).toBe(id);
       expect(await counts(page), `contexts after ${path}`).toEqual({ contexts: 1, lost: 0 });

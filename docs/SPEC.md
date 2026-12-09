@@ -745,7 +745,7 @@ Install components with `pnpm dlx shadcn@latest add …`, then restyle them in p
 
 ### 7.1 Stack (pinned to what is installed or current at time of writing)
 
-- **Next.js 16.3.7** (App Router, Turbopack), **React 19.2**, TypeScript 5, pnpm 11.
+- **Next.js 16.5.1** (App Router, Turbopack), **React 19.2**, TypeScript 5, pnpm 11.
   - _Read `node_modules/next/dist/docs/` before implementing. In Next 16, Middleware is renamed **Proxy** (`src/proxy.ts`)._
 - **Tailwind CSS v4** (CSS-first `@theme`, no `tailwind.config.js`).
 - **shadcn/ui** (CLI 4.x) with Radix primitives, heavily restyled (section 6.4).

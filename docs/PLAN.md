@@ -294,6 +294,7 @@ Plus **This Week**: the `weekly_pairs` seed and the `/this-week` page.
 
 - **Paths are the tag.** On Hobby, Web Analytics returns 402 for UTM dimensions, the flags breakdown and custom events, so a tagged link is a distinct `/go/<tag>` path that forwards to its target. Tags are opaque slugs.
 - **Automate only where the rules allow.** The site posts to Bluesky for itself. Reddit, TV forums, Hacker News and fifteensquared are posted by the user from ready-made copy.
+- **Our own events, with consent (T255).** Play events (start, solve, hint, share, tagged landing) go to our Postgres; page views stay with Web Analytics, since each write keeps Neon awake. A cookie banner with equal Accept and Reject gates a first-party visitor cookie that links a landing's tag to that visitor's play.
 - **Fan site, plainly.** Every post and description says "unofficial"; no show stills, logos or artwork, and no tagging of anyone's accounts.
 
 **Exit criteria:** on production, `/sitemap.xml` lists every public puzzle, a solve page's link preview shows an unsolved image, a solved puzzle can be shared signed out, and a `/go/<tag>` visit shows up in Web Analytics by path.
@@ -390,7 +391,7 @@ Each epic below becomes a set of tickets. The candidate tickets are only a start
 | **E14 Quick play** | M10 | Picker, action and `/play` route. Entry points (header, Collection, type pages, Desk, manifest). Solved-footer "another" button |
 | **E15 Dailies for popular types** | M11 | Authored-daily plumbing. Mini crossword pipeline and first 30. Mini crossword year. Anagram year. Chess problems from Lichess. Word ladder generator. Gear train generator. Reverse Chess generation spike |
 | **E16 Desk restyle** | M12 | Paper puzzle cards with previews. Working-desk spike (previews on sheets, pick up and sift, prop modelling). Desk and camera spike. Working-desk build. Phone drawing board. Drawers and unlocks |
-| **E17 Visibility** | M13 | Search basics (sitemap, robots, descriptions, link previews, Search Console). Share your result and `/go/<tag>` links. Trail launch posts. How-it's-made page and community launch kit |
+| **E17 Visibility** | M13 | Search basics (sitemap, robots, descriptions, link previews, Search Console). Share your result and `/go/<tag>` links. Trail launch posts. How-it's-made page and community launch kit. Own analytics with a consent banner |
 
 **Ticket template:** context (with a link to the spec section), scope (in and out), acceptance criteria (testable), docs to read (Next, library), test plan, dependencies.
 

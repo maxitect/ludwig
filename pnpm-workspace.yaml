@@ -3,5 +3,3 @@ allowBuilds:
   esbuild: false
   sharp: false
   unrs-resolver: false
-patchedDependencies:
-  next@16.3.7: patches/next@16.3.7.patch

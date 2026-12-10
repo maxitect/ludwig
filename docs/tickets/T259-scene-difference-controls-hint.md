@@ -1,6 +1,6 @@
 ---
 id: T259
-title: 3D spot the difference shows how its controls work, with on-screen buttons for every camera move
+title: 3D spot the difference shows how its controls work, with on-screen buttons for every camera move; the teaser's Exhibit A becomes the 3D room
 milestone: M12
 epic: E16
 depends_on: []
@@ -36,11 +36,13 @@ The only description is an `sr-only` paragraph, which also leaves orbit out. The
 - **Keyboard orbit**, so every camera move has a key: pick keys that don't clash with the existing map (for example Alt and an arrow key), and add them to the hint.
 - The `sr-only` description is rewritten to match, orbit included. Reduced motion: button moves cut, not fly, like the `0` key.
 - SPEC §2.3 (the `scene-difference` row, if needed) and §6.3 ("The 3D board") describe the hint and the controls.
+- **Exhibit A on `/snowed-in` shows the 3D Room 12.** T246 kept the engraving's picture on the teaser by design (`SCENE_KEY` in `src/components/trail/trail-teaser.tsx`). The user asked on 2026-12-10 for the teaser to show the room that is now step 3. Exhibit A, both small and held, becomes a still render of the 3D room as it was at ten (the "before" state, so it gives no difference away). It is a committed image, not a live three.js canvas. `ROOM_LABEL` describes the 3D room. The caption and the held card's credit drop The Met and credit the 3D room and its CC0 textures (`room-12/maps.ts`). The share card (`scripts/dev/make-og.ts`, which reads `public/spot-difference/room-12/original.webp`) is regenerated from the same still, so the teaser and its share image match.
 
 **Out**
 
 - The static (no-WebGL) mode's viewpoint picker, beyond giving it the same hint style if that is cheap.
 - Changing what the gestures do, or the camera limits (T257).
+- The engraving as an ordinary `spot-difference` puzzle: its page, picture and credit stay.
 
 ## Notes
 
@@ -48,6 +50,7 @@ The only description is an `sr-only` paragraph, which also leaves orbit out. The
 - The board's touch behaviour sets `touch-action` by whether the camera is at rest; buttons must not change it.
 - Room 12 is 404 until 22 December. Use a trail-released build to see it (as T257 and T246 did), and leave the local DB seeded with the real air date.
 - Scene-interaction specs are `@visual` (never in CI). The button-to-camera logic should also have a unit test if it is pure.
+- The teaser render: take it from the real scene (for example a Playwright capture of the board with the overlay hidden, at the overview pose), so it matches what step 3 shows. Keep the file small enough for the teaser's LCP; the Lighthouse URL list includes `/snowed-in`. `trail-teaser.test.tsx` may assert on the engraving's `SceneArt`; update it.
 
 ## Acceptance criteria
 
@@ -63,5 +66,7 @@ The only description is an `sr-only` paragraph, which also leaves orbit out. The
   - _Verify (browser):_ The `## Review` section of the report, with stills, records CLEAR.
 - [ ] **AC6**: The behaviour holds on the PR's preview with Room 12 released on its Neon branch.
   - _Verify (deploy):_ On the preview, the hint shows and every button moves the camera, desktop and phone. Room 12 is set back to 2026-12-22 afterwards.
-- [ ] **AC7**: Gates and the PLAN §5.3 definition of done pass.
+- [ ] **AC7**: Exhibit A on `/snowed-in`, small and held, and the page's share image show the 3D Room 12 in its "before" state, with alt text and credit for the 3D room and no engraving credit.
+  - _Verify (browser):_ Stills of `/snowed-in` at 1440x900 and 390x844 in both themes, closed and with Exhibit A held; the art director clears them in `## Review`. `grep -n "room-12/original" scripts/dev/make-og.ts` finds nothing, and the regenerated `opengraph-image.png` is in the stills.
+- [ ] **AC8**: Gates and the PLAN §5.3 definition of done pass.
   - _Verify (cli):_ `pnpm ticket:gates` prints `GATES PASS`.

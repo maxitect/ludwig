@@ -183,6 +183,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T237](./done/T237-account-menu-settings-link.md) | A Settings item in the account menu | — | | | done |
 | [T240](./done/T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | done |
 | [T256](./done/T256-unwind-layout-test-flake-third.md) | The Reverse Chess unwind layout test still times out on the check POST under gate load (third pass, after T220 and T228) | — | | | done |
+| [T258](./T258-click-listener-and-sign-in-flake.md) | The bullet-hole click listener forces a layout on every click, and the phone sign-in spec times out under load (**low priority**) | — | | | todo |
 
 ## M6: Radio Times set
 
@@ -340,6 +341,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T245](./done/T245-room-12-in-3d.md) | Room 12 in 3D: a whole modelled room, the seven differences of step 3 and a note of evidence on each (three.js, art review in five gates) | T236 | | | done |
 | [T246](./done/T246-room-12-3d-as-step-3.md) | The 3D Room 12 takes the engraving's place as step 3, if merged before 22 December (**dropped if it misses that**) | T245 | | ✔ | done |
 | [T257](./done/T257-room-12-window-reads-from-the-opening.md) | Room 12 in 3D: the window reads from the opening view, its frost and snow plain, and faces the player after the fly (three.js, art review) | T245 | | | done |
+| [T259](./T259-scene-difference-controls-hint.md) | 3D spot the difference shows how its controls work, with on-screen buttons and keys for every camera move (aim before 22 December; art review) | — | | | todo |
 | [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
 | [T239](./done/T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | done |
 

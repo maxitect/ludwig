@@ -98,7 +98,8 @@ export default function AboutPage() {
               <Link href="/about/how-its-made" className={link}>
                 How it&apos;s made
               </Link>
-              : how every puzzle here is proved to have exactly one answer.
+              : how each puzzle here is checked for exactly one answer, and
+              where I check by hand.
             </li>
           </ul>
         </section>

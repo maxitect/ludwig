@@ -52,11 +52,12 @@ export default function HowItsMadePage() {
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-12 sm:px-8">
         <Credit level={1} top="One answer, proved" bottom="How it's made" />
         <p>
-          Every puzzle on this site has exactly one answer, and a program
-          proves it. I wrote that program alongside the puzzles, and this page
-          explains what it does for each kind of puzzle, where a machine
-          can&apos;t prove anything and I check by hand instead, and how the
-          two puzzles from the show became puzzles you can actually finish.
+          Nearly every puzzle on this site has exactly one answer, and for most
+          of them a program proves it. I wrote that program alongside the
+          puzzles, and this page explains what it does for each kind of puzzle,
+          where a machine can&apos;t prove anything and I check by hand
+          instead, and how the two puzzles from the show became puzzles you can
+          actually finish.
         </p>
 
         <Section title="What one answer means">
@@ -121,9 +122,10 @@ export default function HowItsMadePage() {
             might have captured put back, plus promotions undone, en passant
             and castling. For each one it builds the earlier position and
             throws it out if it is illegal: if, in that earlier position, the
-            side not on move is in check, if a side has more than eight pawns or a pawn on its back
-            rank, or if the extra pieces need more promotions than the missing
-            pawns could have made (bishop colours included). Then it plays the
+            side not on move is in check, if a side has more than eight pawns
+            or a pawn on its back rank, or if the extra pieces need more
+            promotions than the missing pawns could have made (bishop colours
+            included). Then it plays the
             move forward with chess.js and checks it lands on the position
             shown. Exactly one move may survive.
           </p>
@@ -143,7 +145,8 @@ export default function HowItsMadePage() {
             over games of exactly the right length (the move number and side to
             move fix it), and needs exactly one game to reach the position.
             Games with the same moves in a different order count as different
-            games. The search gives up after five million positions.
+            games. If the search passes five million positions it gives up, and
+            the check fails.
           </p>
           <p>
             One thing the verifier doesn&apos;t do is prove that a Last Move or
@@ -196,13 +199,37 @@ export default function HowItsMadePage() {
           </p>
         </Section>
 
+        <Section title="Words, ciphers and the rest">
+          <p>
+            In the ciphers (Caesar, keyword, pictogram and book cipher) and the
+            acrostic, the answer is the hidden message, and the key fixes it, so
+            there is only one. The verifier checks that the message is long
+            enough to resist guessing and, in the pictogram cipher, that every
+            symbol can be worked out from the ones you are given by reading
+            words. The word wheel&apos;s nine-letter word must be the only one
+            its letters make. Each word in a word search sits in the grid
+            exactly once. The CCTV maze needs exactly one shortest path the
+            cameras can&apos;t see, and the station&apos;s gear puzzle has its
+            own solver that needs exactly one placement. Spot the difference
+            compares the two pictures block by block: every change must sit inside
+            a marked difference, and every marked difference must hold one.
+          </p>
+          <p>
+            An <strong>anagram</strong> is checked against a word list: if its
+            letters spell another word, the hint has to rule that word out
+            (&ldquo;not &hellip;&rdquo;) or the check fails.
+          </p>
+        </Section>
+
         <Section title="Where a person checks instead">
           <p>
             A few types can&apos;t be proved by a machine, and I&apos;d rather
             say so. The <strong>word ladder</strong> is the one deliberate
             exception: any ladder of the right length made of real words is
             accepted, and the verifier only checks that my own ladder is valid.
-            For <strong>odd one out</strong> the file must carry a note in my
+            Some anagram answers are longer than any word in the list, so
+            nothing can be ruled out for them; the verifier names them and I
+            check those myself. For <strong>odd one out</strong> the file must carry a note in my
             words on why no other item is odd, and for{" "}
             <strong>napkin maths</strong> it must carry the full working; the
             verifier checks they are there, and I check that they hold.
@@ -223,8 +250,7 @@ export default function HowItsMadePage() {
             screen was reportedly not a legal position, so the puzzles here are
             all written for the site or taken from real games, and checked as
             above. A toggle switches the move list to descriptive notation. The
-            building
-            site became the Rota: an 8×8 grid of work zones, workers instead of
+            building site became the Rota: an 8×8 grid of work zones, workers instead of
             pieces, and clues instead of chess rules.
           </p>
           <h3 className={subheadingClass}>The Gear Puzzle (series 2, episode 2)</h3>
@@ -248,8 +274,9 @@ export default function HowItsMadePage() {
             through Drizzle. chess.js handles the chess rules; everything else,
             from the retrograde search to the gear engine and the grid solvers,
             is plain TypeScript with no framework code in it, so the verifier
-            and the code that checks your answers share the same engines. Puzzles live in the repository as code, so every one
-            is reviewed like code. The whole thing is{" "}
+            and the code that checks your answers share the same engines.
+            Puzzles live in the repository as code, so every one is reviewed
+            like code. The whole thing is{" "}
             <a href={REPO_URL} className={link}>
               public on GitHub
             </a>

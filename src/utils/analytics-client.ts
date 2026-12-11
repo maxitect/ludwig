@@ -61,6 +61,7 @@ export function flushPendingLanding() {
   if (!pendingLanding) return;
   const landing = pendingLanding;
   pendingLanding = null;
+  markLanding(landing);
   send(landing);
 }
 
@@ -99,22 +100,33 @@ export function landingFromSearch(search: string): Landing | null {
 }
 
 const landingsSeen = new Set<string>();
+const landingKey = (landing: Landing) =>
+  `ludwig:landing:${landing.utmSource}:${landing.utmMedium ?? ""}:${landing.utmCampaign ?? ""}`;
 
-/**
- * Records a landing once per page load, and once per tab session for a visitor who accepted: only then is the
- * mark kept in `sessionStorage`, since storing it otherwise would need the consent that was not given.
- */
-export function trackLanding(landing: Landing) {
-  const key = `ludwig:landing:${landing.utmSource}:${landing.utmMedium ?? ""}:${landing.utmCampaign ?? ""}`;
-  if (landingsSeen.has(key)) return;
-  landingsSeen.add(key);
-  const granted = readConsent() === "granted";
+/** Keeps a tab-session mark for a landing, only for a visitor who accepted: storing it otherwise would need that consent. */
+function markLanding(landing: Landing) {
+  if (readConsent() !== "granted") return;
   try {
-    if (granted && sessionStorage.getItem(key)) return;
-    if (granted) sessionStorage.setItem(key, "1");
+    sessionStorage.setItem(landingKey(landing), "1");
   } catch {
-    // no storage: the event is sent, and a reload may repeat it
+    // no storage: a reload may count the landing again
   }
+}
+
+function markedLanding(landing: Landing) {
+  try {
+    return sessionStorage.getItem(landingKey(landing)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Records a landing once per page load, and once per tab session for a visitor who accepted. */
+export function trackLanding(landing: Landing) {
+  const key = landingKey(landing);
+  if (landingsSeen.has(key) || markedLanding(landing)) return;
+  landingsSeen.add(key);
+  markLanding(landing);
   trackEvent(landing);
 }
 

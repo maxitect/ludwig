@@ -19,6 +19,7 @@ import {
   puzzles,
   volumes,
 } from "../src/db/schema/core";
+import { upsertEventKinds } from "../src/lib/data/analytics";
 import { upsertPuzzle } from "../src/lib/data/puzzle-upsert";
 import { gearDaily } from "../src/puzzles/gears/tables";
 import type { PuzzleRegistry } from "../src/puzzles/registry";
@@ -93,6 +94,8 @@ async function seedLookups(db: Db, lookups: Lookups) {
       },
     })
     .returning({ inserted: insertedFlag });
+
+  await upsertEventKinds(db);
 
   return {
     categories: tally(categories),

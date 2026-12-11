@@ -10,6 +10,7 @@ import {
 } from "react";
 import { MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/utils/analytics-client";
 import { Input } from "@/components/ui/input";
 import {
   loadFoundItems,
@@ -270,6 +271,7 @@ export function Solver({
       const result = await revealScene(puzzleId);
       if (!result.ok) return setStatus("The titles could not be revealed.");
       setRevealed(result.items);
+      trackEvent({ kind: "hint_used", puzzleId });
       setStatus("Every title is listed and ringed.");
     } catch {
       setStatus("The titles could not be revealed.");

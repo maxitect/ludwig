@@ -60,6 +60,9 @@ export const boardOnlySolveTypes: ReadonlySet<string> = new Set([
   "odd-one-out",
 ]);
 
+/** One screen while playing: Check and Reset sit in the title bar, the solver shows the chrome's notices in its own feedback line, and the site footer waits for the solve. */
+export const stageSolveTypes: ReadonlySet<string> = new Set(["scene-difference"]);
+
 /** Keep their own layout on desktop. */
 export const excludedSolveTypes: ReadonlySet<string> = new Set([
   "spot-difference",
@@ -69,5 +72,6 @@ export const excludedSolveTypes: ReadonlySet<string> = new Set([
 export function solveLayoutOf(typeKey: string) {
   if (panelSolveTypes.has(typeKey)) return "panel";
   if (boardOnlySolveTypes.has(typeKey)) return "board-only";
+  if (stageSolveTypes.has(typeKey)) return "stage";
   return null;
 }

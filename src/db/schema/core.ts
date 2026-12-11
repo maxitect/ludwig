@@ -76,6 +76,16 @@ export const userSettings = pgTable("user_settings", {
   nudgeSentAt: timestamp("nudge_sent_at", { withTimezone: true }),
 });
 
+/** An account is an admin when it has a row here. Rows are added and removed by SQL only. */
+export const admins = pgTable("admins", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  grantedAt: timestamp("granted_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export const volumes = pgTable("volumes", {
   id: uuid("id")
     .default(sql`pg_catalog.gen_random_uuid()`)

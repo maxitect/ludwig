@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Credit, GridPaper, Walker } from "@/components/brand";
 import { PasswordForm } from "@/components/settings/password-form";
 import { SettingsForm } from "@/components/settings/settings-form";
-import { getCurrentUser, getUserSettings } from "@/lib/data/user";
+import { getCurrentUser, getUserSettings, isAdmin } from "@/lib/data/user";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -27,11 +28,23 @@ export default function SettingsPage() {
 async function Settings() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?next=/settings");
-  const settings = await getUserSettings(user.id);
+  const [settings, admin] = await Promise.all([
+    getUserSettings(user.id),
+    isAdmin(user.id),
+  ]);
   return (
     <>
       <SettingsForm initial={{ name: user.name, ...settings }} />
       <PasswordForm />
+      {admin && (
+        <Link
+          href="/admin"
+          prefetch={false}
+          className="font-display text-lg font-bold tracking-[0.04em] uppercase underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Analytics
+        </Link>
+      )}
     </>
   );
 }

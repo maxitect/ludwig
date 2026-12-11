@@ -24,6 +24,7 @@ Spec: `docs/SPEC.md` section 7.3. Better Auth 1.7, email and password only, with
 
 - `src/proxy.ts` only does an optimistic `getSessionCookie()` redirect for `/casebook` and `/settings`. It is never the security boundary.
 - Every Server Action that writes user data, and every data-access function that returns user data, calls `requireUser()`, which checks the session row rather than the cookie cache and throws if there is no session.
+- Admin-only data is read through `requireAdmin()` (`src/lib/data/user.ts`): `requireUser()` plus a row in `admins`, so the session row is checked and removing the row ends access at once. The `/admin` page and every function in `src/lib/data/admin.ts` call it. `admins` is written by SQL only. `/admin` stays out of `proxy.ts` and answers a non-admin with the not-found page.
 - Scope user data by `user.id` from the session, never from client input.
 - Puzzle pages are public. Without a session, progress goes to `localStorage`.
 

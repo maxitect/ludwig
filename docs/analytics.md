@@ -97,7 +97,7 @@ select sum(events) filter (where consented) * 1.0 / sum(events) as consented_sha
 select decision, count(*) from consent_records group by 1;
 ```
 
-Retention and erasure are in SPEC §7.7. Forget me deletes a visitor's events and consent records; withdrawing keeps the `granted` and `withdrawn` records for 13 months as proof.
+Retention and erasure are in SPEC §7.7. The owner reads the same figures on `/admin` (T262; SPEC §7.7), signed in with an account that has an `admins` row. Forget me deletes a visitor's events and consent records; withdrawing keeps the `granted` and `withdrawn` records for 13 months as proof.
 
 ## The Snowed-In Case
 

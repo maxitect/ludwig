@@ -8,6 +8,8 @@ export const GO_TAGS = [
   "bsky-trail",
   "hn",
   "reddit-puzzles",
+  "reddit-tv",
+  "tv-forum",
 ] as const;
 
 export type GoTag = (typeof GO_TAGS)[number];

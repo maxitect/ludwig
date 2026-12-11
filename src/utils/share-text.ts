@@ -14,7 +14,8 @@ type ShareInput = {
   /** The London date of a daily puzzle (`YYYY-MM-DD`); null for any other puzzle. */
   dailyDate: string | null;
   durationMs: number;
-  hints: number;
+  /** Null when they could not be read, so no hints line is claimed. */
+  hints: number | null;
   /** The current streak in days, signed in only. */
   streak: number | null;
   /** The same-origin path the shared link leads to. */
@@ -28,10 +29,14 @@ export function buildShare(input: ShareInput, origin: string) {
       ? `Daily ${input.typeName.replace(/^The /, "")}, ${dayFormat.format(new Date(`${input.dailyDate}T00:00:00Z`))}`
       : input.title,
     `Solved in ${formatDuration(input.durationMs)}`,
-    input.hints === 0
-      ? "No hints"
-      : `${input.hints} ${input.hints === 1 ? "hint" : "hints"} used`,
   ];
+  if (input.hints !== null) {
+    lines.push(
+      input.hints === 0
+        ? "No hints"
+        : `${input.hints} ${input.hints === 1 ? "hint" : "hints"} used`,
+    );
+  }
   if (input.streak !== null) {
     lines.push(`Streak: ${input.streak} ${input.streak === 1 ? "day" : "days"}`);
   }

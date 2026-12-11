@@ -55,6 +55,19 @@ describe("ShareButton", () => {
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
+  it("leaves out the hints and streak signed in when they cannot be read", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+    actions.getShareFacts.mockRejectedValue(new Error("offline"));
+    render(<ShareButton {...props} signedIn />);
+    const button = screen.getByRole("button", { name: "Share" });
+    await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+    await user.click(button);
+    expect(writeText).toHaveBeenCalledWith(
+      `Crossing Point\nSolved in 01:01\n${location.origin}/go/share-solve?to=%2Fpuzzles%2Fanagram%2Fcrossing-point`,
+    );
+  });
+
   it("says nothing when the share sheet is cancelled", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText");

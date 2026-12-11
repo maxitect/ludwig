@@ -56,7 +56,7 @@ export function ShareButton({
         typeName,
         dailyDate,
         durationMs,
-        hints: facts?.hints ?? 0,
+        hints: facts ? facts.hints : signedIn ? null : 0,
         streak: facts ? facts.streak : null,
         to,
       },

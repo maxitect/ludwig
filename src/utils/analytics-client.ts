@@ -46,10 +46,14 @@ function post(path: string, body: object) {
 }
 
 let pendingLanding: Landing | null = null;
+/** The last consent write: events wait for it, so a visitor row exists before an event names it. */
+let consentRecorded: Promise<unknown> = Promise.resolve();
 
 function send(event: TrackedEvent) {
-  const visitorId = readConsent() === "granted" ? readVisitorId() : null;
-  return post(EVENTS_PATH, visitorId ? { ...event, visitorId } : event);
+  return consentRecorded.then(() => {
+    const visitorId = readConsent() === "granted" ? readVisitorId() : null;
+    return post(EVENTS_PATH, visitorId ? { ...event, visitorId } : event);
+  });
 }
 
 /** Sends a landing that was held back while the visitor had not chosen: tied to the visitor if they accepted, anonymous otherwise. */
@@ -94,30 +98,43 @@ export function landingFromSearch(search: string): Landing | null {
   };
 }
 
-/** Records a landing once per tab session, so a reload or a back navigation does not count it again. */
+const landingsSeen = new Set<string>();
+
+/**
+ * Records a landing once per page load, and once per tab session for a visitor who accepted: only then is the
+ * mark kept in `sessionStorage`, since storing it otherwise would need the consent that was not given.
+ */
 export function trackLanding(landing: Landing) {
   const key = `ludwig:landing:${landing.utmSource}:${landing.utmMedium ?? ""}:${landing.utmCampaign ?? ""}`;
+  if (landingsSeen.has(key)) return;
+  landingsSeen.add(key);
+  const granted = readConsent() === "granted";
   try {
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
+    if (granted && sessionStorage.getItem(key)) return;
+    if (granted) sessionStorage.setItem(key, "1");
   } catch {
     // no storage: the event is sent, and a reload may repeat it
   }
   trackEvent(landing);
 }
 
-const consentBody = (action: "grant" | "withdraw" | "forget", visitorId: string) => ({
-  action,
-  visitorId,
-  noticeVersion: NOTICE_VERSION,
-});
+/** Posts the choice and waits for the answer, unlike a beacon, so the events that follow find the visitor row. */
+function recordConsent(action: "grant" | "withdraw" | "forget", visitorId: string) {
+  if (!analyticsOn()) return;
+  consentRecorded = fetch(CONSENT_PATH, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action, visitorId, noticeVersion: NOTICE_VERSION }),
+    keepalive: true,
+  }).catch(() => undefined);
+}
 
 /** Sets the visitor cookie and records the consent before any held landing or later event goes out, so they are tied to the visitor. */
-export async function acceptCookies() {
+export function acceptCookies() {
   const visitorId = readVisitorId() ?? crypto.randomUUID();
   writeVisitorId(visitorId);
   writeConsent("granted");
-  if (analyticsOn()) await post(CONSENT_PATH, consentBody("grant", visitorId));
+  recordConsent("grant", visitorId);
   flushPendingLanding();
 }
 
@@ -126,7 +143,7 @@ export function rejectCookies() {
   const visitorId = readVisitorId();
   clearVisitorId();
   writeConsent("rejected");
-  if (visitorId && analyticsOn()) post(CONSENT_PATH, consentBody("withdraw", visitorId));
+  if (visitorId) recordConsent("withdraw", visitorId);
   flushPendingLanding();
 }
 
@@ -135,7 +152,7 @@ export function forgetMe() {
   const visitorId = readVisitorId();
   clearVisitorId();
   writeConsent("rejected");
-  if (visitorId && analyticsOn()) post(CONSENT_PATH, consentBody("forget", visitorId));
+  if (visitorId) recordConsent("forget", visitorId);
 }
 
 /** Sends a landing still held when the page is left, as an anonymous event. */

@@ -30,8 +30,8 @@ export function ConsentBanner() {
   const asking = consent === "undecided";
   if (!asking && settings !== "open") return null;
 
-  async function choose(action: () => void | Promise<void>) {
-    await action();
+  function choose(action: () => void) {
+    action();
     setCookieSettingsOpen(false);
     consentChanged();
   }
@@ -44,7 +44,7 @@ export function ConsentBanner() {
     >
       <p className="max-w-prose flex-1">
         {asking
-          ? "May we set one cookie that links the link you arrived by to the puzzles you play, so we can see which ones are worth making? It is never shared, and the site works the same without it."
+          ? "May we set one cookie that connects the link you arrived by to the puzzles you play, so we can see which ones are worth making? It is never shared, and the site works the same without it."
           : consent === "granted"
             ? "You have accepted the cookie that links your visit to the puzzles you play. You can change that at any time."
             : "You have declined the cookie that links your visit to the puzzles you play. You can change that at any time."}{" "}

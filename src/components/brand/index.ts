@@ -1,5 +1,6 @@
 export { BulletHole } from "./bullet-hole";
-export { BulletHoleTransition, bulletHoleLink } from "./bullet-hole-transition";
+export { bulletHoleLink } from "./bullet-hole-link";
+export { BulletHoleTransition } from "./bullet-hole-transition";
 export { Credit } from "./credit";
 export { GridPaper } from "./grid-paper";
 export { InkSplat } from "./ink-splat";

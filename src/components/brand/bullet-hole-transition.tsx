@@ -1,20 +1,13 @@
 "use client";
 
 import { ViewTransition, useEffect } from "react";
+import { BULLET_HOLE_TYPE } from "./bullet-hole-link";
 import "./bullet-hole.css";
-
-const BULLET_HOLE_TYPE = "bullet-hole";
 
 /** The torn edge never falls below this fraction of --vt-r, so the hole still clears the farthest corner. */
 const MIN_EDGE_RADIUS = 0.92;
 
 const ROOT_HIDERS = new Set(["::view-transition", "::view-transition-group(root)"]);
-
-/** Spread on a `Link` to start the bullet-hole transition; the attribute marks the clicks worth measuring. */
-export const bulletHoleLink = {
-  transitionTypes: [BULLET_HOLE_TYPE],
-  "data-bullet-hole": true,
-};
 
 const onlyForBulletHole = {
   [BULLET_HOLE_TYPE]: "bullet-hole-page",

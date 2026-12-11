@@ -1,7 +1,11 @@
 import { eq, like } from "drizzle-orm";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "react-email";
+import { SITE_URL } from "@/config/site";
 import { db } from "@/db";
 import { rateLimit, trailReminders } from "@/db/schema";
+import { env } from "@/env";
 
 vi.mock("server-only", () => ({}));
 const sendEmail = vi.hoisted(() => vi.fn(async (_email: unknown) => {}));
@@ -93,6 +97,22 @@ describe("requestTrailReminder", () => {
     expect(again).toEqual(fresh);
     expect(confirmed).toEqual(fresh);
     expect(await rows()).toHaveLength(1);
+  });
+
+  it("links the confirmation email to production on a preview", async () => {
+    const before = env.VERCEL_ENV;
+    env.VERCEL_ENV = "preview";
+    try {
+      await requestTrailReminder(idle, form({ email: address("preview") }));
+    } finally {
+      env.VERCEL_ENV = before;
+    }
+    const [{ react }] = sendEmail.mock.calls[0] as [{ react: ReactElement }];
+    const hrefs = [...(await render(react)).matchAll(/href="([^"]+)"/g)];
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const [, href] of hrefs) {
+      expect(new URL(href).origin).toBe(SITE_URL);
+    }
   });
 
   it("stores the address lower-cased and pending", async () => {

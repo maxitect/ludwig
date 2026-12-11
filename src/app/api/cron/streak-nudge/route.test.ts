@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SITE_URL } from "@/config/site";
 
 vi.mock("server-only", () => ({}));
 const runStreakNudge = vi.hoisted(() => vi.fn());
@@ -7,7 +8,8 @@ vi.mock("@/lib/email/dispatch", () => ({ runStreakNudge }));
 vi.mock("@/lib/bluesky/trail-posts", () => ({ runTrailPosts }));
 vi.mock("@/lib/auth", () => ({ authBaseURL: "http://localhost:3000" }));
 const skippedOnPreview = vi.hoisted(() => vi.fn(() => false));
-vi.mock("@/env", () => ({ env: { VERCEL_ENV: undefined } }));
+const env = vi.hoisted(() => ({ VERCEL_ENV: undefined as string | undefined }));
+vi.mock("@/env", () => ({ env }));
 vi.mock("@/utils/cron-auth", () => ({
   isCronSkippedOnPreview: skippedOnPreview,
   isCronAuthorised: (request: Request) =>
@@ -24,6 +26,7 @@ const call = (authorization?: string) =>
 
 beforeEach(() => {
   skippedOnPreview.mockReturnValue(false);
+  env.VERCEL_ENV = undefined;
   runStreakNudge.mockReset();
   runTrailPosts.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -36,6 +39,12 @@ describe("streak-nudge cron route", () => {
     expect(await response.json()).toEqual({ skipped: "preview" });
     expect(runStreakNudge).not.toHaveBeenCalled();
     expect(runTrailPosts).not.toHaveBeenCalled();
+  });
+
+  it("builds links on the production origin on a preview", async () => {
+    env.VERCEL_ENV = "preview";
+    await call("Bearer ok");
+    expect(runStreakNudge).toHaveBeenCalledWith(SITE_URL);
   });
 
   it("refuses a request without the bearer and runs nothing", async () => {

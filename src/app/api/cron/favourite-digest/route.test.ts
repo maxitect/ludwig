@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SITE_URL } from "@/config/site";
 
 vi.mock("server-only", () => ({}));
 const runFavouriteDigest = vi.hoisted(() => vi.fn());
@@ -9,7 +10,8 @@ const runTrailPosts = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/bluesky/trail-posts", () => ({ runTrailPosts }));
 vi.mock("@/lib/auth", () => ({ authBaseURL: "http://localhost:3000" }));
 const skippedOnPreview = vi.hoisted(() => vi.fn(() => false));
-vi.mock("@/env", () => ({ env: { VERCEL_ENV: undefined } }));
+const env = vi.hoisted(() => ({ VERCEL_ENV: undefined as string | undefined }));
+vi.mock("@/env", () => ({ env }));
 vi.mock("@/utils/cron-auth", () => ({
   isCronSkippedOnPreview: skippedOnPreview,
   isCronAuthorised: (request: Request) =>
@@ -26,6 +28,7 @@ const call = (authorization?: string) =>
 
 beforeEach(() => {
   skippedOnPreview.mockReturnValue(false);
+  env.VERCEL_ENV = undefined;
   runFavouriteDigest.mockReset();
   runTrailReminders.mockReset();
   runTrailPosts.mockReset();
@@ -38,7 +41,15 @@ describe("favourite-digest cron route", () => {
     const response = await call("Bearer ok");
     expect(await response.json()).toEqual({ skipped: "preview" });
     expect(runFavouriteDigest).not.toHaveBeenCalled();
+    expect(runTrailReminders).not.toHaveBeenCalled();
     expect(runTrailPosts).not.toHaveBeenCalled();
+  });
+
+  it("builds links on the production origin on a preview", async () => {
+    env.VERCEL_ENV = "preview";
+    await call("Bearer ok");
+    expect(runFavouriteDigest).toHaveBeenCalledWith(SITE_URL);
+    expect(runTrailReminders).toHaveBeenCalledWith(SITE_URL);
   });
 
   it("refuses a request without the bearer and runs nothing", async () => {

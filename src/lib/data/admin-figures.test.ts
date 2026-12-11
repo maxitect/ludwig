@@ -194,6 +194,36 @@ describe("admin figures", () => {
     });
   });
 
+  it("in summer time, days and the window edge are London days", async () => {
+    const summer = new Date("2026-07-10T12:00:00Z");
+    const days = await rolledBack(async (tx) => {
+      await upsertEventKinds(tx);
+      await tx.execute(sql`delete from daily_event_counts`);
+      await createFixtureSubtype(tx);
+      const [{ id: puzzleId }] = await tx
+        .insert(puzzles)
+        .values({ typeKey: "fx", slug: "bst", title: "BST", difficulty: 1 })
+        .returning({ id: puzzles.id });
+      const start = (occurredAt: Date) => ({
+        kindKey: "puzzle_started",
+        occurredAt,
+        puzzleId,
+        signedIn: false,
+        deviceType: "desktop" as const,
+      });
+      await tx.insert(events).values([
+        start(new Date("2026-07-03T22:30:00Z")),
+        start(new Date("2026-07-03T23:30:00Z")),
+        start(new Date("2026-07-08T23:30:00Z")),
+      ]);
+      return getAdminDaily(7, summer, tx);
+    });
+    expect(days.filter(({ starts }) => starts > 0)).toEqual([
+      { day: "2026-07-04", starts: 1, solves: 0 },
+      { day: "2026-07-09", starts: 1, solves: 0 },
+    ]);
+  });
+
   it("an empty database reads as zeros and no rows", async () => {
     const result = await rolledBack(async (tx) => {
       await upsertEventKinds(tx);

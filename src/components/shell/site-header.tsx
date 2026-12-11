@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { type ComponentProps, Suspense } from "react";
+import { Suspense } from "react";
 import { UserSlot } from "@/components/auth/user-slot";
-import { Walker, Wordmark } from "@/components/brand";
+import { type bulletHoleLink, Walker, Wordmark } from "@/components/brand";
 import { navLinks, trailNavLink } from "@/config/nav";
 import { isTrailTeaserOpen } from "@/lib/data/trail";
 import { buttonVariants } from "@/components/ui/button";
 import { MobileNav } from "./mobile-nav";
 
 export async function SiteHeader({
-  collectionTransitionTypes,
+  collectionLink,
 }: {
-  collectionTransitionTypes?: ComponentProps<typeof Link>["transitionTypes"];
+  collectionLink?: typeof bulletHoleLink;
 }) {
   const links = (await isTrailTeaserOpen())
     ? [...navLinks, trailNavLink]
@@ -28,9 +28,7 @@ export async function SiteHeader({
           <Link
             key={href}
             prefetch={false}
-            transitionTypes={
-              href === "/puzzles" ? collectionTransitionTypes : undefined
-            }
+            {...(href === "/puzzles" ? collectionLink : undefined)}
             href={href}
             className="font-display text-sm font-semibold tracking-[0.04em] uppercase underline-offset-4 hover:underline"
           >
@@ -53,7 +51,7 @@ export async function SiteHeader({
         </div>
         <MobileNav
           links={links}
-          collectionTransitionTypes={collectionTransitionTypes}
+          collectionLink={collectionLink}
         />
       </div>
     </header>

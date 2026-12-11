@@ -28,6 +28,7 @@ const contentDir = path.join(process.cwd(), "content");
 const clsRuns: Record<string, number[]> = {};
 const performanceTarget = 0.9;
 const accessibilityTarget = 0.95;
+const seoTarget = 1;
 const retries = 2;
 
 const solveTypes = readdirSync(contentDir, { withFileTypes: true })
@@ -71,7 +72,7 @@ const settings = {
   },
 } as const;
 
-type Run = { performance: number; accessibility: number; cls: number; report: string };
+type Run = { performance: number; accessibility: number; seo: number; cls: number; report: string };
 
 /** Sends one browser-level DevTools command to the Chrome on `port`. */
 async function devtools(port: number, method: string, params: Record<string, unknown>) {
@@ -111,7 +112,7 @@ async function setSession(port: number, cookieHeader: string | null) {
 async function measure(port: number, url: string): Promise<Run> {
   const result = await lighthouse(
     url,
-    { port, output: "json", onlyCategories: ["performance", "accessibility"] },
+    { port, output: "json", onlyCategories: ["performance", "accessibility", "seo"] },
     {
       extends: "lighthouse:default",
       settings: {
@@ -124,13 +125,16 @@ async function measure(port: number, url: string): Promise<Run> {
   return {
     performance: result.lhr.categories.performance?.score ?? 0,
     accessibility: result.lhr.categories.accessibility?.score ?? 0,
+    seo: result.lhr.categories.seo?.score ?? 0,
     cls: result.lhr.audits["cumulative-layout-shift"]?.numericValue ?? 0,
     report: String(result.report),
   };
 }
 
 const meets = (run: Run) =>
-  run.performance >= performanceTarget && run.accessibility >= accessibilityTarget;
+  run.performance >= performanceTarget &&
+  run.accessibility >= accessibilityTarget &&
+  run.seo >= seoTarget;
 
 async function main() {
   mkdirSync(out, { recursive: true });
@@ -160,12 +164,13 @@ async function main() {
       const median = ranked[Math.floor(ranked.length / 2)];
       writeFileSync(path.join(out, `${page.name}.json`), median.report);
       console.log(
-        `${page.name.padEnd(28)} perf ${Math.round(median.performance * 100)} a11y ${Math.round(median.accessibility * 100)}${runs.length > 1 ? ` (median of ${runs.length})` : ""}`,
+        `${page.name.padEnd(28)} perf ${Math.round(median.performance * 100)} a11y ${Math.round(median.accessibility * 100)} seo ${Math.round(median.seo * 100)}${runs.length > 1 ? ` (median of ${runs.length})` : ""}`,
       );
       if (median.performance < performanceTarget)
         failures.push(`${page.path} performance ${median.performance}`);
       if (median.accessibility < accessibilityTarget)
         failures.push(`${page.path} accessibility ${median.accessibility}`);
+      if (median.seo < seoTarget) failures.push(`${page.path} seo ${median.seo}`);
     }
   } finally {
     await chrome.kill();

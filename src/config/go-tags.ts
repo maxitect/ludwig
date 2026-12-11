@@ -10,6 +10,10 @@ export const GO_TAGS = [
   "reddit-puzzles",
   "reddit-tv",
   "tv-forum",
+  "crossword-blog",
+  "reddit-puzzles-made",
+  "reddit-crossword",
+  "reddit-chess",
 ] as const;
 
 export type GoTag = (typeof GO_TAGS)[number];

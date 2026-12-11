@@ -66,6 +66,7 @@ const allPages = [
   { name: "puzzles", path: "/puzzles" },
   { name: "hub-reverse-chess", path: "/reverse-chess" },
   { name: "hub-gears", path: "/gears" },
+  { name: "how-its-made", path: "/about/how-its-made" },
   ...(deskCookie ? [{ name: "desk-signed-in", path: "/" }] : []),
   ...solveTypes.flatMap((type) => {
     const slug = firstSlug(type);

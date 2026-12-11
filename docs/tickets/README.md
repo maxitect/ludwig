@@ -362,3 +362,4 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T262](./done/T262-admin-analytics-dashboard.md) | Admin dashboard: a private `/admin` page that charts T255's analytics, open only to accounts in an `admins` table | T255 | ✔ | ✔ | done |
 | [T264](./T264-analytics-archive-and-full-dashboard.md) | Owner dashboard, second pass: Web Analytics history kept in Neon, longer ranges, and per-account and per-puzzle views | — | ✔ | ✔ | todo |
 | [T265](./T265-share-cards-everywhere.md) | Share cards that actually appear: let link-preview crawlers through, a homepage card, and a deterministic card for every puzzle (art review) | — | | ✔ | todo |
+| [T266](./T266-account-deletion-and-data-rights.md) | Your data, your call: delete your account, download your data, and a privacy notice that covers UK GDPR in full | — | ✔ | ✔ | todo |

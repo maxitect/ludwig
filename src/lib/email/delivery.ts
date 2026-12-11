@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL } from "@/config/about";
 
-const RESERVED = /\.(test|local)$/i;
+const RESERVED = /^[^\s@,;]+@[^\s@,;]+\.(test|local)$/i;
 
 type DeliveryInput = {
   to: string;
@@ -14,7 +14,8 @@ export type Delivery =
   | { action: "skip"; domain: string }
   | { action: "throw" };
 
-const domainOf = (address: string) => address.split("@").pop() ?? "";
+const domainOf = (address: string) =>
+  /@([^\s@>]+)>?$/.exec(address)?.[1] ?? "unknown";
 
 /** Decides what happens to one email. Only production emails real people: elsewhere the recipient must be on a reserved domain (logged, it would only bounce) or be the owner's own address, and any other address is skipped with its domain only. A missing key throws in production alone. */
 export function deliveryFor({ to, isProduction, hasKey }: DeliveryInput): Delivery {

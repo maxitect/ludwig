@@ -58,6 +58,24 @@ describe("deliveryFor", () => {
     ).toBe("log");
   });
 
+  it.each([
+    "someone@example.com, a@e2e.test",
+    "a@e2e.test, someone@example.com",
+    `${CONTACT_EMAIL}, someone@example.com`,
+    `someone@example.com, ${CONTACT_EMAIL}`,
+    "someone@example.com;a@e2e.test",
+  ])("outside production skips several recipients in one string: %s", (to) => {
+    expect(
+      deliveryFor({ to, isProduction: false, hasKey: true }).action,
+    ).toBe("skip");
+  });
+
+  it("never logs an address it cannot split as a domain", () => {
+    expect(
+      deliveryFor({ to: "someone", isProduction: false, hasKey: true }),
+    ).toEqual({ action: "skip", domain: "unknown" });
+  });
+
   it("does not match a lookalike of an allowlisted address", () => {
     expect(
       deliveryFor({

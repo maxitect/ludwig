@@ -36,11 +36,27 @@ const solveTypes = readdirSync(contentDir, { withFileTypes: true })
   .map((entry) => entry.name)
   .sort();
 
+/** The solve paths the server's sitemap lists, so an unpublished daily, trail step or hidden puzzle is never measured. */
+async function listedPaths() {
+  const response = await fetch(`${base}/sitemap.xml`, {
+    headers: { ...(bypass && { "x-vercel-protection-bypass": bypass }) },
+  });
+  if (!response.ok) {
+    console.warn(`sitemap.xml answered ${response.status}: measuring each type's first content file, listed or not`);
+    return null;
+  }
+  const xml = await response.text();
+  return new Set([...xml.matchAll(/<loc>[^<]*?(\/puzzles\/[^<]+)<\/loc>/g)].map(([, loc]) => loc));
+}
+
+const listed = await listedPaths();
+
 const firstSlug = (type: string) =>
   readdirSync(path.join(contentDir, type))
     .filter((file) => file.endsWith(".ts") && file !== "index.ts")
-    .sort()[0]
-    ?.replace(/\.ts$/, "");
+    .sort()
+    .map((file) => file.replace(/\.ts$/, ""))
+    .find((slug) => !listed || listed.has(`/puzzles/${type}/${slug}`));
 
 const deskCookie = process.env.DESK_COOKIE;
 const only = process.env.ONLY?.split(",");

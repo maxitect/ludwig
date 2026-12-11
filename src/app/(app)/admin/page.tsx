@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { Credit, GridPaper, Walker } from "@/components/brand";
 import { Dashboard } from "@/components/admin/dashboard";
 import {
@@ -10,10 +10,16 @@ import {
 } from "@/config/admin";
 import { getCurrentUser, isAdmin } from "@/lib/data/user";
 
-export const metadata: Metadata = {
-  title: "Admin",
-  robots: { index: false, follow: false },
-};
+/** Session row, then `admins` row, once per request. A non-admin gets the not-found page, title included. */
+const admitOrNotFound = cache(async () => {
+  const user = await getCurrentUser({ disableCookieCache: true });
+  if (!user || !(await isAdmin(user.id))) notFound();
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  await admitOrNotFound();
+  return { title: "Admin", robots: { index: false, follow: false } };
+}
 
 export default function AdminPage({
   searchParams,
@@ -21,7 +27,6 @@ export default function AdminPage({
   return (
     <GridPaper className="flex-1">
       <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
-        <Credit level={1} top="Analytics" bottom="Admin" />
         <Suspense fallback={<Walker data-footer-pending />}>
           <Admin searchParams={searchParams} />
         </Suspense>
@@ -33,11 +38,15 @@ export default function AdminPage({
 async function Admin({
   searchParams,
 }: Pick<PageProps<"/admin">, "searchParams">) {
-  const user = await getCurrentUser({ disableCookieCache: true });
-  if (!user || !(await isAdmin(user.id))) notFound();
+  await admitOrNotFound();
   const { range } = await searchParams;
   const days =
     ADMIN_RANGES.find((option) => String(option) === range) ??
     DEFAULT_ADMIN_RANGE;
-  return <Dashboard days={days satisfies AdminRange} />;
+  return (
+    <>
+      <Credit level={1} top="Analytics" bottom="Admin" />
+      <Dashboard days={days satisfies AdminRange} />
+    </>
+  );
 }

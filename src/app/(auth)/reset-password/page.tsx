@@ -5,7 +5,7 @@ import { AuthForm } from "@/components/auth/auth-form";
 import { AuthPage } from "@/components/auth/auth-page";
 import { resetPassword } from "@/lib/actions/auth";
 
-export const metadata: Metadata = { title: "Reset password | Ludwig." };
+export const metadata: Metadata = { title: "Reset password" };
 
 async function ResetForm({ searchParams }: Pick<PageProps<"/reset-password">, "searchParams">) {
   const { token, error } = await searchParams;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Credit, Walker, Wordmark } from "@/components/brand";
 
 export const metadata: Metadata = {
-  title: "Offline | Ludwig.",
+  title: "Offline",
   robots: { index: false },
 };
 

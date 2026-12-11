@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -10,8 +11,11 @@ import { getWeeklySchedule } from "@/lib/data/weekly";
 import { londonWeekStart } from "@/utils/london-time";
 
 export const metadata: Metadata = {
-  title: "This Week | Ludwig.",
-  description: "Two puzzles a week: the current pair and every pair before it.",
+  title: "This Week",
+  description: fanSiteDescription(
+    "This Week: two new puzzles every Monday (anagrams, crosswords, spot the difference and more), with every pair before them.",
+  ),
+  alternates: { canonical: "/this-week" },
 };
 
 type Week = Awaited<ReturnType<typeof getWeeklySchedule>>[number];

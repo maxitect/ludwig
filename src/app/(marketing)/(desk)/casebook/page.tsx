@@ -5,7 +5,7 @@ import { Credit } from "@/components/brand";
 import { getCurrentUser } from "@/lib/data/user";
 
 export const metadata: Metadata = {
-  title: "Casebook | Ludwig.",
+  title: "Casebook",
   description: "Your solves, times and streaks.",
 };
 

@@ -32,6 +32,10 @@ const envSchema = z
     VERCEL_ENV: z.string().optional(),
     VERCEL_URL: z.string().optional(),
     VERCEL_BRANCH_URL: z.string().optional(),
+    GOOGLE_SITE_VERIFICATION: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
   })
   .refine((value) => value.BETTER_AUTH_URL || value.VERCEL_ENV === "preview", {
     path: ["BETTER_AUTH_URL"],

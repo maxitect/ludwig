@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
 import { Credit, GridPaper } from "@/components/brand";
 import { Button } from "@/components/ui/button";
@@ -13,9 +14,11 @@ import {
 import { scenes } from "@/puzzles/spot-difference/scenes";
 
 export const metadata: Metadata = {
-  title: "About | Ludwig.",
-  description:
-    "Who made this fan site, why it exists, how to get in touch, and the credits.",
+  title: "About",
+  description: fanSiteDescription(
+    "About this puzzle site: who made it, why it exists, how to get in touch, and the credits.",
+  ),
+  alternates: { canonical: "/about" },
 };
 
 const link = "underline underline-offset-4";

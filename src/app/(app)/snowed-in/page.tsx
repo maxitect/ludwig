@@ -13,13 +13,14 @@ import {
   isTrailTeaserPublished,
 } from "@/lib/data/trail";
 
-const title = "The Snowed-In Case | Ludwig.";
+const title = "The Snowed-In Case";
 const description =
   "A locked room at a snowbound hotel, six suspects and a ledger of debts. An unofficial fan piece with an original story.";
 
 export const metadata: Metadata = {
   title,
   description,
+  alternates: { canonical: "/snowed-in" },
   openGraph: { title, description, type: "website" },
   twitter: { card: "summary_large_image", title, description },
 };

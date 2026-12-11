@@ -6,7 +6,7 @@ import { unsubscribe } from "@/lib/actions/unsubscribe";
 import { readUnsubscribeToken } from "@/lib/email/unsubscribe";
 
 export const metadata: Metadata = {
-  title: "Unsubscribe | Ludwig.",
+  title: "Unsubscribe",
   robots: { index: false },
 };
 

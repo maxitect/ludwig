@@ -1,13 +1,15 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
+import sharp from "sharp";
 import { themeColors } from "../../src/config/theme-colors";
 
 const OUTPUT = "src/app/(app)/snowed-in/opengraph-image.png";
 const GRAIN = `data:image/png;base64,${readFileSync("public/textures/grain.png").toString("base64")}`;
-const ENGRAVING = `data:image/webp;base64,${readFileSync("public/spot-difference/room-12/original.webp").toString("base64")}`;
+const OPENING = "public/scene-difference/room-12/opening-paper-original.webp";
+const EXHIBIT = "public/scene-difference/room-12/exhibit-a.webp";
 
-/** The teaser's share card: the Room 12 engraving as ink on paper beside the credits-style title. Run with `tsx scripts/dev/make-og.ts`. */
-const page = `<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;700&display=block" rel="stylesheet">
+/** The teaser's share card: Exhibit A beside the credits-style title. Run with `tsx scripts/dev/make-og.ts` after `pnpm scenes:render`. */
+const page = (room: string) => `<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;700&display=block" rel="stylesheet">
 <style>
   body{margin:0;width:1200px;height:630px;background:${themeColors.paper};color:${themeColors.ink};font-family:"Josefin Sans",sans-serif;text-transform:uppercase;letter-spacing:.04em;position:relative;overflow:hidden;display:flex;align-items:center}
   body::before{content:"";position:absolute;inset:0;background:url("${GRAIN}");background-size:512px 512px;mix-blend-mode:multiply;opacity:.35}
@@ -15,21 +17,24 @@ const page = `<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:
   .top{font-weight:300;font-size:30px}
   .bottom{font-weight:700;font-size:76px;line-height:1;margin-top:8px}
   .small{font-weight:300;font-size:22px;margin-top:28px;border-top:2px solid ${themeColors.ink};padding-top:14px}
-  .sheet{position:relative;margin:0 56px 0 auto;width:560px;height:392px;border:2px solid ${themeColors.ink};padding:10px;box-shadow:6px 6px 0 ${themeColors.ink}33}
-  .art{width:100%;height:100%;background:${themeColors.ink};mask:url("${ENGRAVING}") center/100% 100% no-repeat;-webkit-mask:url("${ENGRAVING}") center/100% 100% no-repeat}
+  .sheet{position:relative;margin:0 64px 0 auto;width:496px;height:372px;border:2px solid ${themeColors.ink};padding:10px;box-shadow:6px 6px 0 ${themeColors.ink}33}
+  .art{display:block;width:100%;height:100%;border:2px solid ${themeColors.ink};box-sizing:border-box}
 </style>
 <div class="copy"><div class="top">A Christmas mystery</div><div class="bottom">The Snowed-In Case</div><div class="small">An unofficial fan piece</div></div>
-<div class="sheet"><div class="art"></div></div>`;
+<div class="sheet"><img class="art" src="${room}"></div>`;
 
 async function main() {
+  /** Exhibit A: Room 12 in 3D at ten o'clock, the opening render of the original room on Paper, resized for the teaser. */
+  const exhibit = await sharp(OPENING).resize(960, 720).webp({ quality: 80, effort: 6 }).toBuffer();
+  writeFileSync(EXHIBIT, exhibit);
   const browser = await chromium.launch();
   const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  await tab.setContent(page);
+  await tab.setContent(page(`data:image/webp;base64,${exhibit.toString("base64")}`));
   await tab.waitForLoadState("networkidle");
   await tab.evaluate(() => document.fonts.ready);
   writeFileSync(OUTPUT, await tab.screenshot({ type: "png" }));
   await browser.close();
-  console.log(OUTPUT);
+  console.log(EXHIBIT, OUTPUT);
 }
 
 main().catch((error) => {

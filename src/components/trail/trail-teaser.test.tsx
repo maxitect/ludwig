@@ -21,4 +21,12 @@ describe("TrailTeaser", () => {
   it("never prints the air date", () => {
     expect(renderToStaticMarkup(<TrailTeaser />)).not.toContain("26 December");
   });
+
+  it("shows Room 12 in 3D as Exhibit A, credited to the model and its CC0 textures, not the engraving", () => {
+    const html = renderToStaticMarkup(<TrailTeaser />);
+    expect(html).toContain("/scene-difference/room-12/exhibit-a.webp");
+    expect(html).toContain("modelled in 3D");
+    expect(html).toContain("ambientCG");
+    expect(html).not.toMatch(/Metropolitan|[Ee]ngrav|spot-difference\/room-12/);
+  });
 });

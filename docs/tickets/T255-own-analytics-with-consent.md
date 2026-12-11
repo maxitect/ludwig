@@ -63,7 +63,7 @@ On Hobby, Web Analytics counts page views by path but returns 402 for custom eve
 - Page-view tracking (Web Analytics keeps it).
 - Session replay, heatmaps, fingerprinting, or third-party analytics and ad scripts.
 - Linking the visitor id to a user account.
-- A dashboard page (queries only, for now).
+- A dashboard page (T262). This ticket provides the data and the queries.
 - Relying on the Data (Use and Access) Act 2025 analytics exemption. Use consent.
 
 ## Notes

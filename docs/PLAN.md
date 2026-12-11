@@ -295,6 +295,7 @@ Plus **This Week**: the `weekly_pairs` seed and the `/this-week` page.
 - **Paths are the tag.** On Hobby, Web Analytics returns 402 for UTM dimensions, the flags breakdown and custom events, so a tagged link is a distinct `/go/<tag>` path that forwards to its target. Tags are opaque slugs.
 - **Automate only where the rules allow.** The site posts to Bluesky for itself. Reddit, TV forums, Hacker News and fifteensquared are posted by the user from ready-made copy.
 - **Our own events, with consent (T255).** Play events (start, solve, hint, share, tagged landing) go to our Postgres; page views stay with Web Analytics, since each write keeps Neon awake. A cookie banner with equal Accept and Reject gates a first-party visitor cookie that links a landing's tag to that visitor's play.
+- **A private dashboard for the owner (T262).** Once T255 collects the events, `/admin` charts them for accounts in an `admins` table, which only SQL can write. Everyone else gets the not-found page.
 - **Fan site, plainly.** Every post and description says "unofficial"; no show stills, logos or artwork, and no tagging of anyone's accounts.
 
 **Exit criteria:** on production, `/sitemap.xml` lists every public puzzle, a solve page's link preview shows an unsolved image, a solved puzzle can be shared signed out, and a `/go/<tag>` visit shows up in Web Analytics by path.

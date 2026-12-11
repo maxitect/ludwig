@@ -16,7 +16,7 @@ import "./hub.css";
 export const metadata: Metadata = {
   title: "Reverse Chess",
   description: fanSiteDescription(
-    "Reverse Chess: deduce the last move, as in series 1, episode 4 of the BBC One drama Ludwig. Instead of working out what comes next, you deduce what came before.",
+    "Reverse Chess: deduce the last move, as in series 1, episode 4. Instead of working out what comes next, you deduce what came before.",
   ),
   alternates: { canonical: "/reverse-chess" },
 };

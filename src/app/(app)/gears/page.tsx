@@ -23,7 +23,7 @@ import "./hub.css";
 export const metadata: Metadata = {
   title: "The Gear Puzzle",
   description: fanSiteDescription(
-    "The Gear Puzzle from series 2, episode 2 of the BBC One drama Ludwig: these gears rotate and move in and out. Find the killer gear.",
+    "The Gear Puzzle from series 2, episode 2: these gears rotate and move in and out. Find the killer gear.",
   ),
   alternates: { canonical: "/gears" },
 };

@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Ludwig.", template: "%s | Ludwig." },
   description: fanSiteDescription(
-    "Reverse Chess, the Gear Puzzle, crosswords, ciphers and logic puzzles in the style of the BBC One drama Ludwig.",
+    "Reverse Chess, the Gear Puzzle, crosswords, ciphers and logic puzzles, in the style of the show.",
   ),
   openGraph: { siteName: "Ludwig.", type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },

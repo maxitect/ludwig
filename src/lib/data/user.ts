@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
+import { cache } from "react";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { userSettings } from "@/db/schema";
@@ -34,12 +35,12 @@ export async function isAdmin(userId: string) {
   return row !== undefined;
 }
 
-/** `requireUser()`, then the `admins` row: removing the row ends access at once. */
-export async function requireAdmin() {
+/** `requireUser()`, then the `admins` row: removing the row ends access on the next request. Runs once per request. */
+export const requireAdmin = cache(async () => {
   const user = await requireUser();
   if (!(await isAdmin(user.id))) throw new Error("Forbidden");
   return user;
-}
+});
 
 export async function getUserSettings(userId: string) {
   const settings = await db.query.userSettings.findFirst({

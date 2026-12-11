@@ -6,6 +6,7 @@ import { ReminderForm } from "@/components/trail/reminder-form";
 import { trailSlots } from "@/components/trail/trail-slots";
 import { TrailSteps } from "@/components/trail/trail-steps";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
+import { SNOWED_IN_DESCRIPTION, SNOWED_IN_TITLE } from "@/config/trail";
 import {
   getTrailFacts,
   getTrailSteps,
@@ -13,9 +14,8 @@ import {
   isTrailTeaserPublished,
 } from "@/lib/data/trail";
 
-const title = "The Snowed-In Case";
-const description =
-  "A locked room at a snowbound hotel, six suspects and a ledger of debts. An unofficial fan piece with an original story.";
+const title = SNOWED_IN_TITLE;
+const description = SNOWED_IN_DESCRIPTION;
 
 export const metadata: Metadata = {
   title,

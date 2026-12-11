@@ -5,6 +5,8 @@ const runFavouriteDigest = vi.hoisted(() => vi.fn());
 const runTrailReminders = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/email/dispatch", () => ({ runFavouriteDigest }));
 vi.mock("@/lib/email/trail-reminder", () => ({ runTrailReminders }));
+const runTrailPosts = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/bluesky/trail-posts", () => ({ runTrailPosts }));
 vi.mock("@/lib/auth", () => ({ authBaseURL: "http://localhost:3000" }));
 vi.mock("@/utils/cron-auth", () => ({
   isCronAuthorised: (request: Request) =>
@@ -22,6 +24,7 @@ const call = (authorization?: string) =>
 beforeEach(() => {
   runFavouriteDigest.mockReset();
   runTrailReminders.mockReset();
+  runTrailPosts.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -30,6 +33,7 @@ describe("favourite-digest cron route", () => {
     expect((await call()).status).toBe(401);
     expect(runFavouriteDigest).not.toHaveBeenCalled();
     expect(runTrailReminders).not.toHaveBeenCalled();
+    expect(runTrailPosts).not.toHaveBeenCalled();
   });
 
   it("still returns the digest summary when the trail reminder fails", async () => {
@@ -63,5 +67,27 @@ describe("favourite-digest cron route", () => {
     runTrailReminders.mockResolvedValue({ sent: 2 });
     await expect(call("Bearer ok")).rejects.toThrow("boom");
     expect(runTrailReminders).toHaveBeenCalledTimes(1);
+  });
+
+  it("still returns the digest summary when the trail posts throw, after the morning run", async () => {
+    runFavouriteDigest.mockResolvedValue({ eligible: 1, sent: 1, failed: 0 });
+    runTrailReminders.mockResolvedValue({ sent: 0 });
+    runTrailPosts.mockRejectedValue(new Error("boom"));
+    const response = await call("Bearer ok");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      sent: 1,
+      trailReminder: { sent: 0 },
+      trailPosts: { error: "failed" },
+    });
+    expect(runTrailPosts).toHaveBeenCalledWith("morning");
+  });
+
+  it("still runs the trail posts when the digest and the reminder fail", async () => {
+    runFavouriteDigest.mockRejectedValue(new Error("boom"));
+    runTrailReminders.mockRejectedValue(new Error("boom"));
+    runTrailPosts.mockResolvedValue({ posted: 1 });
+    await expect(call("Bearer ok")).rejects.toThrow("boom");
+    expect(runTrailPosts).toHaveBeenCalledTimes(1);
   });
 });

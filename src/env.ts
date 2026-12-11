@@ -32,6 +32,18 @@ const envSchema = z
     VERCEL_ENV: z.string().optional(),
     VERCEL_URL: z.string().optional(),
     VERCEL_BRANCH_URL: z.string().optional(),
+    BLUESKY_HANDLE: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
+    BLUESKY_APP_PASSWORD: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
+    TRAIL_POSTS_DRY_RUN: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
     GOOGLE_SITE_VERIFICATION: z
       .string()
       .optional()

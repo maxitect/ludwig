@@ -19,10 +19,14 @@ export async function signUp(page: Page, email: string, name = "E2E Tester") {
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-up"));
 }
 
-/** Creates a verified account through the auth API, without a browser session or the page a sign-up lands on. */
+/**
+ * Creates a verified account through the auth API, without a browser session or the page a sign-up lands on. Each call
+ * comes from its own documentation-range address, so back-to-back runs don't share the API's sign-up rate limit.
+ */
 export async function createAccount(request: APIRequestContext, email: string, name = "E2E Tester") {
   const response = await request.post("/api/auth/sign-up/email", {
     data: { name, email, password: PASSWORD },
+    headers: { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 254) + 1}` },
   });
   expect(response.ok(), await response.text()).toBe(true);
 }

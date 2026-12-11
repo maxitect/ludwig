@@ -13,3 +13,7 @@ export function isCronAuthorised(request: Request) {
     digest(`Bearer ${secret}`),
   );
 }
+
+/** A preview holds a copy of production's data, so its cron routes do nothing unless `CRON_ON_PREVIEW=1` is set. */
+export const isCronSkippedOnPreview = () =>
+  env.VERCEL_ENV === "preview" && env.CRON_ON_PREVIEW !== "1";

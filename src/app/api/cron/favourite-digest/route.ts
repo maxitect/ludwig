@@ -1,8 +1,10 @@
+import { env } from "@/env";
 import { authBaseURL } from "@/lib/auth";
+import { emailOrigin } from "@/lib/email/origin";
 import { runTrailPosts } from "@/lib/bluesky/trail-posts";
 import { runFavouriteDigest } from "@/lib/email/dispatch";
 import { runTrailReminders } from "@/lib/email/trail-reminder";
-import { isCronAuthorised } from "@/utils/cron-auth";
+import { isCronAuthorised, isCronSkippedOnPreview } from "@/utils/cron-auth";
 
 export const maxDuration = 300;
 
@@ -11,7 +13,11 @@ export async function GET(request: Request) {
   if (!isCronAuthorised(request)) {
     return new Response("Unauthorized", { status: 401 });
   }
-  const baseUrl = authBaseURL ?? new URL(request.url).origin;
+  if (isCronSkippedOnPreview()) return Response.json({ skipped: "preview" });
+  const baseUrl = emailOrigin(
+    authBaseURL ?? new URL(request.url).origin,
+    env.VERCEL_ENV,
+  );
   const [digest] = await Promise.allSettled([runFavouriteDigest(baseUrl)]);
   const [trailReminder] = await Promise.allSettled([
     runTrailReminders(baseUrl),

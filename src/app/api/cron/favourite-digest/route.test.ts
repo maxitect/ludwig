@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SITE_URL } from "@/config/site";
 
 vi.mock("server-only", () => ({}));
 const runFavouriteDigest = vi.hoisted(() => vi.fn());
@@ -8,7 +9,11 @@ vi.mock("@/lib/email/trail-reminder", () => ({ runTrailReminders }));
 const runTrailPosts = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/bluesky/trail-posts", () => ({ runTrailPosts }));
 vi.mock("@/lib/auth", () => ({ authBaseURL: "http://localhost:3000" }));
+const skippedOnPreview = vi.hoisted(() => vi.fn(() => false));
+const env = vi.hoisted(() => ({ VERCEL_ENV: undefined as string | undefined }));
+vi.mock("@/env", () => ({ env }));
 vi.mock("@/utils/cron-auth", () => ({
+  isCronSkippedOnPreview: skippedOnPreview,
   isCronAuthorised: (request: Request) =>
     request.headers.get("authorization") === "Bearer ok",
 }));
@@ -22,6 +27,8 @@ const call = (authorization?: string) =>
   );
 
 beforeEach(() => {
+  skippedOnPreview.mockReturnValue(false);
+  env.VERCEL_ENV = undefined;
   runFavouriteDigest.mockReset();
   runTrailReminders.mockReset();
   runTrailPosts.mockReset();
@@ -29,6 +36,22 @@ beforeEach(() => {
 });
 
 describe("favourite-digest cron route", () => {
+  it("does nothing on a preview unless CRON_ON_PREVIEW is set", async () => {
+    skippedOnPreview.mockReturnValue(true);
+    const response = await call("Bearer ok");
+    expect(await response.json()).toEqual({ skipped: "preview" });
+    expect(runFavouriteDigest).not.toHaveBeenCalled();
+    expect(runTrailReminders).not.toHaveBeenCalled();
+    expect(runTrailPosts).not.toHaveBeenCalled();
+  });
+
+  it("builds links on the production origin on a preview", async () => {
+    env.VERCEL_ENV = "preview";
+    await call("Bearer ok");
+    expect(runFavouriteDigest).toHaveBeenCalledWith(SITE_URL);
+    expect(runTrailReminders).toHaveBeenCalledWith(SITE_URL);
+  });
+
   it("refuses a request without the bearer and runs nothing", async () => {
     expect((await call()).status).toBe(401);
     expect(runFavouriteDigest).not.toHaveBeenCalled();

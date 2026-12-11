@@ -17,6 +17,7 @@ import {
   confirmTrailReminder,
   ensureTrailReminder,
 } from "@/lib/data/trail-reminders";
+import { emailOrigin } from "@/lib/email/origin";
 import { sendEmail } from "@/lib/email/send";
 import { trailReminderConfirm } from "@/lib/email/templates/trail-reminder-confirm";
 import {
@@ -45,7 +46,7 @@ async function requestOrigin() {
   const host = requestHeaders.get("host") ?? "localhost:3000";
   return {
     client: forwarded || requestHeaders.get("x-real-ip") || "unknown",
-    baseUrl:
+    origin:
       authBaseURL ??
       requestHeaders.get("origin") ??
       `${requestHeaders.get("x-forwarded-proto") ?? "http"}://${host}`,
@@ -68,7 +69,8 @@ export async function requestTrailReminder(
     };
   }
   const { email } = parsed.data;
-  const { client, baseUrl } = await requestOrigin();
+  const { client, origin } = await requestOrigin();
+  const baseUrl = emailOrigin(origin, env.VERCEL_ENV);
   if (!(await takeRateLimit(limitKey("ip", client), TRAIL_IP_LIMIT))) {
     return { status: "limited", email };
   }

@@ -1,8 +1,19 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 import { content, meta } from "../content/scene-difference/room-12-3d";
-import { clampCamera, frameRegion, insideBox, OPENING, poseOf, poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
+import {
+  type CameraStep,
+  cameraSteps,
+  clampCamera,
+  frameRegion,
+  insideBox,
+  OPENING,
+  poseOf,
+  poseOfView,
+  projectBox,
+} from "../src/puzzles/scene-difference/derive";
 import { scenes } from "../src/puzzles/scene-difference/scenes";
 import { hydrated, openPuzzle } from "./helpers/solve";
 
@@ -11,6 +22,7 @@ const scene = scenes[content.sceneKey];
 const opening = poseOfView(scene.viewpoints[0]);
 const count = content.differences.length;
 const SHOTS = ".verification/T257/live";
+const HINT_SHOTS = ".verification/T259/live";
 /** The two differences that carry step 3's fact: the window and the fire. */
 const FACTS = [0, 1];
 
@@ -60,6 +72,34 @@ async function openLive(page: Page) {
   await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
   await hydrated(page.getByRole("img", { name: "Room one" }));
   return root;
+}
+
+/** The camera buttons, by step, as the page names them and as the status line reads once each has moved (T259). */
+const BUTTONS: Record<CameraStep, { name: string; said: string }> = {
+  "move-up": { name: "Move up", said: "Moved up." },
+  "move-left": { name: "Move left", said: "Moved left." },
+  "move-right": { name: "Move right", said: "Moved right." },
+  "move-down": { name: "Move down", said: "Moved down." },
+  "turn-up": { name: "Turn up", said: "Turned up." },
+  "turn-left": { name: "Turn left", said: "Turned left." },
+  "turn-right": { name: "Turn right", said: "Turned right." },
+  "turn-down": { name: "Turn down", said: "Turned down." },
+  "zoom-in": { name: "Zoom in", said: "Zoomed in." },
+  "zoom-out": { name: "Zoom out", said: "Zoomed out." },
+};
+/** The buttons in tab order: the move pad, the turn pad, then zoom. */
+const ORDER = Object.keys(BUTTONS) as CameraStep[];
+
+/** Where one press of a step from the opening puts the camera, by the same maths the board uses. */
+const expected = (step: CameraStep) => poseOf(scene, clampCamera(scene, OPENING, cameraSteps[step](scene, OPENING))).position;
+
+async function expectPose(root: Locator, want: Position) {
+  await expect
+    .poll(async () => {
+      const pose = await cameraOf(root);
+      return Math.max(...(["x", "y", "z"] as const).map((axis) => Math.abs(pose[axis] - want[axis])));
+    }, { timeout: 3000 })
+    .toBeLessThan(3);
 }
 
 /** The scene-interaction specs wait for WebGL to draw, so they are @visual: local only, never in CI (T222). */
@@ -265,6 +305,153 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       expect(await cameraOf(root)).toEqual(start);
     });
   }
+
+  test("every camera button moves the camera as its gesture does, within the limits, and says so", async ({ page, isMobile }) => {
+    if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+    const root = await openLive(page);
+    const start = await cameraOf(root);
+    const status = root.getByRole("status");
+    const camera = page.getByRole("group", { name: "Camera" });
+    for (const [step, { name, said }] of Object.entries(BUTTONS) as [CameraStep, (typeof BUTTONS)[CameraStep]][]) {
+      const button = camera.getByRole("button", { name, exact: true });
+      if (isMobile) await button.tap();
+      else await button.click();
+      await expect(status).toHaveText(said);
+      await expectPose(root, expected(step));
+      expect(insideBox(scene.freeAir, await cameraOf(root))).toBe(true);
+      await camera.getByRole("button", { name: "Back to the whole room" }).click();
+      await expect.poll(() => cameraOf(root), { timeout: 3000 }).toEqual(start);
+    }
+    // Pressed past the limits, a button stops in free air and says so.
+    const zoomIn = camera.getByRole("button", { name: "Zoom in", exact: true });
+    for (let i = 0; i < 40 && (await status.textContent())?.trim() !== "As far as it goes."; i++) {
+      await zoomIn.click();
+      await page.waitForTimeout(60);
+    }
+    await expect(status).toHaveText("As far as it goes.");
+    expect(insideBox(scene.freeAir, await cameraOf(root))).toBe(true);
+  });
+
+  test("every camera move has a key: Shift and an arrow moves, Alt and an arrow turns, plus and minus zoom", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard on desktop");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const root = await openLive(page);
+    const start = await cameraOf(root);
+    const group = page.getByRole("group", { name: "The two rooms" });
+    const status = root.getByRole("status");
+    for (const [key, step] of [
+      ["Shift+ArrowLeft", "move-left"],
+      ["Shift+ArrowRight", "move-right"],
+      ["Shift+ArrowUp", "move-up"],
+      ["Shift+ArrowDown", "move-down"],
+      ["Alt+ArrowLeft", "turn-left"],
+      ["Alt+ArrowRight", "turn-right"],
+      ["Alt+ArrowUp", "turn-up"],
+      ["Alt+ArrowDown", "turn-down"],
+    ] as const) {
+      await group.focus();
+      await page.keyboard.press(key);
+      await expect(status).toHaveText(BUTTONS[step].said);
+      await expectPose(root, expected(step));
+      await page.keyboard.press("0");
+      await expect.poll(() => cameraOf(root), { timeout: 3000 }).toEqual(start);
+    }
+    expect(page.url()).toContain(puzzle.slug);
+    await group.focus();
+    await page.keyboard.press("+");
+    await expect(status).toHaveText("Zoomed in.");
+    await expect.poll(async () => (await cameraOf(root)).z).toBeLessThan(start.z - 100);
+    await page.keyboard.press("0");
+    await expect.poll(() => cameraOf(root), { timeout: 3000 }).toEqual(start);
+    await page.keyboard.press("-");
+    await expect(status).toHaveText("Zoomed out.");
+    await expect.poll(async () => (await cameraOf(root)).z).toBeGreaterThan(start.z + 100);
+  });
+
+  test("the keyboard alone reaches and runs every camera button; with reduced motion each move cuts", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard on desktop");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await openLive(page);
+    const start = await cameraOf(root);
+    const status = root.getByRole("status");
+    await page.getByRole("group", { name: "The two rooms" }).focus();
+    const names = [...ORDER.map((step) => BUTTONS[step].name), "Back to the whole room"];
+    let model = OPENING;
+    for (const [i, name] of names.entries()) {
+      await page.keyboard.press("Tab");
+      await expect(page.locator(":focus")).toHaveAccessibleName(name);
+      await page.keyboard.press(i % 2 ? "Space" : "Enter");
+      await page.waitForTimeout(60);
+      const step = ORDER[i];
+      if (!step) {
+        expect(await cameraOf(root)).toEqual(start);
+        await expect(status).toHaveText("Back to the whole room.");
+        continue;
+      }
+      await expect(status).toHaveText(BUTTONS[step].said);
+      model = clampCamera(scene, model, cameraSteps[step](scene, model));
+      const pose = await cameraOf(root);
+      const want = poseOf(scene, model).position;
+      for (const axis of ["x", "y", "z"] as const) expect(Math.abs(pose[axis] - want[axis])).toBeLessThan(3);
+    }
+  });
+
+  for (const theme of ["paper", "ink"] as const) {
+    test(`the hint shows the controls for the input in use, and nothing covers a pane or a note (${theme})`, async ({ page, isMobile }) => {
+      await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+      await mkdir(HINT_SHOTS, { recursive: true });
+      const sizes = isMobile ? [390, 360] : [1440, 1024];
+      for (const width of sizes) {
+        await page.setViewportSize({ width, height: isMobile ? 844 : 900 });
+        const root = await openLive(page);
+        const hint = page.locator("[data-controls-hint]");
+        await expect(hint).toBeVisible();
+        await expect(hint.getByText("Pinch")).toBeVisible({ visible: isMobile });
+        await expect(hint.getByText("Right-drag")).toBeVisible({ visible: !isMobile });
+        await page.screenshot({ path: `${HINT_SHOTS}/arrival-${width}-${theme}.png` });
+        await tapAt(page, page.getByRole("img", { name: "Room two" }), centreOf(1), isMobile);
+        await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
+        const boxes = [
+          await page.getByRole("img", { name: "Room one" }).boundingBox(),
+          await page.getByRole("img", { name: "Room two" }).boundingBox(),
+          await page.getByRole("list", { name: "Found differences" }).boundingBox(),
+        ];
+        for (const control of [hint, page.getByRole("group", { name: "Camera" })]) {
+          const box = (await control.boundingBox())!;
+          for (const other of boxes) {
+            const o = other!;
+            const apart =
+              box.x + box.width <= o.x || o.x + o.width <= box.x || box.y + box.height <= o.y || o.y + o.height <= box.y;
+            expect(apart, `${width}px: a control overlaps a pane or the notes`).toBe(true);
+          }
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await page.getByRole("group", { name: "Camera" }).evaluate((node) => node.scrollIntoView({ block: "center" }));
+        await page.screenshot({ path: `${HINT_SHOTS}/buttons-${width}-${theme}.png` });
+        await expect(root).toHaveAttribute("data-scene-mode", "live");
+      }
+    });
+  }
+
+  test("screen readers hear the whole of the controls, orbit included, and axe finds nothing serious", async ({ page }) => {
+    await openLive(page);
+    const description = page.getByText(/^Drag to move the view, right-drag or Alt-drag to turn it/);
+    await expect(description).toHaveText(/Alt and an arrow key turns it/);
+    await expect(description).toHaveText(/Camera buttons under the rooms move, turn and zoom/);
+    await expect(page.locator("[data-controls-hint]")).toHaveAttribute("aria-hidden", "true");
+    for (const name of [...ORDER.map((step) => BUTTONS[step].name), "Back to the whole room"]) {
+      await expect(page.getByRole("group", { name: "Camera" }).getByRole("button", { name, exact: true })).toBeVisible();
+    }
+    for (const theme of ["paper", "ink"] as const) {
+      await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+      await page.reload();
+      await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      expect(violations.filter(({ impact }) => impact === "serious" || impact === "critical").map(({ id }) => id)).toEqual([]);
+    }
+  });
 
   test("a pinch zooms and a one-finger drag at the opening zoom leaves the page to scroll", async ({ page, isMobile }) => {
     test.skip(!isMobile, "touch only");

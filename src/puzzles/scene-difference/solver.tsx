@@ -9,7 +9,10 @@ import { loadFound, tapRay } from "@/lib/actions/scene-difference";
 import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import type { SolverProps } from "../solver-types";
+import { CameraButtons, ControlsHint, STEPS } from "./camera-controls";
 import {
+  type CameraStep,
+  cameraSteps,
   clampCamera,
   dollyToward,
   easeCamera,
@@ -22,6 +25,7 @@ import {
   projectBox,
   rayThrough,
   rayToCentre,
+  ZOOM_STEP,
 } from "./derive";
 import type * as schema from "./schema";
 import { getScene, renderPath } from "./scenes";
@@ -34,8 +38,7 @@ const COLUMNS = 24;
 /** A pointer that goes up within this many pixels of where it went down is a tap. */
 const TAP_SLOP = 10;
 const FLY_MS = 700;
-const ZOOM_STEP = 1.25;
-const KEY_PAN = 0.1;
+const STEP_MS = 240;
 
 type Found = ReadonlyMap<number, Omit<schema.Difference, "index">>;
 type Cursor = { column: number; row: number };
@@ -226,6 +229,9 @@ export function Solver({
   const [camera, setCamera] = useState<schema.Camera>(OPENING);
   const cameraRef = useRef(camera);
   const flight = useRef(0);
+  /** Where a fly in progress will end, so a step pressed during it starts from there. */
+  const aim = useRef<schema.Camera | null>(null);
+  const said = useRef(false);
   const [cursor, setCursor] = useState<Cursor>({ column: COLUMNS / 2, row: Math.floor(rows / 2) });
   const [focused, setFocused] = useState(false);
   const completedByTap = useRef(false);
@@ -241,22 +247,29 @@ export function Solver({
     [scene],
   );
 
-  /** Flies the camera to `to` over 700 ms, through the clamp every frame; with reduced motion it cuts. */
+  const halt = useCallback(() => {
+    cancelAnimationFrame(flight.current);
+    aim.current = null;
+  }, []);
+
+  /** Flies the camera to `to` over 700 ms (or `ms`), through the clamp every frame; with reduced motion it cuts. */
   const fly = useCallback(
-    (to: schema.Camera) => {
-      cancelAnimationFrame(flight.current);
+    (to: schema.Camera, ms = FLY_MS) => {
+      halt();
       const target = clampCamera(scene, OPENING, to);
       if (reduceMotion) return move(target);
+      aim.current = target;
       const from = cameraRef.current;
       const started = performance.now();
       const step = () => {
-        const u = Math.min(1, (performance.now() - started) / FLY_MS);
+        const u = Math.min(1, (performance.now() - started) / ms);
         move(easeCamera(from, target, u));
         if (u < 1) flight.current = requestAnimationFrame(step);
+        else aim.current = null;
       };
       flight.current = requestAnimationFrame(step);
     },
-    [scene, reduceMotion, move],
+    [scene, reduceMotion, move, halt],
   );
   useEffect(() => () => cancelAnimationFrame(flight.current), []);
 
@@ -323,8 +336,26 @@ export function Solver({
   function backToRoom() {
     if (live) fly(OPENING);
     else setView(0);
-    setStatus("Back to the whole room.");
+    say("Back to the whole room.");
   }
+
+  /** Says `message` in the status line, so that saying the same thing twice is still heard. */
+  function say(message: string) {
+    said.current = !said.current;
+    setStatus(said.current ? message : `${message}\u00a0`);
+  }
+
+  /** One fixed step of the camera, from where any fly in progress will end; a step past the limits says so. */
+  function nudge(next: (from: schema.Camera) => schema.Camera, message: string) {
+    const from = aim.current ?? cameraRef.current;
+    const to = clampCamera(scene!, from, next(from));
+    const moved = (Object.keys(to) as (keyof schema.Camera)[]).some((key) => Math.abs(to[key] - from[key]) > 0.5);
+    if (!moved) return say("As far as it goes.");
+    fly(to, STEP_MS);
+    say(message);
+  }
+
+  const step = (key: CameraStep) => nudge((from) => cameraSteps[key](scene!, from), STEPS[key].said);
 
   const gesture = {
     touchAction: live ? (atRest(camera) ? "pan-y" : "none") : "manipulation",
@@ -351,7 +382,7 @@ export function Solver({
       const dx = event.clientX - last.x;
       const dy = event.clientY - last.y;
       g.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      cancelAnimationFrame(flight.current);
+      halt();
       if (g.pointers.size === 1) {
         if (!g.dragged && g.start && Math.hypot(event.clientX - g.start.x, event.clientY - g.start.y) > TAP_SLOP) {
           g.dragged = true;
@@ -392,7 +423,7 @@ export function Solver({
     const nodes = panes.current.filter((node): node is HTMLElement => node !== null);
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      cancelAnimationFrame(flight.current);
+      halt();
       const node = event.currentTarget as HTMLElement;
       move(dollyToward(scene, cameraRef.current, panePoint(node, event), Math.exp(-event.deltaY * 0.0015)));
     };
@@ -400,40 +431,41 @@ export function Solver({
     return () => {
       for (const node of nodes) node.removeEventListener("wheel", onWheel);
     };
-  }, [live, move, scene]);
+  }, [live, move, scene, halt]);
 
   const cursorPoint = { x: (cursor.column + 0.5) / COLUMNS, y: (cursor.row + 0.5) / rows };
 
   function onKeyDown(event: React.KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.ctrlKey || event.metaKey) return;
     const moves: Record<string, [number, number]> = {
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0],
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
     };
-    if (event.key === "Enter") {
+    const way = event.key.replace("Arrow", "").toLowerCase() as "left" | "right" | "up" | "down";
+    if (event.altKey) {
+      if (!live || !Object.hasOwn(moves, event.key)) return;
+      event.preventDefault();
+      step(`turn-${way}`);
+    } else if (event.key === "Enter") {
       event.preventDefault();
       void tap(cursorPoint);
     } else if (Object.hasOwn(moves, event.key)) {
       event.preventDefault();
       const [dc, dr] = moves[event.key];
-      if (event.shiftKey && live) {
-        move(panBy(scene!, cameraRef.current, -dc * KEY_PAN, -dr * KEY_PAN));
-        setStatus("Moved the view.");
-        return;
-      }
-      const step = event.shiftKey ? 5 : 1;
+      if (event.shiftKey && live) return step(`move-${way}`);
+      const by = event.shiftKey ? 5 : 1;
       const next = {
-        column: Math.min(COLUMNS - 1, Math.max(0, cursor.column + dc * step)),
-        row: Math.min(rows - 1, Math.max(0, cursor.row + dr * step)),
+        column: Math.min(COLUMNS - 1, Math.max(0, cursor.column + dc * by)),
+        row: Math.min(rows - 1, Math.max(0, cursor.row + dr * by)),
       };
       setCursor(next);
       setStatus(`Column ${next.column + 1} of ${COLUMNS}, row ${next.row + 1} of ${rows}.`);
     } else if (live && (event.key === "+" || event.key === "=" || event.key === "-")) {
       event.preventDefault();
-      move(dollyToward(scene!, cameraRef.current, cursorPoint, event.key === "-" ? 1 / ZOOM_STEP : ZOOM_STEP));
-      setStatus(event.key === "-" ? "Zoomed out." : "Zoomed in.");
+      const out = event.key === "-";
+      nudge((from) => dollyToward(scene!, from, cursorPoint, out ? 1 / ZOOM_STEP : ZOOM_STEP), STEPS[out ? "zoom-out" : "zoom-in"].said);
     } else if (event.key === "0") {
       event.preventDefault();
       backToRoom();
@@ -451,16 +483,19 @@ export function Solver({
       data-scene-mode={live ? "live" : "static"}
       data-camera={live ? JSON.stringify(pose.position, (_, value) => (typeof value === "number" ? Math.round(value) : value)) : undefined}
     >
-      <p className="text-lg">
-        Found{" "}
-        <span className="font-mono tabular-nums">
-          {found.size} of {differenceCount}
-        </span>{" "}
-        differences.
-      </p>
+      <div className="flex flex-col gap-x-8 gap-y-3 lg:flex-row lg:items-center lg:justify-between">
+        <p className="text-lg">
+          Found{" "}
+          <span className="font-mono tabular-nums">
+            {found.size} of {differenceCount}
+          </span>{" "}
+          differences.
+        </p>
+        {!failed && <ControlsHint />}
+      </div>
       <p className="sr-only">
         {live
-          ? "Drag to move the view, scroll or pinch to zoom, and tap to try a spot. With the keyboard, focus the rooms, move the highlighted square with the arrow keys and press Enter to try it; plus and minus zoom towards the square, Shift and an arrow key moves the view, and 0 goes back to the whole room."
+          ? "Drag to move the view, right-drag or Alt-drag to turn it about the room, scroll or pinch to zoom, and tap to try a spot. With the keyboard, focus the rooms, move the highlighted square with the arrow keys and press Enter to try it; Shift and an arrow key moves the view, Alt and an arrow key turns it, plus and minus zoom towards the square, and 0 goes back to the whole room. The Camera buttons under the rooms move, turn and zoom the view one step at a time, and go back to the whole room."
           : "Pick a view of the room, then tap a spot to try it. With the keyboard, focus the rooms, move the highlighted square with the arrow keys, Shift and an arrow key moves five squares, and press Enter to try it."}
       </p>
       {!live && (
@@ -524,15 +559,11 @@ export function Solver({
           />
         ))}
       </div>
-      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
+      <div className="flex flex-col items-start gap-4 lg:flex-row lg:justify-between">
         <p role="status" aria-live="polite" className="min-h-6">
           {status}
         </p>
-        {live && (
-          <Button variant="secondary" size="sm" onClick={backToRoom} className="shrink-0">
-            Back to the whole room
-          </Button>
-        )}
+        {live && <CameraButtons onStep={step} onBack={backToRoom} />}
       </div>
       {found.size > 0 && (
         <ol aria-label="Found differences" className="flex flex-col gap-3">

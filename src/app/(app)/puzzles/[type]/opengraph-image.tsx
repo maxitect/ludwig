@@ -4,6 +4,7 @@ import { getCatalogue, getTypeStaticParams } from "@/lib/data/catalogue";
 import { getPuzzlePayload } from "@/lib/data/previews";
 import { ogContentType, ogPng, ogSize, pngResponse, PuzzleCard } from "@/lib/og/card";
 import { puzzlePreviewPng } from "@/lib/og/puzzle-preview";
+import { previews } from "@/puzzles/previews";
 import { getPuzzleModule, type PuzzleTypeKey } from "@/puzzles/registry";
 import { samplePayloads } from "@/puzzles/sample-payloads";
 

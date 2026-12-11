@@ -54,6 +54,6 @@ async function check(page: string) {
 
 const queue = ["/", ...pages];
 await Promise.all(Array.from({ length: 4 }, async () => { for (let p = queue.shift(); p; p = queue.shift()) await check(p); }));
-console.log(`pages ${queue.length + pages.length + 1}, distinct images ${seen.size}, max ${Math.max(...sizes)}B, total ${sizes.reduce((a, b) => a + b, 0)}B`);
+console.log(`pages ${pages.length + 1}, distinct images ${seen.size}, max ${Math.max(...sizes)}B, total ${sizes.reduce((a, b) => a + b, 0)}B`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
 console.log("CARDS OK");

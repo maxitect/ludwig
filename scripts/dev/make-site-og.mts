@@ -16,7 +16,7 @@ await page.evaluate(() => document.fonts.ready);
 await page.addStyleTag({
   content: `[data-site-header],[aria-label="Cookies"],[aria-label="Rooms"],nextjs-portal{display:none!important}
   .seq-track{--seq-header:0rem}
-  body::after{content:"Unofficial fan site";position:fixed;right:0;bottom:0;z-index:99;padding:10px 24px;background:#E9E4DE;border-top:3px solid #0A0B0D;border-left:3px solid #0A0B0D;font:300 26px "Josefin Sans",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#0A0B0D}`,
+  body::after{content:"Unofficial fan site";position:fixed;right:0;bottom:0;z-index:99;padding:10px 24px;background:var(--color-paper);border-top:3px solid var(--color-ink);border-left:3px solid var(--color-ink);font:300 26px var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:var(--color-ink)}`,
 });
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.waitForTimeout(600);

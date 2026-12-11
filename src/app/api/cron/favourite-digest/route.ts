@@ -1,6 +1,7 @@
 import { env } from "@/env";
 import { authBaseURL } from "@/lib/auth";
 import { emailOrigin } from "@/lib/email/origin";
+import { runAnalyticsRetention } from "@/lib/data/analytics";
 import { runTrailPosts } from "@/lib/bluesky/trail-posts";
 import { runFavouriteDigest } from "@/lib/email/dispatch";
 import { runTrailReminders } from "@/lib/email/trail-reminder";
@@ -8,7 +9,7 @@ import { isCronAuthorised, isCronSkippedOnPreview } from "@/utils/cron-auth";
 
 export const maxDuration = 300;
 
-/** Runs the favourites digest, then the trail reminder, then the trail's morning posts. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
+/** Runs the favourites digest, then the trail reminder, then the trail's morning posts, then the analytics rollup and retention. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
 export async function GET(request: Request) {
   if (!isCronAuthorised(request)) {
     return new Response("Unauthorized", { status: 401 });
@@ -29,6 +30,10 @@ export async function GET(request: Request) {
   if (trailPosts.status === "rejected") {
     console.error("[trail-posts] run failed", trailPosts.reason);
   }
+  const [analytics] = await Promise.allSettled([runAnalyticsRetention()]);
+  if (analytics.status === "rejected") {
+    console.error("[analytics] retention failed", analytics.reason);
+  }
   if (digest.status === "rejected") throw digest.reason;
   return Response.json({
     ...digest.value,
@@ -38,5 +43,7 @@ export async function GET(request: Request) {
         : { error: "failed" },
     trailPosts:
       trailPosts.status === "fulfilled" ? trailPosts.value : { error: "failed" },
+    analytics:
+      analytics.status === "fulfilled" ? analytics.value : { error: "failed" },
   });
 }

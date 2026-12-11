@@ -1,0 +1,228 @@
+import { eq, sql } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import {
+  consentRecords,
+  dailyEventCounts,
+  events,
+  puzzles,
+  visitors,
+} from "@/db/schema";
+import {
+  createFixtureSubtype,
+  rolledBack,
+  type Tx,
+} from "@/db/integrity/harness";
+import {
+  forgetVisitor,
+  grantConsent,
+  recordEvent,
+  runAnalyticsRetention,
+  upsertEventKinds,
+  withdrawConsent,
+} from "./analytics";
+
+async function setUp(tx: Tx) {
+  await upsertEventKinds(tx);
+  await createFixtureSubtype(tx);
+  const [puzzle] = await tx
+    .insert(puzzles)
+    .values({
+      typeKey: "fx",
+      slug: "one",
+      title: "One",
+      difficulty: 1,
+      publishedAt: new Date("2020-01-01"),
+    })
+    .returning({ id: puzzles.id });
+  return puzzle.id;
+}
+
+const base = { signedIn: false, deviceType: "desktop" } as const;
+const daysAgo = (days: number) => sql`now() - ${days} * interval '1 day'`;
+
+describe("recordEvent", () => {
+  it("stores nothing for an unpublished or unknown puzzle", async () => {
+    const stored = await rolledBack(async (tx) => {
+      await setUp(tx);
+      return recordEvent(
+        {
+          ...base,
+          kindKey: "puzzle_started",
+          puzzleId: crypto.randomUUID(),
+          visitorId: null,
+        },
+        tx,
+      );
+    });
+    expect(stored).toBe(false);
+  });
+
+  it("stores a visitor id that has no row as null", async () => {
+    const rows = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      await recordEvent(
+        {
+          ...base,
+          kindKey: "puzzle_started",
+          puzzleId,
+          visitorId: crypto.randomUUID(),
+        },
+        tx,
+      );
+      return tx.select({ visitorId: events.visitorId }).from(events);
+    });
+    expect(rows).toEqual([{ visitorId: null }]);
+  });
+});
+
+describe("consent", () => {
+  it("grant adds the visitor and a record; withdraw deletes the visitor, nulls its events and keeps the records", async () => {
+    const result = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      const visitorId = crypto.randomUUID();
+      await grantConsent(visitorId, 1, tx);
+      await recordEvent(
+        { ...base, kindKey: "puzzle_solved", puzzleId, visitorId },
+        tx,
+      );
+      await withdrawConsent(visitorId, 1, tx);
+      return {
+        visitors: await tx.select().from(visitors),
+        events: await tx.select({ visitorId: events.visitorId }).from(events),
+        records: await tx
+          .select({ decision: consentRecords.decision })
+          .from(consentRecords)
+          .orderBy(consentRecords.recordedAt, consentRecords.decision),
+      };
+    });
+    expect(result.visitors).toEqual([]);
+    expect(result.events).toEqual([{ visitorId: null }]);
+    expect(result.records.map((r) => r.decision).sort()).toEqual([
+      "granted",
+      "withdrawn",
+    ]);
+  });
+
+  it("forget deletes the visitor's events, records and row but not another visitor's", async () => {
+    const result = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      const mine = crypto.randomUUID();
+      const other = crypto.randomUUID();
+      for (const visitorId of [mine, other]) {
+        await grantConsent(visitorId, 1, tx);
+        await recordEvent(
+          { ...base, kindKey: "puzzle_solved", puzzleId, visitorId },
+          tx,
+        );
+      }
+      await forgetVisitor(mine, tx);
+      return {
+        mine: await tx.select().from(events).where(eq(events.visitorId, mine)),
+        records: await tx
+          .select()
+          .from(consentRecords)
+          .where(eq(consentRecords.visitorId, mine)),
+        otherEvents: await tx
+          .select()
+          .from(events)
+          .where(eq(events.visitorId, other)),
+      };
+    });
+    expect(result.mine).toEqual([]);
+    expect(result.records).toEqual([]);
+    expect(result.otherEvents).toHaveLength(1);
+  });
+});
+
+describe("runAnalyticsRetention", () => {
+  it("rolls up yesterday, deletes 91-day-old events and 13-month-old visitors and records, and keeps the rest", async () => {
+    const result = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      const [old, fresh] = [crypto.randomUUID(), crypto.randomUUID()];
+      await tx.insert(visitors).values([
+        { id: old, consentedAt: sql`now() - interval '13 months 1 day'` },
+        { id: fresh, consentedAt: sql`now() - interval '1 month'` },
+      ]);
+      await tx.insert(consentRecords).values([
+        {
+          visitorId: old,
+          noticeVersion: 1,
+          decision: "granted",
+          recordedAt: sql`now() - interval '13 months 1 day'`,
+        },
+        { visitorId: fresh, noticeVersion: 1, decision: "granted" },
+      ]);
+      await tx.insert(events).values([
+        {
+          ...base,
+          kindKey: "puzzle_started",
+          puzzleId,
+          occurredAt: daysAgo(91),
+        },
+        {
+          ...base,
+          kindKey: "puzzle_started",
+          puzzleId,
+          visitorId: old,
+          occurredAt: daysAgo(1),
+        },
+        {
+          ...base,
+          kindKey: "puzzle_started",
+          puzzleId,
+          visitorId: fresh,
+          occurredAt: daysAgo(1),
+        },
+        { ...base, kindKey: "puzzle_solved", puzzleId, occurredAt: daysAgo(1) },
+      ]);
+      const summary = await runAnalyticsRetention(tx);
+      return {
+        summary,
+        events: await tx
+          .select({ visitorId: events.visitorId })
+          .from(events)
+          .orderBy(events.occurredAt),
+        visitors: await tx.select({ id: visitors.id }).from(visitors),
+        records: await tx.select({ id: consentRecords.id }).from(consentRecords),
+        rollup: await tx
+          .select({
+            kind: dailyEventCounts.kindKey,
+            typeKey: dailyEventCounts.typeKey,
+            consented: dailyEventCounts.consented,
+            events: dailyEventCounts.events,
+          })
+          .from(dailyEventCounts)
+          .orderBy(dailyEventCounts.kindKey, dailyEventCounts.consented),
+        fresh,
+      };
+    });
+    expect(result.summary).toMatchObject({
+      eventsDeleted: 1,
+      visitorsDeleted: 1,
+      recordsDeleted: 1,
+    });
+    expect(result.events).toHaveLength(3);
+    expect(result.visitors).toEqual([{ id: result.fresh }]);
+    expect(result.records).toHaveLength(1);
+    expect(result.rollup).toEqual([
+      { kind: "puzzle_solved", typeKey: "fx", consented: false, events: 1 },
+      { kind: "puzzle_started", typeKey: "fx", consented: true, events: 2 },
+    ]);
+  });
+
+  it("is safe to run twice", async () => {
+    const rollup = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      await tx.insert(events).values({
+        ...base,
+        kindKey: "puzzle_solved",
+        puzzleId,
+        occurredAt: daysAgo(1),
+      });
+      await runAnalyticsRetention(tx);
+      await runAnalyticsRetention(tx);
+      return tx.select({ events: dailyEventCounts.events }).from(dailyEventCounts);
+    });
+    expect(rollup).toEqual([{ events: 1 }]);
+  });
+});

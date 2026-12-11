@@ -11,6 +11,8 @@ import { db } from "@/db";
 import {
   bucketOf,
   fillBuckets,
+  isoOf,
+  isoOfUtc,
   resolveWindow,
   windowStart,
   type Client,
@@ -60,8 +62,8 @@ export async function getAdminAccountList(
     ), sess as (
       select user_id, max(updated_at) as last_session from session group by user_id
     )
-    select u.id, u.name, u.email, u.created_at::text as "createdAt", u.email_verified as "emailVerified",
-           sess.last_session::text as "lastSession",
+    select u.id, u.name, u.email, ${isoOfUtc("u.created_at")} as "createdAt", u.email_verified as "emailVerified",
+           ${isoOfUtc("sess.last_session")} as "lastSession",
            coalesce(stats.started, 0) as "started", coalesce(stats.solved, 0) as "solved",
            count(*) over ()::integer as "total"
       from "user" u
@@ -132,8 +134,8 @@ export async function getAdminAccount(id: string, client: Client = db) {
     notifyStreak: boolean;
     onTrailList: boolean;
   }>(sql`
-    select u.id, u.name, u.email, u.created_at::text as "createdAt", u.email_verified as "emailVerified",
-           (select max(updated_at)::text from session where user_id = u.id) as "lastSession",
+    select u.id, u.name, u.email, ${isoOfUtc("u.created_at")} as "createdAt", u.email_verified as "emailVerified",
+           (select ${isoOfUtc("max(updated_at)")} from session where user_id = u.id) as "lastSession",
            (select count(*)::integer from attempts where user_id = u.id) as "started",
            (select count(completed_at)::integer from attempts where user_id = u.id) as "solved",
            coalesce(s.current_streak, 0) as "streak", coalesce(s.longest_streak, 0) as "longestStreak",
@@ -168,7 +170,7 @@ export async function getAdminAccountAttempts(id: string, client: Client = db) {
     reveals: number;
   }>(sql`
     select a.type_key as "typeKey", t.name as "typeName", p.slug, p.title,
-           a.started_at::text as "startedAt", a.completed_at::text as "completedAt", a.duration_ms as "durationMs",
+           ${isoOf("a.started_at")} as "startedAt", ${isoOf("a.completed_at")} as "completedAt", a.duration_ms as "durationMs",
            count(h.id) filter (where h.kind in ('check_cell', 'check_all'))::integer as "checks",
            count(h.id)::integer as "hints",
            count(h.id) filter (where h.kind in ('reveal_cell', 'reveal_all'))::integer as "reveals"

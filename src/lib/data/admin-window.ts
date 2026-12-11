@@ -91,3 +91,12 @@ export function countsCte({ start, today }: Pick<AdminWindow, "start" | "today">
         left join puzzles p on p.id = e.puzzle_id
     )`;
 }
+
+const ISO = 'YYYY-MM-DD"T"HH24:MI:SS"Z"';
+
+/** A timestamptz as an ISO-8601 UTC string. */
+export const isoOf = (column: string) =>
+  sql.raw(`to_char(${column} at time zone 'UTC', '${ISO}')`);
+
+/** A timestamp without time zone, which holds UTC, as an ISO-8601 UTC string. */
+export const isoOfUtc = (column: string) => sql.raw(`to_char(${column}, '${ISO}')`);

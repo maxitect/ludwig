@@ -5,6 +5,7 @@ import { db } from "@/db";
 import {
   bucketOf,
   fillBuckets,
+  isoOf,
   resolveWindow,
   windowStart,
   type Client,
@@ -38,7 +39,7 @@ export async function getAdminPuzzleTypes(
            and e.kind_key in ('puzzle_started', 'puzzle_solved')
            and e.occurred_at >= ${windowStart(start)}
       ) played on true
-     order by 5 desc, 6 desc, t.sort
+     order by 4 desc, 5 desc, t.sort
   `);
   return rows;
 }
@@ -184,7 +185,7 @@ export async function getAdminPuzzleSolvers(
     durationMs: number | null;
     hints: number;
   }>(sql`
-    select u.id as "userId", u.name, a.completed_at::text as "completedAt", a.duration_ms as "durationMs",
+    select u.id as "userId", u.name, ${isoOf("a.completed_at")} as "completedAt", a.duration_ms as "durationMs",
            (select count(*)::integer from attempt_hints h where h.attempt_id = a.id) as "hints"
       from attempts a join "user" u on u.id = a.user_id
      where a.puzzle_id = ${puzzleId} and a.completed_at is not null

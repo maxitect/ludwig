@@ -38,12 +38,14 @@ export async function generateImageMetadata({ params }: { params: Promise<{ type
 /** The puzzle in its starting state, read through `load.ts` only (`getPuzzleForPlay`), so it can never show a solution. */
 async function puzzlePng(typeKey: string, slug: string) {
   "use cache";
-  cacheLife("days");
   cacheTag("puzzles");
   const summary = await cardSummary(typeKey, slug);
-  if (!summary) return null;
-  const play = await getPuzzleForPlay(typeKey, slug);
-  if (!play) return null;
+  const play = summary && (await getPuzzleForPlay(typeKey, slug));
+  if (!summary || !play) {
+    cacheLife("unpublished");
+    return null;
+  }
+  cacheLife("days");
   const preview =
     typeKey === "scene-difference" && slug === "room-12-3d"
       ? await room12Still()

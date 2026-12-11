@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { stepReleaseDate } from "@/config/trail";
 import { TRAIL_POST_CARD } from "@/config/trail-posts";
+import type { BlueskyClient } from "@/lib/bluesky/client";
+import type { sendEmail as sendEmailType } from "@/lib/email/send";
 
 vi.mock("server-only", () => ({}));
 const env = vi.hoisted(() => ({
@@ -11,15 +14,13 @@ const env = vi.hoisted(() => ({
 vi.mock("@/env", () => ({ env }));
 const client = vi.hoisted(() => ({
   recentPosts: vi.fn(),
-  post: vi.fn(async (_text: string, _card: unknown) => {}),
+  post: vi.fn<BlueskyClient["post"]>(async () => {}),
 }));
 const blueskyClient = vi.hoisted(() => vi.fn(async () => client));
 vi.mock("@/lib/bluesky/client", () => ({ blueskyClient }));
 const getTrailSteps = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data/trail", () => ({ getTrailSteps }));
-const sendEmail = vi.hoisted(() =>
-  vi.fn(async (_email: { idempotencyKey?: string; subject: string }) => {}),
-);
+const sendEmail = vi.hoisted(() => vi.fn<typeof sendEmailType>(async () => {}));
 vi.mock("@/lib/email/send", () => ({ sendEmail }));
 
 const { runTrailPosts } = await import("./trail-posts");
@@ -40,6 +41,7 @@ const releasedThrough = (last: number) =>
   TITLES.map((title, index) => ({
     title,
     position: index + 1,
+    opens: stepReleaseDate(index + 1, AIR),
     released: index + 1 <= last,
   }));
 
@@ -116,11 +118,22 @@ describe("runTrailPosts", () => {
     ]);
   });
 
-  it("never names a step that is not released yet", async () => {
-    getTrailSteps.mockResolvedValue(releasedThrough(0));
+  it.each([
+    ["is not published", null],
+    ["opens on a later date", "2026-12-21"],
+  ])("never names a step that %s", async (_, opens) => {
+    getTrailSteps.mockResolvedValue(
+      releasedThrough(0).map((step) => ({ ...step, opens })),
+    );
     const summary = await runTrailPosts("morning", morning("2026-12-20"), AIR);
     expect(client.post).not.toHaveBeenCalled();
     expect(summary).toMatchObject({ posted: 0, skipped: 1 });
+  });
+
+  it("posts a step that opened today even when the cached steps still say unreleased", async () => {
+    getTrailSteps.mockResolvedValue(releasedThrough(0));
+    const summary = await runTrailPosts("morning", morning("2026-12-20"), AIR);
+    expect(summary).toMatchObject({ posted: 1, skipped: 0 });
   });
 
   it("does nothing before step 1 or after the air date", async () => {

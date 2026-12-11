@@ -44,15 +44,20 @@ export function isTrailPostsDryRun(source: {
   return source.VERCEL_ENV !== "production" || source.TRAIL_POSTS_DRY_RUN === "1";
 }
 
+/**
+ * `released` in the cached steps can be up to a day stale, so a step counts as open from its London release date:
+ * a trail step is published at London midnight (`stepPublishedAt`), so that date has begun only once it is out.
+ */
 async function postDue(
   posts: ReturnType<typeof dueTrailPosts>,
+  today: string,
   dryRun: boolean,
   summary: TrailPostsSummary,
 ) {
   const steps = await getTrailSteps();
   const titled = posts.flatMap((post) => {
     const step = steps.find(({ position }) => position === post.step);
-    if (!step?.released) {
+    if (!step?.opens || step.opens > today) {
       console.log(`[trail-posts] step ${post.step} not released yet; skipped`);
       summary.skipped += 1;
       return [];
@@ -130,7 +135,7 @@ export async function runTrailPosts(
   const due = dueTrailPosts(today, run, airDate);
   summary.due = due.length;
   const [posts, email] = await Promise.allSettled([
-    postDue(due, dryRun, summary),
+    postDue(due, today, dryRun, summary),
     emailOwner(today, airDate, dryRun),
   ]);
   if (posts.status === "rejected") {

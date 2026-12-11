@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 import type { CameraStep } from "./derive";
 
-/** What each camera button is called, and what the feedback line says once it has moved. */
+/** What each camera button is called, and what a screen reader hears once it has moved. */
 export const STEPS: Record<CameraStep, { name: string; said: string }> = {
   "move-left": { name: "Move left", said: "Moved left." },
   "move-up": { name: "Move up", said: "Moved up." },
@@ -103,7 +103,7 @@ const Label = ({ children, className }: { children: ReactNode; className?: strin
 function Pad({ kind, label, ...steps }: Steps & { kind: "move" | "turn"; label: string }) {
   return (
     <div className="flex flex-col items-center gap-1 touch:flex-row touch:justify-between touch:gap-0">
-      <Label className="touch:text-[0.625rem] touch:tracking-normal">{label}</Label>
+      <Label className="touch:text-[0.625rem] touch:tracking-normal touch-flat:hidden">{label}</Label>
       <div className="grid grid-cols-3 gap-1 touch:grid-cols-4">
         <StepButton step={`${kind}-left`} {...steps} className="col-start-1 row-start-2 touch:col-start-auto touch:row-start-auto" />
         <StepButton step={`${kind}-up`} {...steps} className="col-start-2 row-start-1 touch:col-start-auto touch:row-start-auto" />
@@ -114,6 +114,13 @@ function Pad({ kind, label, ...steps }: Steps & { kind: "move" | "turn"; label: 
   );
 }
 
+export const WholeRoomGlyph = () => (
+  <Glyph className="size-6">
+    <path {...stroke} d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+    <path d="M9 9h6v6H9z" fill="currentColor" />
+  </Glyph>
+);
+
 /** Every camera move as a button, beside "Back to the whole room". */
 export function CameraButtons({ onBack, ...steps }: Steps & { onBack(): void }) {
   return (
@@ -121,13 +128,13 @@ export function CameraButtons({ onBack, ...steps }: Steps & { onBack(): void }) 
       role="group"
       aria-label="Camera"
       data-camera-buttons=""
-      className="flex items-stretch gap-3 touch:grid touch:max-w-92 touch:grid-cols-[1fr_auto_auto] touch:gap-x-1.5 touch:gap-y-1.5"
+      className="flex items-stretch gap-3 touch:grid touch:max-w-92 touch:grid-cols-[1fr_auto_auto] touch:gap-x-1.5 touch:gap-y-1.5 touch-flat:flex touch-flat:max-w-none touch-flat:justify-between"
     >
       <Pad kind="move" label="Move" {...steps} />
       <Pad kind="turn" label="Turn" {...steps} />
       <div className="flex flex-col items-center gap-1 touch:col-start-2 touch:row-span-2 touch:row-start-1">
         <Label className="touch:hidden">Zoom</Label>
-        <div className="grid gap-1 touch:gap-1.5">
+        <div className="grid gap-1 touch:gap-1.5 touch-flat:grid-cols-2">
           <StepButton step="zoom-in" {...steps} />
           <StepButton step="zoom-out" {...steps} />
         </div>
@@ -139,12 +146,9 @@ export function CameraButtons({ onBack, ...steps }: Steps & { onBack(): void }) 
         title="Back to the whole room"
         disabled={steps.disabled}
         onClick={onBack}
-        className="mt-5 h-auto w-21 flex-col gap-1.5 px-1 text-center leading-tight whitespace-normal touch:col-start-3 touch:row-span-2 touch:row-start-1 touch:mt-0 touch:h-auto touch:w-auto touch:max-w-16 max-[380px]:touch:text-[0px]"
+        className="mt-5 h-auto w-21 flex-col gap-1.5 px-1 text-center leading-tight whitespace-normal touch:col-start-3 touch:row-span-2 touch:row-start-1 touch:mt-0 touch:h-auto touch:w-auto touch:max-w-16 max-[380px]:touch:text-[0px] touch-flat:w-11 touch-flat:text-[0px]"
       >
-        <Glyph className="size-6">
-          <path {...stroke} d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
-          <path d="M9 9h6v6H9z" fill="currentColor" />
-        </Glyph>
+        <WholeRoomGlyph />
         Whole room
       </Button>
     </div>
@@ -260,16 +264,16 @@ const pictograms = {
 
 function Item({ pictogram, verb, how, keys }: { pictogram: keyof typeof pictograms; verb: string; how: string; keys?: ReactNode }) {
   return (
-    <li className="flex items-center gap-2 touch:flex-col touch:gap-0.5 touch:text-center">
-      <svg viewBox="0 0 40 30" className="-ml-1 h-10 w-[3.3rem] shrink-0 text-foreground touch:ml-0" aria-hidden="true">
+    <li className="flex items-center gap-2 in-data-small:flex-col in-data-small:gap-0 in-data-small:text-center">
+      <svg viewBox="0 0 40 30" className="-ml-1 h-10 w-[3.3rem] shrink-0 text-foreground in-data-small:ml-0 in-data-small:h-7" aria-hidden="true">
         {pictograms[pictogram]}
       </svg>
-      <span className="flex flex-col gap-0.5 leading-tight">
-        <span className="flex items-baseline gap-1.5 whitespace-nowrap touch:flex-col touch:items-center touch:gap-0">
+      <span className="flex flex-col gap-0.5 leading-tight in-data-small:leading-none">
+        <span className="flex items-baseline gap-1.5 whitespace-nowrap in-data-small:flex-col in-data-small:items-center in-data-small:gap-0">
           <span className="font-display text-xs font-bold tracking-[0.08em] uppercase">{verb}</span>
           <span className="text-xs">{how}</span>
         </span>
-        {keys && <span className="flex items-center gap-0.5 pt-0.5">{keys}</span>}
+        {keys && <span className="flex items-center gap-0.5 pt-0.5 md:max-lg:hidden">{keys}</span>}
       </span>
     </li>
   );
@@ -281,7 +285,7 @@ function Item({ pictogram, verb, how, keys }: { pictogram: keyof typeof pictogra
  */
 export function MouseHint() {
   return (
-    <ul aria-hidden="true" data-controls-hint="mouse" className="m-0 grid list-none gap-x-4 gap-y-2 p-0 sm:grid-cols-2 lg:grid-cols-4 touch:hidden">
+    <ul aria-hidden="true" data-controls-hint="mouse" className="m-0 grid list-none gap-x-4 gap-y-2 p-0 sm:grid-cols-2 md:gap-x-2 md:grid-cols-4 lg:gap-x-4 touch:hidden">
       <Item pictogram="drag" verb="Move" how="Drag" keys={<><Key wide>Shift</Key><Arrows /></>} />
       <Item pictogram="orbit" verb="Turn" how="Right-drag" keys={<><Key wide>Alt</Key><Arrows /></>} />
       <Item pictogram="scroll" verb="Zoom" how="Scroll" keys={<><GlyphKey glyph="plus" /><GlyphKey glyph="minus" /></>} />
@@ -290,20 +294,34 @@ export function MouseHint() {
   );
 }
 
-/** The gestures under `touch`, at the foot of the feedback line's fixed height: drawn on arrival, then one line. */
-export function TouchHint({ folded }: { folded: boolean }) {
+const touchItems = (
+  <>
+    <Item pictogram="touch-drag" verb="Move" how="Drag" />
+    <Item pictogram="touch-turn" verb="Turn" how="Two fingers" />
+    <Item pictogram="pinch" verb="Zoom" how="Pinch" />
+    <Item pictogram="tap" verb="Try" how="Tap" />
+  </>
+);
+
+/** The gestures above the rooms on a tablet held sideways, which has the height for them. */
+export function TouchLegend() {
   return (
-    <div aria-hidden="true" data-controls-hint="touch" className="hidden touch:block">
-      {folded ? (
-        <p className="m-0 truncate text-xs text-muted-foreground">
-          <b>Drag</b> move · <b>Two fingers</b> turn · <b>Pinch</b> zoom · <b>Tap</b> try
-        </p>
-      ) : (
-        <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0">
-          <Item pictogram="touch-drag" verb="Move" how="Drag" />
-          <Item pictogram="touch-turn" verb="Turn" how="Two fingers" />
-          <Item pictogram="pinch" verb="Zoom" how="Pinch" />
-          <Item pictogram="tap" verb="Try" how="Tap" />
+    <ul aria-hidden="true" data-controls-hint="tablet" className="m-0 hidden list-none grid-cols-4 gap-4 p-0 touch-wide:grid">
+      {touchItems}
+    </ul>
+  );
+}
+
+/** The gestures under `touch`, at the foot of the feedback line's fixed height: drawn on arrival, then one line. */
+export function TouchHint({ folded, className }: { folded: boolean; className?: string | false }) {
+  return (
+    <div aria-hidden="true" data-controls-hint="touch" className={cn("hidden touch:block touch-wide:hidden", className)}>
+      <p className={cn("m-0 truncate text-xs text-muted-foreground touch-flat:whitespace-normal", !folded && "hidden touch-flat:block")}>
+        <b>Drag</b> move · <b>Two fingers</b> turn · <b>Pinch</b> zoom · <b>Tap</b> try
+      </p>
+      {!folded && (
+        <ul data-small="" className="m-0 grid list-none grid-cols-4 gap-2 p-0 touch-flat:hidden">
+          {touchItems}
         </ul>
       )}
     </div>

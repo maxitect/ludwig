@@ -9,9 +9,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { loadFound, tapRay } from "@/lib/actions/scene-difference";
 import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { useTouch } from "../_shared/puzzle-keyboard";
 import type { SolverProps } from "../solver-types";
-import { CameraButtons, MouseHint, STEPS, TouchHint } from "./camera-controls";
+import { CameraButtons, MouseHint, STEPS, TouchHint, TouchLegend, WholeRoomGlyph } from "./camera-controls";
 import {
   type CameraStep,
   cameraSteps,
@@ -60,8 +59,8 @@ type Gesture = {
   /** The fingers that have moved since then: each reports its own moves, so half a move looks like a pinch. */
   reported: Set<number>;
 };
-/** What the feedback line says: `lead` is for screen readers only. */
-type Said = { text: string; lead?: string };
+/** What the feedback line says. `lead` and `aside` are for screen readers only: an aside leaves the text showing. */
+type Said = { text: string; lead?: string; aside?: string };
 
 const panePoint = (pane: HTMLElement, event: { clientX: number; clientY: number }): PanePoint => {
   const box = pane.getBoundingClientRect();
@@ -121,7 +120,7 @@ function Pane({
     onPointerMove(event: React.PointerEvent<HTMLDivElement>): void;
     onPointerUp(event: React.PointerEvent<HTMLDivElement>): void;
     onPointerCancel(event: React.PointerEvent<HTMLDivElement>): void;
-    touchAction: string;
+    touchClass: string;
   };
 }) {
   const pose = poseOfView(viewpoint);
@@ -135,8 +134,9 @@ function Pane({
       className={cn(
         "relative w-full cursor-crosshair overflow-hidden border-2 border-border select-none",
         !live && "bg-card",
+        gesture.touchClass,
       )}
-      style={{ aspectRatio: `${scene.aspect}`, touchAction: gesture.touchAction }}
+      style={{ aspectRatio: `${scene.aspect}` }}
       onClick={live ? undefined : (event) => onTap(panePoint(event.currentTarget, event))}
       onPointerDown={gesture.onPointerDown}
       onPointerMove={gesture.onPointerMove}
@@ -220,7 +220,7 @@ export function Solver({
   registerCheck,
   requestCheck,
   solved,
-  trail,
+  leadIn = "Two rooms, the same but for a few things. Find what changed.",
   notice,
 }: SolverProps<typeof schema>) {
   const { puzzleId, sceneKey, differenceCount } = payload;
@@ -242,7 +242,6 @@ export function Solver({
   const [seenNotice, setSeenNotice] = useState(notice);
   const [handled, setHandled] = useState(false);
   const [padsOpen, setPadsOpen] = useState(false);
-  const touch = useTouch();
   const [view, setView] = useState(0);
   const [camera, setCamera] = useState<schema.Camera>(OPENING);
   const cameraRef = useRef(camera);
@@ -251,7 +250,8 @@ export function Solver({
   const aim = useRef<schema.Camera | null>(null);
   const said = useRef(false);
   const [cursor, setCursor] = useState<Cursor>({ column: COLUMNS / 2, row: Math.floor(rows / 2) });
-  const [focused, setFocused] = useState(false);
+  /** Whether the rooms have the focus and the keyboard is in use: only then is the highlighted square drawn. */
+  const [keyboard, setKeyboard] = useState(false);
   const completedByTap = useRef(false);
   const gestureRef = useRef<Gesture>({ pointers: new Map(), start: null, dragged: false, multi: false, from: [], doing: null, last: null, reported: new Set() });
   const complete = found.size === differenceCount;
@@ -337,7 +337,7 @@ export function Solver({
   const pose = live ? poseOf(scene, camera) : poseOfView(scene.viewpoints[view]);
 
   async function tap(point: PanePoint) {
-    if (complete) return;
+    if (complete || solved) return;
     try {
       const result = await tapRay(puzzleId, rayThrough(scene!, pose, point));
       if (!result.ok) return say("That tap could not be checked.");
@@ -370,10 +370,18 @@ export function Solver({
     else setView(0);
   }
 
-  /** Says `message` in the feedback line, so that saying the same thing twice is still heard. */
-  function say(message: string) {
+  /** The message, changed enough each time that saying the same thing twice is still heard. */
+  function fresh(message: string) {
     said.current = !said.current;
-    setStatus({ text: said.current ? message : `${message}\u00a0` });
+    return said.current ? message : `${message}\u00a0`;
+  }
+
+  const say = (message: string) => setStatus({ text: fresh(message) });
+
+  /** Says what the eye can see for itself to a screen reader alone, so a note being read stays where it is. */
+  function sayAside(message: string) {
+    const aside = fresh(message);
+    setStatus(({ text, lead }) => ({ text, lead, aside }));
   }
 
   /** One fixed step of the camera, from where any fly in progress will end; a step past the limits says so. */
@@ -381,9 +389,9 @@ export function Solver({
     const from = aim.current ?? cameraRef.current;
     const to = clampCamera(scene!, from, next(from));
     const moved = (Object.keys(to) as (keyof schema.Camera)[]).some((key) => Math.abs(to[key] - from[key]) > 0.5);
-    if (!moved) return say("As far as it goes.");
+    if (!moved) return sayAside("As far as it goes.");
     fly(to, STEP_MS);
-    say(message);
+    sayAside(message);
   }
 
   const step = (key: CameraStep) => nudge((from) => cameraSteps[key](scene!, from), STEPS[key].said);
@@ -408,7 +416,7 @@ export function Solver({
   }
 
   const gesture = {
-    touchAction: live ? (solved || (!touch && atRest(camera)) ? "pan-y" : "none") : "manipulation",
+    touchClass: !live ? "touch-manipulation" : solved ? "touch-pan-y" : atRest(camera) ? "touch-pan-y touch:touch-none" : "touch-none",
     onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
       if (!live) return;
       const g = gestureRef.current;
@@ -487,6 +495,7 @@ export function Solver({
 
   function onKeyDown(event: React.KeyboardEvent) {
     if (event.ctrlKey || event.metaKey) return;
+    setKeyboard(true);
     const moves: Record<string, [number, number]> = {
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0],
@@ -511,7 +520,7 @@ export function Solver({
         row: Math.min(rows - 1, Math.max(0, cursor.row + dr * by)),
       };
       setCursor(next);
-      setStatus({ text: `Column ${next.column + 1} of ${COLUMNS}, row ${next.row + 1} of ${rows}.` });
+      sayAside(`Column ${next.column + 1} of ${COLUMNS}, row ${next.row + 1} of ${rows}.`);
     } else if (live && (event.key === "+" || event.key === "=" || event.key === "-")) {
       event.preventDefault();
       const out = event.key === "-";
@@ -523,18 +532,20 @@ export function Solver({
   }
 
   const foundBoxes = useMemo(() => [...found.values()].map(({ region }) => region), [found]);
-  const activeCursor = focused && !complete ? cursor : null;
+  const activeCursor = keyboard && !complete && !solved ? cursor : null;
   const viewpoint = scene.viewpoints[view];
 
   const pads = !failed;
-  const resting = trail
-    ? "Room 12 as the night porter last saw it at ten, and as it was found on Christmas morning. Find what changed."
-    : "Two rooms, the same but for a few things. Find what changed.";
+  const spacer = <div aria-hidden="true" className="-mt-3 hidden max-h-5 flex-1 desk:block" />;
 
   return (
     <div
       ref={root}
-      className={cn("flex flex-col gap-3 touch:gap-2 touch:pt-2 touch:pb-[max(0.5rem,env(safe-area-inset-bottom))]", !solved && "touch:h-[100cqh]")}
+      className={cn(
+        "flex flex-col gap-3 desk:flex-1 touch:gap-2 touch:pt-2 touch:pr-[max(0px,calc(env(safe-area-inset-right)-1rem))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0px,calc(env(safe-area-inset-left)-1rem))] touch-wide:justify-evenly",
+        !solved && "touch:h-[100cqh]",
+      )}
+      style={{ "--aspect": scene.aspect } as CSSProperties}
       data-scene-mode={live ? "live" : "static"}
       data-camera={live ? JSON.stringify(pose.position, (_, value) => (typeof value === "number" ? Math.round(value) : value)) : undefined}
     >
@@ -543,20 +554,32 @@ export function Solver({
           ? "Drag to move the view, right-drag, Alt-drag or swipe with two fingers to turn it about the room, scroll or pinch to zoom, and tap to try a spot. With the keyboard, focus the rooms, move the highlighted square with the arrow keys and press Enter to try it; Shift and an arrow key moves the view, Alt and an arrow key turns it, plus and minus zoom towards the square, and 0 goes back to the whole room. The Camera buttons under the rooms move, turn and zoom the view one step at a time, and go back to the whole room."
           : "Pick a view of the room, then tap a spot to try it. With the keyboard, focus the rooms, move the highlighted square with the arrow keys, Shift and an arrow key moves five squares, and press Enter to try it."}
       </p>
-      {!failed && <MouseHint />}
-      <div className={solved ? undefined : "touch:grid touch:min-h-0 touch:flex-1 touch:place-items-center touch:[container-type:size]"}>
+      {!failed && !solved && (
+        <>
+          {spacer}
+          <MouseHint />
+          <TouchLegend />
+        </>
+      )}
+      {spacer}
+      <div
+        className={cn(
+          !solved &&
+            "touch:grid touch:min-h-0 touch:flex-1 touch:place-items-center touch:[container-type:size] touch-wide:max-h-[calc((100vw-2.5rem)/2/var(--aspect))]",
+        )}
+      >
         <div
           role="group"
           aria-label="The two rooms"
           tabIndex={0}
           onKeyDown={onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          style={{ "--aspect": scene.aspect } as CSSProperties}
+          onFocus={(event) => setKeyboard(event.target.matches(":focus-visible"))}
+          onBlur={() => setKeyboard(false)}
+          onPointerDownCapture={() => setKeyboard(false)}
           className={cn(
             "relative grid gap-4 outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring sm:grid-cols-2 touch:gap-2",
             solved
-              ? "touch:grid-cols-2"
+              ? "touch:grid-cols-2 touch-flat:mx-auto touch-flat:w-[min(100%,(100dvh-14.5rem)*2*var(--aspect))]"
               : "touch:w-[min(100cqw,(100cqh-0.5rem)/2*var(--aspect))] touch:grid-cols-1 touch:landscape:w-[min(100cqw,100cqh*2*var(--aspect)+0.5rem)] touch:landscape:grid-cols-2",
           )}
         >
@@ -597,8 +620,14 @@ export function Solver({
           ))}
         </div>
       </div>
-      <div className="grid items-start gap-x-4 gap-y-3 sm:grid-cols-2 touch:gap-y-2 max-md:touch:grid-cols-1">
-        <div className={cn("max-md:touch:order-last", solved && "touch:hidden", pads && !padsOpen && "touch-short:hidden")}>
+      {spacer}
+      <div
+        className={cn(
+          "grid items-start gap-x-4 gap-y-3 touch:gap-y-2 max-md:touch:grid-cols-1 touch-flat:grid-cols-1",
+          solved ? "sm:grid-cols-1" : "sm:grid-cols-2 md:max-lg:desk:grid-cols-[auto_minmax(0,1fr)] md:touch:portrait:mx-auto md:touch:portrait:w-full md:touch:portrait:max-w-170 md:touch:portrait:grid-cols-[22.5rem_minmax(0,1fr)]",
+        )}
+      >
+        <div className={cn("max-md:touch:order-last", solved && "hidden", pads && !padsOpen && "touch-short:hidden")}>
           {pads ? (
             <CameraButtons disabled={!live} onStep={step} onBack={backToRoom} />
           ) : (
@@ -611,26 +640,26 @@ export function Solver({
                 const index = scene.viewpoints.findIndex((candidate) => candidate.key === key);
                 if (index >= 0) setView(index);
               }}
-              className="flex-wrap"
+              className="grid w-full max-w-md grid-cols-2 gap-1 touch-flat:max-w-none touch-flat:grid-cols-5"
             >
               {scene.viewpoints.map(({ key, label }) => (
-                <ToggleGroupItem key={key} value={key}>
+                <ToggleGroupItem key={key} value={key} className="w-full not-first:ml-0 first:col-span-2 touch:px-1 touch:text-xs touch:leading-none touch:tracking-normal touch:whitespace-normal touch-flat:first:col-span-1">
                   {label}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
           )}
         </div>
-        <section aria-label="What you have found" data-feedback="" className="flex min-w-0 flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 touch:flex-nowrap touch:gap-x-2">
+        <section aria-label="What you have found" data-feedback="" className={cn("flex min-w-0 flex-col gap-2 touch-flat:flex-row touch-flat:items-center touch-flat:gap-4", solved && "desk:flex-row desk:items-center desk:gap-6")}>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 touch:flex-nowrap touch:justify-start touch:gap-x-2 touch-flat:shrink-0">
             <p className="whitespace-nowrap">
               <span className="touch:sr-only">Found </span>
               <span className="font-mono tabular-nums">{found.size}</span> of <span className="font-mono tabular-nums">{differenceCount}</span>
               <span className="touch:sr-only"> differences.</span>
             </p>
-            <ol aria-label="Found differences" className="m-0 flex list-none gap-1 p-0 touch:min-w-0 touch:flex-1 touch:gap-1">
+            <ol aria-label="Found differences" className="m-0 flex list-none gap-1 p-0 touch:max-w-118 touch:min-w-0 touch:flex-1 touch:gap-1">
               {[...found].map(([index, { note }], order) => (
-                <li key={index} className="touch:max-w-16 touch:min-w-0 touch:flex-1">
+                <li key={index} className="touch:max-w-16 touch:min-w-0 touch:flex-1 touch-flat:w-10 touch-flat:flex-none">
                   <Button
                     variant={selected === index ? "default" : "secondary"}
                     size="icon"
@@ -644,9 +673,21 @@ export function Solver({
                 </li>
               ))}
               {Array.from({ length: differenceCount - found.size }, (_, i) => (
-                <li key={`left-${i}`} aria-hidden="true" className="size-8 border-2 border-dashed border-muted-foreground touch:h-10 touch:max-w-16 touch:min-w-0 touch:flex-1" />
+                <li key={`left-${i}`} aria-hidden="true" className="size-8 border-2 border-dashed border-muted-foreground touch:h-10 touch:max-w-16 touch:min-w-0 touch:flex-1 touch-flat:w-10 touch-flat:flex-none" />
               ))}
             </ol>
+            {solved && (
+              <Button
+                variant="secondary"
+                size="icon"
+                aria-label="Back to the whole room"
+                title="Back to the whole room"
+                className="size-8 touch:size-10"
+                onClick={backToRoom}
+              >
+                <WholeRoomGlyph />
+              </Button>
+            )}
             {pads && !solved && (
               <Button
                 variant="secondary"
@@ -660,13 +701,14 @@ export function Solver({
               </Button>
             )}
           </div>
-          <div className={cn("flex min-h-18 flex-col justify-between gap-1", solved ? "touch:min-h-0" : "touch:h-20")}>
-            <p role="status" aria-live="polite" className={cn("touch:text-sm touch:leading-[1.125rem]", !status.text && "sr-only")}>
+          <div className={cn("flex min-w-0 flex-col justify-between gap-1 touch-flat:flex-1", solved ? "flex-1" : "min-h-18 md:max-lg:desk:min-h-24 touch:h-14 touch:min-h-0 touch-flat:h-11 touch-flat:justify-center")}>
+            <p role="status" aria-live="polite" aria-atomic="false" className={cn("touch:text-sm touch:leading-[1.125rem] touch-flat:text-xs touch-flat:leading-3.5 max-[340px]:touch:text-xs", !status.text && "sr-only")}>
               {status.lead && <span className="sr-only">{status.lead}</span>}
               {status.text}
+              {status.aside && <span className="sr-only"> {status.aside}</span>}
             </p>
-            {!status.text && <p className="touch:hidden">{resting}</p>}
-            {!failed && !solved && <TouchHint folded={handled || status.text.length > 60} />}
+            {!status.text && !solved && <p className="text-pretty touch:hidden">{leadIn}</p>}
+            {!failed && !solved && status.text.length < 100 && <TouchHint folded={handled || status.text.length > 60} className={status.text && "touch-flat:hidden"} />}
           </div>
         </section>
       </div>

@@ -16,7 +16,7 @@ import {
   getSolvedEpilogue,
 } from "@/lib/data/attempts";
 import { fanSiteDescription } from "@/config/site";
-import { isTrailStep, TRAIL_VOLUME } from "@/config/trail";
+import { isTrailStep, LEAD_INS, TRAIL_VOLUME } from "@/config/trail";
 import { getTrailFacts } from "@/lib/data/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
@@ -56,7 +56,7 @@ export default async function SolvePage({
   return (
     <main
       data-solve-layout={solveLayoutOf(type) ?? undefined}
-      className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 ${solveLayoutOf(type) === "stage" ? "desk:max-w-none" : "desk:max-w-7xl"} desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
+      className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 ${solveLayoutOf(type) === "stage" ? "desk:max-w-none desk:flex-1" : "desk:max-w-7xl"} desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
     >
       <SolvePageMark />
       {solveLayoutOf(type) !== "stage" && <TrailLeadIn slug={slug} />}
@@ -130,6 +130,7 @@ async function Solve({
       signedIn={user !== null}
       chessNotation={chessNotation}
       trail={isTrailStep(slug)}
+      leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
       caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
       signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
       nextHref={

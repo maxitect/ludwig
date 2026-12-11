@@ -9,10 +9,11 @@ import { ogContentType, ogPng, ogSize, pngResponse, PuzzleCard } from "@/lib/og/
 import { puzzlePreviewPng } from "@/lib/og/puzzle-preview";
 import { previews } from "@/puzzles/previews";
 
-/** A scene's own rendered still, for the puzzles whose preview is a photograph the rasteriser cannot fetch. */
-const STILLS: Readonly<Record<string, string>> = {
-  "scene-difference/room-12-3d": "public/scene-difference/room-12/exhibit-a.webp",
-};
+/** Room 12's own rendered still (Exhibit A, a PNG: the card renderer cannot decode WebP), the preview being a photograph the rasteriser cannot fetch. */
+async function room12Still() {
+  const png = await readFile(path.join(process.cwd(), "public/scene-difference/room-12/card-still.png"));
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
 
 /** A card exists only for a published puzzle outside a locked drawer, so an unreleased daily or trail step has none, like its page. */
 async function cardSummary(typeKey: string, slug: string) {
@@ -43,10 +44,10 @@ async function puzzlePng(typeKey: string, slug: string) {
   if (!summary) return null;
   const play = await getPuzzleForPlay(typeKey, slug);
   if (!play) return null;
-  const still = STILLS[`${typeKey}/${slug}`];
-  const preview = still
-    ? `data:image/webp;base64,${(await readFile(path.join(process.cwd(), still))).toString("base64")}`
-    : Object.hasOwn(previews, typeKey)
+  const preview =
+    typeKey === "scene-difference" && slug === "room-12-3d"
+      ? await room12Still()
+      : Object.hasOwn(previews, typeKey)
       ? puzzlePreviewPng(typeKey as keyof typeof previews, play.payload)
       : null;
   return ogPng(

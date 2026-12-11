@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+/* Solve mode. A one-screen type (`data-solve-layout="stage"`) also has it on a wide phone held sideways. */
 @custom-variant touch {
   @media (pointer: coarse) and ((max-width: 47.999rem) or ((min-width: 48rem) and (min-height: 37.5rem))) {
     @slot;
+  }
+  @media (pointer: coarse) and (min-width: 48rem) and (max-width: 63.999rem) and (max-height: 37.499rem) {
+    &:where(:root:has([data-solve-layout="stage"]) *) {
+      @slot;
+    }
   }
 }
 
@@ -10,12 +16,35 @@
   @media (pointer: coarse) and ((max-width: 47.999rem) or ((min-width: 48rem) and (min-height: 37.5rem))) and (max-height: 44.999rem) {
     @slot;
   }
+  @media (pointer: coarse) and (min-width: 48rem) and (max-width: 63.999rem) and (max-height: 37.499rem) {
+    &:where(:root:has([data-solve-layout="stage"]) *) {
+      @slot;
+    }
+  }
 }
 
-/* Desktop solve layout: from 1024px up with a fine pointer, inside a `main[data-solve-layout]`. `desk` is the compact bar; `panel` adds the board-and-panel grid. */
+/* A phone held sideways, and a tablet held sideways. */
+@custom-variant touch-flat {
+  @media (pointer: coarse) and (orientation: landscape) and (max-width: 63.999rem) and (max-height: 37.499rem) {
+    @slot;
+  }
+}
+
+@custom-variant touch-wide {
+  @media (pointer: coarse) and (orientation: landscape) and (min-width: 48rem) and (min-height: 37.5rem) {
+    @slot;
+  }
+}
+
+/* Desktop solve layout: from 1024px up with a fine pointer, inside a `main[data-solve-layout]`. `desk` is the compact bar, which a one-screen type has in a narrower window too; `panel` adds the board-and-panel grid. */
 @custom-variant desk {
   @media (min-width: 64rem) and (not ((pointer: coarse) and (min-height: 37.5rem))) {
     &:where([data-solve-layout], [data-solve-layout] *) {
+      @slot;
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 63.999rem) and (not (pointer: coarse)) {
+    &:where([data-solve-layout="stage"], [data-solve-layout="stage"] *) {
       @slot;
     }
   }

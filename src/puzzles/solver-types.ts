@@ -20,6 +20,8 @@ export type SolverProps<S extends PuzzleSchemas = PuzzleSchemas> = {
   rungProblems?: RungProblem[];
   /** The parts the last full Check named as wrong. The chrome clears them on the player's next edit. */
   wrongParts?: WrongPart<S>[];
+  /** On a one-screen type (`stageSolveTypes`), what the chrome has to say, for the solver's own feedback line. A new object arrives each time. */
+  notice?: { kind: string; text: string } | null;
   /** The signed-in player's saved chess notation, or undefined when signed out. */
   chessNotation?: (typeof userSettings.$inferSelect)["chessNotation"];
   /** True on a step of the Snowed-In Case, so a solver can word its fixed copy for the hotel. */

@@ -3,16 +3,16 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 import type { CameraStep } from "./derive";
 
-/** What each camera button is called, and what the status line says once it has moved. */
+/** What each camera button is called, and what the feedback line says once it has moved. */
 export const STEPS: Record<CameraStep, { name: string; said: string }> = {
-  "move-up": { name: "Move up", said: "Moved up." },
   "move-left": { name: "Move left", said: "Moved left." },
-  "move-right": { name: "Move right", said: "Moved right." },
+  "move-up": { name: "Move up", said: "Moved up." },
   "move-down": { name: "Move down", said: "Moved down." },
-  "turn-up": { name: "Turn up", said: "Turned up." },
+  "move-right": { name: "Move right", said: "Moved right." },
   "turn-left": { name: "Turn left", said: "Turned left." },
-  "turn-right": { name: "Turn right", said: "Turned right." },
+  "turn-up": { name: "Turn up", said: "Turned up." },
   "turn-down": { name: "Turn down", said: "Turned down." },
+  "turn-right": { name: "Turn right", said: "Turned right." },
   "zoom-in": { name: "Zoom in", said: "Zoomed in." },
   "zoom-out": { name: "Zoom out", said: "Zoomed out." },
 };
@@ -74,7 +74,9 @@ function StepGlyph({ step }: { step: CameraStep }) {
   );
 }
 
-function StepButton({ step, onStep }: { step: CameraStep; onStep(step: CameraStep): void }) {
+type Steps = { disabled: boolean; onStep(step: CameraStep): void };
+
+function StepButton({ step, disabled, onStep, className }: Steps & { step: CameraStep; className?: string }) {
   return (
     <Button
       variant="secondary"
@@ -82,6 +84,8 @@ function StepButton({ step, onStep }: { step: CameraStep; onStep(step: CameraSte
       aria-label={STEPS[step].name}
       title={STEPS[step].name}
       data-step={step}
+      disabled={disabled}
+      className={className}
       onClick={() => onStep(step)}
     >
       <StepGlyph step={step} />
@@ -89,58 +93,60 @@ function StepButton({ step, onStep }: { step: CameraStep; onStep(step: CameraSte
   );
 }
 
-const Label = ({ children }: { children: ReactNode }) => (
-  <span aria-hidden="true" className="font-display text-xs font-semibold tracking-[0.12em] uppercase">
+const Label = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <span aria-hidden="true" className={cn("font-display text-xs font-semibold tracking-[0.12em] uppercase", className)}>
     {children}
   </span>
 );
 
-/** A four-way pad: up over left and right over down, in tab order. */
-function Pad({ kind, label, onStep }: { kind: "move" | "turn"; label: string; onStep(step: CameraStep): void }) {
+/** Four arrows as a keyboard sets them, up over left, down and right; in one row under `touch`. In tab order. */
+function Pad({ kind, label, ...steps }: Steps & { kind: "move" | "turn"; label: string }) {
   return (
-    <div className="flex flex-col items-center gap-1.5">
-      <Label>{label}</Label>
-      <div className="grid grid-cols-3 gap-1">
-        <span />
-        <StepButton step={`${kind}-up`} onStep={onStep} />
-        <span />
-        <StepButton step={`${kind}-left`} onStep={onStep} />
-        <span className="flex items-center justify-center text-muted-foreground" aria-hidden="true">
-          <Glyph className="size-5">
-            {kind === "move" ? (
-              <path {...stroke} d="M12 4v16M4 12h16" strokeWidth={1.5} />
-            ) : (
-              <circle cx="12" cy="12" r="2.5" fill="currentColor" />
-            )}
-          </Glyph>
-        </span>
-        <StepButton step={`${kind}-right`} onStep={onStep} />
-        <span />
-        <StepButton step={`${kind}-down`} onStep={onStep} />
-        <span />
+    <div className="flex flex-col items-center gap-1 touch:flex-row touch:justify-between touch:gap-0">
+      <Label className="touch:text-[0.625rem] touch:tracking-normal">{label}</Label>
+      <div className="grid grid-cols-3 gap-1 touch:grid-cols-4">
+        <StepButton step={`${kind}-left`} {...steps} className="col-start-1 row-start-2 touch:col-start-auto touch:row-start-auto" />
+        <StepButton step={`${kind}-up`} {...steps} className="col-start-2 row-start-1 touch:col-start-auto touch:row-start-auto" />
+        <StepButton step={`${kind}-down`} {...steps} className="col-start-2 row-start-2 touch:col-start-auto touch:row-start-auto" />
+        <StepButton step={`${kind}-right`} {...steps} className="col-start-3 row-start-2 touch:col-start-auto touch:row-start-auto" />
       </div>
     </div>
   );
 }
 
 /** Every camera move as a button, beside "Back to the whole room". */
-export function CameraButtons({ onStep, onBack }: { onStep(step: CameraStep): void; onBack(): void }) {
+export function CameraButtons({ onBack, ...steps }: Steps & { onBack(): void }) {
   return (
-    <div role="group" aria-label="Camera" data-camera-buttons="" className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-4 lg:w-auto">
-      <Pad kind="move" label="Move" onStep={onStep} />
-      <Pad kind="turn" label="Turn" onStep={onStep} />
-      <div className="flex grow items-end gap-x-6 gap-y-4 lg:self-stretch">
-        <div className="flex flex-col items-center gap-1.5 lg:h-full">
-          <Label>Zoom</Label>
-          <div className="flex gap-1 lg:my-auto">
-            <StepButton step="zoom-in" onStep={onStep} />
-            <StepButton step="zoom-out" onStep={onStep} />
-          </div>
+    <div
+      role="group"
+      aria-label="Camera"
+      data-camera-buttons=""
+      className="flex items-stretch gap-3 touch:grid touch:max-w-92 touch:grid-cols-[1fr_auto_auto] touch:gap-x-1.5 touch:gap-y-1.5"
+    >
+      <Pad kind="move" label="Move" {...steps} />
+      <Pad kind="turn" label="Turn" {...steps} />
+      <div className="flex flex-col items-center gap-1 touch:col-start-2 touch:row-span-2 touch:row-start-1">
+        <Label className="touch:hidden">Zoom</Label>
+        <div className="grid gap-1 touch:gap-1.5">
+          <StepButton step="zoom-in" {...steps} />
+          <StepButton step="zoom-out" {...steps} />
         </div>
-        <Button variant="secondary" size="sm" onClick={onBack} className="mb-1 ml-auto shrink-0 touch:mb-0 lg:mt-[1.375rem] lg:mb-0 lg:self-center">
-          Back to the whole room
-        </Button>
       </div>
+      <Button
+        variant="secondary"
+        size="sm"
+        aria-label="Back to the whole room"
+        title="Back to the whole room"
+        disabled={steps.disabled}
+        onClick={onBack}
+        className="mt-5 h-auto w-21 flex-col gap-1.5 px-1 text-center leading-tight whitespace-normal touch:col-start-3 touch:row-span-2 touch:row-start-1 touch:mt-0 touch:h-auto touch:w-auto touch:max-w-16 max-[380px]:touch:text-[0px]"
+      >
+        <Glyph className="size-6">
+          <path {...stroke} d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+          <path d="M9 9h6v6H9z" fill="currentColor" />
+        </Glyph>
+        Whole room
+      </Button>
     </div>
   );
 }
@@ -244,22 +250,25 @@ const pictograms = {
   ),
   "touch-turn": (
     <>
-      <path d="M11 4h22v22H11z" fill="var(--cast)" />
-      <path {...stroke} d="M8 1h22v22H8z" className="fill-background" />
-      <g transform="translate(9 2) scale(0.83)">{ORBIT}</g>
+      <Finger x={14} y={16} />
+      <Finger x={25} y={16} />
+      <path {...stroke} d="M34 5C28 1 12 1 6 5" strokeWidth={1.75} />
+      <path d="M2.5 7.5 4 1.5l4.5 4.5z" fill="currentColor" />
     </>
   ),
 } satisfies Record<string, ReactNode>;
 
 function Item({ pictogram, verb, how, keys }: { pictogram: keyof typeof pictograms; verb: string; how: string; keys?: ReactNode }) {
   return (
-    <li className="flex items-center gap-2 touch:flex-col touch:gap-1 touch:text-center">
-      <svg viewBox="0 0 40 30" className="h-10 w-[3.3rem] shrink-0 text-foreground" aria-hidden="true">
+    <li className="flex items-center gap-2 touch:flex-col touch:gap-0.5 touch:text-center">
+      <svg viewBox="0 0 40 30" className="-ml-1 h-10 w-[3.3rem] shrink-0 text-foreground touch:ml-0" aria-hidden="true">
         {pictograms[pictogram]}
       </svg>
       <span className="flex flex-col gap-0.5 leading-tight">
-        <span className="font-display text-xs font-bold tracking-[0.08em] uppercase">{verb}</span>
-        <span className="text-xs">{how}</span>
+        <span className="flex items-baseline gap-1.5 whitespace-nowrap touch:flex-col touch:items-center touch:gap-0">
+          <span className="font-display text-xs font-bold tracking-[0.08em] uppercase">{verb}</span>
+          <span className="text-xs">{how}</span>
+        </span>
         {keys && <span className="flex items-center gap-0.5 pt-0.5">{keys}</span>}
       </span>
     </li>
@@ -267,24 +276,36 @@ function Item({ pictogram, verb, how, keys }: { pictogram: keyof typeof pictogra
 }
 
 /**
- * The board's controls as a legend of drawn pictograms: mouse and keys on a fine pointer, gestures under `touch`. It is
- * a picture of the hidden text description, so screen readers skip it.
+ * The board's controls as a legend of drawn pictograms, mouse and keys; `TouchHint` stands in for it under `touch`.
+ * Both are a picture of the hidden text description, so screen readers skip them.
  */
-export function ControlsHint({ className }: { className?: string }) {
+export function MouseHint() {
   return (
-    <div aria-hidden="true" data-controls-hint="" className={className}>
-      <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 touch:hidden">
-        <Item pictogram="drag" verb="Move" how="Drag" keys={<><Key wide>Shift</Key><Arrows /></>} />
-        <Item pictogram="orbit" verb="Turn" how="Right-drag" keys={<><Key wide>Alt</Key><Arrows /></>} />
-        <Item pictogram="scroll" verb="Zoom" how="Scroll" keys={<><GlyphKey glyph="plus" /><GlyphKey glyph="minus" /></>} />
-        <Item pictogram="click" verb="Try a spot" how="Click" keys={<><Arrows /><GlyphKey glyph="enter" /></>} />
-      </ul>
-      <ul className="m-0 hidden list-none grid-cols-4 gap-2 p-0 touch:grid">
-        <Item pictogram="touch-drag" verb="Move" how="Drag" />
-        <Item pictogram="pinch" verb="Zoom" how="Pinch" />
-        <Item pictogram="tap" verb="Try a spot" how="Tap" />
-        <Item pictogram="touch-turn" verb="Turn" how="Buttons below" />
-      </ul>
+    <ul aria-hidden="true" data-controls-hint="mouse" className="m-0 grid list-none gap-x-4 gap-y-2 p-0 sm:grid-cols-2 lg:grid-cols-4 touch:hidden">
+      <Item pictogram="drag" verb="Move" how="Drag" keys={<><Key wide>Shift</Key><Arrows /></>} />
+      <Item pictogram="orbit" verb="Turn" how="Right-drag" keys={<><Key wide>Alt</Key><Arrows /></>} />
+      <Item pictogram="scroll" verb="Zoom" how="Scroll" keys={<><GlyphKey glyph="plus" /><GlyphKey glyph="minus" /></>} />
+      <Item pictogram="click" verb="Try a spot" how="Click" keys={<><Arrows /><GlyphKey glyph="enter" /></>} />
+    </ul>
+  );
+}
+
+/** The gestures under `touch`, at the foot of the feedback line's fixed height: drawn on arrival, then one line. */
+export function TouchHint({ folded }: { folded: boolean }) {
+  return (
+    <div aria-hidden="true" data-controls-hint="touch" className="hidden touch:block">
+      {folded ? (
+        <p className="m-0 truncate text-xs text-muted-foreground">
+          <b>Drag</b> move · <b>Two fingers</b> turn · <b>Pinch</b> zoom · <b>Tap</b> try
+        </p>
+      ) : (
+        <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0">
+          <Item pictogram="touch-drag" verb="Move" how="Drag" />
+          <Item pictogram="touch-turn" verb="Turn" how="Two fingers" />
+          <Item pictogram="pinch" verb="Zoom" how="Pinch" />
+          <Item pictogram="tap" verb="Try" how="Tap" />
+        </ul>
+      )}
     </div>
   );
 }

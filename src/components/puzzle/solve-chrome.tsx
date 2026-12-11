@@ -23,6 +23,7 @@ import {
   boardOnlySolveTypes,
   narrowPanelSolveTypes,
   solveSlotReserve,
+  stageSolveTypes,
 } from "@/config/solve-layout";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
@@ -185,6 +186,7 @@ function SolveBoard({
   caseFile,
   share,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
+  const stage = stageSolveTypes.has(typeKey);
   const boardOnly = boardOnlySolveTypes.has(typeKey);
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
@@ -199,7 +201,14 @@ function SolveBoard({
   const hydrated = useHydrated();
   const [rungProblems, setRungProblems] = useState<RungProblem[]>();
   const [wrongParts, setWrongParts] = useState<WrongPart[]>();
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNoticeState] = useState<{ kind: Notice; text: string } | null>(null);
+  const setNotice = useCallback(
+    (kind: Notice | null) =>
+      setNoticeState(
+        kind && { kind, text: kind === "cell-sign-in" ? "" : noticeText[kind] },
+      ),
+    [],
+  );
   const touch = useTouch();
   const [attempt, setAttempt] = useState(0);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
@@ -297,7 +306,7 @@ function SolveBoard({
     } catch {
       setNotice("not-saved");
     }
-  }, [puzzleId]);
+  }, [puzzleId, setNotice]);
 
   useEffect(() => {
     const flushWhenHidden = () => {
@@ -383,7 +392,7 @@ function SolveBoard({
       setNotice("error");
       return null;
     },
-    [puzzleId, signedIn],
+    [puzzleId, signedIn, setNotice],
   );
 
   const revealCellValue = useCallback<NonNullable<SolverProps["revealCell"]>>(
@@ -397,7 +406,7 @@ function SolveBoard({
       setNotice("error");
       return null;
     },
-    [puzzleId, signedIn],
+    [puzzleId, signedIn, setNotice],
   );
 
   function reset() {
@@ -434,9 +443,11 @@ function SolveBoard({
           narrowPanelSolveTypes.has(typeKey)
             ? "panel:grid-cols-[minmax(0,1fr)_18rem]"
             : "panel:grid-cols-[minmax(0,1fr)_24rem]",
+          // Two 4:3 panes side by side, in what the screen has left under and over them (22.5rem of chrome).
+          stage && "desk:mx-auto desk:w-full desk:max-w-[max(44rem,calc((100dvh-22.5rem)*8/3+1rem))] desk:pb-0",
         )}
       >
-        <header className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))]">
+        <header className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))] touch:has-data-stage-controls:gap-1.5">
           <div className="desk:hidden touch:hidden">
             <BackLink href={back.href} label={back.label} prefetch={caseFile ? false : undefined} />
           </div>
@@ -448,19 +459,25 @@ function SolveBoard({
           >
             <ChevronLeftIcon aria-hidden="true" />
           </Link>
+          <div className={cn("contents", stage && "touch:flex touch:min-w-0 touch:flex-1 touch:flex-col touch:items-start")}>
           <Credit
             level={1}
             top={category}
             bottom={title}
-            className="[&>span:last-child]:text-4xl [&>span:last-child]:break-words sm:[&>span:last-child]:text-5xl desk:min-w-0 desk:flex-1 desk:[&>span:first-child]:hidden desk:[&>span:last-child]:truncate desk:[&>span:last-child]:text-3xl touch:min-w-0 touch:flex-1 touch:[&>span:first-child]:hidden touch:[&>span:last-child]:truncate touch:[&>span:last-child]:text-lg"
+            className={cn(
+              "[&>span:last-child]:text-4xl [&>span:last-child]:break-words sm:[&>span:last-child]:text-5xl desk:min-w-0 desk:[&>span:first-child]:hidden desk:[&>span:last-child]:truncate desk:[&>span:last-child]:text-3xl touch:min-w-0 touch:[&>span:first-child]:hidden touch:[&>span:last-child]:truncate",
+              stage
+                ? "touch:max-w-full touch:leading-tight touch:[&>span:last-child]:text-base max-[380px]:touch:[&>span:last-child]:text-sm"
+                : "desk:flex-1 touch:flex-1 touch:[&>span:last-child]:text-lg",
+            )}
           />
-          <div className="flex items-center gap-4 desk:shrink-0 touch:shrink-0">
+          <div className={cn("flex items-center gap-4 desk:shrink-0 touch:shrink-0", stage && "desk:order-2 desk:ml-auto")}>
             <Badge
               variant="difficulty"
               level={difficulty}
               className="touch:hidden"
             />
-            <p className="inline-block min-w-[5ch] font-mono text-lg tabular-nums">
+            <p className={cn("inline-block min-w-[5ch] font-mono text-lg tabular-nums", stage && "touch:text-sm touch:leading-tight")}>
               {localState === undefined ? null : (
                 <>
                   <span className="sr-only">Elapsed time </span>
@@ -469,6 +486,26 @@ function SolveBoard({
               )}
             </p>
           </div>
+          </div>
+          {stage && !solved && (
+            <div data-stage-controls="" className="flex shrink-0 gap-3 desk:order-1 desk:pl-2 touch:gap-1.5">
+              <Button
+                className="touch:px-2.5 touch:text-xs"
+                onClick={check}
+                disabled={!hydrated || pending}
+              >
+                Check
+              </Button>
+              <Button
+                variant="secondary"
+                className="touch:px-2.5 touch:text-xs"
+                onClick={reset}
+                disabled={pending}
+              >
+                Reset
+              </Button>
+            </div>
+          )}
           <Deferred
             load={loadPuzzleMenu}
             props={{ deviceKeyboard }}
@@ -481,7 +518,10 @@ function SolveBoard({
           role={touch ? "region" : undefined}
           aria-label={touch ? title : undefined}
           tabIndex={touch ? 0 : undefined}
-          className="panel:contents touch:min-h-0 touch:flex-1 touch:overflow-y-auto touch:px-4 touch:[--solver-height:100cqh] touch:[container-type:size]"
+          className={cn(
+            "panel:contents touch:min-h-0 touch:overflow-y-auto touch:px-4 touch:[--solver-height:100cqh]",
+            stage && solved ? "touch:shrink-0" : "touch:flex-1 touch:[container-type:size]",
+          )}
           onKeyDown={(event) => {
             if (
               event.key === "Enter" &&
@@ -493,7 +533,7 @@ function SolveBoard({
             }
           }}
         >
-          <div className="contents" inert={solved} data-testid="solver">
+          <div className="contents" inert={solved && !stage} data-testid="solver">
             <Solver
               key={resumeLocal ? "local" : "initial"}
               payload={payload}
@@ -509,11 +549,12 @@ function SolveBoard({
               trail={trail}
               rungProblems={rungProblems}
               wrongParts={wrongParts}
+              notice={stage ? notice : undefined}
               checkCell={solved ? undefined : checkCell}
               revealCell={solved ? undefined : revealCellValue}
             />
           </div>
-          {!ownsTouchControls.has(typeKey) && (
+          {!stage && !ownsTouchControls.has(typeKey) && (
             <div className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden">
               {!ownsCheckButton.has(typeKey) && (
                 <Button onClick={check} disabled={!hydrated || pending || solved}>
@@ -531,6 +572,8 @@ function SolveBoard({
           )}
         </div>
 
+        {!stage && (
+          <>
         <div
           className={cn(
             "flex flex-wrap gap-3 panel:col-start-2 panel:row-start-5 panel:pt-4 panel:pb-3 touch:hidden",
@@ -558,7 +601,7 @@ function SolveBoard({
           aria-live="polite"
           className="min-h-6 panel:col-start-2 panel:row-start-6 touch:-order-1 touch:shrink-0 touch:truncate touch:px-4 touch:py-1 touch:empty:min-h-0 touch:empty:py-0"
         >
-          {notice === "cell-sign-in" ? (
+          {notice?.kind === "cell-sign-in" ? (
             <p className="touch:truncate">
               <Link href={signInHref} className="underline underline-offset-4">
                 Sign in
@@ -568,14 +611,16 @@ function SolveBoard({
           ) : (
             notice && (
               <p className="touch:truncate">
-                {noticeText[notice]}
-                {notice === "wrong" && wrongParts?.length
+                {notice.text}
+                {notice.kind === "wrong" && wrongParts?.length
                   ? ` ${wrongParts.length} ${wrongParts.length === 1 ? "part is" : "parts are"} marked wrong.`
                   : ""}
               </p>
             )
           )}
         </div>
+          </>
+        )}
 
         {solved && (
           <footer
@@ -583,7 +628,8 @@ function SolveBoard({
             tabIndex={-1}
             data-testid="solved-footer"
             className={cn(
-              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:max-h-[37dvh] touch:gap-x-4 touch:shrink-0 touch:gap-y-2 touch:py-3 touch:overflow-y-auto",
+              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:gap-x-4 touch:gap-y-2 touch:py-3 touch:overflow-y-auto",
+              stage ? "touch:min-h-0 touch:flex-1 touch:content-start" : "touch:max-h-[37dvh] touch:shrink-0",
               caseFile &&
                 "panel:min-h-0 panel:panel-scroll panel:border-b-0 panel:pr-4 panel:pb-4",
               awaitingEpilogue && "panel:hidden touch:hidden",

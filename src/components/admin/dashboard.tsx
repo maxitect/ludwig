@@ -74,6 +74,7 @@ export async function Dashboard({ days }: { days: AdminRange }) {
 
   return (
     <div className="flex flex-col gap-8">
+      <h2 className="sr-only">The last {days} days</h2>
       <RangeNav days={days} />
       {tiles.failed ? (
         <Failed what={tiles.what} />

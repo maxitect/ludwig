@@ -15,13 +15,15 @@ test("the tear into the Collection starts at the clicked point, and other clicks
   await page.locator(".seq-hero p").click();
   expect(await origin(page)).toEqual({ x: "", y: "" });
 
-  await cta.scrollIntoViewIfNeeded();
-  const box = (await cta.boundingBox())!;
-  const offset = { x: Math.round(box.width / 4), y: Math.round(box.height / 3) };
-  await cta.click({ position: offset });
+  await page.evaluate(() =>
+    addEventListener("click", (event) => sessionStorage.setItem("click", `${event.clientX}px,${event.clientY}px`), {
+      capture: true,
+      once: true,
+    }),
+  );
+  await cta.click({ position: { x: 12, y: 9 } });
   await page.waitForURL((url) => url.pathname === "/puzzles");
 
-  const clicked = await origin(page);
-  expect(parseFloat(clicked.x)).toBeCloseTo(box.x + offset.x, 0);
-  expect(parseFloat(clicked.y)).toBeCloseTo(box.y + offset.y, 0);
+  const { x, y } = await origin(page);
+  expect(`${x},${y}`).toBe(await page.evaluate(() => sessionStorage.getItem("click")));
 });

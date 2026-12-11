@@ -74,7 +74,7 @@ async function openLive(page: Page) {
   return root;
 }
 
-/** The camera buttons, by step, as the page names them and as the status line reads once each has moved (T259). */
+/** The camera buttons, by step, as the page names them and as a screen reader hears once each has moved (T259). */
 const BUTTONS: Record<CameraStep, { name: string; said: string }> = {
   "move-left": { name: "Move left", said: "Moved left." },
   "move-up": { name: "Move up", said: "Moved up." },
@@ -409,10 +409,10 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
         const root = await openLive(page);
         const hint = page.locator(`[data-controls-hint=${isMobile ? "touch" : "mouse"}]`);
         await expect(hint).toBeVisible();
-        if (isMobile) await expect(hint.getByText("Two fingers")).toBeVisible();
+        if (isMobile) await expect(hint.locator("ul").getByText("Two fingers")).toBeVisible();
         else await expect(hint.getByText("Right-drag")).toBeVisible();
         await page.screenshot({ path: `${HINT_SHOTS}/arrival-${width}-${theme}.png` });
-        await tapAt(page, page.getByRole("img", { name: "Room two" }), centreOf(1), isMobile);
+        await tapAt(page, page.getByRole("img", { name: "Room two" }), centreOf(3), isMobile);
         await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
         const boxes = [
           await page.getByRole("img", { name: "Room one" }).boundingBox(),
@@ -595,10 +595,71 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     }
   }
 
-  test("no lead-in stands above the back link here, and other steps keep theirs", async ({ page }) => {
+  for (const [width, height, phone] of [[800, 700, false], [844, 390, true], [667, 375, true], [393, 659, true], [1024, 768, true], [820, 1180, true]] as const) {
+    test(`a small window, a phone held sideways and a tablet fit one screen too (${width}x${height}${phone ? ", touch" : ""})`, async ({ page, isMobile }) => {
+      test.skip(isMobile !== phone, "a touch screen's sizes on a phone, a mouse's on a desktop");
+      await page.setViewportSize({ width, height });
+      const root = await openLive(page);
+      const panes = [page.getByRole("img", { name: "Room one" }), page.getByRole("img", { name: "Room two" })];
+      const fits = async () => {
+        expect(await page.evaluate(() => document.scrollingElement!.scrollHeight)).toBeLessThanOrEqual(height);
+        for (const box of [...(await Promise.all(panes.map((pane) => pane.boundingBox()))), await root.locator("[data-feedback]").boundingBox()]) {
+          expect(box!.y).toBeGreaterThanOrEqual(0);
+          expect(box!.x).toBeGreaterThanOrEqual(0);
+          expect(box!.y + box!.height).toBeLessThanOrEqual(height);
+          expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+        }
+      };
+      await fits();
+      const before = await panes[0].boundingBox();
+      await tapAt(page, panes[1], centreOf(0), isMobile);
+      await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
+      await fits();
+      expect(await panes[0].boundingBox()).toEqual(before);
+      if (phone) await expect(panes[0]).toHaveCSS("touch-action", "none");
+    });
+  }
+
+  test("a camera move leaves the note being read where it is; after the solve nothing more can be tried", async ({ page, isMobile }) => {
+    if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+    const root = await openLive(page);
+    const status = root.getByRole("status");
+    const two = page.getByRole("img", { name: "Room two" });
+    for (let i = 0; i < count; i++) {
+      await tapAt(page, two, centreOf(i), isMobile);
+      await expect(status).toContainText(content.differences[i].note);
+      if (i > 0) continue;
+      await page.getByRole("button", { name: "Move left" }).click();
+      await expect(status).toContainText("Moved left.");
+      await expect(status.getByText("Moved left.")).toHaveClass("sr-only");
+      await expect(status).toContainText(content.differences[0].note);
+      await page.getByRole("button", { name: "Back to the whole room" }).click();
+      await page.waitForTimeout(1000);
+    }
+    await expect(page.getByText(/Solved in/)).toBeVisible();
+    for (const name of ["Check", "Reset"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+    const posts: string[] = [];
+    page.on("request", (request) => request.method() === "POST" && posts.push(request.postData() ?? ""));
+    const said = await status.textContent();
+    await tapAt(page, two, { x: 0.5, y: 0.04 }, isMobile);
+    await page.getByRole("group", { name: "The two rooms" }).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(800);
+    expect(posts.filter((body) => body.includes(`"direction"`) || body.includes(`"rays"`))).toEqual([]);
+    expect(await status.textContent()).toBe(said);
+    await page.getByRole("list", { name: "Found differences" }).getByRole("button", { name: "Difference 1:" }).click();
+    await expect(status).toContainText(content.differences[0].note);
+  });
+
+  test("no lead-in stands above the back link here", async ({ page }) => {
     await openPuzzle(page, puzzle);
     await expect(page.locator("[data-trail-lead-in]")).toHaveCount(0);
-    await page.goto("/puzzles/acrostic/the-guest-register");
+  });
+
+  test("other trail steps keep their lead-ins", async ({ page }) => {
+    const other = "/puzzles/acrostic/the-guest-register";
+    test.skip((await page.request.get(other)).status() === 404, "step 1 is not released here");
+    await page.goto(other);
     await expect(page.locator("[data-trail-lead-in]")).toBeVisible();
   });
 

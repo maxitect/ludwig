@@ -94,6 +94,12 @@ export default function AboutPage() {
               : word, logic, spatial and cipher puzzles to keep you going
               between the two.
             </li>
+            <li>
+              <Link href="/about/how-its-made" className={link}>
+                How it&apos;s made
+              </Link>
+              : how every puzzle here is proved to have exactly one answer.
+            </li>
           </ul>
         </section>
         <section className="flex flex-col gap-3">

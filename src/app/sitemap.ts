@@ -11,6 +11,7 @@ const publicRoutes = [
   "/gears",
   "/this-week",
   "/about",
+  "/about/how-its-made",
 ];
 
 const latest = (dates: (Date | null)[]) =>

@@ -10,6 +10,10 @@ const envSchema = z
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url().optional(),
     CRON_SECRET: z.string().min(16).optional(),
+    CRON_ON_PREVIEW: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
     RESEND_API_KEY: z
       .string()
       .optional()

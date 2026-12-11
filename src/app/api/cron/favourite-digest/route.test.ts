@@ -8,6 +8,8 @@ vi.mock("@/lib/email/dispatch", () => ({ runFavouriteDigest }));
 vi.mock("@/lib/email/trail-reminder", () => ({ runTrailReminders }));
 const runAnalyticsRetention = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data/analytics", () => ({ runAnalyticsRetention }));
+const importWebAnalytics = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/data/web-analytics", () => ({ importWebAnalytics }));
 const runTrailPosts = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/bluesky/trail-posts", () => ({ runTrailPosts }));
 vi.mock("@/lib/auth", () => ({ authBaseURL: "http://localhost:3000" }));
@@ -35,6 +37,7 @@ beforeEach(() => {
   runTrailReminders.mockReset();
   runTrailPosts.mockReset();
   runAnalyticsRetention.mockReset();
+  importWebAnalytics.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -119,10 +122,10 @@ describe("favourite-digest cron route", () => {
 
   it("runs the analytics retention and reports it", async () => {
     runFavouriteDigest.mockResolvedValue({ eligible: 0, sent: 0, failed: 0 });
-    runAnalyticsRetention.mockResolvedValue({ eventsDeleted: 2 });
+    runAnalyticsRetention.mockResolvedValue({ visitorsDeleted: 2 });
     const response = await call("Bearer ok");
     expect(await response.json()).toMatchObject({
-      analytics: { eventsDeleted: 2 },
+      analytics: { visitorsDeleted: 2 },
     });
   });
 
@@ -145,5 +148,31 @@ describe("favourite-digest cron route", () => {
     runFavouriteDigest.mockRejectedValue(new Error("boom"));
     await expect(call("Bearer ok")).rejects.toThrow("boom");
     expect(runAnalyticsRetention).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports the Web Analytics import, and a failed one blocks nothing", async () => {
+    runFavouriteDigest.mockResolvedValue({ eligible: 1, sent: 1, failed: 0 });
+    importWebAnalytics.mockResolvedValue({ imported: 1 });
+    expect(await (await call("Bearer ok")).json()).toMatchObject({
+      sent: 1,
+      webAnalytics: { imported: 1 },
+    });
+    importWebAnalytics.mockRejectedValue(new Error("boom"));
+    const response = await call("Bearer ok");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      sent: 1,
+      webAnalytics: { error: "failed" },
+    });
+    expect(console.error).toHaveBeenCalledWith(
+      "[web-analytics] import failed",
+      expect.any(Error),
+    );
+  });
+
+  it("still runs the Web Analytics import when the digest fails", async () => {
+    runFavouriteDigest.mockRejectedValue(new Error("boom"));
+    await expect(call("Bearer ok")).rejects.toThrow("boom");
+    expect(importWebAnalytics).toHaveBeenCalledTimes(1);
   });
 });

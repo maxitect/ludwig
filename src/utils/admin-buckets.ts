@@ -1,0 +1,29 @@
+import type { AdminBucket } from "@/config/admin";
+import { addDays } from "@/utils/london-time";
+
+/** The first day of the day, ISO week (Monday) or month a `YYYY-MM-DD` date falls in. */
+export function bucketStart(day: string, bucket: AdminBucket) {
+  if (bucket === "day") return day;
+  if (bucket === "month") return `${day.slice(0, 8)}01`;
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  return addDays(day, -((weekday + 6) % 7));
+}
+
+function nextBucket(start: string, bucket: AdminBucket) {
+  if (bucket === "day") return addDays(start, 1);
+  if (bucket === "week") return addDays(start, 7);
+  const [year, month] = start.split("-").map(Number);
+  return month === 12
+    ? `${year + 1}-01-01`
+    : `${year}-${String(month + 1).padStart(2, "0")}-01`;
+}
+
+/** Every bucket start from the one containing `start` to the one containing `end`. */
+export function bucketStarts(start: string, end: string, bucket: AdminBucket) {
+  const last = bucketStart(end, bucket);
+  const starts: string[] = [];
+  for (let at = bucketStart(start, bucket); at <= last; at = nextBucket(at, bucket)) {
+    starts.push(at);
+  }
+  return starts;
+}

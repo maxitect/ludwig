@@ -3,9 +3,9 @@ import { createAccount, PASSWORD, uniqueEmail } from "./helpers/auth";
 
 test.skip(({ isMobile }) => !isMobile, "touch phones only");
 
-test("signs in with an existing account", async ({ page, request }) => {
+test("signs in with an existing account", async ({ page, request, baseURL }) => {
   const email = uniqueEmail("sign-in");
-  await createAccount(request, email);
+  await createAccount(request, baseURL!, email);
 
   // The default landing, the Desk, streams its whole 3D scene into the sign-in's response; Settings is light and protected.
   await page.goto("/sign-in?next=/settings");

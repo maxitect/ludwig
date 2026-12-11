@@ -21,12 +21,21 @@ export async function signUp(page: Page, email: string, name = "E2E Tester") {
 
 /**
  * Creates a verified account through the auth API, without a browser session or the page a sign-up lands on. Each call
- * comes from its own documentation-range address, so back-to-back runs don't share the API's sign-up rate limit.
+ * comes from its own documentation-range address, so back-to-back runs don't share the API's sign-up rate limit, and
+ * names the app as its origin, which the auth API requires of browser-like requests.
  */
-export async function createAccount(request: APIRequestContext, email: string, name = "E2E Tester") {
+export async function createAccount(
+  request: APIRequestContext,
+  baseURL: string,
+  email: string,
+  name = "E2E Tester",
+) {
   const response = await request.post("/api/auth/sign-up/email", {
     data: { name, email, password: PASSWORD },
-    headers: { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 254) + 1}` },
+    headers: {
+      origin: new URL(baseURL).origin,
+      "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 254) + 1}`,
+    },
   });
   expect(response.ok(), await response.text()).toBe(true);
 }

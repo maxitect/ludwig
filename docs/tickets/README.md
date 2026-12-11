@@ -345,6 +345,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
 | [T239](./done/T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | done |
 | [T260](./done/T260-room-12-one-screen-layout.md) | 3D spot the difference fits on one screen: one feedback line, Check and Reset by the title, pads under the left pane, folded notes, two-finger orbit on touch (**merge before 22 December**; art review) | — | | ✔ | done |
+| [T263](./T263-room-12-door-under-the-rail.md) | Room 12 in 3D: the door and its frame sit just under the wall's walnut band (**merge before 22 December**; three.js, art review) | — | | | todo |
 
 ## M13: Visibility
 
@@ -359,3 +360,5 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T255](./done/T255-own-analytics-with-consent.md) | Our own analytics in Postgres: anonymous play events for everyone, and with consent from a cookie banner, a visitor cookie that ties a visit's tag to what that visitor played | — | ✔ | ✔ | done |
 | [T261](./done/T261-previews-never-email-real-people.md) | Previews and local runs never email real people: a send guard outside production, a Production-only Resend key, crons off on previews (**high priority**) | — | | ✔ | done |
 | [T262](./done/T262-admin-analytics-dashboard.md) | Admin dashboard: a private `/admin` page that charts T255's analytics, open only to accounts in an `admins` table | T255 | ✔ | ✔ | done |
+| [T264](./T264-analytics-archive-and-full-dashboard.md) | Owner dashboard, second pass: Web Analytics history kept in Neon, longer ranges, and per-account and per-puzzle views | — | ✔ | ✔ | todo |
+| [T265](./T265-share-cards-everywhere.md) | Share cards that actually appear: let link-preview crawlers through, a homepage card, and a deterministic card for every puzzle (art review) | — | | ✔ | todo |

@@ -23,7 +23,8 @@ describe("Room 12's door", () => {
   });
 
   it("crosses no piece of the band", () => {
-    expect(band.some(({ min, max }) => min.x <= -2675 && max.z > 1800 && min.z < 900)).toBe(true);
+    const outline = frame.reduce((all, piece) => all.union(piece), new Box3());
+    expect(band.some(({ min, max }) => min.x <= outline.max.x && max.x >= outline.min.x && min.z <= outline.min.z && max.z >= outline.max.z)).toBe(true);
     for (const piece of frame) for (const run of band) expect(overlaps(piece, run)).toBe(false);
   });
 });

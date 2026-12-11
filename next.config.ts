@@ -4,6 +4,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   serverExternalPackages: ["@resvg/resvg-js"],
+  outputFileTracingIncludes: {
+    "/api/cron/*": ["src/app/\\(app\\)/snowed-in/opengraph-image.png"],
+  },
   partialPrefetching: false,
   cacheLife: {
     unpublished: { stale: 60, revalidate: 60, expire: 300 },

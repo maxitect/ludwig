@@ -38,7 +38,8 @@ const withFooter = (body: string) =>
 
 const stepsLeft = (step: number) => {
   const left = TRAIL_STEPS - step;
-  if (left === 0) return "That is the last one.";
+  if (left === 0) return "It is the last one, on the day of the Ludwig Christmas special.";
+  if (left === 1) return "One more to come, on the day of the Ludwig Christmas special.";
   return `${left} more to come, one a day, before the Ludwig Christmas special.`;
 };
 
@@ -71,7 +72,7 @@ export function trailPosts(airDate = currentAirDate()): TrailPost[] {
       marker: tonight,
       text: () =>
         withFooter(
-          `${tonight}: the Ludwig Christmas special. All ${TRAIL_STEPS} clues of The Snowed-In Case are open, so there is still time to name who did it before it starts.`,
+          `${tonight}: the Ludwig Christmas special. All seven clues of The Snowed-In Case are open, so there is still time to name who did it before it starts.`,
         ),
     },
   ];
@@ -112,7 +113,7 @@ export function trailOccasion(
 
 const handPostedLead: Record<TrailOccasion, string> = {
   opening: `The first clue of The Snowed-In Case is open today, and a new one opens each day until the Ludwig Christmas special. Each clue is a free puzzle, and the last one asks who did it, how and when.`,
-  airing: `The Ludwig Christmas special is on tonight at 9pm, and all ${TRAIL_STEPS} clues of The Snowed-In Case are open. Each clue is a free puzzle, and the last one asks who did it, how and when.`,
+  airing: `The Ludwig Christmas special is on tonight at 9pm, and all seven clues of The Snowed-In Case are open. Each clue is a free puzzle, and the last one asks who did it, how and when.`,
 };
 
 /**
@@ -147,7 +148,12 @@ export const HAND_POSTED_COMMUNITIES = [
         ? "Puzzle trail for the Christmas special"
         : "Puzzle trail before tonight's special",
   },
-] as const satisfies readonly { tag: GoTag }[];
+] as const satisfies readonly {
+  tag: GoTag;
+  name: string;
+  rule: string;
+  title: (occasion: TrailOccasion) => string;
+}[];
 
 /** Ready-to-paste text for each hand-posted community on the occasion, each with its own tagged link. */
 export function handPostedCopy(occasion: TrailOccasion) {

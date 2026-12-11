@@ -15,6 +15,90 @@ Vercel Web Analytics on Hobby answers by these dimensions only: page views and v
 
 Ids: Vercel team `team_711GDPInJ7HPDPbaBtUXNPZh`, project `prj_LjiTaW3OEqx9y01sCWPpXeBUM86I`; Neon project `bold-term-80947033`, default branch (production `main`).
 
+## Own events (T255)
+
+Hobby's Web Analytics answers 402 for custom events and UTM, so play events go to our own Postgres (`events`, `daily_event_counts`; SPEC §7.7). Events are recorded on production only. Raw `events` rows are kept 90 days; `daily_event_counts` keeps the rollup (by London day, kind, type, tag, country, consent and signed-in) for good. Read-only, on production `main` through the Neon MCP `run_sql`; never print a visitor id. Results go in `.private/`, never in this repository.
+
+An event carries a `visitor_id` only when the visitor accepted the cookie. A landing's tag (`utm_source`; a `/go/<tag>` link is source `<tag>`, medium `go`) can only be tied to later starts and solves through that id, so the two funnel queries cover consenting visitors only.
+
+### Which tag led to starts and solves?
+
+A visitor counts once per tag. Starts and solves are the visitor's own, after the landing.
+
+```sql
+with landings as (
+  select visitor_id, utm_source, min(occurred_at) as landed_at
+    from events
+   where kind_key = 'landing' and visitor_id is not null
+   group by 1, 2
+)
+select l.utm_source as tag,
+       count(*) as visitors,
+       count(*) filter (where exists (
+         select 1 from events e where e.visitor_id = l.visitor_id
+            and e.kind_key = 'puzzle_started' and e.occurred_at >= l.landed_at)) as started,
+       count(*) filter (where exists (
+         select 1 from events e where e.visitor_id = l.visitor_id
+            and e.kind_key = 'puzzle_solved' and e.occurred_at >= l.landed_at)) as solved
+  from landings l
+ group by 1
+ order by visitors desc;
+```
+
+### Which types do signed-out players start and finish?
+
+All signed-out events, consenting or not. Over 90 days use `daily_event_counts` (`where not signed_in`, `sum(events)` by `type_key` and `kind_key`) instead.
+
+```sql
+select p.type_key,
+       count(*) filter (where e.kind_key = 'puzzle_started') as starts,
+       count(*) filter (where e.kind_key = 'puzzle_solved') as solves
+  from events e
+  join puzzles p on p.id = e.puzzle_id
+ where not e.signed_in
+ group by 1
+ order by starts desc;
+```
+
+### What is the funnel from landing to start to solve per campaign?
+
+Consenting visitors only. A campaign is a source and a `utm_campaign` (empty when the link had none).
+
+```sql
+with landings as (
+  select visitor_id, utm_source, coalesce(utm_campaign, '') as campaign, min(occurred_at) as landed_at
+    from events
+   where kind_key = 'landing' and visitor_id is not null
+   group by 1, 2, 3
+)
+select l.utm_source, l.campaign,
+       count(*) as landings,
+       count(*) filter (where exists (
+         select 1 from events e where e.visitor_id = l.visitor_id
+            and e.kind_key = 'puzzle_started' and e.occurred_at >= l.landed_at)) as starts,
+       count(*) filter (where exists (
+         select 1 from events e where e.visitor_id = l.visitor_id
+            and e.kind_key = 'puzzle_solved' and e.occurred_at >= l.landed_at)) as solves
+  from landings l
+ group by 1, 2
+ order by landings desc;
+```
+
+### What is the consent rate?
+
+Someone who rejects leaves no identifier, so the rate is read from play events: the share that came from a visitor who had accepted. The records give accepts and withdrawals.
+
+```sql
+select sum(events) filter (where consented) * 1.0 / sum(events) as consented_share
+  from daily_event_counts
+ where kind_key in ('puzzle_started', 'puzzle_solved')
+   and day >= current_date - 30;
+
+select decision, count(*) from consent_records group by 1;
+```
+
+Retention and erasure are in SPEC §7.7. Forget me deletes a visitor's events and consent records; withdrawing keeps the `granted` and `withdrawn` records for 13 months as proof.
+
 ## The Snowed-In Case
 
 ### Page views

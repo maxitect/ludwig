@@ -126,19 +126,21 @@ function Pad({ kind, label, onStep }: { kind: "move" | "turn"; label: string; on
 /** Every camera move as a button, beside "Back to the whole room". */
 export function CameraButtons({ onStep, onBack }: { onStep(step: CameraStep): void; onBack(): void }) {
   return (
-    <div role="group" aria-label="Camera" data-camera-buttons="" className="flex flex-wrap items-end gap-x-5 gap-y-3">
+    <div role="group" aria-label="Camera" data-camera-buttons="" className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <Pad kind="move" label="Move" onStep={onStep} />
       <Pad kind="turn" label="Turn" onStep={onStep} />
-      <div className="flex flex-col items-center gap-1.5">
-        <Label>Zoom</Label>
-        <div className="flex flex-col gap-1">
-          <StepButton step="zoom-in" onStep={onStep} />
-          <StepButton step="zoom-out" onStep={onStep} />
+      <div className="flex items-end gap-x-6 gap-y-4">
+        <div className="flex flex-col items-center gap-1.5">
+          <Label>Zoom</Label>
+          <div className="flex gap-1">
+            <StepButton step="zoom-in" onStep={onStep} />
+            <StepButton step="zoom-out" onStep={onStep} />
+          </div>
         </div>
+        <Button variant="secondary" size="sm" onClick={onBack} className="mb-1 shrink-0 touch:mb-0">
+          Back to the whole room
+        </Button>
       </div>
-      <Button variant="secondary" size="sm" onClick={onBack} className="shrink-0">
-        Back to the whole room
-      </Button>
     </div>
   );
 }

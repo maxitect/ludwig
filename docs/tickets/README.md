@@ -344,6 +344,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T259](./done/T259-scene-difference-controls-hint.md) | 3D spot the difference shows how its controls work, with on-screen buttons and keys for every camera move, and the teaser's Exhibit A becomes the 3D room (aim before 22 December; art review) | — | | | done |
 | [T238](./done/T238-desk-christmas-dressing.md) | Christmas on the Desk: holly by the nameplate and crossword-wrapped parcels, 1 December to 6 January (**merge by 10 December**; three.js) | T233 | | | done |
 | [T239](./done/T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | done |
+| [T260](./T260-room-12-one-screen-layout.md) | 3D spot the difference fits on one screen: one feedback line, Check and Reset by the title, pads under the left pane, folded notes, two-finger orbit on touch (**merge before 22 December**; art review) | — | | | todo |
 
 ## M13: Visibility
 

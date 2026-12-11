@@ -108,6 +108,12 @@ Rules:
 - **Vercel changes:** reads are always fine. Changing project settings, env vars, protection or domains needs the user's approval, except that the orchestrator may add a missing per-environment secret generated with `openssl rand` and piped straight in, without printing it.
 - **Secrets:** never print secret values, never decrypt env vars, and never copy credentials into the repo.
 
+**Cron routes and email on previews (T261):**
+
+- A preview's Neon branch is a copy of production, so it holds real subscribers. `sendEmail` only sends to `CONTACT_EMAIL` and reserved domains outside production, and logs every other recipient by domain only. `/api/cron/*` returns `{ "skipped": "preview" }` on a preview unless `CRON_ON_PREVIEW=1` is set.
+- Never call a cron route on a preview, and never shift `TRAIL_AIR_DATE` on one, until you have emptied its branch of real subscriber rows and checked its env: `RESEND_API_KEY` should not be in Preview, and `CRON_ON_PREVIEW=1` is needed for the run.
+- To dry-run a cron safely (T253's AC5 method): delete real rows from the preview branch's `trail_reminders` and from `user` (Neon MCP `run_sql` with `branch_id`), insert one fake subscriber at a real-looking domain, set the branch-scoped `CRON_ON_PREVIEW=1` (and `TRAIL_AIR_DATE` if the trail needs it), redeploy, call the route with `vercel curl`, and read `get_runtime_logs` for `[email] skipped outside production: to=*@<domain>`. Remove the branch vars afterwards. Each env change needs the user's approval.
+
 **Test users:**
 
 - Create them through the Better Auth sign-up endpoint, using `<id>-<n>@test.local` emails and password `correct-horse-battery`.

@@ -111,8 +111,13 @@ Rules:
 **Cron routes and email on previews (T261):**
 
 - A preview's Neon branch is a copy of production, so it holds real subscribers. `sendEmail` only sends to `CONTACT_EMAIL` and reserved domains outside production, and logs every other recipient by domain only. `/api/cron/*` returns `{ "skipped": "preview" }` on a preview unless `CRON_ON_PREVIEW=1` is set.
-- Never call a cron route on a preview, and never shift `TRAIL_AIR_DATE` on one, until you have emptied its branch of real subscriber rows and checked its env: `RESEND_API_KEY` should not be in Preview, and `CRON_ON_PREVIEW=1` is needed for the run.
-- To dry-run a cron safely (T253's AC5 method): delete real rows from the preview branch's `trail_reminders` and from `user` (Neon MCP `run_sql` with `branch_id`), insert one fake subscriber at a real-looking domain, set the branch-scoped `CRON_ON_PREVIEW=1` (and `TRAIL_AIR_DATE` if the trail needs it), redeploy, call the route with `vercel curl`, and read `get_runtime_logs` for `[email] skipped outside production: to=*@<domain>`. Remove the branch vars afterwards. Each env change needs the user's approval.
+- **Dry-run a cron locally by default (T253's AC5 method).** It needs no Vercel change and touches no real data. Against your own `ludwig_<id>` database, after `pnpm build`:
+  1. Add one confirmed fake subscriber: `psql "$DATABASE_URL" -c "INSERT INTO trail_reminders (email, confirmed_at) VALUES ('fake-subscriber@example.com', now());"`.
+  2. Start the server as a preview, with a made-up key so nothing could be delivered: `VERCEL_ENV=preview CRON_ON_PREVIEW=1 RESEND_API_KEY=re_fake CRON_SECRET=local-cron-secret TRAIL_AIR_DATE=<6 days from today> pnpm start --port <port>`.
+  3. Call it: `curl -H "Authorization: Bearer local-cron-secret" http://localhost:<port>/api/cron/favourite-digest`, and read the server output for `[email] skipped outside production: to=*@example.com`.
+  4. Stop the server and delete the row.
+- **On a preview, only with the user's approval for that run.** Otherwise never call a cron route on a preview and never set `TRAIL_AIR_DATE` on one. First confirm that `vercel env ls preview --project ludwig` lists no `RESEND_API_KEY` and that the deployment was built after it went. Then set the branch-scoped `CRON_ON_PREVIEW=1`, `TRAIL_AIR_DATE` and a throwaway `CRON_SECRET` (the stored one can't be read), redeploy, call the route with `vercel curl`, read `get_runtime_logs`, and remove the three variables.
+- **Never delete subscriber or user rows to prepare a run.** Neon's `run_sql` falls back to the default branch, production, when `branch_id` is missing, so a slip would delete real accounts. `branch_id` takes a `br-…` id, not a name: look it up with `neonctl branches list --project-id bold-term-80947033`, check it is the `preview/…` branch, and pass it on every call. Without the key nothing can be sent, whatever rows the branch holds.
 
 **Test users:**
 

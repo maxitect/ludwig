@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { type ComponentProps, useState } from "react";
+import { useState } from "react";
 import { useOpenRequested } from "@/components/after-hydration";
+import type { bulletHoleLink } from "@/components/brand";
 import {
   Sheet,
   SheetContent,
@@ -17,10 +18,10 @@ import { MenuButton } from "./menu-button";
 
 export type MobileNavProps = {
   links: readonly NavLink[];
-  collectionTransitionTypes?: ComponentProps<typeof Link>["transitionTypes"];
+  collectionLink?: typeof bulletHoleLink;
 };
 
-export function MobileNavSheet({ links, collectionTransitionTypes }: MobileNavProps) {
+export function MobileNavSheet({ links, collectionLink }: MobileNavProps) {
   const [open, setOpen] = useState(useOpenRequested());
 
   return (
@@ -44,9 +45,7 @@ export function MobileNavSheet({ links, collectionTransitionTypes }: MobileNavPr
               key={href}
               prefetch={false}
               href={href}
-              transitionTypes={
-                href === "/puzzles" ? collectionTransitionTypes : undefined
-              }
+              {...(href === "/puzzles" ? collectionLink : undefined)}
               onClick={() => setOpen(false)}
               className="px-4 py-3 font-display text-lg font-semibold tracking-[0.04em] uppercase hover:bg-foreground hover:text-background focus-visible:outline-3 focus-visible:outline-solid focus-visible:-outline-offset-3 focus-visible:outline-ring"
             >

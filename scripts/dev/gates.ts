@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
-import { openSync, rmSync, writeFileSync } from "node:fs";
+import { openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { parseEnv } from "node:util";
 import {
   currentBranch,
   fail,
@@ -85,6 +86,13 @@ function e2e(): Result {
   try {
     const seeded = sh("pnpm db:seed");
     if (!seeded.ok) return seeded;
+    // Every sign-in from localhost shares one rate-limit bucket (5 per 15 min) that outlives a run.
+    const { DATABASE_URL = "" } = parseEnv(readFileSync(path.join(root, ".env.local"), "utf8"));
+    if (!URL.canParse(DATABASE_URL) || new URL(DATABASE_URL).hostname !== "localhost") {
+      return fail(".env.local: DATABASE_URL must point at the local Postgres before the gates clear its rate limits");
+    }
+    const cleared = sh(`psql "${DATABASE_URL}" -qc "delete from rate_limit"`);
+    if (!cleared.ok) return cleared;
     const url = `http://localhost:${devPort}`;
     if (!waitForServer(url, 90)) return fail(`the app did not start on ${url} (see ${serverLog})`);
     const run = sh(

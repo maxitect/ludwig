@@ -17,7 +17,7 @@ Ids: Vercel team `team_711GDPInJ7HPDPbaBtUXNPZh`, project `prj_LjiTaW3OEqx9y01sC
 
 ## Own events (T255)
 
-Hobby's Web Analytics answers 402 for custom events and UTM, so play events go to our own Postgres (`events`, `daily_event_counts`; SPEC §7.7). Events are recorded on production only. Raw `events` rows are kept 90 days; `daily_event_counts` keeps the rollup (by London day, kind, type, tag, country, consent and signed-in) for good. Read-only, on production `main` through the Neon MCP `run_sql`; never print a visitor id. Results go in `.private/`, never in this repository.
+Hobby's Web Analytics answers 402 for custom events and UTM, so play events go to our own Postgres (`events`, `daily_event_counts`; SPEC §7.7). Events are recorded on production only. Raw `events` rows are kept 90 days; `daily_event_counts` keeps the rollup (by London day, kind, type, tag, country, consent and signed-in) for good. The 08:00 cron rolls up each complete London day; until it has run, yesterday is only in `events`. So take a day from `daily_event_counts` when it has rows there and from `events` otherwise (today always), never from both. Read-only, on production `main` through the Neon MCP `run_sql`; never print a visitor id. Results go in `.private/`, never in this repository.
 
 An event carries a `visitor_id` only when the visitor accepted the cookie. A landing's tag (`utm_source`; a `/go/<tag>` link is source `<tag>`, medium `go`) can only be tied to later starts and solves through that id, so the two funnel queries cover consenting visitors only.
 

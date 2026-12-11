@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { LaunchOriginTracker } from "@/components/shell/launch-origin-tracker";
 import { InitScript } from "@/components/shell/init-script";
 import { ServiceWorkerRegistration } from "@/components/shell/service-worker-registration";
+import { fanSiteDescription, SITE_URL } from "@/config/site";
 import { themeColors } from "@/config/theme-colors";
 import { env } from "@/env";
 import { caseOpenInitScript } from "@/utils/case-file-open";
@@ -32,9 +33,14 @@ const splashImages = [
 );
 
 export const metadata: Metadata = {
-  title: "Ludwig.",
-  description:
-    "A fan-made puzzle site in the style of the BBC One drama Ludwig: reverse chess, gear puzzles, ciphers, crosswords and more.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Ludwig.", template: "%s | Ludwig." },
+  description: fanSiteDescription(
+    "Reverse Chess, the Gear Puzzle, crosswords, ciphers and logic puzzles in the style of the BBC One drama Ludwig.",
+  ),
+  openGraph: { siteName: "Ludwig.", type: "website", locale: "en_GB" },
+  twitter: { card: "summary_large_image" },
+  verification: { google: env.GOOGLE_SITE_VERIFICATION },
   appleWebApp: { capable: true, title: "Ludwig.", startupImage: splashImages },
 };
 

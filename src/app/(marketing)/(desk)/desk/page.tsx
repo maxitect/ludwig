@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Walker } from "@/components/brand";
 import { Desk } from "../../_components/desk";
+
+/** Signed in, `/` is rewritten here, so the Desk is the landing's URL. */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /**
  * The signed-in Desk streams, and streamed content stays hidden without JavaScript, so the fallback says so. The page

@@ -7,7 +7,7 @@ import { SettingsForm } from "@/components/settings/settings-form";
 import { getCurrentUser, getUserSettings } from "@/lib/data/user";
 
 export const metadata: Metadata = {
-  title: "Settings | Ludwig.",
+  title: "Settings",
   description: "Your display name, theme, chess notation and motion.",
 };
 

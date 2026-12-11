@@ -8,7 +8,7 @@ import { confirmReminder } from "@/lib/actions/trail-reminder";
 import { readTrailConfirmToken } from "@/lib/email/trail-confirm";
 
 export const metadata: Metadata = {
-  title: "Confirm your reminder | Ludwig.",
+  title: "Confirm your reminder",
   robots: { index: false },
 };
 

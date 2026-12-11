@@ -7,7 +7,6 @@ import { env } from "@/env";
 import { GoForward } from "./go-forward";
 
 export const metadata: Metadata = {
-  title: "Ludwig.",
   robots: { index: false },
 };
 

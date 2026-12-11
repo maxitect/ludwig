@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Credit, Walker } from "@/components/brand";
@@ -20,8 +21,11 @@ type CatalogueType = Awaited<
 >[number]["types"][number];
 
 export const metadata: Metadata = {
-  title: "The Collection | Ludwig.",
-  description: "Every puzzle type in the pocket collection, by category.",
+  title: "The Collection",
+  description: fanSiteDescription(
+    "The Collection: Reverse Chess, gear puzzles, crosswords, sudoku, ciphers and logic puzzles, by category.",
+  ),
+  alternates: { canonical: "/puzzles" },
 };
 
 export default async function PuzzlesPage() {

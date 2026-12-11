@@ -10,6 +10,12 @@ const MIN_EDGE_RADIUS = 0.92;
 
 const ROOT_HIDERS = new Set(["::view-transition", "::view-transition-group(root)"]);
 
+/** Spread on a `Link` to start the bullet-hole transition; the attribute marks the clicks worth measuring. */
+export const bulletHoleLink = {
+  transitionTypes: [BULLET_HOLE_TYPE],
+  "data-bullet-hole": true,
+};
+
 const onlyForBulletHole = {
   [BULLET_HOLE_TYPE]: "bullet-hole-page",
   default: "none",
@@ -32,23 +38,24 @@ function revealRootSnapshot(_: unknown, types: string[]) {
 }
 
 /**
- * Put one in each layout that a bullet-hole navigation leaves or enters. Links with
- * `transitionTypes={["bullet-hole"]}` make React start a view transition for it; the
- * tear itself animates the root snapshot (see bullet-hole.css), so this stays empty. It also
- * records the click point and the radius that clears the farthest corner as --vt-x/--vt-y/--vt-r,
- * and holds the header still (--vt-header) only when it is in its resting place on screen, as on the new page.
+ * Put one in each layout that a bullet-hole navigation leaves or enters. Links spread with
+ * `bulletHoleLink` make React start a view transition for it; the tear itself animates the
+ * root snapshot (see bullet-hole.css), so this stays empty. It also records the point of a
+ * click on such a link (other clicks are left alone, so they force no layout) and the radius
+ * that clears the farthest corner as --vt-x/--vt-y/--vt-r, and holds the header still (--vt-header) only when it is in its resting place on screen, as on the new page.
  */
 export function BulletHoleTransition() {
   useEffect(() => {
     const rememberOrigin = (event: MouseEvent) => {
-      const root = document.documentElement.style;
-      const box =
+      const link =
         event.target instanceof Element
-          ? event.target.getBoundingClientRect()
+          ? event.target.closest("[data-bullet-hole]")
           : null;
-      const keyboard = event.detail === 0 && box;
-      const x = keyboard ? box.left + box.width / 2 : event.clientX;
-      const y = keyboard ? box.top + box.height / 2 : event.clientY;
+      if (!link) return;
+      const root = document.documentElement.style;
+      const box = event.detail === 0 ? link.getBoundingClientRect() : null;
+      const x = box ? box.left + box.width / 2 : event.clientX;
+      const y = box ? box.top + box.height / 2 : event.clientY;
       const farthest = Math.hypot(
         Math.max(x, innerWidth - x),
         Math.max(y, innerHeight - y),

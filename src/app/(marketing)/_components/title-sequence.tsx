@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Credit, Raking, Walker, Wordmark } from "@/components/brand";
+import { bulletHoleLink, Credit, Raking, Walker, Wordmark } from "@/components/brand";
 import { TrailCard } from "@/components/trail/trail-card";
 import { Button } from "@/components/ui/button";
 import { PieceGlyph } from "@/puzzles/_shared/chess-board/pieces";
@@ -159,7 +159,7 @@ export function TitleSequence({ as: Root = "main" }: { as?: "main" | "div" }) {
               of the BBC One drama Ludwig.
             </p>
             <Button asChild size="lg">
-              <Link href="/puzzles" transitionTypes={["bullet-hole"]}>Enter the Collection</Link>
+              <Link href="/puzzles" {...bulletHoleLink}>Enter the Collection</Link>
             </Button>
           </div>
           <Walker
@@ -186,7 +186,7 @@ export function TitleSequence({ as: Root = "main" }: { as?: "main" | "div" }) {
         <div className="seq-closing-copy">
           <Credit level={2} top="Take a seat" bottom="Begin" />
           <Button asChild size="lg">
-            <Link href="/puzzles" transitionTypes={["bullet-hole"]}>Open the Collection</Link>
+            <Link href="/puzzles" {...bulletHoleLink}>Open the Collection</Link>
           </Button>
         </div>
       </section>

@@ -8,6 +8,7 @@ import {
   type Pose,
   cameraSteps,
   clampCamera,
+  classifyTwoFingers,
   dollyToward,
   easeCamera,
   frameRegion,
@@ -226,3 +227,32 @@ describe("the camera buttons and their keys", () => {
   });
 });
 
+describe("two fingers on a pane", () => {
+  type Trace = [from: [number, number, number, number], to: [number, number, number, number]];
+  const classify = ([from, to]: Trace) => {
+    const pair = ([ax, ay, bx, by]: Trace[0]) => [{ x: ax, y: ay }, { x: bx, y: by }] as const;
+    return classifyTwoFingers(pair(from), pair(to));
+  };
+
+  it.each<[string, Trace]>([
+    ["across", [[100, 100, 160, 100], [140, 100, 200, 100]]],
+    ["up", [[100, 100, 160, 110], [100, 60, 160, 72]]],
+    ["across, the fingers drifting a little apart", [[100, 100, 160, 100], [138, 100, 206, 102]]],
+    ["along the line between the fingers, one leading", [[100, 100, 100, 160], [100, 130, 100, 200]]],
+  ])("turns on a swipe of both %s", (_, trace) => {
+    expect(classify(trace)).toBe("orbit");
+  });
+
+  it.each<[string, Trace]>([
+    ["spread", [[100, 100, 160, 100], [80, 100, 180, 100]]],
+    ["squeeze", [[60, 100, 200, 100], [100, 100, 160, 100]]],
+    ["spread with one finger held still", [[100, 100, 160, 100], [100, 100, 190, 100]]],
+    ["squeeze that slides a little", [[60, 100, 200, 100], [100, 108, 170, 108]]],
+  ])("zooms on a %s", (_, trace) => {
+    expect(classify(trace)).toBe("zoom");
+  });
+
+  it("waits until the fingers have shown what they are doing", () => {
+    expect(classify([[100, 100, 160, 100], [104, 102, 165, 101]])).toBeNull();
+  });
+});

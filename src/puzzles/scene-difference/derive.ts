@@ -242,6 +242,29 @@ export function orbitBy(camera: Camera, dx: number, dy: number): Camera {
   return { ...camera, yaw: camera.yaw - dx * 60, pitch: camera.pitch + dy * 40 };
 }
 
+/** Two fingers that have slid or spread by less than this many pixels have not yet shown what they are doing. */
+const TWO_FINGER_SLOP = 12;
+type Point = { x: number; y: number };
+type Fingers = readonly [Point, Point];
+
+/** Two fingers' middle and the distance between them. */
+export function grip([a, b]: Fingers) {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
+}
+
+/**
+ * What two fingers are doing, from where they went down to where they are: a pinch (the distance between them has
+ * changed by more than their middle has moved) zooms, a swipe of both together orbits; null until it shows.
+ */
+export function classifyTwoFingers(start: Fingers, now: Fingers): "zoom" | "orbit" | null {
+  const from = grip(start);
+  const to = grip(now);
+  const spread = Math.abs(to.spread - from.spread);
+  const slide = Math.hypot(to.x - from.x, to.y - from.y);
+  if (Math.max(spread, slide) < TWO_FINGER_SLOP) return null;
+  return spread > slide ? "zoom" : "orbit";
+}
+
 /** The camera eased between two others (cubic in and out), for a fly that each frame sends through `clampCamera`. */
 export function easeCamera(from: Camera, to: Camera, u: number) {
   const e = u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;

@@ -30,22 +30,36 @@ const credit = { textTransform: "uppercase", letterSpacing: "0.04em" } as const;
 function marks(seed: string) {
   const next = mulberry32(hashSeed(seed));
   const between = (low: number, high: number) => low + next() * (high - low);
-  const points = Array.from({ length: 9 }, (_, i) => {
-    const angle = (i / 9) * Math.PI * 2;
-    return [150 + Math.cos(angle) * between(118, 138), 100 + Math.sin(angle) * between(70, 86)] as const;
-  });
-  const mid = (i: number) => {
-    const [ax, ay] = points[i % 9];
-    const [bx, by] = points[(i + 1) % 9];
-    return `${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2).toFixed(1)}`;
+  const xy = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  const ring = (width: number, height: number) => {
+    const start = between(0, Math.PI * 2);
+    const points = Array.from({ length: 12 }, (_, i) => {
+      const angle = start + (i / 10.6) * Math.PI * 2;
+      const wobble = between(0.9, 1);
+      return [width / 2 + Math.cos(angle) * (width / 2 - 4) * wobble, height / 2 + Math.sin(angle) * (height / 2 - 4) * wobble];
+    });
+    const mids = points.slice(1).map(([x, y], i) => xy((points[i][0] + x) / 2, (points[i][1] + y) / 2));
+    return `M${xy(...(points[0] as [number, number]))} ${mids.map((mid, i) => `Q${xy(points[i][0], points[i][1])} ${mid}`).join(" ")}`;
   };
-  const ring = `M${mid(8)} ${points.map(([x, y], i) => `Q${x.toFixed(1)} ${y.toFixed(1)} ${mid(i)}`).join(" ")} Z`;
+  const shard = (radius: number, count: number, rough: number) =>
+    Array.from({ length: count }, (_, i) => {
+      const angle = (i / count) * Math.PI * 2;
+      const r = radius * between(1 - rough, 1 + rough);
+      return xy(Math.cos(angle) * r, Math.sin(angle) * r);
+    }).join(" ");
+  const cracks = Array.from({ length: 4 }, (_, i) => {
+    const angle = ((i + between(0.1, 0.9)) / 4) * Math.PI * 2;
+    const length = between(19, 23);
+    return { from: xy(Math.cos(angle) * 9, Math.sin(angle) * 9), to: xy(Math.cos(angle) * length, Math.sin(angle) * length) };
+  });
   const teeth = Array.from({ length: 41 }, (_, i) => `${i * 30} ${i % 2 ? between(2, 8).toFixed(1) : 0}`);
+  const splatLow = next() < 0.5;
+  const holeLow = next() < 0.5;
   return {
     tilt: between(-3.5, 3.5),
-    splat: { size: between(150, 210), x: between(-40, 120), y: between(-50, 30), turn: between(0, 360) },
-    hole: { x: between(24, 72), y: between(24, 60), size: between(26, 38) },
-    ring,
+    splat: { size: between(170, 230), right: between(-50, 60), top: splatLow ? between(400, 460) : between(-60, 10), turn: between(0, 360) },
+    hole: { x: between(70, 400), y: holeLow ? between(480, 500) : between(16, 44), size: between(84, 100), turn: between(0, 360), rim: shard(15, 14, 0.12), core: shard(10, 11, 0.1), cracks },
+    ring: { pips: ring(176, 66), wordmark: ring(214, 98), turn: between(-7, 7) },
     teeth,
   };
 }
@@ -71,7 +85,8 @@ function Difficulty({ level }: { level: number }) {
 
 /**
  * The link-preview card for a type or a puzzle: its name in the credits pattern beside the puzzle's unsolved starting state on a
- * tilted sheet, with a red splat, a pencilled ring and a bullet hole placed by the seed, or the wordmark when there is no preview to draw.
+ * tilted sheet, or the wordmark when there is no preview to draw. The seed places a red splat behind the sheet, a bullet hole through
+ * the card's own paper clear of the type and the sheet, and a red-pencil ring around the difficulty (or the wordmark).
  */
 export function PuzzleCard({
   category,
@@ -101,7 +116,7 @@ export function PuzzleCard({
         overflow: "hidden",
       }}
     >
-      <div style={{ position: "absolute", right: splat.x - 40, top: splat.y, display: "flex", transform: `rotate(${splat.turn}deg)` }}>
+      <div style={{ position: "absolute", right: splat.right, top: splat.top, display: "flex", transform: `rotate(${splat.turn}deg)` }}>
         <InkSplat width={splat.size} height={splat.size} style={{ color: red }} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", width: 500, marginLeft: 48 }}>
@@ -121,13 +136,22 @@ export function PuzzleCard({
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 20,
+            gap: 44,
             marginTop: 32,
             paddingTop: 20,
             borderTop: `2px solid ${ink}`,
           }}
         >
-          {difficulty ? <Difficulty level={difficulty} /> : <Wordmark width={150} />}
+          <div style={{ display: "flex", position: "relative" }}>
+            {difficulty ? <Difficulty level={difficulty} /> : <Wordmark width={150} />}
+            <svg
+              width={difficulty ? 176 : 214}
+              height={difficulty ? 66 : 98}
+              style={{ position: "absolute", left: -32, top: difficulty ? -25 : -23, transform: `rotate(${ring.turn}deg)` }}
+            >
+              <path d={difficulty ? ring.pips : ring.wordmark} fill="none" stroke={red} strokeWidth={4} strokeLinecap="round" />
+            </svg>
+          </div>
           <div style={{ ...credit, fontSize: 22, fontWeight: 300 }}>Unofficial fan site</div>
         </div>
       </div>
@@ -147,24 +171,24 @@ export function PuzzleCard({
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain elements, not next/image */}
           <img src={preview} alt="" width={PREVIEW.width} height={PREVIEW.height} />
-          <svg width={300} height={200} viewBox="0 0 300 200" style={{ position: "absolute", right: -56, bottom: -48 }}>
-            <path d={ring} fill="none" stroke={red} strokeWidth={6} strokeLinejoin="round" />
-          </svg>
-          <svg
-            width={hole.size * 2}
-            height={hole.size * 2}
-            viewBox="-20 -20 40 40"
-            style={{ position: "absolute", left: hole.x - 40, top: hole.y - 30 }}
-          >
-            <polygon points="0,-17 6,-9 15,-10 11,-2 18,5 8,7 5,16 -2,9 -11,14 -9,5 -17,1 -8,-3 -9,-13" fill={ink} />
-            <circle r={5} fill={paper} />
-          </svg>
         </div>
       ) : (
         <div style={{ display: "flex", marginLeft: "auto", marginRight: 64 }}>
           <Wordmark width={480} />
         </div>
       )}
+      <svg
+        width={hole.size}
+        height={hole.size}
+        viewBox="-24 -24 48 48"
+        style={{ position: "absolute", left: hole.x, top: hole.y, transform: `rotate(${hole.turn}deg)` }}
+      >
+        <polygon points={hole.rim} fill={themeColors["paper-deep"]} />
+        {hole.cracks.map(({ from, to }) => (
+          <path key={to} d={`M${from} L${to}`} stroke={themeColors["ink-soft"]} strokeWidth={1.2} strokeLinecap="round" />
+        ))}
+        <polygon points={hole.core} fill={ink} />
+      </svg>
       <svg width={1200} height={14} viewBox="0 0 1200 14" style={{ position: "absolute", left: 0, bottom: 0 }}>
         <polygon points={`0 14 ${teeth.join(" ")} 1200 14`} fill={ink} />
       </svg>

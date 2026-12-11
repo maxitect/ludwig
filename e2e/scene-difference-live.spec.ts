@@ -444,10 +444,10 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       await expect(page.getByRole("group", { name: "Camera" }).getByRole("button", { name, exact: true })).toBeVisible();
     }
     for (const theme of ["paper", "ink"] as const) {
-      await page.evaluate((value) => {
-        localStorage.setItem("theme", value);
-        document.documentElement.setAttribute("data-theme", value);
-      }, theme);
+      await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+      await page.reload();
+      await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       expect(violations.filter(({ impact }) => impact === "serious" || impact === "critical").map(({ id }) => id)).toEqual([]);
     }

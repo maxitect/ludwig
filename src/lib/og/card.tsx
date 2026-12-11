@@ -125,13 +125,19 @@ export function TypeCard({
 /** The preview's box on the type card, 4:3 like the shelf thumbnails. */
 export const PREVIEW = { width: 520, height: 390 };
 
-export async function ogImage(card: ReactElement) {
+/** The card as PNG bytes, which a `use cache` function can keep, so the image route prerenders. */
+export async function ogPng(card: ReactElement) {
   const [light, bold] = await Promise.all([font("josefin-sans-300.ttf"), font("josefin-sans-700.ttf")]);
-  return new ImageResponse(card, {
+  const image = new ImageResponse(card, {
     ...ogSize,
     fonts: [
       { name: "Josefin Sans", data: light, weight: 300, style: "normal" },
       { name: "Josefin Sans", data: bold, weight: 700, style: "normal" },
     ],
   });
+  return new Uint8Array(await image.arrayBuffer());
+}
+
+export function pngResponse(png: Uint8Array<ArrayBuffer>) {
+  return new Response(png, { headers: { "Content-Type": ogContentType } });
 }

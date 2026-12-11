@@ -1,6 +1,17 @@
 # Analytics
 
-Custom events and UTM reporting are not available (T177, blocked on the Hobby plan). The measures are page views by route from Vercel Web Analytics and counts from our own database. Everything here is read-only. Production's bot protection challenges a plain `curl`, so use the Vercel MCP and Neon MCP, never `curl`.
+## What the Hobby plan gives us
+
+Vercel Web Analytics on Hobby answers by these dimensions only: page views and visitors by path (`requestPath`), referrer hostname, country, device, OS, browser and route. It keeps 31 days of history, hence the local archive below, and counts up to 50K events a month. UTM dimensions, the flags breakdown and custom events are not available: the API answers 402 for each (checked on 2026-12-09; T177 was dropped for the same reason). Links opened from chat apps and mail carry no referrer, so the one tag Hobby can count is a distinct landing path: the `/go/<tag>` links below. Beside page views, the measures are counts from our own database. Everything here is read-only. Production's bot protection challenges a plain `curl`, so use the Vercel MCP and Neon MCP, never `curl`.
+
+## Tagged links (`/go/<tag>`, T252)
+
+`/go/<tag>?to=<path>` records a page view of `/go/<tag>`, then sends the visitor on to `<path>`. The target must be a same-origin path (anything else lands on `/`). On production the page waits for the analytics script to send its view, up to 1.5 seconds, before it moves on.
+
+- **Tags** are the list in `src/config/go-tags.ts`: `share-daily` and `share-solve` (the solved footer's Share, for dailies and for every other puzzle), `bsky-trail`, `hn` and `reddit-puzzles`. An unknown tag is a 404. Each tag is a static page, so a tag never adds an ISR entry, and `?to=` is read in the browser, so it adds no cache variant.
+- **Tags are opaque slugs.** Never a person's name, an email address or an organisation: the list is in a public repository and a tag shows in the analytics.
+- **Make a tagged link:** add the tag to `GO_TAGS` (a deploy), then link to `https://ludwigpuzzles.com/go/<tag>?to=<url-encoded path>`, for example `/go/bsky-trail?to=%2Fsnowed-in`. In code, `goPath(tag, to)` builds it.
+- **Count each tag:** Vercel MCP `aggregate_pageviews` (production only) with `projectId`, `teamId`, `since` and `until`, `by: ["requestPath"]` and `filter: "startswith(requestPath, '/go/')"`. The local archive stores per-path rows, so tags are archived with no change (as long as a tag is in a day's top 100 paths): `select path, sum(pageviews) from daily_path where path like '/go/%' group by 1`.
 
 Ids: Vercel team `team_711GDPInJ7HPDPbaBtUXNPZh`, project `prj_LjiTaW3OEqx9y01sCWPpXeBUM86I`; Neon project `bold-term-80947033`, default branch (production `main`).
 

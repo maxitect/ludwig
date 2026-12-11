@@ -103,6 +103,21 @@ describe("consent", () => {
     ]);
   });
 
+  it("a later grant restarts the visitor's 13 months, as it restarts the cookie's", async () => {
+    const kept = await rolledBack(async (tx) => {
+      await setUp(tx);
+      const visitorId = crypto.randomUUID();
+      await tx.insert(visitors).values({
+        id: visitorId,
+        consentedAt: sql`now() - interval '13 months 1 day'`,
+      });
+      await grantConsent(visitorId, 2, tx);
+      await runAnalyticsRetention(tx);
+      return tx.select({ id: visitors.id }).from(visitors);
+    });
+    expect(kept).toHaveLength(1);
+  });
+
   it("forget deletes the visitor's events, records and row but not another visitor's", async () => {
     const result = await rolledBack(async (tx) => {
       const puzzleId = await setUp(tx);
@@ -135,7 +150,7 @@ describe("consent", () => {
 });
 
 describe("runAnalyticsRetention", () => {
-  it("rolls up yesterday, deletes 91-day-old events and 13-month-old visitors and records, and keeps the rest", async () => {
+  it("rolls up yesterday and the never-rolled day it is about to delete, deletes 91-day-old events and 13-month-old visitors and records, and keeps the rest", async () => {
     const result = await rolledBack(async (tx) => {
       const puzzleId = await setUp(tx);
       const [old, fresh] = [crypto.randomUUID(), crypto.randomUUID()];
@@ -206,8 +221,29 @@ describe("runAnalyticsRetention", () => {
     expect(result.records).toHaveLength(1);
     expect(result.rollup).toEqual([
       { kind: "puzzle_solved", typeKey: "fx", consented: false, events: 1 },
+      { kind: "puzzle_started", typeKey: "fx", consented: false, events: 1 },
       { kind: "puzzle_started", typeKey: "fx", consented: true, events: 2 },
     ]);
+  });
+
+  it("rolls up an earlier complete day a missed run left out, and never today", async () => {
+    const rollup = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      await tx.insert(events).values([
+        { ...base, kindKey: "puzzle_solved", puzzleId, occurredAt: daysAgo(3) },
+        { ...base, kindKey: "puzzle_solved", puzzleId, occurredAt: sql`now()` },
+      ]);
+      await runAnalyticsRetention(tx);
+      return tx
+        .select({
+          day: dailyEventCounts.day,
+          today: sql<boolean>`${dailyEventCounts.day} = (now() at time zone 'Europe/London')::date`,
+          events: dailyEventCounts.events,
+        })
+        .from(dailyEventCounts);
+    });
+    expect(rollup).toHaveLength(1);
+    expect(rollup[0]).toMatchObject({ today: false, events: 1 });
   });
 
   it("is safe to run twice", async () => {

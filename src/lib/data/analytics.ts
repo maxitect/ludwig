@@ -74,15 +74,21 @@ export async function recordEvent(event: NewEvent, client: Client = db) {
   return true;
 }
 
+/** Adds the visitor, or restarts its 13 months when it accepts again (the cookie is set afresh too), and records the grant. */
 export async function grantConsent(
   visitorId: string,
   noticeVersion: number,
   client: Client = db,
 ) {
-  await client.insert(visitors).values({ id: visitorId }).onConflictDoNothing();
-  await client
-    .insert(consentRecords)
-    .values({ visitorId, noticeVersion, decision: "granted" });
+  await client.transaction(async (tx) => {
+    await tx
+      .insert(visitors)
+      .values({ id: visitorId })
+      .onConflictDoUpdate({ target: visitors.id, set: { consentedAt: sql`now()` } });
+    await tx
+      .insert(consentRecords)
+      .values({ visitorId, noticeVersion, decision: "granted" });
+  });
 }
 
 /** Stops identified events and deletes the visitor, which sets its events' `visitor_id` to null. The records stay as proof. */
@@ -91,27 +97,31 @@ export async function withdrawConsent(
   noticeVersion: number,
   client: Client = db,
 ) {
-  const [existing] = await client
-    .select({ id: visitors.id })
-    .from(visitors)
-    .where(eq(visitors.id, visitorId));
-  if (!existing) return;
-  await client
-    .insert(consentRecords)
-    .values({ visitorId, noticeVersion, decision: "withdrawn" });
-  await client.delete(visitors).where(eq(visitors.id, visitorId));
+  await client.transaction(async (tx) => {
+    const deleted = await tx
+      .delete(visitors)
+      .where(eq(visitors.id, visitorId))
+      .returning({ id: visitors.id });
+    if (deleted.length === 0) return;
+    await tx
+      .insert(consentRecords)
+      .values({ visitorId, noticeVersion, decision: "withdrawn" });
+  });
 }
 
 /** Erasure: the visitor's events, consent records and row, none of it kept. */
 export async function forgetVisitor(visitorId: string, client: Client = db) {
-  await client.delete(events).where(eq(events.visitorId, visitorId));
-  await client
-    .delete(consentRecords)
-    .where(eq(consentRecords.visitorId, visitorId));
-  await client.delete(visitors).where(eq(visitors.id, visitorId));
+  await client.transaction(async (tx) => {
+    await tx.delete(events).where(eq(events.visitorId, visitorId));
+    await tx
+      .delete(consentRecords)
+      .where(eq(consentRecords.visitorId, visitorId));
+    await tx.delete(visitors).where(eq(visitors.id, visitorId));
+  });
 }
 
-const londonYesterday = sql`((now() at time zone 'Europe/London')::date - 1)`;
+const londonToday = sql`(now() at time zone 'Europe/London')::date`;
+const londonYesterday = sql`(${londonToday} - 1)`;
 
 /** Replaces one London day's rollup with the raw rows of that day. Safe to run again. */
 export async function rollUpDay(
@@ -119,25 +129,39 @@ export async function rollUpDay(
   client: Client = db,
 ) {
   await client.transaction(async (tx) => {
-    await tx.delete(dailyEventCounts).where(eq(dailyEventCounts.day, sql`${day}`));
+    await tx.delete(dailyEventCounts).where(eq(dailyEventCounts.day, sql`${day}::date`));
     await tx.execute(sql`
       insert into daily_event_counts (day, kind_key, type_key, utm_source, country, consented, signed_in, events)
-      select (e.occurred_at at time zone 'Europe/London')::date, e.kind_key, p.type_key, e.utm_source,
+      select ${day}::date, e.kind_key, p.type_key, e.utm_source,
              e.country, e.visitor_id is not null, e.signed_in, count(*)::integer
         from events e
         left join puzzles p on p.id = e.puzzle_id
-       where (e.occurred_at at time zone 'Europe/London')::date = ${day}
+       where e.occurred_at >= (${day}::date::timestamp at time zone 'Europe/London')
+         and e.occurred_at < ((${day}::date + 1)::timestamp at time zone 'Europe/London')
        group by 1, 2, 3, 4, 5, 6, 7
     `);
   });
 }
 
+/** Complete London days that have raw events but no rollup, such as one a failed cron run left out. */
+async function unrolledDays(client: Client) {
+  const { rows } = await client.execute<{ day: string }>(sql`
+    select distinct (occurred_at at time zone 'Europe/London')::date::text as day
+      from events
+     where occurred_at < (${londonToday}::timestamp at time zone 'Europe/London')
+    except
+    select day::text from daily_event_counts
+  `);
+  return rows.map(({ day }) => day);
+}
+
 /**
- * The 08:00 cron's analytics work: roll up yesterday, then delete raw events after 90 days, visitors and
+ * The 08:00 cron's analytics work: roll up yesterday and any earlier day a missed run left out, then delete raw events after 90 days, visitors and
  * consent records after 13 months, and stale limiter rows. Deleting a visitor nulls its events' `visitor_id`.
  */
 export async function runAnalyticsRetention(client: Client = db) {
   await rollUpDay(londonYesterday, client);
+  for (const day of await unrolledDays(client)) await rollUpDay(day, client);
   const eventsDeleted = await client
     .delete(events)
     .where(

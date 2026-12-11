@@ -66,8 +66,8 @@ test.describe("cookie notice", () => {
     await openPuzzle(page, crossword);
     await expect(page.getByTestId("consent-banner")).toBeVisible();
     await rejectNotice(page);
-    const check = page.getByRole("button", { name: "Check" }).filter({ visible: true }).first();
-    await expect(check).toBeVisible();
+    const check = page.getByRole("button", { name: "Check", exact: true }).filter({ visible: true });
+    await expect(check).toBeEnabled();
     await check.click({ trial: true });
   });
 });

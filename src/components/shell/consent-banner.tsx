@@ -53,12 +53,14 @@ export function ConsentBanner() {
         </Link>
       </p>
       <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" onClick={() => choose(acceptCookies)}>
-          Accept
-        </Button>
-        <Button variant="secondary" onClick={() => choose(rejectCookies)}>
-          Reject
-        </Button>
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="secondary" onClick={() => choose(acceptCookies)}>
+            Accept
+          </Button>
+          <Button variant="secondary" onClick={() => choose(rejectCookies)}>
+            Reject
+          </Button>
+        </div>
         {!asking && (
           <>
             {visitor === "vid" && (

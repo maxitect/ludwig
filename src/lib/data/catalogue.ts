@@ -144,8 +144,10 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
     where: { typeKey, slug, RAW: isPublished },
     columns: { title: true, difficulty: true, volumePosition: true },
     with: {
+      daily: { columns: { date: true } },
+      gearDaily: { columns: { date: true } },
       type: {
-        columns: { name: true },
+        columns: { name: true, description: true },
         with: { category: { columns: { name: true } } },
       },
       volume: {
@@ -170,8 +172,10 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
     title: puzzle.title,
     difficulty: puzzle.difficulty,
     typeName: puzzle.type.name,
+    typeDescription: puzzle.type.description,
     categoryName: puzzle.type.category.name,
     volumeSlug: puzzle.volume?.slug ?? null,
+    dailyDate: puzzle.daily?.date ?? puzzle.gearDaily?.date ?? null,
     next:
       puzzle.volume?.puzzles.find(
         ({ volumePosition }) => (volumePosition ?? 0) > position,
@@ -218,4 +222,25 @@ export async function getTypeNames(): Promise<Record<string, string>> {
 export async function getTypeStaticParams() {
   const rows = await db.query.puzzleTypes.findMany({ columns: { key: true } });
   return rows.map(({ key }) => ({ type: key }));
+}
+
+/**
+ * Every type and every listed puzzle, for the sitemap: no hidden drawer puzzle, unreleased trail step or future
+ * daily. Revalidated at most once a day, so the sitemap adds no ISR write per request (SPEC §7.7).
+ */
+export async function getSitemapPuzzles() {
+  "use cache";
+  cacheLife("days");
+  cacheTag("puzzles");
+  return db.query.puzzleTypes.findMany({
+    columns: { key: true },
+    orderBy: { sort: "asc" },
+    with: {
+      puzzles: {
+        columns: { slug: true, publishedAt: true },
+        where: { RAW: isListed },
+        orderBy: { slug: "asc" },
+      },
+    },
+  });
 }

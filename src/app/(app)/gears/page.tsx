@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -20,9 +21,11 @@ import { DecorativeGears } from "./decorative-gears";
 import "./hub.css";
 
 export const metadata: Metadata = {
-  title: "The Gear Puzzle | Ludwig.",
-  description:
-    "Gears usually just rotate, but these rotate and move in and out. Find the killer.",
+  title: "The Gear Puzzle",
+  description: fanSiteDescription(
+    "The Gear Puzzle from series 2, episode 2: these gears rotate and move in and out. Find the killer gear.",
+  ),
+  alternates: { canonical: "/gears" },
 };
 
 type Catalogue = Awaited<ReturnType<typeof getGearsCatalogue>>;

@@ -14,6 +14,7 @@ import {
   type SolvedIds,
 } from "@/components/puzzle/solved-badge";
 import { cardCastClass } from "@/components/puzzle/puzzle-card";
+import { fanSiteDescription } from "@/config/site";
 import { cn } from "@/utils/cn";
 import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { FavouriteSlot } from "@/components/puzzle/favourite-slot";
@@ -50,8 +51,9 @@ export async function generateMetadata({
   const catalogue = await getTypeCatalogue((await params).type);
   if (!catalogue) return {};
   return {
-    title: `${catalogue.type.name} | Ludwig.`,
-    description: catalogue.type.description,
+    title: catalogue.type.name,
+    description: fanSiteDescription(`${catalogue.type.name}: ${catalogue.type.description}`),
+    alternates: { canonical: `/puzzles/${catalogue.type.key}` },
   };
 }
 

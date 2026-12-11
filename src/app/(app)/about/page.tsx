@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
 import { Credit, GridPaper } from "@/components/brand";
 import { Button } from "@/components/ui/button";
@@ -13,9 +14,11 @@ import {
 import { scenes } from "@/puzzles/spot-difference/scenes";
 
 export const metadata: Metadata = {
-  title: "About | Ludwig.",
-  description:
-    "Who made this fan site, why it exists, how to get in touch, and the credits.",
+  title: "About",
+  description: fanSiteDescription(
+    "About this puzzle site: who made it, why it exists, how to get in touch, and the credits.",
+  ),
+  alternates: { canonical: "/about" },
 };
 
 const link = "underline underline-offset-4";
@@ -90,6 +93,13 @@ export default function AboutPage() {
               </Link>
               : word, logic, spatial and cipher puzzles to keep you going
               between the two.
+            </li>
+            <li>
+              <Link href="/about/how-its-made" className={link}>
+                How it&apos;s made
+              </Link>
+              : how each puzzle here is checked for exactly one answer, and
+              where I check by hand.
             </li>
           </ul>
         </section>

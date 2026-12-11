@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type CanvasTexture, type Group, Quaternion, Vector3 } from "three";
 import { type ChristmasArt, DeskChristmas, EaselChristmas, useChristmasArt } from "@/components/desk/desk-scene/christmas";
-import { CalendarPad, Casebook, Nameplate, NAMEPLATE, OutTray, PileTab, TAB } from "@/components/desk/desk-scene/desk-props";
+import { CalendarPad, Nameplate, NAMEPLATE, OutTray, PileTab, TAB } from "@/components/desk/desk-scene/desk-props";
 import { SHEET } from "@/components/desk/desk-scene/model";
 import { drawLabel, drawNameplate, drawPlain, type Faces, readFaces } from "@/components/desk/desk-scene/sheet-art";
 import { DESK, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
 import { CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
 import { FrontalCanvas, type Shot } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
-import { Bishop, paperRamp, Pawn, Pencil, Scaled } from "@/components/three/props";
+import { Bishop, Book, paperRamp, Pawn, Pencil, Scaled } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { KeyLight, Room, useWood } from "@/components/three/room";
 import { Block } from "@/components/three/solid";
@@ -135,7 +135,19 @@ function DeskScene({ palette, textures, settings, onFile, onAnchor, onInfo }: { 
       <Room palette={palette} />
       <MidCenturyDesk palette={palette} wood={wood} open={null} />
       <Piles palette={palette} textures={textures} />
-      <Casebook palette={palette} label={textures.get("casebook")} position={[-0.53, TOP, -0.125]} onPress={() => {}} />
+      <Scaled by={0.25} position={[-0.53, TOP, -0.125]}>
+        <Book
+          palette={palette}
+          cover={palette.blood}
+          position={[0, 0, 0]}
+          label={
+            <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+              <planeGeometry args={[0.52, 0.19]} />
+              <meshToonMaterial map={textures.get("casebook")} gradientMap={paperRamp()} />
+            </mesh>
+          }
+        />
+      </Scaled>
       <CalendarPad palette={palette} page={textures.get("pad")} position={[-0.53, TOP, 0.2]} />
       <OutTray palette={palette} count={9} top={textures.get("tray")} position={[0.53, TOP, -0.115]} />
       <Nameplate palette={palette} wood={wood} face={textures.get("nameplate")} position={[0, TOP, -0.307]} />

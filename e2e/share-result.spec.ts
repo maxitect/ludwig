@@ -1,0 +1,96 @@
+import { expect, test, type Page } from "@playwright/test";
+import { anagramPuzzle } from "./helpers/content";
+import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
+
+const shareButton = (page: Page) =>
+  page.getByTestId("solved-footer").getByRole("button", { name: "Share" });
+
+/** Records every `navigator.share` call; `reject` makes it fail as a cancelled share sheet does. */
+async function stubShare(page: Page, reject: boolean) {
+  await page.addInitScript((cancel) => {
+    const calls: ShareData[] = [];
+    Object.assign(window, { shareCalls: calls });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: (data: ShareData) => {
+        calls.push(data);
+        return cancel
+          ? Promise.reject(new DOMException("Share cancelled", "AbortError"))
+          : Promise.resolve();
+      },
+    });
+  }, reject);
+}
+
+const shareCalls = (page: Page) =>
+  page.evaluate(() => (window as unknown as { shareCalls: ShareData[] }).shareCalls);
+
+async function solveSignedOut(page: Page) {
+  const anagram = await anagramPuzzle();
+  await openPuzzle(page, anagram);
+  await typeAnagram(page, anagram.letters);
+  await checkSolved(page);
+  await expect(shareButton(page)).toBeEnabled();
+  return anagram;
+}
+
+test.describe("tagged /go links", () => {
+  test("an unknown tag is a 404", async ({ page }) => {
+    const response = await page.goto("/go/nope");
+    expect(response?.status()).toBe(404);
+  });
+
+  test("a tag lands on its same-origin target", async ({ page }) => {
+    await page.goto("/go/share-solve?to=/puzzles");
+    await expect(page).toHaveURL(/\/puzzles$/);
+  });
+
+  for (const to of ["https://example.com", "//example.com"]) {
+    test(`an off-site target (${to}) lands on /`, async ({ page }) => {
+      await page.goto(`/go/share-solve?to=${encodeURIComponent(to)}`);
+      await expect(page).toHaveURL((url) => url.origin !== "https://example.com" && url.pathname === "/");
+    });
+  }
+});
+
+test.describe("Share on the solved footer", () => {
+  test("shares a spoiler-free result signed out", async ({ page, context }, info) => {
+    const sheet = info.project.name === "mobile";
+    if (sheet) await stubShare(page, false);
+    else await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const anagram = await solveSignedOut(page);
+    await shareButton(page).click();
+    const link = `/go/share-solve?to=${encodeURIComponent(`/puzzles/anagram/${anagram.slug}`)}`;
+    let shared: string;
+    if (sheet) {
+      const [call] = await shareCalls(page);
+      expect(call.url).toBe(new URL(link, page.url()).href);
+      shared = `${call.text}\n${call.url}`;
+    } else {
+      await expect(page.getByText("Copied to the clipboard.")).toBeVisible();
+      shared = await page.evaluate(() => navigator.clipboard.readText());
+    }
+    const lines = shared.split("\n");
+    expect(lines[0]).toBe(anagram.title);
+    expect(lines[1]).toMatch(/^Solved in \d\d:\d\d$/);
+    expect(lines[2]).toBe("No hints");
+    expect(lines.some((line) => line.startsWith("Streak"))).toBe(false);
+    expect(lines.at(-1)).toBe(new URL(link, page.url()).href);
+    expect(shared.toLowerCase()).not.toContain(anagram.letters);
+  });
+
+  test("a cancelled share sheet shows no error", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await stubShare(page, true);
+    await solveSignedOut(page);
+    await shareButton(page).click();
+    await expect.poll(async () => (await shareCalls(page)).length).toBe(1);
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId("solved-footer").getByRole("status")).toHaveText("");
+    expect(errors).toEqual([]);
+  });
+});

@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { attemptHints, attempts } from "@/db/schema";
+import { attemptHints, attempts, userSolves, userStreaks } from "@/db/schema";
 import { getEpilogueFromState, getPublishedTypeKey } from "@/lib/data/puzzles";
 import { getCurrentUser, requireUser } from "@/lib/data/user";
 import type { MergeEntry } from "@/lib/forms/local-progress";
@@ -60,6 +60,24 @@ export async function getCompletion(userId: string, puzzleId: string) {
     columns: { durationMs: true },
   });
   return completed ?? null;
+}
+
+/** The hints the user took on a solved puzzle and their current daily streak, for the share text. */
+export async function getShareStats(puzzleId: string) {
+  const { id: userId } = await requireUser();
+  const [solves, streaks] = await Promise.all([
+    db
+      .select({ hints: userSolves.hints })
+      .from(userSolves)
+      .where(and(eq(userSolves.userId, userId), eq(userSolves.puzzleId, puzzleId))),
+    db
+      .select({ current: userStreaks.currentStreak })
+      .from(userStreaks)
+      .where(eq(userStreaks.userId, userId)),
+  ]);
+  const solve = solves[0];
+  if (!solve) return null;
+  return { hints: solve.hints, streak: streaks[0]?.current ?? 0 };
 }
 
 /** The user's saved state for a puzzle, parsed by the type's `attemptSchema`, or null when there is none. */

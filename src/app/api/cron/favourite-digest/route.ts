@@ -1,11 +1,12 @@
 import { authBaseURL } from "@/lib/auth";
+import { runTrailPosts } from "@/lib/bluesky/trail-posts";
 import { runFavouriteDigest } from "@/lib/email/dispatch";
 import { runTrailReminders } from "@/lib/email/trail-reminder";
 import { isCronAuthorised } from "@/utils/cron-auth";
 
 export const maxDuration = 300;
 
-/** Runs the favourites digest, then the trail reminder. Each is isolated from the other: a failure in one is logged and never stops or fails the other. */
+/** Runs the favourites digest, then the trail reminder, then the trail's morning posts. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
 export async function GET(request: Request) {
   if (!isCronAuthorised(request)) {
     return new Response("Unauthorized", { status: 401 });
@@ -18,6 +19,10 @@ export async function GET(request: Request) {
   if (trailReminder.status === "rejected") {
     console.error("[email] trail reminder run failed", trailReminder.reason);
   }
+  const [trailPosts] = await Promise.allSettled([runTrailPosts("morning")]);
+  if (trailPosts.status === "rejected") {
+    console.error("[trail-posts] run failed", trailPosts.reason);
+  }
   if (digest.status === "rejected") throw digest.reason;
   return Response.json({
     ...digest.value,
@@ -25,5 +30,7 @@ export async function GET(request: Request) {
       trailReminder.status === "fulfilled"
         ? trailReminder.value
         : { error: "failed" },
+    trailPosts:
+      trailPosts.status === "fulfilled" ? trailPosts.value : { error: "failed" },
   });
 }

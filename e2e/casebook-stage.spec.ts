@@ -50,6 +50,8 @@ test.describe("the shared stage", { tag: "@visual" }, () => {
   test.slow();
 
   test("keeps one canvas and one context across the Desk and the Casebook", async ({ page, isMobile }) => {
+    /** Each step waits for the book to arrive (T250), which software GL draws at a few frames a second. */
+    test.setTimeout(240_000);
     await watchContexts(page);
     await signUp(page, uniqueEmail("stage"));
     await page.goto("/");
@@ -59,6 +61,12 @@ test.describe("the shared stage", { tag: "@visual" }, () => {
     const visit = async (go: () => Promise<unknown>, path: string) => {
       await go();
       await expect(page).toHaveURL((url) => url.pathname === path, { timeout: 30_000 });
+      /**
+       * A press while the book moves is ignored (T250), so each step waits for it to arrive: open in hand, or down.
+       * Software GL draws this scene at a few frames a second, and a stalled frame slows the motion, so allow 30 s.
+       */
+      const moving = path === "/casebook" ? /^(rest|opening|closing)$/ : /^(open|opening|closing)$/;
+      await expect(page.locator("[data-book-region]")).not.toHaveAttribute("data-book-lift", moving, { timeout: 30_000 });
       await page.waitForTimeout(500);
       expect(await stageId(page), `canvas after ${path}`).toBe(id);
       expect(await counts(page), `contexts after ${path}`).toEqual({ contexts: 1, lost: 0 });
@@ -97,7 +105,7 @@ test.describe("the shared stage", { tag: "@visual" }, () => {
     await nav("Collection");
     await expect(page).toHaveURL(/\/puzzles$/, { timeout: 30_000 });
     await page.goBack();
-    await expect(page).toHaveURL(/\/casebook$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/casebook(#[a-z-]+)?$/, { timeout: 30_000 });
     await page.waitForTimeout(1000);
     const live = await page.evaluate(
       () =>

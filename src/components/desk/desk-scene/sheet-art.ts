@@ -46,7 +46,7 @@ function previewOf(id: string) {
  * on a machine without Arial (Linux, Android) loading the whole list rejects; a face that does not load is drawn in
  * the fallback.
  */
-const loadFace = (weight: number, size: number, families: string) =>
+export const loadFace = (weight: number, size: number, families: string) =>
   document.fonts.load(`${weight} ${size}px ${families.split(",")[0]}`).catch(() => []);
 
 function context(width: number, height: number) {

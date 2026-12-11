@@ -7,11 +7,11 @@ import type { MobileNavProps } from "./mobile-nav-sheet";
 const loadSheet = () =>
   import("./mobile-nav-sheet").then((module) => module.MobileNavSheet);
 
-export function MobileNav({ links, collectionTransitionTypes }: MobileNavProps) {
+export function MobileNav({ links, collectionLink }: MobileNavProps) {
   return (
     <Deferred
       load={loadSheet}
-      props={{ links, collectionTransitionTypes }}
+      props={{ links, collectionLink }}
       fallback={<MenuButton />}
     />
   );

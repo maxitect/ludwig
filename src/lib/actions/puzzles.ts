@@ -6,6 +6,7 @@ import {
   completeAttempt,
   getCompletion,
   getOrCreateAttempt,
+  getShareStats,
   recordHint,
   replaceAttemptState,
 } from "@/lib/data/attempts";
@@ -159,4 +160,11 @@ export async function revealEpilogue(
   const typeKey = await getPublishedTypeKey(puzzleId);
   if (!typeKey) return null;
   return getEpilogueFromState(typeKey, puzzleId, state);
+}
+
+/** A signed-in player's hints on a solved puzzle and current streak, for the share text; null signed out. */
+export async function getShareFacts(puzzleId: string) {
+  if (!(await getCurrentUser())) return null;
+  if (!puzzleIdSchema.safeParse(puzzleId).success) return null;
+  return getShareStats(puzzleId);
 }

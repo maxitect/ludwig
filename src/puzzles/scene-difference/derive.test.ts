@@ -4,6 +4,9 @@ import { content } from "../../../content/scene-difference/fixture-box-room";
 import { content as room12 } from "../../../content/scene-difference/room-12-3d";
 import { mulberry32 } from "../_shared/prng";
 import {
+  type CameraStep,
+  type Pose,
+  cameraSteps,
   clampCamera,
   dollyToward,
   easeCamera,
@@ -174,3 +177,52 @@ describe("the camera", () => {
     expect(insideBox(room.freeAir, pose.position)).toBe(true);
   });
 });
+
+describe("the camera buttons and their keys", () => {
+  const room = scenes["room-12"];
+  const home = poseOf(room, OPENING);
+  const press = (step: CameraStep, from: Camera = OPENING) => clampCamera(room, from, cameraSteps[step](room, from));
+  const moved = (step: CameraStep) => sub(poseOf(room, press(step)).position, home.position);
+  const sub = (a: Pose["position"], b: Pose["position"]) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+  const dot = (a: Pose["position"], b: Pose["position"]) => a.x * b.x + a.y * b.y + a.z * b.z;
+
+  it("moves the view the way each move button names, and nothing else", () => {
+    expect(dot(moved("move-left"), home.right)).toBeLessThan(-50);
+    expect(dot(moved("move-right"), home.right)).toBeGreaterThan(50);
+    expect(dot(moved("move-up"), home.up)).toBeGreaterThan(50);
+    expect(dot(moved("move-down"), home.up)).toBeLessThan(-50);
+    for (const step of ["move-left", "move-right", "move-up", "move-down"] as const) {
+      expect(press(step)).toMatchObject({ dolly: 0, yaw: 0, pitch: 0 });
+    }
+  });
+
+  it("turns the view the way each turn button names, about the opening target", () => {
+    const forward = (step: CameraStep) => poseOf(room, press(step)).forward;
+    expect(dot(forward("turn-left"), home.right)).toBeLessThan(-0.1);
+    expect(dot(forward("turn-right"), home.right)).toBeGreaterThan(0.1);
+    expect(forward("turn-up").y).toBeGreaterThan(home.forward.y + 0.05);
+    expect(forward("turn-down").y).toBeLessThan(home.forward.y - 0.05);
+    expect(press("turn-left")).toMatchObject({ panX: 0, panY: 0, dolly: 0, yaw: 15 });
+    expect(press("turn-up")).toMatchObject({ yaw: 0, pitch: -5 });
+  });
+
+  it("zooms in and out towards the middle of the pane, as the wheel does there", () => {
+    expect(dot(moved("zoom-in"), home.forward)).toBeGreaterThan(100);
+    expect(dot(moved("zoom-out"), home.forward)).toBeLessThan(-100);
+    expect(press("zoom-in")).toEqual(clampCamera(room, OPENING, dollyToward(room, OPENING, { x: 0.5, y: 0.5 }, 1.25)));
+    expect(Math.abs(press("zoom-in").panX)).toBeLessThan(1e-9);
+  });
+
+  it("stops at the limits and in free air, however often a button is pressed", () => {
+    for (const step of Object.keys(cameraSteps) as CameraStep[]) {
+      let camera: Camera = OPENING;
+      for (let i = 0; i < 60; i++) {
+        camera = press(step, camera);
+        expect(withinLimits(room, camera)).toEqual(camera);
+        expect(insideBox(room.freeAir, poseOf(room, camera).position)).toBe(true);
+      }
+      expect(press(step, camera)).toEqual(camera);
+    }
+  });
+});
+

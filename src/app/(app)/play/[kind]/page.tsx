@@ -10,7 +10,7 @@ export function generateStaticParams() {
 }
 
 export const metadata: Metadata = {
-  title: "Play | Ludwig.",
+  title: "Play",
   robots: { index: false },
 };
 

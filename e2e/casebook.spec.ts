@@ -28,6 +28,18 @@ async function expectFlat(page: Page) {
   await expect(page.locator("canvas")).toHaveCount(0);
 }
 
+/** From the Desk, the header's Casebook link is an ordinary link to the 2D Casebook where no scene shows (T250). */
+async function openFromDesk(page: Page, isMobile: boolean) {
+  if (isMobile) {
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Casebook" }).click();
+  } else {
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Casebook" }).click();
+  }
+  await expect(page).toHaveURL((url) => url.pathname === "/casebook" && url.hash === "", { timeout: 30_000 });
+  await expectFlat(page);
+}
+
 /** The Desk's own URLs never show the Casebook's pages, with or without a scene. */
 async function expectDesk(page: Page) {
   await page.goto("/");
@@ -40,7 +52,7 @@ async function expectDesk(page: Page) {
 test.describe("the Casebook without the scene", () => {
   test.skip(!databaseAvailable, "seeds solves");
 
-  test("reduced motion shows the 2D Casebook and loads no three.js", async ({ page }) => {
+  test("reduced motion shows the 2D Casebook and loads no three.js", async ({ page, isMobile }) => {
     const email = uniqueEmail("casebook-reduced");
     await signUp(page, email);
     await seedCasebook(email);
@@ -49,11 +61,12 @@ test.describe("the Casebook without the scene", () => {
     await page.goto("/casebook");
     await expectFlat(page);
     await expectDesk(page);
+    await openFromDesk(page, isMobile);
     await page.waitForTimeout(1000);
     expect(three).toEqual([]);
   });
 
-  test("no WebGL shows the 2D Casebook and loads no three.js", async ({ page }) => {
+  test("no WebGL shows the 2D Casebook and loads no three.js", async ({ page, isMobile }) => {
     const email = uniqueEmail("casebook-nowebgl");
     await signUp(page, email);
     await seedCasebook(email);
@@ -68,6 +81,7 @@ test.describe("the Casebook without the scene", () => {
     await expect(page.locator("[data-desk-failed]").first()).toBeAttached({ timeout: 15_000 });
     await expectFlat(page);
     await expectDesk(page);
+    await openFromDesk(page, isMobile);
     expect(three).toEqual([]);
   });
 

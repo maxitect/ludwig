@@ -247,3 +247,30 @@ export function easeCamera(from: Camera, to: Camera, u: number) {
   const e = u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
   return mix(from, to, e);
 }
+
+/** One press of a camera button or key: a pan of a tenth of the pane, a 15-degree turn (5 up or down), a 1.25x zoom. */
+const STEP_PAN = 0.1;
+const STEP_YAW = 0.25;
+const STEP_PITCH = 0.125;
+export const ZOOM_STEP = 1.25;
+const CENTRE = { x: 0.5, y: 0.5 };
+
+/**
+ * The camera moves the on-screen buttons and their keys make, each the gesture it stands for at a fixed step: a move
+ * goes the way it names (the view slides), a turn looks the way it names (the camera orbits the opening target the
+ * other way), a zoom goes towards or away from the middle of the pane. The caller sends the result through `clampCamera`.
+ */
+export const cameraSteps = {
+  "move-left": (scene: Scene, camera: Camera) => panBy(scene, camera, STEP_PAN, 0),
+  "move-right": (scene: Scene, camera: Camera) => panBy(scene, camera, -STEP_PAN, 0),
+  "move-up": (scene: Scene, camera: Camera) => panBy(scene, camera, 0, STEP_PAN),
+  "move-down": (scene: Scene, camera: Camera) => panBy(scene, camera, 0, -STEP_PAN),
+  "turn-left": (_: Scene, camera: Camera) => orbitBy(camera, -STEP_YAW, 0),
+  "turn-right": (_: Scene, camera: Camera) => orbitBy(camera, STEP_YAW, 0),
+  "turn-up": (_: Scene, camera: Camera) => orbitBy(camera, 0, -STEP_PITCH),
+  "turn-down": (_: Scene, camera: Camera) => orbitBy(camera, 0, STEP_PITCH),
+  "zoom-in": (scene: Scene, camera: Camera) => dollyToward(scene, camera, CENTRE, ZOOM_STEP),
+  "zoom-out": (scene: Scene, camera: Camera) => dollyToward(scene, camera, CENTRE, 1 / ZOOM_STEP),
+};
+
+export type CameraStep = keyof typeof cameraSteps;

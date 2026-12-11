@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Suspense } from "react";
@@ -13,9 +14,11 @@ import { PieceGlyph, type PieceKind } from "@/puzzles/_shared/chess-board";
 import "./hub.css";
 
 export const metadata: Metadata = {
-  title: "Reverse Chess | Ludwig.",
-  description:
-    "Instead of having to work out what comes next, you deduce what came before.",
+  title: "Reverse Chess",
+  description: fanSiteDescription(
+    "Reverse Chess: deduce the last move, as in series 1, episode 4. Instead of working out what comes next, you deduce what came before.",
+  ),
+  alternates: { canonical: "/reverse-chess" },
 };
 
 type Hub = Awaited<ReturnType<typeof getReverseChessHub>>;

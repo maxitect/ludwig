@@ -62,6 +62,7 @@ import {
 } from "@/utils/local-progress";
 import { Deferred } from "@/components/after-hydration";
 import { PuzzleMenuButton } from "./puzzle-menu-button";
+import { ShareButton } from "./share-button";
 import { usePuzzleTimer } from "./use-puzzle-timer";
 
 const SAVE_DEBOUNCE_MS = 800;
@@ -107,6 +108,8 @@ type SolveChromeProps = {
   nextLabel?: string;
   /** Set on a trail step: the fact it yields, if any, shown on the solved footer beside a link to the case. */
   caseFile?: { fact: string | null } | null;
+  /** What the solved footer's Share leads to: the puzzle's path (the trail's landing on a step), and a daily's date. */
+  share: { to: string; dailyDate: string | null };
 };
 
 export function SolveChrome(props: SolveChromeProps) {
@@ -180,6 +183,7 @@ function SolveBoard({
   nextHref,
   nextLabel = "Next in volume",
   caseFile,
+  share,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const boardOnly = boardOnlySolveTypes.has(typeKey);
   const [solvedMs, setSolvedMs] = useState<number | null>(
@@ -604,12 +608,23 @@ function SolveBoard({
                 />
               </Suspense>
             </div>
-            <p>
-              Solved in{" "}
-              <span className="font-mono tabular-nums">
-                {formatDuration(solvedMs)}
-              </span>
-            </p>
+            <div className="flex flex-col items-start gap-3">
+              <p>
+                Solved in{" "}
+                <span className="font-mono tabular-nums">
+                  {formatDuration(solvedMs)}
+                </span>
+              </p>
+              <ShareButton
+                puzzleId={puzzleId}
+                title={title}
+                typeName={typeName}
+                dailyDate={share.dailyDate}
+                durationMs={solvedMs}
+                signedIn={signedIn}
+                to={share.to}
+              />
+            </div>
             {typeof epilogue === "string" && (
               <p data-testid="epilogue">{epilogue}</p>
             )}

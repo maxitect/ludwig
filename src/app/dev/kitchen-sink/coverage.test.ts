@@ -16,7 +16,7 @@ describe("kitchen sink coverage", () => {
       join(root, "src/components/brand/index.ts"),
       "utf8",
     );
-    const exported = [...index.matchAll(/export \{\s*(\w+)\s*\}/g)].map(
+    const exported = [...index.matchAll(/export \{\s*([A-Z]\w*)\s*\}/g)].map(
       (match) => match[1],
     );
     const brandImports = [

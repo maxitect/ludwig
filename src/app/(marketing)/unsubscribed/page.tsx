@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Credit, GridPaper } from "@/components/brand";
 
 export const metadata: Metadata = {
-  title: "Unsubscribed | Ludwig.",
+  title: "Unsubscribed",
   robots: { index: false },
 };
 

@@ -20,8 +20,8 @@ import { textureOf } from "@/components/three/rasterise";
 import { Block } from "@/components/three/solid";
 import { usePalette } from "@/components/three/use-palette";
 import type { DeskSeason } from "@/config/season";
-import { HeldCasebook } from "./held-casebook";
-import { CalendarPad, CaseFolder, Casebook, FOLDER, FoundNote, Nameplate, NAMEPLATE, OutTray, PileTab, TAB, TrailFile } from "./desk-props";
+import { lyingRest, restMiddle, SceneCasebook, useCoverLabel } from "./scene-casebook";
+import { CalendarPad, CaseFolder, FOLDER, FoundNote, Nameplate, NAMEPLATE, OutTray, PileTab, TAB, TrailFile } from "./desk-props";
 import { DeskChristmas, useChristmasArt } from "./christmas";
 import { caseKey, findKey } from "./drawer-list";
 import {
@@ -113,6 +113,9 @@ const DRESSING = {
   note: [-0.525, TOP, 0.21],
   nameplate: [0, TOP, -0.307],
 } as const satisfies Record<string, [number, number, number]>;
+
+/** The Casebook shut on the desk at today's place, its head to the wall, turned a touch as a book put down is. */
+const BOOK_REST = lyingRest(DRESSING.casebook, 0.04);
 
 /**
  * While the Snowed-In Case's file lies on the front right corner, the pencil lies along the desk's front edge below it
@@ -419,10 +422,6 @@ function useArt(desk: Desk, palette: Palette) {
       );
       made.set("tray", textureOf(drawPlain(palette, faces, `Solved ${desk.solved}`)));
       made.set("blank", textureOf(drawPlain(palette, faces)));
-      made.set(
-        "casebook",
-        textureOf(drawLabel(palette, faces, { width: 520, height: 190, lines: [{ text: "CASEBOOK", size: 78, y: 100 }] })),
-      );
       made.set("nameplate", textureOf(await drawNameplate(palette, faces, desk.name, NAMEPLATE.plate)));
       if (desk.trail) made.set(TRAIL, textureOf(await drawTrailCover(palette, faces, { ...desk.trail, line: trailLine(desk.trail) })));
       let number = 0;
@@ -648,7 +647,7 @@ function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject
     const at = anchorAt(camera as PerspectiveCamera);
     const list = [
       piles.current,
-      at(CASEBOOK, projected.set(DRESSING.casebook[0], TOP + 0.04, DRESSING.casebook[2])),
+      at(CASEBOOK, restMiddle(BOOK_REST, projected)),
       at("pad", projected.set(DRESSING.pad[0], TOP + 0.07, DRESSING.pad[2])),
       at("nameplate", projected.set(DRESSING.nameplate[0], TOP + NAMEPLATE.height / 2, DRESSING.nameplate[2])),
       trail ? at(TRAIL, projected.set(TRAIL_DRESSING.file[0] - 0.04, TOP + 0.006, TRAIL_DRESSING.file[2])) : "",
@@ -678,13 +677,14 @@ function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject
   return null;
 }
 
-function Scene({ desk, season, hold, drawers, palette, handlers, onReady, casebook, ready }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; casebook: boolean; ready: boolean }) {
+function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, ready }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; book: boolean; ready: boolean }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const art = useArt(desk, palette);
+  const cover = useCoverLabel(palette, desk.name);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const sharp = useSharp(desk, hold, palette, art?.faces);
   const invalidate = useThree((state) => state.invalidate);
-  const done = Boolean(wood && art && (season === null || christmas));
+  const done = Boolean(wood && art && cover && (season === null || christmas));
   const pileAnchors = useRef("");
   const items = useRef(new Map<string, Group>());
   const { onPress, onHover } = handlers;
@@ -741,17 +741,9 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, casebo
         <planeGeometry args={[DESK.top.width, DESK.top.depth]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      {casebook && <HeldCasebook palette={palette} view="desk" shown={ready} />}
-      <Casebook
-        visible={!casebook}
-        palette={palette}
-        label={textures.get("casebook")}
-        position={[...DRESSING.casebook]}
-        onPress={(event) => {
-          event.stopPropagation();
-          if (event.delta <= 6) handlers.onFollow(CASEBOOK);
-        }}
-      />
+      {book && (
+        <SceneCasebook palette={palette} view="desk" shown={ready} rest={BOOK_REST} label={cover ?? undefined} />
+      )}
       <SlidingPad
         palette={palette}
         page={textures.get("pad")}
@@ -837,11 +829,11 @@ export default function DeskCanvas({
   drawers,
   onReady,
   onFailed,
-  casebook,
+  book,
   ready,
   ...handlers
 }: Handlers & {
-  /** Whether the hero shows the canvas yet: the book's pages are laid on it only once it does. */
+  /** Whether the hero shows the canvas yet: the book moves, and its pages are laid on it, only once it does. */
   ready: boolean;
   desk: Desk;
   season: DeskSeason;
@@ -849,8 +841,8 @@ export default function DeskCanvas({
   drawers: Drawers;
   onReady: () => void;
   onFailed: () => void;
-  /** On `/casebook`: the book is held open in front of the camera (T249). */
-  casebook: boolean;
+  /** Whether this scene holds the Casebook: the one in shape for the screen (T249, T250). */
+  book: boolean;
 }) {
   const palette = usePalette();
   if (!palette) return null;
@@ -872,7 +864,7 @@ export default function DeskCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS}>
-        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} casebook={casebook} ready={ready} />
+        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} />
       </FrontalRig>
     </Canvas>
   );

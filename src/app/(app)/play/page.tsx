@@ -3,7 +3,7 @@ import { QuickPlay } from "@/components/play/quick-play";
 import { ANY_KIND } from "@/config/quick-play";
 
 export const metadata: Metadata = {
-  title: "Play | Ludwig.",
+  title: "Play",
   robots: { index: false },
 };
 

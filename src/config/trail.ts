@@ -10,6 +10,11 @@ export const TEASER_DATE = "2026-12-05";
 
 export const TRAIL_STEPS = 7;
 
+/** `/snowed-in`'s title and description, for its metadata and for the link card of the trail's posts. */
+export const SNOWED_IN_TITLE = "The Snowed-In Case";
+export const SNOWED_IN_DESCRIPTION =
+  "A locked room at a snowbound hotel, six suspects and a ledger of debts. An unofficial fan piece with an original story.";
+
 /** Slug of the volume the trail's puzzles belong to; a step's `volume_position` is its number. */
 export const TRAIL_VOLUME = "the-snowed-in-case";
 

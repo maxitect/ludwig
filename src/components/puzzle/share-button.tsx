@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getShareFacts } from "@/lib/actions/puzzles";
+import { trackEvent } from "@/utils/analytics-client";
 import { buildShare } from "@/utils/share-text";
 import { useHydrated } from "@/utils/use-hydrated";
 
@@ -66,6 +67,7 @@ export function ShareButton({
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ text, url });
+        trackEvent({ kind: "shared", puzzleId });
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -73,6 +75,7 @@ export function ShareButton({
     }
     try {
       await navigator.clipboard.writeText(`${text}\n${url}`);
+      trackEvent({ kind: "shared", puzzleId });
       setMessage("Copied to the clipboard.");
     } catch {
       setMessage("The result could not be copied.");

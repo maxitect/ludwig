@@ -54,6 +54,8 @@ import type { RungProblem } from "@/puzzles/word-ladder/schema";
 import { getSolver, ownsCheckButton, ownsTouchControls } from "@/puzzles/solvers";
 import type { SolverProps } from "@/puzzles/solver-types";
 import { formatDuration } from "@/utils/format-duration";
+import { trackEvent } from "@/utils/analytics-client";
+import { createPlayTracker } from "@/utils/play-tracker";
 import { useHydrated } from "@/utils/use-hydrated";
 import {
   clearProgress,
@@ -216,6 +218,17 @@ function SolveBoard({
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [localState, setLocalState] = useState<unknown>(undefined);
   const localRead = useRef(false);
+  const [tracker] = useState(() =>
+    createPlayTracker({
+      underway: initialState !== null,
+      solved: completion !== null,
+    }),
+  );
+  const fire = useCallback(
+    (kinds: ReturnType<typeof tracker.edit>) =>
+      kinds.forEach((kind) => trackEvent({ kind, puzzleId })),
+    [puzzleId, tracker],
+  );
   const solveMode = useRef<HTMLElement>(null);
   useEffect(() => {
     const section = solveMode.current;
@@ -232,6 +245,7 @@ function SolveBoard({
     readProgress(puzzleId).then((entry) => {
       if (!current) return;
       localRead.current = true;
+      if (entry) tracker.resume();
       setLocalState(entry?.state ?? null);
       if (entry?.completedAt !== undefined) {
         setSolvedMs((current) => current ?? entry.durationMs ?? 0);
@@ -250,7 +264,7 @@ function SolveBoard({
     return () => {
       current = false;
     };
-  }, [puzzleId, signedIn]);
+  }, [puzzleId, signedIn, tracker]);
   const resumeLocal = initialState === null && localState != null;
   const [pending, startTransition] = useTransition();
   const timer = usePuzzleTimer(solvedMs === null);
@@ -335,14 +349,18 @@ function SolveBoard({
       setWrongParts(undefined);
       if (solved) return;
       if (!signedIn) {
-        if (localRead.current) writeProgress(puzzleId, typeKey, state);
+        if (localRead.current) {
+          fire(tracker.edit());
+          writeProgress(puzzleId, typeKey, state);
+        }
         return;
       }
+      fire(tracker.edit());
       clearTimeout(saveTimeout.current);
       pendingState.current = state;
       saveTimeout.current = setTimeout(flushSave, SAVE_DEBOUNCE_MS);
     },
-    [puzzleId, typeKey, signedIn, solved, flushSave],
+    [puzzleId, typeKey, signedIn, solved, flushSave, fire, tracker],
   );
 
   function check() {
@@ -361,6 +379,7 @@ function SolveBoard({
         if (!response.ok) return setNotice("error");
         if (response.result.correct) {
           if (!signedIn) completeProgress(puzzleId, durationMs);
+          fire(tracker.solve());
           setNotice(null);
           epilogueSettled.current = true;
           setEpilogue(response.result.epilogue ?? null);
@@ -390,7 +409,10 @@ function SolveBoard({
         col,
         value,
       }).catch(() => null);
-      if (response?.ok) return response.result.correct;
+      if (response?.ok) {
+        trackEvent({ kind: "hint_used", puzzleId });
+        return response.result.correct;
+      }
       setNotice("error");
       return null;
     },
@@ -404,7 +426,10 @@ function SolveBoard({
         return null;
       }
       const response = await revealCell(puzzleId, row, col).catch(() => null);
-      if (response?.ok) return response.value;
+      if (response?.ok) {
+        trackEvent({ kind: "hint_used", puzzleId });
+        return response.value;
+      }
       setNotice("error");
       return null;
     },

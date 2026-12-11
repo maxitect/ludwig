@@ -1,6 +1,8 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
+import { ConsentBanner } from "@/components/shell/consent-banner";
+import { LandingTracker } from "@/components/shell/landing-tracker";
 import { LaunchOriginTracker } from "@/components/shell/launch-origin-tracker";
 import { InitScript } from "@/components/shell/init-script";
 import { ServiceWorkerRegistration } from "@/components/shell/service-worker-registration";
@@ -55,7 +57,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={fontVariables} suppressHydrationWarning>
+    <html
+      lang="en-GB"
+      className={fontVariables}
+      data-analytics={env.VERCEL_ENV === "production" ? "on" : undefined}
+      suppressHydrationWarning
+    >
       <head>
         <InitScript html={themeInitScript} />
         <InitScript html={reduceMotionInitScript} />
@@ -64,6 +71,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="group/body flex min-h-dvh flex-col">
         {children}
         <LaunchOriginTracker />
+        <LandingTracker />
+        <ConsentBanner />
         {process.env.NODE_ENV === "production" && <ServiceWorkerRegistration />}
         {env.VERCEL_ENV === "production" && (
           <>

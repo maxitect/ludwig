@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import { trackLanding } from "@/utils/analytics-client";
 import { safeRedirectPath } from "@/utils/safe-redirect-path";
 
 const ANALYTICS_WAIT_MS = 1500;
@@ -11,9 +12,19 @@ const POLL_MS = 50;
 const analyticsLoaded = () => "vai" in window;
 
 /** Sends the visitor on to `?to=` once this page's view is recorded, or after a short wait when it cannot be. */
-export function GoForward({ awaitAnalytics }: { awaitAnalytics: boolean }) {
+export function GoForward({
+  tag,
+  awaitAnalytics,
+}: {
+  tag: string;
+  awaitAnalytics: boolean;
+}) {
   const router = useRouter();
   const target = safeRedirectPath(useSearchParams().get("to"));
+
+  useEffect(() => {
+    trackLanding({ kind: "landing", utmSource: tag, utmMedium: "go" });
+  }, [tag]);
 
   useEffect(() => {
     const started = Date.now();

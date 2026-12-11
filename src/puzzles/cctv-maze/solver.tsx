@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { revealCameras } from "@/lib/actions/cctv-maze";
+import { trackEvent } from "@/utils/analytics-client";
 import { cn } from "@/utils/cn";
 import { BriefSheet } from "../_shared/brief-sheet";
 import { BoardCell, PanelCell, SolveLayout, capWidth, heightWidth } from "../_shared/solve-layout";
@@ -120,6 +121,7 @@ export function Solver({
     try {
       const result = await revealCameras(puzzleId);
       if (!result.ok) throw new Error(result.error);
+      trackEvent({ kind: "hint_used", puzzleId });
     } catch {
       revealRecorded.current = false;
       setMessage("The hint could not be recorded.");

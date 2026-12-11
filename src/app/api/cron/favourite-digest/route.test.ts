@@ -6,6 +6,8 @@ const runFavouriteDigest = vi.hoisted(() => vi.fn());
 const runTrailReminders = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/email/dispatch", () => ({ runFavouriteDigest }));
 vi.mock("@/lib/email/trail-reminder", () => ({ runTrailReminders }));
+const runAnalyticsRetention = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/data/analytics", () => ({ runAnalyticsRetention }));
 const runTrailPosts = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/bluesky/trail-posts", () => ({ runTrailPosts }));
 vi.mock("@/lib/auth", () => ({ authBaseURL: "http://localhost:3000" }));
@@ -32,6 +34,7 @@ beforeEach(() => {
   runFavouriteDigest.mockReset();
   runTrailReminders.mockReset();
   runTrailPosts.mockReset();
+  runAnalyticsRetention.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -112,5 +115,35 @@ describe("favourite-digest cron route", () => {
     runTrailPosts.mockResolvedValue({ posted: 1 });
     await expect(call("Bearer ok")).rejects.toThrow("boom");
     expect(runTrailPosts).toHaveBeenCalledTimes(1);
+  });
+
+  it("runs the analytics retention and reports it", async () => {
+    runFavouriteDigest.mockResolvedValue({ eligible: 0, sent: 0, failed: 0 });
+    runAnalyticsRetention.mockResolvedValue({ eventsDeleted: 2 });
+    const response = await call("Bearer ok");
+    expect(await response.json()).toMatchObject({
+      analytics: { eventsDeleted: 2 },
+    });
+  });
+
+  it("still returns the digest summary when the analytics retention throws", async () => {
+    runFavouriteDigest.mockResolvedValue({ eligible: 1, sent: 1, failed: 0 });
+    runAnalyticsRetention.mockRejectedValue(new Error("boom"));
+    const response = await call("Bearer ok");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      sent: 1,
+      analytics: { error: "failed" },
+    });
+    expect(console.error).toHaveBeenCalledWith(
+      "[analytics] retention failed",
+      expect.any(Error),
+    );
+  });
+
+  it("still runs the analytics retention when the digest fails", async () => {
+    runFavouriteDigest.mockRejectedValue(new Error("boom"));
+    await expect(call("Bearer ok")).rejects.toThrow("boom");
+    expect(runAnalyticsRetention).toHaveBeenCalledTimes(1);
   });
 });

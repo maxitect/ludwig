@@ -37,7 +37,7 @@ Full model: `docs/SPEC.md` section 7.4. These rules are non-negotiable. A schema
 ## Enums, lookups and checks
 
 - Use a `pgEnum` for a fixed option set that carries only a name.
-- Use a **lookup table** only when options carry extra attributes or must be extensible without a migration. Current lookups: `puzzle_categories`, `puzzle_types`, `pictogram_glyphs`, `words`. Don't add one without a stated reason.
+- Use a **lookup table** only when options carry extra attributes or must be extensible without a migration. Current lookups: `puzzle_categories`, `puzzle_types`, `pictogram_glyphs`, `words`, `event_kinds` (it carries `takes_puzzle`, which the events trigger reads). Don't add one without a stated reason.
 - Use a `CHECK` only where an enum is impossible, i.e. numeric domains such as `difficulty BETWEEN 1 AND 5`, ranks 1–8 and tooth counts.
 
 ## Solution columns

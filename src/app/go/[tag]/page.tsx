@@ -21,7 +21,7 @@ export default async function GoPage({ params }: PageProps<"/go/[tag]">) {
     <main className="flex flex-1 items-center justify-center p-8">
       <Walker />
       <Suspense fallback={null}>
-        <GoForward awaitAnalytics={env.VERCEL_ENV === "production"} />
+        <GoForward tag={tag} awaitAnalytics={env.VERCEL_ENV === "production"} />
       </Suspense>
     </main>
   );

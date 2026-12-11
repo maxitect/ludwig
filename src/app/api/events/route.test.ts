@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/env", () => ({
+  env: { BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-1234" },
+}));
+const recordEvent = vi.hoisted(() => vi.fn());
+const takeRateLimit = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/data/analytics", () => ({ recordEvent }));
+vi.mock("@/lib/data/rate-limit", () => ({ takeRateLimit }));
+
+const { POST } = await import("./route");
+
+const BROWSER =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
+const puzzleId = "6f1d1b64-4a7c-4a53-9c0e-0d0b6a5a1f10";
+
+const call = (body: unknown, headers: Record<string, string> = {}) =>
+  POST(
+    new Request("http://localhost:3000/api/events", {
+      method: "POST",
+      headers: { "user-agent": BROWSER, ...headers },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }),
+  );
+
+beforeEach(() => {
+  recordEvent.mockReset().mockResolvedValue(true);
+  takeRateLimit.mockReset().mockResolvedValue(true);
+});
+
+describe("POST /api/events", () => {
+  it("stores a puzzle event with the country, device and no address", async () => {
+    const response = await call(
+      { kind: "puzzle_solved", puzzleId },
+      { "x-vercel-ip-country": "GB", "x-forwarded-for": "203.0.113.9" },
+    );
+    expect(response.status).toBe(204);
+    expect(recordEvent).toHaveBeenCalledWith({
+      kindKey: "puzzle_solved",
+      puzzleId,
+      visitorId: null,
+      signedIn: false,
+      country: "GB",
+      deviceType: "desktop",
+      utmSource: null,
+      utmMedium: null,
+      utmCampaign: null,
+    });
+    expect(JSON.stringify(recordEvent.mock.calls)).not.toContain("203.0.113.9");
+  });
+
+  it("stores a landing with its tags and no puzzle", async () => {
+    await call({ kind: "landing", utmSource: "t255", utmCampaign: "test", puzzleId });
+    expect(recordEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kindKey: "landing",
+        puzzleId: null,
+        utmSource: "t255",
+        utmCampaign: "test",
+      }),
+    );
+  });
+
+  it("rejects an unknown kind, a missing puzzle, a landing without a source and junk", async () => {
+    for (const body of [
+      { kind: "page_view" },
+      { kind: "puzzle_started" },
+      { kind: "landing" },
+      "not json",
+      { kind: "puzzle_started", puzzleId: "nope" },
+    ]) {
+      expect((await call(body)).status).toBe(400);
+    }
+    expect(recordEvent).not.toHaveBeenCalled();
+  });
+
+  it("answers 204 to a bot and stores nothing", async () => {
+    const response = await call(
+      { kind: "puzzle_started", puzzleId },
+      { "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" },
+    );
+    expect(response.status).toBe(204);
+    expect(recordEvent).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for a puzzle that does not exist", async () => {
+    recordEvent.mockResolvedValue(false);
+    expect((await call({ kind: "puzzle_started", puzzleId })).status).toBe(404);
+  });
+
+  it("answers 429 over the limit and stores nothing", async () => {
+    takeRateLimit.mockResolvedValue(false);
+    expect((await call({ kind: "puzzle_started", puzzleId })).status).toBe(429);
+    expect(recordEvent).not.toHaveBeenCalled();
+  });
+});

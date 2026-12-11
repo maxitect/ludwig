@@ -1,3 +1,4 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { DEVICE_TYPES, EVENTS_IP_LIMIT, EVENTS_LIMIT_PREFIX } from "@/config/analytics";
 import { analyticsRequest, readSmallJson } from "@/lib/analytics-request";
 import { recordEvent } from "@/lib/data/analytics";
@@ -9,7 +10,7 @@ const noContent = () => new Response(null, { status: 204 });
 const COUNTRY = /^[A-Z]{2}$/;
 
 /**
- * Stores one play event. Anonymous unless the body carries a visitor id. A bot gets 204 and nothing is stored;
+ * Stores one play event. Anonymous unless the body carries a visitor id. `signed_in` is whether a session cookie came with it, the same optimistic check as `proxy.ts`. A bot gets 204 and nothing is stored;
  * the IP address and user agent are used for the limiter key and the device type only, and never kept.
  */
 export async function POST(request: Request) {
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     kindKey: data.kind,
     puzzleId: "puzzleId" in data ? data.puzzleId : null,
     visitorId: data.visitorId ?? null,
-    signedIn: data.signedIn,
+    signedIn: Boolean(getSessionCookie(request)),
     country: country && COUNTRY.test(country) ? country : null,
     deviceType,
     utmSource: landing?.utmSource ?? null,

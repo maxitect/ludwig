@@ -126,13 +126,56 @@ export default function AboutPage() {
             .
           </p>
         </section>
-        <section className="flex flex-col gap-3">
-          <h2 className={headingClass}>Counting visits</h2>
+        <section id="privacy" className="flex scroll-mt-4 flex-col gap-3">
+          <h2 className={headingClass}>Privacy and cookies</h2>
           <p>
-            The site counts visits with Vercel Web Analytics and times page
-            loads with Vercel Speed Insights: which pages are opened, roughly
-            where from, and how fast they load. Neither sets cookies or
-            identifies you.
+            Page views are counted with Vercel Web Analytics and page loads
+            are timed with Vercel Speed Insights: which pages are opened,
+            roughly where from, and how fast they load. Neither sets cookies
+            or identifies you.
+          </p>
+          <h3 className="font-display text-lg font-bold tracking-[0.04em] uppercase">
+            Play events, without a cookie
+          </h3>
+          <p>
+            To see which puzzles people play and finish, the site records a
+            small event when a puzzle is started, solved, helped by a hint or
+            shared, and when a visit arrives through a tagged link. Each event
+            holds the kind, the puzzle, the time, your country, whether you
+            are on a phone, tablet or computer, whether you are signed in, and
+            the tag of the link. It holds no IP address, no user agent and
+            nothing that identifies you, and it stores nothing on your device.
+            Raw events are deleted after 90 days; daily totals without any
+            individual event are kept.
+          </p>
+          <h3 className="font-display text-lg font-bold tracking-[0.04em] uppercase">
+            One cookie, only if you accept
+          </h3>
+          <p>
+            If you press Accept on the cookie notice, the site sets a cookie,{" "}
+            <code>ludwig_vid</code>, holding a random number. It lets us tie
+            the link you arrived by to the puzzles you then start and solve,
+            so we can tell which posts and links bring people who play. It is
+            never linked to an account, never sent to anyone else, and
+            expires after 13 months, when its records are deleted. We keep a
+            record of your choice, the notice version and the time, as proof
+            of consent.
+          </p>
+          <p>
+            Your choice is itself kept in a cookie, <code>ludwig_consent</code>,
+            which the site needs in order to remember it. Pressing Reject
+            sets no other cookie, and the site works the same either way.
+          </p>
+          <p>
+            You can change your mind at any time with Cookie settings in the
+            footer. Pressing Reject there deletes the cookie at once, stops
+            events being tied to you, and detaches your earlier events from
+            it. Forget me also deletes every event tied to you and the record
+            of your consent. To ask about any of this, email{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
+              {CONTACT_EMAIL}
+            </a>
+            .
           </p>
         </section>
         <section className="flex flex-col gap-3">

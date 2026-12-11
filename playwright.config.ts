@@ -12,6 +12,23 @@ const bypass = /^(ludwigpuzzles\.com|ludwig-orcin\.vercel\.app|ludwig-[a-z0-9-]+
   ? process.env.VERCEL_AUTOMATION_BYPASS_SECRET
   : undefined;
 
+/** Every spec starts with the cookie notice answered, so the banner never covers a control; `consent-banner.spec.ts` starts without it. */
+const consentAnswered = {
+  cookies: [
+    {
+      name: "ludwig_consent",
+      value: "rejected.1",
+      domain: new URL(baseURL).hostname,
+      path: "/",
+      expires: Math.floor(Date.now() / 1000) + 365 * 86_400,
+      httpOnly: false,
+      secure: false,
+      sameSite: "Lax" as const,
+    },
+  ],
+  origins: [],
+};
+
 const phone = {
   ...devices["Desktop Chrome"],
   viewport: { width: 390, height: 844 },
@@ -26,6 +43,7 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     serviceWorkers: "block",
+    storageState: consentAnswered,
     extraHTTPHeaders: bypass
       ? {
           "x-vercel-protection-bypass": bypass,

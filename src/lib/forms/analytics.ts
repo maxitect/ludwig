@@ -14,9 +14,9 @@ const tag = z
   .max(UTM_MAX_LENGTH)
   .regex(/^[a-z0-9][a-z0-9._~-]*$/);
 
-const base = createInsertSchema(events).pick({ signedIn: true }).extend({
-  visitorId: z.uuid().optional(),
-});
+const base = createInsertSchema(events)
+  .pick({ visitorId: true })
+  .extend({ visitorId: z.uuid().optional() });
 
 const puzzleKinds = EVENT_KINDS.flatMap((kind) =>
   kind.takesPuzzle ? [kind.key] : [],

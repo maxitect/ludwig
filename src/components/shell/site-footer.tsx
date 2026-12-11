@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "./cookie-settings-button";
 
 export function SiteFooter() {
   return (
@@ -8,6 +9,9 @@ export function SiteFooter() {
         <Link href="/about" prefetch={false} className="underline underline-offset-4">
           About and credits
         </Link>
+      </p>
+      <p>
+        <CookieSettingsButton />
       </p>
     </footer>
   );

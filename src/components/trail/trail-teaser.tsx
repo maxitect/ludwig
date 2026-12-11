@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { Credit, GridPaper } from "@/components/brand";
 import {
@@ -7,16 +8,29 @@ import {
   stepReleaseDate,
   SUSPECTS,
 } from "@/config/trail";
-import { SceneArt } from "@/puzzles/spot-difference/scene-art";
-import { scenes } from "@/puzzles/spot-difference/scenes";
 import { CaseFileFolder } from "./case-file-folder";
 import { PaperClip, Pin } from "./file-things";
 import { PickUp } from "./pick-up";
 
-const SCENE_KEY = "room-12";
+/** Room 12 in 3D at ten o'clock, the "before" of step 3: its opening render on Paper, resized (`pnpm scenes:render`). */
+const EXHIBIT = { src: "/scene-difference/room-12/exhibit-a.webp", width: 960, height: 720 };
 
 const ROOM_LABEL =
-  "An engraved room with a fireplace, a tall canopied bed and a row of empty chairs. Nobody is in it.";
+  "Room 12 at ten o'clock, modelled in 3D: a fire lit in the brick hearth, a low bed, a tea tray on a table, a round-backed chair on a patterned rug, and snow beyond the leaded window. Nobody is in it.";
+
+const AMBIENT_CG = "https://ambientcg.com";
+
+function ExhibitCredit() {
+  return (
+    <>
+      Room 12 as the night porter left it at ten, modelled in 3D for this site, with CC0 textures from{" "}
+      <a href={AMBIENT_CG} className="underline underline-offset-4">
+        ambientCG
+      </a>
+      .
+    </>
+  );
+}
 
 /** The first clue's opening day, counted back from the air date. */
 export const firstClueLine = (airDate: string) =>
@@ -53,16 +67,14 @@ function IndexCard({ suspect, large = false }: { suspect: Suspect; large?: boole
 }
 
 function ExhibitPhoto({ large = false }: { large?: boolean }) {
-  const { width, height } = scenes[SCENE_KEY];
   return (
     <div className={`paper-sheet ${large ? "p-3 sm:p-5" : "p-2"}`}>
-      <SceneArt
-        sceneKey={SCENE_KEY}
-        width={width}
-        height={height}
-        version="original"
-        role="img"
-        aria-label={ROOM_LABEL}
+      <Image
+        {...EXHIBIT}
+        alt={ROOM_LABEL}
+        unoptimized
+        draggable={false}
+        className="block h-auto w-full border-2 border-border"
       />
       <p
         className={`m-0 pt-2 font-display font-semibold tracking-[0.08em] uppercase ${large ? "text-base" : "text-xs"}`}
@@ -74,7 +86,6 @@ function ExhibitPhoto({ large = false }: { large?: boolean }) {
 }
 
 function Inside({ notice, stepsLink }: { notice: ReactNode; stepsLink: boolean }) {
-  const { credit, sourceUrl } = scenes[SCENE_KEY];
   return (
     <div className="flex flex-col gap-8">
       {stepsLink && (
@@ -109,18 +120,14 @@ function Inside({ notice, stepsLink }: { notice: ReactNode; stepsLink: boolean }
       <figure className="cf-item relative m-0 mx-auto -mt-2 w-[88%]" style={item(1, "1.4deg")}>
         <PaperClip className="absolute -top-6 left-[14%] z-10 h-14 w-5" />
         <PickUp
-          label="Pick up Exhibit A, the engraving of Room 12"
+          label="Pick up Exhibit A, Room 12 at ten o'clock"
           title="Exhibit A: Room 12"
           held={
             <div className="relative flex flex-col gap-3">
               <PaperClip className="absolute -top-8 left-[14%] z-10 h-20 w-7" />
               <ExhibitPhoto large />
               <p className="m-0 bg-popover p-2 text-sm">
-                Engraving by {credit.artist}, {credit.year},{" "}
-                <a href={sourceUrl} className="underline underline-offset-4">
-                  The Metropolitan Museum of Art
-                </a>
-                , public domain.
+                <ExhibitCredit />
               </p>
             </div>
           }
@@ -128,11 +135,7 @@ function Inside({ notice, stepsLink }: { notice: ReactNode; stepsLink: boolean }
           <ExhibitPhoto />
         </PickUp>
         <figcaption className="pt-3 text-xs">
-          Engraving by {credit.artist}, {credit.year},{" "}
-          <a href={sourceUrl} className="underline underline-offset-4">
-            The Metropolitan Museum of Art
-          </a>
-          , public domain.
+          <ExhibitCredit />
         </figcaption>
       </figure>
 

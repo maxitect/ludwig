@@ -36,10 +36,10 @@ function marks(seed: string) {
     const points = Array.from({ length: 12 }, (_, i) => {
       const angle = start + (i / 10.6) * Math.PI * 2;
       const wobble = between(0.9, 1);
-      return [width / 2 + Math.cos(angle) * (width / 2 - 4) * wobble, height / 2 + Math.sin(angle) * (height / 2 - 4) * wobble];
+      return [width / 2 + Math.cos(angle) * (width / 2 - 4) * wobble, height / 2 + Math.sin(angle) * (height / 2 - 4) * wobble] as const;
     });
     const mids = points.slice(1).map(([x, y], i) => xy((points[i][0] + x) / 2, (points[i][1] + y) / 2));
-    return `M${xy(...(points[0] as [number, number]))} ${mids.map((mid, i) => `Q${xy(points[i][0], points[i][1])} ${mid}`).join(" ")}`;
+    return `M${xy(...points[0])} ${mids.map((mid, i) => `Q${xy(points[i][0], points[i][1])} ${mid}`).join(" ")}`;
   };
   const shard = (radius: number, count: number, rough: number) =>
     Array.from({ length: count }, (_, i) => {

@@ -12,7 +12,7 @@ import { CaseFileFolder } from "./case-file-folder";
 import { PaperClip, Pin } from "./file-things";
 import { PickUp } from "./pick-up";
 
-/** Room 12 in 3D at ten o'clock, the "before" of step 3: its opening render on Paper, resized (`pnpm scenes:render`). */
+/** Room 12 in 3D at ten o'clock, the "before" of step 3: its opening render on Paper, resized by `scripts/dev/make-og.ts`. */
 const EXHIBIT = { src: "/scene-difference/room-12/exhibit-a.webp", width: 960, height: 720 };
 
 const ROOM_LABEL =

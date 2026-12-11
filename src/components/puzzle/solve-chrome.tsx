@@ -423,18 +423,6 @@ function SolveBoard({
     });
   }
 
-  const shareButton = solvedMs !== null && (
-    <ShareButton
-      puzzleId={puzzleId}
-      title={title}
-      typeName={typeName}
-      dailyDate={share.dailyDate}
-      durationMs={solvedMs}
-      signedIn={signedIn}
-      to={share.to}
-    />
-  );
-
   return (
     <SolveSlotProvider value={slot}>
       <section
@@ -620,12 +608,23 @@ function SolveBoard({
                 />
               </Suspense>
             </div>
-            <p>
-              Solved in{" "}
-              <span className="font-mono tabular-nums">
-                {formatDuration(solvedMs)}
-              </span>
-            </p>
+            <div className="flex flex-col items-start gap-3">
+              <p>
+                Solved in{" "}
+                <span className="font-mono tabular-nums">
+                  {formatDuration(solvedMs)}
+                </span>
+              </p>
+              <ShareButton
+                puzzleId={puzzleId}
+                title={title}
+                typeName={typeName}
+                dailyDate={share.dailyDate}
+                durationMs={solvedMs}
+                signedIn={signedIn}
+                to={share.to}
+              />
+            </div>
             {typeof epilogue === "string" && (
               <p data-testid="epilogue">{epilogue}</p>
             )}
@@ -642,7 +641,6 @@ function SolveBoard({
             )}
             {caseFile ? (
               <div className="flex flex-wrap gap-3 desk:basis-full">
-                {shareButton}
                 <Button asChild variant="secondary">
                   <Link href="/snowed-in" prefetch={false}>
                     The case file
@@ -658,7 +656,6 @@ function SolveBoard({
               </div>
             ) : (
               <div className="flex flex-wrap gap-3">
-                {shareButton}
                 {nextHref && (
                   <Button asChild variant="secondary">
                     <Link href={nextHref} prefetch={false}>

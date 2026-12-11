@@ -88,7 +88,7 @@ export function ShareButton({
       >
         Share
       </Button>
-      <p role="status" aria-live="polite" className="basis-full empty:sr-only">
+      <p role="status" aria-live="polite" className="max-w-48 empty:sr-only">
         {message}
       </p>
     </>

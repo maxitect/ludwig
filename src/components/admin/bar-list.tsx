@@ -1,8 +1,9 @@
 import { ChartFrame, DataTable } from "@/components/casebook/chart-parts";
 
-type Tone = "foreground" | "primary";
+type Tone = "outline" | "foreground" | "primary";
 
 const FILL: Record<Tone, string> = {
+  outline: "border-2 border-foreground",
   foreground: "bg-foreground",
   primary: "bg-primary",
 };

@@ -231,9 +231,9 @@ function FunnelBars({ rows }: { rows: Awaited<ReturnType<typeof getAdminFunnel>>
         label: name(row.source, row.campaign),
         detail: `${plural(row.landings, "visitor")} · ${row.starts} started · ${row.solves} solved`,
         bars: [
-          { name: "Landed", value: row.landings, tone: "foreground" },
-          { name: "Started", value: row.starts, tone: "primary" },
-          { name: "Solved", value: row.solves, tone: "foreground" },
+          { name: "Landed", value: row.landings, tone: "outline" },
+          { name: "Started", value: row.starts, tone: "foreground" },
+          { name: "Solved", value: row.solves, tone: "primary" },
         ],
       }))}
       note="Consenting visitors only: a landing can be tied to what the visitor does next only through its cookie."

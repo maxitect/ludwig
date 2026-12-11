@@ -32,6 +32,10 @@ const nextConfig: NextConfig = {
             },
           ]),
       {
+        source: "/admin",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         source: "/serwist/:path*",
         headers: [
           {

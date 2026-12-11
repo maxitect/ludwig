@@ -10,7 +10,7 @@ type Stats = {
 };
 
 /** The number counts up in CSS from 0; the real value is always in the text for assistive tech and reduced motion. */
-function Count({ value, className }: { value: number; className: string }) {
+export function Count({ value, className }: { value: number; className: string }) {
   return (
     <dd className={className}>
       <span
@@ -23,7 +23,7 @@ function Count({ value, className }: { value: number; className: string }) {
   );
 }
 
-function Tile({
+export function Tile({
   label,
   className = "",
   children,

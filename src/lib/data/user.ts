@@ -26,6 +26,21 @@ export async function requireUser() {
   return user;
 }
 
+export async function isAdmin(userId: string) {
+  const row = await db.query.admins.findFirst({
+    where: { userId },
+    columns: { userId: true },
+  });
+  return row !== undefined;
+}
+
+/** `requireUser()`, then the `admins` row: removing the row ends access at once. */
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (!(await isAdmin(user.id))) throw new Error("Forbidden");
+  return user;
+}
+
 export async function getUserSettings(userId: string) {
   const settings = await db.query.userSettings.findFirst({
     where: { userId },

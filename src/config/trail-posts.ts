@@ -11,7 +11,7 @@ import {
 /** The two cron runs that post: the 08:00 UTC digest run and the 17:00 UTC streak-nudge run. */
 export type TrailPostRun = "morning" | "evening";
 
-export const TRAIL_POST_HASHTAGS = ["#Ludwig", "#PuzzleHunt"] as const;
+export const TRAIL_POST_HASHTAGS = ["#Ludwig", "#LudwigBBC", "#PuzzleHunt", "#Puzzles"] as const;
 
 const UNOFFICIAL = "A free puzzle trail on an unofficial fan site.";
 

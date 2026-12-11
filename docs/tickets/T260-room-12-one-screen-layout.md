@@ -5,7 +5,7 @@ milestone: M12
 epic: E16
 depends_on: []
 migrations: false
-requires_human: false
+requires_human: true
 preview: true
 spec: ["SPEC §4", "SPEC §6.3"]
 skills: []
@@ -83,5 +83,7 @@ Check and Reset are hard to find once the notes pile up. Two places print feedba
   - _Verify (browser):_ the reviewer judges the screenshots from AC1 at 2× in both themes.
 - [ ] **AC8**: The behaviour holds on the PR's preview with Room 12 released.
   - _Verify (deploy):_ run the specs against the preview (branch-scoped release as in T259), then set the release date back.
-- [ ] **AC9**: Gates pass.
+- [ ] **AC9** (human): The user signs off the room on a preview with Room 12 released, from a fresh share link the orchestrator sends before merge.
+  - _Verify (deploy):_ the user's OK on the preview link, recorded in the report.
+- [ ] **AC10**: Gates pass.
   - _Verify (cli):_ `pnpm ticket:gates` prints `GATES PASS`.

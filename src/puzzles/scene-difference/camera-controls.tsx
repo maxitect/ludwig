@@ -126,18 +126,18 @@ function Pad({ kind, label, onStep }: { kind: "move" | "turn"; label: string; on
 /** Every camera move as a button, beside "Back to the whole room". */
 export function CameraButtons({ onStep, onBack }: { onStep(step: CameraStep): void; onBack(): void }) {
   return (
-    <div role="group" aria-label="Camera" data-camera-buttons="" className="flex flex-wrap items-center gap-x-6 gap-y-4">
+    <div role="group" aria-label="Camera" data-camera-buttons="" className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-4 lg:w-auto">
       <Pad kind="move" label="Move" onStep={onStep} />
       <Pad kind="turn" label="Turn" onStep={onStep} />
-      <div className="flex items-end gap-x-6 gap-y-4">
-        <div className="flex flex-col items-center gap-1.5">
+      <div className="flex grow items-end gap-x-6 gap-y-4 lg:self-stretch">
+        <div className="flex flex-col items-center gap-1.5 lg:h-full">
           <Label>Zoom</Label>
-          <div className="flex gap-1">
+          <div className="flex gap-1 lg:my-auto">
             <StepButton step="zoom-in" onStep={onStep} />
             <StepButton step="zoom-out" onStep={onStep} />
           </div>
         </div>
-        <Button variant="secondary" size="sm" onClick={onBack} className="mb-1 shrink-0 touch:mb-0">
+        <Button variant="secondary" size="sm" onClick={onBack} className="mb-1 ml-auto shrink-0 touch:mb-0 lg:mt-[1.375rem] lg:mb-0 lg:self-center">
           Back to the whole room
         </Button>
       </div>
@@ -145,16 +145,34 @@ export function CameraButtons({ onStep, onBack }: { onStep(step: CameraStep): vo
   );
 }
 
-const Key = ({ children, wide = false, big = false }: { children: ReactNode; wide?: boolean; big?: boolean }) => (
+const Key = ({ children, wide = false }: { children: ReactNode; wide?: boolean }) => (
   <kbd
     className={cn(
-      "inline-flex h-5 items-center justify-center border-2 border-border bg-background font-display leading-none font-bold shadow-[1px_1px_0_var(--cast)]",
-      wide ? "px-1" : "w-5",
-      big ? "text-sm" : "text-[0.625rem]",
+      "inline-flex h-5 items-center justify-center border-2 border-border bg-background font-display text-[0.625rem] leading-none font-bold shadow-[1px_1px_0_var(--cast)]",
+      wide ? "px-1 pt-px" : "w-5",
     )}
   >
     {children}
   </kbd>
+);
+
+/** A keycap's legend drawn in the buttons' stroke, so it stays crisp at 12 px. */
+const keyGlyphs = {
+  left: "M10 6H2.5M5.5 3 2.5 6l3 3",
+  up: "M6 10V2.5M3 5.5l3-3 3 3",
+  down: "M6 2v7.5M3 6.5l3 3 3-3",
+  right: "M2 6h7.5M6.5 3l3 3-3 3",
+  plus: "M6 2v8M2 6h8",
+  minus: "M2 6h8",
+  enter: "M10 2v5H3M5.5 4.5 3 7l2.5 2.5",
+} as const;
+
+const GlyphKey = ({ glyph }: { glyph: keyof typeof keyGlyphs }) => (
+  <Key>
+    <svg viewBox="0 0 12 12" className="size-3">
+      <path {...stroke} strokeWidth={1.5} d={keyGlyphs[glyph]} />
+    </svg>
+  </Key>
 );
 
 /** A mouse, chamfered, with one part lit: the left or right button, or the wheel. */
@@ -174,7 +192,7 @@ function Mouse({ lit }: { lit: "left" | "right" | "wheel" }) {
 const Finger = ({ x, y }: { x: number; y: number }) => (
   <g transform={`translate(${x} ${y})`}>
     <circle cx="0" cy="-1" r="3" className="fill-ludwig-red" />
-    <path {...stroke} d="M-4 15V0a4 4 0 0 1 8 0v15" />
+    <path {...stroke} d="M-4 14V0a4 4 0 0 1 8 0v14" />
     <path {...stroke} strokeWidth={1.25} d="M-2 4V1.5a2 2 0 0 1 4 0V4z" />
   </g>
 );
@@ -189,7 +207,7 @@ const pictograms = {
   orbit: (
     <>
       <Mouse lit="right" />
-      <g transform="translate(23.5 7) scale(0.6)">{ORBIT}</g>
+      <g transform="translate(22.5 6.5) scale(0.7)">{ORBIT}</g>
     </>
   ),
   scroll: (
@@ -207,21 +225,21 @@ const pictograms = {
   ),
   "touch-drag": (
     <>
-      <Finger x={20} y={14} />
-      <path {...stroke} d="M7 8h26M10 5 7 8l3 3M30 5l3 3-3 3" strokeWidth={1.75} />
+      <Finger x={20} y={15} />
+      <path {...stroke} d="M7 5h26M10 2 7 5l3 3M30 2l3 3-3 3" strokeWidth={1.75} />
     </>
   ),
   pinch: (
     <>
-      <Finger x={13} y={14} />
-      <Finger x={27} y={14} />
+      <Finger x={13} y={15} />
+      <Finger x={27} y={15} />
       <path {...stroke} d="M3 9h5M5 6.5 2.5 9 5 11.5M37 9h-5M35 6.5 37.5 9 35 11.5" strokeWidth={1.75} />
     </>
   ),
   tap: (
     <>
       <Finger x={20} y={15} />
-      <path {...stroke} d="M11 8a9 9 0 0 1 18 0" strokeWidth={1.75} />
+      <path {...stroke} d="M13 8.5a7 7 0 0 1 14 0" strokeWidth={1.75} />
     </>
   ),
   "touch-turn": (
@@ -258,8 +276,8 @@ export function ControlsHint({ className }: { className?: string }) {
       <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 touch:hidden">
         <Item pictogram="drag" verb="Move" how="Drag" keys={<><Key wide>Shift</Key><Arrows /></>} />
         <Item pictogram="orbit" verb="Turn" how="Right-drag" keys={<><Key wide>Alt</Key><Arrows /></>} />
-        <Item pictogram="scroll" verb="Zoom" how="Scroll" keys={<><Key big>+</Key><Key big>−</Key></>} />
-        <Item pictogram="click" verb="Try a spot" how="Click" keys={<><Arrows /><Key>↵</Key></>} />
+        <Item pictogram="scroll" verb="Zoom" how="Scroll" keys={<><GlyphKey glyph="plus" /><GlyphKey glyph="minus" /></>} />
+        <Item pictogram="click" verb="Try a spot" how="Click" keys={<><Arrows /><GlyphKey glyph="enter" /></>} />
       </ul>
       <ul className="m-0 hidden list-none grid-cols-4 gap-2 p-0 touch:grid">
         <Item pictogram="touch-drag" verb="Move" how="Drag" />
@@ -273,9 +291,9 @@ export function ControlsHint({ className }: { className?: string }) {
 
 const Arrows = () => (
   <>
-    <Key>←</Key>
-    <Key>↑</Key>
-    <Key>↓</Key>
-    <Key>→</Key>
+    <GlyphKey glyph="left" />
+    <GlyphKey glyph="up" />
+    <GlyphKey glyph="down" />
+    <GlyphKey glyph="right" />
   </>
 );

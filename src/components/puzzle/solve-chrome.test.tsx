@@ -10,6 +10,7 @@ const actions = vi.hoisted(() => ({
   clearState: vi.fn(),
   revealCell: vi.fn(),
   revealEpilogue: vi.fn(),
+  getShareFacts: vi.fn(),
   saveState: vi.fn(),
 }));
 vi.mock("@/lib/actions/puzzles", () => actions);
@@ -51,6 +52,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   actions.revealEpilogue.mockResolvedValue(null);
+  actions.getShareFacts.mockResolvedValue({ hints: 0, streak: 1 });
   actions.checkAnswer.mockResolvedValue({
     ok: true,
     result: { correct: true },
@@ -130,6 +132,7 @@ function renderChrome(
       nextHref={next?.nextHref ?? null}
       nextLabel={next?.nextLabel}
       caseFile={caseFile}
+      share={{ to: "/puzzles/anagram/test", dailyDate: null }}
     />,
   );
 }

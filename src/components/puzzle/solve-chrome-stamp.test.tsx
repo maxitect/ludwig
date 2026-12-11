@@ -9,6 +9,7 @@ vi.mock("@/lib/actions/puzzles", () => ({
   clearState: vi.fn(),
   revealCell: vi.fn(),
   revealEpilogue: vi.fn().mockResolvedValue(null),
+  getShareFacts: vi.fn().mockResolvedValue(null),
   saveState: vi.fn(),
 }));
 vi.mock("@/puzzles/solvers", () => ({
@@ -49,6 +50,7 @@ describe("SolveChrome solved stamp chunk", () => {
         signInHref="/sign-in"
         nextHref={null}
         caseFile={null}
+        share={{ to: "/puzzles/anagram/test", dailyDate: null }}
       />,
     );
     expect(screen.getByRole("group", { name: "Board" })).toBeTruthy();

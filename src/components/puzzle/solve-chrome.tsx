@@ -62,6 +62,7 @@ import {
 } from "@/utils/local-progress";
 import { Deferred } from "@/components/after-hydration";
 import { PuzzleMenuButton } from "./puzzle-menu-button";
+import { ShareButton } from "./share-button";
 import { usePuzzleTimer } from "./use-puzzle-timer";
 
 const SAVE_DEBOUNCE_MS = 800;
@@ -107,6 +108,8 @@ type SolveChromeProps = {
   nextLabel?: string;
   /** Set on a trail step: the fact it yields, if any, shown on the solved footer beside a link to the case. */
   caseFile?: { fact: string | null } | null;
+  /** What the solved footer's Share leads to: the puzzle's path (the trail's landing on a step), and a daily's date. */
+  share: { to: string; dailyDate: string | null };
 };
 
 export function SolveChrome(props: SolveChromeProps) {
@@ -180,6 +183,7 @@ function SolveBoard({
   nextHref,
   nextLabel = "Next in volume",
   caseFile,
+  share,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const boardOnly = boardOnlySolveTypes.has(typeKey);
   const [solvedMs, setSolvedMs] = useState<number | null>(
@@ -419,6 +423,18 @@ function SolveBoard({
     });
   }
 
+  const shareButton = solvedMs !== null && (
+    <ShareButton
+      puzzleId={puzzleId}
+      title={title}
+      typeName={typeName}
+      dailyDate={share.dailyDate}
+      durationMs={solvedMs}
+      signedIn={signedIn}
+      to={share.to}
+    />
+  );
+
   return (
     <SolveSlotProvider value={slot}>
       <section
@@ -626,6 +642,7 @@ function SolveBoard({
             )}
             {caseFile ? (
               <div className="flex flex-wrap gap-3 desk:basis-full">
+                {shareButton}
                 <Button asChild variant="secondary">
                   <Link href="/snowed-in" prefetch={false}>
                     The case file
@@ -641,6 +658,7 @@ function SolveBoard({
               </div>
             ) : (
               <div className="flex flex-wrap gap-3">
+                {shareButton}
                 {nextHref && (
                   <Button asChild variant="secondary">
                     <Link href={nextHref} prefetch={false}>

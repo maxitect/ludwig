@@ -144,6 +144,8 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
     where: { typeKey, slug, RAW: isPublished },
     columns: { title: true, difficulty: true, volumePosition: true },
     with: {
+      daily: { columns: { date: true } },
+      gearDaily: { columns: { date: true } },
       type: {
         columns: { name: true },
         with: { category: { columns: { name: true } } },
@@ -172,6 +174,7 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
     typeName: puzzle.type.name,
     categoryName: puzzle.type.category.name,
     volumeSlug: puzzle.volume?.slug ?? null,
+    dailyDate: puzzle.daily?.date ?? puzzle.gearDaily?.date ?? null,
     next:
       puzzle.volume?.puzzles.find(
         ({ volumePosition }) => (volumePosition ?? 0) > position,

@@ -134,6 +134,10 @@ async function Solve({
         summary.next ? `/puzzles/${summary.next.typeKey}/${summary.next.slug}` : null
       }
       nextLabel={nextLabel}
+      share={{
+        to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
+        dailyDate: summary.dailyDate,
+      }}
     />
   );
 }

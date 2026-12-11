@@ -21,8 +21,8 @@ const puzzle = { typeKey: "scene-difference", slug: meta.slug };
 const scene = scenes[content.sceneKey];
 const opening = poseOfView(scene.viewpoints[0]);
 const count = content.differences.length;
-const SHOTS = ".verification/T257/live";
-const HINT_SHOTS = ".verification/T259/live";
+const SHOTS = ".verification/T260/live";
+const HINT_SHOTS = ".verification/T260/live";
 /** The two differences that carry step 3's fact: the window and the fire. */
 const FACTS = [0, 1];
 
@@ -76,14 +76,14 @@ async function openLive(page: Page) {
 
 /** The camera buttons, by step, as the page names them and as the status line reads once each has moved (T259). */
 const BUTTONS: Record<CameraStep, { name: string; said: string }> = {
-  "move-up": { name: "Move up", said: "Moved up." },
   "move-left": { name: "Move left", said: "Moved left." },
-  "move-right": { name: "Move right", said: "Moved right." },
+  "move-up": { name: "Move up", said: "Moved up." },
   "move-down": { name: "Move down", said: "Moved down." },
-  "turn-up": { name: "Turn up", said: "Turned up." },
+  "move-right": { name: "Move right", said: "Moved right." },
   "turn-left": { name: "Turn left", said: "Turned left." },
-  "turn-right": { name: "Turn right", said: "Turned right." },
+  "turn-up": { name: "Turn up", said: "Turned up." },
   "turn-down": { name: "Turn down", said: "Turned down." },
+  "turn-right": { name: "Turn right", said: "Turned right." },
   "zoom-in": { name: "Zoom in", said: "Zoomed in." },
   "zoom-out": { name: "Zoom out", said: "Zoomed out." },
 };
@@ -121,7 +121,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
         await expect(page.getByText(content.differences[i].note)).toHaveCount(0);
         await tapAt(page, step % 2 ? one : two, centreOf(i), isMobile);
         if (step < count - 1) await expect(page.getByText(`Found ${step + 1} of ${count} differences.`)).toBeVisible();
-        await expect(list.getByText(content.differences[i].note)).toBeVisible();
+        await expect(root.getByRole("status")).toContainText(content.differences[i].note);
         if (!FACTS.includes(i)) continue;
         await list.getByRole("button", { name: `Difference ${i + 1}` }).click();
         await page.waitForTimeout(1000);
@@ -135,7 +135,6 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
           for (const axis of ["x", "y", "z"] as const) expect(arrived[axis]).toBeCloseTo(square.position[axis], -1);
           await page.screenshot({ path: `${SHOTS}/${size}-${theme}-window-square.png` });
         }
-        await list.getByText(content.differences[i].note).scrollIntoViewIfNeeded();
         await page.screenshot({ path: `${SHOTS}/${size}-${theme}-found-${i === 0 ? "window" : "fire"}.png`, fullPage: isMobile });
         await page.getByRole("group", { name: "The two rooms" }).focus();
         await page.keyboard.press("0");
@@ -225,7 +224,6 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     await expect.poll(async () => (await cameraOf(root)).x).not.toBeCloseTo(zoomed.x, 0);
     await page.keyboard.press("0");
     await expect.poll(async () => (await cameraOf(root)).z, { timeout: 3000 }).toBeCloseTo(start.z, -1);
-    await expect(root.getByRole("status")).toHaveText("Back to the whole room.");
   });
 
   test("flies to a found difference and reads its note; with reduced motion the move cuts", async ({ page, isMobile }, testInfo) => {
@@ -239,7 +237,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     else await one.click({ position: { x: fire.x * box.width, y: fire.y * box.height } });
     await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
     const list = page.getByRole("list", { name: "Found differences" });
-    await expect(list.getByText(content.differences[1].note)).toBeVisible();
+    await expect(root.getByRole("status")).toContainText(content.differences[1].note);
 
     await list.getByRole("button", { name: "Difference 1" }).click();
     await page.waitForTimeout(100);
@@ -280,17 +278,21 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       await page.waitForTimeout(800);
       const atWindow = await cameraOf(root);
       const { width } = page.viewportSize()!;
-      await back.evaluate((node) => node.scrollIntoView({ block: "center" }));
-      await page.screenshot({ path: `.verification/T246/back-${width}-${theme}.png` });
+      await mkdir(SHOTS, { recursive: true });
+      await page.screenshot({ path: `${SHOTS}/back-${width}-${theme}.png` });
 
       for (const name of ["Room one", "Room two"]) {
         const pane = (await page.getByRole("img", { name }).boundingBox())!;
         const button = (await back.boundingBox())!;
         expect(button.y + button.height <= pane.y || button.y >= pane.y + pane.height).toBe(true);
       }
+      const feedback = root.locator("[data-feedback]");
+      const before = await feedback.textContent();
+      const live = await root.getByRole("status").textContent();
       await back.click();
-      await expect(root.getByRole("status")).toHaveText("Back to the whole room.");
       await expect.poll(() => cameraOf(root), { timeout: 3000 }).toEqual(start);
+      expect(await feedback.textContent()).toBe(before);
+      expect(await root.getByRole("status").textContent()).toBe(live);
 
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.reload();
@@ -386,7 +388,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       const step = ORDER[i];
       if (!step) {
         expect(await cameraOf(root)).toEqual(start);
-        await expect(status).toHaveText("Back to the whole room.");
+        await expect(status).toHaveText(BUTTONS[ORDER.at(-1)!].said);
         continue;
       }
       await expect(status).toHaveText(BUTTONS[step].said);
@@ -405,17 +407,17 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       for (const width of sizes) {
         await page.setViewportSize({ width, height: isMobile ? 844 : 900 });
         const root = await openLive(page);
-        const hint = page.locator("[data-controls-hint]");
+        const hint = page.locator(`[data-controls-hint=${isMobile ? "touch" : "mouse"}]`);
         await expect(hint).toBeVisible();
-        await expect(hint.getByText("Pinch")).toBeVisible({ visible: isMobile });
-        await expect(hint.getByText("Right-drag")).toBeVisible({ visible: !isMobile });
+        if (isMobile) await expect(hint.getByText("Two fingers")).toBeVisible();
+        else await expect(hint.getByText("Right-drag")).toBeVisible();
         await page.screenshot({ path: `${HINT_SHOTS}/arrival-${width}-${theme}.png` });
         await tapAt(page, page.getByRole("img", { name: "Room two" }), centreOf(1), isMobile);
         await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
         const boxes = [
           await page.getByRole("img", { name: "Room one" }).boundingBox(),
           await page.getByRole("img", { name: "Room two" }).boundingBox(),
-          await page.getByRole("list", { name: "Found differences" }).boundingBox(),
+          await root.getByRole("status").boundingBox(),
         ];
         for (const control of [hint, page.getByRole("group", { name: "Camera" })]) {
           const box = (await control.boundingBox())!;
@@ -427,7 +429,6 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
           }
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-        await page.getByRole("group", { name: "Camera" }).evaluate((node) => node.scrollIntoView({ block: "center" }));
         await page.screenshot({ path: `${HINT_SHOTS}/buttons-${width}-${theme}.png` });
         await expect(root).toHaveAttribute("data-scene-mode", "live");
       }
@@ -436,10 +437,10 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
 
   test("screen readers hear the whole of the controls, orbit included, and axe finds nothing serious", async ({ page }) => {
     await openLive(page);
-    const description = page.getByText(/^Drag to move the view, right-drag or Alt-drag to turn it/);
+    const description = page.getByText(/^Drag to move the view, right-drag, Alt-drag or swipe with two fingers to turn it/);
     await expect(description).toHaveText(/Alt and an arrow key turns it/);
     await expect(description).toHaveText(/Camera buttons under the rooms move, turn and zoom/);
-    await expect(page.locator("[data-controls-hint]")).toHaveAttribute("aria-hidden", "true");
+    for (const hint of await page.locator("[data-controls-hint]").all()) await expect(hint).toHaveAttribute("aria-hidden", "true");
     for (const name of [...ORDER.map((step) => BUTTONS[step].name), "Back to the whole room"]) {
       await expect(page.getByRole("group", { name: "Camera" }).getByRole("button", { name, exact: true })).toBeVisible();
     }
@@ -453,29 +454,152 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     }
   });
 
-  test("a pinch zooms and a one-finger drag at the opening zoom leaves the page to scroll", async ({ page, isMobile }) => {
+  test("on touch, two fingers together turn the camera, a pinch zooms and one finger pans", async ({ page, isMobile }) => {
     test.skip(!isMobile, "touch only");
     const root = await openLive(page);
     const two = page.getByRole("img", { name: "Room two" });
-    await expect(two).toHaveCSS("touch-action", "pan-y");
+    await expect(two).toHaveCSS("touch-action", "none");
     const box = (await two.boundingBox())!;
     const start = await cameraOf(root);
+    const { target } = scene.viewpoints[0];
+    const azimuth = ({ x, z }: Position) => (Math.atan2(x - target.x, z - target.z) * 180) / Math.PI;
+    const distance = ({ x, y, z }: Position) => Math.hypot(x - target.x, y - target.y, z - target.z);
     const cdp = await page.context().newCDPSession(page);
-    const cx = box.x + box.width / 2;
-    const cy = box.y + box.height / 2;
-    const points = (spread: number) => [
-      { x: cx - spread, y: cy, id: 0 },
-      { x: cx + spread, y: cy, id: 1 },
+    const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    type Touch = { x: number; y: number; id: number };
+    /** Touches from `at(0)` to `at(1)`, over twelve moves. */
+    const drag = async (at: (u: number) => Touch[]) => {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+      for (let i = 1; i <= 12; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(i / 12) });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(200);
+      const camera = await cameraOf(root);
+      expect(insideBox(scene.freeAir, camera)).toBe(true);
+      return camera;
+    };
+    const home = async () => {
+      await page.getByRole("button", { name: "Back to the whole room" }).tap();
+      await expect.poll(() => cameraOf(root), { timeout: 3000 }).toEqual(start);
+    };
+    const pair = (dx: number, dy: number, half = 30): Touch[] => [
+      { x: middle.x - half + dx, y: middle.y + dy, id: 0 },
+      { x: middle.x + half + dx, y: middle.y + dy, id: 1 },
     ];
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(20) });
-    for (let spread = 30; spread <= 120; spread += 10) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points(spread) });
-    }
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await expect.poll(async () => (await cameraOf(root)).z).toBeLessThan(start.z - 200);
+
+    const turned = await drag((u) => pair(70 * u, 0));
+    expect(azimuth(turned)).toBeLessThan(azimuth(start) - 5);
+    expect(Math.abs(distance(turned) - distance(start))).toBeLessThan(3);
+    await home();
+
+    const tilted = await drag((u) => pair(0, 40 * u));
+    expect(tilted.y).toBeGreaterThan(start.y + 50);
+    expect(Math.abs(distance(tilted) - distance(start))).toBeLessThan(3);
+    await home();
+
+    const zoomed = await drag((u) => pair(0, 0, 20 + 90 * u));
+    expect(distance(zoomed)).toBeLessThan(distance(start) - 200);
+    expect(Math.abs(azimuth(zoomed) - azimuth(start))).toBeLessThan(0.5);
+    await home();
+
+    const panned = await drag((u) => [{ x: middle.x + 60 * u, y: middle.y + 50 * u, id: 0 }]);
+    expect(panned.x).toBeLessThan(start.x - 100);
+    expect(panned.y).toBeGreaterThan(start.y + 50);
+    // Across and up the view, and not along it.
+    const along = (["x", "y", "z"] as const).map((axis) => (panned[axis] - start[axis]) * opening.forward[axis]);
+    expect(Math.abs(along[0] + along[1] + along[2])).toBeLessThan(3);
     await expect(page.getByText(`Found 0 of ${count} differences.`)).toBeVisible();
-    await expect(two).toHaveCSS("touch-action", "none");
-    expect(insideBox(scene.freeAir, await cameraOf(root))).toBe(true);
+  });
+
+  for (const [width, height, phone] of [[1440, 900, false], [1280, 800, false], [1024, 768, false], [390, 844, true], [360, 780, true]] as const) {
+    for (const theme of ["paper", "ink"] as const) {
+      test(`the whole game fits one screen, from arrival to the last difference (${width}x${height}, ${theme})`, async ({ page, isMobile }) => {
+        test.skip(isMobile !== phone, "a phone's sizes on a phone, a desktop's on a desktop");
+        test.setTimeout(90_000);
+        await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+        await mkdir(SHOTS, { recursive: true });
+        await page.setViewportSize({ width, height });
+        const root = await openLive(page);
+        const one = page.getByRole("img", { name: "Room one" });
+        const two = page.getByRole("img", { name: "Room two" });
+        const feedback = root.locator("[data-feedback]");
+        const back = page.getByRole("button", { name: "Back to the whole room" });
+        await expect(back).toBeEnabled();
+        const panes = [(await one.boundingBox())!, (await two.boundingBox())!];
+
+        const onOneScreen = async (state: string) => {
+          const page_ = await page.evaluate(() => {
+            const region = document.querySelector("[data-scene-mode]")!.closest("[role=region]");
+            return {
+              tall: document.scrollingElement!.scrollHeight,
+              over: region ? region.scrollHeight - region.clientHeight : 0,
+            };
+          });
+          await page.screenshot({ path: `${SHOTS}/${width}x${height}-${theme}-${state}-h${page_.tall}.png` });
+          expect(page_.tall, `${width} ${state}`).toBeLessThanOrEqual(height);
+          expect(page_.over, `${width} ${state}: the solver scrolls inside`).toBeLessThanOrEqual(0);
+          // Nothing has moved the panes.
+          expect([await one.boundingBox(), await two.boundingBox()]).toEqual(panes);
+          for (const name of ["Check", "Reset"]) {
+            const button = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
+            const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+            expect(button.y).toBeGreaterThanOrEqual(0);
+            expect(button.x + button.width).toBeLessThanOrEqual(width);
+            expect(button.y + button.height).toBeLessThanOrEqual(Math.min(panes[0].y, panes[1].y));
+            expect(button.x).toBeGreaterThanOrEqual(title.x + title.width);
+            expect(button.y).toBeLessThan(title.y + title.height);
+          }
+          const camera = (await page.getByRole("group", { name: "Camera" }).boundingBox())!;
+          expect(camera.x).toBeGreaterThanOrEqual(0);
+          expect(camera.y).toBeGreaterThanOrEqual(panes[0].y + panes[0].height);
+          expect(camera.y + camera.height).toBeLessThanOrEqual(height);
+          if (!isMobile) expect(camera.x + camera.width).toBeLessThanOrEqual(panes[0].x + panes[0].width);
+          const notes = (await feedback.boundingBox())!;
+          expect(notes.y + notes.height).toBeLessThanOrEqual(height);
+        };
+
+        await onOneScreen("arrival");
+        // Every message lands in the one feedback line: the page has one status, and it is there.
+        await expect(page.locator("section[data-solve-mode] [role=status]")).toHaveCount(1);
+        await page.getByRole("button", { name: "Check", exact: true }).click();
+        await expect(feedback.getByRole("status")).toHaveText(`Not finished: ${count} differences still to find.`);
+        // The last find checks itself: hold that check back, so the seventh is seen before the solve.
+        let last = false;
+        await page.route("**/puzzles/**", async (route) => {
+          if (last && route.request().method() === "POST" && route.request().postData()?.includes('"rays"')) await new Promise((done) => setTimeout(done, 6000));
+          await route.continue();
+        });
+        for (let i = 0; i < count; i++) {
+          last = i === count - 1;
+          await tapAt(page, i % 2 ? one : two, centreOf(i), isMobile);
+          await expect(page.getByText(`Found ${i + 1} of ${count} differences.`)).toBeVisible();
+          await expect(feedback.getByRole("status")).toContainText(content.differences[i].note);
+          if (i === 3) await onOneScreen("four");
+        }
+        await expect(page.getByTestId("solved-footer")).toHaveCount(0);
+        await onOneScreen("seven");
+        if (!isMobile) {
+          const list = page.getByRole("list", { name: "Found differences" });
+          await list.getByRole("button").first().focus();
+          for (const [i, { note }] of content.differences.entries()) {
+            await expect(page.locator(":focus")).toHaveAccessibleName(`Difference ${i + 1}: ${note}`);
+            await page.keyboard.press("Enter");
+            await expect(feedback.getByRole("status")).toContainText(note);
+            await page.keyboard.press("Tab");
+          }
+        }
+        await expect(page.getByText(/Solved in/)).toBeVisible({ timeout: 15_000 });
+        await page.waitForTimeout(1200);
+        await page.screenshot({ path: `${SHOTS}/${width}x${height}-${theme}-solved.png` });
+        await expect(page.getByTestId("solved-footer")).toBeInViewport();
+      });
+    }
+  }
+
+  test("no lead-in stands above the back link here, and other steps keep theirs", async ({ page }) => {
+    await openPuzzle(page, puzzle);
+    await expect(page.locator("[data-trail-lead-in]")).toHaveCount(0);
+    await page.goto("/puzzles/acrostic/the-guest-register");
+    await expect(page.locator("[data-trail-lead-in]")).toBeVisible();
   });
 
   test("the camera stays in free air through a storm of moves", async ({ page, isMobile }) => {

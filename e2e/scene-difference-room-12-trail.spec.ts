@@ -50,13 +50,13 @@ test("without WebGL: finds on the first tap, misses once, keeps finds and notes 
   await expect(page.locator("canvas")).toHaveCount(0);
   const list = page.getByRole("list", { name: "Found differences" });
 
-  // The first tap, on the small fire, finds: on a phone the trail's lead-in folds only once the tap is over, so the
-  // board stays put under it.
+  // The first tap, on the small fire, finds: on a phone the hint folds once the tap is over, in a height
+  // that never changes, so the board stays put under it.
   for (const [n, i] of [1, 0].entries()) {
     await expect(page.getByText(content.differences[i].note)).toHaveCount(0);
     await tapAt(page, i ? one : two, centreOf(i), isMobile);
     await expect(page.getByText(`Found ${n + 1} of ${count} differences.`)).toBeVisible();
-    await expect(list.getByText(content.differences[i].note)).toBeVisible();
+    await expect(root.getByRole("status")).toContainText(content.differences[i].note);
   }
   await tapAt(page, two, { x: 0.5, y: 0.04 }, isMobile);
   await expect(page.getByRole("status").filter({ hasText: "Nothing there." })).toBeVisible();
@@ -65,9 +65,11 @@ test("without WebGL: finds on the first tap, misses once, keeps finds and notes 
   await page.reload();
   await hydrated(page.getByRole("img", { name: "Room one" }));
   await expect(page.getByText(`Found 2 of ${count} differences.`)).toBeVisible();
-  await expect(list.getByText(content.differences[0].note)).toBeVisible();
-  await expect(list.getByText(content.differences[1].note)).toBeVisible();
-  for (const { note } of content.differences.slice(2)) await expect(page.getByText(note)).toHaveCount(0);
+  for (const i of [0, 1]) await expect(list.getByRole("button", { name: content.differences[i].note })).toBeVisible();
+  for (const { note } of content.differences.slice(2)) {
+    await expect(page.getByText(note)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: note })).toHaveCount(0);
+  }
 
   // A found mark takes the view to the one that shows it best.
   await page.getByTestId("found-mark").first().click();
@@ -78,7 +80,7 @@ test("without WebGL: finds on the first tap, misses once, keeps finds and notes 
     await expect(page.getByText(content.differences[i].note)).toHaveCount(0);
     await tapAt(page, i % 2 ? page.getByRole("img", { name: "Room one" }) : page.getByRole("img", { name: "Room two" }), centreOf(i), isMobile);
     if (i < count - 1) await expect(page.getByText(`Found ${i + 1} of ${count} differences.`)).toBeVisible();
-    await expect(list.getByText(content.differences[i].note)).toBeVisible();
+    await expect(root.getByRole("status")).toContainText(content.differences[i].note);
   }
   await expect(page.getByText(/Solved in/)).toBeVisible();
 });

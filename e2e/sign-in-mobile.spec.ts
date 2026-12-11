@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
+import { createAccount, PASSWORD, uniqueEmail } from "./helpers/auth";
 
 test.skip(({ isMobile }) => !isMobile, "touch phones only");
 
-test("signs in with an existing account", async ({ page, context }) => {
+test("signs in with an existing account", async ({ page, request }) => {
   const email = uniqueEmail("sign-in");
-  await signUp(page, email);
-  await context.clearCookies();
+  await createAccount(request, email);
 
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(email);

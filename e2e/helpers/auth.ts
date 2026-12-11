@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { type APIRequestContext, expect, type Page } from "@playwright/test";
 import { E2E_EMAIL_DOMAIN } from "../../src/config/email";
 
 export const PASSWORD = "correct-horse-battery";
@@ -17,4 +17,12 @@ export async function signUp(page: Page, email: string, name = "E2E Tester") {
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-up"));
+}
+
+/** Creates a verified account through the auth API, without a browser session or the page a sign-up lands on. */
+export async function createAccount(request: APIRequestContext, email: string, name = "E2E Tester") {
+  const response = await request.post("/api/auth/sign-up/email", {
+    data: { name, email, password: PASSWORD },
+  });
+  expect(response.ok(), await response.text()).toBe(true);
 }

@@ -6,10 +6,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { z } from "zod";
 import {
-  VERCEL_PROJECT_ID,
-  VERCEL_TEAM_ID,
   WEB_ANALYTICS_FIRST_DAY,
-  WEB_ANALYTICS_ROW_LIMIT,
   WEB_ANALYTICS_WINDOW_DAYS,
   WEB_DIMENSIONS,
 } from "../../src/config/analytics";
@@ -21,7 +18,7 @@ import {
   upsertWebDimensions,
   type WebDay,
 } from "../../src/lib/data/web-analytics";
-import type { WebBy, WebRow } from "../../src/lib/vercel-analytics";
+import { webAnalyticsPath, type WebBy, type WebRow } from "../../src/lib/vercel-analytics";
 import { addDays } from "../../src/utils/london-time";
 import { verifyFullSsl } from "../../src/utils/verify-full-ssl";
 
@@ -83,18 +80,9 @@ function archiveDays(): WebDay[] {
 const responseSchema = z.object({ data: z.array(z.object({ visitors: z.number(), pageviews: z.number() }).loose()) });
 
 function vercelRows(day: string, by: WebBy): WebRow[] {
-  const params = new URLSearchParams({
-    projectId: VERCEL_PROJECT_ID,
-    teamId: VERCEL_TEAM_ID,
-    since: `${day}T00:00:00Z`,
-    until: `${day}T${by === "day" ? "00" : "23"}:00:00Z`,
-    by,
-    environment: "production",
-  });
-  if (by !== "day") params.set("limit", String(WEB_ANALYTICS_ROW_LIMIT));
   for (let attempt = 1; ; attempt++) {
     try {
-      const out = execFileSync("vercel", ["api", `/v1/query/web-analytics/visits/aggregate?${params}`, "--raw"], {
+      const out = execFileSync("vercel", ["api", webAnalyticsPath(day, by), "--raw"], {
         cwd: root,
         encoding: "utf8",
         maxBuffer: 16 * 1024 * 1024,

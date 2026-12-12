@@ -26,15 +26,8 @@ const responseSchema = z.object({
 });
 export type WebRow = z.infer<typeof responseSchema>["data"][number];
 
-/**
- * One day's page views grouped by `by`, from Vercel's `GET /v1/query/web-analytics/visits/aggregate`, production
- * only, with an access token for the team as the bearer. The day is the API's UTC bucket. The token is never logged.
- */
-export async function fetchWebAnalytics(
-  token: string,
-  day: string,
-  by: WebBy,
-): Promise<WebRow[]> {
+/** The path and query of one day's page views grouped by `by`, production only. The day is the API's UTC bucket. */
+export function webAnalyticsPath(day: string, by: WebBy) {
   const params = new URLSearchParams({
     projectId: VERCEL_PROJECT_ID,
     teamId: VERCEL_TEAM_ID,
@@ -44,10 +37,22 @@ export async function fetchWebAnalytics(
     environment: "production",
   });
   if (by !== "day") params.set("limit", String(WEB_ANALYTICS_ROW_LIMIT));
-  const response = await fetch(
-    `https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${params}`,
-    { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
-  );
+  return `/v1/query/web-analytics/visits/aggregate?${params}`;
+}
+
+/**
+ * One day's page views grouped by `by`, from Vercel's `GET /v1/query/web-analytics/visits/aggregate`, with an access
+ * token for the team as the bearer. The token is never logged.
+ */
+export async function fetchWebAnalytics(
+  token: string,
+  day: string,
+  by: WebBy,
+): Promise<WebRow[]> {
+  const response = await fetch(`https://api.vercel.com${webAnalyticsPath(day, by)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
   if (!response.ok) {
     throw new Error(`Vercel Web Analytics answered ${response.status} for ${by}`);
   }

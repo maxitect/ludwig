@@ -1,5 +1,6 @@
 import "server-only";
 import { sql } from "drizzle-orm";
+import { cache } from "react";
 import {
   ADMIN_RANGES,
   type AdminBucket,
@@ -30,6 +31,11 @@ export async function resolveWindow(
   const today = londonDate(now);
   const { days, bucket } = ADMIN_RANGES.find(({ value }) => value === range)!;
   if (days !== null) return { start: addDays(today, 1 - days), today, bucket };
+  return { start: (await firstDataDay(client)) ?? today, today, bucket };
+}
+
+/** Once per request, however many reads on the page ask for `all`. */
+const firstDataDay = cache(async (client: Client) => {
   const { rows } = await client.execute<{ first: string | null }>(sql`
     select least(
       (select min(day) from daily_event_counts),
@@ -38,8 +44,8 @@ export async function resolveWindow(
       (select (min(created_at) at time zone 'UTC' at time zone 'Europe/London')::date from "user")
     )::text as "first"
   `);
-  return { start: rows[0]?.first ?? today, today, bucket };
-}
+  return rows[0]?.first ?? null;
+});
 
 export const windowStart = (start: string) =>
   sql`(${start}::date::timestamp at time zone 'Europe/London')`;

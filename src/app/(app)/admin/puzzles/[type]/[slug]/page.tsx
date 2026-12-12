@@ -5,6 +5,9 @@ import { parseAdminRange } from "@/config/admin";
 
 export const generateMetadata = adminMetadata;
 
+/** The id or slug is only known per request, so the route blocks rather than prerendering a shell for it. */
+export const instant = false;
+
 export default function PuzzleViewPage(props: PageProps<"/admin/puzzles/[type]/[slug]">) {
   return (
     <AdminShell current="/admin/puzzles" heading="Puzzles">

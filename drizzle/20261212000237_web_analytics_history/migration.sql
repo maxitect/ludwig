@@ -4,7 +4,7 @@ CREATE TABLE "web_daily_dimension_values" (
 	"value" text,
 	"visitors" integer NOT NULL,
 	"page_views" integer NOT NULL,
-	CONSTRAINT "web_daily_dimension_values_pkey" PRIMARY KEY("dimension_key","day","value"),
+	CONSTRAINT "web_daily_dimension_values_pkey" PRIMARY KEY("day","dimension_key","value"),
 	CONSTRAINT "web_daily_dimension_values_visitors_check" CHECK ("visitors" >= 0),
 	CONSTRAINT "web_daily_dimension_values_page_views_check" CHECK ("page_views" >= 0)
 );

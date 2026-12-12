@@ -27,18 +27,23 @@ export async function getAdminPuzzleTypes(
     starts: number;
     solves: number;
   }>(sql`
-    select t.key, t.name,
-           (select count(*)::integer from puzzles p where p.type_key = t.key and p.published_at <= now()) as "puzzles",
+    with played as (
+      select p.type_key,
+             count(*) filter (where e.kind_key = 'puzzle_started')::integer as starts,
+             count(*) filter (where e.kind_key = 'puzzle_solved')::integer as solves
+        from events e join puzzles p on p.id = e.puzzle_id
+       where e.kind_key in ('puzzle_started', 'puzzle_solved')
+         and e.occurred_at >= ${windowStart(start)}
+       group by p.type_key
+    ), published as (
+      select type_key, count(*)::integer as puzzles
+        from puzzles where published_at <= now() group by type_key
+    )
+    select t.key, t.name, coalesce(published.puzzles, 0) as "puzzles",
            coalesce(played.starts, 0) as "starts", coalesce(played.solves, 0) as "solves"
       from puzzle_types t
-      left join lateral (
-        select count(*) filter (where e.kind_key = 'puzzle_started')::integer as starts,
-               count(*) filter (where e.kind_key = 'puzzle_solved')::integer as solves
-          from events e join puzzles p on p.id = e.puzzle_id
-         where p.type_key = t.key
-           and e.kind_key in ('puzzle_started', 'puzzle_solved')
-           and e.occurred_at >= ${windowStart(start)}
-      ) played on true
+      left join played on played.type_key = t.key
+      left join published on published.type_key = t.key
      order by 4 desc, 5 desc, t.sort
   `);
   return rows;

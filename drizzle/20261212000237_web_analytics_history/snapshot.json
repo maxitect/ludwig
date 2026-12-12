@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "85c356ca-7dcc-4e69-b07d-60c8d4df9e36",
+  "id": "94e496dc-8a7d-456f-afff-f74ad69e2b3c",
   "prevIds": [
     "6719a087-3746-43bc-9b27-18c155272d41"
   ],
@@ -18758,8 +18758,8 @@
     },
     {
       "columns": [
-        "dimension_key",
         "day",
+        "dimension_key",
         "value"
       ],
       "nameExplicit": false,

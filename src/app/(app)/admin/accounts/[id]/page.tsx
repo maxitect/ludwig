@@ -5,6 +5,9 @@ import { parseAdminRange } from "@/config/admin";
 
 export const generateMetadata = adminMetadata;
 
+/** The id or slug is only known per request, so the route blocks rather than prerendering a shell for it. */
+export const instant = false;
+
 export default function AccountViewPage(props: PageProps<"/admin/accounts/[id]">) {
   return (
     <AdminShell current="/admin/accounts" heading="Accounts">

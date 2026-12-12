@@ -91,7 +91,7 @@ export const events = pgTable(
   ],
 );
 
-/** One day's events by kind, type, tag, country and consent. Raw rows go after 90 days; these stay. */
+/** One day's events by kind, type, tag, country and consent. Raw rows are kept too; this is the quick path for whole days. */
 export const dailyEventCounts = pgTable(
   "daily_event_counts",
   {
@@ -175,7 +175,7 @@ export const webDailyDimensionValues = pgTable(
     pageViews: integer("page_views").notNull(),
   },
   (table) => [
-    primaryKey({ columns: [table.dimensionKey, table.day, table.value] }),
+    primaryKey({ columns: [table.day, table.dimensionKey, table.value] }),
     check("web_daily_dimension_values_visitors_check", sql`${table.visitors} >= 0`),
     check("web_daily_dimension_values_page_views_check", sql`${table.pageViews} >= 0`),
   ],

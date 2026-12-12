@@ -26,7 +26,7 @@ const axisFormat = new Intl.DateTimeFormat("en-GB", {
 const monthAxisFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
   month: "short",
-  year: "2-digit",
+  year: "numeric",
 });
 const monthFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",

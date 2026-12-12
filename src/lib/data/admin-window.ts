@@ -79,8 +79,11 @@ export function countsCte({ start, today }: Pick<AdminWindow, "start" | "today">
         from (
           select g.d::date as day
             from generate_series(${start}::date, ${today}::date, interval '1 day') as g(d)
-           where g.d::date = ${today}::date
-              or not exists (select 1 from daily_event_counts r where r.day = g.d::date)
+            left join (
+              select distinct day from daily_event_counts
+               where day >= ${start}::date and day < ${today}::date
+            ) r on r.day = g.d::date
+           where r.day is null
         ) u
         cross join lateral (
           select kind_key, country, signed_in, visitor_id, puzzle_id

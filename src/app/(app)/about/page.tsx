@@ -145,8 +145,21 @@ export default function AboutPage() {
             are on a phone, tablet or computer, whether you are signed in, and
             the tag of the link. It holds no IP address, no user agent and
             nothing that identifies you, and it stores nothing on your device.
-            Raw events are deleted after 90 days; daily totals without any
-            individual event are kept.
+            Events are kept, so the site can show how it is used over any
+            period. Unless you accepted the cookie below, they hold nothing
+            that ties them to you.
+          </p>
+          <h3 className="font-display text-lg font-bold tracking-[0.04em] uppercase">
+            Signed-in accounts
+          </h3>
+          <p>
+            For signed-in accounts we keep what you play and solve, so you can
+            follow your progress, and it also shows us how the site is used. It
+            stays until you ask us to delete it: email{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
+              {CONTACT_EMAIL}
+            </a>
+            .
           </p>
           <h3 className="font-display text-lg font-bold tracking-[0.04em] uppercase">
             One cookie, only if you accept
@@ -163,8 +176,14 @@ export default function AboutPage() {
           </p>
           <p>
             Your choice is itself kept in a cookie, <code>ludwig_consent</code>,
-            which the site needs in order to remember it. Pressing Reject
-            sets no other cookie, and the site works the same either way.
+            which the site needs in order to remember it and which lasts a
+            year. Pressing Reject sets no other cookie, and the site works the
+            same either way.
+          </p>
+          <p>
+            To turn away floods of requests, the site also keeps a short-lived
+            keyed hash of your address. It is never the address itself, and it
+            cannot be turned back into it.
           </p>
           <p>
             You can change your mind at any time with Cookie settings in the

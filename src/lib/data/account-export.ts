@@ -9,7 +9,19 @@ import { getPuzzleModule } from "@/puzzles/registry";
 /** Everything the signed-in player entered or earned, and nothing from the puzzles' answer columns. */
 export async function exportAccountData() {
   const { id, email } = await requireUser();
-  const [profile, settings, favourites, visits, rows, streaks, reminder, drawers] =
+  const drawers = await getDeskDrawers(id);
+  return buildAccountExport(
+    { id, email },
+    drawers.filter((drawer) => !drawer.locked && drawer.keyed).map(({ place }) => place),
+  );
+}
+
+/** The export for one account, by id. Callers have already proved whose account it is: the signed-in player, or the owner's runbook. */
+export async function buildAccountExport(
+  { id, email }: { id: string; email: string },
+  deskUnlocked: string[] | null = null,
+) {
+  const [profile, settings, favourites, visits, rows, streaks, reminder] =
     await Promise.all([
       db.query.user.findFirst({
         where: { id },
@@ -55,8 +67,7 @@ export async function exportAccountData() {
       db.query.trailReminders.findFirst({
         where: { email: email.toLowerCase() },
         columns: { createdAt: true, confirmedAt: true, remindedAt: true },
-      }),
-      getDeskDrawers(id),
+      })
     ]);
 
   const attemptsOut = await Promise.all(
@@ -91,9 +102,7 @@ export async function exportAccountData() {
           longest: streaks[0].longestStreak,
         }
       : { current: 0, longest: 0 },
-    deskUnlocked: drawers
-      .filter((drawer) => !drawer.locked && drawer.keyed)
-      .map(({ place }) => place),
+    deskUnlocked,
     emailPreferences: {
       favouritesDigest: settings?.notifyFavourites ?? false,
       streakNudge: settings?.notifyStreak ?? false,

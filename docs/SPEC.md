@@ -957,7 +957,7 @@ daily_event_counts     day (London), kind_key fk, type_key fk null, utm_source n
 web_dimensions         key pk ('referrerHostname','country','deviceType','osName','browserName','route'), sort. A lookup because the set follows Vercel's API rather than our code; seeded
 web_daily_totals       day pk (date; the API's UTC day, complete in London too), visitors, page_views (checks: not negative). Site-wide Web Analytics history, imported daily (T264)
 web_daily_paths        day fk→web_daily_totals (on delete cascade), path, visitors, page_views; pk (day, path). A day's top 100 paths, the API's cap
-web_daily_dimension_values  dimension_key fk→web_dimensions, day fk→web_daily_totals (on delete cascade), value (empty = none, direct for a referrer), visitors, page_views; pk (dimension_key, day, value). A day's top 100 values of each dimension
+web_daily_dimension_values  dimension_key fk→web_dimensions, day fk→web_daily_totals (on delete cascade), value (empty = none, direct for a referrer), visitors, page_views; pk (day, dimension_key, value), so a range of days is an index range. A day's top 100 values of each dimension
 
 // Content
 volumes                id uuid pk, slug unique, title, cover book_cover, sort smallint

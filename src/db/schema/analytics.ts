@@ -128,7 +128,7 @@ export const webDimensions = pgTable("web_dimensions", {
   sort: smallint("sort").notNull(),
 });
 
-/** Site-wide page views and visitors for one complete London day, imported from Vercel Web Analytics. */
+/** Site-wide page views and visitors for one day (the API's UTC bucket, stored once its London day is over too), imported from Vercel Web Analytics. */
 export const webDailyTotals = pgTable(
   "web_daily_totals",
   {

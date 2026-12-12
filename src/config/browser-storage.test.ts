@@ -32,6 +32,23 @@ describe("browser storage list", () => {
     expect(touching.filter((file) => !known.has(file))).toEqual([]);
   });
 
+  it("lists every key a listed file writes, not just the file", () => {
+    const WRITE =
+      /(?:localStorage|sessionStorage)\.setItem\(\s*([^,]+?)\s*,|document\.cookie\s*=\s*`\$\{(\w+)\}/g;
+    const unlisted = [...listed].flatMap((file) =>
+      [...code(path.join(root, file)).matchAll(WRITE)]
+        .map((match) => (match[1] ?? match[2]).trim())
+        .filter(
+          (key) =>
+            !BROWSER_STORAGE.some(
+              (item) => item.sources.includes(file) && item.keys.includes(key),
+            ),
+        )
+        .map((key) => `${file}: ${key}`),
+    );
+    expect(unlisted).toEqual([]);
+  });
+
   it("only lists keys that are still in their source", () => {
     for (const item of BROWSER_STORAGE) {
       const found = item.sources.some((file) =>

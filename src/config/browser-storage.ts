@@ -14,6 +14,8 @@ export type BrowserStorageItem = {
   sources: string[];
   /** A string that must appear in one of `sources`, so a renamed key fails the test. */
   match: string;
+  /** The key argument of each `setItem` or `document.cookie =` write to it in `sources`, as the code spells it. */
+  keys: string[];
 };
 
 export const BROWSER_STORAGE: BrowserStorageItem[] = [
@@ -26,6 +28,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "Only if you press Accept",
     sources: ["src/utils/consent.ts"],
     match: "VISITOR_COOKIE",
+    keys: ["VISITOR_COOKIE"],
   },
   {
     name: "ludwig:landing:…",
@@ -36,6 +39,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "Only after Accept, and only if you arrived by a tagged link",
     sources: ["src/utils/analytics-client.ts"],
     match: "ludwig:landing:",
+    keys: ["landingKey(landing)"],
   },
   {
     name: "ludwig_consent",
@@ -46,6 +50,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you press Accept or Reject",
     sources: ["src/utils/consent.ts"],
     match: "CONSENT_COOKIE",
+    keys: ["CONSENT_COOKIE"],
   },
   {
     name: "__Secure-better-auth.session_token",
@@ -56,6 +61,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you sign in",
     sources: ["src/lib/auth.ts"],
     match: "expiresIn: 60 * 60 * 24 * 30",
+    keys: [],
   },
   {
     name: "__Secure-better-auth.session_data",
@@ -66,6 +72,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you sign in",
     sources: ["src/lib/auth.ts"],
     match: "cookieCache: { enabled: true, maxAge: 300 }",
+    keys: [],
   },
   {
     name: "ludwig:progress:<puzzle>",
@@ -76,6 +83,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you start a puzzle signed out",
     sources: ["src/utils/local-progress.ts"],
     match: "ludwig:progress:",
+    keys: ["PREFIX + puzzleId"],
   },
   {
     name: "ludwig:quick-play:offered, ludwig:quick-play:kind",
@@ -86,6 +94,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you use quick play",
     sources: ["src/utils/quick-play-session.ts"],
     match: "ludwig:quick-play:offered",
+    keys: ["OFFERED_KEY", "KIND_KEY"],
   },
   {
     name: "ludwig:launch-origin",
@@ -96,6 +105,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "As you move around the site",
     sources: ["src/utils/launch-origin.ts"],
     match: "ludwig:launch-origin",
+    keys: ["ORIGIN_KEY"],
   },
   {
     name: "Offline copy",
@@ -106,6 +116,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "On your first visit, in browsers that support it",
     sources: ["src/app/sw.ts"],
     match: "caches.delete",
+    keys: [],
   },
   {
     name: "theme",
@@ -116,6 +127,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you pick a theme signed out",
     sources: ["src/components/shell/theme-radio-group.tsx", "src/utils/theme.ts"],
     match: "localStorage.setItem(THEME_KEY",
+    keys: ["THEME_KEY"],
   },
   {
     name: "theme",
@@ -126,6 +138,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "On every page while you are signed in",
     sources: ["src/utils/theme.ts"],
     match: "max-age=${theme ? 31536000 : 0}",
+    keys: ["THEME_KEY"],
   },
   {
     name: "reduce-motion",
@@ -136,6 +149,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "While you are signed in with reduced motion on",
     sources: ["src/utils/reduce-motion.ts"],
     match: "max-age=${reduceMotion ? 31536000 : 0}",
+    keys: ["REDUCE_MOTION_KEY"],
   },
   {
     name: "chess-notation",
@@ -146,6 +160,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you switch notation signed out",
     sources: ["src/puzzles/_shared/chess-board/notation-toggle.tsx"],
     match: '"chess-notation"',
+    keys: ["STORAGE_KEY"],
   },
   {
     name: "ludwig:device-keyboard",
@@ -156,6 +171,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you switch it on in a puzzle's menu",
     sources: ["src/puzzles/_shared/puzzle-keyboard/keyboard-store.ts"],
     match: "ludwig:device-keyboard",
+    keys: ["DEVICE_KEYBOARD_KEY"],
   },
   {
     name: "gears-state-table",
@@ -166,6 +182,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you open or close the table",
     sources: ["src/puzzles/gears/state-table.tsx"],
     match: '"gears-state-table"',
+    keys: ["STORAGE_KEY"],
   },
   {
     name: "install-hint-dismissed",
@@ -176,6 +193,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you close the hint (iPhone and iPad only)",
     sources: ["src/components/shell/install-hint.tsx"],
     match: '"install-hint-dismissed"',
+    keys: ["DISMISSED_KEY"],
   },
   {
     name: "ludwig:snowed-in-open",
@@ -186,6 +204,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     setWhen: "When you open the case file",
     sources: ["src/utils/case-file-open.ts"],
     match: "ludwig:snowed-in-open",
+    keys: ["CASE_OPEN_KEY"],
   },
 ];
 

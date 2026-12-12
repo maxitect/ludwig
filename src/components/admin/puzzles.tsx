@@ -14,7 +14,7 @@ import {
 } from "@/components/admin/admin-parts";
 import { BarList } from "@/components/admin/bar-list";
 import { TimeChart } from "@/components/admin/time-chart";
-import type { AdminRange } from "@/config/admin";
+import { SOLVERS_LIMIT, type AdminRange } from "@/config/admin";
 import {
   getAdminPuzzle,
   getAdminPuzzleSeries,
@@ -192,7 +192,7 @@ export async function PuzzleView({
       <Read read={solvers}>
         {(rows) => (
           <AdminTable
-            caption="Accounts that solved it, newest first"
+            caption={`Accounts that solved it, newest first (up to ${SOLVERS_LIMIT})`}
             head={["Account", "Solved", "Time", "Hints"]}
             empty="No account has solved it yet."
             rows={rows.map((row) => ({

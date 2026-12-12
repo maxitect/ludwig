@@ -182,7 +182,7 @@ export default function AboutPage() {
           </p>
           <p>
             To turn away floods of requests, the site also keeps a short-lived
-            keyed hash of your address. It is never the address itself, and it
+            keyed hash of your IP address. It is never the address itself, and it
             cannot be turned back into it.
           </p>
           <p>

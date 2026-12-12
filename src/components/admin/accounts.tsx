@@ -16,6 +16,7 @@ import {
 import { BarList } from "@/components/admin/bar-list";
 import { TimeChart } from "@/components/admin/time-chart";
 import {
+  ACCOUNT_ATTEMPTS_LIMIT,
   ACCOUNT_SORTS,
   ACCOUNTS_PAGE_SIZE,
   type AccountSort,
@@ -244,9 +245,9 @@ export async function AccountView({ id, range }: { id: string; range: AdminRange
       <Read read={attempts}>
         {(rows) => (
           <AdminTable
-            caption="Attempts, newest first"
+            caption={`Attempts, newest first (up to ${ACCOUNT_ATTEMPTS_LIMIT})`}
             empty="This account has not started a puzzle."
-            head={["Puzzle", "Type", "Started", "Solved", "Time", "Checks", "Hints", "Reveals"]}
+            head={["Puzzle", "Type", "Started", "Solved", "Time", "Checks", "Reveals", "All hints"]}
             rows={rows.map((row) => ({
               key: `${row.typeKey}/${row.slug}`,
               cells: [
@@ -263,8 +264,8 @@ export async function AccountView({ id, range }: { id: string; range: AdminRange
                 row.completedAt ? formatStamp(row.completedAt) : "Not yet",
                 row.durationMs === null ? "–" : formatDuration(row.durationMs),
                 row.checks,
-                row.hints,
                 row.reveals,
+                row.hints,
               ],
             }))}
           />

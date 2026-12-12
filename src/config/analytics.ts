@@ -35,7 +35,8 @@ export type WebDimension = (typeof WEB_DIMENSIONS)[number];
 
 export const EVENTS_PATH = "/api/events";
 export const CONSENT_PATH = "/api/consent";
-export const PRIVACY_PATH = "/about#privacy";
+export const PRIVACY_PATH = "/privacy";
+export const COOKIES_PATH = "/cookies";
 
 export const EVENTS_LIMIT_PREFIX = "events:";
 /** A real visit sends a landing, a start, a few hints, a solve and a share, spread over minutes: only a burst is turned away. */

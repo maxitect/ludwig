@@ -1,5 +1,7 @@
 import { render } from "react-email";
 import { describe, expect, it } from "vitest";
+import { accountDeleted } from "./account-deleted";
+import { changeEmailConfirm } from "./change-email-confirm";
 import { existingSignUp } from "./existing-sign-up";
 import { resetPassword } from "./reset-password";
 import { verifyEmail } from "./verify-email";
@@ -11,6 +13,8 @@ describe("email templates", () => {
     ["verify", verifyEmail({ name: "Ann", url }), true],
     ["reset", resetPassword({ name: "Ann", url }), true],
     ["existing sign-up", existingSignUp({ name: "Ann" }), false],
+    ["account deleted", accountDeleted({ name: "Ann" }), false],
+    ["change confirm", changeEmailConfirm({ name: "Ann", newEmail: "new@e2e.test", url }), true],
   ])("renders %s with brand, sign-off and disclaimer", async (_, t, hasLink) => {
     const html = await render(t.react);
     const text = await render(t.react, { plainText: true });

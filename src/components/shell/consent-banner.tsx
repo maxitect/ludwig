@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
-import { PRIVACY_PATH } from "@/config/analytics";
+import { COOKIES_PATH, PRIVACY_PATH } from "@/config/analytics";
 import {
   acceptCookies,
   flushOnLeave,
@@ -49,7 +49,10 @@ export function ConsentBanner() {
             ? "You have accepted the cookie that links your visit to the puzzles you play. You can change that at any time."
             : "You have declined the cookie that links your visit to the puzzles you play. You can change that at any time."}{" "}
         <Link href={PRIVACY_PATH} prefetch={false} className="underline underline-offset-4">
-          Privacy and cookies
+          Privacy
+        </Link>{" "}
+        <Link href={COOKIES_PATH} prefetch={false} className="underline underline-offset-4">
+          Cookies
         </Link>
       </p>
       <div className="flex flex-wrap gap-3">

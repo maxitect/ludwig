@@ -9,6 +9,12 @@ export function SiteFooter() {
         <Link href="/about" prefetch={false} className="underline underline-offset-4">
           About and credits
         </Link>
+        <Link href="/privacy" prefetch={false} className="underline underline-offset-4">
+          Privacy
+        </Link>
+        <Link href="/cookies" prefetch={false} className="underline underline-offset-4">
+          Cookies
+        </Link>
         <CookieSettingsButton />
       </p>
     </footer>

@@ -56,7 +56,11 @@ Read the privacy section on `/about#privacy` (T176, T255), `docs/tickets/reports
 
 ### 4. A privacy notice that covers the ICO checklist
 
-Rewrite `/about#privacy` in the existing plain voice, in short paragraphs, keeping what T255 and T264 say about cookies and events. Add what is missing:
+Move the privacy text out of `/about` into two pages of its own, `/privacy` (the notice below) and `/cookies` (every cookie and every item of browser storage the site uses). `/about` keeps one line linking to each; the footer and the cookie banner link to them; old `/about#privacy` links redirect. Both pages use a normal reading column like the rest of the site, wide enough on desktop (the present `max-w-xl` text column is too narrow, so check `/about` and the other text pages too and fix any that are, with one shared prose-page layout).
+
+**`/cookies` must be complete and true.** The current text says the site sets "one cookie", which is wrong. Audit the code and a real browser session (signed out, signed in, after Accept, after Reject) and list each, with name, purpose, lifetime and whether it needs consent: `ludwig_consent`, `ludwig_vid` (consent), Better Auth's session cookies when signed in (`session: cookieCache` in `src/lib/auth.ts`; read the real names from a browser), the theme and reduce-motion cookies set from Settings, and the `localStorage` and `sessionStorage` keys (signed-out progress, notation, keyboard and install-hint choices, quick-play and launch-origin state). Say which are strictly necessary and exempt, and which rest on consent. Fix the cookie banner wording if "one cookie" appears there. A test should fail if code sets a cookie or storage key that the page doesn't list.
+
+Rewrite the notice in the existing plain voice, in short paragraphs, keeping what T255 and T264 say about cookies and events. Add what is missing:
 
 - **Who is responsible:** the site's owner as the controller, with the contact address (`CONTACT_EMAIL`). Name the owner only as the About page already does.
 - **What we keep and why, with the lawful basis for each:**
@@ -116,7 +120,7 @@ Rewrite `/about#privacy` in the existing plain voice, in short paragraphs, keepi
 - [ ] **AC4**: A player can change their email address through verification.
   - _Verify (browser):_ locally, the verification link (logged, because it's off production) changes the address, and the old address gets the notice.
 - [ ] **AC5**: The privacy notice covers the ICO checklist.
-  - _Verify (browser):_ `/about#privacy` names the controller and contact, the lawful bases, retention for each kind of data, the processors and transfers, every right and how to use it, the ICO complaint link, children, and the date. The report has a checklist against the ICO page, item by item.
+  - _Verify (browser):_ `/privacy` names the controller and contact, the lawful bases, retention for each kind of data, the processors and transfers, every right and how to use it, the ICO complaint link, children, and the date. The report has a checklist against the ICO page, item by item.
 - [ ] **AC6**: Signed-out progress can be cleared on the device.
   - _Verify (browser):_ after playing signed out, "Clear progress on this device" empties T020's storage, and the casebook shows nothing.
 - [ ] **AC7**: The email-request runbook exists in `.private/`, and its deletion and export command works on a local database.
@@ -124,6 +128,9 @@ Rewrite `/about#privacy` in the existing plain voice, in short paragraphs, keepi
 - [ ] **AC8**: The new settings sections read well and are accessible.
   - _Verify (browser):_ screenshots at 1280 and 390, Paper and Ink, and `axe` clean.
 - [ ] **AC9** (human): the owner approves the new privacy notice and the deletion wording on the preview.
-  - _Verify (deploy):_ share link to `/about#privacy` and `/settings` on the preview, with the approval recorded in the report.
+  - _Verify (deploy):_ share link to `/privacy`, `/cookies` and `/settings` on the preview, with the approval recorded in the report.
 - [ ] **AC10**: Gates pass.
   - _Verify (cli):_ `pnpm ticket:gates` prints `GATES PASS`.
+
+- [ ] **AC11**: `/privacy` and `/cookies` exist, are linked, and are not cramped.
+  - _Verify (browser + unit):_ both pages at 1280 and 390 in Paper and Ink read in a comfortable column; `/about#privacy` redirects; the cookie list matches a real browser's cookies and storage for each state, and the guard test passes.

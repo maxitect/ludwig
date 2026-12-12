@@ -1,0 +1,118 @@
+import "server-only";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { userStreaks } from "@/db/schema";
+import { getDeskDrawers } from "@/lib/data/desk-drawers";
+import { requireUser } from "@/lib/data/user";
+import { getPuzzleModule } from "@/puzzles/registry";
+
+/** Everything the signed-in player entered or earned, and nothing from the puzzles' answer columns. */
+export async function exportAccountData() {
+  const { id, email } = await requireUser();
+  const drawers = await getDeskDrawers(id);
+  return buildAccountExport(
+    { id, email },
+    drawers.filter((drawer) => !drawer.locked && drawer.keyed).map(({ place }) => place),
+  );
+}
+
+/** The export for one account, by id. Callers have already proved whose account it is: the signed-in player, or the owner's runbook. */
+export async function buildAccountExport(
+  { id, email }: { id: string; email: string },
+  deskUnlocked: string[] | null = null,
+) {
+  const [profile, settings, favourites, visits, rows, streaks, reminder] =
+    await Promise.all([
+      db.query.user.findFirst({
+        where: { id },
+        columns: { name: true, email: true, createdAt: true, emailVerified: true },
+      }),
+      db.query.userSettings.findFirst({
+        where: { userId: id },
+        columns: {
+          theme: true,
+          chessNotation: true,
+          reduceMotion: true,
+          notifyFavourites: true,
+          notifyStreak: true,
+          favouritesDigestAt: true,
+          nudgeSentAt: true,
+        },
+      }),
+      db.query.userFavouriteTypes.findMany({
+        where: { userId: id },
+        columns: { typeKey: true, createdAt: true },
+      }),
+      db.query.userTypeVisits.findMany({
+        where: { userId: id },
+        columns: { typeKey: true, visitedAt: true },
+      }),
+      db.query.attempts.findMany({
+        where: { userId: id },
+        orderBy: { startedAt: "asc" },
+        columns: {
+          id: true,
+          typeKey: true,
+          startedAt: true,
+          completedAt: true,
+          durationMs: true,
+          lastSavedAt: true,
+        },
+        with: {
+          puzzle: { columns: { slug: true, title: true } },
+          hints: { columns: { kind: true, row: true, col: true, usedAt: true } },
+        },
+      }),
+      db.select().from(userStreaks).where(eq(userStreaks.userId, id)),
+      db.query.trailReminders.findFirst({
+        where: { email: email.toLowerCase() },
+        columns: { createdAt: true, confirmedAt: true, remindedAt: true },
+      })
+    ]);
+
+  const attemptsOut = await Promise.all(
+    rows.map(async ({ id: attemptId, puzzle, hints, ...attempt }) => ({
+      puzzle: puzzle.slug,
+      puzzleTitle: puzzle.title,
+      type: attempt.typeKey,
+      startedAt: attempt.startedAt,
+      solvedAt: attempt.completedAt,
+      timeMs: attempt.durationMs,
+      lastSavedAt: attempt.lastSavedAt,
+      hintsUsed: hints.map(({ kind, row, col, usedAt }) => ({
+        kind,
+        row,
+        col,
+        usedAt,
+      })),
+      savedState: await getPuzzleModule(attempt.typeKey).loadAttemptState(attemptId),
+    })),
+  );
+
+  return {
+    exportedAt: new Date().toISOString(),
+    account: profile,
+    settings: settings ?? null,
+    favouriteTypes: favourites,
+    typeVisits: visits,
+    attempts: attemptsOut,
+    streaks: streaks[0]
+      ? {
+          current: streaks[0].currentStreak,
+          longest: streaks[0].longestStreak,
+        }
+      : { current: 0, longest: 0 },
+    deskUnlocked,
+    emailPreferences: {
+      favouritesDigest: settings?.notifyFavourites ?? false,
+      streakNudge: settings?.notifyStreak ?? false,
+      trailReminder: reminder
+        ? {
+            askedAt: reminder.createdAt,
+            confirmedAt: reminder.confirmedAt,
+            remindedAt: reminder.remindedAt,
+          }
+        : null,
+    },
+  };
+}

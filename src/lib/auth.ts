@@ -6,7 +6,10 @@ import { E2E_EMAIL_DOMAIN } from "@/config/email";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "@/env";
+import { deleteAccountData } from "@/lib/data/account-delete";
 import { sendEmail } from "@/lib/email/send";
+import { accountDeleted } from "@/lib/email/templates/account-deleted";
+import { changeEmailConfirm } from "@/lib/email/templates/change-email-confirm";
 import { existingSignUp } from "@/lib/email/templates/existing-sign-up";
 import { resetPassword } from "@/lib/email/templates/reset-password";
 import { verifyEmail } from "@/lib/email/templates/verify-email";
@@ -34,6 +37,8 @@ export const auth = betterAuth({
     (origin) => origin !== undefined,
   ),
   secret: env.BETTER_AUTH_SECRET,
+  // Over HTTP, delete-user deletes a fresh session's account without a password. Only the account actions may call these.
+  disabledPaths: ["/delete-user", "/delete-user/callback", "/change-email"],
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
     enabled: true,
@@ -64,6 +69,24 @@ export const auth = betterAuth({
         to: user.email,
         ...verifyEmail({ name: user.name, url }),
       });
+    },
+  },
+  user: {
+    changeEmail: {
+      enabled: true,
+      sendChangeEmailConfirmation: async ({ user, newEmail, url }) => {
+        await sendEmail({
+          to: user.email,
+          ...changeEmailConfirm({ name: user.name, newEmail, url }),
+        });
+      },
+    },
+    deleteUser: {
+      enabled: true,
+      beforeDelete: deleteAccountData,
+      afterDelete: async (user) => {
+        await sendEmail({ to: user.email, ...accountDeleted({ name: user.name }) });
+      },
     },
   },
   databaseHooks: {

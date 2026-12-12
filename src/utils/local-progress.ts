@@ -93,6 +93,16 @@ export function clearProgress(puzzleId: string) {
   removeKey(PREFIX + puzzleId);
 }
 
+/** Removes every signed-out progress entry on this device, and returns how many there were. */
+export function clearAllProgress() {
+  const keys = guarded(
+    () => Object.keys(localStorage).filter((key) => key.startsWith(PREFIX)),
+    [],
+  );
+  for (const key of keys) removeKey(key);
+  return keys.length;
+}
+
 export async function readAllProgress(): Promise<MergeEntry[]> {
   const keys = guarded(
     () => Object.keys(localStorage).filter((key) => key.startsWith(PREFIX)),

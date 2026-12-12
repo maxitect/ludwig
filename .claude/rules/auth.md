@@ -22,7 +22,7 @@ Spec: `docs/SPEC.md` section 7.3. Better Auth 1.7, email and password only, with
 
 ## Authorisation
 
-- `src/proxy.ts` only does an optimistic `getSessionCookie()` redirect for `/casebook` and `/settings`. It is never the security boundary.
+- `src/proxy.ts` only does an optimistic `getSessionCookie()` redirect for `/casebook`. `/settings` serves signed-out visitors a device-only section, so it checks the session itself. It is never the security boundary.
 - Every Server Action that writes user data, and every data-access function that returns user data, calls `requireUser()`, which checks the session row rather than the cookie cache and throws if there is no session.
 - Admin-only data is read through `requireAdmin()` (`src/lib/data/user.ts`): `requireUser()` plus a row in `admins`, so the session row is checked and removing the row ends access at once. Every `/admin` page and every function in `src/lib/data/admin*.ts` calls it. `admins` is written by SQL only. `/admin` stays out of `proxy.ts` and answers a non-admin with the not-found page.
 - Scope user data by `user.id` from the session, never from client input.

@@ -19,7 +19,7 @@ export default function AccountDeletedPage() {
           signed out. We have emailed you to say so.
         </p>
         <p>
-          Backups roll off within a few hours. You can still play every puzzle
+          Backups roll off within 6 hours. You can still play every puzzle
           without an account.
         </p>
         <p>

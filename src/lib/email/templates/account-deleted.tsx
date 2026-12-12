@@ -9,7 +9,7 @@ export function AccountDeleted({ name }: { name: string }) {
       <EmailParagraph>
         Hello {name}. Your Ludwig. account has been deleted, along with your
         play history, settings, favourites and sessions. Backups roll off
-        within a few hours. If you did not ask for this, reply to this email
+        within 6 hours. If you did not ask for this, reply to this email
         straight away.
       </EmailParagraph>
     </EmailLayout>

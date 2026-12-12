@@ -51,6 +51,7 @@ export function ConsentBanner() {
         <Link href={PRIVACY_PATH} prefetch={false} className="underline underline-offset-4">
           Privacy
         </Link>{" "}
+        and{" "}
         <Link href={COOKIES_PATH} prefetch={false} className="underline underline-offset-4">
           Cookies
         </Link>

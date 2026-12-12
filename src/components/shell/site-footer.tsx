@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { COOKIES_PATH, PRIVACY_PATH } from "@/config/analytics";
 import { CookieSettingsButton } from "./cookie-settings-button";
 
 export function SiteFooter() {
@@ -9,10 +10,10 @@ export function SiteFooter() {
         <Link href="/about" prefetch={false} className="underline underline-offset-4">
           About and credits
         </Link>
-        <Link href="/privacy" prefetch={false} className="underline underline-offset-4">
+        <Link href={PRIVACY_PATH} prefetch={false} className="underline underline-offset-4">
           Privacy
         </Link>
-        <Link href="/cookies" prefetch={false} className="underline underline-offset-4">
+        <Link href={COOKIES_PATH} prefetch={false} className="underline underline-offset-4">
           Cookies
         </Link>
         <CookieSettingsButton />

@@ -48,6 +48,10 @@ const envSchema = z
       .string()
       .optional()
       .transform((value) => value || undefined),
+    VERCEL_ANALYTICS_TOKEN: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
     GOOGLE_SITE_VERIFICATION: z
       .string()
       .optional()

@@ -17,7 +17,7 @@ Ids: Vercel team `team_711GDPInJ7HPDPbaBtUXNPZh`, project `prj_LjiTaW3OEqx9y01sC
 
 ## Own events (T255)
 
-Hobby's Web Analytics answers 402 for custom events and UTM, so play events go to our own Postgres (`events`, `daily_event_counts`; SPEC §7.7). Events are recorded on production only. Raw `events` rows are kept 90 days; `daily_event_counts` keeps the rollup (by London day, kind, type, tag, country, consent and signed-in) for good. The 08:00 cron rolls up each complete London day; until it has run, yesterday is only in `events`. So take a day from `daily_event_counts` when it has rows there and from `events` otherwise (today always), never from both. Read-only, on production `main` through the Neon MCP `run_sql`; never print a visitor id. Results go in `.private/`, never in this repository.
+Hobby's Web Analytics answers 402 for custom events and UTM, so play events go to our own Postgres (`events`, `daily_event_counts`; SPEC §7.7). Events are recorded on production only. Raw `events` rows are kept (T264), so any period can be answered; `daily_event_counts` keeps the rollup (by London day, kind, type, tag, country, consent and signed-in) as the quick path for whole days. The 08:00 cron rolls up each complete London day; until it has run, yesterday is only in `events`. So take a day from `daily_event_counts` when it has rows there and from `events` otherwise (today always), never from both. Read-only, on production `main` through the Neon MCP `run_sql`; never print a visitor id. Results go in `.private/`, never in this repository.
 
 An event carries a `visitor_id` only when the visitor accepted the cookie. A landing's tag (`utm_source`; a `/go/<tag>` link is source `<tag>`, medium `go`) can only be tied to later starts and solves through that id, so the two funnel queries cover consenting visitors only.
 
@@ -47,7 +47,7 @@ select l.utm_source as tag,
 
 ### Which types do signed-out players start and finish?
 
-All signed-out events, consenting or not. Over 90 days use `daily_event_counts` (`where not signed_in`, `sum(events)` by `type_key` and `kind_key`) instead.
+All signed-out events, consenting or not. For a long range, `daily_event_counts` (`where not signed_in`, `sum(events)` by `type_key` and `kind_key`) is faster.
 
 ```sql
 select p.type_key,
@@ -97,7 +97,7 @@ select sum(events) filter (where consented) * 1.0 / sum(events) as consented_sha
 select decision, count(*) from consent_records group by 1;
 ```
 
-Retention and erasure are in SPEC §7.7. The owner reads the same figures on `/admin` (T262; SPEC §7.7), signed in with an account that has an `admins` row. Forget me deletes a visitor's events and consent records; withdrawing keeps the `granted` and `withdrawn` records for 13 months as proof.
+Retention and erasure are in SPEC §7.7. The owner reads the same figures on `/admin` (T262, T264; SPEC §7.7), signed in with an account that has an `admins` row. Forget me deletes a visitor's events and consent records; withdrawing keeps the `granted` and `withdrawn` records for 13 months as proof.
 
 ## The Snowed-In Case
 
@@ -178,3 +178,23 @@ select p.type_key,
  group by 1
  order by players desc, attempts desc;
 ```
+
+## Where each figure lives (T264)
+
+| Figure | Where | Page |
+|---|---|---|
+| Page views and visitors, per day, path, referrer, country, device, OS, browser, route | `web_daily_totals`, `web_daily_paths`, `web_daily_dimension_values`, imported each morning from Vercel Web Analytics (top 100 per day) | `/admin/traffic` |
+| `/go/<tag>` link visits | `web_daily_paths` where `path like '/go/%'` | `/admin/traffic` |
+| Starts, solves, hints, shares, from everyone | `daily_event_counts` for whole days, `events` for today, an un-rolled day and the per-puzzle, per-device and funnel reads | `/admin`, `/admin/play`, `/admin/puzzles` |
+| Consent share | the same counts, `consented` | `/admin` |
+| Starts and solves by accounts, solve times, hints, checks and reveals | `attempts`, `attempt_hints` | `/admin/puzzles/<type>/<slug>`, `/admin/accounts/<id>` |
+| New and active accounts | `user.created_at`; an account is active when it started or solved in the period | `/admin` |
+| Accounts, last session, favourites, streak, email preferences | `user`, `session`, `user_favourite_types`, `user_streaks`, `user_settings` | `/admin/accounts` |
+| Trail steps and the reminder list | `events` for the steps; `trail_reminders` for the list's size (addresses are never shown) | `/admin` |
+| Emails | `trail_reminders.reminded_at`, and each account's latest `favourites_digest_at` and `nudge_sent_at`: only the latest digest and nudge are recorded | `/admin` |
+
+Signed-in play events carry no account id, so they cannot be tied to one account. An account's own rows are `attempts`.
+
+## The Web Analytics import (T264)
+
+The 08:00 cron fetches each complete day since the last stored one and replaces that day's rows. `VERCEL_ANALYTICS_TOKEN` is an account access token for the team, set for Production only; without it the import logs and skips. A preview never runs it. To load history into an empty database once, run `pnpm web:backfill --database-url <target>` (the target is always explicit). Once the history is in Neon, the launchd job of the local archive is optional: keep it as an offline backup, or retire it with `launchctl bootout gui/$(id -u)/com.ludwig.traffic-archive`.

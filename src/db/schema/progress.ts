@@ -50,6 +50,9 @@ export const attempts = pgTable(
       .defaultNow(),
   },
   (table) => [
+    index("attempts_puzzle_id_idx").on(table.puzzleId),
+    index("attempts_started_at_idx").on(table.startedAt),
+    index("attempts_completed_at_idx").on(table.completedAt),
     unique("attempts_user_id_puzzle_id_unique").on(
       table.userId,
       table.puzzleId,

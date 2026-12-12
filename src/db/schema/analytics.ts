@@ -7,6 +7,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -86,10 +87,11 @@ export const events = pgTable(
     check("events_country_check", sql`${table.country} ~ '^[A-Z]{2}$'`),
     index("events_occurred_at_idx").on(table.occurredAt),
     index("events_visitor_id_idx").on(table.visitorId),
+    index("events_puzzle_id_occurred_at_idx").on(table.puzzleId, table.occurredAt),
   ],
 );
 
-/** One day's events by kind, type, tag, country and consent. Raw rows go after 90 days; these stay. */
+/** One day's events by kind, type, tag, country and consent. Raw rows are kept too; this is the quick path for whole days. */
 export const dailyEventCounts = pgTable(
   "daily_event_counts",
   {
@@ -117,5 +119,64 @@ export const dailyEventCounts = pgTable(
       )
       .nullsNotDistinct(),
     check("daily_event_counts_events_check", sql`${table.events} > 0`),
+  ],
+);
+
+/** The dimensions Vercel Web Analytics breaks page views down by on the Hobby plan. */
+export const webDimensions = pgTable("web_dimensions", {
+  key: text("key").primaryKey(),
+  sort: smallint("sort").notNull(),
+});
+
+/** Site-wide page views and visitors for one day (the API's UTC bucket, stored once its London day is over too), imported from Vercel Web Analytics. */
+export const webDailyTotals = pgTable(
+  "web_daily_totals",
+  {
+    day: date("day", { mode: "string" }).primaryKey(),
+    visitors: integer("visitors").notNull(),
+    pageViews: integer("page_views").notNull(),
+  },
+  (table) => [
+    check("web_daily_totals_visitors_check", sql`${table.visitors} >= 0`),
+    check("web_daily_totals_page_views_check", sql`${table.pageViews} >= 0`),
+  ],
+);
+
+/** A day's top 100 paths, the API's cap. */
+export const webDailyPaths = pgTable(
+  "web_daily_paths",
+  {
+    day: date("day", { mode: "string" })
+      .notNull()
+      .references(() => webDailyTotals.day, { onDelete: "cascade" }),
+    path: text("path").notNull(),
+    visitors: integer("visitors").notNull(),
+    pageViews: integer("page_views").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.path] }),
+    check("web_daily_paths_visitors_check", sql`${table.visitors} >= 0`),
+    check("web_daily_paths_page_views_check", sql`${table.pageViews} >= 0`),
+  ],
+);
+
+/** A day's top 100 values of one dimension, the API's cap. An empty value is a visit with none (direct, for a referrer). */
+export const webDailyDimensionValues = pgTable(
+  "web_daily_dimension_values",
+  {
+    dimensionKey: text("dimension_key")
+      .notNull()
+      .references(() => webDimensions.key),
+    day: date("day", { mode: "string" })
+      .notNull()
+      .references(() => webDailyTotals.day, { onDelete: "cascade" }),
+    value: text("value").notNull(),
+    visitors: integer("visitors").notNull(),
+    pageViews: integer("page_views").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.dimensionKey, table.value] }),
+    check("web_daily_dimension_values_visitors_check", sql`${table.visitors} >= 0`),
+    check("web_daily_dimension_values_page_views_check", sql`${table.pageViews} >= 0`),
   ],
 );

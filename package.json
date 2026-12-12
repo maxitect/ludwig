@@ -33,6 +33,7 @@
     "puzzles:gen-daily": "tsx --conditions react-server --env-file-if-exists=.env.local scripts/generate-daily.ts",
     "puzzles:top-up-dailies": "tsx --conditions react-server --env-file-if-exists=.env.local scripts/top-up-dailies.ts",
     "puzzles:gen-gears": "tsx --conditions react-server --env-file-if-exists=.env.local scripts/generate-gears.ts",
+    "web:backfill": "tsx --conditions react-server --env-file-if-exists=.env.local scripts/dev/web-analytics-backfill.mts",
     "trail:posts": "tsx scripts/dev/trail-posts.ts",
     "scenes:render": "tsx scripts/dev/render-scenes.mts",
     "perf:lighthouse": "node scripts/dev/lighthouse.ts",

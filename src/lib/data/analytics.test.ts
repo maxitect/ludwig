@@ -150,7 +150,7 @@ describe("consent", () => {
 });
 
 describe("runAnalyticsRetention", () => {
-  it("rolls up yesterday and the never-rolled day it is about to delete, deletes 91-day-old events and 13-month-old visitors and records, and keeps the rest", async () => {
+  it("rolls up yesterday and the never-rolled day it is about to delete, keeps a 400-day-old event, deletes 13-month-old visitors and records and nulls their events, and keeps the rest", async () => {
     const result = await rolledBack(async (tx) => {
       const puzzleId = await setUp(tx);
       const [old, fresh] = [crypto.randomUUID(), crypto.randomUUID()];
@@ -172,7 +172,7 @@ describe("runAnalyticsRetention", () => {
           ...base,
           kindKey: "puzzle_started",
           puzzleId,
-          occurredAt: daysAgo(91),
+          occurredAt: daysAgo(400),
         },
         {
           ...base,
@@ -212,11 +212,13 @@ describe("runAnalyticsRetention", () => {
       };
     });
     expect(result.summary).toMatchObject({
-      eventsDeleted: 1,
       visitorsDeleted: 1,
       recordsDeleted: 1,
     });
-    expect(result.events).toHaveLength(3);
+    expect(result.events).toHaveLength(4);
+    expect(result.events.filter(({ visitorId }) => visitorId !== null)).toEqual([
+      { visitorId: result.fresh },
+    ]);
     expect(result.visitors).toEqual([{ id: result.fresh }]);
     expect(result.records).toHaveLength(1);
     expect(result.rollup).toEqual([

@@ -8,7 +8,12 @@ import { PRIVACY_PATH } from "@/config/analytics";
 export function PrivacyHashRedirect() {
   const router = useRouter();
   useEffect(() => {
-    if (window.location.hash === "#privacy") router.replace(PRIVACY_PATH);
+    const redirect = () => {
+      if (window.location.hash === "#privacy") router.replace(PRIVACY_PATH);
+    };
+    redirect();
+    window.addEventListener("hashchange", redirect);
+    return () => window.removeEventListener("hashchange", redirect);
   }, [router]);
   return null;
 }

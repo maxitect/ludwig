@@ -92,7 +92,7 @@ export async function buildAccountExport(
   return {
     exportedAt: new Date().toISOString(),
     account: profile,
-    settings,
+    settings: settings ?? null,
     favouriteTypes: favourites,
     typeVisits: visits,
     attempts: attemptsOut,

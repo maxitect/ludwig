@@ -52,7 +52,12 @@ export function ProseTable({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto border-2 border-border bg-card text-card-foreground">
+    <div
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      className="overflow-x-auto border-2 border-border bg-card text-card-foreground focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
       <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>

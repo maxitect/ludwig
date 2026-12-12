@@ -35,6 +35,11 @@ vi.mock("@/puzzles/registry", async (importOriginal) => {
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 vi.mock("@/lib/data/desk-drawers", () => ({ getDeskDrawers: async () => [] }));
 
+vi.mock("@/lib/data/user", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/data/user")>()),
+  requireAdmin: async () => ({ id: "admin" }),
+}));
+
 const request = vi.hoisted(() => ({ cookie: "" }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ cookie: request.cookie }),
@@ -57,6 +62,7 @@ const { auth } = await import("@/lib/auth");
 const { deleteAccount } = await import("@/lib/actions/account");
 const { exportAccountData } = await import("./account-export");
 const { takeRateLimit } = await import("./rate-limit");
+const { getAdminAccount, getAdminAccountList } = await import("./admin-accounts");
 
 const PASSWORD = "correct-horse-battery";
 
@@ -170,6 +176,7 @@ async function rowsLeft(userId: string, email: string) {
 
 afterAll(async () => {
   await db.delete(user).where(sql`${user.email} like 't266-%@test.local'`);
+  await db.delete(rateLimit).where(sql`${rateLimit.key} like 'account:%'`);
   await db.delete(puzzles).where(eq(puzzles.slug, "t266-fixture"));
   await db.delete(puzzleTypes).where(eq(puzzleTypes.key, "__fixture"));
   await db.delete(puzzleCategories).where(eq(puzzleCategories.key, "__fixture"));
@@ -252,6 +259,9 @@ describe("deleting an account", () => {
   });
 
   it("deletes the account and every row tied to it, and leaves other accounts alone", async () => {
+    const listBefore = await getAdminAccountList({ q: mine.email, sort: "created", descending: true, page: 1 });
+    expect(JSON.stringify(listBefore)).toContain(mine.email);
+    expect(await getAdminAccount(mine.id)).not.toBeNull();
     expect(await rowsLeft(mine.id, mine.email)).toMatchObject({ users: 1, reminders: 1, tokens: 1 });
     request.cookie = mine.cookie;
     const form = new FormData();
@@ -264,6 +274,8 @@ describe("deleting an account", () => {
       tokens: 0,
       limiter: 0,
     });
+    expect(JSON.stringify(await getAdminAccountList({ q: mine.email, sort: "created", descending: true, page: 1 }))).not.toContain(mine.email);
+    expect(await getAdminAccount(mine.id)).toBeNull();
     expect(await db.select().from(session).where(eq(session.userId, mine.id))).toEqual([]);
     expect(await db.select().from(rateLimit).where(sql`key like ${`account:%:${mine.id}`}`)).toEqual([]);
     const survivor = await rowsLeft(other.id, other.email);

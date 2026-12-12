@@ -32,23 +32,47 @@ function Table({
   items: BrowserStorageItem[];
 }) {
   return (
-    <ProseTable
-      caption={caption}
-      head={["Name", "What it does", "How long", "Set when"]}
-    >
-      {items.map((item) => (
-        <tr key={`${item.store}-${item.name}`}>
-          <th scope="row" className="font-normal">
-            <code className="break-words">{item.name}</code>
-            <br />
-            <span className="text-muted-foreground">({item.store})</span>
-          </th>
-          <td>{item.does}</td>
-          <td>{item.lifetime}</td>
-          <td>{item.setWhen}</td>
-        </tr>
-      ))}
-    </ProseTable>
+    <>
+      <ul aria-label={caption} className="flex list-none flex-col gap-3 p-0 sm:hidden">
+        {items.map((item) => (
+          <li
+            key={`${item.store}-${item.name}`}
+            className="flex flex-col gap-1 border-2 border-border bg-card p-3 text-sm text-card-foreground"
+          >
+            <p className="m-0">
+              <code className="break-words">{item.name}</code>{" "}
+              <span className="text-muted-foreground">({item.store})</span>
+            </p>
+            <p className="m-0">{item.does}</p>
+            <p className="m-0">
+              <strong>How long:</strong> {item.lifetime}
+            </p>
+            <p className="m-0">
+              <strong>Set when:</strong> {item.setWhen}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden sm:block">
+        <ProseTable
+          caption={caption}
+          head={["Name", "What it does", "How long", "Set when"]}
+        >
+          {items.map((item) => (
+            <tr key={`${item.store}-${item.name}`}>
+              <th scope="row" className="font-normal">
+                <code className="break-words">{item.name}</code>
+                <br />
+                <span className="text-muted-foreground">({item.store})</span>
+              </th>
+              <td>{item.does}</td>
+              <td>{item.lifetime}</td>
+              <td>{item.setWhen}</td>
+            </tr>
+          ))}
+        </ProseTable>
+      </div>
+    </>
   );
 }
 

@@ -58,7 +58,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { auth } = await import("@/lib/auth");
+const { auth, authBaseURL } = await import("@/lib/auth");
 const { deleteAccount } = await import("@/lib/actions/account");
 const { exportAccountData } = await import("./account-export");
 const { takeRateLimit } = await import("./rate-limit");
@@ -222,13 +222,34 @@ describe("deleting an account", () => {
   });
 
   it("ignores a submitted user id: only the session's account can go", async () => {
-    await expect(
-      auth.api.deleteUser({
-        headers: new Headers({ cookie: mine.cookie }),
-        body: { password: "not-the-password-1", userId: other.id } as never,
-      }),
-    ).rejects.toThrow();
+    const forger = await signedInUser("forger");
+    await auth.api.deleteUser({
+      headers: new Headers({ cookie: forger.cookie }),
+      body: { password: PASSWORD, userId: other.id } as never,
+    });
+    expect((await rowsLeft(forger.id, forger.email)).users).toBe(0);
     expect((await rowsLeft(other.id, other.email)).users).toBe(1);
+  });
+
+  it("refuses Better Auth's own delete and change-email endpoints, so only the actions can reach them", async () => {
+    for (const [path, body] of [
+      ["/delete-user", {}],
+      ["/change-email", { newEmail: "t266-moved@test.local" }],
+    ] as const) {
+      const response = await auth.handler(
+        new Request(`${authBaseURL}/api/auth${path}`, {
+          method: "POST",
+          headers: {
+            cookie: mine.cookie,
+            origin: authBaseURL ?? "",
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(body),
+        }),
+      );
+      expect(response.status, path).toBe(404);
+    }
+    expect((await rowsLeft(mine.id, mine.email)).users).toBe(1);
   });
 
   it("exports only the caller's rows, with no answer in them", async () => {

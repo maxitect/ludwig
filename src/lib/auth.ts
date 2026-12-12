@@ -37,6 +37,8 @@ export const auth = betterAuth({
     (origin) => origin !== undefined,
   ),
   secret: env.BETTER_AUTH_SECRET,
+  // Over HTTP, delete-user deletes a fresh session's account without a password. Only the account actions may call these.
+  disabledPaths: ["/delete-user", "/delete-user/callback", "/change-email"],
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
     enabled: true,

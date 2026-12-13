@@ -8,7 +8,7 @@ import {
   ProseTable,
   proseLink,
 } from "@/components/shell/prose-page";
-import { CONTACT_EMAIL } from "@/config/about";
+import { CONTACT_EMAIL, DATA_CONTROLLER } from "@/config/about";
 import { fanSiteDescription } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const LAST_UPDATED = "12 December 2026";
+const LAST_UPDATED = "13 December 2026";
 
 const mail = (
   <a href={`mailto:${CONTACT_EMAIL}`} className={proseLink}>
@@ -54,9 +54,13 @@ export default function PrivacyPage() {
 
       <ProseSection title="Who is responsible">
         <p>
-          Ludwig is an unofficial fan site, made and run by one person: Maxime
-          Downe, in the UK. In data protection terms I am the controller, which
-          means I decide what is collected and I answer for it.
+          Ludwig is an unofficial fan site, run by {DATA_CONTROLLER.name},
+          registered in England and Wales, company number{" "}
+          {DATA_CONTROLLER.companyNumber}, registered office{" "}
+          {DATA_CONTROLLER.registeredOffice}, ICO registration{" "}
+          {DATA_CONTROLLER.icoNumber}. In data protection terms that company is
+          the controller, which means it decides what is collected and answers
+          for it. On this page, &ldquo;we&rdquo; means the company.
         </p>
         <p>
           For anything on this page, email {mail}. There is no data protection
@@ -75,15 +79,15 @@ export default function PrivacyPage() {
         <p>
           <strong>Your progress stays on your device.</strong> Signed out, the
           puzzles you start and solve are saved in your browser, not on the
-          server. I never see them.
+          server. We never see them.
         </p>
         <p>
           <strong>Page views.</strong> Vercel Web Analytics counts which pages
           are opened, the site you came from, your country, and your browser,
           operating system and kind of device. Vercel Speed Insights times how
-          fast pages load. Neither sets a cookie, and neither gives me anything
+          fast pages load. Neither sets a cookie, and neither gives us anything
           that picks you out. Vercel tells one visitor from another for a day
-          using a hash made from the request, then discards it. I keep the
+          using a hash made from the request, then discards it. We keep the
           daily totals.
         </p>
         <p>
@@ -97,14 +101,14 @@ export default function PrivacyPage() {
           you.
         </p>
         <Basis>
-          legitimate interests, for page views and play events. I want to know
-          which puzzles get played and finished, so I know what to make more
+          legitimate interests, for page views and play events. We want to know
+          which puzzles get played and finished, so we know what to make more
           of.
         </Basis>
         <p>
           <strong>The visitor cookie, only if you accept it.</strong> If you
           press Accept on the cookie notice, the site sets a cookie holding a
-          random ID. Play events then carry that ID, so I can tell that a visit
+          random ID. Play events then carry that ID, so we can tell that a visit
           from a certain link led to puzzles being started and solved. The ID
           is never linked to an account and never sent to anyone else. The site
           also records your choice, the version of the notice you saw and the
@@ -166,7 +170,7 @@ export default function PrivacyPage() {
           account. Nothing on the site reads them otherwise.
         </Basis>
         <p>
-          I can see accounts and their play history on an admin page. I use it
+          We can see accounts and their play history on an admin page. We use it
           to answer questions from players and to look into anything odd. Play
           history is also counted, in total, to see how the site is used.
         </p>
@@ -207,7 +211,7 @@ export default function PrivacyPage() {
         <ProseTable caption="Retention periods" head={["What", "How long"]}>
           <tr>
             <th scope="row" className="font-normal">Account, play history, settings, favourites</th>
-            <td>Until you delete your account, or ask me to</td>
+            <td>Until you delete your account, or ask us to</td>
           </tr>
           <tr>
             <th scope="row" className="font-normal">Sign-in session</th>
@@ -288,7 +292,7 @@ export default function PrivacyPage() {
           <tr>
             <th scope="row" className="font-normal">Test copies of the database</th>
             <td>
-              When I test a change before release, the host makes a private copy
+              When we test a change before release, the host makes a private copy
               of the database for it. Every account except the owner&apos;s and
               test accounts, and every reminder address and visitor record, is
               removed from the copy before anything runs on it, and the copy is
@@ -345,7 +349,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          I would also hand over data if the law required it. That has never
+          We would also hand over data if the law required it. That has never
           happened.
         </p>
       </ProseSection>
@@ -354,7 +358,7 @@ export default function PrivacyPage() {
         <p>
           You have these rights over your personal data. None costs anything.
           Where the site can do it for you, use the site; otherwise email {mail}{" "}
-          and I will reply within one month.
+          and we will reply within one month.
         </p>
         <ProseTable caption="Your rights and how to use them" head={["Right", "How to use it"]}>
           <tr>
@@ -363,7 +367,7 @@ export default function PrivacyPage() {
               <Link href="/settings" className={proseLink}>Settings</Link>,
               &ldquo;Download my data&rdquo;, gives you a JSON file of your
               account, settings, favourites, play history, streaks and email
-              choices. For anything else, email me
+              choices. For anything else, email us
             </td>
           </tr>
           <tr>
@@ -398,34 +402,34 @@ export default function PrivacyPage() {
           <tr>
             <th scope="row" className="font-normal"><strong>Object</strong></th>
             <td>
-              Email me. This applies to what rests on legitimate interests: page
+              Email us. This applies to what rests on legitimate interests: page
               views, play events, request counting and session details. A play
-              event without the visitor cookie cannot be tied to anyone, so I
+              event without the visitor cookie cannot be tied to anyone, so we
               cannot pick yours out; there is no switch for it, so email is how
               you object. For an account, the plainest remedy is to delete it
-              yourself in Settings, or ask me to
+              yourself in Settings, or ask us to
             </td>
           </tr>
           <tr>
             <th scope="row" className="font-normal"><strong>Restrict</strong> how it is used while a question is settled</th>
-            <td>Email me</td>
+            <td>Email us</td>
           </tr>
         </ProseTable>
         <p>
-          If you write to me from the address on your account, that is enough
-          to show the account is yours. If you write from another address I will
+          If you write to us from the address on your account, that is enough
+          to show the account is yours. If you write from another address we will
           ask you to confirm from the account&apos;s one first.
         </p>
         <p>
           A request about the visitor cookie is different: the ID is not tied to
-          a name or an account, so I can only find its records if you tell me
+          a name or an account, so we can only find its records if you tell us
           the ID. Forget me does the same job without an email.
         </p>
       </ProseSection>
 
       <ProseSection title="If you are unhappy">
         <p>
-          Tell me first, if you are willing, and I will try to put it right:{" "}
+          Tell us first, if you are willing, and we will try to put it right:{" "}
           {mail}.
         </p>
         <p>
@@ -472,7 +476,7 @@ export default function PrivacyPage() {
           If you are under 13, please ask a parent or guardian before you
           create an account, accept the cookie or ask for emails. If you are a
           parent or guardian and think your child has given the site their
-          details, email me and I will delete them.
+          details, email us and we will delete them.
         </p>
       </ProseSection>
 

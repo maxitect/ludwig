@@ -20,7 +20,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/casebook/:path*",
-    "/settings/:path*",
     {
       source: "/",
       has: [{ type: "cookie", key: "better-auth.session_token" }],

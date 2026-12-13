@@ -8,6 +8,8 @@ vi.mock("@/lib/email/dispatch", () => ({ runFavouriteDigest }));
 vi.mock("@/lib/email/trail-reminder", () => ({ runTrailReminders }));
 const runAnalyticsRetention = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data/analytics", () => ({ runAnalyticsRetention }));
+const runAccountRetention = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/data/account-retention", () => ({ runAccountRetention }));
 const importWebAnalytics = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data/web-analytics", () => ({ importWebAnalytics }));
 const runTrailPosts = vi.hoisted(() => vi.fn());
@@ -37,6 +39,7 @@ beforeEach(() => {
   runTrailReminders.mockReset();
   runTrailPosts.mockReset();
   runAnalyticsRetention.mockReset();
+  runAccountRetention.mockReset();
   importWebAnalytics.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });

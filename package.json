@@ -23,6 +23,8 @@
     "ticket:stop-check": "tsx scripts/dev/stop-check.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "account:request": "tsx --conditions react-server scripts/dev/account-request.ts",
+    "db:scrub-preview": "tsx --env-file-if-exists=.env.local scripts/scrub-preview.ts",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx --conditions react-server --env-file-if-exists=.env.local scripts/seed.ts",
     "puzzles:verify": "tsx --conditions react-server --env-file-if-exists=.env.local scripts/verify-puzzles.ts",

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Credit, GridPaper, Walker } from "@/components/brand";
+import { ClearDeviceProgress } from "@/components/settings/clear-device-progress";
+import { DeleteAccount } from "@/components/settings/delete-account";
+import { EmailForm } from "@/components/settings/email-form";
 import { PasswordForm } from "@/components/settings/password-form";
 import { SettingsForm } from "@/components/settings/settings-form";
+import { YourData } from "@/components/settings/your-data";
 import { getCurrentUser, getUserSettings, isAdmin } from "@/lib/data/user";
 
 export const metadata: Metadata = {
@@ -27,7 +30,25 @@ export default function SettingsPage() {
 
 async function Settings() {
   const user = await getCurrentUser();
-  if (!user) redirect("/sign-in?next=/settings");
+  if (!user) {
+    return (
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-2xl font-bold uppercase tracking-[0.04em]">
+          On this device
+        </h2>
+        <ClearDeviceProgress />
+        <p>
+          <Link
+            href="/sign-in?next=/settings"
+            className="underline underline-offset-4"
+          >
+            Sign in
+          </Link>{" "}
+          for a display name, theme and the rest of your settings.
+        </p>
+      </section>
+    );
+  }
   const [settings, admin] = await Promise.all([
     getUserSettings(user.id),
     isAdmin(user.id),
@@ -35,7 +56,9 @@ async function Settings() {
   return (
     <>
       <SettingsForm initial={{ name: user.name, ...settings }} />
+      <EmailForm email={user.email} />
       <PasswordForm />
+      <YourData />
       {admin && (
         <Link
           href="/admin"
@@ -45,6 +68,7 @@ async function Settings() {
           Analytics
         </Link>
       )}
+      <DeleteAccount email={user.email} />
     </>
   );
 }

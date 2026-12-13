@@ -7,50 +7,23 @@ import {
   type AdminRange,
 } from "@/config/admin";
 import { db } from "@/db";
+import {
+  bucketOf,
+  countsCte,
+  fillBuckets,
+  resolveWindow,
+  windowStart,
+  type Client,
+} from "@/lib/data/admin-window";
 import { requireAdmin } from "@/lib/data/user";
-import { addDays, londonDate } from "@/utils/london-time";
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type Client = typeof db | Transaction;
-
-/** The London days a range covers: `days` days ending today, today included. */
-function windowOf(days: AdminRange, now: Date) {
-  const today = londonDate(now);
-  return { today, start: addDays(today, 1 - days) };
-}
-
-/**
- * One row per day, kind, type, country, signed-in and consent group. A day comes from `daily_event_counts` when it
- * has rows there and from `events` otherwise; today is always from `events`, so no event is counted twice.
- */
-function countsCte({ start, today }: { start: string; today: string }) {
-  return sql`
-    counts as (
-      select day, kind_key, type_key, country, signed_in, consented, events
-        from daily_event_counts
-       where day >= ${start}::date and day < ${today}::date
-      union all
-      select (e.occurred_at at time zone 'Europe/London')::date, e.kind_key, p.type_key, e.country,
-             e.signed_in, e.visitor_id is not null, 1
-        from events e
-        left join puzzles p on p.id = e.puzzle_id
-       where e.occurred_at >= (${start}::date::timestamp at time zone 'Europe/London')
-         and (e.occurred_at at time zone 'Europe/London')::date not in (
-           select day from daily_event_counts where day >= ${start}::date and day < ${today}::date
-         )
-    )`;
-}
-
-const windowStart = (start: string) =>
-  sql`(${start}::date::timestamp at time zone 'Europe/London')`;
 
 export async function getAdminTiles(
-  days: AdminRange,
+  range: AdminRange,
   now = new Date(),
   client: Client = db,
 ) {
   await requireAdmin();
-  const window = windowOf(days, now);
+  const window = await resolveWindow(range, now, client);
   const { rows } = await client.execute<{
     starts: number;
     solves: number;
@@ -76,38 +49,37 @@ export async function getAdminTiles(
 }
 
 export async function getAdminDaily(
-  days: AdminRange,
+  range: AdminRange,
   now = new Date(),
   client: Client = db,
 ) {
   await requireAdmin();
-  const window = windowOf(days, now);
+  const window = await resolveWindow(range, now, client);
   const { rows } = await client.execute<{
     day: string;
     starts: number;
     solves: number;
   }>(sql`
     with ${countsCte(window)}
-    select day::text as "day",
+    select ${bucketOf(sql`day`, window.bucket)}::text as "day",
            coalesce(sum(events) filter (where kind_key = 'puzzle_started'), 0)::integer as "starts",
            coalesce(sum(events) filter (where kind_key = 'puzzle_solved'), 0)::integer as "solves"
       from counts
-     group by day
+     group by 1
   `);
-  const byDay = new Map(rows.map((row) => [row.day, row]));
-  return Array.from({ length: days }, (_, index) => {
-    const day = addDays(window.start, index);
-    return { day, starts: byDay.get(day)?.starts ?? 0, solves: byDay.get(day)?.solves ?? 0 };
-  });
+  return {
+    bucket: window.bucket,
+    points: fillBuckets(window, rows, (day) => ({ day, starts: 0, solves: 0 })),
+  };
 }
 
 export async function getAdminTypes(
-  days: AdminRange,
+  range: AdminRange,
   now = new Date(),
   client: Client = db,
 ) {
   await requireAdmin();
-  const window = windowOf(days, now);
+  const window = await resolveWindow(range, now, client);
   const { rows } = await client.execute<{
     key: string;
     name: string;
@@ -132,12 +104,12 @@ export async function getAdminTypes(
 }
 
 export async function getAdminTopPuzzles(
-  days: AdminRange,
+  range: AdminRange,
   now = new Date(),
   client: Client = db,
 ) {
   await requireAdmin();
-  const { start } = windowOf(days, now);
+  const { start } = await resolveWindow(range, now, client);
   const { rows } = await client.execute<{
     id: string;
     title: string;
@@ -162,12 +134,12 @@ export async function getAdminTopPuzzles(
 
 /** Landing to start to solve per campaign. Only a consenting visitor's landing can be tied to what it did next. */
 export async function getAdminFunnel(
-  days: AdminRange,
+  range: AdminRange,
   now = new Date(),
   client: Client = db,
 ) {
   await requireAdmin();
-  const { start } = windowOf(days, now);
+  const { start } = await resolveWindow(range, now, client);
   const { rows } = await client.execute<{
     source: string;
     campaign: string;
@@ -199,12 +171,12 @@ export async function getAdminFunnel(
 }
 
 export async function getAdminAudience(
-  days: AdminRange,
+  range: AdminRange,
   now = new Date(),
   client: Client = db,
 ) {
   await requireAdmin();
-  const window = windowOf(days, now);
+  const window = await resolveWindow(range, now, client);
   const [countries, devices] = await Promise.all([
     client.execute<{ country: string | null; starts: number }>(sql`
       with ${countsCte(window)}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Credit, GridPaper } from "@/components/brand";
+import { Credit } from "@/components/brand";
+import { ProsePage } from "@/components/shell/prose-page";
 import { REPO_URL } from "@/config/about";
 import { fanSiteDescription } from "@/config/site";
 import { Preview as GearsPreview } from "@/puzzles/gears/preview";
@@ -48,8 +49,7 @@ function Figure({ caption, children }: { caption: string; children: ReactNode })
 
 export default function HowItsMadePage() {
   return (
-    <GridPaper className="flex-1">
-      <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-12 sm:px-8">
+    <ProsePage>
         <Credit level={1} top="One answer, proved" bottom="How it's made" />
         <p>
           Nearly every puzzle on this site has exactly one answer, and for most
@@ -290,7 +290,6 @@ export default function HowItsMadePage() {
             .
           </p>
         </Section>
-      </main>
-    </GridPaper>
+    </ProsePage>
   );
 }

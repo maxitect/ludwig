@@ -17,10 +17,8 @@ test.describe("cookie notice", () => {
     const reject = await banner.getByRole("button", { name: "Reject" }).boundingBox();
     expect(accept?.width).toBe(reject?.width);
     expect(accept?.height).toBe(reject?.height);
-    await expect(banner.getByRole("link", { name: "Privacy and cookies" })).toHaveAttribute(
-      "href",
-      "/about#privacy",
-    );
+    await expect(banner.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+    await expect(banner.getByRole("link", { name: "Cookies" })).toHaveAttribute("href", "/cookies");
     expect(await cookieNames(page)).not.toContain("ludwig_vid");
 
     const heightWithBanner = await page.evaluate(() => document.documentElement.scrollHeight);

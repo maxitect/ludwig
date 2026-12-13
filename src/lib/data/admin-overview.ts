@@ -1,0 +1,141 @@
+import "server-only";
+import { sql } from "drizzle-orm";
+import { TRAIL_VOLUME } from "@/config/trail";
+import type { AdminRange } from "@/config/admin";
+import { db } from "@/db";
+import {
+  bucketOf,
+  countsCte,
+  fillBuckets,
+  resolveWindow,
+  windowStart,
+  type Client,
+} from "@/lib/data/admin-window";
+import { requireAdmin } from "@/lib/data/user";
+
+const londonDay = (column: string) =>
+  sql.raw(`(${column} at time zone 'UTC' at time zone 'Europe/London')::date`);
+
+/** New accounts by `user.created_at`, and active accounts: those that started or solved a puzzle in the period. */
+export async function getAdminAccountSeries(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{ day: string; created: number; active: number }>(sql`
+    with created as (
+      select ${bucketOf(londonDay("created_at"), window.bucket)} as day, count(*)::integer as n
+        from "user"
+       where ${londonDay("created_at")} >= ${window.start}::date
+       group by 1
+    ), touched as (
+      select user_id, (started_at at time zone 'Europe/London')::date as day
+        from attempts where started_at >= ${windowStart(window.start)}
+      union
+      select user_id, (completed_at at time zone 'Europe/London')::date
+        from attempts where completed_at >= ${windowStart(window.start)}
+    ), active as (
+      select ${bucketOf(sql`day`, window.bucket)} as day, count(distinct user_id)::integer as n
+        from touched
+       group by 1
+    )
+    select coalesce(c.day, a.day)::text as "day",
+           coalesce(c.n, 0) as "created", coalesce(a.n, 0) as "active"
+      from created c full join active a on a.day = c.day
+  `);
+  return {
+    bucket: window.bucket,
+    points: fillBuckets(window, rows, (day) => ({ day, created: 0, active: 0 })),
+  };
+}
+
+/** Play events (starts and solves) from visitors who accepted the cookie, and all of them, per bucket. */
+export async function getAdminConsentSeries(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{ day: string; consented: number; play: number }>(sql`
+    with ${countsCte(window)}
+    select ${bucketOf(sql`day`, window.bucket)}::text as "day",
+           coalesce(sum(events) filter (where consented), 0)::integer as "consented",
+           coalesce(sum(events), 0)::integer as "play"
+      from counts
+     where kind_key in ('puzzle_started', 'puzzle_solved')
+     group by 1
+  `);
+  return {
+    bucket: window.bucket,
+    points: fillBuckets(window, rows, (day) => ({ day, consented: 0, play: 0 })),
+  };
+}
+
+/** Each trail step's starts and solves from play events, and the size of the reminder list (never an address). */
+export async function getAdminTrail(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const { start } = await resolveWindow(range, now, client);
+  const [steps, reminders] = await Promise.all([
+    client.execute<{
+      step: number;
+      typeKey: string;
+      slug: string;
+      title: string;
+      starts: number;
+      solves: number;
+    }>(sql`
+      select p.volume_position as "step", p.type_key as "typeKey", p.slug, p.title,
+             count(e.id) filter (where e.kind_key = 'puzzle_started')::integer as "starts",
+             count(e.id) filter (where e.kind_key = 'puzzle_solved')::integer as "solves"
+        from volumes v
+        join puzzles p on p.volume_id = v.id
+        left join events e on e.puzzle_id = p.id
+             and e.kind_key in ('puzzle_started', 'puzzle_solved')
+             and e.occurred_at >= ${windowStart(start)}
+       where v.slug = ${TRAIL_VOLUME}
+       group by p.id
+       order by p.volume_position
+    `),
+    client.execute<{ signedUp: number; confirmed: number; reminded: number }>(sql`
+      select count(*)::integer as "signedUp",
+             count(confirmed_at)::integer as "confirmed",
+             count(reminded_at)::integer as "reminded"
+        from trail_reminders
+    `),
+  ]);
+  return { steps: steps.rows, reminders: reminders.rows[0] };
+}
+
+/** Emails where a send is recorded: the trail reminder's `reminded_at`, and the latest digest and nudge of each account. */
+export async function getAdminEmails(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const { start } = await resolveWindow(range, now, client);
+  const from = windowStart(start);
+  const { rows } = await client.execute<{ reminders: number; digests: number; nudges: number }>(sql`
+    select (select count(*) from trail_reminders where reminded_at >= ${from})::integer as "reminders",
+           (select count(*) from user_settings where favourites_digest_at >= ${from})::integer as "digests",
+           (select count(*) from user_settings where nudge_sent_at >= ${from})::integer as "nudges"
+  `);
+  return rows[0];
+}
+
+export async function getAdminAccountTotals(client: Client = db) {
+  await requireAdmin();
+  const { rows } = await client.execute<{ accounts: number; verified: number }>(sql`
+    select count(*)::integer as "accounts",
+           count(*) filter (where email_verified)::integer as "verified"
+      from "user"
+  `);
+  return rows[0];
+}

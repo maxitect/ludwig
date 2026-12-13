@@ -28,15 +28,15 @@ const middle = ({ min, max }: Box) => [(min.x + max.x) / 2, (min.z + max.z) / 2]
 const BREAST = { x: 1200, front: -2000 } as const;
 const FIRE = { x: 550, low: 240, high: 768, back: -2360 } as const;
 const SHELF = { low: 1260, high: 1310 } as const;
-const BAND = { low: 1980, high: 2060 } as const;
+export const BAND = { low: 1980, high: 2060 } as const;
 const CEILING = 2700;
 const WINDOW = { z1: -1750, z2: -550, y1: 900, y2: 1960 } as const;
 /** The right wall's inner and outer faces: a solid wall the window is set into, not a skin it is stuck on. */
 const RIGHT = { inner: 2700, outer: 2960 } as const;
 /** The left wall's inner and outer faces, deep enough to give the door a reveal. */
 const LEFT = { inner: -2700, outer: -2900 } as const;
-/** The door's opening in the left wall. */
-const DOOR = { z1: 900, z2: 1800, top: 2030 } as const;
+/** The door's opening in the left wall: its frame's 70 mm head stands flush under the band, as the window's head does. */
+const DOOR = { z1: 900, z2: 1800, top: BAND.low - 70 } as const;
 /** The firebox's lining: brick blackened by fires. */
 const LINING = 40;
 /** The balcony outside the window: its deck under deep snow, and its rail along the edge. */
@@ -457,7 +457,7 @@ function luggage(): Piece[] {
 }
 
 /** The room's door, in the left wall near the corridor, with its number. Seen from the room, +z is to the left. */
-function door(): Piece[] {
+export function door(): Piece[] {
   const { z1, z2, top } = DOOR;
   const x = LEFT.inner;
   const leaf = x - 70;

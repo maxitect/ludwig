@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ChartFrame, DataTable } from "@/components/casebook/chart-parts";
 
 type Tone = "outline" | "foreground" | "primary";
@@ -11,6 +12,7 @@ const FILL: Record<Tone, string> = {
 export type BarRow = {
   label: string;
   detail: string;
+  link?: string;
   bars: { name: string; value: number; tone: Tone }[];
 };
 
@@ -61,7 +63,19 @@ export function BarList({
             {rows.map((row) => (
               <li key={row.label} className="flex flex-col gap-1">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3 font-display text-sm font-bold tracking-[0.04em] uppercase">
-                  <span className="min-w-0 break-words">{row.label}</span>
+                  <span className="min-w-0 break-words">
+                    {row.link ? (
+                      <Link
+                        href={row.link}
+                        prefetch={false}
+                        className="underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        {row.label}
+                      </Link>
+                    ) : (
+                      row.label
+                    )}
+                  </span>
                   <span className="font-light whitespace-nowrap">{row.detail}</span>
                 </span>
                 <span

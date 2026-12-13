@@ -1,52 +1,23 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { cache, Suspense } from "react";
-import { Credit, GridPaper, Walker } from "@/components/brand";
-import { Dashboard } from "@/components/admin/dashboard";
-import {
-  ADMIN_RANGES,
-  DEFAULT_ADMIN_RANGE,
-  type AdminRange,
-} from "@/config/admin";
-import { getCurrentUser, isAdmin } from "@/lib/data/user";
+import { AdminShell } from "@/components/admin/admin-parts";
+import { adminMetadata } from "@/components/admin/admit";
+import { Overview } from "@/components/admin/overview";
+import { parseAdminRange } from "@/config/admin";
 
-/** Session row, then `admins` row, once per request. A non-admin gets the not-found page, title included. */
-const admitOrNotFound = cache(async () => {
-  const user = await getCurrentUser({ disableCookieCache: true });
-  if (!user || !(await isAdmin(user.id))) notFound();
-});
+export const generateMetadata = adminMetadata;
 
-export async function generateMetadata(): Promise<Metadata> {
-  await admitOrNotFound();
-  return { title: "Admin", robots: { index: false, follow: false } };
-}
-
-export default function AdminPage({
+export default function OverviewPage({
   searchParams,
 }: Pick<PageProps<"/admin">, "searchParams">) {
   return (
-    <GridPaper className="flex-1">
-      <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
-        <Suspense fallback={<Walker data-footer-pending />}>
-          <Admin searchParams={searchParams} />
-        </Suspense>
-      </main>
-    </GridPaper>
+    <AdminShell current="/admin" heading="Overview">
+      <Load searchParams={searchParams} />
+    </AdminShell>
   );
 }
 
-async function Admin({
+async function Load({
   searchParams,
 }: Pick<PageProps<"/admin">, "searchParams">) {
-  await admitOrNotFound();
   const { range } = await searchParams;
-  const days =
-    ADMIN_RANGES.find((option) => String(option) === range) ??
-    DEFAULT_ADMIN_RANGE;
-  return (
-    <>
-      <Credit level={1} top="Analytics" bottom="Admin" />
-      <Dashboard days={days satisfies AdminRange} />
-    </>
-  );
+  return <Overview range={parseAdminRange(range)} />;
 }

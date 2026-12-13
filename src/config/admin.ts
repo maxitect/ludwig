@@ -1,8 +1,55 @@
-export const ADMIN_RANGES = [7, 30, 90] as const;
-export type AdminRange = (typeof ADMIN_RANGES)[number];
-export const DEFAULT_ADMIN_RANGE: AdminRange = 30;
+export type AdminBucket = "day" | "week" | "month";
+
+/** `?range=` values. A number is the count of London days ending today; `all` starts at the first day with any data. */
+export const ADMIN_RANGES = [
+  { value: "7", days: 7, bucket: "day", label: "7 days" },
+  { value: "30", days: 30, bucket: "day", label: "30 days" },
+  { value: "90", days: 90, bucket: "week", label: "90 days" },
+  { value: "180", days: 180, bucket: "week", label: "6 months" },
+  { value: "365", days: 365, bucket: "month", label: "1 year" },
+  { value: "1825", days: 1825, bucket: "month", label: "5 years" },
+  { value: "all", days: null, bucket: "month", label: "All time" },
+] as const satisfies readonly {
+  value: string;
+  days: number | null;
+  bucket: AdminBucket;
+  label: string;
+}[];
+export type AdminRange = (typeof ADMIN_RANGES)[number]["value"];
+export const DEFAULT_ADMIN_RANGE: AdminRange = "30";
+
+/** An unknown `?range=` falls back to the default. */
+export function parseAdminRange(value: string | string[] | undefined) {
+  return (
+    ADMIN_RANGES.find((range) => range.value === value)?.value ??
+    DEFAULT_ADMIN_RANGE
+  );
+}
 
 export const ADMIN_PATH = "/admin";
+export const ADMIN_PAGES = [
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/traffic", label: "Traffic" },
+  { href: "/admin/play", label: "Play" },
+  { href: "/admin/puzzles", label: "Puzzles" },
+  { href: "/admin/accounts", label: "Accounts" },
+] as const;
+
 export const TOP_PUZZLES_LIMIT = 10;
 export const TOP_COUNTRIES_LIMIT = 10;
 export const FUNNEL_LIMIT = 15;
+export const TOP_PATHS_LIMIT = 15;
+export const TOP_DIMENSION_LIMIT = 10;
+export const ACCOUNTS_PAGE_SIZE = 25;
+export const ACCOUNT_ATTEMPTS_LIMIT = 100;
+export const SOLVERS_LIMIT = 50;
+
+export const ACCOUNT_SORTS = [
+  "created",
+  "name",
+  "email",
+  "session",
+  "started",
+  "solved",
+] as const;
+export type AccountSort = (typeof ACCOUNT_SORTS)[number];

@@ -121,7 +121,7 @@ const figures = <T>(read: (tx: Tx) => Promise<T>) =>
 
 describe("admin figures", () => {
   it("tiles count each event once across the rollup, a missed day and today", async () => {
-    const tiles = await figures((tx) => getAdminTiles(7, NOW, tx));
+    const tiles = await figures((tx) => getAdminTiles("7", NOW, tx));
     expect(tiles).toEqual({
       starts: 8,
       solves: 2,
@@ -134,13 +134,14 @@ describe("admin figures", () => {
   });
 
   it("a longer range reaches the earlier rollup day", async () => {
-    const tiles = await figures((tx) => getAdminTiles(30, NOW, tx));
+    const tiles = await figures((tx) => getAdminTiles("30", NOW, tx));
     expect(tiles.starts).toBe(13);
   });
 
   it("per day fills days with no events", async () => {
-    const days = await figures((tx) => getAdminDaily(7, NOW, tx));
-    expect(days).toEqual([
+    const { bucket, points } = await figures((tx) => getAdminDaily("7", NOW, tx));
+    expect(bucket).toBe("day");
+    expect(points).toEqual([
       { day: "2026-03-04", starts: 0, solves: 0 },
       { day: "2026-03-05", starts: 3, solves: 0 },
       { day: "2026-03-06", starts: 0, solves: 0 },
@@ -152,7 +153,7 @@ describe("admin figures", () => {
   });
 
   it("per type splits signed out from signed in", async () => {
-    const types = await figures((tx) => getAdminTypes(7, NOW, tx));
+    const types = await figures((tx) => getAdminTypes("7", NOW, tx));
     expect(types).toEqual([
       {
         key: "fx",
@@ -166,14 +167,14 @@ describe("admin figures", () => {
   });
 
   it("most played reads the raw events of the range", async () => {
-    const rows = await figures((tx) => getAdminTopPuzzles(7, NOW, tx));
+    const rows = await figures((tx) => getAdminTopPuzzles("7", NOW, tx));
     expect(rows).toMatchObject([
       { title: "One", typeName: "fx", starts: 5, solves: 2 },
     ]);
   });
 
   it("the funnel follows consenting visitors from landing to start to solve", async () => {
-    const rows = await figures((tx) => getAdminFunnel(7, NOW, tx));
+    const rows = await figures((tx) => getAdminFunnel("7", NOW, tx));
     expect(rows).toEqual([
       { source: "hn", campaign: "", landings: 1, starts: 1, solves: 1 },
       { source: "hn", campaign: "spring", landings: 1, starts: 1, solves: 0 },
@@ -181,7 +182,7 @@ describe("admin figures", () => {
   });
 
   it("starts by country and by device", async () => {
-    const audience = await figures((tx) => getAdminAudience(7, NOW, tx));
+    const audience = await figures((tx) => getAdminAudience("7", NOW, tx));
     expect(audience).toEqual({
       countries: [
         { country: "GB", starts: 6 },
@@ -196,7 +197,7 @@ describe("admin figures", () => {
 
   it("in summer time, days and the window edge are London days", async () => {
     const summer = new Date("2026-07-10T12:00:00Z");
-    const days = await rolledBack(async (tx) => {
+    const { points: days } = await rolledBack(async (tx) => {
       await upsertEventKinds(tx);
       await tx.execute(sql`delete from daily_event_counts`);
       await createFixtureSubtype(tx);
@@ -216,7 +217,7 @@ describe("admin figures", () => {
         start(new Date("2026-07-03T23:30:00Z")),
         start(new Date("2026-07-08T23:30:00Z")),
       ]);
-      return getAdminDaily(7, summer, tx);
+      return getAdminDaily("7", summer, tx);
     });
     expect(days.filter(({ starts }) => starts > 0)).toEqual([
       { day: "2026-07-04", starts: 1, solves: 0 },
@@ -229,8 +230,8 @@ describe("admin figures", () => {
       await upsertEventKinds(tx);
       await tx.execute(sql`delete from daily_event_counts`);
       return {
-        tiles: await getAdminTiles(7, NOW, tx),
-        funnel: await getAdminFunnel(7, NOW, tx),
+        tiles: await getAdminTiles("7", NOW, tx),
+        funnel: await getAdminFunnel("7", NOW, tx),
       };
     });
     expect(result.tiles).toMatchObject({ starts: 0, solves: 0, play: 0 });

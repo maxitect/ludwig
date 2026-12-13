@@ -37,3 +37,9 @@ export const changePasswordSchema = signUpSchema
     confirmPassword: z.string(),
   })
   .refine((v) => v.password === v.confirmPassword, passwordsMatch);
+
+export const changeEmailSchema = signUpSchema.pick({ email: true });
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, "Enter your password to delete the account."),
+});

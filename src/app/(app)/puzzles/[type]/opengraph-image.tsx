@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { getCatalogue, getTypeStaticParams } from "@/lib/data/catalogue";
 import { getPuzzlePayload } from "@/lib/data/previews";
-import { ogContentType, ogPng, ogSize, PREVIEW, pngResponse, TypeCard } from "@/lib/og/card";
-import { previewPng } from "@/lib/og/preview-png";
+import { ogContentType, ogPng, ogSize, pngResponse, PuzzleCard } from "@/lib/og/card";
+import { puzzlePreviewPng } from "@/lib/og/puzzle-preview";
 import { previews } from "@/puzzles/previews";
 import { getPuzzleModule, type PuzzleTypeKey } from "@/puzzles/registry";
 import { samplePayloads } from "@/puzzles/sample-payloads";
@@ -14,8 +13,6 @@ export const size = ogSize;
 export const contentType = ogContentType;
 
 export const generateStaticParams = getTypeStaticParams;
-
-type PreviewRenderer = (props: { payload: never }) => ReactNode;
 
 /** The type's representative puzzle in its starting state, read through `load.ts` only, so it can never show a solution. */
 async function typePng(typeKey: string) {
@@ -30,11 +27,8 @@ async function typePng(typeKey: string) {
   const payload = type.representativeId
     ? await getPuzzlePayload(key, type.representativeId)
     : getPuzzleModule(key).schema.payloadSchema.parse(samplePayloads[key]);
-  const Preview = previews[key] as PreviewRenderer;
-  const preview = Object.hasOwn(previews, key)
-    ? previewPng(<Preview payload={payload as never} />, PREVIEW.width * 2, PREVIEW.height * 2)
-    : null;
-  return ogPng(<TypeCard category={type.category} name={type.name} preview={preview} />);
+  const preview = Object.hasOwn(previews, key) ? puzzlePreviewPng(key, payload) : null;
+  return ogPng(<PuzzleCard category={type.category} title={type.name} preview={preview} seed={typeKey} />);
 }
 
 export default async function Image({ params }: { params: Promise<{ type: string }> }) {

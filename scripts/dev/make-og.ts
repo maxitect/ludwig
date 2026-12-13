@@ -7,6 +7,7 @@ const OUTPUT = "src/app/(app)/snowed-in/opengraph-image.png";
 const GRAIN = `data:image/png;base64,${readFileSync("public/textures/grain.png").toString("base64")}`;
 const OPENING = "public/scene-difference/room-12/opening-paper-original.webp";
 const EXHIBIT = "public/scene-difference/room-12/exhibit-a.webp";
+const CARD_STILL = "public/scene-difference/room-12/card-still.png";
 
 /** The teaser's share card: Exhibit A beside the credits-style title. Run with `tsx scripts/dev/make-og.ts` after `pnpm scenes:render`. */
 const page = (room: string) => `<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;700&display=block" rel="stylesheet">
@@ -27,12 +28,14 @@ async function main() {
   /** Exhibit A: Room 12 in 3D at ten o'clock, the opening render of the original room on Paper, resized for the teaser. */
   const exhibit = await sharp(OPENING).resize(960, 720).webp({ quality: 80, effort: 6 }).toBuffer();
   writeFileSync(EXHIBIT, exhibit);
+  /** The puzzle card draws the still as a PNG, which the card renderer can decode and a WebP it cannot. */
+  writeFileSync(CARD_STILL, await sharp(OPENING).resize(520, 390).png({ palette: true, colours: 16, dither: 0, effort: 10 }).toBuffer());
   const browser = await chromium.launch();
   const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await tab.setContent(page(`data:image/webp;base64,${exhibit.toString("base64")}`));
   await tab.waitForLoadState("networkidle");
   await tab.evaluate(() => document.fonts.ready);
-  writeFileSync(OUTPUT, await tab.screenshot({ type: "png" }));
+  writeFileSync(OUTPUT, await sharp(await tab.screenshot({ type: "png" })).png({ palette: true, colours: 128, effort: 10 }).toBuffer());
   await browser.close();
   console.log(EXHIBIT, OUTPUT);
 }

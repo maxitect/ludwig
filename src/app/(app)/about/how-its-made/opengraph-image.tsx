@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { ogContentType, ogPng, ogSize, PREVIEW, pngResponse, TypeCard } from "@/lib/og/card";
+import { ogContentType, ogPng, ogSize, PREVIEW, pngResponse, PuzzleCard } from "@/lib/og/card";
 import { previewPng } from "@/lib/og/preview-png";
 import { Preview } from "@/puzzles/reverse-chess/preview";
 import { payloadSchema } from "@/puzzles/reverse-chess/schema";
@@ -17,7 +17,7 @@ async function cardPng() {
     PREVIEW.width * 2,
     PREVIEW.height * 2,
   );
-  return ogPng(<TypeCard category="About" name="How it's made" preview={preview} />);
+  return ogPng(<PuzzleCard category="About" title="How it's made" preview={preview} seed="how-its-made" />);
 }
 
 export default async function Image() {

@@ -2,7 +2,6 @@ import "server-only";
 import { and, eq, like, lt, lte, sql } from "drizzle-orm";
 import {
   EVENT_KINDS,
-  EVENT_RETENTION_DAYS,
   EVENTS_LIMIT_PREFIX,
   VISITOR_RETENTION_MONTHS,
 } from "@/config/analytics";
@@ -156,18 +155,13 @@ async function unrolledDays(client: Client) {
 }
 
 /**
- * The 08:00 cron's analytics work: roll up yesterday and any earlier day a missed run left out, then delete raw events after 90 days, visitors and
- * consent records after 13 months, and stale limiter rows. Deleting a visitor nulls its events' `visitor_id`.
+ * The 08:00 cron's analytics work: roll up yesterday and any earlier day a missed run left out, then delete visitors and
+ * consent records after 13 months, and stale limiter rows. Raw events are kept, so any range can be answered; deleting
+ * a visitor nulls its events' `visitor_id`.
  */
 export async function runAnalyticsRetention(client: Client = db) {
   await rollUpDay(londonYesterday, client);
   for (const day of await unrolledDays(client)) await rollUpDay(day, client);
-  const eventsDeleted = await client
-    .delete(events)
-    .where(
-      lt(events.occurredAt, sql`now() - interval '${sql.raw(String(EVENT_RETENTION_DAYS))} days'`),
-    )
-    .returning({ id: events.id });
   const visitorCutoff = sql`now() - interval '${sql.raw(String(VISITOR_RETENTION_MONTHS))} months'`;
   const visitorsDeleted = await client
     .delete(visitors)
@@ -186,7 +180,6 @@ export async function runAnalyticsRetention(client: Client = db) {
       ),
     );
   return {
-    eventsDeleted: eventsDeleted.length,
     visitorsDeleted: visitorsDeleted.length,
     recordsDeleted: recordsDeleted.length,
   };

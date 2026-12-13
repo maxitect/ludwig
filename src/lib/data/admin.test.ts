@@ -25,10 +25,19 @@ vi.mock("@/lib/auth", async (importOriginal) => {
   return { ...original, auth: { ...original.auth, api } };
 });
 
-const admin = await import("./admin");
+const modules = await Promise.all([
+  import("./admin"),
+  import("./admin-overview"),
+  import("./admin-traffic"),
+  import("./admin-puzzles"),
+  import("./admin-accounts"),
+]);
 const { requireAdmin } = await import("./user");
 
-const reads = Object.entries(admin);
+type Read = (...args: unknown[]) => Promise<unknown>;
+const reads = modules.flatMap((module) =>
+  Object.entries(module).map(([name, read]) => [name, read as Read] as const),
+);
 
 beforeEach(() => {
   session.userId = null;
@@ -37,18 +46,18 @@ afterAll(deleteTestUsers);
 
 describe("admin reads authorise for themselves", () => {
   it("exports the reads this test covers", () => {
-    expect(reads.length).toBeGreaterThanOrEqual(6);
+    expect(reads.length).toBeGreaterThanOrEqual(25);
   });
 
   it.each(reads)("%s rejects without a session", async (_, read) => {
-    await expect(read(30)).rejects.toThrow("Unauthorised");
+    await expect(read("30", new Date(), undefined)).rejects.toThrow("Unauthorised");
   });
 
   it.each(reads)(
     "%s rejects a session without an admins row",
     async (_, read) => {
       session.userId = crypto.randomUUID();
-      await expect(read(30)).rejects.toThrow("Forbidden");
+      await expect(read("30", new Date(), undefined)).rejects.toThrow("Forbidden");
     },
   );
 });

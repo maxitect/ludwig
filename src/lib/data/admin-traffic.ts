@@ -1,0 +1,108 @@
+import "server-only";
+import { sql } from "drizzle-orm";
+import {
+  TOP_DIMENSION_LIMIT,
+  TOP_PATHS_LIMIT,
+  type AdminRange,
+} from "@/config/admin";
+import { WEB_DIMENSIONS, type WebDimension } from "@/config/analytics";
+import { db } from "@/db";
+import {
+  bucketOf,
+  fillBuckets,
+  resolveWindow,
+  type Client,
+} from "@/lib/data/admin-window";
+import { requireAdmin } from "@/lib/data/user";
+
+/** Page views and visitors per bucket from the stored history, and how many days of the range it holds. Daily visitors are not additive across days. */
+export async function getAdminTrafficSeries(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const [series, coverage] = await Promise.all([
+    client.execute<{ day: string; visitors: number; pageViews: number }>(sql`
+      select ${bucketOf(sql`day`, window.bucket)}::text as "day",
+             sum(visitors)::integer as "visitors", sum(page_views)::integer as "pageViews"
+        from web_daily_totals
+       where day >= ${window.start}::date and day <= ${window.today}::date
+       group by 1
+    `),
+    client.execute<{ days: number; first: string | null; last: string | null }>(sql`
+      select count(*)::integer as "days", min(day)::text as "first", max(day)::text as "last"
+        from web_daily_totals
+       where day >= ${window.start}::date and day <= ${window.today}::date
+    `),
+  ]);
+  return {
+    bucket: window.bucket,
+    points: fillBuckets(window, series.rows, (day) => ({ day, visitors: 0, pageViews: 0 })),
+    coverage: coverage.rows[0],
+  };
+}
+
+async function topPaths(
+  range: AdminRange,
+  now: Date,
+  client: Client,
+  goLinks: boolean,
+) {
+  const { start, today } = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{ path: string; visitors: number; pageViews: number }>(sql`
+    select path, sum(visitors)::integer as "visitors", sum(page_views)::integer as "pageViews"
+      from web_daily_paths
+     where day >= ${start}::date and day <= ${today}::date
+       and (path like '/go/%') = ${goLinks}
+     group by path
+     order by 3 desc, path
+     limit ${TOP_PATHS_LIMIT}
+  `);
+  return rows;
+}
+
+export async function getAdminTopPaths(range: AdminRange, now = new Date(), client: Client = db) {
+  await requireAdmin();
+  return topPaths(range, now, client, false);
+}
+
+/** The `/go/<tag>` links, each a landing path of its own. */
+export async function getAdminGoLinks(range: AdminRange, now = new Date(), client: Client = db) {
+  await requireAdmin();
+  return topPaths(range, now, client, true);
+}
+
+/** The top values of each dimension by page views. An empty value is a visit with none (direct, for a referrer). */
+export async function getAdminTrafficDimensions(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const { start, today } = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{
+    dimension: WebDimension;
+    value: string;
+    visitors: number;
+    pageViews: number;
+  }>(sql`
+    select dimension as "dimension", value, visitors as "visitors", page_views as "pageViews"
+      from (
+        select d.dimension_key as dimension, d.value,
+               sum(d.visitors)::integer as visitors, sum(d.page_views)::integer as page_views,
+               row_number() over (
+                 partition by d.dimension_key order by sum(d.page_views) desc, d.value
+               ) as rank
+          from web_daily_dimension_values d
+         where d.day >= ${start}::date and d.day <= ${today}::date
+         group by d.dimension_key, d.value
+      ) ranked
+     where rank <= ${TOP_DIMENSION_LIMIT}
+     order by dimension, rank
+  `);
+  return Object.fromEntries(
+    WEB_DIMENSIONS.map((key) => [key, rows.filter(({ dimension }) => dimension === key)]),
+  ) as Record<WebDimension, typeof rows>;
+}

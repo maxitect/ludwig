@@ -4,6 +4,20 @@
 
 Vercel Web Analytics on Hobby answers by these dimensions only: page views and visitors by path (`requestPath`), referrer hostname, country, device, OS, browser and route. It keeps 31 days of history, hence the local archive below, and counts up to 50K events a month. UTM dimensions, the flags breakdown and custom events are not available: the API answers 402 for each (checked on 2026-12-09; T177 was dropped for the same reason). Links opened from chat apps and mail carry no referrer, so the one tag Hobby can count is a distinct landing path: the `/go/<tag>` links below. Beside page views, the measures are counts from our own database. Everything here is read-only. Production's bot protection challenges a plain `curl`, so use the Vercel MCP and Neon MCP, never `curl`.
 
+## Did a job run? (T269)
+
+When an email or an import seems not to have happened, look at the run history first: `/admin/jobs`, or read-only on production `main`:
+
+```sql
+select r.job_key, r.started_at, r.outcome, r.error, c.metric, c.value
+  from cron_runs r
+  left join cron_run_counts c on c.run_id = r.id
+ where r.started_at > now() - interval '3 days'
+ order by r.started_at desc, r.job_key, c.metric;
+```
+
+A missing row means the job never ran (or its row could not be written). Errors with their stack traces are in Sentry, tagged by job. Run counts and error text stay out of this repository.
+
 ## Tagged links (`/go/<tag>`, T252)
 
 `/go/<tag>?to=<path>` records a page view of `/go/<tag>`, then sends the visitor on to `<path>`. The target must be a same-origin path (anything else lands on `/`). On production the page waits for the analytics script to send its view, up to 1.5 seconds, before it moves on.

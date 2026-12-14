@@ -35,6 +35,38 @@ export const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
   },
+  feedback: {
+    account: r.one.user({ from: r.feedback.userId, to: r.user.id }),
+    puzzleLink: r.one.feedbackPuzzles({
+      from: r.feedback.id,
+      to: r.feedbackPuzzles.feedbackId,
+    }),
+    typeLink: r.one.feedbackPuzzleTypes({
+      from: r.feedback.id,
+      to: r.feedbackPuzzleTypes.feedbackId,
+    }),
+  },
+  feedbackPuzzles: {
+    puzzle: r.one.puzzles({
+      from: r.feedbackPuzzles.puzzleId,
+      to: r.puzzles.id,
+      optional: false,
+    }),
+  },
+  feedbackPuzzleTypes: {
+    puzzleType: r.one.puzzleTypes({
+      from: r.feedbackPuzzleTypes.type,
+      to: r.puzzleTypes.key,
+      optional: false,
+    }),
+  },
+  puzzleRatings: {
+    puzzle: r.one.puzzles({
+      from: r.puzzleRatings.puzzleId,
+      to: r.puzzles.id,
+      optional: false,
+    }),
+  },
   cronJobs: {
     runs: r.many.cronRuns({ from: r.cronJobs.key, to: r.cronRuns.jobKey }),
   },

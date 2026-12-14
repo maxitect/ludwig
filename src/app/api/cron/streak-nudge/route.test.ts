@@ -16,6 +16,10 @@ vi.mock("@/utils/cron-auth", () => ({
     request.headers.get("authorization") === "Bearer ok",
 }));
 
+vi.mock("@/lib/data/cron-runs", () => ({
+  runCronJob: (_: string, job: () => Promise<unknown>) => job(),
+}));
+
 const { GET } = await import("./route");
 const call = (authorization?: string) =>
   GET(

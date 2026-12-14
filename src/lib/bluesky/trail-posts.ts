@@ -15,6 +15,7 @@ import { env } from "@/env";
 import { blueskyClient } from "@/lib/bluesky/client";
 import { getTrailSteps } from "@/lib/data/trail";
 import { sendEmail } from "@/lib/email/send";
+import { reportJobError } from "@/lib/sentry/report";
 import { trailOwner } from "@/lib/email/templates/trail-owner";
 import { londonDate } from "@/utils/london-time";
 
@@ -140,10 +141,12 @@ export async function runTrailPosts(
   ]);
   if (posts.status === "rejected") {
     console.error("[trail-posts] posting failed", posts.reason);
+    reportJobError(`trail-posts-${run}`, posts.reason);
     summary.failed += 1;
   }
   if (email.status === "rejected") {
     console.error("[trail-posts] owner email failed", email.reason);
+    reportJobError(`trail-posts-${run}`, email.reason);
     summary.ownerEmail = "failed";
   } else {
     summary.ownerEmail = email.value;

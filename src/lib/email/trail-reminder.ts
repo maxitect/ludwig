@@ -14,6 +14,7 @@ import {
 import { sendEmail } from "@/lib/email/send";
 import { trailReminder } from "@/lib/email/templates/trail-reminder";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
+import { reportJobError } from "@/lib/sentry/report";
 import { addDays, londonDate } from "@/utils/london-time";
 
 export const KEEP_AFTER_AIR_DAYS = 14;
@@ -60,8 +61,9 @@ export async function runTrailReminders(
       });
       await markTrailReminded(reminder.id, now);
       summary.sent += 1;
-    } catch {
+    } catch (error) {
       console.error("[email] trail reminder failed");
+      reportJobError("trail-reminder", error);
       summary.failed += 1;
     }
   }

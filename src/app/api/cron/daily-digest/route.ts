@@ -3,10 +3,12 @@ import { authBaseURL } from "@/lib/auth";
 import { emailOrigin } from "@/lib/email/origin";
 import { runAccountRetention } from "@/lib/data/account-retention";
 import { runAnalyticsRetention } from "@/lib/data/analytics";
+import { runCronJob } from "@/lib/data/cron-runs";
 import { importWebAnalytics } from "@/lib/data/web-analytics";
 import { runTrailPosts } from "@/lib/bluesky/trail-posts";
 import { runDailyDigest } from "@/lib/email/dispatch";
 import { runTrailReminders } from "@/lib/email/trail-reminder";
+import { flushErrors, reportJobError } from "@/lib/sentry/report";
 import { isCronAuthorised, isCronSkippedOnPreview } from "@/utils/cron-auth";
 
 export const maxDuration = 300;
@@ -21,29 +23,48 @@ export async function GET(request: Request) {
     authBaseURL ?? new URL(request.url).origin,
     env.VERCEL_ENV,
   );
-  const [digest] = await Promise.allSettled([runDailyDigest(baseUrl)]);
+  const [digest] = await Promise.allSettled([
+    runCronJob("daily-digest", () => runDailyDigest(baseUrl)),
+  ]);
+  if (digest.status === "rejected") {
+    reportJobError("daily-digest", digest.reason);
+  }
   const [trailReminder] = await Promise.allSettled([
-    runTrailReminders(baseUrl),
+    runCronJob("trail-reminder", () => runTrailReminders(baseUrl)),
   ]);
   if (trailReminder.status === "rejected") {
     console.error("[email] trail reminder run failed", trailReminder.reason);
+    reportJobError("trail-reminder", trailReminder.reason);
   }
-  const [trailPosts] = await Promise.allSettled([runTrailPosts("morning")]);
+  const [trailPosts] = await Promise.allSettled([
+    runCronJob("trail-posts-morning", () => runTrailPosts("morning")),
+  ]);
   if (trailPosts.status === "rejected") {
     console.error("[trail-posts] run failed", trailPosts.reason);
+    reportJobError("trail-posts-morning", trailPosts.reason);
   }
-  const [analytics] = await Promise.allSettled([runAnalyticsRetention()]);
+  const [analytics] = await Promise.allSettled([
+    runCronJob("analytics-retention", () => runAnalyticsRetention()),
+  ]);
   if (analytics.status === "rejected") {
     console.error("[analytics] retention failed", analytics.reason);
+    reportJobError("analytics-retention", analytics.reason);
   }
-  const [accounts] = await Promise.allSettled([runAccountRetention()]);
+  const [accounts] = await Promise.allSettled([
+    runCronJob("account-retention", () => runAccountRetention()),
+  ]);
   if (accounts.status === "rejected") {
     console.error("[account] retention failed", accounts.reason);
+    reportJobError("account-retention", accounts.reason);
   }
-  const [webAnalytics] = await Promise.allSettled([importWebAnalytics()]);
+  const [webAnalytics] = await Promise.allSettled([
+    runCronJob("web-analytics-import", () => importWebAnalytics()),
+  ]);
   if (webAnalytics.status === "rejected") {
     console.error("[web-analytics] import failed", webAnalytics.reason);
+    reportJobError("web-analytics-import", webAnalytics.reason);
   }
+  await flushErrors();
   if (digest.status === "rejected") throw digest.reason;
   return Response.json({
     ...digest.value,

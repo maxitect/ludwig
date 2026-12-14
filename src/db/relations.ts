@@ -35,6 +35,12 @@ export const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
   },
+  cronJobs: {
+    runs: r.many.cronRuns({ from: r.cronJobs.key, to: r.cronRuns.jobKey }),
+  },
+  cronRuns: {
+    counts: r.many.cronRunCounts({ from: r.cronRuns.id, to: r.cronRunCounts.runId }),
+  },
   puzzleCategories: {
     types: r.many.puzzleTypes({
       from: r.puzzleCategories.key,

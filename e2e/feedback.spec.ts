@@ -110,6 +110,13 @@ test("a signed-in player rates a solved puzzle, changes it and takes it back", a
   await notForMe.click();
   await expect(notForMe).toHaveAttribute("aria-pressed", "false");
   await expect.poll(() => ratingsFor(email)).toEqual([]);
+
+  const signedIn = note("signed in");
+  await reportButton(page).click();
+  expect(await sendReport(page, "Other", signedIn)).toEqual(["body", "puzzleId", "reason"]);
+  expect(await feedbackRows(signedIn)).toEqual([
+    { reason: "puzzle-other", puzzle: anagram.slug, type: null, signedIn: true, replyEmail: null },
+  ]);
 });
 
 test("nothing asks for feedback after signing in or on a type page", async ({ page }) => {

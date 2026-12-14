@@ -197,6 +197,9 @@ select p.type_key,
 
 | Figure | Where | Page |
 |---|---|---|
+| Search clicks, impressions and position, per day, query, page, country and device | `search_daily_*`, imported each morning from Google Search Console; two to three days behind, dated in Pacific Time | `/admin/search` |
+| Sitemap status | `search_sitemap_days`, `search_sitemap_contents`, read each morning | `/admin/search` |
+| Index coverage of the sitemap's pages | `search_index_pages`, up to 200 pages inspected each morning, so a page's answer can be as old as the time one pass takes | `/admin/search` |
 | Page views and visitors, per day, path, referrer, country, device, OS, browser, route | `web_daily_totals`, `web_daily_paths`, `web_daily_dimension_values`, imported each morning from Vercel Web Analytics (top 100 per day) | `/admin/traffic` |
 | `/go/<tag>` link visits | `web_daily_paths` where `path like '/go/%'` | `/admin/traffic` |
 | Starts, solves, hints, shares, from everyone | `daily_event_counts` for whole days, `events` for today, an un-rolled day and the per-puzzle, per-device and funnel reads | `/admin`, `/admin/play`, `/admin/puzzles` |
@@ -212,3 +215,8 @@ Signed-in play events carry no account id, so they cannot be tied to one account
 ## The Web Analytics import (T264)
 
 The 08:00 cron fetches each complete day since the last stored one and replaces that day's rows. `VERCEL_ANALYTICS_TOKEN` is an account access token for the team, set for Production only; without it the import logs and skips. A preview never runs it. To load history into an empty database once, run `pnpm web:backfill --database-url <target>` (the target is always explicit). Once the history is in Neon, the launchd job of the local archive is optional: keep it as an offline backup, or retire it with `launchctl bootout gui/$(id -u)/com.ludwig.traffic-archive`.
+
+## The Search Console import (T267)
+
+The 08:00 cron calls Search Console as a read-only service account (`GOOGLE_SEARCH_CONSOLE_KEY`, Production only; without it the import logs and skips). It stores every final day since the last stored one, reads the sitemap's status and inspects the next batch of its pages (SPEC §7.7). Its run is `search-console-import` on `/admin/jobs`. To load history once, run `pnpm search:backfill --database-url <target> --key-file <path to the JSON key>` (the target is always explicit). Search queries are figures too: none goes in this repository.
+

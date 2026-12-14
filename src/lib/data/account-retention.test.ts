@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { rolledBack } from "@/db/integrity/harness";
-import { rateLimit, session, user, verification } from "@/db/schema";
+import { cronRuns, rateLimit, session, user, verification } from "@/db/schema";
 import { runAccountRetention } from "./account-retention";
+import { upsertCronJobs } from "./cron-runs";
 
 const day = 86_400_000;
 
@@ -28,15 +29,28 @@ describe("runAccountRetention", () => {
         { key: "events:old", count: 1, lastRequest: Date.now() - 2 * day },
         { key: "trail-reminder:ip:abc", count: 1, lastRequest: Date.now() - 2 * day },
       ]);
+      await tx.delete(cronRuns);
+      await upsertCronJobs(tx);
+      await tx.insert(cronRuns).values(
+        [401, 399].map((days) => ({
+          jobKey: "daily-digest",
+          startedAt: at(-days * day),
+          finishedAt: at(-days * day),
+          outcome: "succeeded" as const,
+        })),
+      );
       const counts = await runAccountRetention(tx);
       return {
         counts,
+        runs: await tx.$count(cronRuns),
         sessions: (await tx.select({ token: session.token }).from(session)).map((r) => r.token).filter((t) => t.startsWith("t266-")),
         tokens: (await tx.select({ id: verification.identifier }).from(verification)).map((r) => r.id).filter((t) => t.startsWith("t266-")),
         keys: (await tx.select({ key: rateLimit.key }).from(rateLimit)).map((r) => r.key).filter((k) => k === "203.0.113.1|/sign-in/email" || k === "203.0.113.2|/sign-in/email" || k === "events:old" || k === "trail-reminder:ip:abc" || k === `account:export:${owner.id}`).sort(),
       };
     });
     expect(result.counts.sessionsDeleted).toBeGreaterThanOrEqual(1);
+    expect(result.counts.cronRunsDeleted).toBe(1);
+    expect(result.runs).toBe(1);
     expect(result.sessions).toEqual(["t266-live"]);
     expect(result.tokens).toEqual(["t266-live"]);
     expect(result.keys).toEqual(["203.0.113.2|/sign-in/email", "events:old", "trail-reminder:ip:abc"]);

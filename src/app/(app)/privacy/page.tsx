@@ -128,6 +128,18 @@ export default function PrivacyPage() {
           hard to guess.
         </Basis>
         <p>
+          <strong>Error reports.</strong> When something breaks, in your
+          browser or on the server, a report goes to Sentry so it can be fixed.
+          It holds the error and where in the code it happened, the address of
+          the page without anything after a question mark, your browser and
+          kind of device, and the time. Before it is sent, email addresses,
+          what you typed into a puzzle, cookies and request headers are taken
+          out. It sets no cookie, stores nothing in your browser and does not
+          follow what you do. A report from your browser reaches Sentry from
+          your IP address, as any request does; Sentry is set not to store it.
+        </p>
+        <Basis>legitimate interests, in finding and fixing faults.</Basis>
+        <p>
           <strong>The host sees every request.</strong> Like any website, the
           site is served by a hosting company, Vercel, whose servers receive
           your IP address and browser details with each page you load. Vercel
@@ -284,6 +296,10 @@ export default function PrivacyPage() {
             <td>Up to 30 days</td>
           </tr>
           <tr>
+            <th scope="row" className="font-normal">Error reports, at Sentry</th>
+            <td>Up to 90 days</td>
+          </tr>
+          <tr>
             <th scope="row" className="font-normal">Database backups</th>
             <td>
               6 hours. The database can be wound back up to 6 hours, so
@@ -305,7 +321,7 @@ export default function PrivacyPage() {
 
       <ProseSection title="Who else handles it">
         <p>
-          Three companies process data for the site, each under its own
+          Four companies process data for the site, each under its own
           published data processing terms. None may use it for its own
           purposes. Nothing is sold, and nothing goes to advertisers, because
           there are none.
@@ -327,9 +343,14 @@ export default function PrivacyPage() {
             and the email itself. Resend is a US company and processes data in
             the United States.
           </li>
+          <li>
+            <strong>Sentry</strong> receives the error reports described above,
+            and keeps them in the European Union (Germany). Sentry is a US
+            company.
+          </li>
         </ul>
         <p>
-          <strong>Transfers outside the UK.</strong> Because all three are US
+          <strong>Transfers outside the UK.</strong> Because all four are US
           companies, some data can be handled in the United States. Each states
           a safeguard for that in its own terms:
         </p>
@@ -347,6 +368,11 @@ export default function PrivacyPage() {
             Resend: standard contractual clauses with the UK Addendum, and
             Resend says it is certified under the UK Extension to the
             EU&ndash;US Data Privacy Framework.
+          </li>
+          <li>
+            Sentry says it is certified under the UK Extension to the
+            EU&ndash;US Data Privacy Framework and relies on it, and its data
+            processing terms also carry UK transfer clauses.
           </li>
         </ul>
         <p>

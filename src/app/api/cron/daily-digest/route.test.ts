@@ -15,6 +15,9 @@ vi.mock("@/lib/data/web-analytics", () => ({ importWebAnalytics }));
 const runTrailPosts = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/bluesky/trail-posts", () => ({ runTrailPosts }));
 vi.mock("@/lib/auth", () => ({ authBaseURL: "http://localhost:3000" }));
+vi.mock("@/lib/data/cron-runs", () => ({
+  runCronJob: (_: string, job: () => Promise<unknown>) => job(),
+}));
 const skippedOnPreview = vi.hoisted(() => vi.fn(() => false));
 const env = vi.hoisted(() => ({ VERCEL_ENV: undefined as string | undefined }));
 vi.mock("@/env", () => ({ env }));

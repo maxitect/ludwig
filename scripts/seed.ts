@@ -20,6 +20,7 @@ import {
   volumes,
 } from "../src/db/schema/core";
 import { upsertEventKinds } from "../src/lib/data/analytics";
+import { upsertCronJobs } from "../src/lib/data/cron-runs";
 import { upsertWebDimensions } from "../src/lib/data/web-analytics";
 import { upsertPuzzle } from "../src/lib/data/puzzle-upsert";
 import { gearDaily } from "../src/puzzles/gears/tables";
@@ -98,6 +99,7 @@ async function seedLookups(db: Db, lookups: Lookups) {
 
   await upsertEventKinds(db);
   await upsertWebDimensions(db);
+  await upsertCronJobs(db);
 
   return {
     categories: tally(categories),

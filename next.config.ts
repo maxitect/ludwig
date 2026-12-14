@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
 
@@ -52,4 +53,19 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSerwist(nextConfig);
+const config = withSerwist(nextConfig);
+
+/** Source maps go to Sentry only where the build has its token (production). Elsewhere the config is untouched. */
+export default process.env.SENTRY_AUTH_TOKEN
+  ? withSentryConfig(config, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      telemetry: false,
+      buildTimeInstrumentation: false,
+      routeManifestInjection: false,
+      suppressOnRouterTransitionStartWarning: true,
+      sourcemaps: { deleteSourcemapsAfterUpload: true },
+      errorHandler: (error) => console.warn("[sentry] source map upload failed:", error.message),
+    })
+  : config;

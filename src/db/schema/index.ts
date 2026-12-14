@@ -4,6 +4,7 @@ export * from "./progress";
 export * from "./trail";
 export * from "./analytics";
 export * from "./desk";
+export * from "./cron";
 export * from "../../puzzles/reverse-chess/tables";
 export * from "../../puzzles/gears/tables";
 export * from "../../puzzles/rota/tables";

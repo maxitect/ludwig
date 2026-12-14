@@ -16,6 +16,7 @@ import { dailyDigest } from "@/lib/email/templates/daily-digest";
 import { streakNudge } from "@/lib/email/templates/streak-nudge";
 import { sendEmail } from "@/lib/email/send";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
+import { reportJobError } from "@/lib/sentry/report";
 import type { Candidate } from "@/lib/recommend";
 import { londonDate } from "@/utils/london-time";
 
@@ -42,6 +43,7 @@ export async function runDailyDigest(
   const dailies = await getDailies(today);
   if (dailies.length === 0) {
     console.error(`[email] daily digest: no dailies for ${today}`);
+    reportJobError("daily-digest", new Error(`no dailies for ${today}`));
   }
   const completed = await getCompletedBy(
     due.map(({ userId }) => userId),
@@ -82,6 +84,7 @@ export async function runDailyDigest(
       await markDigestSent(user.userId, now);
     } catch (error) {
       console.error("[email] daily digest failed", error);
+      reportJobError("daily-digest", error);
       summary.failed += 1;
     }
   }
@@ -110,6 +113,7 @@ export async function runStreakNudge(
       summary.sent += 1;
     } catch (error) {
       console.error("[email] streak nudge failed", error);
+      reportJobError("streak-nudge", error);
       summary.failed += 1;
     }
   }

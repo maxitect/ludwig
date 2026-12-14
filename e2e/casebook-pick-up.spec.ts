@@ -136,14 +136,14 @@ async function difference(a: Buffer, b: Buffer, box?: Box) {
 }
 
 /**
- * The open book's buttons, and the frame above them, as shares of the viewport. Put down, Previous and Next appear in
+ * The open book's buttons, and the frame above them, as shares of the viewport. Put down, Plain view, Previous and Next appear in
  * the commit that places the DOM pages, so the first frame they show in is the takeover's, and the takeover is
  * measured over everything above them, the whole spread included.
  */
 const controlBoxes = (page: Page) =>
   page.evaluate(() => {
     const rects = [...document.querySelectorAll("[data-book-region] button")]
-      .filter((node) => /^(Put down|Previous|Next)$/.test(node.textContent?.trim() ?? ""))
+      .filter((node) => /^(Put down|Plain view|Previous|Next)$/.test(node.textContent?.trim() ?? ""))
       .map((node) => node.getBoundingClientRect());
     const top = Math.min(innerHeight, ...rects.map((r) => r.top));
     return {

@@ -1,19 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { databaseAvailable } from "./helpers/db";
-import { seedCasebook } from "./helpers/casebook";
-
-const THREE_MARKER = "THREE.";
-
-const threeRequests = (page: Page) => {
-  const urls: string[] = [];
-  page.on("response", async (response) => {
-    if (!response.url().endsWith(".js")) return;
-    const body = await response.text().catch(() => "");
-    if (body.includes(THREE_MARKER)) urls.push(response.url());
-  });
-  return urls;
-};
+import { seedCasebook, threeRequests } from "./helpers/casebook";
 
 const pages = (page: Page) => page.locator("[data-book-page]");
 

@@ -1,30 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
-import { seedEveryType } from "./helpers/casebook";
+import { bookLayoutWithoutScene, seedEveryType } from "./helpers/casebook";
 import { databaseAvailable } from "./helpers/db";
-
-const THREE_MARKER = "THREE.";
-
-/**
- * The pages laid out as the book's (`book:` in `globals.css`) without drawing the scene, so this runs in CI on any GL:
- * the WebGL 2 probe is answered yes and the three.js chunk is held, never answered. The hero is then neither drawn nor
- * failed, and the book's layout is CSS alone.
- */
-async function bookLayoutWithoutScene(page: Page) {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-      if (type === "webgl2") return { getExtension: () => null } as unknown as WebGL2RenderingContext;
-      return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
-    } as typeof original;
-  });
-  await page.route(/\/_next\/static\/.*\.js(\?|$)/, async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    if (body.includes(THREE_MARKER)) return;
-    await route.fulfill({ response, body });
-  });
-}
 
 type Spill = { page: string; what: string; by: number };
 
@@ -61,7 +38,7 @@ test.describe("the Casebook's printed pages", () => {
     await bookLayoutWithoutScene(page);
     await signUp(page, email, "Wilhelmina Bartholomew-Fotheringay");
     await seedEveryType(email);
-    await page.goto("/casebook");
+    await page.goto("/casebook", { waitUntil: "domcontentloaded" });
     const pages = page.locator("[data-book-page]");
     await expect(pages.first()).toHaveCSS("height", "585px");
     await expect(page.locator("[data-book-page=types-2]")).toBeAttached();

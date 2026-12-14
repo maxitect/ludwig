@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { seedCasebook } from "./helpers/casebook";
+import { flatDeskFor } from "./helpers/db";
 
 /**
  * The Casebook as a book in the Desk's scene (T249): `/casebook` opens the book in hand, its pages turn by pointer,
@@ -280,6 +281,43 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     await expect(page).toHaveURL((url) => url.pathname === "/casebook" && url.hash === there, { timeout: 30_000 });
     await settled(page);
     expect(await shown(page)).toContain(there.slice(1));
+  });
+
+  test("Plain view puts the book down in place, releases the canvas, and 3D view brings a fresh one back", async ({ page }, info) => {
+    const email = uniqueEmail("book-plain");
+    await signUp(page, email, "Ada Lovelace");
+    await seedCasebook(email);
+    await openBook(page);
+    await page.screenshot({ path: info.outputPath("book-with-switch.png") });
+    await page.locator("canvas").evaluate((canvas) => {
+      canvas.addEventListener("webglcontextlost", () => ((window as unknown as { __released?: boolean }).__released = true));
+    });
+    await page.getByRole("button", { name: "Plain view" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-flat-desk", "");
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /Streaks and totals/ })).toBeVisible();
+    await expect(page.locator("[data-book-page]").first()).toHaveCSS("transform", "none");
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __released?: boolean }).__released ?? false)).toBe(true);
+    await expect.poll(() => flatDeskFor(email)).toBe(true);
+    await expect(page.getByRole("button", { name: "3D view" })).toBeFocused();
+    await page.screenshot({ path: info.outputPath("flat-casebook.png"), fullPage: true });
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-flat-desk", "");
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await page.getByRole("button", { name: "3D view" }).click();
+    await expect(region(page)).toHaveAttribute("data-book-held", "true", { timeout: 60_000 });
+    await expect(page.locator("canvas")).toHaveCount(1);
+    await expect.poll(() => flatDeskFor(email)).toBe(false);
+
+    await page.goto("/");
+    await expect(page.locator("[data-desk-scene=webgl], [data-board-scene=webgl]").first()).toBeAttached({ timeout: 60_000 });
+    await page.getByRole("button", { name: "Plain view" }).click();
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "Today", exact: true })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("flat-desk.png") });
+    await page.getByRole("button", { name: "3D view" }).click();
+    await expect(page.locator("[data-desk-scene=webgl], [data-board-scene=webgl]").first()).toBeAttached({ timeout: 60_000 });
   });
 
   test("the Desk's URLs keep the pages out of the accessibility tree", async ({ page }) => {

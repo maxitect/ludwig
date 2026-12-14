@@ -14,6 +14,7 @@ import {
   type SolvedIds,
 } from "@/components/puzzle/solved-badge";
 import { cardCastClass } from "@/components/puzzle/puzzle-card";
+import { FEEDBACK_PATH } from "@/config/feedback";
 import { fanSiteDescription } from "@/config/site";
 import { cn } from "@/utils/cn";
 import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
@@ -144,6 +145,15 @@ export default async function TypePage({
           searchParams={searchParams}
         />
       </Suspense>
+      <p>
+        <Link
+          href={`${FEEDBACK_PATH}?type=${type.key}`}
+          prefetch={false}
+          className="underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Feedback on {type.name}
+        </Link>
+      </p>
     </main>
   );
 }

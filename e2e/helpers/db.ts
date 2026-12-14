@@ -779,3 +779,45 @@ export async function puzzleIdFor(typeKey: string, slug: string) {
     await pool.end();
   }
 }
+
+/** The feedback rows holding `body`, with what each is linked to. */
+export async function feedbackRows(body: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{
+      reason: string;
+      puzzle: string | null;
+      type: string | null;
+      signedIn: boolean;
+      replyEmail: string | null;
+    }>(
+      `select f.reason, p.slug as puzzle, t.type, f.user_id is not null as "signedIn", f.reply_email as "replyEmail"
+         from feedback f
+         left join feedback_puzzles fp on fp.feedback_id = f.id
+         left join puzzles p on p.id = fp.puzzle_id
+         left join feedback_puzzle_types t on t.feedback_id = f.id
+        where f.body = $1`,
+      [body],
+    );
+    return rows;
+  } finally {
+    await pool.end();
+  }
+}
+
+export async function ratingsFor(email: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ liked: boolean }>(
+      `select r.liked from puzzle_ratings r join "user" u on u.id = r.user_id where u.email = $1`,
+      [email],
+    );
+    return rows.map(({ liked }) => liked);
+  } finally {
+    await pool.end();
+  }
+}

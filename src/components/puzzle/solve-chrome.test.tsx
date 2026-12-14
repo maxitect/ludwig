@@ -14,6 +14,10 @@ const actions = vi.hoisted(() => ({
   saveState: vi.fn(),
 }));
 vi.mock("@/lib/actions/puzzles", () => actions);
+vi.mock("@/lib/actions/feedback", () => ({
+  setPuzzleRating: vi.fn(),
+  submitFeedback: vi.fn(),
+}));
 
 vi.mock("next/link", () => ({
   default: ({

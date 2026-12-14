@@ -30,6 +30,7 @@ export const ADMIN_PATH = "/admin";
 export const ADMIN_PAGES = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/traffic", label: "Traffic" },
+  { href: "/admin/search", label: "Search" },
   { href: "/admin/play", label: "Play" },
   { href: "/admin/puzzles", label: "Puzzles" },
   { href: "/admin/accounts", label: "Accounts" },
@@ -47,6 +48,22 @@ export const ACCOUNT_ATTEMPTS_LIMIT = 100;
 export const SOLVERS_LIMIT = 50;
 export const JOB_RUNS_LIMIT = 500;
 export const FEEDBACK_LIST_LIMIT = 200;
+export const SEARCH_ROWS_LIMIT = 50;
+
+export const SEARCH_SORTS = ["clicks", "impressions", "ctr", "position"] as const;
+export type SearchSort = (typeof SEARCH_SORTS)[number];
+export type SearchOrder = { sort: SearchSort; descending: boolean };
+
+/** More clicks, impressions and click-through come first; a smaller position is a better one. */
+export const searchSortDescends = (sort: SearchSort) => sort !== "position";
+
+export function parseSearchOrder(sort?: string | string[], direction?: string | string[]): SearchOrder {
+  const known = SEARCH_SORTS.find((option) => option === sort) ?? "clicks";
+  return {
+    sort: known,
+    descending: direction === "asc" ? false : direction === "desc" ? true : searchSortDescends(known),
+  };
+}
 
 export const ACCOUNT_SORTS = [
   "created",

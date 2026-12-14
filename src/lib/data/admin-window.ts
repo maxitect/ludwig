@@ -40,6 +40,7 @@ const firstDataDay = cache(async (client: Client) => {
     select least(
       (select min(day) from daily_event_counts),
       (select min(day) from web_daily_totals),
+      (select min(day) from search_daily_totals),
       (select (min(occurred_at) at time zone 'Europe/London')::date from events),
       (select (min(created_at) at time zone 'UTC' at time zone 'Europe/London')::date from "user")
     )::text as "first"

@@ -7,7 +7,7 @@ import {
   settle,
 } from "@/components/admin/admin-parts";
 import { JOB_RUNS_LIMIT, type AdminRange } from "@/config/admin";
-import { CRON_JOBS, CRON_METRIC_LABELS, type CronMetric } from "@/config/cron";
+import { CRON_JOBS, CRON_METRIC_LABELS } from "@/config/cron";
 import { getAdminJobRuns, getAdminJobStatus } from "@/lib/data/admin-jobs";
 
 type Run = Awaited<ReturnType<typeof getAdminJobRuns>>[number];
@@ -19,7 +19,7 @@ const jobName = (key: string) => {
 
 const counts = (run: Run) =>
   run.counts
-    .map(({ metric, value }: { metric: CronMetric; value: number }) => `${value} ${CRON_METRIC_LABELS[metric]}`)
+    .map(({ metric, value }) => `${value} ${CRON_METRIC_LABELS[metric]}`)
     .join(" · ") || "–";
 
 function Flag({ children }: { children: React.ReactNode }) {

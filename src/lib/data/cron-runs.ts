@@ -22,7 +22,7 @@ export async function upsertCronJobs(client: Pick<typeof db, "insert"> = db) {
 }
 
 /** A query error's own message is the statement; its cause says what went wrong, so that goes first. */
-function describe(error: unknown) {
+function errorText(error: unknown) {
   if (!(error instanceof Error)) return String(error);
   const cause = error.cause instanceof Error ? `${error.cause.message}. ` : "";
   return `${cause}${error.message}`;
@@ -53,7 +53,7 @@ async function recordCronRun(
           startedAt,
           finishedAt: new Date(),
           outcome: failed ? "failed" : skipped ? "skipped" : "succeeded",
-          error: failed ? redact(describe(errors[0])).slice(0, CRON_ERROR_MAX_LENGTH) : null,
+          error: failed ? redact(errorText(errors[0])).slice(0, CRON_ERROR_MAX_LENGTH) : null,
         })
         .returning({ id: cronRuns.id });
       const counts = Object.entries(result).flatMap(([metric, value]) =>

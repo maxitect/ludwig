@@ -20,6 +20,7 @@ import { PuzzleThumbnail, TypeThumbnail } from "@/components/puzzle/puzzle-thumb
 import { DrawerShelfList } from "@/components/desk/desk-scene/drawer-list";
 import { BoardHero } from "@/components/desk/desk-scene/board-hero";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
+import { ViewSwitch } from "@/components/desk/view-switch";
 import { deskLayout } from "@/components/desk/desk-scene/model";
 import { deskSeason } from "@/config/season";
 import { env } from "@/env";
@@ -58,6 +59,7 @@ export async function DeskStage() {
   return (
     <div className="group/desk relative scene:-mt-12 board:-mt-12 group-data-[stage=casebook]/stage:hidden group-data-[stage=casebook]/stage:book:block">
       <DeskTitle name={desk.name} />
+      <ViewSwitch to="scene" className="mt-3 w-fit" />
       <DeskHero desk={layout} season={season} />
       <BoardHero desk={layout} season={season} />
       <ScenePreviews desk={desk} />

@@ -48,6 +48,7 @@ export async function getUserSettings(userId: string) {
       theme: true,
       chessNotation: true,
       reduceMotion: true,
+      flatDesk: true,
       notifyDigest: true,
       notifyStreak: true,
     },
@@ -57,6 +58,7 @@ export async function getUserSettings(userId: string) {
       theme: "system" as const,
       chessNotation: "algebraic" as const,
       reduceMotion: false,
+      flatDesk: false,
       notifyDigest: false,
       notifyStreak: false,
     }
@@ -92,6 +94,13 @@ export async function setUserChessNotation(
       target: userSettings.userId,
       set: { chessNotation },
     });
+}
+
+export async function setUserFlatDesk(userId: string, flatDesk: boolean) {
+  await db
+    .insert(userSettings)
+    .values({ userId, flatDesk })
+    .onConflictDoUpdate({ target: userSettings.userId, set: { flatDesk } });
 }
 
 export async function updateUserSettings({ name, ...settings }: SettingsInput) {

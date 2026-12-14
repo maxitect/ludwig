@@ -38,13 +38,14 @@ export default function BookChartsView({
   const category = useSyncExternalStore(subscribe, () => picked, () => null);
   if (chart === "weekly") return <WeeklyLine charts={charts} layout="page" />;
   if (chart === "activity") return <ActivityChart charts={charts} currentStreak={currentStreak} layout="page" />;
-  if (chart === "kinds") return <CategoryBars categories={charts.categories} selected={category} onSelect={pick} />;
+  if (chart === "kinds") return <CategoryBars categories={charts.categories} selected={category} onSelect={pick} layout="page" />;
   if (chart === "types") {
     const types = category ? charts.types.filter(({ categoryKey }) => categoryKey === category) : charts.types;
     const name = charts.categories.find(({ key }) => key === category)?.name ?? null;
     const onPage = types.slice(page * TYPES_PER_PAGE, (page + 1) * TYPES_PER_PAGE);
     if (page > 0 && onPage.length === 0) return <p className="mt-4">No more types in {name ?? "this category"}.</p>;
-    return <TypeTiles types={onPage} categoryName={name} />;
+    const last = (page + 1) * TYPES_PER_PAGE >= types.length;
+    return <TypeTiles types={onPage} categoryName={name} footnote={last} />;
   }
   return <SpeedChart difficulties={charts.difficulties} />;
 }

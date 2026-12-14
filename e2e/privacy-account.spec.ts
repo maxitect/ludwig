@@ -99,6 +99,12 @@ test.describe("settings: your data", () => {
   test("downloads a JSON export of the account, and refuses a signed-out request", async ({ page, request }) => {
     const email = uniqueEmail("export");
     await signUp(page, email, "Export Tester");
+    await openSettings(page);
+    const plain = page.getByRole("radiogroup", { name: "Plain pages instead of the 3D Desk and Casebook" }).getByRole("radio", { name: "On" });
+    await plain.click();
+    await expect(plain).toBeChecked();
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
     const response = await page.request.get("/api/account/export");
     expect(response.status()).toBe(200);
     expect(response.headers()["cache-control"]).toBe("no-store");
@@ -120,6 +126,7 @@ test.describe("settings: your data", () => {
         "typeVisits",
       ].sort(),
     );
+    expect(data.settings.flatDesk).toBe(true);
     expect((await request.get("/api/account/export")).status()).toBe(401);
   });
 

@@ -6,8 +6,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DeskSeason } from "@/config/season";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ViewSwitch } from "@/components/desk/view-switch";
 import { cn } from "@/utils/cn";
 import { useDeskShape } from "@/utils/use-desk-shape";
+import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
@@ -53,6 +55,7 @@ function placeWords(drawer: Desk["drawers"][number]) {
  */
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
+  const flat = useFlatDesk();
   const inShape = useDeskShape() === "portrait";
   /** Deferred: the route's commit, in the pick-up's first frames, does not re-render the hero; it follows in a later render (T250). */
   const casebook = useDeferredValue(useStageRouteOf()) === "casebook";
@@ -62,7 +65,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const links = useRef(new Map<string, HTMLElement>());
   const pushed = useRef(false);
   const swipe = useRef<number | null>(null);
-  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || !inShape);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape);
   const [clear, setClear] = useState(0);
   const [ready, setReady] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -71,7 +74,13 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const [drawers, act] = useReducer(drawersReducer, initialDrawers);
   /** The find in the hand: a reducer, so putting it back can run in the effects that put the board card back. */
   const [found, setFound] = useReducer((_: string | null, key: string | null) => key, null);
-  const showScene = Scene !== null && !reduceMotion && !failed;
+  const showScene = Scene !== null && !reduceMotion && !flat && !failed;
+  /** The plain view unmounts the canvas; back in 3D a fresh one mounts, and the lists show until it draws its first frame. */
+  const [mounted, setMounted] = useState(showScene);
+  if (mounted !== showScene) {
+    setMounted(showScene);
+    if (!showScene) setReady(false);
+  }
   const live = showScene && ready && !casebook;
   const group = desk.piles[board.group];
   const pages = group ? pagesOf(group.sheets.length) : 1;
@@ -462,11 +471,18 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
             {caption}
           </p>
         )}
+        {live && !chest && !found && (
+          <div className="absolute top-3 right-[max(1rem,env(safe-area-inset-right))] flex flex-col items-end gap-2">
+            <ViewSwitch to="flat" />
+            {!held && pages > 1 && (
+              <p className="paper-sheet px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase">
+                Board {board.page + 1} of {pages}
+              </p>
+            )}
+          </div>
+        )}
         {live && !held && !chest && pages > 1 && (
           <>
-            <p className="paper-sheet absolute top-3 right-[max(1rem,env(safe-area-inset-right))] px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase">
-              Board {board.page + 1} of {pages}
-            </p>
             <Button
               variant="secondary"
               size="icon"

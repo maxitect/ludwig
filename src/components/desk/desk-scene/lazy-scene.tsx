@@ -18,7 +18,7 @@ export class SceneBoundary extends Component<{ onError: () => void; children: Re
 }
 
 /** Whether this browser can draw WebGL 2, which three.js needs, asked before the scene's chunk is fetched. */
-function webgl2() {
+export function webgl2() {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2");
   context?.getExtension("WEBGL_lose_context")?.loseContext();

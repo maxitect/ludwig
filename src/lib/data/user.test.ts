@@ -24,6 +24,7 @@ const valid = {
   theme: "ink",
   chessNotation: "descriptive",
   reduceMotion: true,
+  flatDesk: false,
   notifyDigest: true,
   notifyStreak: false,
 } as const;

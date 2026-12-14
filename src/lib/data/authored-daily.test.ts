@@ -24,7 +24,6 @@ const { getCatalogue, getPuzzleStaticParams, getTypeCatalogue } = await import(
 );
 const { getFavouriteShelf } = await import("./favourites");
 const { getRecommendations } = await import("./recommendations");
-const { selectFavouriteDigests } = await import("./notifications");
 
 const PREFIX = "zz-authored-";
 const today = londonDate(new Date());
@@ -114,12 +113,6 @@ describe("authored dailies", () => {
   it("does not count towards a favourite type's fresh puzzles", async () => {
     const shelf = await getFavouriteShelf(current.userId);
     expect(shelf.find(({ key }) => key === "crossword")?.fresh).toBe(0);
-  });
-
-  it("is not in the favourites digest's new puzzles", async () => {
-    const rows = await selectFavouriteDigests(new Date());
-    const slugs = rows.flatMap(({ puzzles: list }) => list.map(({ slug }) => slug));
-    expect(slugs.filter((slug) => slug.startsWith(PREFIX))).toEqual([]);
   });
 
   it("is not a recommendation candidate", async () => {

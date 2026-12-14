@@ -81,7 +81,7 @@ export async function getAdminAccountList(
     lastPuzzleType: string | null;
     favourites: string | null;
     streak: number;
-    notifyFavourites: boolean;
+    notifyDigest: boolean;
     notifyStreak: boolean;
   }>(sql`
     select u.id as "userId",
@@ -90,7 +90,7 @@ export async function getAdminAccountList(
               from user_favourite_types f join puzzle_types t on t.key = f.type_key
              where f.user_id = u.id) as "favourites",
            coalesce(s.current_streak, 0) as "streak",
-           coalesce(us.notify_favourites, false) as "notifyFavourites",
+           coalesce(us.notify_digest, false) as "notifyDigest",
            coalesce(us.notify_streak, false) as "notifyStreak"
       from "user" u
       left join lateral (
@@ -130,7 +130,7 @@ export async function getAdminAccount(id: string, client: Client = db) {
     streak: number;
     longestStreak: number;
     favourites: string | null;
-    notifyFavourites: boolean;
+    notifyDigest: boolean;
     notifyStreak: boolean;
     onTrailList: boolean;
   }>(sql`
@@ -142,7 +142,7 @@ export async function getAdminAccount(id: string, client: Client = db) {
            (select string_agg(t.name, ', ' order by t.sort)
               from user_favourite_types f join puzzle_types t on t.key = f.type_key
              where f.user_id = u.id) as "favourites",
-           coalesce(us.notify_favourites, false) as "notifyFavourites",
+           coalesce(us.notify_digest, false) as "notifyDigest",
            coalesce(us.notify_streak, false) as "notifyStreak",
            exists (select 1 from trail_reminders r where r.email = lower(u.email)) as "onTrailList"
       from "user" u

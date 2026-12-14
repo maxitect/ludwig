@@ -5,13 +5,13 @@ import { runAccountRetention } from "@/lib/data/account-retention";
 import { runAnalyticsRetention } from "@/lib/data/analytics";
 import { importWebAnalytics } from "@/lib/data/web-analytics";
 import { runTrailPosts } from "@/lib/bluesky/trail-posts";
-import { runFavouriteDigest } from "@/lib/email/dispatch";
+import { runDailyDigest } from "@/lib/email/dispatch";
 import { runTrailReminders } from "@/lib/email/trail-reminder";
 import { isCronAuthorised, isCronSkippedOnPreview } from "@/utils/cron-auth";
 
 export const maxDuration = 300;
 
-/** Runs the favourites digest, then the trail reminder, then the trail's morning posts, then the analytics rollup and retention, then expired sessions and stale counters, then the Web Analytics import. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
+/** Runs the daily digest, then the trail reminder, then the trail's morning posts, then the analytics rollup and retention, then expired sessions and stale counters, then the Web Analytics import. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
 export async function GET(request: Request) {
   if (!isCronAuthorised(request)) {
     return new Response("Unauthorized", { status: 401 });
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     authBaseURL ?? new URL(request.url).origin,
     env.VERCEL_ENV,
   );
-  const [digest] = await Promise.allSettled([runFavouriteDigest(baseUrl)]);
+  const [digest] = await Promise.allSettled([runDailyDigest(baseUrl)]);
   const [trailReminder] = await Promise.allSettled([
     runTrailReminders(baseUrl),
   ]);

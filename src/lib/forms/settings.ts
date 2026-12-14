@@ -4,7 +4,13 @@ import { userSettings } from "@/db/schema";
 import { signUpSchema } from "./auth";
 
 export const settingsSchema = createUpdateSchema(userSettings)
-  .omit({ userId: true, favouritesDigestAt: true, nudgeSentAt: true })
+  .omit({
+    userId: true,
+    notifyFavourites: true,
+    favouritesDigestAt: true,
+    digestSentAt: true,
+    nudgeSentAt: true,
+  })
   .required()
   .extend(signUpSchema.pick({ name: true }).shape);
 

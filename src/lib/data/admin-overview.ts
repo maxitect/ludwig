@@ -124,7 +124,7 @@ export async function getAdminEmails(
   const from = windowStart(start);
   const { rows } = await client.execute<{ reminders: number; digests: number; nudges: number }>(sql`
     select (select count(*) from trail_reminders where reminded_at >= ${from})::integer as "reminders",
-           (select count(*) from user_settings where favourites_digest_at >= ${from})::integer as "digests",
+           (select count(*) from user_settings where digest_sent_at >= ${from})::integer as "digests",
            (select count(*) from user_settings where nudge_sent_at >= ${from})::integer as "nudges"
   `);
   return rows[0];

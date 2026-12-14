@@ -126,7 +126,7 @@ export async function AccountList({ query }: { query: AccountListQuery }) {
                     row.lastPuzzle ? `${row.lastPuzzle} (${row.lastPuzzleType})` : "–",
                     row.favourites ?? "–",
                     row.streak,
-                    [row.notifyFavourites && "digest", row.notifyStreak && "nudge"].filter(Boolean).join(", ") || "none",
+                    [row.notifyDigest && "digest", row.notifyStreak && "nudge"].filter(Boolean).join(", ") || "none",
                   ],
                 }))}
               />
@@ -190,7 +190,7 @@ export async function AccountView({ id, range }: { id: string; range: AdminRange
               ["Email verified", account.emailVerified ? "Yes" : "No"],
               ["Last session", formatStamp(account.lastSession)],
               ["Favourite types", account.favourites ?? "None"],
-              ["Favourites digest", account.notifyFavourites ? "On" : "Off"],
+              ["Daily digest", account.notifyDigest ? "On" : "Off"],
               ["Streak nudge", account.notifyStreak ? "On" : "Off"],
               ["On the trail reminder list", account.onTrailList ? "Yes, by this email" : "No"],
               ["Drawer unlocks", "Not stored: a drawer opens from the solves above"],

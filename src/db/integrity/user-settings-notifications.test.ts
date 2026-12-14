@@ -15,9 +15,9 @@ describe("user_settings email notifications", () => {
       .from(userSettings)
       .where(eq(userSettings.userId, userId));
     expect(row).toMatchObject({
-      notifyFavourites: false,
+      notifyDigest: false,
       notifyStreak: false,
-      favouritesDigestAt: null,
+      digestSentAt: null,
       nudgeSentAt: null,
     });
   });

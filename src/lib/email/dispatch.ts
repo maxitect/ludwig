@@ -1,15 +1,22 @@
 import "server-only";
 import {
-  markFavouritesDigestRun,
+  getCompletedBy,
+  getDailies,
+  markDigestSent,
   markStreakNudgeSent,
-  selectFavouriteDigests,
+  selectDailyDigests,
   selectStreakNudges,
 } from "@/lib/data/notifications";
 import { dailySlug } from "@/lib/data/daily-puzzles";
-import { favouriteDigest } from "@/lib/email/templates/favourite-digest";
+import {
+  getPickCatalogue,
+  getRecommendationsFor,
+} from "@/lib/data/recommendations";
+import { dailyDigest } from "@/lib/email/templates/daily-digest";
 import { streakNudge } from "@/lib/email/templates/streak-nudge";
 import { sendEmail } from "@/lib/email/send";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
+import type { Candidate } from "@/lib/recommend";
 import { londonDate } from "@/utils/london-time";
 
 export type DispatchSummary = {
@@ -21,35 +28,60 @@ export type DispatchSummary = {
 const puzzleUrl = (baseUrl: string, typeKey: string, slug: string) =>
   `${baseUrl}/puzzles/${typeKey}/${slug}`;
 
+export const DIGEST_PICKS = 3;
+
 /** Sends each due user one digest, then records the run so a repeat call the same London day selects nobody. A failed send is left unrecorded and retried by the next call. */
-export async function runFavouriteDigest(
+export async function runDailyDigest(
   baseUrl: string,
   now = new Date(),
 ): Promise<DispatchSummary> {
-  const due = await selectFavouriteDigests(now);
+  const due = await selectDailyDigests(now);
   const summary = { eligible: due.length, sent: 0, failed: 0 };
+  if (due.length === 0) return summary;
+  const today = londonDate(now);
+  const dailies = await getDailies(today);
+  if (dailies.length === 0) {
+    console.error(`[email] daily digest: no dailies for ${today}`);
+  }
+  const completed = await getCompletedBy(
+    due.map(({ userId }) => userId),
+    dailies.map(({ id }) => id),
+  );
+  const catalogue = getPickCatalogue();
+  const toPuzzle = (
+    puzzle: Pick<Candidate, "typeKey" | "typeName" | "slug" | "title">,
+  ) => ({
+    title: puzzle.title,
+    typeName: puzzle.typeName,
+    url: puzzleUrl(baseUrl, puzzle.typeKey, puzzle.slug),
+  });
   for (const user of due) {
     try {
-      if (user.puzzles.length > 0 || user.milestoneDays !== null) {
+      const recommended = await getRecommendationsFor(user.userId, catalogue, now);
+      const picks = recommended.picks.slice(0, DIGEST_PICKS);
+      if (dailies.length > 0 || picks.length > 0 || user.milestoneDays !== null) {
         await sendEmail({
           to: user.email,
-          ...favouriteDigest({
+          ...dailyDigest({
             name: user.name,
             milestoneDays: user.milestoneDays,
-            puzzles: user.puzzles.map((puzzle) => ({
-              title: puzzle.title,
-              typeName: puzzle.typeName,
-              url: puzzleUrl(baseUrl, puzzle.typeKey, puzzle.slug),
+            dailies: dailies.map((puzzle) => ({
+              ...toPuzzle(puzzle),
+              done: completed.get(user.userId)?.has(puzzle.id) ?? false,
+            })),
+            picks: picks.map((puzzle) => ({
+              ...toPuzzle(puzzle),
+              reason: puzzle.reason,
             })),
             url: `${baseUrl}/puzzles`,
-            unsubscribeUrl: unsubscribeUrl(baseUrl, user.userId, "favourites"),
+            unsubscribeUrl: unsubscribeUrl(baseUrl, user.userId, "digest"),
           }),
         });
         summary.sent += 1;
       }
-      await markFavouritesDigestRun(user.userId, now);
+      await markDigestSent(user.userId, now);
     } catch (error) {
-      console.error("[email] favourite digest failed", error);
+      console.error("[email] daily digest failed", error);
       summary.failed += 1;
     }
   }

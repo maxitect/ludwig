@@ -721,12 +721,10 @@ export async function notificationSettings(email: string) {
   });
   try {
     const { rows } = await pool.query<{
-      notifyFavourites: boolean;
+      notifyDigest: boolean;
       notifyStreak: boolean;
-      cursorSet: boolean;
     }>(
-      `select s.notify_favourites as "notifyFavourites", s.notify_streak as "notifyStreak",
-              s.favourites_digest_at is not null as "cursorSet"
+      `select s.notify_digest as "notifyDigest", s.notify_streak as "notifyStreak"
          from user_settings s join "user" u on u.id = s.user_id
         where u.email = $1`,
       [email],

@@ -1,7 +1,7 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { notHidden } from "@/lib/data/puzzles";
+import { isPublished } from "@/lib/data/puzzles";
 import { userSettings } from "@/db/schema";
 import type { UnsubscribeKind } from "@/lib/email/unsubscribe";
 import { addDays, londonDate } from "@/utils/london-time";
@@ -9,10 +9,7 @@ import { addDays, londonDate } from "@/utils/london-time";
 export const STREAK_MILESTONES = [7, 30, 100, 365];
 
 export type Recipient = { userId: string; email: string; name: string };
-export type DigestRow = Recipient & {
-  puzzles: { typeKey: string; typeName: string; slug: string; title: string }[];
-  milestoneDays: number | null;
-};
+export type DigestRow = Recipient & { milestoneDays: number | null };
 export type NudgeRow = Recipient & { streak: number };
 
 const milestoneList = sql.join(
@@ -20,12 +17,8 @@ const milestoneList = sql.join(
   sql`, `,
 );
 
-/**
- * Opted-in, verified users not yet handled today (London), with the curated puzzles of their favourite types
- * published since their last digest run and not after `now`, and the streak milestone they reached yesterday.
- * Dailies are never listed. A user with nothing new and no milestone is still returned, so the run can record it.
- */
-export async function selectFavouriteDigests(now: Date): Promise<DigestRow[]> {
+/** Opted-in, verified users not yet sent a digest today (London), with the streak milestone they reached yesterday. */
+export async function selectDailyDigests(now: Date): Promise<DigestRow[]> {
   const today = londonDate(now);
   const yesterday = addDays(today, -1);
   const users = await db.execute<{
@@ -45,52 +38,51 @@ export async function selectFavouriteDigests(now: Date): Promise<DigestRow[]> {
       where k.user_id = s.user_id
         and exists (select 1 from user_daily_solves d where d.user_id = s.user_id and d.day = ${yesterday}::date)
     ) m on m.days in (${milestoneList})
-    where s.notify_favourites
+    where s.notify_digest
       and u.email_verified
-      and (s.favourites_digest_at at time zone 'Europe/London')::date < ${today}::date
-  `);
-  if (users.rows.length === 0) return [];
-  const puzzles = await db.execute<{
-    user_id: string;
-    type_key: string;
-    type_name: string;
-    slug: string;
-    title: string;
-  }>(sql`
-    select s.user_id, p.type_key, t.name as type_name, p.slug, p.title
-    from user_settings s
-    join user_favourite_types f on f.user_id = s.user_id
-    join puzzles p on p.type_key = f.type_key
-    join puzzle_types t on t.key = p.type_key
-    where s.notify_favourites
-      and (s.favourites_digest_at at time zone 'Europe/London')::date < ${today}::date
-      and p.published_at > s.favourites_digest_at
-      and p.published_at <= ${now.toISOString()}::timestamptz
-      and not exists (select 1 from daily_puzzles d where d.puzzle_id = p.id)
-      and not exists (select 1 from gear_daily g where g.puzzle_id = p.id)
-      and ${notHidden()}
-    order by p.published_at, p.title
+      and (s.digest_sent_at is null or (s.digest_sent_at at time zone 'Europe/London')::date < ${today}::date)
   `);
   return users.rows.map((row) => ({
     userId: row.user_id,
     email: row.email,
     name: row.name,
     milestoneDays: row.milestone_days,
-    puzzles: puzzles.rows
-      .filter((puzzle) => puzzle.user_id === row.user_id)
-      .map((puzzle) => ({
-        typeKey: puzzle.type_key,
-        typeName: puzzle.type_name,
-        slug: puzzle.slug,
-        title: puzzle.title,
-      })),
   }));
 }
 
-export async function markFavouritesDigestRun(userId: string, now: Date) {
+/** Every published daily of a London date: one per daily type, the gear diagram included. */
+export async function getDailies(date: string) {
+  const rows = await db.query.puzzles.findMany({
+    where: {
+      RAW: isPublished,
+      OR: [{ daily: { date } }, { gearDaily: { date } }],
+    },
+    columns: { id: true, typeKey: true, slug: true, title: true },
+    orderBy: { typeKey: "asc" },
+    with: { type: { columns: { name: true } } },
+  });
+  return rows.map(({ type, ...puzzle }) => ({ ...puzzle, typeName: type.name }));
+}
+
+/** Which of these puzzles each of these users has completed. */
+export async function getCompletedBy(userIds: string[], puzzleIds: string[]) {
+  const rows = await db.query.attempts.findMany({
+    where: {
+      userId: { in: userIds },
+      puzzleId: { in: puzzleIds },
+      completedAt: { isNotNull: true },
+    },
+    columns: { userId: true, puzzleId: true },
+  });
+  const completed = new Map(userIds.map((id) => [id, new Set<string>()]));
+  for (const row of rows) completed.get(row.userId)?.add(row.puzzleId);
+  return completed;
+}
+
+export async function markDigestSent(userId: string, now: Date) {
   await db
     .update(userSettings)
-    .set({ favouritesDigestAt: now })
+    .set({ digestSentAt: now })
     .where(eq(userSettings.userId, userId));
 }
 
@@ -129,7 +121,7 @@ export async function markStreakNudgeSent(userId: string, now: Date) {
 }
 
 const notificationColumns = {
-  favourites: "notifyFavourites",
+  digest: "notifyDigest",
   streak: "notifyStreak",
 } as const;
 

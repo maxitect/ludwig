@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { env } from "@/env";
 
-export const unsubscribeKinds = ["favourites", "streak", "trail"] as const;
+export const unsubscribeKinds = ["digest", "streak", "trail"] as const;
 export type UnsubscribeKind = (typeof unsubscribeKinds)[number];
 
 const sign = (payload: string) =>
@@ -27,7 +27,9 @@ export function readUnsubscribeToken(token: string) {
   const [userId, kind] = Buffer.from(payload, "base64url")
     .toString()
     .split(".");
-  const known = unsubscribeKinds.find((candidate) => candidate === kind);
+  // Digest links already sent name it `favourites`.
+  const current = kind === "favourites" ? "digest" : kind;
+  const known = unsubscribeKinds.find((candidate) => candidate === current);
   return userId && known ? { userId, kind: known } : null;
 }
 

@@ -12,25 +12,24 @@ test("email opt-ins are off by default and round-trip on /settings", async ({
   const email = uniqueEmail("notify");
   await signUp(page, email);
   await page.goto("/settings");
-  const favourites = page.getByLabel(
-    "Email me when a favourite type gets a new puzzle",
+  const digest = page.getByLabel(
+    "Email me the daily digest: today's puzzles and picks for me",
   );
   const streak = page.getByLabel("Remind me before my streak breaks");
-  await expect(favourites).not.toBeChecked();
+  await expect(digest).not.toBeChecked();
   await expect(streak).not.toBeChecked();
 
-  await favourites.check();
+  await digest.check();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("status").getByText("Saved.")).toBeVisible();
 
   await page.reload();
-  await expect(favourites).toBeChecked();
+  await expect(digest).toBeChecked();
   await expect(streak).not.toBeChecked();
   if (databaseAvailable) {
     expect(await notificationSettings(email)).toEqual({
-      notifyFavourites: true,
+      notifyDigest: true,
       notifyStreak: false,
-      cursorSet: true,
     });
   }
 });
@@ -76,10 +75,28 @@ test("opening an unsubscribe link changes nothing until the button is pressed, s
   await signedOut.close();
 });
 
+test("a digest link sent under the old `favourites` kind still unsubscribes", async ({
+  page,
+}) => {
+  test.skip(!databaseAvailable, "needs the app's database and secret");
+  const email = uniqueEmail("unsub-old");
+  await signUp(page, email);
+  await page.goto("/settings");
+  await page.getByLabel(/daily digest/).check();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("status").getByText("Saved.")).toBeVisible();
+
+  await page.goto(`/unsubscribe?token=${await unsubscribeToken(email, "favourites")}`);
+  await expect(page.getByText("Stop the daily digest of puzzles?")).toBeVisible();
+  await page.getByRole("button", { name: "Unsubscribe" }).click();
+  await expect(page).toHaveURL(/\/unsubscribed$/);
+  expect((await notificationSettings(email)).notifyDigest).toBe(false);
+});
+
 test("both cron routes refuse a request without the bearer", async ({
   request,
 }) => {
-  for (const path of ["favourite-digest", "streak-nudge"]) {
+  for (const path of ["daily-digest", "streak-nudge"]) {
     const response = await request.get(`/api/cron/${path}`);
     expect(response.status()).toBe(401);
   }

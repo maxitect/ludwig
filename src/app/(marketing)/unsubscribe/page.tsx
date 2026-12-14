@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const kindLabels = {
-  favourites: "emails about new puzzles in your favourite types",
+  digest: "the daily digest of puzzles",
   streak: "reminders before your streak breaks",
   trail: "the reminder for The Snowed-In Case, and delete your address",
 } as const;

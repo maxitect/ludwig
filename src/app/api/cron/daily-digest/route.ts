@@ -1,9 +1,12 @@
+import sitemap from "@/app/sitemap";
+import { SITE_URL } from "@/config/site";
 import { env } from "@/env";
 import { authBaseURL } from "@/lib/auth";
 import { emailOrigin } from "@/lib/email/origin";
 import { runAccountRetention } from "@/lib/data/account-retention";
 import { runAnalyticsRetention } from "@/lib/data/analytics";
 import { runCronJob } from "@/lib/data/cron-runs";
+import { importSearchConsole } from "@/lib/data/search-console";
 import { importWebAnalytics } from "@/lib/data/web-analytics";
 import { runTrailPosts } from "@/lib/bluesky/trail-posts";
 import { runDailyDigest } from "@/lib/email/dispatch";
@@ -13,12 +16,18 @@ import { isCronAuthorised, isCronSkippedOnPreview } from "@/utils/cron-auth";
 
 export const maxDuration = 300;
 
-/** Runs the daily digest, then the trail reminder, then the trail's morning posts, then the analytics rollup and retention, then expired sessions and stale counters, then the Web Analytics import. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
+/** The Search Console import starts nothing new this long after the route began, to finish inside `maxDuration`. */
+const SEARCH_CUTOFF_MS = 240_000;
+
+const sitemapPaths = async () => (await sitemap()).map(({ url }) => url.slice(SITE_URL.length));
+
+/** Runs the daily digest, then the trail reminder, then the trail's morning posts, then the analytics rollup and retention, then expired sessions and stale counters, then the Web Analytics import, then the Search Console import. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
 export async function GET(request: Request) {
   if (!isCronAuthorised(request)) {
     return new Response("Unauthorized", { status: 401 });
   }
   if (isCronSkippedOnPreview()) return Response.json({ skipped: "preview" });
+  const deadline = Date.now() + SEARCH_CUTOFF_MS;
   const baseUrl = emailOrigin(
     authBaseURL ?? new URL(request.url).origin,
     env.VERCEL_ENV,
@@ -64,6 +73,13 @@ export async function GET(request: Request) {
     console.error("[web-analytics] import failed", webAnalytics.reason);
     reportJobError("web-analytics-import", webAnalytics.reason);
   }
+  const [searchConsole] = await Promise.allSettled([
+    runCronJob("search-console-import", () => importSearchConsole({ sitemapPaths, deadline })),
+  ]);
+  if (searchConsole.status === "rejected") {
+    console.error("[search-console] import failed");
+    reportJobError("search-console-import", new Error("search console import failed"));
+  }
   await flushErrors();
   if (digest.status === "rejected") throw digest.reason;
   return Response.json({
@@ -82,5 +98,7 @@ export async function GET(request: Request) {
       webAnalytics.status === "fulfilled"
         ? webAnalytics.value
         : { error: "failed" },
+    searchConsole:
+      searchConsole.status === "fulfilled" ? searchConsole.value : { error: "failed" },
   });
 }

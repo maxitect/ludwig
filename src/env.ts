@@ -3,6 +3,11 @@ import { z } from "zod";
 import { deskSeasonSchema } from "@/config/season";
 import { airDateSchema } from "@/config/trail";
 
+export const serviceAccountKeySchema = z.object({
+  client_email: z.email(),
+  private_key: z.string().includes("PRIVATE KEY"),
+});
+
 const envSchema = z
   .object({
     DATABASE_URL: z.string().min(1),
@@ -52,6 +57,21 @@ const envSchema = z
       .string()
       .optional()
       .transform((value) => value || undefined),
+    /** Production only; the service account's JSON key. Without it the Search Console import skips. */
+    GOOGLE_SEARCH_CONSOLE_KEY: z
+      .string()
+      .optional()
+      .transform((value, context) => {
+        if (!value) return undefined;
+        try {
+          return JSON.parse(value) as unknown;
+        } catch {
+          // The parser's own message quotes the input, which is the key.
+          context.addIssue({ code: "custom", message: "Not JSON" });
+          return z.NEVER;
+        }
+      })
+      .pipe(serviceAccountKeySchema.optional()),
     GOOGLE_SITE_VERIFICATION: z
       .string()
       .optional()

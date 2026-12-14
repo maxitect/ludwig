@@ -45,7 +45,8 @@ const bucketLabel = (day: string, bucket: AdminBucket) =>
       : longDay(day);
 
 export type TimeSeries = { name: string; tone: "foreground" | "primary" };
-export type TimePoint = { day: string; values: number[] };
+/** A `null` value is a bucket with no data: the line breaks there. */
+export type TimePoint = { day: string; values: (number | null)[] };
 
 const STROKE = { foreground: "stroke-foreground", primary: "stroke-primary" } as const;
 const FILL = { foreground: "fill-foreground", primary: "fill-primary" } as const;
@@ -63,6 +64,7 @@ export function TimeChart({
   series,
   points,
   percent = false,
+  suffix = percent ? "%" : "",
   caption,
   note,
 }: {
@@ -73,26 +75,29 @@ export function TimeChart({
   series: TimeSeries[];
   points: TimePoint[];
   percent?: boolean;
+  suffix?: string;
   caption: string;
   note?: string;
 }) {
   const [index, setIndex] = useState<number | null>(null);
   const { frame, tip, show, hide } = useTip();
   const intro = useIntro<SVGSVGElement>();
-  const unit = (value: number) => (percent ? `${value}%` : String(value));
+  const unit = (value: number | null) => (value === null ? "no data" : `${value}${suffix}`);
 
   const x = scaleLinear()
     .domain([0, Math.max(points.length - 1, 1)])
     .range([PAD.left, WIDTH - PAD.right]);
-  const top = percent ? 100 : (max(points, ({ values }) => max(values) ?? 0) ?? 1);
+  const highest = (values: TimePoint["values"]) => max(values, (value) => value ?? 0) ?? 0;
+  const top = percent ? 100 : (max(points, ({ values }) => highest(values)) ?? 1);
   const y = scaleLinear()
     .domain([0, percent ? 100 : Math.max(top, 4)])
     .nice(4)
     .range([HEIGHT - PAD.bottom, PAD.top]);
   const path = (which: number) =>
     line<TimePoint>()
+      .defined(({ values }) => values[which] !== null)
       .x((_, i) => x(i))
-      .y(({ values }) => y(values[which]))(points) ?? undefined;
+      .y(({ values }) => y(values[which] ?? 0))(points) ?? undefined;
   const last = points.length - 1;
 
   const describe = (i: number) =>
@@ -111,7 +116,7 @@ export function TimeChart({
     if (!box || !svg) return;
     show(target, describe(i), {
       x: svg.left - box.left + (x(i) / WIDTH) * svg.width,
-      y: svg.top - box.top + (y(Math.max(...points[i].values)) / HEIGHT) * svg.height - 8,
+      y: svg.top - box.top + (y(highest(points[i].values)) / HEIGHT) * svg.height - 8,
     });
   };
   const nearest = (event: React.PointerEvent<SVGRectElement>) => {
@@ -177,6 +182,7 @@ export function TimeChart({
               data-draw
               fill="none"
               strokeWidth={3}
+              strokeLinecap="square"
               className={STROKE[tone]}
             />
           ))}
@@ -201,11 +207,11 @@ export function TimeChart({
                 strokeWidth={2}
                 className="stroke-primary"
               />
-              {series.map(({ name, tone }, which) => (
+              {series.map(({ name, tone }, which) => points[index].values[which] !== null && (
                 <rect
                   key={name}
                   x={x(index) - 5}
-                  y={y(points[index].values[which]) - 5}
+                  y={y(points[index].values[which] ?? 0) - 5}
                   width={10}
                   height={10}
                   strokeWidth={2}

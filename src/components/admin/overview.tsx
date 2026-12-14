@@ -172,7 +172,7 @@ function TrailBars({ trail }: { trail: Awaited<ReturnType<typeof getAdminTrail>>
 function EmailBars({ emails }: { emails: Awaited<ReturnType<typeof getAdminEmails>> }) {
   const rows = [
     ["Trail reminders sent", emails.reminders],
-    ["Favourites digests (latest per account)", emails.digests],
+    ["Daily digests (latest per account)", emails.digests],
     ["Streak nudges (latest per account)", emails.nudges],
   ] as const;
   return (

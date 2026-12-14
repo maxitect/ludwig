@@ -70,9 +70,12 @@ export const userSettings = pgTable("user_settings", {
     .notNull()
     .default("algebraic"),
   reduceMotion: boolean("reduce_motion").notNull().default(false),
+  notifyDigest: boolean("notify_digest").notNull().default(false),
+  // Unread since T268. Kept so the deploy that precedes it still runs during the build; drop next.
   notifyFavourites: boolean("notify_favourites").notNull().default(false),
   notifyStreak: boolean("notify_streak").notNull().default(false),
   favouritesDigestAt: timestamp("favourites_digest_at", { withTimezone: true }),
+  digestSentAt: timestamp("digest_sent_at", { withTimezone: true }),
   nudgeSentAt: timestamp("nudge_sent_at", { withTimezone: true }),
 });
 

@@ -113,8 +113,8 @@ export function SettingsForm({ initial }: SettingsFormProps) {
   const [theme, setTheme] = useState(initial.theme);
   const [chessNotation, setChessNotation] = useState(initial.chessNotation);
   const [reduceMotion, setReduceMotion] = useState(initial.reduceMotion);
-  const [notifyFavourites, setNotifyFavourites] = useState(
-    initial.notifyFavourites,
+  const [notifyDigest, setNotifyDigest] = useState(
+    initial.notifyDigest,
   );
   const [notifyStreak, setNotifyStreak] = useState(initial.notifyStreak);
   const nameErrors = state.fieldErrors.name;
@@ -171,10 +171,10 @@ export function SettingsForm({ initial }: SettingsFormProps) {
           Email
         </legend>
         <Tick
-          name="notifyFavourites"
-          label="Email me when a favourite type gets a new puzzle"
-          checked={notifyFavourites}
-          onChange={setNotifyFavourites}
+          name="notifyDigest"
+          label="Email me the daily digest: today's puzzles and picks for me"
+          checked={notifyDigest}
+          onChange={setNotifyDigest}
         />
         <Tick
           name="notifyStreak"

@@ -33,9 +33,9 @@ export async function buildAccountExport(
           theme: true,
           chessNotation: true,
           reduceMotion: true,
-          notifyFavourites: true,
+          notifyDigest: true,
           notifyStreak: true,
-          favouritesDigestAt: true,
+          digestSentAt: true,
           nudgeSentAt: true,
         },
       }),
@@ -104,7 +104,7 @@ export async function buildAccountExport(
       : { current: 0, longest: 0 },
     deskUnlocked,
     emailPreferences: {
-      favouritesDigest: settings?.notifyFavourites ?? false,
+      dailyDigest: settings?.notifyDigest ?? false,
       streakNudge: settings?.notifyStreak ?? false,
       trailReminder: reminder
         ? {

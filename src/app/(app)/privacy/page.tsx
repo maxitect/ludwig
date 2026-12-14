@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const LAST_UPDATED = "13 December 2026";
+const LAST_UPDATED = "14 December 2026";
 
 const mail = (
   <a href={`mailto:${CONTACT_EMAIL}`} className={proseLink}>
@@ -188,9 +188,10 @@ export default function PrivacyPage() {
         </p>
         <Basis>contract.</Basis>
         <p>
-          <strong>Two optional emails.</strong> A digest of new puzzles in your
-          favourite types, and a nudge before a streak ends. Both are off until
-          you tick them in{" "}
+          <strong>Two optional emails.</strong> A daily digest of today&apos;s
+          puzzles, with a few picked from what you have played and favourited,
+          and a nudge before a streak ends. Both are off until you tick them
+          in{" "}
           <Link href="/settings" className={proseLink}>
             Settings
           </Link>

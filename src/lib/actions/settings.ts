@@ -24,7 +24,7 @@ export async function saveSettings(
     theme: formData.get("theme"),
     chessNotation: formData.get("chessNotation"),
     reduceMotion: formData.get("reduceMotion") === "on",
-    notifyFavourites: formData.get("notifyFavourites") === "on",
+    notifyDigest: formData.get("notifyDigest") === "on",
     notifyStreak: formData.get("notifyStreak") === "on",
   });
   if (!parsed.success) {

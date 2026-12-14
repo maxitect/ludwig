@@ -56,6 +56,25 @@ const envSchema = z
       .string()
       .optional()
       .transform((value) => value || undefined),
+    /** Production only; without it Sentry does not start, on the server or in the browser. */
+    NEXT_PUBLIC_SENTRY_DSN: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined)
+      .pipe(z.url().optional()),
+    /** Read by `next.config.ts` at build time to upload source maps; never in a client bundle. */
+    SENTRY_AUTH_TOKEN: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
+    SENTRY_ORG: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
+    SENTRY_PROJECT: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
   })
   .refine((value) => value.BETTER_AUTH_URL || value.VERCEL_ENV === "preview", {
     path: ["BETTER_AUTH_URL"],

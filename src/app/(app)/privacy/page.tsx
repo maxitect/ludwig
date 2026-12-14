@@ -370,9 +370,9 @@ export default function PrivacyPage() {
             EU&ndash;US Data Privacy Framework.
           </li>
           <li>
-            Sentry: standard contractual clauses, and Sentry says it is
-            certified under the UK Extension to the EU&ndash;US Data Privacy
-            Framework.
+            Sentry says it is certified under the UK Extension to the
+            EU&ndash;US Data Privacy Framework and relies on it, and its data
+            processing terms also carry UK transfer clauses.
           </li>
         </ul>
         <p>

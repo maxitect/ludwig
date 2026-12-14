@@ -16,6 +16,7 @@ import { dailyDigest } from "@/lib/email/templates/daily-digest";
 import { streakNudge } from "@/lib/email/templates/streak-nudge";
 import { sendEmail } from "@/lib/email/send";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
+import type { Candidate } from "@/lib/recommend";
 import { londonDate } from "@/utils/london-time";
 
 export type DispatchSummary = {
@@ -47,7 +48,9 @@ export async function runDailyDigest(
     dailies.map(({ id }) => id),
   );
   const catalogue = getPickCatalogue();
-  const toPuzzle = (puzzle: { typeKey: string; typeName: string; slug: string; title: string }) => ({
+  const toPuzzle = (
+    puzzle: Pick<Candidate, "typeKey" | "typeName" | "slug" | "title">,
+  ) => ({
     title: puzzle.title,
     typeName: puzzle.typeName,
     url: puzzleUrl(baseUrl, puzzle.typeKey, puzzle.slug),

@@ -346,7 +346,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T239](./done/T239-desk-snowed-in-case-file.md) | The Snowed-In Case on the Desk: the case's own file, tied with red cord, its boxes ticked as steps are solved (**merge by 15 December**; three.js) | T233, T242 | | | done |
 | [T260](./done/T260-room-12-one-screen-layout.md) | 3D spot the difference fits on one screen: one feedback line, Check and Reset by the title, pads under the left pane, folded notes, two-finger orbit on touch (**merge before 22 December**; art review) | — | | ✔ | done |
 | [T263](./done/T263-room-12-door-under-the-rail.md) | Room 12 in 3D: the door and its frame sit just under the wall's walnut band (**merge before 22 December**; three.js, art review) | — | | | done |
-| [T271](./T271-casebook-overflow-and-flat-view.md) | Casebook pages that never spill, and a flat view of the Desk and the Casebook for players who'd rather not have the 3D scene, without turning motion off (three.js, art review) | — | ✔ | | todo |
+| [T271](./done/T271-casebook-overflow-and-flat-view.md) | Casebook pages that never spill, and a flat view of the Desk and the Casebook for players who'd rather not have the 3D scene, without turning motion off (three.js, art review) | — | ✔ | | done |
 
 ## M13: Visibility
 
@@ -364,7 +364,7 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T264](./done/T264-analytics-archive-and-full-dashboard.md) | Owner dashboard, second pass: Web Analytics history kept in Neon, longer ranges, and per-account and per-puzzle views | — | ✔ | ✔ | done |
 | [T265](./done/T265-share-cards-everywhere.md) | Share cards that actually appear: let link-preview crawlers through, a homepage card, and a deterministic card for every puzzle (art review) | — | | ✔ | done |
 | [T266](./done/T266-account-deletion-and-data-rights.md) | Your data, your call: delete your account, download your data, and a privacy notice that covers UK GDPR in full | — | ✔ | ✔ | done |
-| [T267](./T267-search-console-in-the-dashboard.md) | Search Console in the owner dashboard: daily search performance, sitemap status and index coverage kept in Neon | — | ✔ | ✔ | todo |
-| [T268](./T268-daily-digest-from-play-history.md) | The daily digest: today's dailies and picks from your play history, every morning to everyone who opts in | — | ✔ | | todo |
-| [T269](./T269-cron-run-history-and-error-tracking.md) | Know what the jobs did: a history of every cron run in Neon, shown in /admin, and Sentry for errors | — | ✔ | ✔ | todo |
-| [T270](./T270-player-feedback.md) | Player feedback, only when they want to give it: report a problem with a puzzle, rate one once solved, or tell us about a type or the site | — | ✔ | | todo |
+| [T267](./done/T267-search-console-in-the-dashboard.md) | Search Console in the owner dashboard: daily search performance, sitemap status and index coverage kept in Neon | — | ✔ | ✔ | done |
+| [T268](./done/T268-daily-digest-from-play-history.md) | The daily digest: today's dailies and picks from your play history, every morning to everyone who opts in | — | ✔ | | done |
+| [T269](./done/T269-cron-run-history-and-error-tracking.md) | Know what the jobs did: a history of every cron run in Neon, shown in /admin, and Sentry for errors | — | ✔ | ✔ | done |
+| [T270](./done/T270-player-feedback.md) | Player feedback, only when they want to give it: report a problem with a puzzle, rate one once solved, or tell us about a type or the site | — | ✔ | | done |

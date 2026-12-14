@@ -5,9 +5,9 @@ import { hydrated } from "./helpers/solve";
 test("a signed-in theme save applies at once and survives a reload", async ({
   page,
 }) => {
-  await signUp(page, uniqueEmail("theme"), "Theme Tester");
+  await signUp(page, uniqueEmail("theme"), "Thea Tester");
   await page.goto("/puzzles");
-  const account = page.getByRole("button", { name: /Theme Tester/ }).first();
+  const account = page.getByRole("button", { name: /Thea/ }).first();
   await hydrated(account);
   await account.click();
   const saved = page.waitForResponse(

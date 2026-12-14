@@ -21,9 +21,9 @@ import { applyReduceMotion } from "@/utils/reduce-motion";
 import { AccountButton } from "./account-button";
 import { ThemeRadioGroup } from "./theme-radio-group";
 
-type AccountDropdownProps = { name: string; theme: Theme };
+type AccountDropdownProps = { name: string; theme: Theme; admin: boolean };
 
-export function AccountDropdown({ name, theme }: AccountDropdownProps) {
+export function AccountDropdown({ name, theme, admin }: AccountDropdownProps) {
   const openRequested = useOpenRequested();
   const pathname = usePathname();
 
@@ -52,6 +52,17 @@ export function AccountDropdown({ name, theme }: AccountDropdownProps) {
             Settings
           </Link>
         </DropdownMenuItem>
+        {admin && (
+          <DropdownMenuItem asChild>
+            <Link
+              href="/admin"
+              prefetch={false}
+              aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+            >
+              Admin
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={signOut}>Sign out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

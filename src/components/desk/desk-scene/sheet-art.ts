@@ -3,6 +3,7 @@ import { rasterise } from "@/components/three/rasterise";
 import type { Sheet } from "./model";
 import { COVER_LABEL } from "@/components/trail/cover";
 import { plateLayout } from "./nameplate";
+import { firstName } from "@/utils/first-name";
 
 /** A sheet's layout in CSS pixels at 1x (the 4:3 of `SHEET`); textures are drawn at a multiple of this. */
 const CSS = { width: 256, height: 192, pad: 10, art: { gap: 6, bottom: 162 }, footer: 177 } as const;
@@ -449,7 +450,7 @@ export async function drawTag(palette: Palette, faces: Faces, name: string) {
   c.fillStyle = ink;
   c.textAlign = "center";
   c.textBaseline = "middle";
-  const first = (name.trim().split(/\s+/)[0] ?? "").toUpperCase();
+  const first = firstName(name).toUpperCase();
   const shown = fit(c, first, (size) => `700 ${size}px ${faces.display}`, 40, width - 56);
   c.fillText(shown, width / 2 + 14, height / 2 + 3);
   return canvas;

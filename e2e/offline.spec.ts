@@ -104,17 +104,17 @@ test("no session-dependent response is cached and sign-out leaves nothing readab
   }
   for (const { body } of await cachedPages(page)) {
     expect(body).toContain("data-guest-menu");
-    expect(body).not.toContain("E2E Tester");
+    expect(body).not.toMatch(/E2E Tester|>E2E<|"E2E"/);
   }
 
   await page.goto("/");
-  await page.getByRole("button", { name: /E2E Tester|account/i }).click();
+  await page.getByRole("button", { name: /^E2E$|account/i }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 
   await context.setOffline(true);
   await page.goto("/");
-  await expect(page.getByText("E2E Tester")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^E2E$/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });
 
@@ -143,7 +143,7 @@ test("a signed-in visitor online sees their account, not the cached guest page",
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText("E2E Tester")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^E2E$/ })).toHaveCount(0);
 });
 
 for (const [label, register] of [

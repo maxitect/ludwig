@@ -29,6 +29,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { env } from "@/env";
@@ -277,6 +278,8 @@ export default function KitchenSinkPage() {
           <Input id="ks-invalid" aria-invalid defaultValue="Invalid value" />
           <Label htmlFor="ks-disabled">Disabled</Label>
           <Input id="ks-disabled" disabled defaultValue="Disabled value" />
+          <Label htmlFor="ks-textarea">Textarea</Label>
+          <Textarea id="ks-textarea" placeholder="Placeholder" />
         </div>
         <FormDemo />
       </Section>

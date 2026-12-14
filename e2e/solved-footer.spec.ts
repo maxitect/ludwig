@@ -172,7 +172,7 @@ test("slowed, the hole is still growing while the stamp is not at rest", async (
 async function turnOnReduceMotionSetting(page: Page) {
   await signUp(page, uniqueEmail("t122"));
   await page.goto("/settings");
-  await page.getByRole("radio", { name: "On", exact: true }).click();
+  await page.getByRole("radiogroup", { name: "Reduce motion" }).getByRole("radio", { name: "On", exact: true }).click();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("status").getByText("Saved.")).toBeVisible();
 }

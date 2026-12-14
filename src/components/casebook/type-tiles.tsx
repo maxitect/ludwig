@@ -90,10 +90,10 @@ function TypeTile({ type }: { type: CasebookChartData["types"][number] }) {
       onBlur={hide}
       className="relative flex flex-col gap-1 border-2 border-border p-3 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <span className="line-clamp-2 h-[2lh] font-display text-[14px] leading-[1.1] font-bold tracking-[0.04em] uppercase">
+      <span className="line-clamp-2 font-display text-[14px] leading-[1.1] font-bold tracking-[0.04em] uppercase">
         {type.name}
       </span>
-      <span className="flex items-baseline justify-between gap-2">
+      <span className="mt-auto flex items-baseline justify-between gap-2">
         <span className="font-display text-2xl leading-none font-bold">{type.solves}</span>
         <span className="text-xs font-semibold">
           best {formatDuration(type.bestDurationMs)}

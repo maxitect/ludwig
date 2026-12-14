@@ -280,8 +280,11 @@
     overflow-y: scroll;
   }
 
-  body[data-scroll-locked] {
+  /* Radix's scroll lock puts overflow: hidden on body. With overflow on html, that makes body the sticky header's
+     scroll container, so the header and any menu anchored to it jump to the top of the document. Scroll is html's. */
+  html body[data-scroll-locked] {
     margin-right: 0 !important;
+    overflow: visible !important;
   }
 
   * {

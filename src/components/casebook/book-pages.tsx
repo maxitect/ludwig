@@ -86,7 +86,7 @@ function Entry({ label, children }: { label: string; children: ReactNode }) {
  * The page is paper in Ink too, so the rules the charts draw in `muted` on Ink's dark ground keep Paper's grid blue.
  */
 const chartClass =
-  "mt-4 [&_section]:gap-2 [&_section]:border-0 [&_section]:p-0 [&_h3]:text-[12px] [&_.text-sm]:text-[15px] [&_ul.grid]:grid-cols-2! [&_ul.grid]:gap-2 [&_ul.grid_li]:p-2 [&_ul.grid_li_svg]:h-6 ink:[&_[class~='ink:stroke-muted']]:stroke-grid-blue ink:[&_[class~='ink:border-muted']]:border-grid-blue ink:[&_[class~='ink:fill-muted']]:fill-grid-blue";
+  "mt-4 [&_section]:gap-2 [&_section]:border-0 [&_section]:p-0 [&_h3]:text-[12px] [&_.text-sm]:text-[15px] [&_ul.grid]:grid-cols-2! [&_ul.grid]:gap-2 [&_ul.grid_li]:p-2 [&_ul.grid_li_svg]:h-5 ink:[&_[class~='ink:stroke-muted']]:stroke-grid-blue ink:[&_[class~='ink:border-muted']]:border-grid-blue ink:[&_[class~='ink:fill-muted']]:fill-grid-blue";
 
 const solvedOn = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/London",

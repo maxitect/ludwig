@@ -18,9 +18,12 @@ const COLLAPSED_TILES = 6;
 export function TypeTiles({
   types,
   categoryName,
+  footnote = true,
 }: {
   types: CasebookChartData["types"];
   categoryName: string | null;
+  /** The key to the bars; the book prints it once, on the last of its type pages. */
+  footnote?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? types : types.slice(0, COLLAPSED_TILES);
@@ -49,9 +52,11 @@ export function TypeTiles({
           {expanded ? "Show fewer types" : `Show all ${types.length} types`}
         </Button>
       )}
-      <p className="text-xs font-semibold">
-        Bars are your last {SPARK_SOLVES} solve times, oldest first; the red bar is the latest. Taller is slower.
-      </p>
+      {footnote && (
+        <p className="text-xs font-semibold">
+          Bars are your last {SPARK_SOLVES} solve times, oldest first; the red bar is the latest. Taller is slower.
+        </p>
+      )}
       <DataTable
         caption="Solves by puzzle type"
         head={["Type", "Solves", "Best time", "Median time", "Recent times"]}
@@ -85,11 +90,11 @@ function TypeTile({ type }: { type: CasebookChartData["types"][number] }) {
       onBlur={hide}
       className="relative flex flex-col gap-1 border-2 border-border p-3 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <span className="font-display text-sm font-bold tracking-[0.04em] uppercase">
+      <span className="line-clamp-2 h-[2lh] font-display text-[14px] leading-[1.1] font-bold tracking-[0.04em] uppercase">
         {type.name}
       </span>
       <span className="flex items-baseline justify-between gap-2">
-        <span className="font-display text-2xl font-bold">{type.solves}</span>
+        <span className="font-display text-2xl leading-none font-bold">{type.solves}</span>
         <span className="text-xs font-semibold">
           best {formatDuration(type.bestDurationMs)}
         </span>

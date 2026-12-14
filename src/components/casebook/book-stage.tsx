@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ViewSwitch } from "@/components/desk/view-switch";
 import { Button } from "@/components/ui/button";
 import { PAGE_PX } from "@/config/casebook";
 import { cn } from "@/utils/cn";
@@ -223,15 +224,12 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
           <p id="casebook-keys" className="sr-only">
             The arrow keys and Page Up and Page Down turn the pages. Showing {label}, {stop + 1} of {stops}.
           </p>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] pointer-coarse:h-11 pointer-coarse:min-w-11"
-            disabled={turning}
-            onClick={leave}
-          >
-            Put down
-          </Button>
+          <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] flex flex-col-reverse items-start gap-2 sm:flex-row">
+            <Button variant="secondary" size="sm" className="pointer-coarse:h-11 pointer-coarse:min-w-11" disabled={turning} onClick={leave}>
+              Put down
+            </Button>
+            <ViewSwitch to="flat" />
+          </div>
           <div className="absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2">
             <Button variant="secondary" size="sm" className="pointer-coarse:h-11 pointer-coarse:min-w-11" disabled={stop === 0 || turning} onClick={() => go(stop - 1)}>
               <ChevronLeft aria-hidden="true" />

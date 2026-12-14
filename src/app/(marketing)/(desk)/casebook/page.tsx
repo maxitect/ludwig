@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Credit } from "@/components/brand";
+import { ViewSwitch } from "@/components/desk/view-switch";
 import { getCurrentUser } from "@/lib/data/user";
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default function CasebookPage() {
         bottom="Casebook"
         className="book:absolute book:top-[clamp(0.5rem,1.6svh,1.25rem)] book:left-1/2 book:z-20 book:flex book:w-max book:-translate-x-1/2 book:cursor-text book:items-baseline book:gap-2 book:tracking-[0.12em] book:*:text-[clamp(0.875rem,min(1.6vw,3svh),1.375rem)] book:*:leading-none book:transition-opacity book:duration-150 book:group-has-[[data-book-leaf=true]]/stage:opacity-0"
       />
+      <ViewSwitch to="scene" className="w-fit" />
       <Suspense fallback={null}>
         <SignedIn />
       </Suspense>

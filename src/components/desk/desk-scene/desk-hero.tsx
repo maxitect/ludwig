@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ViewSwitch } from "@/components/desk/view-switch";
 import type { DeskSeason } from "@/config/season";
 import { cn } from "@/utils/cn";
 import { useDeskShape } from "@/utils/use-desk-shape";
+import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { CaseFileDialog, caseFileOf, DrawerList, listLinkClass } from "./drawer-list";
 import {
@@ -52,6 +54,7 @@ const WHEEL = { travel: 40, rest: 160 } as const;
  */
 export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
+  const flat = useFlatDesk();
   const inShape = useDeskShape() === "landscape";
   /** Deferred: the route's commit, in the pick-up's first frames, does not re-render the hero; it follows in a later render (T250). */
   const casebook = useDeferredValue(useStageRouteOf()) === "casebook";
@@ -60,14 +63,20 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const links = useRef(new Map<string, HTMLElement>());
   const quietFocus = useRef(false);
   const swipe = useRef<number | null>(null);
-  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || !inShape);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape);
   const [ready, setReady] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
   const [anchors, setAnchors] = useState("");
   const [hold, dispatch] = useReducer(holdReducer, desk, initialHold);
   const [drawers, act] = useReducer(drawersReducer, initialDrawers);
-  const showScene = Scene !== null && !reduceMotion && !failed;
+  const showScene = Scene !== null && !reduceMotion && !flat && !failed;
+  /** The plain view unmounts the canvas; back in 3D a fresh one mounts, and the lists show until it draws its first frame. */
+  const [mounted, setMounted] = useState(showScene);
+  if (mounted !== showScene) {
+    setMounted(showScene);
+    if (!showScene) setReady(false);
+  }
   const live = showScene && ready && !casebook;
   const held = hold.pile === null ? null : desk.piles[hold.pile];
   const front = hold.pile === null ? 0 : hold.fronts[hold.pile];
@@ -432,6 +441,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
         )}
         {live && !held && (
           <div className="absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2">
+            <ViewSwitch to="flat" />
             {drawers.view === "desk" ? (
               <Button variant="secondary" size="sm" className={controlClass} onClick={() => look("drawers")}>
                 Look at the drawers

@@ -22,7 +22,7 @@ export const dailyDigestSubject = (milestoneDays: number | null) =>
 const PuzzleLink = ({ title, typeName, url }: DigestPuzzle) => (
   <>
     {typeName}:{" "}
-    <Link href={url} style={{ color: EMAIL_COLOURS.ink }}>
+    <Link href={url} style={{ color: EMAIL_COLOURS.ink, textDecoration: "underline" }}>
       {title}
     </Link>
   </>

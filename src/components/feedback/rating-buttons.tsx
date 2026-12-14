@@ -37,7 +37,7 @@ export function RatingButtons({
   }
 
   return (
-    <div role="group" aria-label="Rate this puzzle" className="flex flex-wrap items-center gap-3">
+    <div role="group" aria-label="Rate this puzzle" className="flex flex-wrap items-center gap-3 panel:gap-2">
       {options.map(({ liked, label }) => (
         <Button
           key={label}

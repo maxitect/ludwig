@@ -693,6 +693,8 @@ function SolveBoard({
                 : "touch:max-h-[37dvh] touch:shrink-0",
               caseFile &&
                 "panel:min-h-0 panel:panel-scroll panel:border-b-0 panel:pr-4 panel:pb-4",
+              // In the 18rem panel the stacked buttons stand taller than the stamp, which the gaps give back.
+              signedIn && narrowPanelSolveTypes.has(typeKey) && "panel:gap-y-4",
               awaitingEpilogue && "panel:hidden touch:hidden",
               epilogueUncut && "panel:hidden",
             )}
@@ -717,14 +719,15 @@ function SolveBoard({
                 />
               </Suspense>
             </div>
-            <div className={cn("flex flex-col items-start gap-3", stage && "shrink-0 touch-flat:gap-1")}>
+            {/* In the panel the column keeps to the room beside the stamp, and the rating buttons stack in it. */}
+            <div className={cn("flex flex-col items-start gap-3", signedIn && "panel:min-w-0 panel:flex-1 panel:basis-0 panel:gap-2", stage && "shrink-0 touch-flat:gap-1")}>
               <p>
                 Solved in{" "}
                 <span className="font-mono tabular-nums">
                   {formatDuration(solvedMs)}
                 </span>
               </p>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 panel:gap-2">
                 <ShareButton
                   puzzleId={puzzleId}
                   title={title}

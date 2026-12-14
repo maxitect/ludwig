@@ -6,7 +6,7 @@ import {
   REPLY_EMAIL_MAX,
   reasonsFor,
 } from "@/config/feedback";
-import { feedback, feedbackPuzzles } from "@/db/schema";
+import { feedback, feedbackPuzzles, puzzleRatings } from "@/db/schema";
 import { registry } from "@/puzzles/registry";
 
 const typeKeys = Object.keys(registry) as [string, ...string[]];
@@ -43,7 +43,7 @@ export const feedbackSchema = createInsertSchema(feedback, {
 
 export type FeedbackInput = z.infer<typeof feedbackSchema>;
 
-export const ratingSchema = z.object({
-  puzzleId: createInsertSchema(feedbackPuzzles).shape.puzzleId,
-  liked: z.boolean().nullable(),
-});
+/** `liked: null` takes the rating back. */
+export const ratingSchema = createInsertSchema(puzzleRatings, {
+  liked: (schema) => schema.nullable(),
+}).pick({ puzzleId: true, liked: true });

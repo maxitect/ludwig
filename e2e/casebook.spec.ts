@@ -54,9 +54,9 @@ test.describe("the Casebook without the scene", () => {
 
   test("reduced motion shows the 2D Casebook and loads no three.js", async ({ page, isMobile }) => {
     const email = uniqueEmail("casebook-reduced");
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await signUp(page, email);
     await seedCasebook(email);
-    await page.emulateMedia({ reducedMotion: "reduce" });
     const three = threeRequests(page);
     await page.goto("/casebook");
     await expectFlat(page);
@@ -68,14 +68,14 @@ test.describe("the Casebook without the scene", () => {
 
   test("no WebGL shows the 2D Casebook and loads no three.js", async ({ page, isMobile }) => {
     const email = uniqueEmail("casebook-nowebgl");
-    await signUp(page, email);
-    await seedCasebook(email);
     await page.addInitScript(() => {
       const getContext = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
         return String(args[0]).startsWith("webgl") ? null : getContext.apply(this, args);
       } as typeof getContext;
     });
+    await signUp(page, email);
+    await seedCasebook(email);
     const three = threeRequests(page);
     await page.goto("/casebook");
     await expect(page.locator("[data-desk-failed]").first()).toBeAttached({ timeout: 15_000 });

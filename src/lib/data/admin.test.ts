@@ -32,6 +32,7 @@ const modules = await Promise.all([
   import("./admin-puzzles"),
   import("./admin-accounts"),
   import("./admin-jobs"),
+  import("./admin-feedback"),
 ]);
 const { requireAdmin } = await import("./user");
 

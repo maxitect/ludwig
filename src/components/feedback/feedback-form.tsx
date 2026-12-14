@@ -67,7 +67,7 @@ export function FeedbackForm({
               value={key}
               checked={reason === key}
               onChange={() => setReason(key)}
-              className="size-5 shrink-0 accent-foreground"
+              className="size-5 shrink-0 appearance-none border-2 border-border bg-background checked:bg-foreground checked:shadow-[inset_0_0_0_3px_var(--background)] focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
             />
             <span>{label}</span>
           </label>

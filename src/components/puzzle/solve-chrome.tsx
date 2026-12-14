@@ -724,16 +724,18 @@ function SolveBoard({
                   {formatDuration(solvedMs)}
                 </span>
               </p>
-              <ShareButton
-                puzzleId={puzzleId}
-                title={title}
-                typeName={typeName}
-                dailyDate={share.dailyDate}
-                durationMs={solvedMs}
-                signedIn={signedIn}
-                to={share.to}
-              />
-              {signedIn && <RatingButtons puzzleId={puzzleId} initial={rating} />}
+              <div className="flex flex-wrap items-center gap-3">
+                <ShareButton
+                  puzzleId={puzzleId}
+                  title={title}
+                  typeName={typeName}
+                  dailyDate={share.dailyDate}
+                  durationMs={solvedMs}
+                  signedIn={signedIn}
+                  to={share.to}
+                />
+                {signedIn && <RatingButtons puzzleId={puzzleId} initial={rating} />}
+              </div>
             </div>
             {typeof epilogue === "string" && (
               <p data-testid="epilogue">{epilogue}</p>

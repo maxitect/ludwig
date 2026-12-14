@@ -298,7 +298,7 @@ export default function PrivacyPage() {
             </td>
           </tr>
           <tr>
-            <th scope="row" className="font-normal">Request counters, play events and signed-out feedback (hashed IP address)</th>
+            <th scope="row" className="font-normal">Request counters for play events and feedback sent signed out, play events (hashed IP address)</th>
             <td>Up to about a day</td>
           </tr>
           <tr>

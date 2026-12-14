@@ -366,3 +366,4 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T267](./T267-search-console-in-the-dashboard.md) | Search Console in the owner dashboard: daily search performance, sitemap status and index coverage kept in Neon | — | ✔ | ✔ | todo |
 | [T268](./T268-daily-digest-from-play-history.md) | The daily digest: today's dailies and picks from your play history, every morning to everyone who opts in | — | ✔ | | todo |
 | [T269](./T269-cron-run-history-and-error-tracking.md) | Know what the jobs did: a history of every cron run in Neon, shown in /admin, and Sentry for errors | — | ✔ | ✔ | todo |
+| [T270](./T270-player-feedback.md) | Player feedback, only when they want to give it: report a problem with a puzzle, rate one once solved, or tell us about a type or the site | — | ✔ | | todo |

@@ -2,6 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { userStreaks } from "@/db/schema";
+import { reasonLabel } from "@/config/feedback";
 import { getDeskDrawers } from "@/lib/data/desk-drawers";
 import { requireUser } from "@/lib/data/user";
 import { getPuzzleModule } from "@/puzzles/registry";
@@ -21,7 +22,7 @@ export async function buildAccountExport(
   { id, email }: { id: string; email: string },
   deskUnlocked: string[] | null = null,
 ) {
-  const [profile, settings, favourites, visits, rows, streaks, reminder] =
+  const [profile, settings, favourites, visits, rows, streaks, reminder, sent, ratings] =
     await Promise.all([
       db.query.user.findFirst({
         where: { id },
@@ -67,7 +68,27 @@ export async function buildAccountExport(
       db.query.trailReminders.findFirst({
         where: { email: email.toLowerCase() },
         columns: { createdAt: true, confirmedAt: true, remindedAt: true },
-      })
+      }),
+      db.query.feedback.findMany({
+        where: { userId: id },
+        orderBy: { createdAt: "asc" },
+        columns: { reason: true, body: true, createdAt: true, resolvedAt: true },
+        with: {
+          puzzleLink: {
+            columns: {},
+            with: { puzzle: { columns: { slug: true, title: true } } },
+          },
+          typeLink: { columns: { type: true } },
+        },
+      }),
+      db.query.puzzleRatings.findMany({
+        where: { userId: id },
+        orderBy: { ratedAt: "asc" },
+        columns: { liked: true, ratedAt: true },
+        with: {
+          puzzle: { columns: { slug: true, title: true, typeKey: true } },
+        },
+      }),
     ]);
 
   const attemptsOut = await Promise.all(
@@ -103,6 +124,22 @@ export async function buildAccountExport(
         }
       : { current: 0, longest: 0 },
     deskUnlocked,
+    feedback: sent.map(({ puzzleLink, typeLink, reason, ...row }) => ({
+      reason: reasonLabel(reason),
+      puzzle: puzzleLink?.puzzle.slug ?? null,
+      puzzleTitle: puzzleLink?.puzzle.title ?? null,
+      type: typeLink?.type ?? null,
+      message: row.body,
+      sentAt: row.createdAt,
+      resolvedAt: row.resolvedAt,
+    })),
+    ratings: ratings.map(({ puzzle, liked, ratedAt }) => ({
+      puzzle: puzzle.slug,
+      puzzleTitle: puzzle.title,
+      type: puzzle.typeKey,
+      liked,
+      ratedAt,
+    })),
     emailPreferences: {
       dailyDigest: settings?.notifyDigest ?? false,
       streakNudge: settings?.notifyStreak ?? false,

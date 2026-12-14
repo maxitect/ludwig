@@ -11,6 +11,24 @@ const { scrubEvent, sentryOptions } = await import("./options");
 const { startSentry } = await import("./server");
 
 describe("scrubEvent", () => {
+  it("removes the text and reply address of a failed feedback insert", () => {
+    const scrubbed = scrubEvent({
+      type: undefined,
+      request: { method: "POST", url: "https://ludwigpuzzles.com/feedback", data: { body: "made-up note" } },
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: 'Failed query: insert into "feedback"\nparams: idea,made-up note,reader@example.com',
+          },
+        ],
+      },
+    });
+    const sent = JSON.stringify(scrubbed);
+    expect(sent).not.toContain("made-up note");
+    expect(sent).not.toContain("reader@example.com");
+  });
+
   it("removes an email address and an answer, keeping what says what broke", () => {
     const event: ErrorEvent = {
       type: undefined,

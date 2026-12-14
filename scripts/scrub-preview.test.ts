@@ -2,7 +2,8 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { rolledBack } from "@/db/integrity/harness";
-import { admins, trailReminders, user, visitors } from "@/db/schema";
+import { admins, feedback, trailReminders, user, visitors } from "@/db/schema";
+import { upsertFeedbackReasons } from "@/lib/data/feedback";
 import { PRODUCTION_BRANCH_ID, scrubAccounts, scrubGuard } from "./scrub-preview";
 
 describe("scrubGuard", () => {
@@ -56,10 +57,19 @@ describe("scrubAccounts", () => {
       await tx.insert(admins).values({ userId: owner.id });
       await tx.insert(trailReminders).values({ email: "t266scrub-p@example.com" });
       await tx.insert(visitors).values({ id: crypto.randomUUID() });
+      await upsertFeedbackReasons(tx);
+      await tx.insert(feedback).values(
+        [
+          { userId: null, body: "t266scrub-anonymous" },
+          { userId: player.id, body: "t266scrub-player" },
+          { userId: tester.id, body: "t266scrub-tester" },
+        ].map((row) => ({ ...row, reason: "idea" })),
+      );
       await scrubAccounts(tx);
       return {
         users: (await tx.select({ email: user.email }).from(user).where(sql`${user.email} like 't266scrub-%'`)).map((row) => row.email).sort(),
         reminders: await tx.select().from(trailReminders),
+        reports: (await tx.select({ body: feedback.body }).from(feedback)).map((row) => row.body).filter((body) => body.startsWith("t266scrub-")),
         visitors: await tx.select().from(visitors),
         playerGone: (await tx.select().from(user).where(eq(user.id, player.id))).length === 0,
         testerKept: (await tx.select().from(user).where(eq(user.id, tester.id))).length === 1,
@@ -69,6 +79,7 @@ describe("scrubAccounts", () => {
     expect(result.playerGone).toBe(true);
     expect(result.testerKept).toBe(true);
     expect(result.reminders).toEqual([]);
+    expect(result.reports).toEqual(["t266scrub-tester"]);
     expect(result.visitors).toEqual([]);
   });
 });

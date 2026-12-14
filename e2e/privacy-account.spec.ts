@@ -113,6 +113,8 @@ test.describe("settings: your data", () => {
         "emailPreferences",
         "exportedAt",
         "favouriteTypes",
+        "feedback",
+        "ratings",
         "settings",
         "streaks",
         "typeVisits",

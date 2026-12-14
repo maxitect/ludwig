@@ -148,7 +148,7 @@ export async function getAdminSearchDimensions(
 }
 
 /** The latest reading of the sitemap. It does not follow the range. */
-export async function getAdminSitemapStatus(_range?: AdminRange, _now?: Date, client: Client = db) {
+export async function getAdminSitemapStatus(client: Client = db) {
   await requireAdmin();
   const { rows } = await client.execute<{
     day: string;
@@ -176,7 +176,7 @@ export async function getAdminSitemapStatus(_range?: AdminRange, _now?: Date, cl
 }
 
 /** The sitemap's pages grouped by what Google last said of each. It does not follow the range. */
-export async function getAdminIndexCoverage(_range?: AdminRange, _now?: Date, client: Client = db) {
+export async function getAdminIndexCoverage(client: Client = db) {
   await requireAdmin();
   const { rows } = await client.execute<{
     coverageState: string | null;

@@ -110,7 +110,7 @@ describe("search reads", () => {
         { path: "/b", verdict: "NEUTRAL", coverageState: "Discovered", checkedAt },
         { path: "/c" },
       ]);
-      return { sitemap: await getAdminSitemapStatus(undefined, undefined, tx), coverage: await getAdminIndexCoverage(undefined, undefined, tx) };
+      return { sitemap: await getAdminSitemapStatus(tx), coverage: await getAdminIndexCoverage(tx) };
     });
     expect(result.sitemap).toMatchObject({ day: "2026-12-14", contents: [{ type: "web", submitted: 3 }] });
     expect(result.coverage).toMatchObject({ total: 3, checked: 2, indexed: 1 });

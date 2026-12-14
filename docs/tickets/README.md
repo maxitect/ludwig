@@ -365,3 +365,4 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T266](./done/T266-account-deletion-and-data-rights.md) | Your data, your call: delete your account, download your data, and a privacy notice that covers UK GDPR in full | — | ✔ | ✔ | done |
 | [T267](./T267-search-console-in-the-dashboard.md) | Search Console in the owner dashboard: daily search performance, sitemap status and index coverage kept in Neon | — | ✔ | ✔ | todo |
 | [T268](./T268-daily-digest-from-play-history.md) | The daily digest: today's dailies and picks from your play history, every morning to everyone who opts in | — | ✔ | | todo |
+| [T269](./T269-cron-run-history-and-error-tracking.md) | Know what the jobs did: a history of every cron run in Neon, shown in /admin, and Sentry for errors | — | ✔ | ✔ | todo |

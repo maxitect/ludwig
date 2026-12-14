@@ -17,6 +17,7 @@ import {
   writeThemeCookie,
   type Theme,
 } from "@/utils/theme";
+import { applyFlatDesk } from "@/utils/flat-desk";
 import { applyReduceMotion } from "@/utils/reduce-motion";
 import { AccountButton } from "./account-button";
 import { ThemeRadioGroup } from "./theme-radio-group";
@@ -31,6 +32,7 @@ export function AccountDropdown({ name, theme, admin }: AccountDropdownProps) {
     await authClient.signOut();
     writeThemeCookie(null);
     applyReduceMotion(false);
+    applyFlatDesk(false);
     applyTheme(readStoredTheme());
     window.location.reload();
   }

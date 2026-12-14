@@ -113,6 +113,7 @@ export function SettingsForm({ initial }: SettingsFormProps) {
   const [theme, setTheme] = useState(initial.theme);
   const [chessNotation, setChessNotation] = useState(initial.chessNotation);
   const [reduceMotion, setReduceMotion] = useState(initial.reduceMotion);
+  const [flatDesk, setFlatDesk] = useState(initial.flatDesk);
   const [notifyDigest, setNotifyDigest] = useState(
     initial.notifyDigest,
   );
@@ -165,6 +166,14 @@ export function SettingsForm({ initial }: SettingsFormProps) {
         options={MOTION}
         value={reduceMotion ? "on" : "off"}
         onChange={(next) => setReduceMotion(next === "on")}
+      />
+      <Choice
+        name="flatDesk"
+        label="Plain pages instead of the 3D Desk and Casebook"
+        hint="Motion everywhere else stays as it is."
+        options={MOTION}
+        value={flatDesk ? "on" : "off"}
+        onChange={(next) => setFlatDesk(next === "on")}
       />
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-display text-xs font-semibold tracking-[0.08em] uppercase">

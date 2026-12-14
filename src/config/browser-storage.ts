@@ -152,6 +152,17 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     keys: ["REDUCE_MOTION_KEY"],
   },
   {
+    name: "flat-desk",
+    store: "cookie",
+    group: "preference",
+    does: "Your account's choice of plain pages instead of the 3D Desk and Casebook, so the scene never shows before the page has loaded it.",
+    lifetime: "1 year. Removed when you switch back to the 3D view or sign out",
+    setWhen: "While you are signed in with the plain view on",
+    sources: ["src/utils/flat-desk.ts"],
+    match: "max-age=${flatDesk ? 31536000 : 0}",
+    keys: ["FLAT_DESK_KEY"],
+  },
+  {
     name: "chess-notation",
     store: "local storage",
     group: "preference",

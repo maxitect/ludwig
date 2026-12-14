@@ -34,6 +34,7 @@ export async function buildAccountExport(
           theme: true,
           chessNotation: true,
           reduceMotion: true,
+          flatDesk: true,
           notifyDigest: true,
           notifyStreak: true,
           digestSentAt: true,

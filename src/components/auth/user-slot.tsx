@@ -1,6 +1,7 @@
 import { LocalProgressMerge } from "@/components/auth/local-progress-merge";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { GuestMenu } from "@/components/shell/guest-menu";
+import { FlatDeskSync } from "@/components/shell/flat-desk-sync";
 import { ReduceMotionSync } from "@/components/shell/reduce-motion-sync";
 import { ThemeSync } from "@/components/shell/theme-sync";
 import { getCurrentUser, getUserSettings, isAdmin } from "@/lib/data/user";
@@ -14,12 +15,13 @@ export async function UserSlot() {
       <>
         <ThemeSync />
         <ReduceMotionSync reduceMotion={false} />
+        <FlatDeskSync flatDesk={false} />
         <GuestMenu />
       </>
     );
   }
 
-  const [{ theme, reduceMotion }, admin] = await Promise.all([
+  const [{ theme, reduceMotion, flatDesk }, admin] = await Promise.all([
     getUserSettings(user.id),
     isAdmin(user.id),
   ]);
@@ -27,6 +29,7 @@ export async function UserSlot() {
     <>
       <ThemeSync theme={theme} />
       <ReduceMotionSync reduceMotion={reduceMotion} />
+      <FlatDeskSync flatDesk={flatDesk} />
       <LocalProgressMerge />
       <AccountMenu name={firstName(user.name)} theme={theme} admin={admin} />
     </>

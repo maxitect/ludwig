@@ -12,6 +12,9 @@ const runAccountRetention = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data/account-retention", () => ({ runAccountRetention }));
 const importWebAnalytics = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data/web-analytics", () => ({ importWebAnalytics }));
+const importSearchConsole = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/data/search-console", () => ({ importSearchConsole }));
+vi.mock("@/app/sitemap", () => ({ default: async () => [{ url: "https://ludwigpuzzles.com/" }] }));
 const runTrailPosts = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/bluesky/trail-posts", () => ({ runTrailPosts }));
 vi.mock("@/lib/auth", () => ({ authBaseURL: "http://localhost:3000" }));
@@ -44,6 +47,7 @@ beforeEach(() => {
   runAnalyticsRetention.mockReset();
   runAccountRetention.mockReset();
   importWebAnalytics.mockReset();
+  importSearchConsole.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -180,5 +184,24 @@ describe("daily-digest cron route", () => {
     runDailyDigest.mockRejectedValue(new Error("boom"));
     await expect(call("Bearer ok")).rejects.toThrow("boom");
     expect(importWebAnalytics).toHaveBeenCalledTimes(1);
+  });
+
+  it("runs the Search Console import with the sitemap's paths, and a failed one blocks nothing", async () => {
+    runDailyDigest.mockResolvedValue({ eligible: 1, sent: 1, failed: 0 });
+    importSearchConsole.mockImplementation(async ({ sitemapPaths }) => ({ paths: await sitemapPaths() }));
+    expect(await (await call("Bearer ok")).json()).toMatchObject({
+      sent: 1,
+      searchConsole: { paths: ["/"] },
+    });
+    importSearchConsole.mockRejectedValue(new Error("boom"));
+    const response = await call("Bearer ok");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ sent: 1, searchConsole: { error: "failed" } });
+  });
+
+  it("does not import on a preview", async () => {
+    skippedOnPreview.mockReturnValue(true);
+    await call("Bearer ok");
+    expect(importSearchConsole).not.toHaveBeenCalled();
   });
 });

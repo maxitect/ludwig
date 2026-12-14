@@ -12,6 +12,7 @@ const jobs = vi.hoisted(() => ({
   runAnalyticsRetention: vi.fn(),
   runAccountRetention: vi.fn(),
   importWebAnalytics: vi.fn(),
+  importSearchConsole: vi.fn(),
 }));
 vi.mock("@/lib/email/dispatch", () => jobs);
 vi.mock("@/lib/email/trail-reminder", () => jobs);
@@ -19,6 +20,8 @@ vi.mock("@/lib/bluesky/trail-posts", () => jobs);
 vi.mock("@/lib/data/analytics", () => jobs);
 vi.mock("@/lib/data/account-retention", () => jobs);
 vi.mock("@/lib/data/web-analytics", () => jobs);
+vi.mock("@/lib/data/search-console", () => jobs);
+vi.mock("@/app/sitemap", () => ({ default: async () => [] }));
 const skippedOnPreview = vi.hoisted(() => vi.fn(() => false));
 vi.mock("@/utils/cron-auth", () => ({
   isCronSkippedOnPreview: skippedOnPreview,
@@ -52,6 +55,7 @@ beforeEach(async () => {
   jobs.runAnalyticsRetention.mockReset().mockResolvedValue({ visitorsDeleted: 2, recordsDeleted: 0 });
   jobs.runAccountRetention.mockReset().mockResolvedValue({ sessionsDeleted: 1 });
   jobs.importWebAnalytics.mockReset().mockResolvedValue({ skipped: "no token" });
+  jobs.importSearchConsole.mockReset().mockResolvedValue({ skipped: "no key" });
 });
 afterAll(() => db.delete(cronRuns));
 

@@ -6,6 +6,7 @@ export const CRON_JOBS = [
   { key: "analytics-retention", label: "Analytics rollup and retention", route: "08:00" },
   { key: "account-retention", label: "Account retention", route: "08:00" },
   { key: "web-analytics-import", label: "Web Analytics import", route: "08:00" },
+  { key: "search-console-import", label: "Search Console import", route: "08:00" },
   { key: "streak-nudge", label: "Streak nudge", route: "17:00" },
   { key: "trail-posts-evening", label: "Trail posts, evening", route: "17:00" },
 ] as const;
@@ -31,6 +32,7 @@ export const CRON_METRIC_LABELS = {
   countersDeleted: "counters deleted",
   cronRunsDeleted: "old runs deleted",
   feedbackDeleted: "old feedback deleted",
+  inspected: "pages inspected",
 } as const;
 
 export type CronMetric = keyof typeof CRON_METRIC_LABELS;

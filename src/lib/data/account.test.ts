@@ -10,7 +10,9 @@ import {
 import {
   attemptHints,
   attempts,
+  feedback,
   puzzleCategories,
+  puzzleRatings,
   puzzleTypes,
   puzzles,
   rateLimit,
@@ -62,6 +64,7 @@ const { auth, authBaseURL } = await import("@/lib/auth");
 const { deleteAccount } = await import("@/lib/actions/account");
 const { exportAccountData } = await import("./account-export");
 const { takeRateLimit } = await import("./rate-limit");
+const { upsertFeedbackReasons } = await import("./feedback");
 const { getAdminAccount, getAdminAccountList } = await import("./admin-accounts");
 
 const PASSWORD = "correct-horse-battery";
@@ -124,7 +127,7 @@ async function seedFixturePuzzle() {
 async function seedAccount(userId: string, email: string) {
   const [attempt] = await db
     .insert(attempts)
-    .values({ userId, puzzleId: fixturePuzzleId })
+    .values({ userId, puzzleId: fixturePuzzleId, completedAt: new Date(), durationMs: 1 })
     .returning({ id: attempts.id });
   await db.transaction((tx) =>
     fixtureModule.replaceAttemptState(tx, attempt.id, {
@@ -144,6 +147,9 @@ async function seedAccount(userId: string, email: string) {
       expiresAt: new Date(Date.now() + 3_600_000),
     });
   await takeRateLimit(accountLimitKey("export", userId), EXPORT_LIMIT);
+  await upsertFeedbackReasons();
+  await db.insert(puzzleRatings).values({ userId, puzzleId: fixturePuzzleId, liked: true });
+  await db.insert(feedback).values({ userId, reason: "idea", body: `made-up note from ${email}` });
 }
 
 async function rowsLeft(userId: string, email: string) {
@@ -260,6 +266,10 @@ describe("deleting an account", () => {
     expect(data.attempts[0].hintsUsed).toHaveLength(1);
     expect(data.settings?.theme).toBe("ink");
     expect(data.favouriteTypes).toHaveLength(1);
+    expect(data.feedback).toEqual([
+      expect.objectContaining({ reason: "Idea", puzzle: null, type: null, message: `made-up note from ${other.email}` }),
+    ]);
+    expect(data.ratings).toEqual([expect.objectContaining({ puzzle: "t266-fixture", liked: true })]);
     expect(data.emailPreferences.trailReminder).not.toBeNull();
     expect(JSON.stringify(data)).not.toContain(mine.email);
     expect(JSON.stringify(data)).toContain("mine");

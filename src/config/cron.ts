@@ -30,6 +30,7 @@ export const CRON_METRIC_LABELS = {
   verificationsDeleted: "links deleted",
   countersDeleted: "counters deleted",
   cronRunsDeleted: "old runs deleted",
+  feedbackDeleted: "old feedback deleted",
 } as const;
 
 export type CronMetric = keyof typeof CRON_METRIC_LABELS;

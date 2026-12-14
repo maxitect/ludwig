@@ -4,6 +4,10 @@ import { lazy, type ComponentType } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SolverProps } from "@/puzzles/solver-types";
 
+vi.mock("@/lib/actions/feedback", () => ({
+  setPuzzleRating: vi.fn(),
+  submitFeedback: vi.fn(),
+}));
 vi.mock("@/lib/actions/puzzles", () => ({
   checkAnswer: vi.fn(),
   clearState: vi.fn(),

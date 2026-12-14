@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { COOKIES_PATH, PRIVACY_PATH } from "@/config/analytics";
+import { FEEDBACK_PATH } from "@/config/feedback";
 import { CookieSettingsButton } from "./cookie-settings-button";
 
 export function SiteFooter() {
@@ -17,6 +18,9 @@ export function SiteFooter() {
           Cookies
         </Link>
         <CookieSettingsButton />
+        <Link href={FEEDBACK_PATH} prefetch={false} className="underline underline-offset-4">
+          Feedback
+        </Link>
       </p>
     </footer>
   );

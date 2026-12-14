@@ -16,6 +16,7 @@ import {
   useTransition,
 } from "react";
 import { BulletHole, Credit } from "@/components/brand";
+import { RatingButtons } from "@/components/feedback/rating-buttons";
 import { BackLink } from "@/components/shell/back-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,13 @@ const SAVE_DEBOUNCE_MS = 800;
 const loadPuzzleMenu = () =>
   import("./puzzle-menu").then((module) => module.PuzzleMenu);
 
+const ReportDialog = dynamic(() =>
+  import("@/components/feedback/report-dialog").then((m) => m.ReportDialog),
+);
+
+const reportLinkClass =
+  "cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+
 const SolvedStamp = dynamic(() =>
   import("@/components/brand/solved-stamp").then((m) => m.SolvedStamp),
 );
@@ -103,6 +111,8 @@ type SolveChromeProps = {
   /** A signed-in player's epilogue for a puzzle they solved earlier; signed out it is fetched from the stored answer. */
   epilogue?: string | string[] | null;
   signedIn: boolean;
+  /** A signed-in player's rating of a puzzle they have solved: liked, not for them, or none. */
+  rating?: boolean | null;
   chessNotation?: SolverProps["chessNotation"];
   trail?: boolean;
   leadIn?: string;
@@ -181,6 +191,7 @@ function SolveBoard({
   epilogue: solvedEpilogue = null,
   Solver,
   signedIn,
+  rating = null,
   chessNotation,
   trail,
   leadIn,
@@ -299,6 +310,8 @@ function SolveBoard({
     Boolean(caseFile) ||
     Array.isArray(epilogue);
   const deviceKeyboard = useDeviceKeyboard();
+  const [reporting, setReporting] = useState(false);
+  const openReport = useCallback(() => setReporting(true), []);
   const keyboardInset = useKeyboardInset(deviceKeyboard);
 
   useEffect(() => {
@@ -533,9 +546,17 @@ function SolveBoard({
               </Button>
             </div>
           )}
+          <button
+            type="button"
+            onClick={openReport}
+            disabled={!hydrated}
+            className={cn(reportLinkClass, "self-start desk:shrink-0 desk:self-center touch:hidden", stage && "desk:order-3")}
+          >
+            Report a problem
+          </button>
           <Deferred
             load={loadPuzzleMenu}
-            props={{ deviceKeyboard }}
+            props={{ deviceKeyboard, onReport: openReport }}
             fallback={<PuzzleMenuButton />}
           />
         </header>
@@ -599,6 +620,15 @@ function SolveBoard({
               </Button>
             </div>
           )}
+          {/* Solve mode shows no menu without something in the bottom slot, so the link sits under the board. */}
+          <button
+            type="button"
+            onClick={openReport}
+            disabled={!hydrated}
+            className={cn(reportLinkClass, "hidden min-h-11 shrink-0 touch:block touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden")}
+          >
+            Report a problem
+          </button>
         </div>
 
         {!stage && (
@@ -663,6 +693,8 @@ function SolveBoard({
                 : "touch:max-h-[37dvh] touch:shrink-0",
               caseFile &&
                 "panel:min-h-0 panel:panel-scroll panel:border-b-0 panel:pr-4 panel:pb-4",
+              // In the 18rem panel the stacked buttons stand taller than the stamp, which the gaps give back.
+              signedIn && narrowPanelSolveTypes.has(typeKey) && "panel:gap-y-4",
               awaitingEpilogue && "panel:hidden touch:hidden",
               epilogueUncut && "panel:hidden",
             )}
@@ -687,22 +719,26 @@ function SolveBoard({
                 />
               </Suspense>
             </div>
-            <div className={cn("flex flex-col items-start gap-3", stage && "shrink-0 touch-flat:gap-1")}>
+            {/* In the panel the column keeps to the room beside the stamp, and the rating buttons stack in it. */}
+            <div className={cn("flex flex-col items-start gap-3", signedIn && "panel:min-w-0 panel:flex-1 panel:basis-0 panel:gap-2", stage && "shrink-0 touch-flat:gap-1")}>
               <p>
                 Solved in{" "}
                 <span className="font-mono tabular-nums">
                   {formatDuration(solvedMs)}
                 </span>
               </p>
-              <ShareButton
-                puzzleId={puzzleId}
-                title={title}
-                typeName={typeName}
-                dailyDate={share.dailyDate}
-                durationMs={solvedMs}
-                signedIn={signedIn}
-                to={share.to}
-              />
+              <div className="flex flex-wrap items-center gap-3 panel:gap-2">
+                <ShareButton
+                  puzzleId={puzzleId}
+                  title={title}
+                  typeName={typeName}
+                  dailyDate={share.dailyDate}
+                  durationMs={solvedMs}
+                  signedIn={signedIn}
+                  to={share.to}
+                />
+                {signedIn && <RatingButtons puzzleId={puzzleId} initial={rating} />}
+              </div>
             </div>
             {typeof epilogue === "string" && (
               <p data-testid="epilogue">{epilogue}</p>
@@ -769,6 +805,9 @@ function SolveBoard({
           }
           className="hidden shrink-0 touch:empty:min-h-[calc(var(--slot-reserve)+max(0.5rem,env(safe-area-inset-bottom)))] touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"
         />
+        {reporting && (
+          <ReportDialog puzzleId={puzzleId} onClose={() => setReporting(false)} />
+        )}
       </section>
     </SolveSlotProvider>
   );

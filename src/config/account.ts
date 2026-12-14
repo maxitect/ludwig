@@ -4,7 +4,10 @@ export const EXPORT_LIMIT = { windowSeconds: 60 * 60, max: 5 };
 export const DELETE_LIMIT = { windowSeconds: 15 * 60, max: 5 };
 export const EMAIL_CHANGE_LIMIT = { windowSeconds: 15 * 60, max: 3 };
 
-export const accountLimitKey = (action: "export" | "delete" | "email", userId: string) =>
+export const accountLimitKey = (
+  action: "export" | "delete" | "email" | "feedback",
+  userId: string,
+) =>
   `${ACCOUNT_LIMIT_PREFIX}${action}:${userId}`;
 
 export const ACCOUNT_DELETED_PATH = "/account-deleted";

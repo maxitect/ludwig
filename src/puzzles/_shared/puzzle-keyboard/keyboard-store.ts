@@ -50,7 +50,7 @@ function onKeyDown(event: KeyboardEvent) {
   }
   if (
     event.target instanceof Element &&
-    event.target.closest(`[role="group"][aria-label="${PAD_LABEL}"]`)
+    event.target.closest(`textarea, [role="group"][aria-label="${PAD_LABEL}"]`)
   ) {
     return;
   }

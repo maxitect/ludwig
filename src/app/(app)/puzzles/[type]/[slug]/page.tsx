@@ -19,6 +19,7 @@ import { fanSiteDescription } from "@/config/site";
 import { isTrailStep, LEAD_INS, TRAIL_VOLUME } from "@/config/trail";
 import { getTrailFacts } from "@/lib/data/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
+import { getPuzzleRating } from "@/lib/data/feedback";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
 import { getPuzzleLock, hasUnlocked } from "@/lib/data/desk-drawers";
 import Link from "next/link";
@@ -105,14 +106,15 @@ async function Solve({
     : summary.next && isTrailStep(summary.next.slug)
       ? "Next clue"
       : "Make the accusation";
-  const [initialState, chessNotation, completion, epilogue] = user
+  const [initialState, chessNotation, completion, epilogue, rating] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
         getUserChessNotation(user.id),
         getCompletion(user.id, play.puzzle.id),
         getSolvedEpilogue(user.id, play.puzzle.id),
+        getPuzzleRating(user.id, play.puzzle.id),
       ])
-    : [null, undefined, null, null];
+    : [null, undefined, null, null, null];
 
   return (
     <SolveChrome
@@ -128,6 +130,7 @@ async function Solve({
       completion={completion}
       epilogue={epilogue}
       signedIn={user !== null}
+      rating={rating}
       chessNotation={chessNotation}
       trail={isTrailStep(slug)}
       leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}

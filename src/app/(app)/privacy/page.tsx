@@ -120,7 +120,7 @@ export default function PrivacyPage() {
           requests so a script cannot hammer it. For play events and the
           reminder form, the counter is filed under a keyed hash of your IP
           address, not the address itself, and the hash cannot be turned back
-          into it. For the sign-in system, the counter is filed under the IP
+          into it. Feedback sent signed out is counted the same way. For the sign-in system, the counter is filed under the IP
           address itself.
         </p>
         <Basis>
@@ -147,6 +147,27 @@ export default function PrivacyPage() {
           play event comes from this: Vercel works it out from the address and
           passes on only the two-letter country code.
         </p>
+
+        <ProseSubheading>If you send feedback</ProseSubheading>
+        <p>
+          <strong>Only when you choose to.</strong> A report about a puzzle, or
+          a message about a puzzle type or the site, holds what you wrote, the
+          reason you picked, what it is about and the time. It never includes
+          what you have entered in a puzzle. Signed in, it is tied to your
+          account, and we may answer at your account&apos;s address. Signed out,
+          you may leave an email address; it is used only to answer that
+          message. A report of a wrong answer is also emailed to us at once.
+        </p>
+        <Basis>
+          legitimate interests, in fixing puzzles that are wrong and making the
+          site better.
+        </Basis>
+        <p>
+          <strong>Ratings.</strong> With an account, you can say whether you
+          liked a puzzle you have solved. The site keeps that choice and when
+          you made it, and you can change or remove it. No other player sees it.
+        </p>
+        <Basis>legitimate interests, in knowing which puzzles are enjoyed.</Basis>
 
         <ProseSubheading>If you create an account</ProseSubheading>
         <p>
@@ -227,6 +248,17 @@ export default function PrivacyPage() {
             <td>Until you delete your account, or ask us to</td>
           </tr>
           <tr>
+            <th scope="row" className="font-normal">Feedback, and any reply address left with it</th>
+            <td>
+              2 years from when you sent it. Sooner if the puzzle it is about is
+              removed, you delete your account, or you ask us to
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" className="font-normal">Puzzle ratings</th>
+            <td>Until you remove the rating or delete your account</td>
+          </tr>
+          <tr>
             <th scope="row" className="font-normal">Sign-in session</th>
             <td>
               Ends when you sign out, or after 30 days without a visit. Signing
@@ -266,7 +298,7 @@ export default function PrivacyPage() {
             </td>
           </tr>
           <tr>
-            <th scope="row" className="font-normal">Request counters, play events (hashed IP address)</th>
+            <th scope="row" className="font-normal">Request counters for play events and feedback sent signed out, play events (hashed IP address)</th>
             <td>Up to about a day</td>
           </tr>
           <tr>
@@ -311,7 +343,8 @@ export default function PrivacyPage() {
             <td>
               When we test a change before release, the host makes a private copy
               of the database for it. Every account except the owner&apos;s and
-              test accounts, and every reminder address and visitor record, is
+              test accounts, and every reminder address, visitor record and
+              signed-out message, is
               removed from the copy before anything runs on it, and the copy is
               deleted when the work is finished
             </td>
@@ -393,8 +426,8 @@ export default function PrivacyPage() {
             <td>
               <Link href="/settings" className={proseLink}>Settings</Link>,
               &ldquo;Download my data&rdquo;, gives you a JSON file of your
-              account, settings, favourites, play history, streaks and email
-              choices. For anything else, email us
+              account, settings, favourites, play history, streaks, email
+              choices, feedback and ratings. For anything else, email us
             </td>
           </tr>
           <tr>

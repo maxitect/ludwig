@@ -23,6 +23,10 @@ import {
   getAdminPuzzleTypes,
   getAdminTypePuzzles,
 } from "@/lib/data/admin-puzzles";
+import {
+  getAdminPuzzleRatings,
+  getAdminTypeRatings,
+} from "@/lib/data/admin-feedback";
 
 export async function PuzzleTypes({ range }: { range: AdminRange }) {
   const types = await settle("Puzzle types", getAdminPuzzleTypes(range));
@@ -57,8 +61,30 @@ export async function PuzzleTypes({ range }: { range: AdminRange }) {
   );
 }
 
+/** Ratings are all time: they are not tied to the range. Players never see them. */
+function RatingTiles({ liked, notForMe }: { liked: number; notForMe: number }) {
+  const small = "font-display text-4xl font-bold";
+  return (
+    <dl className="grid grid-cols-3 gap-4">
+      <Tile label="Liked">
+        <Count value={liked} className={small} />
+      </Tile>
+      <Tile label="Not for me">
+        <Count value={notForMe} className={small} />
+      </Tile>
+      <Tile label="Share liked">
+        <dd className={small}>{percent(liked, liked + notForMe)}</dd>
+        <dd className="text-xs font-semibold">of ratings, all time</dd>
+      </Tile>
+    </dl>
+  );
+}
+
 export async function TypePuzzles({ typeKey, range }: { typeKey: string; range: AdminRange }) {
-  const result = await settle("The type's puzzles", getAdminTypePuzzles(typeKey, range));
+  const [result, ratings] = await Promise.all([
+    settle("The type's puzzles", getAdminTypePuzzles(typeKey, range)),
+    settle("Ratings", getAdminTypeRatings(typeKey)),
+  ]);
   if (!result.failed && result.value.type === null) notFound();
   return (
     <div className="flex flex-col gap-8">
@@ -92,6 +118,37 @@ export async function TypePuzzles({ typeKey, range }: { typeKey: string; range: 
           />
         )}
       </Read>
+      <Read read={ratings}>
+        {(rows) => (
+          <>
+            <RatingTiles
+              liked={rows.reduce((sum, row) => sum + row.liked, 0)}
+              notForMe={rows.reduce((sum, row) => sum + row.notForMe, 0)}
+            />
+            <AdminTable
+              caption="Ratings by puzzle"
+              head={["Puzzle", "Liked", "Not for me", "Share liked"]}
+              empty="Nobody has rated a puzzle of this type."
+              rows={rows.map((row) => ({
+                key: row.slug,
+                cells: [
+                  <Link
+                    key="link"
+                    href={`/admin/puzzles/${typeKey}/${row.slug}?range=${range}`}
+                    prefetch={false}
+                    className={adminLink}
+                  >
+                    {row.title}
+                  </Link>,
+                  row.liked,
+                  row.notForMe,
+                  percent(row.liked, row.liked + row.notForMe),
+                ],
+              }))}
+            />
+          </>
+        )}
+      </Read>
       <p className="text-sm font-semibold">
         <Link href="/admin/puzzles" prefetch={false} className={adminLink}>
           All types
@@ -113,10 +170,11 @@ export async function PuzzleView({
   const puzzle = await getAdminPuzzle(typeKey, slug);
   if (!puzzle) notFound();
   const now = new Date();
-  const [series, stats, solvers] = await Promise.all([
+  const [series, stats, solvers, ratings] = await Promise.all([
     settle("Starts and solves over time", getAdminPuzzleSeries(puzzle.id, range, now)),
     settle("Completion, time and hints", getAdminPuzzleStats(puzzle.id, range, now)),
     settle("Accounts that solved it", getAdminPuzzleSolvers(puzzle.id)),
+    settle("Ratings", getAdminPuzzleRatings(puzzle.id)),
   ]);
   const small = "font-display text-4xl font-bold";
 
@@ -157,6 +215,7 @@ export async function PuzzleView({
           </dl>
         )}
       </Read>
+      <Read read={ratings}>{(row) => <RatingTiles {...row} />}</Read>
       <Read read={series}>
         {({ bucket, events, accounts }) => (
           <>

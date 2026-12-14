@@ -780,6 +780,34 @@ export async function puzzleIdFor(typeKey: string, slug: string) {
   }
 }
 
+export async function puzzleTypeKeys() {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ key: string }>(`select key from puzzle_types order by sort`);
+    return rows.map(({ key }) => key);
+  } finally {
+    await pool.end();
+  }
+}
+
+/** The account's `user_settings.flat_desk`, or null with no settings row. */
+export async function flatDeskFor(email: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ flat: boolean }>(
+      `select s.flat_desk as flat from user_settings s join "user" u on u.id = s.user_id where u.email = $1`,
+      [email],
+    );
+    return rows[0]?.flat ?? null;
+  } finally {
+    await pool.end();
+  }
+}
+
 /** The feedback rows holding `body`, with what each is linked to. */
 export async function feedbackRows(body: string) {
   const pool = new Pool({

@@ -33,6 +33,7 @@ export const ADMIN_PAGES = [
   { href: "/admin/play", label: "Play" },
   { href: "/admin/puzzles", label: "Puzzles" },
   { href: "/admin/accounts", label: "Accounts" },
+  { href: "/admin/jobs", label: "Jobs" },
 ] as const;
 
 export const TOP_PUZZLES_LIMIT = 10;
@@ -43,6 +44,7 @@ export const TOP_DIMENSION_LIMIT = 10;
 export const ACCOUNTS_PAGE_SIZE = 25;
 export const ACCOUNT_ATTEMPTS_LIMIT = 100;
 export const SOLVERS_LIMIT = 50;
+export const JOB_RUNS_LIMIT = 500;
 
 export const ACCOUNT_SORTS = [
   "created",

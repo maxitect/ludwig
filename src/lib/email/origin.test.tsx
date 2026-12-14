@@ -10,7 +10,7 @@ vi.mock("@/env", () => ({
 
 const { unsubscribeUrl } = await import("./unsubscribe");
 const { trailConfirmUrl } = await import("./trail-confirm");
-const { favouriteDigest } = await import("./templates/favourite-digest");
+const { dailyDigest } = await import("./templates/daily-digest");
 const { streakNudge } = await import("./templates/streak-nudge");
 const { trailReminder } = await import("./templates/trail-reminder");
 const { existingSignUp } = await import("./templates/existing-sign-up");
@@ -37,14 +37,17 @@ describe("emailOrigin", () => {
 describe("links in notification emails built on a preview", () => {
   const base = emailOrigin(previewOrigin, "preview");
   const emails = [
-    favouriteDigest({
+    dailyDigest({
       name: "Ann",
-      puzzles: [
-        { title: "Cold Case", typeName: "Troix", url: `${base}/puzzles/troix/a` },
+      dailies: [
+        { title: "Cold Case", typeName: "Troix", url: `${base}/puzzles/troix/a`, done: false },
+      ],
+      picks: [
+        { title: "Open Case", typeName: "Troix", url: `${base}/puzzles/troix/b`, reason: "Popular start" },
       ],
       milestoneDays: 7,
       url: `${base}/puzzles`,
-      unsubscribeUrl: unsubscribeUrl(base, "user-1", "favourites"),
+      unsubscribeUrl: unsubscribeUrl(base, "user-1", "digest"),
     }),
     streakNudge({
       name: "Ann",

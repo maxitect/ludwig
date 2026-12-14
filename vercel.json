@@ -4,7 +4,7 @@
   "buildCommand": "pnpm db:migrate && pnpm db:scrub-preview && pnpm db:seed && pnpm puzzles:top-up-dailies && pnpm build",
   "ignoreCommand": "node scripts/dev/vercel-ignore.mjs",
   "crons": [
-    { "path": "/api/cron/favourite-digest", "schedule": "0 8 * * *" },
+    { "path": "/api/cron/daily-digest", "schedule": "0 8 * * *" },
     { "path": "/api/cron/streak-nudge", "schedule": "0 17 * * *" }
   ]
 }

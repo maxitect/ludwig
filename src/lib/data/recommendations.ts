@@ -76,15 +76,27 @@ async function getTypeDifficultyStats(userId: string) {
   return rows;
 }
 
+/** What the scorer reads that is the same for every player, so a batch run reads it once. */
+export async function getPickCatalogue() {
+  const [candidates, popularTypeKeys] = await Promise.all([
+    getCandidates(),
+    getPopularTypeKeys(),
+  ]);
+  return { candidates, popularTypeKeys };
+}
+
 /**
- * The Desk's recommendation shelf: the pure scorer over this user's activity and stats. The signal weights and
- * their reasons are in `src/lib/recommend.ts`; nothing is stored.
+ * The pure scorer over one user's activity and stats. The signal weights and their reasons are in
+ * `src/lib/recommend.ts`; nothing is stored. It does not authorise: the caller is that user or a cron run.
  */
-export async function getRecommendations() {
-  const { id: userId } = await requireUser();
-  const [candidates, activity, stats, byDifficulty, favourites, solved] =
+export async function getRecommendationsFor(
+  userId: string,
+  catalogue: ReturnType<typeof getPickCatalogue>,
+  now = new Date(),
+) {
+  const [{ candidates, popularTypeKeys }, activity, stats, byDifficulty, favourites, solved] =
     await Promise.all([
-      getCandidates(),
+      catalogue,
       db
         .select({
           ...getViewSelectedFields(userTypeActivity),
@@ -104,20 +116,24 @@ export async function getRecommendations() {
         columns: { puzzleId: true },
       }),
     ]);
-  const favouriteTypeKeys = favourites.map(({ typeKey }) => typeKey);
-  const isColdStart = activity.length === 0 && favouriteTypeKeys.length === 0;
 
   return recommend({
-    today: londonDate(new Date()),
+    today: londonDate(now),
     activity,
     stats: stats.map(({ avgHints, ...row }) => ({
       ...row,
       avgHints: Number(avgHints),
     })),
     byDifficulty,
-    favouriteTypeKeys,
+    favouriteTypeKeys: favourites.map(({ typeKey }) => typeKey),
     solvedPuzzleIds: solved.map(({ puzzleId }) => puzzleId),
     candidates,
-    popularTypeKeys: isColdStart ? await getPopularTypeKeys() : [],
+    popularTypeKeys,
   });
+}
+
+/** The Desk's "Recommended for you" shelf. */
+export async function getRecommendations() {
+  const { id: userId } = await requireUser();
+  return getRecommendationsFor(userId, getPickCatalogue());
 }

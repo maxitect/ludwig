@@ -164,6 +164,15 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
     ],
   ],
   [
+    "desk-board-arrows.spec.ts",
+    [
+      /^src\/components\/(desk|three)\//,
+      /^src\/components\/ui\/button\.tsx$/,
+      /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
+      /^src\/app\/globals\.css$/,
+    ],
+  ],
+  [
     "desk-board-chest.spec.ts",
     [
       /^src\/components\/(desk|three)\//,

@@ -38,10 +38,13 @@ type CanvasProps = React.ComponentProps<
 const loadScene = () => import("./desk-canvas");
 /**
  * Names the scene's chunk to the server (`next/dynamic`), which preloads it with the page's own scripts; in the browser
- * it starts the import as the hero hydrates, where the hero shows, rather than after.
+ * it starts the import as the hero hydrates, where the hero shows, rather than after. A chunk that fails is the hero's
+ * to report (`useLazyScene`).
  */
 const PreloadScene = dynamic(() =>
-  (typeof window !== "undefined" && heroShows("landscape") ? import("./desk-canvas") : Promise.resolve()).then(() => Nothing),
+  (typeof window !== "undefined" && heroShows("landscape") ? import("./desk-canvas") : Promise.resolve())
+    .catch(() => undefined)
+    .then(() => Nothing),
 );
 /** The scene's wood, fetched beside its chunk. */
 const IMAGES = [WALNUT_URL];

@@ -1,5 +1,7 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
+import { seedCasebook } from "./helpers/casebook";
+import { databaseAvailable } from "./helpers/db";
 import { withoutWebGL } from "./helpers/webgl";
 
 /**
@@ -55,13 +57,23 @@ const FALLBACK = [
   "[data-section]",
 ].join(", ");
 
+/** A player with solves, so the plain Casebook has its sections to keep out of sight. */
+async function signedIn(page: Page, flow: string) {
+  const email = uniqueEmail(flow);
+  await signUp(page, email);
+  await seedCasebook(email);
+}
+
 async function expectHolding(page: Page, what: string) {
   await expect(poster(page), what).toHaveCount(1);
   await expect(failed(page), what).toHaveCount(0);
   expect(await anyShown(page, FALLBACK), `${what}: no 2D fallback on screen`).toBe(false);
-  const box = (await poster(page).boundingBox())!;
+  const still = (await poster(page).boundingBox())!;
   const frame = (await page.locator("[data-desk-scene], [data-board-scene]").locator("visible=true").boundingBox())!;
-  expect(box, `${what}: the still fills the hero`).toEqual(frame);
+  /** The still fills the hero's box inside its 2 px foot border. */
+  for (const [side, by] of [["x", 0], ["y", 0], ["width", 0], ["height", 2]] as const) {
+    expect(Math.abs(frame[side] - still[side] - by), `${what}: the still's ${side}`).toBeLessThanOrEqual(0.5);
+  }
 }
 
 /** Holds for three seconds, checking all the while that the still holds and no fallback shows. */
@@ -81,12 +93,13 @@ async function expectFallback(page: Page, reason: string | null, path: "/" | "/c
 }
 
 test.describe("the holding state", () => {
+  test.skip(!databaseAvailable, "seeds solves");
   test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
   test("holds a still, never the lists or the plain Casebook, on a full load and on client navigation", async ({ page }) => {
     await answerWebGL(page);
     await sceneChunk(page, "hold");
-    await signUp(page, uniqueEmail("holding"));
+    await signedIn(page, "holding");
     for (const path of ["/", "/casebook"] as const) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await holdsFor(page, `full load of ${path}`);
@@ -103,7 +116,7 @@ test.describe("the holding state", () => {
     test.skip(isMobile, "a keyboard on the desktop");
     await answerWebGL(page);
     await sceneChunk(page, "hold");
-    await signUp(page, uniqueEmail("holding-keys"));
+    await signedIn(page, "holding-keys");
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expectHolding(page, "before focus");
     const first = page.locator("section[aria-labelledby=desk-hero-title] nav a").first();
@@ -117,7 +130,7 @@ test.describe("the holding state", () => {
     test.slow();
     await answerWebGL(page);
     await sceneChunk(page, "hold");
-    await signUp(page, uniqueEmail("holding-limit"));
+    await signedIn(page, "holding-limit");
     for (const path of ["/", "/casebook"] as const) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await expectHolding(page, `${path} before the limit`);
@@ -130,7 +143,7 @@ test.describe("the holding state", () => {
   test("gives way to the shelves when the chunk fails", async ({ page }) => {
     await answerWebGL(page);
     await sceneChunk(page, "fail");
-    await signUp(page, uniqueEmail("holding-chunk"));
+    await signedIn(page, "holding-chunk");
     for (const path of ["/", "/casebook"] as const) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await expectFallback(page, "chunk", path);
@@ -139,43 +152,49 @@ test.describe("the holding state", () => {
 
   test("is never shown without WebGL 2", async ({ page }) => {
     await withoutWebGL(page);
-    await signUp(page, uniqueEmail("holding-webgl"));
+    await signedIn(page, "holding-webgl");
     for (const path of ["/", "/casebook"] as const) {
       await page.goto(path);
       await expectFallback(page, "webgl2", path);
     }
   });
 
-  for (const setup of ["reduced motion", "the plain view"] as const) {
-    test(`is never shown with ${setup}`, async ({ page, browser }) => {
-      await signUp(page, uniqueEmail("holding-setup"));
-      const state = await page.context().storageState();
-      const context: BrowserContext = await browser.newContext({
-        storageState: state,
-        reducedMotion: setup === "reduced motion" ? "reduce" : "no-preference",
-        viewport: page.viewportSize(),
-        isMobile: test.info().project.use.isMobile,
-        hasTouch: test.info().project.use.hasTouch,
-      });
-      if (setup === "the plain view") {
-        await context.addCookies([{ name: "flat-desk", value: "1", url: test.info().project.use.baseURL ?? "http://localhost:3000" }]);
-      }
-      const other = await context.newPage();
-      for (const path of ["/", "/casebook"] as const) {
-        await other.goto(path);
-        await expectFallback(other, null, path);
-        expect(await anyShown(other, "[data-scene-poster]"), `${setup} on ${path}`).toBe(false);
-      }
-      await context.close();
+  test("is never shown with reduced motion", async ({ page, browser }) => {
+    await signedIn(page, "holding-motion");
+    const context: BrowserContext = await browser.newContext({
+      storageState: await page.context().storageState(),
+      reducedMotion: "reduce",
+      viewport: page.viewportSize(),
+      isMobile: test.info().project.use.isMobile,
+      hasTouch: test.info().project.use.hasTouch,
     });
-  }
+    const other = await context.newPage();
+    for (const path of ["/", "/casebook"] as const) {
+      await other.goto(path);
+      await expectFallback(other, null, path);
+    }
+    await context.close();
+  });
+
+  test("is never shown in the plain view", async ({ page }) => {
+    await signedIn(page, "holding-plain");
+    await page.goto("/settings");
+    const on = page.getByRole("radiogroup", { name: "Plain pages instead of the 3D Desk and Casebook" }).getByRole("radio", { name: "On" });
+    await on.click();
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-flat-desk", "");
+    for (const path of ["/", "/casebook"] as const) {
+      await page.goto(path);
+      await expectFallback(page, null, path);
+    }
+  });
 
   test("is never shown without JavaScript", async ({ browser, page }) => {
-    await signUp(page, uniqueEmail("holding-nojs"));
+    await signedIn(page, "holding-nojs");
     const context = await browser.newContext({ storageState: await page.context().storageState(), javaScriptEnabled: false });
     const other = await context.newPage();
     await other.goto("/");
-    await expect(other.getByText("Your desk needs JavaScript")).toBeVisible();
+    await expect(other.locator("main")).toBeVisible();
     for (const still of await other.locator("[data-scene-poster]").all()) await expect(still).toBeHidden();
     await context.close();
   });

@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/data/user";
 export const metadata: Metadata = {
   title: "Casebook",
   description: "Your solves, times and streaks.",
+  robots: { index: false },
 };
 
 /**

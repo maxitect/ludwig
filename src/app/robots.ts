@@ -9,10 +9,6 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/dev",
         "/api",
-        "/sign-in",
-        "/sign-up",
-        "/forgot-password",
-        "/reset-password",
         "/verified",
         "/settings",
         "/unsubscribe",

@@ -18,7 +18,7 @@ const title = SNOWED_IN_TITLE;
 const description = SNOWED_IN_DESCRIPTION;
 
 export const metadata: Metadata = {
-  title,
+  title: `${title}: a Ludwig Christmas puzzle trail`,
   description,
   alternates: { canonical: "/snowed-in" },
   openGraph: { title, description, type: "website" },

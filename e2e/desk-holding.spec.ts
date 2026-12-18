@@ -78,6 +78,8 @@ async function expectHolding(page: Page, what: string) {
 
 /** Holds for three seconds, checking all the while that the still holds and no fallback shows. */
 async function holdsFor(page: Page, what: string, ms = 3_000) {
+  /** A navigation's stage streams in after its URL commits, later under load. */
+  await expect(poster(page), what).toHaveCount(1, { timeout: 15_000 });
   const until = Date.now() + ms;
   while (Date.now() < until) {
     await expectHolding(page, what);

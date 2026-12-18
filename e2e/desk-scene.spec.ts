@@ -485,3 +485,37 @@ test("a wood texture that fails to load brings the shelves back", async ({ page,
   await expect(page.locator('[data-desk-scene="webgl"]')).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Today", exact: true })).toBeHidden();
 });
+
+/**
+ * The scene's first frame lands on the hero's still in place (T284): the same box, no layout shift across the swap,
+ * and the still out of sight once the scene has faded in. Waits for the scene, so @visual.
+ */
+test.describe("the scene replaces the holding still", { tag: "@visual" }, () => {
+  test.describe.configure({ retries: 1 });
+  test.slow();
+
+  for (const path of ["/", "/casebook"] as const) {
+    test(`with no layout shift on ${path}`, async ({ page }) => {
+      await page.addInitScript(() => {
+        const shifts = { value: 0 };
+        Object.assign(window, { __shifts: shifts });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+            if (!entry.hadRecentInput) shifts.value += entry.value;
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      await signUp(page, uniqueEmail("desk-swap"));
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      const still = page.locator("[data-scene-poster]:visible");
+      const scene = page.locator("[data-desk-scene], [data-board-scene]").locator("visible=true");
+      await expect(still).toHaveCount(1);
+      const before = (await scene.boundingBox())!;
+      await expect(page.locator("[data-desk-scene=webgl]:visible, [data-board-scene=webgl]:visible")).toHaveCount(1, { timeout: 60_000 });
+      await expect(still).toHaveCount(0);
+      expect((await scene.boundingBox())!).toEqual(before);
+      const shifted = await page.evaluate(() => (window as unknown as { __shifts: { value: number } }).__shifts.value);
+      expect(shifted).toBe(0);
+    });
+  }
+});

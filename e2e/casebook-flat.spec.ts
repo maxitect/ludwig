@@ -191,12 +191,19 @@ test.describe("the plain view of the Desk and the Casebook", () => {
       expectWholeRows(charts, 16, `charts at ${width}`);
       expectWholeRows(recent, 16, `recent at ${width}`);
     }
+    await page.goto("/casebook#categories");
+    await expect(page.getByRole("heading", { level: 2, name: "By category" })).toBeInViewport();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/casebook");
     await expect(page.locator("[data-section=charts] section[aria-labelledby^=chart-speed]")).toBeVisible({ timeout: 30_000 });
     const { charts, recent } = await cardBoxes(page);
     for (const group of [charts, recent]) {
       expect(new Set(group.map(({ left }) => Math.round(left))).size, "one column at 390").toBe(1);
+    }
+    const labels = page.locator("[data-section=charts] svg text");
+    for (const name of ["Mon", "Fri"]) {
+      const box = await labels.filter({ hasText: new RegExp(`^${name}$`) }).first().boundingBox();
+      expect(box?.height ?? 0, `the heatmap's ${name} label is legible at 390`).toBeGreaterThanOrEqual(10);
     }
   });
 });

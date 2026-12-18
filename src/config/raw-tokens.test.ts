@@ -13,7 +13,7 @@ const RAW_TOKENS = [
 
 type RawToken = (typeof RAW_TOKENS)[number]["name"];
 
-/** Intentional uses of raw tokens, by file. Grids, paper sheets' inner marks and a chess glyph's tile stay paper-coloured in Ink by decision. */
+/** Intentional uses of raw tokens, by file. Grids, paper sheets' inner marks, a chess glyph's tile and the plain Desk's drawn desk stay paper-coloured in Ink by decision. */
 const ALLOWED: Record<string, readonly RawToken[]> = {
   "src/puzzles/_shared/cell-grid/cell-grid.tsx": ["bg-paper", "text-ink"],
   "src/puzzles/_shared/highlight-path/highlight-path-grid.tsx": [
@@ -40,6 +40,7 @@ const ALLOWED: Record<string, readonly RawToken[]> = {
   "src/puzzles/sudoku/cages.tsx": ["border-ink"],
   "src/puzzles/sudoku/solver.tsx": ["bg-paper"],
   "src/puzzles/_shared/chess-board/side-to-move.tsx": ["bg-paper"],
+  "src/components/desk/desk-scene/drawer-chest.tsx": ["bg-paper", "text-ink", "border-ink"],
   "src/components/trail/case-file.css": ["var(--color-shadow)"],
 };
 

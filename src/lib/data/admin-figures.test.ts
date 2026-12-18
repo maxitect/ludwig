@@ -164,7 +164,55 @@ describe("admin figures", () => {
         signedInSolves: 0,
         signedOutStarts: 7,
         signedOutSolves: 2,
+        shares: 1,
       },
+    ]);
+  });
+
+  it("per type counts shares beside solves, and a type with solves and no shares reads zero", async () => {
+    const types = await rolledBack(async (tx) => {
+      await upsertEventKinds(tx);
+      await tx.execute(sql`delete from daily_event_counts`);
+      await createFixtureSubtype(tx);
+      const puzzleOf = async (typeKey: "fx" | "other") => {
+        const [{ id }] = await tx
+          .insert(puzzles)
+          .values({ typeKey, slug: typeKey, title: typeKey, difficulty: 1 })
+          .returning({ id: puzzles.id });
+        return id;
+      };
+      const [fx, other] = [await puzzleOf("fx"), await puzzleOf("other")];
+      const event = (
+        kindKey: "puzzle_solved" | "shared",
+        puzzleId: string,
+        time: string,
+        signedIn = false,
+      ) => ({
+        kindKey,
+        puzzleId,
+        signedIn,
+        deviceType: "desktop" as const,
+        occurredAt: at("2026-03-10", time),
+      });
+      await tx.insert(events).values([
+        event("puzzle_solved", fx, "09:00"),
+        event("puzzle_solved", fx, "09:10", true),
+        event("puzzle_solved", fx, "09:20"),
+        event("shared", fx, "09:30"),
+        event("shared", fx, "09:40", true),
+        event("puzzle_solved", other, "10:00"),
+      ]);
+      return getAdminTypes("7", NOW, tx);
+    });
+    expect(
+      types.map(({ key, signedInSolves, signedOutSolves, shares }) => ({
+        key,
+        solves: signedInSolves + signedOutSolves,
+        shares,
+      })),
+    ).toEqual([
+      { key: "fx", solves: 3, shares: 2 },
+      { key: "other", solves: 1, shares: 0 },
     ]);
   });
 

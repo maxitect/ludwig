@@ -21,7 +21,7 @@ test("a solve page whose stream is cut mid-response leaves a way forward", async
   await expect(page.getByRole("heading", { name: "Something broke" })).toBeVisible();
   await page.screenshot({ path: ".verification/T281/ac3-cut.png" });
 
-  await page.unroute(() => true);
+  await page.unrouteAll();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "Something broke" })).toBeHidden();
   await page.screenshot({ path: ".verification/T281/ac3-retry.png" });

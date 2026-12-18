@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, useCallback, useEffect, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import { preload } from "react-dom";
 
 /** Catches a scene that throws (a texture or sheet art that did not load) so the hero can bring the shelves back. */
 export class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -26,26 +27,41 @@ export function webgl2() {
 }
 
 /** Why a scene gave way to the shelves, written to the hero's `data-desk-failed`. */
-export type SceneFailure = "webgl2" | "chunk" | "scene" | "context-lost";
+export type SceneFailure = "webgl2" | "chunk" | "scene" | "context-lost" | "timeout";
+
+/** How long a hero holds for its scene's first frame, while the page is shown, before it gives way to the shelves. */
+export const SCENE_LIMIT_MS = 8_000;
 
 /**
- * Fetches a scene's chunk once `hero` is displayed (CSS decides that), 250 ms after it first is, and only if WebGL 2
- * works and `skip` is false. A chunk that fails, or no WebGL 2, marks the scene failed with the reason. WebGL 2 is
- * asked at once, so a fallback that lays out differently does so as the page hydrates, not under a first tap.
+ * Fetches a scene's chunk as soon as `hero` is displayed (CSS decides that), from hydration, and only if WebGL 2 works
+ * and `skip` is false, with the images the scene draws (`images`) beside it. A chunk that fails, or no WebGL 2, marks
+ * the scene failed with the reason. With `ready` given, a scene that has not drawn its first frame `SCENE_LIMIT_MS`
+ * after the hero is displayed (counted while the page is shown: a background tab draws nothing) is marked failed too
+ * (`timeout`).
  */
 export function useLazyScene<P>(
   hero: RefObject<HTMLElement | null>,
   load: () => Promise<{ default: ComponentType<P> }>,
   skip: boolean,
+  { ready, images = [] }: { ready?: boolean; images?: readonly string[] } = {},
 ) {
   const [Scene, setScene] = useState<ComponentType<P> | null>(null);
   const [failed, setFailed] = useState<SceneFailure | null>(null);
+  const [expected, setExpected] = useState(false);
   useEffect(() => {
     const node = hero.current;
     if (skip || Scene || failed || !node) return;
     let current = true;
-    let timer = 0;
-    const start = () =>
+    let started = false;
+    const check = () => {
+      if (started || node.getClientRects().length === 0) return;
+      started = true;
+      if (!webgl2()) {
+        setFailed("webgl2");
+        return;
+      }
+      setExpected(true);
+      for (const href of images) preload(href, { as: "image", crossOrigin: "anonymous" });
       load().then(
         (module) => {
           if (current) setScene(() => module.default);
@@ -54,13 +70,6 @@ export function useLazyScene<P>(
           if (current) setFailed("chunk");
         },
       );
-    const check = () => {
-      if (timer || node.getClientRects().length === 0) return;
-      if (!webgl2()) {
-        setFailed("webgl2");
-        return;
-      }
-      timer = window.setTimeout(start, 250);
     };
     const observer = new ResizeObserver(check);
     observer.observe(node);
@@ -68,9 +77,23 @@ export function useLazyScene<P>(
     return () => {
       current = false;
       observer.disconnect();
-      window.clearTimeout(timer);
     };
-  }, [hero, load, skip, Scene, failed]);
+  }, [hero, load, skip, Scene, failed, images]);
+  const waiting = ready === false && expected && !skip && !failed;
+  useEffect(() => {
+    if (!waiting) return;
+    let timer = 0;
+    const arm = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) timer = window.setTimeout(() => setFailed("timeout"), SCENE_LIMIT_MS);
+    };
+    arm();
+    document.addEventListener("visibilitychange", arm);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", arm);
+    };
+  }, [waiting]);
   const sceneFailed = useCallback(() => setFailed("scene"), []);
   const contextLost = useCallback(() => setFailed("context-lost"), []);
   return { Scene, failed, sceneFailed, contextLost };

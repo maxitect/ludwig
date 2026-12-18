@@ -14,12 +14,16 @@ import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
+import { ScenePoster } from "./scene-poster";
+import { WALNUT_URL } from "@/config/wood";
 import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
 
 const loadScene = () => import("./board-canvas");
+/** The scene's wood, fetched beside its chunk. */
+const IMAGES = [WALNUT_URL];
 
 const linkKey = (group: number, card: number) => `${group}:${card}`;
 
@@ -49,9 +53,11 @@ function placeWords(drawer: Desk["drawers"][number]) {
  * The Desk's hero on portrait screens: the player's groups as cards pinned to a drawing board on an easel, and the
  * desk's drawers in the plan chest between its legs. It renders a labelled list of real links per group and the
  * drawer list, which the scene presents; the WebGL chunk loads only once the hero is displayed (`board:` in
- * `globals.css`, with scripting and motion), after hydration. Until its first frame the lists show. Taking a card or a
- * find adds a history entry, so the system back gesture puts it back. If WebGL fails the hero marks itself failed, with
- * the reason in `data-desk-failed`, and the page's shelves come back.
+ * `globals.css`, with scripting and motion), from hydration. Until its first frame the hero holds a still of the empty
+ * easel (`ScenePoster`) and the scene fades in over it; the lists stay out of sight (shown only while focus is in them).
+ * Taking a card or a find adds a history entry, so the system back gesture puts it back. If WebGL fails, or the scene
+ * has not drawn within `SCENE_LIMIT_MS`, the hero marks itself failed, with the reason in `data-desk-failed`, and the
+ * page's shelves come back.
  */
 export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
@@ -65,9 +71,9 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const links = useRef(new Map<string, HTMLElement>());
   const pushed = useRef(false);
   const swipe = useRef<number | null>(null);
-  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape);
   const [clear, setClear] = useState(0);
   const [ready, setReady] = useState(false);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape, { ready, images: IMAGES });
   const [focused, setFocused] = useState(false);
   const [anchors, setAnchors] = useState("");
   const [board, dispatch] = useReducer(boardReducer, desk, initialBoard);
@@ -310,11 +316,12 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           if (Math.abs(dx) > SWIPE_PX) browse(dx < 0 ? 1 : -1);
         }}
       >
+        <ScenePoster scene="easel" route={casebook ? "casebook" : "desk"} gone={showScene && ready} />
         <div
           ref={lists}
           className={cn(
-            "flex h-full flex-col gap-4 overflow-y-auto p-4 pt-14",
-            (live || casebook) && "pointer-events-none opacity-0",
+            "pointer-events-none flex h-full flex-col gap-4 overflow-y-auto p-4 pt-14 opacity-0",
+            !live && !casebook && "focus-within:pointer-events-auto focus-within:opacity-100",
           )}
           onFocus={(event) => {
             setFocused(true);
@@ -432,7 +439,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           )}
         </div>
         {showScene && (
-          <div aria-hidden="true" className={cn("absolute inset-0", !ready && "invisible")}>
+          <div aria-hidden="true" className={cn("absolute inset-0 transition-opacity duration-300", !ready && "pointer-events-none opacity-0")}>
             <SceneBoundary onError={sceneFailed}>
               <Scene
                 desk={desk}

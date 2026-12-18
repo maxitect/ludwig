@@ -304,7 +304,7 @@ function Cards({
 type Face = { palette: Palette; texture: CanvasTexture };
 
 /**
- * The faces of the cards on show, drawn at 512 x 384 one after another (each card appears as its face is ready) and
+ * The faces of the cards on show, drawn at 512 x 384 all at once (each card appears as its face is ready) and
  * kept only while their board is up; a face of the old palette stays until its new one is drawn. A face that fails
  * to draw is thrown to the hero's error boundary.
  */
@@ -322,9 +322,9 @@ function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
     const keep = new Set(wantedKey.split(","));
     const wanted = sheets;
     let live = true;
-    (async () => {
-      for (const sheet of wanted) {
-        if (latest.current.get(sheet.id)?.palette === palette) continue;
+    Promise.all(
+      wanted.map(async (sheet) => {
+        if (latest.current.get(sheet.id)?.palette === palette) return;
         const texture = textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }));
         if (!live) {
           texture.dispose();
@@ -340,8 +340,8 @@ function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
           return map;
         });
         invalidate();
-      }
-    })().catch((error: Error) => {
+      }),
+    ).catch((error: Error) => {
       if (live) setFailure(error);
     });
     return () => {
@@ -498,6 +498,7 @@ function Scene({
   onReady,
   book,
   ready,
+  still,
 }: {
   desk: Desk;
   season: DeskSeason;
@@ -509,12 +510,13 @@ function Scene({
   onReady: () => void;
   book: boolean;
   ready: boolean;
+  still: boolean;
 }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const faces = useMemo(() => readFaces(), []);
   const invalidate = useThree((state) => state.invalidate);
   const group = desk.piles[board.group];
-  const cards = useMemo(() => (group ? boardCards(board) : [0]), [board, group]);
+  const cards = useMemo(() => (group ? boardCards(board) : still ? [] : [0]), [board, group, still]);
   const sheets = useMemo(() => (group ? cards.map((card) => group.sheets[card]) : []), [group, cards]);
   const pinned = usePinned(sheets, palette, faces);
   const heldSheet = group && board.held !== null ? group.sheets[board.held] : null;
@@ -522,13 +524,13 @@ function Scene({
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const cover = useTrailCover(desk.trail, palette, faces);
   const plate = usePlate(desk.name, palette, faces);
-  const chest = useChestArt(desk.drawers, desk.streak, palette, faces);
+  const chest = useChestArt(desk.drawers, still ? null : desk.streak, palette, faces);
   const label = useCoverLabel(palette, desk.name);
   const file = useRef<Group>(null);
   const items = useRef(new Map<string, Group>());
   const hand = useRef<Group>(null);
   const boardAnchors = useRef("");
-  const blank = useMemo(() => (group ? null : blankFace(palette, faces)), [group, palette, faces]);
+  const blank = useMemo(() => (group || still ? null : blankFace(palette, faces)), [group, still, palette, faces]);
   useEffect(() => () => blank?.dispose(), [blank]);
   const byCard = useMemo(() => {
     const map = new Map<number, CanvasTexture>();
@@ -630,10 +632,13 @@ export default function BoardCanvas({
   onFailed,
   book,
   ready,
+  still = false,
   ...handlers
 }: SceneHandlers & {
   /** Whether the hero shows the canvas yet: the book moves, and its pages are laid on it, only once it does. */
   ready: boolean;
+  /** The holding poster's render (`scripts/dev/make-scene-posters.mts`): no cards, blank sheet or streak. */
+  still?: boolean;
   /** Whether this scene holds the Casebook: the one in shape for the screen (T249, T250). */
   book: boolean;
   desk: Desk;
@@ -665,7 +670,7 @@ export default function BoardCanvas({
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS} clear={clear} holdZoom>
         <ShadowGate>
-          <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} />
+          <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
         </ShadowGate>
       </FrontalRig>
     </Canvas>

@@ -17,7 +17,7 @@ import { atChest } from "./board-model";
 import { caseKey, findKey } from "./drawer-list";
 import { castOffset, ease, HAND, heldPose, newPose } from "./hand";
 import { type DeskPlace, DRAWER_OF, type Drawer, type Drawers, type OpenDrawer, SHEET, type Sheet } from "./model";
-import { drawFolder, drawLabel, drawNote, drawSheet, type Faces, TITLE } from "./sheet-art";
+import { drawFolder, drawLabel, drawNote, drawPad, drawSheet, type Faces, TITLE } from "./sheet-art";
 
 const { card: C } = EASEL;
 
@@ -89,7 +89,7 @@ const NUMERALS = Object.fromEntries(Object.keys(DRAWER_OF).map((place, i) => [pl
  * note and the hidden puzzles' cards, each also at 1024 x 768 for the hand (there are few of them, and drawn here
  * none is rasterised in the frame it is taken). A drawing that fails is thrown to the hero's error boundary.
  */
-export function useChestArt(drawers: Drawer[], streak: number, palette: Palette, faces: Faces) {
+export function useChestArt(drawers: Drawer[], streak: number | null, palette: Palette, faces: Faces) {
   const [art, setArt] = useState<{ palette: Palette; textures: Map<string, CanvasTexture> } | null>(null);
   const [failure, setFailure] = useState<Error | null>(null);
   if (failure) throw failure;
@@ -100,20 +100,7 @@ export function useChestArt(drawers: Drawer[], streak: number, palette: Palette,
       for (const [place, numeral] of Object.entries(NUMERALS)) {
         made.set(`label:${place}`, textureOf(drawLabel(palette, faces, { width: 248, height: 88, lines: [{ text: numeral, size: 64, y: 48 }] })));
       }
-      made.set(
-        "pad",
-        textureOf(
-          drawLabel(palette, faces, {
-            width: 256,
-            height: 300,
-            band: { height: 64, text: "STREAK" },
-            lines: [
-              { text: String(streak), size: streak > 99 ? 110 : 150, y: 178 },
-              { text: streak === 1 ? "DAY" : "DAYS", size: 34, y: 268 },
-            ],
-          }),
-        ),
-      );
+      made.set("pad", textureOf(drawPad(palette, faces, streak)));
       let number = 0;
       for (const drawer of drawers) {
         if (drawer.locked) continue;

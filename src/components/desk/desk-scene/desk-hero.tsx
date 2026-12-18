@@ -26,6 +26,8 @@ import {
   trailWords,
 } from "./model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
+import { ScenePoster } from "./scene-poster";
+import { WALNUT_URL } from "@/config/wood";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<
@@ -33,6 +35,8 @@ type CanvasProps = React.ComponentProps<
 >;
 
 const loadScene = () => import("./desk-canvas");
+/** The scene's wood, fetched beside its chunk. */
+const IMAGES = [WALNUT_URL];
 
 const linkKey = (pile: number, sheet: number) => `${pile}:${sheet}`;
 
@@ -48,9 +52,11 @@ const WHEEL = { travel: 40, rest: 160 } as const;
 /**
  * The Desk's hero: the player's piles on a 3D desk. It renders a labelled list of real links per pile, which the
  * scene presents; the WebGL chunk loads only once the hero is displayed (from `sm`, with scripting and motion,
- * `scene:` in `globals.css`), after hydration. Until its first frame is drawn the lists show instead. If WebGL fails
- * the hero marks itself failed, with the reason (`webgl2`, `chunk`, `scene` or `context-lost`) in `data-desk-failed`,
- * and the page's shelves come back.
+ * `scene:` in `globals.css`), from hydration. Until its first frame is drawn the hero holds a still of the empty scene
+ * (`ScenePoster`) and the scene fades in over it; the lists stay out of sight (shown only while focus is in them), in
+ * the accessibility tree. If WebGL fails, or the scene has not drawn within `SCENE_LIMIT_MS`, the hero marks itself
+ * failed, with the reason (`webgl2`, `chunk`, `scene`, `context-lost` or `timeout`) in `data-desk-failed`, and the
+ * page's shelves come back.
  */
 export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const reduceMotion = useReduceMotion();
@@ -63,8 +69,8 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const links = useRef(new Map<string, HTMLElement>());
   const quietFocus = useRef(false);
   const swipe = useRef<number | null>(null);
-  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape);
   const [ready, setReady] = useState(false);
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape, { ready, images: IMAGES });
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
   const [anchors, setAnchors] = useState("");
@@ -254,11 +260,12 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           if (Math.abs(dx) > SWIPE_PX) sift(dx < 0 ? 1 : -1);
         }}
       >
+        <ScenePoster scene="desk" route={casebook ? "casebook" : "desk"} gone={showScene && ready} />
         <div
           ref={lists}
           className={cn(
-            "mx-auto grid h-full max-w-5xl content-center gap-4 px-4 pt-24 pb-4 sm:grid-cols-2 sm:px-8 lg:grid-cols-4",
-            (live || casebook) && "pointer-events-none opacity-0",
+            "pointer-events-none mx-auto grid h-full max-w-5xl content-center gap-4 px-4 pt-24 pb-4 opacity-0 sm:grid-cols-2 sm:px-8 lg:grid-cols-4",
+            !live && !casebook && "focus-within:pointer-events-auto focus-within:opacity-100",
           )}
           onFocus={() => setFocused(true)}
           onBlur={(event) => {
@@ -385,7 +392,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
         {showScene && (
           <div
             aria-hidden="true"
-            className={cn("absolute inset-0", !ready && "invisible")}
+            className={cn("absolute inset-0 transition-opacity duration-300", !ready && "pointer-events-none opacity-0")}
           >
             <SceneBoundary onError={sceneFailed}>
               <Scene

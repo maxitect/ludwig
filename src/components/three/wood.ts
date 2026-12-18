@@ -15,13 +15,14 @@ import {
   TextureLoader,
   Vector3,
 } from "three";
+import { WALNUT_URL } from "@/config/wood";
 
 /**
  * CC0 colour maps from ambientCG, resized to 1024 along the grain by 2048 across it (the grain is the image's x axis)
  * and recompressed (mozjpeg, quality 78). Sources and licence: `docs/research/three-js-set-pieces.md`, "Desk and drawing board (T217)".
  */
 export const SPECIES = {
-  walnut: { url: "/textures/wood/walnut.jpg", source: "ambientCG Wood026" },
+  walnut: { url: WALNUT_URL, source: "ambientCG Wood026" },
 } as const;
 
 export type Species = keyof typeof SPECIES;

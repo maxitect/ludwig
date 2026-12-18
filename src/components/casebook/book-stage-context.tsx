@@ -112,10 +112,12 @@ const pageOfHash = (keys: string[]) => Math.max(0, keys.indexOf(window.location.
 
 /**
  * The state the Desk's scene and the Casebook's printed pages share: one provider in the stage's layout, read by the
- * canvas (through r3f's context bridge) and by the pages laid over it.
+ * canvas (through r3f's context bridge) and by the pages laid over it. `route` fixes the route instead of the pathname's
+ * (the holding posters' render, `/dev/scene-poster`).
  */
-export function BookStageProvider({ children }: { children: ReactNode }) {
-  const route = useStageRoute();
+export function BookStageProvider({ children, route: fixed }: { children: ReactNode; route?: Route }) {
+  const live = useStageRoute();
+  const route = fixed ?? live;
   const router = useRouter();
   const [keys, setKeys] = useState<string[]>([]);
   const pagesRef = useRef<(HTMLElement | null)[]>([]);

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ViewSwitch } from "@/components/desk/view-switch";
 import type { DeskSeason } from "@/config/season";
 import { cn } from "@/utils/cn";
 import { useDeskShape } from "@/utils/use-desk-shape";
@@ -448,7 +447,6 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
         )}
         {live && !held && (
           <div className="absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex gap-2">
-            <ViewSwitch to="flat" />
             {drawers.view === "desk" ? (
               <Button variant="secondary" size="sm" className={controlClass} onClick={() => look("drawers")}>
                 Look at the drawers

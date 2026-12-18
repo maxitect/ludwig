@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readDictionaryFile } from "../word-ladder/dictionary";
 import { otherReadingWarnings, verifyPictogramCipher } from "./verify";
 
 const plaintext = "paper boats cannot cross the river twice";
@@ -55,17 +56,18 @@ describe("verifyPictogramCipher", () => {
 describe("otherReadingWarnings", () => {
   const chalk = "every letter was burned except the last";
   const chalkGiven = ["e", "t", "a", "r", "b", "u", "x"];
+  const dictionary = new Set(readDictionaryFile());
 
   it("names burned and buried for Chalk Marks as first written", () => {
-    const warnings = otherReadingWarnings({ plaintext: chalk, given: chalkGiven });
+    const warnings = otherReadingWarnings({ plaintext: chalk, given: chalkGiven }, dictionary);
     expect(warnings.join("; ")).toMatch(/"burned" also reads as: .*buried/);
   });
 
   it("no longer warns about burned once n is given", () => {
-    const warnings = otherReadingWarnings({
-      plaintext: chalk,
-      given: [...chalkGiven, "n"],
-    });
+    const warnings = otherReadingWarnings(
+      { plaintext: chalk, given: [...chalkGiven, "n"] },
+      dictionary,
+    );
     expect(warnings.join("; ")).not.toContain('"burned"');
   });
 

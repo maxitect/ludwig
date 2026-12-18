@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { lettersOf } from "../_shared/cipher-key/cipher-key";
 import type { Content } from "./schema";
 
@@ -9,33 +7,6 @@ const MIN_READABLE_WORD = 3;
 const MAX_UNKNOWN_IN_WORD = 2;
 const MIN_DICTIONARY_WORD = 3;
 const MAX_DICTIONARY_WORD = 9;
-
-let dictionary: Set<string> | undefined;
-
-function loadDictionary() {
-  dictionary ??= new Set(
-    readFileSync(path.join(process.cwd(), "content/words.txt"), "utf8")
-      .split("\n")
-      .filter(Boolean),
-  );
-  return dictionary;
-}
-
-const byLength = new WeakMap<Set<string>, Map<number, string[]>>();
-
-function wordsOfLength(dict: Set<string>, length: number) {
-  let groups = byLength.get(dict);
-  if (!groups) {
-    groups = new Map();
-    for (const word of dict) {
-      const group = groups.get(word.length);
-      if (group) group.push(word);
-      else groups.set(word.length, [word]);
-    }
-    byLength.set(dict, groups);
-  }
-  return groups.get(length) ?? [];
-}
 
 /**
  * Dictionary words other than `word` that the same glyph pattern also fits. Given letters stay in
@@ -59,8 +30,8 @@ function otherReadings(
   const used = new Set([...elsewhere, ...word]);
   const taken = new Set([...used].filter((letter) => !free.has(letter)));
   const readings: string[] = [];
-  for (const candidate of wordsOfLength(dict, word.length)) {
-    if (candidate === word) continue;
+  for (const candidate of dict) {
+    if (candidate.length !== word.length || candidate === word) continue;
     const assigned = new Map<string, string>();
     const letters = new Set<string>();
     const fits = [...word].every((glyph, i) => {
@@ -109,9 +80,9 @@ function inferable(words: string[], given: Iterable<string>) {
 }
 
 /**
- * The message is long enough and varied enough, the given glyphs are real and used, every other
- * glyph in the message can be inferred from the given ones by reading words. The glyph-to-letter
- * mapping is global, so the plaintext fixes every glyph and the only answer is the message itself.
+ * The message is long enough and varied enough, the given glyphs are real and used, and every other
+ * glyph in the message can be inferred from the given ones by reading words. The glyph-to-letter mapping is global, so
+ * the plaintext fixes every glyph and the only answer is the message itself.
  */
 export function verifyPictogramCipher({ plaintext, given }: Content) {
   const letters = lettersOf(plaintext);
@@ -153,7 +124,7 @@ export function verifyPictogramCipher({ plaintext, given }: Content) {
  */
 export function otherReadingWarnings(
   { plaintext, given }: Content,
-  dict: Set<string> = loadDictionary(),
+  dict: Set<string>,
 ) {
   const words = plaintext.split(" ");
   const warnings: string[] = [];

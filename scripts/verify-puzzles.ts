@@ -14,6 +14,7 @@ import { type PuzzleRegistry, registry as appRegistry } from "../src/puzzles/reg
 import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
 import { contentSchema as pictogramContent } from "../src/puzzles/pictogram-cipher/schema";
 import { otherReadingWarnings } from "../src/puzzles/pictogram-cipher/verify";
+import { readDictionaryFile } from "../src/puzzles/word-ladder/dictionary";
 import { reportWordAudit } from "./audit-words";
 import { dailyTypes } from "../src/config/daily-types";
 import { types as lookupTypes } from "../content/lookups";
@@ -350,10 +351,11 @@ async function main() {
       `puzzles:verify: ${anagrams.unchecked.length} anagram answers are longer than any word of words.txt, so no second spelling can be ruled out for them: ${anagrams.unchecked.join(", ")}`,
     );
   }
+  const dictionary = new Set(readDictionaryFile(path.join(contentDir, "words.txt")));
   const readingWarnings = files
     .filter(({ typeKey }) => typeKey === "pictogram-cipher")
     .flatMap(({ slug, content }) =>
-      otherReadingWarnings(pictogramContent.parse(content)).map(
+      otherReadingWarnings(pictogramContent.parse(content), dictionary).map(
         (warning) => `  pictogram-cipher/${slug}: ${warning}`,
       ),
     );

@@ -122,8 +122,7 @@ function CardHolder({ drawer, open }: { drawer: Drawer; open: boolean }) {
   );
 }
 
-function DrawerFront({ drawer, open, tried, rattle, grain }: { drawer: Drawer; open: boolean; tried: boolean; rattle: number; grain: string }) {
-  const index = Object.keys(CELL).indexOf(drawer.place);
+function DrawerFront({ drawer, open, tried, rattle, grain, index }: { drawer: Drawer; open: boolean; tried: boolean; rattle: number; grain: string; index: number }) {
   return (
     <span aria-hidden="true" className="absolute inset-0">
       <span className={cn("absolute inset-0 bg-ink", !open && "invisible")}>
@@ -340,7 +339,7 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
         {[2, 4].map((col) => (
           <div key={col} aria-hidden="true" className={cn("relative row-start-6 h-2.5 border-x-2 border-b-2 border-ink bg-ink-soft", col === 2 ? "col-start-2" : "col-start-4")} />
         ))}
-        <div aria-hidden="true" className="relative col-span-5 col-start-1 row-start-7 h-14 border-b-2 border-ink sm:h-20">
+        <div aria-hidden="true" className="relative col-span-5 col-start-1 row-start-7 h-14 border-b-2 border-border sm:h-20">
           <span className="absolute inset-x-[10%] bottom-0 h-3 bg-[repeating-linear-gradient(135deg,var(--cast)_0_2px,transparent_2px_6px)]" />
           {["left-[22%]", "right-[22%]"].map((place) => (
             <span key={place} className={cn("absolute top-0 bottom-0 w-4 sm:w-6", place)}>
@@ -349,7 +348,7 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
             </span>
           ))}
         </div>
-        {drawers.map((drawer) => {
+        {drawers.map((drawer, index) => {
           const isOpen = open?.place === drawer.place;
           const pad = drawer.place === "under-pad";
           const id = `desk-place-${drawer.place}`;
@@ -371,12 +370,12 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
             >
               <span className="sr-only">
                 {PLACE_NAMES[drawer.place]}
-                {drawer.locked ? ", locked" : isOpen ? ", open" : ""}
+                {drawer.locked && ", locked"}
               </span>
               {pad ? (
                 <Pad drawer={drawer} open={isOpen} grain={grain} />
               ) : (
-                <DrawerFront drawer={drawer} open={isOpen} tried={tried?.place === drawer.place} rattle={state.rattle} grain={grain} />
+                <DrawerFront drawer={drawer} open={isOpen} tried={tried?.place === drawer.place} rattle={state.rattle} grain={grain} index={index} />
               )}
             </button>
           );

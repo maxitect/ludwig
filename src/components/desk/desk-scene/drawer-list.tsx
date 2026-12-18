@@ -18,11 +18,10 @@ import {
   PLACE_NAMES,
 } from "./model";
 
-export const listLinkClass =
-  "block truncate py-0.5 text-left text-sm underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
-
 export const focusRingClass =
   "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+export const listLinkClass = `block truncate py-0.5 text-left text-sm underline-offset-4 hover:underline ${focusRingClass}`;
 
 export const drawerKey = (place: DeskPlace) => `drawer:${place}`;
 export const caseKey = (slug: string) => `case:${slug}`;

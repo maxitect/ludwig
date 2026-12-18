@@ -13,7 +13,7 @@ const RAW_TOKENS = [
 
 type RawToken = (typeof RAW_TOKENS)[number]["name"];
 
-/** Intentional uses of raw tokens, by file. Grids, paper sheets' inner marks and a chess glyph's tile stay paper-coloured in Ink by decision. */
+/** Intentional uses of raw tokens, by file. Grids, paper sheets' inner marks, a chess glyph's tile and the plain Desk's drawn desk stay paper-coloured in Ink by decision. */
 const ALLOWED: Record<string, readonly RawToken[]> = {
   "src/puzzles/_shared/cell-grid/cell-grid.tsx": ["bg-paper", "text-ink"],
   "src/puzzles/_shared/highlight-path/highlight-path-grid.tsx": [

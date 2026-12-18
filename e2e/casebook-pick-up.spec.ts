@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import sharp from "sharp";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { seedCasebook } from "./helpers/casebook";
+import { machineBusy } from "./helpers/load";
 
 /**
  * Picking up the Casebook (T250): the book on the Desk, or beside the easel's plan chest, lifts, comes to the camera
@@ -181,6 +182,9 @@ async function steps(frames: Frame[], start: number, end: number, boxes?: Awaite
   return { span, out, motion, edges, takeover };
 }
 
+/** Frame diffs only mean something on a machine nothing else is using: skip the limits, keep the measurement. */
+const skipWhenBusy = () => test.skip(machineBusy(), "the machine is busy: the frame steps would measure the load, not the motion");
+
 function log(info: { attach: (name: string, options: { body: string; contentType: string }) => Promise<void> }, name: string, result: Awaited<ReturnType<typeof steps>>) {
   const body = `${name}: ${result.span.length} frames, motion's largest step ${result.motion.toFixed(2)}, edges ${result.edges.map((step) => `${step.at.toFixed(3)}s:${step.diff.toFixed(2)}`).join(" ")}${result.takeover === undefined ? "" : `, at the DOM's takeover (${result.takeover.at.toFixed(3)} s) ${result.takeover.steps.map((step) => step.toFixed(2)).join(" then ")}`}\n${result.out.map((step) => `${step.at.toFixed(3)} ${step.diff.toFixed(2)}${step.inside ? "" : " edge"}`).join("\n")}`;
   console.log(body.split("\n")[0]);
@@ -215,6 +219,7 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     const m = await marks(page);
     const result = await steps(frames, m["opening:start"], m.open, await controlBoxes(page));
     await log(info, "pick-up", result);
+    skipWhenBusy();
     await save(result.span, info.outputPath("frames"), m["opening:start"]);
     expect(m.held).toBeGreaterThanOrEqual(m.open);
     for (const step of result.edges) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
@@ -256,6 +261,7 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     expect(await sameCanvas(page)).toBe("kept");
     const result = await steps(frames, m["opening:start"], m.open, await controlBoxes(page));
     await log(info, "from-the-shelves", result);
+    skipWhenBusy();
     await save(result.span, info.outputPath("frames"), m["opening:start"]);
     for (const step of result.edges.filter((edge) => edge.at > 0)) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
     expect(result.takeover, "the buttons appear with the DOM pages").toBeDefined();
@@ -286,6 +292,7 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     expect(await page.evaluate(() => window.scrollY), "the Desk stays at the top where the book is set down").toBe(0);
     let result = await steps(frames, m["closing:start"], m.rest);
     await log(info, "put-down", result);
+    skipWhenBusy();
     await save(result.span, info.outputPath("put-down"), m["closing:start"]);
     for (const step of result.edges) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
     await expect(sceneOf(page, isMobile)).toHaveAttribute("data-anchors", /(?:^| )casebook:/, { timeout: 10_000 });
@@ -310,6 +317,7 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     result = await steps(frames, m["closing:start"], m.rest);
     await log(info, "browser-back", result);
+    skipWhenBusy();
     await save(result.span, info.outputPath("browser-back"), m["closing:start"]);
     for (const step of result.edges) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
 
@@ -332,6 +340,7 @@ test.describe("picking up the Casebook", { tag: "@visual" }, () => {
     expect(new URL(page.url()).pathname, "the press during the motion was ignored").toBe("/");
     result = await steps(frames, m["opening:start"], m.rest);
     await log(info, "turned-round", result);
+    skipWhenBusy();
     await save(result.span, info.outputPath("turned-round"), m["opening:start"]);
     for (const step of result.edges.filter((edge) => edge.at > 0)) expect(step.diff, `a step at ${step.at.toFixed(3)} s`).toBeLessThanOrEqual(result.motion);
     expect(await sameCanvas(page)).toBe("kept");

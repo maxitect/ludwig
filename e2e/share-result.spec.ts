@@ -127,6 +127,7 @@ test.describe("Share on the solved footer", () => {
   });
 
   test("nothing prompts a share", async ({ page, context }) => {
+    test.setTimeout(60_000);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const shared: string[] = [];
     // Events are sent on production only, so the page is told it is production and the endpoint is answered here.

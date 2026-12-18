@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useReducer } from "react";
 import {
   Dialog,
   DialogContent,
@@ -16,13 +15,13 @@ import {
   type DeskPlace,
   type Drawer,
   type Drawers,
-  drawersReducer,
-  initialDrawers,
   PLACE_NAMES,
 } from "./model";
 
-export const listLinkClass =
-  "block truncate py-0.5 text-left text-sm underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+export const focusRingClass =
+  "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+export const listLinkClass = `block truncate py-0.5 text-left text-sm underline-offset-4 hover:underline ${focusRingClass}`;
 
 export const drawerKey = (place: DeskPlace) => `drawer:${place}`;
 export const caseKey = (slug: string) => `case:${slug}`;
@@ -161,23 +160,6 @@ export function CaseFileDialog({ caseFile, onClose }: { caseFile: CaseFile | nul
         </DialogContent>
       )}
     </Dialog>
-  );
-}
-
-/** The drawers where the 3D desk does not show (under `sm`, reduced motion, no WebGL): the same list on the shelves. */
-export function DrawerShelfList({ drawers }: { drawers: Drawer[] }) {
-  const [state, dispatch] = useReducer(drawersReducer, initialDrawers);
-  return (
-    <>
-      <DrawerList
-        drawers={drawers}
-        state={state}
-        onPress={(place, locked) => dispatch({ type: "press", place, locked })}
-        onRead={(slug) => dispatch({ type: "read", slug })}
-        className="grid gap-x-8 sm:grid-cols-2"
-      />
-      <CaseFileDialog caseFile={caseFileOf(drawers, state.reading)} onClose={() => dispatch({ type: "back" })} />
-    </>
   );
 }
 

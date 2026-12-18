@@ -659,8 +659,8 @@ function SolveBoard({
               chessNotation={chessNotation}
               trail={trail}
               leadIn={leadIn}
-              rungProblems={rungProblems}
-              wrongParts={wrongParts}
+              rungProblems={printing ? undefined : rungProblems}
+              wrongParts={printing ? undefined : wrongParts}
               notice={stage ? notice : undefined}
               checkCell={solved ? undefined : checkCell}
               revealCell={solved ? undefined : revealCellValue}

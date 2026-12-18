@@ -31,6 +31,9 @@ export const QUICK_PLAY_KINDS = [
   },
 ] as const;
 
+/** How long a pick may take before the page stops waiting and offers a retry. */
+export const PICK_TIMEOUT_MS = 8000;
+
 /** An unfinished puzzle untouched for longer than this is treated as abandoned. */
 export const RESUME_WINDOW_DAYS = 7;
 
@@ -85,4 +88,14 @@ export function anotherPuzzleLink(
     href: `/play/${typeKey}`,
     label: `Another ${typeKey.replaceAll("-", " ")} puzzle`,
   };
+}
+
+/** The Collection page nearest a kind: its own type's page when it has one, else the whole Collection. */
+export function kindCollectionHref(kind: string | undefined): string {
+  if (kind === undefined) return "/puzzles";
+  const named = QUICK_PLAY_KINDS.find(({ key }) => key === kind);
+  if (!named) return `/puzzles/${kind}`;
+  const typeKeys: readonly string[] = named.typeKeys;
+  if (typeKeys.includes(kind)) return `/puzzles/${kind}`;
+  return typeKeys.length === 1 ? `/puzzles/${typeKeys[0]}` : "/puzzles";
 }

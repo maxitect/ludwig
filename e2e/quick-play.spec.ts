@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { crosswordBySlug, sudokuPuzzle } from "./helpers/content";
+import { solveOpenGearsPuzzle } from "./helpers/gears";
 import { databaseAvailable, publishedPuzzles, puzzleIdFor } from "./helpers/db";
 import {
   checkSolved,
@@ -154,4 +155,73 @@ test("a finished kind says so, and one of its links picks from another kind", as
   await expect(page.getByText(/solved every word ladder/i)).toBeVisible();
   await page.getByRole("link", { name: "Sudoku" }).click();
   await page.waitForURL(/\/puzzles\/sudoku\//);
+});
+
+const pickedSlug = (page: Page, previous: string) =>
+  expect
+    .poll(
+      () => {
+        const slug = SOLVE_URL.test(page.url()) ? slugOf(page) : null;
+        return slug !== null && slug !== previous ? slug : null;
+      },
+      { timeout: 20_000 },
+    )
+    .not.toBeNull()
+    .then(() => slugOf(page));
+
+test("reaching play by client navigation three times picks each time", async ({ page }) => {
+  let slug = await play(page, "gears");
+  await page.waitForLoadState("networkidle");
+  for (let visit = 0; visit < 2; visit++) {
+    await page.evaluate(() =>
+      (
+        window as unknown as { next: { router: { push(href: string): void } } }
+      ).next.router.push("/play/gears"),
+    );
+    slug = await pickedSlug(page, slug);
+  }
+});
+
+for (const signedIn of [false, true]) {
+  test(`the solved footer's Another link picks again three times running, signed ${signedIn ? "in" : "out"}`, async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    if (signedIn) await signUp(page, uniqueEmail("quick-play-again"));
+    let slug = await play(page, "gears");
+    const seen = new Set<string>();
+    for (let round = 0; round < 3; round++) {
+      seen.add(slug);
+      await page.waitForLoadState("networkidle");
+      await solveOpenGearsPuzzle(page);
+      await page
+        .getByTestId("solved-footer")
+        .filter({ visible: true })
+        .getByRole("link", { name: /^Another gear/ })
+        .click();
+      slug = await pickedSlug(page, slug);
+    }
+    expect(seen.size).toBe(3);
+  });
+}
+
+test("a pick that never returns shows Try again and a link, and Try again picks", async ({ page }) => {
+  let release: (() => void) | undefined;
+  let picks = 0;
+  await page.route("**/play/gears", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    picks += 1;
+    if (picks > 1) return route.continue();
+    await new Promise<void>((resolve) => (release = resolve));
+    await route.continue().catch(() => {});
+  });
+  await page.goto("/play/gears");
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByRole("link", { name: "Browse gears puzzles" })).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.waitForURL(SOLVE_URL);
+  expect(picks).toBe(2);
+  release?.();
 });

@@ -17,7 +17,7 @@ skills: []
 
 T273 makes one puzzle print. A solver who wants paper wants several at once. This ticket adds one public page: the week's printable puzzles as a single print job.
 
-Read `docs/tickets/T273-print-a-puzzle.md` and its report, `src/lib/data/weekly.ts`, `src/app/(app)/this-week/page.tsx`, `src/app/sitemap.ts` and `src/config/go-tags.ts` first.
+Read `docs/tickets/done/T273-print-a-puzzle.md` and its report, `src/lib/data/weekly.ts`, `src/app/(app)/this-week/page.tsx`, `src/app/sitemap.ts` and `src/config/go-tags.ts` first.
 
 ## Scope
 

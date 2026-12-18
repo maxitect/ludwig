@@ -26,10 +26,10 @@ describe("puzzleSnippet", () => {
   });
 
   it("reads for a daily puzzle, and its first sentence stands alone", () => {
-    const { title, description } = puzzleSnippet("Daily Sudoku, 18 December", "Sudoku", "Fill the grid.");
-    expect(title).toBe("Daily Sudoku, 18 December: play a Sudoku puzzle online");
+    const { title, description } = puzzleSnippet("Daily 2026-12-18", "Chess Problem", "Find the mate.");
+    expect(title).toBe("Daily 2026-12-18: play a Chess Problem puzzle online");
     const lead = firstSentence(description);
-    expect(lead).toBe("Play Daily Sudoku, 18 December, a Sudoku puzzle, free online.");
+    expect(lead).toBe("Play Daily 2026-12-18, a Chess Problem puzzle, free online.");
     expect(lead).toMatch(/^Play .*puzzle.*online\.$/);
   });
 });

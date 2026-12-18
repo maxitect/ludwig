@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle } from "./helpers/content";
 import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
 
@@ -25,7 +26,7 @@ async function stubShare(page: Page, reject: boolean) {
 const shareCalls = (page: Page) =>
   page.evaluate(() => (window as unknown as { shareCalls: ShareData[] }).shareCalls);
 
-async function solveSignedOut(page: Page) {
+async function solveAnagram(page: Page) {
   const anagram = await anagramPuzzle();
   await openPuzzle(page, anagram);
   await typeAnagram(page, anagram.letters);
@@ -63,7 +64,7 @@ test.describe("Share on the solved footer", () => {
     const sheet = info.project.name === "mobile";
     if (sheet) await stubShare(page, false);
     else await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    const anagram = await solveSignedOut(page);
+    const anagram = await solveAnagram(page);
     const slip = (await page.getByTestId("share-slip").innerText()).trim();
     await shareButton(page).click();
     const link = `/go/share-solve?to=${encodeURIComponent(`/puzzles/anagram/${anagram.slug}`)}`;
@@ -90,27 +91,62 @@ test.describe("Share on the solved footer", () => {
     page,
   }, info) => {
     const sheet = info.project.name === "mobile";
+    await signUp(page, uniqueEmail("share-label"));
+    const anagram = await solveAnagram(page);
     if (sheet) await stubShare(page, false);
-    await solveSignedOut(page);
+    await page.addInitScript(() => {
+      const boxes: string[] = [];
+      Object.assign(window, { footerBoxes: boxes });
+      const watch = new MutationObserver(() => {
+        const footer = document.querySelector("[data-testid=solved-footer]");
+        const button = footer?.querySelector("button");
+        if (!footer || !button) return;
+        watch.disconnect();
+        const record = () => {
+          const parts = [footer, button].map((element) => {
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return `${x},${y},${width},${height}`;
+          });
+          // A streamed boundary arrives hidden, then is swapped in: only boxes on screen count.
+          if (footer.getBoundingClientRect().width > 0) boxes.push(parts.join(" "));
+        };
+        const resize = new ResizeObserver(record);
+        resize.observe(footer);
+        resize.observe(button);
+      });
+      watch.observe(document, { childList: true, subtree: true });
+    });
+    // Reopened signed in, the solved footer comes with the page, so the label settles after it is on screen.
+    await page.goto(`/puzzles/anagram/${anagram.slug}`);
     await expect(shareButton(page)).toHaveAccessibleName(sheet ? "Share result" : "Copy result");
-    const footer = page.getByTestId("solved-footer");
-    const before = await footer.boundingBox();
+    await expect(shareButton(page)).toBeEnabled();
     await page.waitForTimeout(500);
-    expect(await footer.boundingBox()).toEqual(before);
+    const boxes = await page.evaluate(() => (window as unknown as { footerBoxes: string[] }).footerBoxes);
+    expect(boxes.length).toBeGreaterThan(0);
+    expect(new Set(boxes).size).toBe(1);
   });
 
-  test("nothing prompts a share", async ({ page }) => {
-    const events: string[] = [];
-    page.on("request", (request) => {
-      if (request.url().includes("/api/events") && request.postData()?.includes("shared")) {
-        events.push(request.url());
-      }
+  test("nothing prompts a share", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const shared: string[] = [];
+    // Events are sent on production only, so the page is told it is production and the endpoint is answered here.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "sendBeacon", { configurable: true, value: () => false });
+      document.addEventListener("DOMContentLoaded", () => {
+        document.documentElement.dataset.analytics = "on";
+      });
     });
-    await solveSignedOut(page);
-    await page.waitForTimeout(3000);
+    await page.route("**/api/events", async (route) => {
+      if (route.request().postData()?.includes('"shared"')) shared.push(route.request().url());
+      await route.fulfill({ status: 204 });
+    });
+    await solveAnagram(page);
+    await page.waitForTimeout(10_000);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByTestId("solved-footer").getByRole("status")).toHaveText("");
-    expect(events).toEqual([]);
+    expect(shared).toEqual([]);
+    await shareButton(page).click();
+    await expect.poll(() => shared.length).toBe(1);
   });
 
   test("a cancelled share sheet shows no error", async ({ page }) => {
@@ -120,7 +156,7 @@ test.describe("Share on the solved footer", () => {
     });
     page.on("pageerror", (error) => errors.push(error.message));
     await stubShare(page, true);
-    await solveSignedOut(page);
+    await solveAnagram(page);
     await shareButton(page).click();
     await expect.poll(async () => (await shareCalls(page)).length).toBe(1);
     await page.waitForTimeout(300);

@@ -76,7 +76,10 @@ export async function Play({ range }: { range: AdminRange }) {
   );
 }
 
-function TypeBars({ rows }: { rows: Awaited<ReturnType<typeof getAdminTypes>> }) {
+function TypeBars({ rows: all }: { rows: Awaited<ReturnType<typeof getAdminTypes>> }) {
+  const rows = all.filter(
+    (row) => row.signedInStarts + row.signedOutStarts + row.signedInSolves + row.signedOutSolves > 0,
+  );
   return (
     <BarList
       id="chart-admin-types"

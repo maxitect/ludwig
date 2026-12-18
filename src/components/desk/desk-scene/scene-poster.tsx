@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import STILL from "@/config/book-still.json";
 import { BOOK_REFERENCE, POSTER } from "@/config/scene-poster";
 import { cn } from "@/utils/cn";
@@ -57,25 +57,43 @@ function easelBook(width: number, height: number, clear: number): { still: "ease
 }
 
 /** The open book in hand over the Casebook's still, where the scene's first frame will draw it. */
-function BookStill({ scene, clear }: { scene: "desk" | "easel"; clear: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+function BookStill({ scene, easel }: { scene: "desk" | "easel"; easel: ReturnType<typeof easelBook> | null }) {
+  const place = scene === "desk" ? deskBook() : easel?.place;
+  if (!place) return null;
+  return <div className={cn("absolute bg-size-[100%_100%] bg-no-repeat", BOOK_IMAGE[easel?.still ?? scene])} style={place} />;
+}
+
+/** Which of the easel's book stills has been fetched and decoded, in the theme shown, so it lands with the easel's. */
+function useDecoded(still: "easel" | "phone" | null) {
+  const [decoded, setDecoded] = useState<string | null>(null);
   useEffect(() => {
-    const node = ref.current?.parentElement;
-    if (scene !== "easel" || !node) return;
-    const observer = new ResizeObserver(() => setSize({ width: node.clientWidth, height: node.clientHeight }));
+    if (!still) return;
+    let live = true;
+    const theme = document.documentElement.getAttribute("data-theme") === "ink" ? "ink" : "paper";
+    const image = new Image();
+    image.src = `/desk/book-${still}-${theme}.webp`;
+    const done = () => live && setDecoded(still);
+    image.decode().then(done, done);
+    return () => {
+      live = false;
+    };
+  }, [still]);
+  return decoded;
+}
+
+/** The hero's size, measured before paint, where `measure` asks for it (the easel's book still is placed from it). */
+function useSize(ref: RefObject<HTMLElement | null>, measure: boolean) {
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!measure || !node) return;
+    const read = () => setSize({ width: node.clientWidth, height: node.clientHeight });
+    read();
+    const observer = new ResizeObserver(read);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [scene]);
-  const easel = scene === "easel" && size ? easelBook(size.width, size.height, clear) : null;
-  const place = scene === "desk" ? deskBook() : easel?.place;
-  return (
-    <div
-      ref={ref}
-      className={cn("absolute bg-size-[100%_100%] bg-no-repeat", BOOK_IMAGE[easel?.still ?? scene], !place && "hidden")}
-      style={place}
-    />
-  );
+  }, [ref, measure]);
+  return size;
 }
 
 /** The easel's poster fills the hero's framed height (above the control band); its own band runs on below. */
@@ -85,7 +103,8 @@ const EASEL_SIZE = `auto calc((100% - 4rem - env(safe-area-inset-bottom)) * ${PO
  * What a hero holds while its scene loads (T284): a still of the empty scene (the desk or the easel, with the Casebook
  * at rest, or on `/casebook` open in hand, a still of its own over the scene's), framed as the scene frames it, so the
  * scene's first frame lands on it in place and fades in over it. Hidden once the scene has faded in. `clear` is the
- * easel's control band, in px.
+ * easel's control band, in px. The easel's Casebook still shows only once its book is placed (from hydration) and its
+ * image decoded, so the book never lands on a still already shown.
  */
 export function ScenePoster({
   scene,
@@ -98,18 +117,26 @@ export function ScenePoster({
   gone: boolean;
   clear?: number;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const placed = scene === "easel" && route === "casebook";
+  const size = useSize(ref, placed);
+  const easel = placed && size ? easelBook(size.width, size.height, clear) : null;
+  const decoded = useDecoded(easel?.still ?? null);
+  const waiting = placed && (!easel || decoded !== easel.still);
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       data-scene-poster={scene}
       className={cn(
         "absolute inset-0 overflow-hidden bg-top bg-no-repeat transition-[visibility] [container-type:size]",
         IMAGE[scene][route],
-        gone && "invisible delay-300",
+        (waiting || gone) && "invisible",
+        gone && "delay-300",
       )}
       style={{ backgroundSize: scene === "desk" ? "auto 100%" : EASEL_SIZE }}
     >
-      {route === "casebook" && <BookStill scene={scene} clear={clear} />}
+      {route === "casebook" && <BookStill scene={scene} easel={easel} />}
     </div>
   );
 }

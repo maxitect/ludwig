@@ -99,6 +99,7 @@ export function useWidth(ref: React.RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
+    setWidth(node.clientWidth);
     const observer = new ResizeObserver(() => setWidth(node.clientWidth));
     observer.observe(node);
     return () => observer.disconnect();
@@ -106,7 +107,7 @@ export function useWidth(ref: React.RefObject<HTMLElement | null>) {
   return width;
 }
 
-export type TipState ={ text: string; x: number; y: number } | null;
+export type TipState = { text: string; x: number; y: number } | null;
 
 /** A tooltip shown on hover and on focus, positioned from the mark's own box inside the chart frame. */
 export function useTip<T extends HTMLElement = HTMLDivElement>() {

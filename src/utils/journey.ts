@@ -1,7 +1,9 @@
 import {
   DIRECT_LABEL,
+  JOURNEY_HOST_MAX_LENGTH,
   JOURNEY_MAX_AGE_MINUTES,
   JOURNEY_MAX_STEPS,
+  JOURNEY_PATH_MAX_LENGTH,
   JOURNEY_ROUTES,
   SEARCH_HOSTS,
   SEARCH_LABEL,
@@ -14,9 +16,9 @@ const routeMatchers = JOURNEY_ROUTES.map(
     new RegExp(`^${route.replace(/\[[^/\]]+\]/g, SEGMENT).replace(/\//g, "\\/")}$`),
 );
 
-/** Whether a pathname is on the allow-list of routes whose visits are recorded. Used by the client and again by the route handler. */
+/** Whether a pathname is on the allow-list of routes whose visits are recorded, and short enough to store. Used by the client and again by the route handler. */
 export const isRecordablePath = (path: string) =>
-  routeMatchers.some((matcher) => matcher.test(path));
+  path.length <= JOURNEY_PATH_MAX_LENGTH && routeMatchers.some((matcher) => matcher.test(path));
 
 const GAP_MS = VISIT_GAP_MINUTES * 60_000;
 
@@ -63,11 +65,13 @@ export function takeBatch(state: JourneyState): { batch: JourneyBatch | null; st
   return { batch, state: { ...state, entry: null, steps: [] } };
 }
 
-/** The hostname of a referrer URL, or undefined for none, an unreadable one, or the site itself. */
+/** The hostname of a referrer URL, or undefined for none, an unreadable or overlong one, or the site itself. */
 export function referrerHostOf(referrer: string, ownHost: string) {
   try {
     const host = new URL(referrer).hostname.toLowerCase();
-    return host && host !== ownHost.toLowerCase() ? host : undefined;
+    return host && host.length <= JOURNEY_HOST_MAX_LENGTH && host !== ownHost.toLowerCase()
+      ? host
+      : undefined;
   } catch {
     return undefined;
   }

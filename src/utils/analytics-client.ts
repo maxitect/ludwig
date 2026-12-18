@@ -1,6 +1,7 @@
 import {
   CONSENT_PATH,
   EVENTS_PATH,
+  JOURNEY_MAX_STEPS,
   JOURNEY_STORAGE_KEY,
   NOTICE_VERSION,
   UTM_MAX_LENGTH,
@@ -131,7 +132,8 @@ export function flushJourney() {
 /** Notes a page the visitor reached. Held in memory until they accept, and not at all once they reject. Does nothing off production. */
 export function trackPage(path: string, now = Date.now()) {
   if (!analyticsOn() || !isRecordablePath(path) || readConsent() === "rejected") return;
-  if (startsVisit(loadJourney(), now)) flushJourney();
+  const current = loadJourney();
+  if (startsVisit(current, now) || current.steps.length === JOURNEY_MAX_STEPS) flushJourney();
   const referrer =
     documentStarted || !document.referrer
       ? undefined

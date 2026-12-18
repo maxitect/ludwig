@@ -88,15 +88,18 @@ export async function recordJourney(
   client: Client = db,
 ) {
   if (rows.length === 0) return true;
-  const [visitor] = await client
-    .select({ id: visitors.id })
-    .from(visitors)
-    .where(eq(visitors.id, visitorId));
-  if (!visitor) return false;
-  await client
-    .insert(events)
-    .values(rows.map((row) => ({ ...row, ...context, visitorId })));
-  return true;
+  return client.transaction(async (tx) => {
+    const [visitor] = await tx
+      .select({ id: visitors.id })
+      .from(visitors)
+      .where(eq(visitors.id, visitorId))
+      .for("key share");
+    if (!visitor) return false;
+    await tx
+      .insert(events)
+      .values(rows.map((row) => ({ ...row, ...context, visitorId })));
+    return true;
+  });
 }
 
 /** Adds the visitor, or restarts its 13 months when it accepts again (the cookie is set afresh too), and records the grant. */

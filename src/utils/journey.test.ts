@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { JOURNEY_MAX_STEPS } from "@/config/analytics";
+import {
+  JOURNEY_HOST_MAX_LENGTH,
+  JOURNEY_MAX_STEPS,
+  JOURNEY_PATH_MAX_LENGTH,
+} from "@/config/analytics";
 import {
   EMPTY_JOURNEY,
   isRecordablePath,
@@ -64,6 +68,7 @@ describe("isRecordablePath", () => {
       "/puzzles/gears/one/extra",
       "/about/",
       "",
+      `/puzzles/gears/${"a".repeat(JOURNEY_PATH_MAX_LENGTH)}`,
     ]) {
       expect(isRecordablePath(path), path).toBe(false);
     }
@@ -105,5 +110,10 @@ describe("visitSource and referrerHostOf", () => {
     expect(referrerHostOf("https://Example.org/a/b?q=secret#x", "ludwigpuzzles.com")).toBe("example.org");
     expect(referrerHostOf("https://ludwigpuzzles.com/about", "ludwigpuzzles.com")).toBeUndefined();
     expect(referrerHostOf("not a url", "ludwigpuzzles.com")).toBeUndefined();
+  });
+
+  it("drops a host too long to store, so the visit's batch still parses", () => {
+    const host = `${"x".repeat(JOURNEY_HOST_MAX_LENGTH)}.example.org`;
+    expect(referrerHostOf(`https://${host}/`, "ludwigpuzzles.com")).toBeUndefined();
   });
 });

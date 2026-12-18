@@ -596,6 +596,15 @@
     padding: 0 !important;
   }
 
+  [data-print-cover],
+  [data-print-sheet] {
+    break-after: page;
+  }
+
+  [data-print-sheet]:last-child {
+    break-after: auto;
+  }
+
   main[data-solve-layout] {
     display: block !important;
     height: auto !important;

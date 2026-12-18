@@ -63,6 +63,15 @@ export default async function PuzzlesPage() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/print"
+                prefetch={false}
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                Print
+              </Link>
+            </li>
           </ul>
         </section>
       )}

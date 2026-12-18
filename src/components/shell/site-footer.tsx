@@ -11,6 +11,9 @@ export function SiteFooter() {
         <Link href="/about" prefetch={false} className="underline underline-offset-4">
           About and credits
         </Link>
+        <Link href="/print" prefetch={false} className="underline underline-offset-4">
+          Print
+        </Link>
         <Link href={PRIVACY_PATH} prefetch={false} className="underline underline-offset-4">
           Privacy
         </Link>

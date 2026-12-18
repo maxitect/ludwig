@@ -769,12 +769,16 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
       <Nameplate palette={palette} wood={wood} face={textures.get("nameplate")} position={[...DRESSING.nameplate]} />
       {christmas && <DeskChristmas palette={palette} art={christmas} nameplate={[...DRESSING.nameplate]} plateWidth={NAMEPLATE.width} top={TOP} />}
       <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
-      <Scaled by={PROP_UNIT * 0.6} position={[...placed.pawn]}>
-        <Pawn palette={palette} position={[0, 0, 0]} />
-      </Scaled>
-      <Scaled by={PROP_UNIT * 0.6} position={[...placed.bishop]}>
-        <Bishop palette={palette} position={[0, 0, 0]} />
-      </Scaled>
+      {!still && (
+        <>
+          <Scaled by={PROP_UNIT * 0.6} position={[...placed.pawn]}>
+            <Pawn palette={palette} position={[0, 0, 0]} />
+          </Scaled>
+          <Scaled by={PROP_UNIT * 0.6} position={[...placed.bishop]}>
+            <Bishop palette={palette} position={[0, 0, 0]} />
+          </Scaled>
+        </>
+      )}
       {desk.trail && (
         <group
           position={[...TRAIL_DRESSING.file]}
@@ -792,7 +796,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
           <TrailFile palette={palette} cover={textures.get(TRAIL)} solved={desk.trail.solved} closed={desk.trail.closed} />
         </group>
       )}
-      {empty && !still ? (
+      {still ? null : empty ? (
         <BlankSheet palette={palette} texture={textures.get("blank")} onPress={() => handlers.onFollow(BLANK)} />
       ) : (
         <>
@@ -823,7 +827,10 @@ export default function DeskCanvas({
 }: Handlers & {
   /** Whether the hero shows the canvas yet: the book moves, and its pages are laid on it, only once it does. */
   ready: boolean;
-  /** The holding poster's render (`scripts/dev/make-scene-posters.mts`): no piles, blank sheet or streak. */
+  /**
+   * The holding poster's render (`scripts/dev/make-scene-posters.mts`): no piles, blank sheet, streak, pencil or chess
+   * pieces (which stand elsewhere while the trail's file is out), so what the scene adds appears and nothing moves.
+   */
   still?: boolean;
   desk: Desk;
   season: DeskSeason;

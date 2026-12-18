@@ -207,10 +207,21 @@ select p.type_key,
 | Starts and solves by accounts, solve times, hints, checks and reveals | `attempts`, `attempt_hints` | `/admin/puzzles/<type>/<slug>`, `/admin/accounts/<id>` |
 | New and active accounts | `user.created_at`; an account is active when it started or solved in the period | `/admin` |
 | Accounts, last session, favourites, streak, email preferences | `user`, `session`, `user_favourite_types`, `user_streaks`, `user_settings` | `/admin/accounts` |
+| One funnel per page: search impressions, clicks and position, visitors, page views, starts, solves (T277) | the three rows above joined by path over the range, nothing stored: `search_daily_pages`, `web_daily_paths`, and `events` (a puzzle) or `daily_event_counts` and `events` (a type page and its hub) | `/admin/pages`, `/admin/puzzles/<type>/<slug>` |
 | Trail steps and the reminder list | `events` for the steps; `trail_reminders` for the list's size (addresses are never shown) | `/admin` |
 | Emails | `trail_reminders.reminded_at`, and each account's latest `favourites_digest_at` and `nudge_sent_at`: only the latest digest and nudge are recorded | `/admin` |
 
 Signed-in play events carry no account id, so they cannot be tied to one account. An account's own rows are `attempts`.
+
+## The page funnel (T277)
+
+`/admin/pages` joins Search Console and Web Analytics by path and puts our own starts and solves beside them. It stores nothing and each source is read on its own, so one failing shows an error in its columns and the rest render.
+
+- **Path.** Search Console and Web Analytics paths are folded with `regexp_replace(path, '[?#].*$', '')`, so `/puzzles/<type>?difficulty=3` counts under `/puzzles/<type>`. A Search Console page that is a whole URL (another host of the Domain property) is one row, "Other hosts".
+- **Figures.** Impressions and clicks are summed over the range; position is the average of the days' positions weighted by impressions; visitors are the daily figures added up. Rates are computed on read: click-through is clicks over impressions, the start rate is starts over page views (puzzle pages only) and the solve rate is solves over starts.
+- **Starts and solves.** A puzzle path `/puzzles/<type>/<slug>` takes that puzzle's `puzzle_started` and `puzzle_solved` events. A type page `/puzzles/<type>` and the hub of that type (`/gears`, `/reverse-chess`) take the type's totals from the whole-day rule of the other admin reads (`daily_event_counts` for a rolled-up day, `events` otherwise, today always from `events`). Any other path shows a dash.
+- **Days.** The sources' days differ (Search Console's Pacific, Web Analytics' UTC, events' London) and Search Console is two to three days behind, so the view shows range totals, never a day. Web Analytics keeps a day's top 100 paths, so a quiet page can have clicks and no views.
+- **Seen but not clicked.** Paths with an average position of 10 or better and a click-through below the median click-through of the paths with impressions in the range, most seen first (20 at most).
 
 ## The Web Analytics import (T264)
 

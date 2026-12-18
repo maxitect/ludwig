@@ -849,3 +849,17 @@ export async function ratingsFor(email: string) {
     await pool.end();
   }
 }
+
+/** Makes the account an admin; rows in `admins` are added by SQL only. */
+export async function grantAdmin(email: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    await pool.query(`insert into admins (user_id) select id from "user" where email = $1 on conflict do nothing`, [
+      email,
+    ]);
+  } finally {
+    await pool.end();
+  }
+}

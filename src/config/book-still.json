@@ -1,0 +1,29 @@
+{
+  "desk": {
+    "crop": {
+      "left": 306,
+      "top": 107,
+      "width": 988,
+      "height": 634
+    },
+    "switch": 1.3633918460279628
+  },
+  "easel": {
+    "crop": {
+      "left": 726,
+      "top": 147,
+      "width": 1215,
+      "height": 770
+    },
+    "switch": 0.5969717467975308
+  },
+  "phone": {
+    "crop": {
+      "left": 26,
+      "top": 256,
+      "width": 574,
+      "height": 761
+    },
+    "switch": 0.5969717467975308
+  }
+}

@@ -24,12 +24,12 @@ const EMPTY: Desk = {
 
 const noop = () => {};
 
-type Shot = { scene: "desk" | "easel"; route: "desk" | "casebook"; width: number; height: number; clear: number };
+type Shot = { scene: "desk" | "easel"; route: "desk" | "casebook"; book: boolean; width: number; height: number; clear: number };
 
 /**
  * Reads the shot from the query once mounted, and marks the frame `data-poster-ready` once the scene has drawn. On the
- * Casebook's route the book is in hand, sized to the canvas, which no still can match at every hero size: its still is
- * the scene without the book, which arrives with the scene.
+ * Desk's route the book lies at rest. On the Casebook's the still is the scene without the book, and `book=1` draws it
+ * open in hand, from which the script cuts the book's own still (sized to the canvas, so the hero places it).
  */
 export function PosterStage() {
   const [shot, setShot] = useState<Shot | null>(null);
@@ -41,6 +41,7 @@ export function PosterStage() {
     setShot({
       scene: query.get("scene") === "easel" ? "easel" : "desk",
       route: query.get("route") === "casebook" ? "casebook" : "desk",
+      book: query.get("book") === "1",
       width: Number(query.get("width") ?? 1500),
       height: Number(query.get("height") ?? 500),
       clear: Number(query.get("clear") ?? 0),
@@ -48,7 +49,7 @@ export function PosterStage() {
   }, []);
   if (!shot) return null;
   return (
-    <BookStageProvider>
+    <BookStageProvider route={shot.route}>
       <div
         data-poster-ready={ready || undefined}
         style={{ position: "fixed", left: 0, top: 0, zIndex: 100, width: shot.width, height: shot.height }}
@@ -61,7 +62,7 @@ export function PosterStage() {
             drawers={initialDrawers}
             onReady={markReady}
             onFailed={noop}
-            book={shot.route === "desk"}
+            book={shot.route === "desk" || shot.book}
             ready={ready}
             still
             onPickUp={noop}
@@ -86,7 +87,7 @@ export function PosterStage() {
             clear={shot.clear}
             onReady={markReady}
             onFailed={noop}
-            book={shot.route === "desk"}
+            book={shot.route === "desk" || shot.book}
             ready={ready}
             still
             onTake={noop}

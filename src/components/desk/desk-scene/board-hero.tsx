@@ -316,7 +316,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           if (Math.abs(dx) > SWIPE_PX) browse(dx < 0 ? 1 : -1);
         }}
       >
-        <ScenePoster scene="easel" route={casebook ? "casebook" : "desk"} gone={showScene && ready} />
+        <ScenePoster scene="easel" route={casebook ? "casebook" : "desk"} gone={showScene && ready} clear={clear} />
         <div
           ref={lists}
           className={cn(

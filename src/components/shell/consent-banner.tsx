@@ -44,10 +44,10 @@ export function ConsentBanner() {
     >
       <p className="max-w-prose flex-1">
         {asking
-          ? "May we set one cookie that connects the link you arrived by to the puzzles you play, so we can see which ones are worth making? It is never shared, and the site works the same without it."
+          ? "May we set one cookie that connects the link or site you arrived by, the pages you visit and the puzzles you play, so we can see which ones are worth making? It is never shared, and the site works the same without it."
           : consent === "granted"
-            ? "You have accepted the cookie that links your visit to the puzzles you play. You can change that at any time."
-            : "You have declined the cookie that links your visit to the puzzles you play. You can change that at any time."}{" "}
+            ? "You have accepted the cookie that links your visit to the pages you visit and the puzzles you play. You can change that at any time."
+            : "You have declined the cookie that links your visit to the pages you visit and the puzzles you play. You can change that at any time."}{" "}
         <Link href={PRIVACY_PATH} prefetch={false} className="underline underline-offset-4">
           Privacy
         </Link>{" "}

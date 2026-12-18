@@ -1,5 +1,6 @@
 import "server-only";
 import { and, eq, like, lt, lte, sql } from "drizzle-orm";
+import type { JourneyRow } from "@/utils/journey";
 import {
   EVENT_KINDS,
   EVENTS_LIMIT_PREFIX,
@@ -38,15 +39,18 @@ export async function upsertEventKinds(client: Client = db) {
   await client
     .insert(eventKinds)
     .values(
-      EVENT_KINDS.map(({ key, takesPuzzle }, index) => ({
-        key,
-        takesPuzzle,
-        sort: index + 1,
-      })),
+      EVENT_KINDS.map((kind, index) => ({ ...kind, sort: index + 1 })),
     )
     .onConflictDoUpdate({
       target: eventKinds.key,
-      set: { takesPuzzle: sql`excluded.takes_puzzle`, sort: sql`excluded.sort` },
+      set: {
+        takesPuzzle: sql`excluded.takes_puzzle`,
+        takesUtm: sql`excluded.takes_utm`,
+        takesVisitor: sql`excluded.takes_visitor`,
+        takesPath: sql`excluded.takes_path`,
+        takesReferrer: sql`excluded.takes_referrer`,
+        sort: sql`excluded.sort`,
+      },
     });
 }
 
@@ -73,6 +77,28 @@ export async function recordEvent(event: NewEvent, client: Client = db) {
   return true;
 }
 
+/**
+ * Stores a visit's entry and page steps in one insert, with the times the client recorded. Nothing is stored for a
+ * visitor with no row (they withdrew, or the grant never arrived). Returns whether anything was written.
+ */
+export async function recordJourney(
+  visitorId: string,
+  rows: JourneyRow[],
+  context: Pick<NewEvent, "signedIn" | "country" | "deviceType">,
+  client: Client = db,
+) {
+  if (rows.length === 0) return true;
+  const [visitor] = await client
+    .select({ id: visitors.id })
+    .from(visitors)
+    .where(eq(visitors.id, visitorId));
+  if (!visitor) return false;
+  await client
+    .insert(events)
+    .values(rows.map((row) => ({ ...row, ...context, visitorId })));
+  return true;
+}
+
 /** Adds the visitor, or restarts its 13 months when it accepts again (the cookie is set afresh too), and records the grant. */
 export async function grantConsent(
   visitorId: string,
@@ -90,7 +116,7 @@ export async function grantConsent(
   });
 }
 
-/** Stops identified events and deletes the visitor, which sets its events' `visitor_id` to null. The records stay as proof. */
+/** Stops identified events and deletes the visitor: its entries and page steps go with it (a trigger), and its other events keep their data with `visitor_id` set to null. The records stay as proof. */
 export async function withdrawConsent(
   visitorId: string,
   noticeVersion: number,
@@ -122,7 +148,7 @@ export async function forgetVisitor(visitorId: string, client: Client = db) {
 const londonToday = sql`(now() at time zone 'Europe/London')::date`;
 const londonYesterday = sql`(${londonToday} - 1)`;
 
-/** Replaces one London day's rollup with the raw rows of that day. Safe to run again. */
+/** Replaces one London day's rollup with the raw rows of that day. Safe to run again. Entries and page steps are not rolled up: with no path column they would be daily totals that answer nothing. */
 export async function rollUpDay(
   day: string | ReturnType<typeof sql>,
   client: Client = db,
@@ -134,6 +160,7 @@ export async function rollUpDay(
       select ${day}::date, e.kind_key, p.type_key, e.utm_source,
              e.country, e.visitor_id is not null, e.signed_in, count(*)::integer
         from events e
+        join event_kinds k on k.key = e.kind_key and not k.takes_path
         left join puzzles p on p.id = e.puzzle_id
        where e.occurred_at >= (${day}::date::timestamp at time zone 'Europe/London')
          and e.occurred_at < ((${day}::date + 1)::timestamp at time zone 'Europe/London')
@@ -145,9 +172,10 @@ export async function rollUpDay(
 /** Complete London days that have raw events but no rollup, such as one a failed cron run left out. */
 async function unrolledDays(client: Client) {
   const { rows } = await client.execute<{ day: string }>(sql`
-    select distinct (occurred_at at time zone 'Europe/London')::date::text as day
-      from events
-     where occurred_at < (${londonToday}::timestamp at time zone 'Europe/London')
+    select distinct (e.occurred_at at time zone 'Europe/London')::date::text as day
+      from events e
+      join event_kinds k on k.key = e.kind_key and not k.takes_path
+     where e.occurred_at < (${londonToday}::timestamp at time zone 'Europe/London')
     except
     select day::text from daily_event_counts
   `);
@@ -157,7 +185,7 @@ async function unrolledDays(client: Client) {
 /**
  * The 08:00 cron's analytics work: roll up yesterday and any earlier day a missed run left out, then delete visitors and
  * consent records after 13 months, and stale limiter rows. Raw events are kept, so any range can be answered; deleting
- * a visitor nulls its events' `visitor_id`.
+ * a visitor nulls its play events' `visitor_id` and deletes its entries and page steps.
  */
 export async function runAnalyticsRetention(client: Client = db) {
   await rollUpDay(londonYesterday, client);

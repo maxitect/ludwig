@@ -231,3 +231,32 @@ The 08:00 cron fetches each complete day since the last stored one and replaces 
 
 The 08:00 cron calls Search Console as a read-only service account (`GOOGLE_SEARCH_CONSOLE_KEY`, Production only; without it the import logs and skips). It stores every final day since the last stored one, reads the sitemap's status and inspects the next batch of its pages (SPEC §7.7). Its run is `search-console-import` on `/admin/jobs`. To load history once, run `pnpm search:backfill --database-url <target> --key-file <path to the JSON key>` (the target is always explicit). Search queries are figures too: none goes in this repository.
 
+
+## Journeys of visitors who accepted the cookie (T278)
+
+Two more event kinds hold a consenting visitor's path through the site: `entry` (first path of a visit, with `referrer_host`, the referrer's hostname only) and `page_step` (each later page). Nothing is recorded for a visitor who has not accepted, and the paths are on an allow-list (`JOURNEY_ROUTES`). A visit is not stored: it is a visitor's events in time order, split where the gap to the previous one exceeds 30 minutes. `/admin/journeys` shows this; the same read-only on production `main`, never printing a visitor id, results to `.private/`:
+
+```sql
+with ev as (
+  select id, visitor_id, occurred_at, kind_key, path, referrer_host, utm_source
+    from events
+   where visitor_id is not null and occurred_at > now() - interval '30 days'
+), gapped as (
+  select *, case when occurred_at - lag(occurred_at) over w <= interval '30 minutes' then 0 else 1 end as new_visit
+    from ev window w as (partition by visitor_id order by occurred_at, id)
+), numbered as (
+  select *, sum(new_visit) over (partition by visitor_id order by occurred_at, id) as visit_no from gapped
+), visits as (
+  select visitor_id, visit_no,
+         (array_agg(utm_source order by occurred_at, id) filter (where kind_key = 'landing'))[1] as tag,
+         (array_agg(referrer_host order by occurred_at, id) filter (where kind_key = 'entry'))[1] as referrer_host,
+         bool_or(kind_key = 'puzzle_started') as started,
+         bool_or(kind_key = 'puzzle_solved') as solved
+    from numbered group by 1, 2
+)
+select coalesce(tag, referrer_host, 'direct') as source, count(*) as visits,
+       count(*) filter (where started or solved) as started, count(*) filter (where solved) as solved
+  from visits group by 1 order by visits desc;
+```
+
+The app groups search-engine hosts under one "search" label (`SEARCH_HOSTS`); this query shows each host. Entries and page steps are not in `daily_event_counts`.

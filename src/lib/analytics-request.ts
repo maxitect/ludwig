@@ -17,10 +17,13 @@ export function analyticsRequest(request: Request, scope: string) {
 
 const MAX_BODY_BYTES = 2048;
 
-/** The JSON body, or null when it is too large or not JSON. */
-export async function readSmallJson(request: Request): Promise<unknown> {
+/** The JSON body, or null when it is too large or not JSON. `maxBytes` is raised only for the one shape that needs it. */
+export async function readSmallJson(
+  request: Request,
+  maxBytes = MAX_BODY_BYTES,
+): Promise<unknown> {
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return null;
+  if (text.length > maxBytes) return null;
   try {
     return JSON.parse(text);
   } catch {

@@ -16,6 +16,7 @@ import {
   forgetVisitor,
   grantConsent,
   recordEvent,
+  recordJourney,
   runAnalyticsRetention,
   upsertEventKinds,
   withdrawConsent,
@@ -262,5 +263,62 @@ describe("runAnalyticsRetention", () => {
       return tx.select({ events: dailyEventCounts.events }).from(dailyEventCounts);
     });
     expect(rollup).toEqual([{ events: 1 }]);
+  });
+});
+
+describe("journey rows and the visitor's rights", () => {
+  const journey = (offset: number) => [
+    { kindKey: "entry" as const, path: "/", referrerHost: null, occurredAt: new Date(Date.now() - offset) },
+    { kindKey: "page_step" as const, path: "/about", referrerHost: null, occurredAt: new Date(Date.now() - offset + 1000) },
+  ];
+  const count = (tx: Tx, visitorId: string) =>
+    tx.select().from(events).where(eq(events.visitorId, visitorId));
+
+  it("stores nothing for a visitor with no row", async () => {
+    const stored = await rolledBack(async (tx) => {
+      await upsertEventKinds(tx);
+      return recordJourney(crypto.randomUUID(), journey(5000), base, tx);
+    });
+    expect(stored).toBe(false);
+  });
+
+  it("is deleted by withdrawal, by Forget me and by the 13-month expiry, and another visitor's is kept", async () => {
+    const result = await rolledBack(async (tx) => {
+      await upsertEventKinds(tx);
+      const [withdrawn, forgotten, expired, kept] = [0, 1, 2, 3].map(() => crypto.randomUUID());
+      for (const id of [withdrawn, forgotten, kept]) {
+        await grantConsent(id, 2, tx);
+      }
+      await tx.insert(visitors).values({ id: expired, consentedAt: sql`now() - interval '13 months 1 day'` });
+      for (const id of [withdrawn, forgotten, expired, kept]) {
+        expect(await recordJourney(id, journey(5000), base, tx)).toBe(true);
+      }
+      await withdrawConsent(withdrawn, 2, tx);
+      await forgetVisitor(forgotten, tx);
+      await runAnalyticsRetention(tx);
+      return {
+        withdrawn: await count(tx, withdrawn),
+        forgotten: await count(tx, forgotten),
+        expired: await count(tx, expired),
+        kept: (await count(tx, kept)).length,
+        all: (await tx.select().from(events)).length,
+      };
+    });
+    expect(result).toEqual({ withdrawn: [], forgotten: [], expired: [], kept: 2, all: 2 });
+  });
+
+  it("is left out of the rollup, and a day with only journey rows is not left waiting for one", async () => {
+    const result = await rolledBack(async (tx) => {
+      await upsertEventKinds(tx);
+      await tx.execute(sql`delete from daily_event_counts`);
+      const id = crypto.randomUUID();
+      await grantConsent(id, 2, tx);
+      await tx.insert(events).values(
+        journey(0).map((row) => ({ ...row, ...base, visitorId: id, occurredAt: sql`now() - interval '2 days'` })),
+      );
+      await runAnalyticsRetention(tx);
+      return tx.select().from(dailyEventCounts);
+    });
+    expect(result).toEqual([]);
   });
 });

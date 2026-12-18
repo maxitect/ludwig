@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cookies" },
 };
 
-const LAST_UPDATED = "12 December 2026";
+const LAST_UPDATED = "18 December 2026";
 
 function Table({
   caption,
@@ -103,8 +103,18 @@ export default function CookiesPage() {
         <Table caption="Storage that needs consent" items={of("consent")} />
         <p>
           Press Reject and neither is set. Rejecting later deletes the cookie
-          at once, and the tab mark goes when you close the tab. The site works
+          at once, and the tab marks go when you close the tab. The site works
           the same either way.
+        </p>
+        <p>
+          With the visitor cookie, the site also records which of its pages
+          you visited and the website you came from (its name only). The
+          pages wait in your tab&apos;s session storage until you leave, and are
+          then sent together. Reject deletes them. The{" "}
+          <Link href="/privacy" className={proseLink}>
+            Privacy
+          </Link>{" "}
+          page says more.
         </p>
       </ProseSection>
 
@@ -154,9 +164,11 @@ export default function CookiesPage() {
           Press <strong>Cookie settings</strong> in the footer of any page.
           You can <strong>Accept</strong> or <strong>Reject</strong> the
           visitor cookie as many times as you like. Reject deletes the cookie
-          at once and stops events being tied to you.{" "}
+          at once, stops events being tied to you and deletes the pages it
+          recorded.{" "}
           <strong>Forget me</strong>, shown when you hold the cookie, deletes
-          the cookie, every event tied to it and the record of your choice.
+          the cookie, every event and page visit tied to it and the record of
+          your choice.
         </p>
         <p>
           You will be asked afresh if the notice changes, and a year after

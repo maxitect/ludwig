@@ -33,6 +33,7 @@ export const ADMIN_PAGES = [
   { href: "/admin/search", label: "Search" },
   { href: "/admin/pages", label: "Pages" },
   { href: "/admin/play", label: "Play" },
+  { href: "/admin/journeys", label: "Journeys" },
   { href: "/admin/puzzles", label: "Puzzles" },
   { href: "/admin/accounts", label: "Accounts" },
   { href: "/admin/feedback", label: "Feedback" },
@@ -50,6 +51,10 @@ export const SOLVERS_LIMIT = 50;
 export const JOB_RUNS_LIMIT = 500;
 export const FEEDBACK_LIST_LIMIT = 200;
 export const SEARCH_ROWS_LIMIT = 50;
+export const JOURNEYS_LIMIT = 200;
+
+export const JOURNEY_PLAYS = ["started", "none"] as const;
+export type JourneyPlay = (typeof JOURNEY_PLAYS)[number];
 
 export const SEARCH_SORTS = ["clicks", "impressions", "ctr", "position"] as const;
 export type SearchSort = (typeof SEARCH_SORTS)[number];

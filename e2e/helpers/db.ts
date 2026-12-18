@@ -879,3 +879,20 @@ export async function grantAdmin(email: string) {
     await pool.end();
   }
 }
+
+/** A visitor's entry and page steps, in time order. */
+export async function journeyRowsFor(visitorId: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ kind: string; path: string }>(
+      `select kind_key as kind, path from events
+        where visitor_id = $1 and kind_key in ('entry', 'page_step') order by occurred_at, id`,
+      [visitorId],
+    );
+    return rows;
+  } finally {
+    await pool.end();
+  }
+}

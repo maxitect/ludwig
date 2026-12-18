@@ -1,8 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Suspense, useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ViewSwitch } from "@/components/desk/view-switch";
 import type { DeskSeason } from "@/config/season";
@@ -26,7 +25,7 @@ import {
   trailLine,
   trailWords,
 } from "./model";
-import { heroShows, Nothing, SceneBoundary, useLazyScene } from "./lazy-scene";
+import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
@@ -36,16 +35,6 @@ type CanvasProps = React.ComponentProps<
 >;
 
 const loadScene = () => import("./desk-canvas");
-/**
- * Names the scene's chunk to the server (`next/dynamic`), which preloads it with the page's own scripts; in the browser
- * it starts the import as the hero hydrates, where the hero shows, rather than after. A chunk that fails is the hero's
- * to report (`useLazyScene`).
- */
-const PreloadScene = dynamic(() =>
-  (typeof window !== "undefined" && heroShows("landscape") ? import("./desk-canvas") : Promise.resolve())
-    .catch(() => undefined)
-    .then(() => Nothing),
-);
 /** The scene's wood, fetched beside its chunk. */
 const IMAGES = [WALNUT_URL];
 
@@ -497,9 +486,6 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           </div>
         )}
       </div>
-      <Suspense fallback={null}>
-        <PreloadScene />
-      </Suspense>
       <p role="status" data-desk-status className="sr-only">
         {status}
       </p>

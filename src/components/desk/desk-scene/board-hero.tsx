@@ -1,8 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Suspense, useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useReducer, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DeskSeason } from "@/config/season";
@@ -14,7 +13,7 @@ import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
-import { heroShows, Nothing, SceneBoundary, useLazyScene } from "./lazy-scene";
+import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
 import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
@@ -23,16 +22,6 @@ import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
 
 const loadScene = () => import("./board-canvas");
-/**
- * Names the scene's chunk to the server (`next/dynamic`), which preloads it with the page's own scripts; in the browser
- * it starts the import as the hero hydrates, where the hero shows, rather than after. A chunk that fails is the hero's
- * to report (`useLazyScene`).
- */
-const PreloadScene = dynamic(() =>
-  (typeof window !== "undefined" && heroShows("portrait") ? import("./board-canvas") : Promise.resolve())
-    .catch(() => undefined)
-    .then(() => Nothing),
-);
 /** The scene's wood, fetched beside its chunk. */
 const IMAGES = [WALNUT_URL];
 
@@ -584,9 +573,6 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           )}
         </div>
       </div>
-      <Suspense fallback={null}>
-        <PreloadScene />
-      </Suspense>
       <p role="status" data-board-status className="sr-only">
         {status}
       </p>

@@ -2,7 +2,6 @@
 
 import { Component, useCallback, useEffect, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { preload } from "react-dom";
-import { DESK_SHAPE } from "@/config/desk-shape";
 
 /** Catches a scene that throws (a texture or sheet art that did not load) so the hero can bring the shelves back. */
 export class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -26,23 +25,6 @@ export function webgl2() {
   context?.getExtension("WEBGL_lose_context")?.loseContext();
   return context !== null;
 }
-
-/**
- * Whether the hero for `shape` shows (the `scene:` and `board:` variants in `globals.css`), read before it hydrates:
- * the shape, motion, the account's settings, and no failed scene.
- */
-export function heroShows(shape: keyof typeof DESK_SHAPE) {
-  const root = document.documentElement;
-  return (
-    matchMedia(`${DESK_SHAPE[shape]} and (prefers-reduced-motion: no-preference)`).matches &&
-    !root.hasAttribute("data-reduce-motion") &&
-    !root.hasAttribute("data-flat-desk") &&
-    !document.querySelector("[data-desk-failed]")
-  );
-}
-
-/** What a scene's preloader (`next/dynamic` in a hero) renders: nothing. */
-export const Nothing = () => null;
 
 /** Why a scene gave way to the shelves, written to the hero's `data-desk-failed`. */
 export type SceneFailure = "webgl2" | "chunk" | "scene" | "context-lost" | "timeout";

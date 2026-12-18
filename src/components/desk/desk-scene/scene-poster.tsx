@@ -17,9 +17,9 @@ const IMAGE = {
 const EASEL_SIZE = `auto calc((100% - 4rem - env(safe-area-inset-bottom)) * ${POSTER.easel.height / (POSTER.easel.height - POSTER.easel.clear)})`;
 
 /**
- * What a hero holds while its scene loads (T284): a still of the empty scene (the desk or the easel, the Casebook at
- * rest or open in hand), framed as the scene frames it, so the scene's first frame lands on it in place and fades in
- * over it. Hidden once the scene has faded in.
+ * What a hero holds while its scene loads (T284): a still of the empty scene (the desk or the easel, with the Casebook
+ * at rest, or on `/casebook` not yet in hand), framed as the scene frames it, so the scene's first frame lands on it in
+ * place and fades in over it. Hidden once the scene has faded in.
  */
 export function ScenePoster({ scene, route, gone }: { scene: "desk" | "easel"; route: "desk" | "casebook"; gone: boolean }) {
   return (

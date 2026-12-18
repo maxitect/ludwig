@@ -26,7 +26,11 @@ const noop = () => {};
 
 type Shot = { scene: "desk" | "easel"; route: "desk" | "casebook"; width: number; height: number; clear: number };
 
-/** Reads the shot from the query once mounted, and marks the frame `data-poster-ready` once the scene has drawn. */
+/**
+ * Reads the shot from the query once mounted, and marks the frame `data-poster-ready` once the scene has drawn. On the
+ * Casebook's route the book is in hand, sized to the canvas, which no still can match at every hero size: its still is
+ * the scene without the book, which arrives with the scene.
+ */
 export function PosterStage() {
   const [shot, setShot] = useState<Shot | null>(null);
   const [ready, setReady] = useState(false);
@@ -44,7 +48,7 @@ export function PosterStage() {
   }, []);
   if (!shot) return null;
   return (
-    <BookStageProvider route={shot.route}>
+    <BookStageProvider>
       <div
         data-poster-ready={ready || undefined}
         style={{ position: "fixed", left: 0, top: 0, zIndex: 100, width: shot.width, height: shot.height }}
@@ -57,7 +61,7 @@ export function PosterStage() {
             drawers={initialDrawers}
             onReady={markReady}
             onFailed={noop}
-            book
+            book={shot.route === "desk"}
             ready={ready}
             still
             onPickUp={noop}
@@ -82,7 +86,7 @@ export function PosterStage() {
             clear={shot.clear}
             onReady={markReady}
             onFailed={noop}
-            book
+            book={shot.route === "desk"}
             ready={ready}
             still
             onTake={noop}

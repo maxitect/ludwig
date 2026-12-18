@@ -8,7 +8,8 @@ import { NOTICE_VERSION } from "../../src/config/analytics";
  * T284: how the Desk's and the Casebook's 3D scenes load, and what is on screen until they do.
  * `pnpm build && VERCEL_ENV=preview pnpm start --port 3284`, then `pnpm tsx scripts/dev/scene-load.mts [--label before]`.
  * Flags: `--base <origin>` (default http://localhost:3284), `--share <token>` (a Vercel share link's `_vercel_share`),
- * `--runs <n>` timed runs per case (default 3, median printed), `--only <case,…>` and `--no-film`.
+ * `--runs <n>` timed runs per case (default 3, median printed), `--only <case,…>` and `--no-film`. Against a preview, also
+ * set `VERCEL_AUTOMATION_BYPASS_SECRET` (`vercel env pull`; never commit it).
  *
  * Signs up one `@e2e.test` account (seeded with solves on a local database), then for each case loads the page in a fresh
  * context (cold) and again in the same one (warm), on the desktop (1280 x 800) and on a throttled phone (390 x 844, CPU
@@ -88,6 +89,10 @@ function probe() {
   requestAnimationFrame(tick);
 }
 
+/** A preview's API sign-up meets Vercel's security checkpoint without the project's automation bypass (env only). */
+const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
+const bypassHeaders: Record<string, string> = bypass ? { "x-vercel-protection-bypass": bypass, "x-vercel-set-bypass-cookie": "true", "x-vercel-skip-toolbar": "1" } : {};
+
 const consent = (origin: string) => ({
   name: "ludwig_consent",
   value: `rejected.${NOTICE_VERSION}`,
@@ -102,7 +107,7 @@ const consent = (origin: string) => ({
 async function account(browser: Browser) {
   const email = `t284-${Date.now().toString(36)}@e2e.test`;
   const password = "correct-horse-battery";
-  const context = await browser.newContext();
+  const context = await browser.newContext({ extraHTTPHeaders: bypassHeaders });
   if (share) await context.request.get(`${base}/?_vercel_share=${share}`);
   const headers = { origin: base, "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 254) + 1}` };
   const up = await context.request.post(`${base}/api/auth/sign-up/email`, { data: { email, password, name: "Ada Lovelace" }, headers });
@@ -126,6 +131,7 @@ async function open(browser: Browser, state: Awaited<ReturnType<typeof account>>
     viewport: device === "desktop" ? { width: 1280, height: 800 } : { width: 390, height: 844 },
     isMobile: device === "phone",
     hasTouch: device === "phone",
+    extraHTTPHeaders: bypassHeaders,
   });
   /** tsx keeps function names with an `__name` helper, which the page does not have. */
   await context.addInitScript({ content: "globalThis.__name = (fn) => fn;" });

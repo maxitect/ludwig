@@ -12,6 +12,8 @@ import { type Provenance, regenerate } from "../src/puzzles/generators";
 import { dailySlug } from "../src/lib/data/daily-puzzles";
 import { type PuzzleRegistry, registry as appRegistry } from "../src/puzzles/registry";
 import { addDays, londonDate, londonMidnight } from "../src/utils/london-time";
+import { contentSchema as pictogramContent } from "../src/puzzles/pictogram-cipher/schema";
+import { otherReadingWarnings } from "../src/puzzles/pictogram-cipher/verify";
 import { reportWordAudit } from "./audit-words";
 import { dailyTypes } from "../src/config/daily-types";
 import { types as lookupTypes } from "../content/lookups";
@@ -348,6 +350,15 @@ async function main() {
       `puzzles:verify: ${anagrams.unchecked.length} anagram answers are longer than any word of words.txt, so no second spelling can be ruled out for them: ${anagrams.unchecked.join(", ")}`,
     );
   }
+  const readingWarnings = files
+    .filter(({ typeKey }) => typeKey === "pictogram-cipher")
+    .flatMap(({ slug, content }) =>
+      otherReadingWarnings(pictogramContent.parse(content)).map(
+        (warning) => `  pictogram-cipher/${slug}: ${warning}`,
+      ),
+    );
+  console.log(`puzzles:verify: ${readingWarnings.length} pictogram words with another reading (advisory)`);
+  readingWarnings.forEach((warning) => console.log(warning));
   console.log(`puzzles:verify: ${checked - new Set(failures.map(({ file }) => file)).size}/${checked} files ok`);
 
   const generated = await verifyGeneratedRows();

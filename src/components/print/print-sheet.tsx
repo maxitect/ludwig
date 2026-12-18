@@ -3,7 +3,7 @@
 import type { ComponentProps, ComponentType } from "react";
 import { PrintHeader } from "@/components/puzzle/print-header";
 import { goPath } from "@/config/go-tags";
-import { SITE_URL } from "@/config/site";
+import { SITE_HOST } from "@/config/site";
 import type { SolverProps } from "@/puzzles/solver-types";
 import { getSolver } from "@/puzzles/solvers";
 
@@ -34,7 +34,7 @@ function Sheet({
         <Solver payload={payload} initialState={null} onStateChange={noop} registerCheck={noop} />
       </div>
       <p data-print-footer>
-        Solve and check your answer at {SITE_URL.replace("https://", "")}
+        Solve and check your answer at {SITE_HOST}
         {address}. Unofficial fan site for the BBC drama Ludwig.
       </p>
     </section>

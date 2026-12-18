@@ -69,7 +69,7 @@ export default async function PuzzlesPage() {
                 prefetch={false}
                 className={buttonVariants({ variant: "secondary" })}
               >
-                Print
+                Print this week&apos;s pack
               </Link>
             </li>
           </ul>

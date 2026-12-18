@@ -3,7 +3,7 @@ import { Credit } from "@/components/brand";
 import { PrintButton } from "@/components/print/print-button";
 import { PrintSheet } from "@/components/print/print-sheet";
 import { Badge } from "@/components/ui/badge";
-import { fanSiteDescription, SITE_URL } from "@/config/site";
+import { fanSiteDescription, SITE_HOST } from "@/config/site";
 import { getThisWeeksPrintPack } from "@/lib/data/print-pack";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
 
@@ -91,7 +91,7 @@ export default async function PrintPage() {
           </ol>
           <p>
             Solve each puzzle on paper. The address at the foot of every page
-            checks your answer on {SITE_URL.replace("https://", "")}.
+            checks your answer on {SITE_HOST}.
           </p>
           <p>Unofficial fan site for the BBC drama Ludwig.</p>
         </section>

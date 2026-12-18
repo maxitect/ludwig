@@ -29,7 +29,7 @@ import {
 } from "@/config/solve-layout";
 import { PRINTABLE_TYPES } from "@/config/printable";
 import { PrintHeader } from "./print-header";
-import { SITE_URL } from "@/config/site";
+import { SITE_HOST } from "@/config/site";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
 import { markCaseOpen } from "@/utils/case-file-open";
@@ -872,7 +872,7 @@ function SolveBoard({
           className="hidden shrink-0 touch:empty:min-h-[calc(var(--slot-reserve)+max(0.5rem,env(safe-area-inset-bottom)))] touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"
         />
         <p data-print-footer className="hidden print:block">
-          Solve and check your answer at {SITE_URL.replace("https://", "")}/puzzles/{typeKey}/{slug}. Unofficial fan site for the BBC drama Ludwig.
+          Solve and check your answer at {SITE_HOST}/puzzles/{typeKey}/{slug}. Unofficial fan site for the BBC drama Ludwig.
         </p>
         {reporting && (
           <ReportDialog puzzleId={puzzleId} onClose={() => setReporting(false)} />

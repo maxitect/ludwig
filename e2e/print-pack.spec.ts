@@ -31,7 +31,7 @@ test("the weekly pack prints a cover and one page per puzzle", async ({ page }, 
   await sheets.last().screenshot({ path: info.outputPath("last.png") });
 });
 
-test("the pack holds only printable types, and no answer", async ({ page }) => {
+test("the pack holds only printable types", async ({ page }) => {
   await page.goto("/print");
   const footers = await page.locator("[data-print-footer]").allTextContents();
   for (const text of footers) {

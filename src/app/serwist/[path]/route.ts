@@ -10,7 +10,7 @@ export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
     swSrc: "src/app/sw.ts",
     globPatterns: [
       ".next/static/**/*.{js,css,woff2,json}",
-      "public/{glyphs,icons,textures}/**/*.{png,svg,webp,jpg,ico}",
+      "public/{desk,glyphs,icons,textures}/**/*.{png,svg,webp,jpg,ico}",
     ],
     manifestTransforms: [(entries) => withoutThreeChunks(entries)],
     useNativeEsbuild: true,

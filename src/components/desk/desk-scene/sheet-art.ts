@@ -191,6 +191,22 @@ export function drawLabel(
   return canvas;
 }
 
+/** The calendar pad's page: the red STREAK band over the days, or the band alone on a poster's (`null`). */
+export function drawPad(palette: Palette, faces: Faces, streak: number | null) {
+  return drawLabel(palette, faces, {
+    width: 256,
+    height: 300,
+    band: { height: 64, text: "STREAK" },
+    lines:
+      streak === null
+        ? []
+        : [
+            { text: String(streak), size: streak > 99 ? 110 : 150, y: 178 },
+            { text: streak === 1 ? "DAY" : "DAYS", size: 34, y: 268 },
+          ],
+  });
+}
+
 /**
  * Texture pixels per millimetre of the nameplate, the engraving's tracking and leading in em, and the plate height the
  * rule, screws and lettering are sized for (the desk's).

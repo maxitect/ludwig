@@ -41,7 +41,7 @@ import {
   type Hold,
   type Sheet,
 } from "./model";
-import { drawFolder, drawLabel, drawNameplate, drawNote, drawPlain, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
+import { drawFolder, drawLabel, drawNameplate, drawNote, drawPad, drawPlain, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
 
 const HALF = DESK.top.width / 2;
@@ -383,9 +383,9 @@ function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: {
 
 /**
  * The desk-size sheets, the tab and pad labels and the tray's top sheet, drawn once per palette. A drawing that fails
- * is thrown to the hero's error boundary, so the shelves come back.
+ * is thrown to the hero's error boundary, so the shelves come back. A poster's (`still`) pad shows no streak.
  */
-function useArt(desk: Desk, palette: Palette) {
+function useArt(desk: Desk, palette: Palette, still: boolean) {
   const [art, setArt] = useState<{ palette: Palette; textures: Map<string, CanvasTexture>; faces: Faces } | null>(null);
   const [failure, setFailure] = useState<Error | null>(null);
   if (failure) throw failure;
@@ -406,20 +406,7 @@ function useArt(desk: Desk, palette: Palette) {
           textureOf(drawLabel(palette, faces, { width: 736, height: 122, lines: [{ text: pile.label.toUpperCase(), size: 84, y: 66 }] })),
         );
       }
-      made.set(
-        "pad",
-        textureOf(
-          drawLabel(palette, faces, {
-            width: 256,
-            height: 300,
-            band: { height: 64, text: "STREAK" },
-            lines: [
-              { text: String(desk.streak), size: desk.streak > 99 ? 110 : 150, y: 178 },
-              { text: desk.streak === 1 ? "DAY" : "DAYS", size: 34, y: 268 },
-            ],
-          }),
-        ),
-      );
+      made.set("pad", textureOf(drawPad(palette, faces, still ? null : desk.streak)));
       made.set("tray", textureOf(drawPlain(palette, faces, `Solved ${desk.solved}`)));
       made.set("blank", textureOf(drawPlain(palette, faces)));
       made.set("nameplate", textureOf(await drawNameplate(palette, faces, desk.name, NAMEPLATE.plate)));
@@ -450,7 +437,7 @@ function useArt(desk: Desk, palette: Palette) {
     return () => {
       live = false;
     };
-  }, [desk, palette]);
+  }, [desk, palette, still]);
   useEffect(() => () => art?.textures.forEach((texture) => texture.dispose()), [art]);
   return art;
 }
@@ -677,9 +664,9 @@ function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject
   return null;
 }
 
-function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, ready }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; book: boolean; ready: boolean }) {
+function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, ready, still }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; book: boolean; ready: boolean; still: boolean }) {
   const wood = useWood("walnut", "toon", isInk(palette));
-  const art = useArt(desk, palette);
+  const art = useArt(desk, palette, still);
   const cover = useCoverLabel(palette, desk.name);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
   const sharp = useSharp(desk, hold, palette, art?.faces);
@@ -782,12 +769,16 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
       <Nameplate palette={palette} wood={wood} face={textures.get("nameplate")} position={[...DRESSING.nameplate]} />
       {christmas && <DeskChristmas palette={palette} art={christmas} nameplate={[...DRESSING.nameplate]} plateWidth={NAMEPLATE.width} top={TOP} />}
       <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
-      <Scaled by={PROP_UNIT * 0.6} position={[...placed.pawn]}>
-        <Pawn palette={palette} position={[0, 0, 0]} />
-      </Scaled>
-      <Scaled by={PROP_UNIT * 0.6} position={[...placed.bishop]}>
-        <Bishop palette={palette} position={[0, 0, 0]} />
-      </Scaled>
+      {!still && (
+        <>
+          <Scaled by={PROP_UNIT * 0.6} position={[...placed.pawn]}>
+            <Pawn palette={palette} position={[0, 0, 0]} />
+          </Scaled>
+          <Scaled by={PROP_UNIT * 0.6} position={[...placed.bishop]}>
+            <Bishop palette={palette} position={[0, 0, 0]} />
+          </Scaled>
+        </>
+      )}
       {desk.trail && (
         <group
           position={[...TRAIL_DRESSING.file]}
@@ -805,7 +796,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
           <TrailFile palette={palette} cover={textures.get(TRAIL)} solved={desk.trail.solved} closed={desk.trail.closed} />
         </group>
       )}
-      {empty ? (
+      {still ? null : empty ? (
         <BlankSheet palette={palette} texture={textures.get("blank")} onPress={() => handlers.onFollow(BLANK)} />
       ) : (
         <>
@@ -831,10 +822,16 @@ export default function DeskCanvas({
   onFailed,
   book,
   ready,
+  still = false,
   ...handlers
 }: Handlers & {
   /** Whether the hero shows the canvas yet: the book moves, and its pages are laid on it, only once it does. */
   ready: boolean;
+  /**
+   * The holding poster's render (`scripts/dev/make-scene-posters.mts`): no piles, blank sheet, streak, pencil or chess
+   * pieces (which stand elsewhere while the trail's file is out), so what the scene adds appears and nothing moves.
+   */
+  still?: boolean;
   desk: Desk;
   season: DeskSeason;
   hold: Hold;
@@ -864,7 +861,7 @@ export default function DeskCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS}>
-        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} />
+        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
       </FrontalRig>
     </Canvas>
   );

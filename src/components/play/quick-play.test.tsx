@@ -42,17 +42,33 @@ describe("QuickPlay", () => {
     expect(hrefs).not.toContain("/play/crossword");
   });
 
-  it("shows a retry and the Collection link when the action fails", async () => {
-    pickPuzzle.mockRejectedValue(new Error("boom"));
+  it("shows a retry and the kind's Collection link when the action fails, and Try again picks", async () => {
+    pickPuzzle.mockRejectedValueOnce(new Error("boom"));
     render(<QuickPlay kind="crossword" label="Crossword" />);
 
     expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Browse crossword puzzles" }).getAttribute("href"),
     ).toBe("/puzzles/crossword");
+
+    pickPuzzle.mockResolvedValue({ status: "finished" });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText(/solved every crossword/i)).toBeTruthy();
+    expect(pickPuzzle).toHaveBeenCalledTimes(2);
   });
 
-  it("fails visibly when no pick arrives in time, and picks again on Try again", async () => {
+  it("links a kind with no page of its own back to the whole Collection", async () => {
+    pickPuzzle.mockRejectedValue(new Error("boom"));
+    render(<QuickPlay kind="word-games" label="Word games" />);
+
+    expect(
+      (await screen.findByRole("link", { name: "Back to the Collection" })).getAttribute("href"),
+    ).toBe("/puzzles");
+  });
+
+  it("fails visibly when no pick arrives in time, and Try again reloads past the stuck pick", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
     vi.useFakeTimers();
     pickPuzzle.mockReturnValueOnce(new Promise(() => {}));
     render(<QuickPlay kind="gears" label="Gears" />);
@@ -60,15 +76,14 @@ describe("QuickPlay", () => {
 
     await act(() => vi.advanceTimersByTimeAsync(PICK_TIMEOUT_MS));
     vi.useRealTimers();
-    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Browse gears puzzles" }).getAttribute("href"),
     ).toBe("/puzzles/gears");
 
-    pickPuzzle.mockResolvedValue({ status: "finished" });
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText(/solved every gears/i)).toBeTruthy();
-    expect(pickPuzzle).toHaveBeenCalledTimes(2);
+    expect(reload).toHaveBeenCalledOnce();
+    expect(pickPuzzle).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
   });
 
   it("says every puzzle is solved, without kind links, when any puzzle is finished", async () => {

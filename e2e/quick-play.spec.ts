@@ -207,11 +207,11 @@ for (const signedIn of [false, true]) {
 
 test("a pick that never returns shows Try again and a link, and Try again picks", async ({ page }) => {
   let release: (() => void) | undefined;
-  let held = false;
+  let picks = 0;
   await page.route("**/play/gears", async (route) => {
-    const request = route.request();
-    if (request.method() !== "POST" || held) return route.continue();
-    held = true;
+    if (route.request().method() !== "POST") return route.continue();
+    picks += 1;
+    if (picks > 1) return route.continue();
     await new Promise<void>((resolve) => (release = resolve));
     await route.continue().catch(() => {});
   });
@@ -220,7 +220,8 @@ test("a pick that never returns shows Try again and a link, and Try again picks"
     timeout: 15_000,
   });
   await expect(page.getByRole("link", { name: "Browse gears puzzles" })).toBeVisible();
-  release?.();
   await page.getByRole("button", { name: "Try again" }).click();
   await page.waitForURL(SOLVE_URL);
+  expect(picks).toBe(2);
+  release?.();
 });

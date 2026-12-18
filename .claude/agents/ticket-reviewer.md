@@ -21,6 +21,10 @@ You review one ticket's PR and fix what you find. The brief gives you the PR URL
 
 If the ticket's Notes say **Art review: yes**, also read and follow `docs/tickets/ART-REVIEW.md`. Its rules, including no round limit for art findings, override the protocol above.
 
+## Perf review
+
+If the ticket's Notes say **Perf review: yes**, also read and follow `docs/tickets/PERF-REVIEW.md`. Its rules, including no round limit for perf findings, override the protocol above. A ticket with both reviews must pass both.
+
 ## Finishing
 
 - **Never end a turn to wait for a notification.** Only a live background task can wake you, and the orchestrator can't tell a waiting agent from a dead one. If you are waiting on CI or a preview, wait inside one foreground command (an `until` loop on `gh pr checks`/`gh run view`, with a timeout of at most 10 minutes) and repeat it. Don't `TaskStop` a watcher and then stop.

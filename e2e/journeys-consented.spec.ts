@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { NOTICE_VERSION } from "../src/config/analytics";
 import { databaseAvailable, journeyRowsFor } from "./helpers/db";
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -75,8 +76,8 @@ test("a visitor who declined, or has not answered, sends nothing and keeps nothi
   expect(await page.evaluate(() => sessionStorage.getItem("ludwig:journey"))).toBeNull();
 });
 
-test("a consent cookie from the old notice asks again, and the notice holds the new wording", async ({ page, context }) => {
-  await context.addCookies([{ name: "ludwig_consent", value: "granted.1", url: "http://localhost:3000" }]);
+test("a consent cookie from the old notice asks again, and the notice holds the new wording", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "ludwig_consent", value: `granted.${NOTICE_VERSION - 1}`, url: baseURL! }]);
   await page.goto("/about");
   await expect(page.getByTestId("consent-banner")).toBeVisible();
   await page.goto("/privacy");

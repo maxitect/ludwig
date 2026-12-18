@@ -3,6 +3,7 @@ import * as curated from "../../content/anagram/crossing-point";
 import * as daily from "../../content/anagram/daily-anagram-2026-12-04";
 import { answerSchema } from "@/puzzles/anagram/schema";
 import { content as accusation } from "../../content/accusation/the-accusation";
+import { CASE_CLOSED } from "@/lib/data/trail";
 import { buildShare, buildTrailShare } from "./share-text";
 
 const ORIGIN = "https://ludwigpuzzles.com";
@@ -101,6 +102,7 @@ describe("buildTrailShare", () => {
     const share = `${text}\n${url}`;
     expect(share).toContain("6 of 7 steps solved");
     for (const secret of [
+      CASE_CLOSED,
       accusation.summingUp,
       ...accusation.facts.map((fact) => fact.sentence),
       ...Object.values(accusation.options).flat(),

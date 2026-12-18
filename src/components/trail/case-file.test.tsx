@@ -117,6 +117,10 @@ describe("the case file", () => {
 });
 
 describe("sharing the closed case", () => {
+  afterEach(() => {
+    Object.assign(navigator, { share: undefined });
+  });
+
   it("shares the title, that it is closed and the steps solved, and no fact or closing text", async () => {
     const user = userEvent.setup();
     const share = vi.fn().mockResolvedValue(undefined);
@@ -132,7 +136,6 @@ describe("sharing the closed case", () => {
       text: "The Snowed-In Case\nCase closed\n7 of 7 steps solved",
       url: `${location.origin}/go/share-trail?to=%2Fsnowed-in`,
     });
-    Object.assign(navigator, { share: undefined });
   });
 });
 
@@ -170,6 +173,7 @@ describe("the closing, signed out", () => {
     expect(actions.revealCaseClosing).toHaveBeenCalled();
     expect(screen.queryByTestId("case-closed")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
   });
 
   it("says so when the closing cannot be fetched", async () => {
@@ -182,5 +186,6 @@ describe("the closing, signed out", () => {
       ),
     );
     expect(screen.queryByTestId("case-closed")).toBeNull();
+    expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();
   });
 });

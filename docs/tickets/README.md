@@ -368,3 +368,10 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T268](./done/T268-daily-digest-from-play-history.md) | The daily digest: today's dailies and picks from your play history, every morning to everyone who opts in | — | ✔ | | done |
 | [T269](./done/T269-cron-run-history-and-error-tracking.md) | Know what the jobs did: a history of every cron run in Neon, shown in /admin, and Sentry for errors | — | ✔ | ✔ | done |
 | [T270](./done/T270-player-feedback.md) | Player feedback, only when they want to give it: report a problem with a puzzle, rate one once solved, or tell us about a type or the site | — | ✔ | | done |
+| [T272](./T272-search-snippets-that-say-play.md) | Search snippets that say what the page is: puzzle titles and descriptions that read as something to play, Christmas in the trail's title, and auth pages out of the index | — | | | todo |
+| [T273](./T273-print-a-puzzle.md) | Print a puzzle: a Print action on every type that can be solved on paper, one clean A4 page with the site's address on it | — | | | todo |
+| [T274](./T274-the-weekly-print-pack.md) | The weekly print pack: a `/print` page that prints this week's puzzles in one go, one per page | T273 | | | todo |
+| [T275](./T275-share-the-closed-case.md) | Share the closed case: a spoiler-free Share on the finished Snowed-In case file, with its own tagged link (**merge before the last step opens**) | — | | | todo |
+| [T276](./T276-a-share-people-use.md) | A share people use: the solved footer shows the result that will be shared, Share is the main action there, and the dashboard shows shares per solve | — | | | todo |
+| [T277](./T277-admin-page-funnel.md) | One funnel per page in the owner dashboard: search impressions and clicks, page views, starts and solves side by side for every path | — | | | todo |
+| [T278](./T278-consented-visitor-journeys.md) | Journeys for visitors who accepted the cookie: where they came from, the pages they moved through and what they played, in one write per visit | — | ✔ | ✔ | todo |

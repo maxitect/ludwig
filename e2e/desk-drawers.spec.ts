@@ -192,3 +192,66 @@ test.describe("the drawers where the scene does not show", () => {
     await expect(shelf(page).getByRole("button", { name: `Case file: ${CASE.title}` })).toBeVisible();
   });
 });
+
+test.describe("the plain Desk's chest", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  const chest = (page: Page) => shelf(page).getByRole("group", { name: "Drawers" });
+
+  test("draws every place, opens each by click and by keyboard, and keeps a locked drawer's contents out", async ({ page }) => {
+    await signUp(page, uniqueEmail("drawers-chest"));
+    const before = await deskDocument(page);
+    await page.goto("/");
+    const places = chest(page).getByRole("button");
+    await expect(places).toHaveCount(7);
+
+    const locked = chest(page).getByRole("button", { name: /Left top drawer, locked/ });
+    await expect(locked).not.toHaveAttribute("aria-expanded", /./);
+    await locked.click();
+    await expect(shelf(page).getByText("The key is somewhere on this desk")).toBeVisible();
+    for (const secret of [CASE.title, CASE_PUZZLE.slug]) {
+      expect(before).not.toContain(secret);
+      await expect(page.getByText(secret)).toHaveCount(0);
+    }
+
+    const middle = chest(page).getByRole("button", { name: /Left middle drawer/ });
+    await middle.click();
+    await expect(middle).toHaveAttribute("aria-expanded", "true");
+    await expect(shelf(page).getByRole("link", { name: new RegExp(LOOSE.title) })).toBeVisible();
+    await middle.click();
+    await expect(middle).toHaveAttribute("aria-expanded", "false");
+
+    const pad = chest(page).getByRole("button", { name: /Under the calendar pad/ });
+    await pad.focus();
+    await page.keyboard.press("Enter");
+    await expect(pad).toHaveAttribute("aria-expanded", "true");
+    await expect(shelf(page).getByRole("region", { name: /Under the calendar pad, contents/ })).toBeVisible();
+    await middle.focus();
+    await page.keyboard.press("Space");
+    await expect(middle).toHaveAttribute("aria-expanded", "true");
+    await expect(pad).toHaveAttribute("aria-expanded", "false");
+  });
+
+  for (const width of [390, 360]) {
+    test(`drawer fronts are at least 44 px tall and nothing overflows at ${width}`, async ({ page, isMobile }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await signUp(page, uniqueEmail("drawers-size"));
+      await page.goto("/");
+      await chest(page).getByRole("button", { name: /Left middle drawer/ }).click();
+      const buttons = chest(page).getByRole("button");
+      for (let i = 0; i < (await buttons.count()); i++) {
+        const box = (await buttons.nth(i).boundingBox())!;
+        expect(box.height, `button ${i}`).toBeGreaterThanOrEqual(44);
+      }
+      const section = (await shelf(page).boundingBox())!;
+      expect(section.x + section.width).toBeLessThanOrEqual(width);
+      // The desktop project's 360 px header is wider than the screen on its own; the phone project owns the page-wide check.
+      if (!isMobile) return;
+      const { scroll, inner } = await page.evaluate(() => ({
+        scroll: document.scrollingElement!.scrollWidth,
+        inner: window.innerWidth,
+      }));
+      expect(scroll).toBe(inner);
+    });
+  }
+});

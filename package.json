@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
     "test": "vitest run --configLoader runner",
+    "test:tree": "vitest run --configLoader runner --project unit src/app/dev/kitchen-sink/coverage.test.ts src/config/raw-tokens.test.ts src/config/browser-storage.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:visual": "playwright test --grep @visual --no-deps --project=desktop --project=mobile --project=mobile-perf",
     "preflight": "tsx scripts/dev/preflight.ts",

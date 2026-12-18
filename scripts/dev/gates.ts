@@ -109,7 +109,7 @@ function e2e(): Result {
 runSteps("GATES", [
   { name: "typecheck", run: () => sh("pnpm typecheck") },
   { name: "lint", run: () => sh("pnpm lint") },
-  { name: "test", run: () => sh("pnpm test --changed origin/main --passWithNoTests") },
+  { name: "test", run: () => sh("pnpm test --changed origin/main --passWithNoTests && pnpm test:tree") },
   { name: "build", run: () => sh("pnpm build") },
   { name: "puzzles:verify", run: () => sh("pnpm puzzles:verify") },
   { name: "e2e", run: e2e },

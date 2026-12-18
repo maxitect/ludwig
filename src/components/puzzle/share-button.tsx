@@ -117,7 +117,7 @@ export function ShareResult({
           </li>
         ))}
         {copied && (
-          <li aria-hidden="true" className="absolute top-0 right-2 -translate-y-1/2 bg-paper px-1 leading-none font-bold uppercase text-primary">
+          <li aria-hidden="true" className="absolute top-0 right-2 -translate-y-1/2 bg-inherit px-1 leading-none font-bold uppercase text-primary">
             Copied
           </li>
         )}

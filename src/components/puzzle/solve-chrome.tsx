@@ -604,8 +604,13 @@ function SolveBoard({
           )}
           <Deferred
             load={loadPuzzleMenu}
-            props={{ deviceKeyboard, onReport: openReport, onPrint: printable ? print : undefined }}
-            fallback={<PuzzleMenuButton />}
+            props={{
+              deviceKeyboard: stage ? undefined : deviceKeyboard,
+              always: stage,
+              onReport: openReport,
+              onPrint: printable ? print : undefined,
+            }}
+            fallback={<PuzzleMenuButton always={stage} />}
           />
         </header>
 
@@ -677,7 +682,8 @@ function SolveBoard({
               </Button>
             </div>
           )}
-          {/* Solve mode shows no menu without something in the bottom slot, so the link sits under the board. */}
+          {/* Solve mode shows no menu without something in the bottom slot, so the link sits under the board. A stage type's header always has the menu, and a link here would overflow its one screen. */}
+          {!stage && (
           <button
             type="button"
             data-print-hide
@@ -687,7 +693,8 @@ function SolveBoard({
           >
             Report a problem
           </button>
-          {printable && (
+          )}
+          {!stage && printable && (
             <button
               type="button"
               data-print-hide

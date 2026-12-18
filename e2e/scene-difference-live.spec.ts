@@ -15,6 +15,7 @@ import {
   projectBox,
 } from "../src/puzzles/scene-difference/derive";
 import { scenes } from "../src/puzzles/scene-difference/scenes";
+import { databaseAvailable, puzzleIsPublished } from "./helpers/db";
 import { hydrated, openPuzzle } from "./helpers/solve";
 
 const puzzle = { typeKey: "scene-difference", slug: meta.slug };
@@ -104,6 +105,11 @@ async function expectPose(root: Locator, want: Position) {
 
 /** The scene-interaction specs wait for WebGL to draw, so they are @visual: local only, never in CI (T222). */
 test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
+  // Room 12 is trail step 3: until its day the page opens but the server refuses every tap, so the game cannot be played (seed with TRAIL_AIR_DATE in the past to run these early).
+  test.beforeEach(async () => {
+    test.skip(databaseAvailable && !(await puzzleIsPublished(puzzle.typeKey, puzzle.slug)), "room-12-3d is not published yet (the trail's step 3)");
+  });
+
   for (const theme of ["paper", "ink"] as const) {
     test(`is solved in live mode, and the window and the fire are found and read (${theme})`, async ({ page, isMobile }, testInfo) => {
       const size = isMobile ? "390" : "1440";

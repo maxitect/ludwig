@@ -2,7 +2,7 @@
 
 import { Move3dIcon } from "lucide-react";
 import Image from "next/image";
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SceneBoundary, useLazyScene } from "@/components/desk/desk-scene/lazy-scene";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -554,11 +554,11 @@ export function Solver({
           ? "Drag to move the view, right-drag, Alt-drag or swipe with two fingers to turn it about the room, scroll or pinch to zoom, and tap to try a spot. With the keyboard, focus the rooms, move the highlighted square with the arrow keys and press Enter to try it; Shift and an arrow key moves the view, Alt and an arrow key turns it, plus and minus zoom towards the square, and 0 goes back to the whole room. The Camera buttons under the rooms move, turn and zoom the view one step at a time, and go back to the whole room."
           : "Pick a view of the room, then tap a spot to try it. With the keyboard, focus the rooms, move the highlighted square with the arrow keys, Shift and an arrow key moves five squares, and press Enter to try it."}
       </p>
-      {!failed && !solved && (
+      {!solved && (
         <>
           {spacer}
-          <MouseHint />
-          <TouchLegend />
+          <MouseHint className={!!failed && "invisible"} />
+          <TouchLegend className={!!failed && "invisible"} />
         </>
       )}
       {spacer}
@@ -585,14 +585,17 @@ export function Solver({
         >
           {mounted && Live && (
             <SceneBoundary onError={sceneFailed}>
-              <Live
-                sceneKey={sceneKey}
-                camera={camera}
-                panes={panes}
-                found={foundBoxes}
-                onLost={contextLost}
-                onFrame={() => setDrawn(true)}
-              />
+              {/* The canvas suspends as it mounts; without a boundary here React hides the whole solve section meanwhile. */}
+              <Suspense fallback={null}>
+                <Live
+                  sceneKey={sceneKey}
+                  camera={camera}
+                  panes={panes}
+                  found={foundBoxes}
+                  onLost={contextLost}
+                  onFrame={() => setDrawn(true)}
+                />
+              </Suspense>
             </SceneBoundary>
           )}
           {(["original", "altered"] as const).map((version, i) => (

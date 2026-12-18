@@ -184,6 +184,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T240](./done/T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | done |
 | [T256](./done/T256-unwind-layout-test-flake-third.md) | The Reverse Chess unwind layout test still times out on the check POST under gate load (third pass, after T220 and T228) | — | | | done |
 | [T258](./done/T258-click-listener-and-sign-in-flake.md) | The bullet-hole click listener forces a layout on every click, and the phone sign-in spec times out under load (**low priority**) | — | | | done |
+| [T286](./T286-pictogram-cipher-one-reading-only.md) | Pictogram cipher: one reading only. Chalk Marks also reads "buried" for "burned" (player report); give the n glyph, and make `puzzles:verify` check every word against the dictionary for another reading | — | | | todo |
 | [T280](./T280-tests-that-fail-without-a-bug.md) | Tests that keep failing: audit the specs that failed gates and `main` in sessions fifty and fifty-one (trail playthrough first, before 20 December), then fix the app, fix the test or delete it | — | | | todo |
 
 ## M6: Radio Times set

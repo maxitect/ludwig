@@ -304,7 +304,7 @@ function Cards({
 type Face = { palette: Palette; texture: CanvasTexture };
 
 /**
- * The faces of the cards on show, drawn at 512 x 384 all at once (each card appears as its face is ready) and
+ * The faces of the cards on show, drawn at 512 x 384 one after another (each card appears as its face is ready) and
  * kept only while their board is up; a face of the old palette stays until its new one is drawn. A face that fails
  * to draw is thrown to the hero's error boundary.
  */
@@ -322,9 +322,9 @@ function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
     const keep = new Set(wantedKey.split(","));
     const wanted = sheets;
     let live = true;
-    Promise.all(
-      wanted.map(async (sheet) => {
-        if (latest.current.get(sheet.id)?.palette === palette) return;
+    (async () => {
+      for (const sheet of wanted) {
+        if (latest.current.get(sheet.id)?.palette === palette) continue;
         const texture = textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }));
         if (!live) {
           texture.dispose();
@@ -340,8 +340,8 @@ function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
           return map;
         });
         invalidate();
-      }),
-    ).catch((error: Error) => {
+      }
+    })().catch((error: Error) => {
       if (live) setFailure(error);
     });
     return () => {

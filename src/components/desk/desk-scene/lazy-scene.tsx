@@ -32,6 +32,8 @@ export type SceneFailure = "webgl2" | "chunk" | "scene" | "context-lost" | "time
 /** How long a hero holds for its scene's first frame, while the page is shown, before it gives way to the shelves. */
 export const SCENE_LIMIT_MS = 8_000;
 
+const NO_IMAGES: readonly string[] = [];
+
 /**
  * Fetches a scene's chunk as soon as `hero` is displayed (CSS decides that), from hydration, and only if WebGL 2 works
  * and `skip` is false, with the images the scene draws (`images`) beside it. A chunk that fails, or no WebGL 2, marks
@@ -43,7 +45,7 @@ export function useLazyScene<P>(
   hero: RefObject<HTMLElement | null>,
   load: () => Promise<{ default: ComponentType<P> }>,
   skip: boolean,
-  { ready, images = [] }: { ready?: boolean; images?: readonly string[] } = {},
+  { ready, images = NO_IMAGES }: { ready?: boolean; images?: readonly string[] } = {},
 ) {
   const [Scene, setScene] = useState<ComponentType<P> | null>(null);
   const [failed, setFailed] = useState<SceneFailure | null>(null);

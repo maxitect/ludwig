@@ -2,7 +2,7 @@
 
 import { Move3dIcon } from "lucide-react";
 import Image from "next/image";
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SceneBoundary, useLazyScene } from "@/components/desk/desk-scene/lazy-scene";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -585,14 +585,17 @@ export function Solver({
         >
           {mounted && Live && (
             <SceneBoundary onError={sceneFailed}>
-              <Live
-                sceneKey={sceneKey}
-                camera={camera}
-                panes={panes}
-                found={foundBoxes}
-                onLost={contextLost}
-                onFrame={() => setDrawn(true)}
-              />
+              {/* The canvas suspends as it mounts; without a boundary here React hides the whole solve section meanwhile. */}
+              <Suspense fallback={null}>
+                <Live
+                  sceneKey={sceneKey}
+                  camera={camera}
+                  panes={panes}
+                  found={foundBoxes}
+                  onLost={contextLost}
+                  onFrame={() => setDrawn(true)}
+                />
+              </Suspense>
             </SceneBoundary>
           )}
           {(["original", "altered"] as const).map((version, i) => (

@@ -11,7 +11,7 @@ import { withoutWebGL } from "./helpers/webgl";
  * scene will: no WebGL 2, reduced motion, the plain view, a failed chunk, and the time limit.
  */
 const THREE_MARKER = "THREE.";
-/** `SCENE_LIMIT_MS` in `lazy-scene.tsx`, and the margin past it a held scene is given before it must have failed. */
+/** `SCENE_LIMIT_MS` in `lazy-scene.tsx`. */
 const LIMIT_MS = 8_000;
 
 /** Answers the WebGL 2 probe, so the hero expects its scene on any GL. */

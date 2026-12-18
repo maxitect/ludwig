@@ -33,8 +33,8 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const EDGE = 0.14;
 
 /**
- * The Casebook's printed pages, server-rendered once and laid out by CSS: the 2D Casebook in normal flow, or, where a
- * scene shows (`book:`), the pages of the book in it. On `/casebook` each visible page sits on its quad of the open
+ * The Casebook's printed pages, server-rendered once and laid out by CSS: hidden (the 2D Casebook is `FlatCasebook`'s)
+ * or, where a scene shows (`book:`), the pages of the book in it. On `/casebook` each visible page sits on its quad of the open
  * spread with a `matrix3d`, in a layer above the canvas, and only its opacity changes; it is the region the book turns
  * in, by pointer, touch, keys and the Previous / Next pair. On the Desk's URLs the pages are laid out (so they can be
  * painted) but not shown, inert and out of the accessibility tree. In Firefox each page carries a no-op `filter`, so
@@ -202,7 +202,7 @@ export function BookStage({ pages }: { pages: { key: string; title: string; node
       className={cn(
         "outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
         open
-          ? "grid gap-6 lg:grid-cols-2 book:absolute book:z-10 book:block book:touch-pan-y book:overflow-hidden"
+          ? "hidden book:absolute book:z-10 book:block book:touch-pan-y book:overflow-hidden"
           : "hidden book:pointer-events-none book:absolute book:top-0 book:left-0 book:block book:opacity-0",
         open && !held && "book:pointer-events-none book:opacity-0",
       )}

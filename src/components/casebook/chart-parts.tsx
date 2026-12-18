@@ -2,7 +2,7 @@
 
 import { select } from "d3-selection";
 import "d3-transition";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 
 const DURATION = 500;
@@ -136,13 +136,14 @@ export function ChartFrame({
   children: React.ReactNode;
   className?: string;
 }) {
+  const heading = `${id}${useId()}`;
   return (
     <section
-      aria-labelledby={id}
+      aria-labelledby={heading}
       className={`flex flex-col gap-3 border-2 border-border bg-card p-4 ${className}`}
     >
       <h3
-        id={id}
+        id={heading}
         className="font-display text-lg font-bold tracking-[0.04em] uppercase"
       >
         {question}

@@ -24,18 +24,15 @@ export default function ChartsView({
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <ActivityChart
-        charts={charts}
-        currentStreak={currentStreak}
-      />
+      <ActivityChart charts={charts} currentStreak={currentStreak} />
       <WeeklyLine charts={charts} />
       <div className="flex flex-col gap-4 lg:col-span-2 lg:grid lg:grid-cols-[2fr_3fr]">
-        <CategoryBars
-          categories={charts.categories}
-          selected={category}
-          onSelect={setCategory}
-        />
-        <TypeTiles types={types} categoryName={categoryName} />
+        <div className="flex flex-col [&>section]:flex-1 [&_ul]:flex-1 [&_ul]:justify-between">
+          <CategoryBars categories={charts.categories} selected={category} onSelect={setCategory} />
+        </div>
+        <div className="flex flex-col [&>section]:flex-1 [&_ul.grid]:flex-1 [&_ul.grid]:auto-rows-fr [&_ul.grid>li:last-child:nth-child(odd)]:col-span-2">
+          <TypeTiles types={types} categoryName={categoryName} />
+        </div>
       </div>
       <div className="lg:col-span-2">
         <SpeedChart difficulties={charts.difficulties} />

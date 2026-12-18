@@ -5,12 +5,13 @@ import { seedCasebook, threeRequests } from "./helpers/casebook";
 
 const pages = (page: Page) => page.locator("[data-book-page]");
 
-/** Where no scene shows, `/casebook` is today's 2D Casebook: its pages in flow under its heading, nothing of the Desk. */
+/** Where no scene shows, `/casebook` is the plain Casebook: one page of tiles, charts and lists under its heading, nothing of the Desk. */
 async function expectFlat(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: /Casebook/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Streaks and totals/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /By category/ })).toBeVisible();
-  for (const node of await pages(page).all()) await expect(node).toHaveCSS("transform", "none");
+  await expect(page.locator("[data-book-page]:visible")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Contents" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Your Desk" })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Also on the desk" })).toHaveCount(0);
   await expect(page.locator("canvas")).toHaveCount(0);

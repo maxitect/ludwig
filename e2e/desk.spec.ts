@@ -64,7 +64,7 @@ test("the Desk lists an unfinished puzzle until it is solved", async ({
   await expect(page.getByRole("region", { name: "Your stats" })).toHaveCount(0);
 
   await page.goto("/casebook");
-  const stats = page.getByRole("article", { name: /Streaks and totals/ });
+  const stats = page.getByRole("region", { name: /Streaks and totals/ });
   await expect(stats.locator("dd").first()).toHaveText("1");
 });
 

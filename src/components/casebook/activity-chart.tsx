@@ -15,7 +15,7 @@ import { heatCells, longDay, plural, shortMonth } from "./chart-model";
 
 /** The dashboard's heatmap, and the book page's (T249): smaller cells, so its labels are 15 px on the printed page. */
 const LAYOUTS = {
-  dashboard: { CELL: 16, PITCH: 20, LEFT: 26, TOP: 18, month: 11, size: 10, text: "text-[10px]" },
+  dashboard: { CELL: 16, PITCH: 20, LEFT: 34, TOP: 18, month: 11, size: 10, text: "text-[10px]" },
   page: { CELL: 8.6, PITCH: 10.8, LEFT: 40, TOP: 24, month: 15, size: 15, text: "text-[15px]" },
 } as const;
 /** A bold uppercase display letter's advance, in ems, generous so a month label never runs off the chart. */

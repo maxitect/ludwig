@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { signUp } from "@/lib/actions/auth";
 import { safeRedirectPath } from "@/utils/safe-redirect-path";
 
-export const metadata: Metadata = { title: "Create an account", robots: { index: false } };
+export const metadata: Metadata = { title: "Create an account" };
 
 function SignUpFields({ next }: { next: string }) {
   return (

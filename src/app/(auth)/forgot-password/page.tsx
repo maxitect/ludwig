@@ -3,7 +3,7 @@ import { AuthForm } from "@/components/auth/auth-form";
 import { AuthPage } from "@/components/auth/auth-page";
 import { requestPasswordReset } from "@/lib/actions/auth";
 
-export const metadata: Metadata = { title: "Forgot password", robots: { index: false } };
+export const metadata: Metadata = { title: "Forgot password" };
 
 export default function ForgotPasswordPage() {
   return (

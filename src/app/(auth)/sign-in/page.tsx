@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { resendVerification, signIn } from "@/lib/actions/auth";
 import { safeRedirectPath } from "@/utils/safe-redirect-path";
 
-export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
+export const metadata: Metadata = { title: "Sign in" };
 
 function SignInFields({ next, reset }: { next: string; reset: boolean }) {
   return (

@@ -123,7 +123,11 @@ export function ShareResult({
         )}
       </ul>
       <div className="flex flex-wrap items-center gap-3 panel:gap-2">
-        <Button onClick={share} disabled={!hydrated || facts === undefined}>
+        <Button
+          className="touch:px-3 touch:text-xs"
+          onClick={share}
+          disabled={!hydrated || facts === undefined}
+        >
           <span className="grid">
             <span aria-hidden="true" className="invisible col-start-1 row-start-1">
               Share result

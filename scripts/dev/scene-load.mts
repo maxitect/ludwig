@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type Browser, type BrowserContext, chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { NOTICE_VERSION } from "../../src/config/analytics";
 
 /**
  * T284: how the Desk's and the Casebook's 3D scenes load, and what is on screen until they do.
@@ -89,7 +90,7 @@ function probe() {
 
 const consent = (origin: string) => ({
   name: "ludwig_consent",
-  value: "rejected.1",
+  value: `rejected.${NOTICE_VERSION}`,
   domain: new URL(origin).hostname,
   path: "/",
   expires: Math.floor(Date.now() / 1000) + 365 * 86_400,

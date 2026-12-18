@@ -184,6 +184,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T240](./done/T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | done |
 | [T256](./done/T256-unwind-layout-test-flake-third.md) | The Reverse Chess unwind layout test still times out on the check POST under gate load (third pass, after T220 and T228) | — | | | done |
 | [T258](./done/T258-click-listener-and-sign-in-flake.md) | The bullet-hole click listener forces a layout on every click, and the phone sign-in spec times out under load (**low priority**) | — | | | done |
+| [T280](./T280-tests-that-fail-without-a-bug.md) | Tests that keep failing: audit the specs that failed gates and `main` in sessions fifty and fifty-one (trail playthrough first, before 20 December), then fix the app, fix the test or delete it | — | | | todo |
 
 ## M6: Radio Times set
 
@@ -291,6 +292,7 @@ User request (2026-12-02): choosing from the library is too much thinking for a 
 | [T203](./done/T203-quick-play-entry-points.md) | Quick play entry points: a Play button in the header, kinds on the Collection, type pages, the Desk and home-screen shortcuts | T202 | | | done |
 | [T204](./done/T204-solved-footer-play-another.md) | Solved footer: "Another crossword", one press from a solve to the next puzzle of the kind | T202 | | | done |
 | [T223](./done/T223-back-to-launch-and-midnight-dailies.md) | The solve page's back link returns to where the puzzle was opened, and new dailies reach their shelf at midnight | — | | | done |
+| [T279](./T279-play-again-hangs-on-the-second-press.md) | Play again hangs on the walker: the second visit to `/play/<kind>` in one sitting never picks a puzzle, and an installed app cannot refresh out of it (**high priority**; reproduced) | — | | | todo |
 
 ## M11: Dailies for the popular types
 
@@ -347,6 +349,9 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T260](./done/T260-room-12-one-screen-layout.md) | 3D spot the difference fits on one screen: one feedback line, Check and Reset by the title, pads under the left pane, folded notes, two-finger orbit on touch (**merge before 22 December**; art review) | — | | ✔ | done |
 | [T263](./done/T263-room-12-door-under-the-rail.md) | Room 12 in 3D: the door and its frame sit just under the wall's walnut band (**merge before 22 December**; three.js, art review) | — | | | done |
 | [T271](./done/T271-casebook-overflow-and-flat-view.md) | Casebook pages that never spill, and a flat view of the Desk and the Casebook for players who'd rather not have the 3D scene, without turning motion off (three.js, art review) | — | ✔ | | done |
+| [T282](./T282-plain-casebook-is-a-normal-page.md) | The plain Casebook is a normal page: tiles, charts, categories and recent solves in one considered layout, not the book's pages in a grid (art review) | — | | | todo |
+| [T283](./T283-plain-desk-drawers-worth-opening.md) | The plain Desk's drawers look like drawers: a drawn chest you can see, open and find things in, not a list of text links (art review) | — | | | todo |
+| [T284](./T284-no-list-before-the-3d-scene.md) | No list before the scene: the Desk and the Casebook never show their 2D fallback for seconds while the 3D loads, and the 3D arrives sooner (three.js, art review) | — | | | todo |
 
 ## M13: Visibility
 
@@ -375,3 +380,5 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T276](./done/T276-a-share-people-use.md) | A share people use: the solved footer shows the result that will be shared, Share is the main action there, and the dashboard shows shares per solve | — | | | done |
 | [T277](./done/T277-admin-page-funnel.md) | One funnel per page in the owner dashboard: search impressions and clicks, page views, starts and solves side by side for every path | — | | | done |
 | [T278](./T278-consented-visitor-journeys.md) | Journeys for visitors who accepted the cookie: where they came from, the pages they moved through and what they played, in one write per visit | — | ✔ | ✔ | todo |
+| [T281](./T281-sentry-first-reports.md) | Sentry's first reports: find out what "Connection closed." on `/admin` was, and keep navigation noise out of the owner's inbox | — | | | todo |
+| [T285](./T285-what-the-numbers-say-next.md) | What the numbers say to do next: a review of search, traffic, play and feedback data after the trail, ending in a ranked plan and its tickets (spike; findings stay in `.private/`) | — | | ✔ | todo |

@@ -78,10 +78,10 @@ export function FlatCasebook({ casebook }: { casebook: Casebook }) {
                 <th scope="col" className="p-3">
                   Category
                 </th>
-                <th scope="col" className="p-3">
+                <th scope="col" className="w-28 p-3 text-right">
                   Best
                 </th>
-                <th scope="col" className="p-3">
+                <th scope="col" className="w-28 p-3 text-right">
                   Avg hints
                 </th>
               </tr>
@@ -92,8 +92,8 @@ export function FlatCasebook({ casebook }: { casebook: Casebook }) {
                   <th scope="row" className="p-3 font-bold">
                     {row.name}
                   </th>
-                  <td className="p-3">{formatDuration(row.bestDurationMs)}</td>
-                  <td className="p-3">{row.avgHints}</td>
+                  <td className="p-3 text-right tabular-nums">{formatDuration(row.bestDurationMs)}</td>
+                  <td className="p-3 text-right tabular-nums">{row.avgHints}</td>
                 </tr>
               ))}
             </tbody>
@@ -102,7 +102,7 @@ export function FlatCasebook({ casebook }: { casebook: Casebook }) {
       </Section>
 
       <Section id="recent" title="Recent solves">
-        <ul className="grid gap-2 lg:grid-cols-2 lg:gap-4">
+        <ul className="grid gap-2 lg:grid-cols-2 lg:gap-4 lg:[&>li:last-child:nth-child(odd)]:col-span-2">
           {recent.map((solve) => (
             <li key={solve.attemptId} className="flex">
               <Link

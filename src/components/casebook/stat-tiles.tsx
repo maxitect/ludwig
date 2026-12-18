@@ -51,14 +51,14 @@ export function StatTiles({
   const small = "font-display text-4xl font-bold";
 
   return (
-    <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-4 lg:auto-rows-fr lg:grid-cols-4">
       <Tile
         label="Current streak"
         className="col-span-2 border-primary bg-card shadow-[3px_3px_0_var(--cast)] lg:row-span-2"
       >
         <Count
           value={stats.currentStreak}
-          className="mt-4 font-display text-7xl leading-none font-bold sm:text-8xl"
+          className="mt-auto pt-4 font-display text-7xl leading-none font-bold sm:text-8xl lg:text-9xl"
         />
         <dd className="font-display text-xl font-bold uppercase">
           {stats.currentStreak === 1 ? "day" : "days"} running
@@ -74,15 +74,15 @@ export function StatTiles({
         <Count value={stats.thisWeek} className={small} />
       </Tile>
       <Tile label="Fastest solve">
-        <dd className="mt-4 flex flex-col gap-1">
-          <span className={small}>
-            {fastest ? formatDuration(fastest.durationMs) : "–"}
-          </span>
+        <dd className="flex flex-1 flex-col justify-between gap-4">
           <span className="font-display text-base leading-tight font-bold uppercase">
             {fastest ? fastest.title : "No solves yet"}
             {fastest && (
               <span className="block text-sm font-light">{fastest.typeName}</span>
             )}
+          </span>
+          <span className={small}>
+            {fastest ? formatDuration(fastest.durationMs) : "–"}
           </span>
         </dd>
       </Tile>

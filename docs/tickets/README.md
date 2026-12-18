@@ -350,9 +350,9 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T260](./done/T260-room-12-one-screen-layout.md) | 3D spot the difference fits on one screen: one feedback line, Check and Reset by the title, pads under the left pane, folded notes, two-finger orbit on touch (**merge before 22 December**; art review) | — | | ✔ | done |
 | [T263](./done/T263-room-12-door-under-the-rail.md) | Room 12 in 3D: the door and its frame sit just under the wall's walnut band (**merge before 22 December**; three.js, art review) | — | | | done |
 | [T271](./done/T271-casebook-overflow-and-flat-view.md) | Casebook pages that never spill, and a flat view of the Desk and the Casebook for players who'd rather not have the 3D scene, without turning motion off (three.js, art review) | — | ✔ | | done |
-| [T282](./T282-plain-casebook-is-a-normal-page.md) | The plain Casebook is a normal page: tiles, charts, categories and recent solves in one considered layout, not the book's pages in a grid (art review) | — | | | todo |
-| [T283](./T283-plain-desk-drawers-worth-opening.md) | The plain Desk's drawers look like drawers: a drawn chest you can see, open and find things in, not a list of text links (art review) | — | | | todo |
-| [T284](./T284-no-list-before-the-3d-scene.md) | No list before the scene: the Desk and the Casebook never show their 2D fallback for seconds while the 3D loads, and the 3D arrives sooner (three.js, art review) | — | | | todo |
+| [T282](./done/T282-plain-casebook-is-a-normal-page.md) | The plain Casebook is a normal page: tiles, charts, categories and recent solves in one considered layout, not the book's pages in a grid (art review) | — | | | done |
+| [T283](./done/T283-plain-desk-drawers-worth-opening.md) | The plain Desk's drawers look like drawers: a drawn chest you can see, open and find things in, not a list of text links (art review) | — | | | done |
+| [T284](./done/T284-no-list-before-the-3d-scene.md) | No list before the scene: the Desk and the Casebook never show their 2D fallback for seconds while the 3D loads, and the 3D arrives sooner (three.js, art review) | — | | | done |
 
 ## M13: Visibility
 
@@ -380,6 +380,6 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T275](./done/T275-share-the-closed-case.md) | Share the closed case: a spoiler-free Share on the finished Snowed-In case file, with its own tagged link (**merge before the last step opens**) | — | | | done |
 | [T276](./done/T276-a-share-people-use.md) | A share people use: the solved footer shows the result that will be shared, Share is the main action there, and the dashboard shows shares per solve | — | | | done |
 | [T277](./done/T277-admin-page-funnel.md) | One funnel per page in the owner dashboard: search impressions and clicks, page views, starts and solves side by side for every path | — | | | done |
-| [T278](./T278-consented-visitor-journeys.md) | Journeys for visitors who accepted the cookie: where they came from, the pages they moved through and what they played, in one write per visit | — | ✔ | ✔ | todo |
+| [T278](./done/T278-consented-visitor-journeys.md) | Journeys for visitors who accepted the cookie: where they came from, the pages they moved through and what they played, in one write per visit | — | ✔ | ✔ | done |
 | [T281](./done/T281-sentry-first-reports.md) | Sentry's first reports: find out what "Connection closed." on `/admin` was, and keep navigation noise out of the owner's inbox | — | | | done |
 | [T285](./T285-what-the-numbers-say-next.md) | What the numbers say to do next: a review of search, traffic, play and feedback data after the trail, ending in a ranked plan and its tickets (spike; findings stay in `.private/`) | — | | ✔ | todo |

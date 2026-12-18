@@ -4,6 +4,7 @@ import { tsImport } from "tsx/esm/api";
 import type { ContentMeta } from "../../scripts/content-files";
 import type { Content as AnagramContent } from "../../src/puzzles/anagram/schema";
 import type { Content as CrosswordContent } from "../../src/puzzles/crossword/schema";
+import type { Content as GearTrainContent } from "../../src/puzzles/gear-train/schema";
 import type { Content as GearContent } from "../../src/puzzles/gears/schema";
 import type { Content as LogicGridContent } from "../../src/puzzles/logic-grid/schema";
 import { fromFen } from "../../src/puzzles/_shared/chess-fen";
@@ -190,6 +191,21 @@ export async function uncapturePuzzle() {
   };
 }
 
+function gearSolution({ meta, content }: ContentFile<GearContent>) {
+  const killer = content.gears.find(
+    ({ label }) => label === content.solution.killerLabel,
+  )!;
+  return {
+    typeKey: "gears",
+    slug: meta.slug,
+    title: meta.title,
+    crank: content.solution.crank,
+    convergence: content.solution.convergence,
+    killer: `Gear ${killer.label}, ${killer.teeth} teeth`,
+    swaps: content.solution.swaps,
+  };
+}
+
 /** The easiest published curated gear diagram, plain or Fix the Diagram, with its solution from the content file. */
 export async function gearPuzzle(fix: boolean) {
   const all = await loadPublished<GearContent>("gears");
@@ -197,19 +213,26 @@ export async function gearPuzzle(fix: boolean) {
     .filter(({ content }) => content.maxAdjustments > 0 === fix)
     .sort((a, b) => a.meta.difficulty - b.meta.difficulty)[0];
   if (!found) throw new Error("No published curated gear diagram");
-  const { content } = found;
-  const killer = content.gears.find(
-    ({ label }) => label === content.solution.killerLabel,
-  )!;
-  return {
-    typeKey: "gears",
-    slug: found.meta.slug,
-    title: found.meta.title,
-    crank: content.solution.crank,
-    convergence: content.solution.convergence,
-    killer: `Gear ${killer.label}, ${killer.teeth} teeth`,
-    swaps: content.solution.swaps,
-  };
+  return gearSolution(found);
+}
+
+/** A published gear diagram by slug, with its solution from the content file. */
+export async function gearPuzzleBySlug(slug: string) {
+  const found = (await loadPublished<GearContent>("gears")).find(
+    ({ meta }) => meta.slug === slug,
+  );
+  if (!found) throw new Error(`No published gear diagram ${slug}`);
+  return gearSolution(found);
+}
+
+/** A published gear train by slug, with its board size and the cogs that solve it. */
+export async function gearTrainBySlug(slug: string) {
+  const found = (await loadPublished<GearTrainContent>("gear-train")).find(
+    ({ meta }) => meta.slug === slug,
+  );
+  if (!found) throw new Error(`No published gear train ${slug}`);
+  const { rows, cols, solution } = found.content;
+  return { rows, cols, solution };
 }
 
 /** The published curated gear diagram with the most gears. */

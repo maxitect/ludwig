@@ -12,6 +12,7 @@ import {
   rangeLabel,
   settle,
 } from "@/components/admin/admin-parts";
+import { PageFunnel } from "@/components/admin/pages";
 import { BarList } from "@/components/admin/bar-list";
 import { TimeChart } from "@/components/admin/time-chart";
 import { SOLVERS_LIMIT, type AdminRange } from "@/config/admin";
@@ -187,6 +188,7 @@ export async function PuzzleView({
         </span>
       </h2>
       <RangeNav days={range} path={`/admin/puzzles/${typeKey}/${slug}`} />
+      <PageFunnel path={`/puzzles/${typeKey}/${slug}`} range={range} />
       <Read read={stats}>
         {({ played, solved }) => (
           <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">

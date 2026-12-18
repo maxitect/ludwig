@@ -117,12 +117,12 @@ export function ShareResult({
           </li>
         ))}
         {copied && (
-          <li aria-hidden="true" className="absolute right-2 bottom-1 font-bold uppercase text-primary">
+          <li aria-hidden="true" className="absolute top-0 right-2 -translate-y-1/2 bg-paper px-1 leading-none font-bold uppercase text-primary">
             Copied
           </li>
         )}
       </ul>
-      <div className="flex flex-wrap items-center gap-3 panel:gap-2">
+      <div className="flex flex-wrap items-center gap-3 touch:gap-2 panel:gap-2">
         <Button
           className="touch:px-3 touch:text-xs panel:px-3 panel:text-xs"
           onClick={share}

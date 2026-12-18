@@ -719,8 +719,8 @@ function SolveBoard({
                 />
               </Suspense>
             </div>
-            {/* In the panel the column keeps to the room beside the stamp, and the rating buttons stack in it. */}
-            <div className={cn("flex flex-col items-start gap-3 panel:min-w-0 panel:flex-1 panel:basis-0 panel:gap-2", stage ? "shrink-0 touch-flat:gap-1" : "touch:contents")}>
+            {/* In the panel and under touch the column keeps to the room beside the stamp, and the rating buttons stack in it. */}
+            <div className={cn("flex flex-col items-start gap-3 panel:min-w-0 panel:flex-1 panel:basis-0 panel:gap-2", stage ? "shrink-0 touch-flat:gap-1" : "touch:min-w-0 touch:flex-1 touch:basis-0 touch:gap-2")}>
               <ShareResult
                 puzzleId={puzzleId}
                 title={title}

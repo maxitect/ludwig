@@ -5,6 +5,7 @@
 export const GO_TAGS = [
   "share-daily",
   "share-solve",
+  "share-trail",
   "bsky-trail",
   "hn",
   "reddit-puzzles",

@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { Credit } from "@/components/brand/credit";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
+import { CaseShareButton } from "./case-share-button";
 
 export type CaseFileEntry = { position: number; sentence: string };
 
@@ -44,12 +45,15 @@ export function CaseFile({
   entries,
   closing,
   closingFailed = false,
+  solvedSteps,
 }: {
   /** How many fact lines the report has: every step but the accusation. */
   lines: number;
   entries: CaseFileEntry[];
   closing: string | null;
   closingFailed?: boolean;
+  /** How many steps the player has solved: all the share of a closed case is built from. */
+  solvedSteps: number;
 }) {
   const sentences = new Map(entries.map(({ position, sentence }) => [position, sentence]));
   return (
@@ -113,6 +117,9 @@ export function CaseFile({
               <BlankLines />
             </p>
           )
+        )}
+        {(closing !== null || closingFailed) && (
+          <CaseShareButton solved={solvedSteps} total={lines + 1} />
         )}
       </div>
     </section>

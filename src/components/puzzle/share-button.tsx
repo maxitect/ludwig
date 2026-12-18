@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getShareFacts } from "@/lib/actions/puzzles";
 import { trackEvent } from "@/utils/analytics-client";
+import { shareMessage, sharePayload } from "@/utils/share-payload";
 import { buildShare } from "@/utils/share-text";
 import { useHydrated } from "@/utils/use-hydrated";
 
@@ -64,22 +65,11 @@ export function ShareButton({
       window.location.origin,
     );
     setMessage(null);
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ text, url });
-        trackEvent({ kind: "shared", puzzleId });
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
+    const outcome = await sharePayload(text, url);
+    if (outcome === "shared" || outcome === "copied") {
       trackEvent({ kind: "shared", puzzleId });
-      setMessage("Copied to the clipboard.");
-    } catch {
-      setMessage("The result could not be copied.");
     }
+    setMessage(shareMessage(outcome));
   }
 
   return (

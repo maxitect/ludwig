@@ -114,6 +114,7 @@ export function TrailStepList({
         entries={entries}
         closing={signedOut ? local.closing : closing}
         closingFailed={signedOut && local.closingFailed}
+        solvedSteps={solved.size}
       />
     </div>
   );

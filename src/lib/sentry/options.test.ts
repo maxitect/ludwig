@@ -7,7 +7,7 @@ vi.mock("@sentry/nextjs", async (importOriginal) => ({
   init,
 }));
 
-const { scrubEvent, sentryOptions } = await import("./options");
+const { isStreamAbandoned, scrubEvent, sentryOptions } = await import("./options");
 const { startSentry } = await import("./server");
 
 describe("scrubEvent", () => {
@@ -69,6 +69,61 @@ describe("scrubEvent", () => {
       "Failed query: insert into attempts\nparams: [redacted]",
     );
     expect(scrubbed.exception?.values?.[0].stacktrace?.frames?.[0].function).toBe("check");
+  });
+});
+
+describe("stream abandoned filter", () => {
+  const reactClientFrame = {
+    filename:
+      "node_modules/.pnpm/next@16.5.1/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+    function: "progress",
+  };
+  const streamClosed: ErrorEvent = {
+    type: undefined,
+    request: { url: "https://ludwigpuzzles.com/admin" },
+    exception: {
+      values: [
+        {
+          type: "Error",
+          value: "Connection closed.",
+          mechanism: { type: "generic", handled: true },
+          stacktrace: { frames: [reactClientFrame] },
+        },
+      ],
+    },
+  };
+
+  it("drops the LUDWIG-3 event and nothing else", () => {
+    const send = sentryOptions.beforeSend;
+    expect(send(streamClosed)).toBeNull();
+    const server: ErrorEvent = {
+      ...streamClosed,
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "Connection closed.",
+            stacktrace: { frames: [{ filename: "node_modules/pg/lib/client.js", function: "end" }] },
+          },
+        ],
+      },
+    };
+    expect(isStreamAbandoned(server)).toBe(false);
+    expect(send(server)).not.toBeNull();
+    const other: ErrorEvent = {
+      ...streamClosed,
+      exception: {
+        values: [{ type: "TypeError", value: "x is undefined", stacktrace: { frames: [reactClientFrame] } }],
+      },
+    };
+    expect(send(other)).not.toBeNull();
+    const reworded: ErrorEvent = {
+      ...streamClosed,
+      exception: {
+        values: [{ type: "Error", value: "Connection closed by peer", stacktrace: { frames: [reactClientFrame] } }],
+      },
+    };
+    expect(send(reworded)).not.toBeNull();
   });
 });
 

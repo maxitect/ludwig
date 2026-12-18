@@ -1,13 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PRINTABLE_TYPES } from "../src/config/printable";
 import {
+  anagramPuzzle,
   firstPublishedSlug,
   largestCrypticCrosswordPuzzle,
   logicGridPuzzle,
   quickCrosswordPuzzle,
   sudokuPuzzle,
 } from "./helpers/content";
-import { crosswordCell, openPuzzle } from "./helpers/solve";
+import { checkSolved, crosswordCell, openPuzzle, typeAnagram } from "./helpers/solve";
 
 test.skip(({ browserName }) => browserName !== "chromium", "page.pdf is Chromium only");
 
@@ -135,6 +136,19 @@ test("a checked sudoku prints without its error marks", async ({ page }) => {
 
   await printMedia(page);
   await expect(marked).toHaveCount(0);
+});
+
+test("a solved puzzle prints without its solved footer and result slip", async ({ page }) => {
+  const anagram = await anagramPuzzle();
+  await openPuzzle(page, anagram);
+  await typeAnagram(page, anagram.letters);
+  await checkSolved(page);
+  await expect(page.getByTestId("share-slip")).toBeVisible();
+
+  await printMedia(page);
+  await expect(page.getByTestId("solved-footer")).toBeHidden();
+  await expect(page.getByTestId("share-slip")).toBeHidden();
+  await expect(page.locator("[data-print-header]")).toBeVisible();
 });
 
 test("a half-filled crossword prints as set", async ({ page }) => {

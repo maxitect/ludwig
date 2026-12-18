@@ -46,7 +46,7 @@ async function setUp(tx: Tx) {
   await tx.insert(visitors).values([{ id: V }, { id: W }]);
   const base = { signedIn: false, deviceType: "desktop", country: "GB" } as const;
   const play = (
-    kindKey: "puzzle_started" | "puzzle_solved" | "hint_used" | "shared",
+    kindKey: "puzzle_started" | "puzzle_solved" | "hint_used" | "shared" | "printed",
     occurredAt: Date,
     extra: Partial<typeof events.$inferInsert> = {},
   ) => ({ ...base, kindKey, occurredAt, puzzleId, ...extra });
@@ -84,6 +84,7 @@ async function setUp(tx: Tx) {
     }),
     play("hint_used", at("2026-03-10", "10:30")),
     play("shared", at("2026-03-10", "11:00")),
+    play("printed", at("2026-03-10", "11:30")),
   ]);
   await rollUpDay("2026-03-08", tx);
   await tx.insert(dailyEventCounts).values([
@@ -127,6 +128,7 @@ describe("admin figures", () => {
       solves: 2,
       hints: 1,
       shares: 1,
+      prints: 1,
       consentedPlay: 3,
       play: 10,
       newAccounts: 1,

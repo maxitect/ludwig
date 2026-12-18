@@ -60,6 +60,21 @@ describe("events_require_kind_columns", () => {
     expect(error?.message).toMatch(/takes no puzzle_id/);
   });
 
+  it("stores a printed event with a puzzle and rejects one without", async () => {
+    expect(
+      await pgErrorCode(async (tx) => {
+        const puzzleId = await setUp(tx);
+        await tx.insert(events).values({ ...base, kindKey: "printed", puzzleId });
+      }),
+    ).toBeUndefined();
+    const error = await pgError(async (tx) => {
+      await setUp(tx);
+      await tx.insert(events).values({ ...base, kindKey: "printed" });
+    });
+    expect(error?.code).toBe(INTEGRITY_VIOLATION);
+    expect(error?.message).toMatch(/needs a puzzle_id/);
+  });
+
   it("rejects a landing without a source and a puzzle event with utm fields", async () => {
     expect(
       (

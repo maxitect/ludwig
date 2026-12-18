@@ -554,11 +554,11 @@ export function Solver({
           ? "Drag to move the view, right-drag, Alt-drag or swipe with two fingers to turn it about the room, scroll or pinch to zoom, and tap to try a spot. With the keyboard, focus the rooms, move the highlighted square with the arrow keys and press Enter to try it; Shift and an arrow key moves the view, Alt and an arrow key turns it, plus and minus zoom towards the square, and 0 goes back to the whole room. The Camera buttons under the rooms move, turn and zoom the view one step at a time, and go back to the whole room."
           : "Pick a view of the room, then tap a spot to try it. With the keyboard, focus the rooms, move the highlighted square with the arrow keys, Shift and an arrow key moves five squares, and press Enter to try it."}
       </p>
-      {!failed && !solved && (
+      {!solved && (
         <>
           {spacer}
-          <MouseHint />
-          <TouchLegend />
+          <MouseHint className={!!failed && "invisible"} />
+          <TouchLegend className={!!failed && "invisible"} />
         </>
       )}
       {spacer}

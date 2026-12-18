@@ -1,6 +1,9 @@
 /** The production origin: canonical URLs, the sitemap and link previews always name it, on previews too. */
 export const SITE_URL = "https://ludwigpuzzles.com";
 
+/** The origin as printed on paper, for a solver to type in. */
+export const SITE_HOST = new URL(SITE_URL).host;
+
 /** A search description that ends by saying what the site is, so a result never reads as the BBC's own. */
 export const fanSiteDescription = (lead: string) =>
   `${lead} A free, unofficial fan site for the BBC drama Ludwig.`;

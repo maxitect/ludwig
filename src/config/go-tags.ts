@@ -15,6 +15,7 @@ export const GO_TAGS = [
   "reddit-puzzles-made",
   "reddit-crossword",
   "reddit-chess",
+  "print",
 ] as const;
 
 export type GoTag = (typeof GO_TAGS)[number];

@@ -10,6 +10,7 @@ const publicRoutes = [
   "/reverse-chess",
   "/gears",
   "/this-week",
+  "/print",
   "/about",
   "/about/how-its-made",
 ];

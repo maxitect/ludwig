@@ -27,8 +27,9 @@ import {
   solveSlotReserve,
   stageSolveTypes,
 } from "@/config/solve-layout";
-import { PRINT_RULES, PRINTABLE_TYPES } from "@/config/printable";
-import { SITE_URL } from "@/config/site";
+import { PRINTABLE_TYPES } from "@/config/printable";
+import { PrintHeader } from "./print-header";
+import { SITE_HOST } from "@/config/site";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
 import { markCaseOpen } from "@/utils/case-file-open";
@@ -523,13 +524,7 @@ function SolveBoard({
           stage && "desk:mx-auto desk:w-full desk:flex-1 desk:max-w-[max(44rem,calc((100dvh-22.5rem)*8/3+1rem))] desk:pb-0",
         )}
       >
-        <div data-print-header className="hidden print:block">
-          <p className="font-display text-sm tracking-[0.04em] uppercase">
-            {typeName} · Difficulty {difficulty} of 5
-          </p>
-          <p className="font-display text-3xl font-bold tracking-[0.04em] uppercase">{title}</p>
-          {PRINT_RULES[typeKey] && <p>{PRINT_RULES[typeKey]}</p>}
-        </div>
+        <PrintHeader typeKey={typeKey} typeName={typeName} difficulty={difficulty} title={title} />
         <header data-print-hide className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))] touch:has-data-stage-controls:gap-1.5 max-[340px]:touch:gap-0.5 max-[340px]:touch:pr-2">
           <div className="desk:hidden touch:hidden">
             <BackLink href={back.href} label={back.label} prefetch={caseFile ? false : undefined} />
@@ -884,7 +879,7 @@ function SolveBoard({
           className="hidden shrink-0 touch:empty:min-h-[calc(var(--slot-reserve)+max(0.5rem,env(safe-area-inset-bottom)))] touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"
         />
         <p data-print-footer className="hidden print:block">
-          Solve and check your answer at {SITE_URL.replace("https://", "")}/puzzles/{typeKey}/{slug}. Unofficial fan site for the BBC drama Ludwig.
+          Solve and check your answer at {SITE_HOST}/puzzles/{typeKey}/{slug}. Unofficial fan site for the BBC drama Ludwig.
         </p>
         {reporting && (
           <ReportDialog puzzleId={puzzleId} onClose={() => setReporting(false)} />

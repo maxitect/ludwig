@@ -28,15 +28,20 @@ test("every type's preview survives the conversion to a 3D sheet's texture", asy
   const failures: string[] = [];
   for (const key of keys) {
     const row = page.locator(`[data-raster-type="${key}"]`);
-    const [pageShot, rasterShot] = [await row.locator("[data-preview] svg").first().screenshot(), await row.locator("[data-raster-out] canvas").screenshot()];
+    const pageShot = await row.locator("[data-preview] svg").first().screenshot();
+    const rasterShot = await row.locator("[data-raster-out] canvas").screenshot();
     const [shown, drawn] = await Promise.all([ink(pageShot), ink(rasterShot)]);
     const ratio = drawn.inked / Math.max(shown.inked, 1);
-    if (ratio < 0.6 || ratio > 1.6 || shown.share < 0.01) {
-      await info.attach(`${key}-page.png`, { body: pageShot, contentType: "image/png" });
-      await info.attach(`${key}-raster.png`, { body: rasterShot, contentType: "image/png" });
-    }
-    if (shown.share < 0.01) failures.push(`${key}: the page's preview has ${shown.inked} ink pixels`);
-    else if (ratio < 0.6 || ratio > 1.6) failures.push(`${key}: ${drawn.inked} ink pixels drawn against ${shown.inked} on the page (x${ratio.toFixed(2)})`);
+    const failure =
+      shown.share < 0.01
+        ? `${key}: the page's preview has ${shown.inked} ink pixels`
+        : ratio < 0.6 || ratio > 1.6
+          ? `${key}: ${drawn.inked} ink pixels drawn against ${shown.inked} on the page (x${ratio.toFixed(2)})`
+          : null;
+    if (!failure) continue;
+    failures.push(failure);
+    await info.attach(`${key}-page.png`, { body: pageShot, contentType: "image/png" });
+    await info.attach(`${key}-raster.png`, { body: rasterShot, contentType: "image/png" });
   }
   expect(failures).toEqual([]);
 });

@@ -63,16 +63,19 @@ export default async function PuzzlesPage() {
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                href="/print"
-                prefetch={false}
-                className={buttonVariants({ variant: "secondary" })}
-              >
-                Print this week&apos;s pack
-              </Link>
-            </li>
           </ul>
+        </section>
+      )}
+      {hasPuzzles && (
+        <section aria-label="Print" className="flex flex-col items-start gap-3">
+          <p>Rather solve on paper? A new pack every week, free to print.</p>
+          <Link
+            href="/print"
+            prefetch={false}
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            Print this week&apos;s pack
+          </Link>
         </section>
       )}
       {!hasPuzzles && (

@@ -45,6 +45,11 @@ test.describe("tagged /go links", () => {
     await expect(page).toHaveURL(/\/puzzles$/);
   });
 
+  test("the closed case's tag forwards to the landing", async ({ page }) => {
+    await page.goto("/go/share-trail?to=%2Fsnowed-in");
+    await expect(page).toHaveURL(/\/snowed-in$/);
+  });
+
   for (const to of ["https://example.com", "//example.com"]) {
     test(`an off-site target (${to}) lands on /`, async ({ page }) => {
       await page.goto(`/go/share-solve?to=${encodeURIComponent(to)}`);

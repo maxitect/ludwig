@@ -113,6 +113,7 @@ test("the trail is played from the first step to a closed case, signed out", asy
   await solveLocally(page, 6);
   await expect(facts(page)).toHaveCount(6);
   await expect(page.getByTestId("case-closed")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0);
   expect(await (await page.request.get("/snowed-in")).text()).not.toContain(CLOSING);
   await shoot(page, "6-six-steps", project);
 
@@ -157,16 +158,43 @@ test("the trail is played from the first step to a closed case, signed out", asy
   await expect(page.getByTestId("case-closed")).toContainText(CLOSING);
   await expect(page.getByTestId("case-stamp")).toHaveText("Closed");
   await expect(facts(page)).toHaveCount(6);
-  await expect(page.getByRole("button", { name: /share/i })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /share/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Share" })).toBeEnabled();
   await page.waitForTimeout(800);
   await shoot(page, "7-closed", project);
+
+  const eventRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/events")) eventRequests.push(request.url());
+  });
+  await page.evaluate(() => {
+    Object.assign(navigator, {
+      share: (data: ShareData) => {
+        Object.assign(window, { sharedData: data });
+        return Promise.resolve();
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Share" }).click();
+  const sharedData = await page.evaluate(
+    () => (window as unknown as { sharedData: ShareData }).sharedData,
+  );
+  expect(sharedData.text).toBe(
+    "The Snowed-In Case\nCase closed\n7 of 7 steps solved",
+  );
+  expect(new URL(sharedData.url!).pathname + new URL(sharedData.url!).search).toBe(
+    "/go/share-trail?to=%2Fsnowed-in",
+  );
+  expect(sharedData.text).not.toContain("Maddox");
+  await page.waitForTimeout(500);
+  expect(eventRequests).toEqual([]);
+  await shoot(page, "7-closed-share", project);
   expect(await (await page.request.get("/snowed-in")).text()).not.toContain(CLOSING);
 
   await signUp(page, uniqueEmail("trail-closed"));
   await page.goto("/snowed-in");
   await expect(page.locator("li[data-state=solved]")).toHaveCount(7);
   await expect(page.getByTestId("case-closed")).toContainText(CLOSING);
+  await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
 });
 
 test("a step's solved footer carries its fact and a way back to the case", async ({

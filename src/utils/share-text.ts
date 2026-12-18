@@ -1,3 +1,4 @@
+import { SNOWED_IN_TITLE } from "@/config/trail";
 import { goPath } from "@/config/go-tags";
 import { formatDuration } from "@/utils/format-duration";
 
@@ -44,5 +45,22 @@ export function buildShare(input: ShareInput, origin: string) {
     goPath(input.dailyDate ? "share-daily" : "share-solve", input.to),
     origin,
   ).href;
+  return { text: lines.join("\n"), url };
+}
+
+/**
+ * The share of a closed Snowed-In case: its title, that it is closed and the steps solved, then a tagged link
+ * to the landing. Built from the step counts alone, so no fact, closing text or answer can reach it.
+ */
+export function buildTrailShare(
+  input: { solved: number; total: number },
+  origin: string,
+) {
+  const lines = [
+    SNOWED_IN_TITLE,
+    "Case closed",
+    `${input.solved} of ${input.total} steps solved`,
+  ];
+  const url = new URL(goPath("share-trail", "/snowed-in"), origin).href;
   return { text: lines.join("\n"), url };
 }

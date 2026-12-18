@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrailSlot } from "./trail-step-states";
 
@@ -104,13 +105,34 @@ describe("the case file", () => {
     expect(shown()).toHaveLength(6);
     expect(screen.getByTestId("case-closed").textContent).toContain(CLOSING);
     expect(screen.getByTestId("case-stamp").textContent).toBe("Closed");
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();
   });
 
   it("does not show the finished state while step 7 is unsolved", () => {
     renderList([1, 2, 3, 4, 5, 6]);
     expect(screen.queryByTestId("case-closed")).toBeNull();
     expect(screen.queryByText(CLOSING)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+  });
+});
+
+describe("sharing the closed case", () => {
+  it("shares the title, that it is closed and the steps solved, and no fact or closing text", async () => {
+    const user = userEvent.setup();
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { share });
+    renderList([1, 2, 3, 4, 5, 6, 7]);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Share" }).hasAttribute("disabled"),
+      ).toBe(false),
+    );
+    await user.click(screen.getByRole("button", { name: "Share" }));
+    expect(share).toHaveBeenCalledWith({
+      text: "The Snowed-In Case\nCase closed\n7 of 7 steps solved",
+      url: `${location.origin}/go/share-trail?to=%2Fsnowed-in`,
+    });
+    Object.assign(navigator, { share: undefined });
   });
 });
 

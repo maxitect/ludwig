@@ -27,7 +27,36 @@ async function printMedia(page: Page) {
   await page.emulateMedia({ media: "print" });
 }
 
-for (const typeKey of PRINTABLE_TYPES) {
+/** Named here, not read from the config, so CI picks this spec for a change to any of these types. */
+const PRINTED = [
+  "sudoku",
+  "futoshiki",
+  "kakuro",
+  "fillomino",
+  "nonogram",
+  "norinori",
+  "star-battle",
+  "sightlines",
+  "crossword",
+  "word-search",
+  "word-wheel",
+  "anagram",
+  "acrostic",
+  "logic-grid",
+  "caesar",
+  "keyword",
+  "pictogram-cipher",
+  "circle9",
+  "word-ladder",
+  "napkin-maths",
+  "odd-one-out",
+];
+
+test("the spec covers every printable type", () => {
+  expect(new Set(PRINTED)).toEqual(PRINTABLE_TYPES);
+});
+
+for (const typeKey of PRINTED) {
   test(`${typeKey} prints on one A4 page without the site's chrome`, async ({ page }, info) => {
     test.slow();
     const slug = await firstPublishedSlug(typeKey);
@@ -89,6 +118,23 @@ test("a half-solved sudoku prints as set", async ({ page }) => {
   );
   await expect(cell(page, second.row, second.col)).toContainText("2");
   await expect(cell(page, second.row, second.col)).toContainText("7");
+});
+
+test("a checked sudoku prints without its error marks", async ({ page }) => {
+  test.slow();
+  const sudoku = await sudokuPuzzle();
+  await openPuzzle(page, sudoku);
+  const empty = page.locator('[role="gridcell"][aria-label$=", empty"]');
+  for (let left = await empty.count(); left > 0; left--) {
+    await empty.first().click();
+    await page.keyboard.press("1");
+  }
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  const marked = page.locator('[role="gridcell"][aria-label*="breaks a rule"]');
+  await expect(marked.first()).toBeVisible();
+
+  await printMedia(page);
+  await expect(marked).toHaveCount(0);
 });
 
 test("a half-filled crossword prints as set", async ({ page }) => {
@@ -158,15 +204,17 @@ test.describe("the action", () => {
     expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
   });
 
-  test("Print is not offered on a type that cannot be printed", async ({ page }) => {
-    const slug = await firstPublishedSlug("reverse-chess");
-    await openPuzzle(page, { typeKey: "reverse-chess", slug });
-    await expect(page.getByRole("button", { name: "Print", exact: true })).toHaveCount(0);
-    const menu = page.getByRole("button", { name: "Puzzle menu" });
-    if (await menu.isVisible()) {
-      await menu.click();
-      await expect(page.getByRole("menuitem", { name: "Report a problem with this puzzle" })).toBeVisible();
-    }
-    await expect(page.getByRole("menuitem", { name: "Print" })).toHaveCount(0);
-  });
+  for (const typeKey of ["reverse-chess", "gears"]) {
+    test(`Print is not offered on ${typeKey}, which cannot be printed`, async ({ page }) => {
+      const slug = await firstPublishedSlug(typeKey);
+      await openPuzzle(page, { typeKey, slug });
+      await expect(page.getByRole("button", { name: "Print", exact: true })).toHaveCount(0);
+      const menu = page.getByRole("button", { name: "Puzzle menu" });
+      if (await menu.isVisible()) {
+        await menu.click();
+        await expect(page.getByRole("menuitem", { name: "Report a problem with this puzzle" })).toBeVisible();
+      }
+      await expect(page.getByRole("menuitem", { name: "Print" })).toHaveCount(0);
+    });
+  }
 });

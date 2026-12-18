@@ -17,6 +17,10 @@ export const PRINTABLE_TYPES: ReadonlySet<string> = new Set([
   "caesar",
   "keyword",
   "pictogram-cipher",
+  "circle9",
+  "word-ladder",
+  "napkin-maths",
+  "odd-one-out",
 ]);
 
 /** The rules line printed under the title of a type whose solver shows no rules of its own. */

@@ -50,22 +50,6 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   };
 }
 
-/**
- * The browser's reader of a streamed server response reports "Connection closed." when the player leaves while it is still arriving.
- * Only that message from that client's frame is dropped, so a server-side or database "Connection closed" still reports.
- */
-export function isStreamAbandoned({ exception }: ErrorEvent) {
-  const values = exception?.values;
-  if (values?.length !== 1) return false;
-  const [{ value, stacktrace }] = values;
-  return (
-    value === "Connection closed." &&
-    !!stacktrace?.frames?.some((frame) =>
-      /react-server-dom-[a-z]+-client\.browser/.test(frame.filename ?? ""),
-    )
-  );
-}
-
 /** Errors only: no traces, replays or sessions, and nothing about who was there. */
 export const sentryOptions = {
   dataCollection: {
@@ -79,5 +63,5 @@ export const sentryOptions = {
   },
   sendClientReports: false,
   defaultIntegrations: false as const,
-  beforeSend: (event: ErrorEvent) => (isStreamAbandoned(event) ? null : scrubEvent(event)),
+  beforeSend: scrubEvent,
 };

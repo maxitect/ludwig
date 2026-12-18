@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NOTICE_VERSION } from "@/config/analytics";
 import { parseConsent, parseVisitorId } from "./consent";
 
 describe("parseConsent", () => {
@@ -7,12 +8,12 @@ describe("parseConsent", () => {
   });
 
   it("reads a granted and a rejected choice for the current notice", () => {
-    expect(parseConsent("ludwig_consent=granted.1")).toBe("granted");
-    expect(parseConsent("x=1; ludwig_consent=rejected.1; y=2")).toBe("rejected");
+    expect(parseConsent(`ludwig_consent=granted.${NOTICE_VERSION}`)).toBe("granted");
+    expect(parseConsent(`x=1; ludwig_consent=rejected.${NOTICE_VERSION}; y=2`)).toBe("rejected");
   });
 
   it("asks again when the notice version changed", () => {
-    expect(parseConsent("ludwig_consent=granted.1", 2)).toBe("undecided");
+    expect(parseConsent(`ludwig_consent=granted.${NOTICE_VERSION - 1}`)).toBe("undecided");
   });
 
   it("ignores a malformed value", () => {

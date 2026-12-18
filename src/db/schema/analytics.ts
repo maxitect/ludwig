@@ -23,10 +23,14 @@ export const consentDecisionEnum = pgEnum("consent_decision", [
   "withdrawn",
 ]);
 
-/** The kinds of play event. `takes_puzzle` tells the trigger which columns a kind fills. */
+/** The kinds of event. The `takes_*` flags tell the trigger which columns a kind requires; a column it does not take must be empty. */
 export const eventKinds = pgTable("event_kinds", {
   key: text("key").primaryKey(),
   takesPuzzle: boolean("takes_puzzle").notNull(),
+  takesUtm: boolean("takes_utm").notNull().default(false),
+  takesVisitor: boolean("takes_visitor").notNull().default(false),
+  takesPath: boolean("takes_path").notNull().default(false),
+  takesReferrer: boolean("takes_referrer").notNull().default(false),
   sort: smallint("sort").notNull(),
 });
 
@@ -82,9 +86,16 @@ export const events = pgTable(
     utmSource: text("utm_source"),
     utmMedium: text("utm_medium"),
     utmCampaign: text("utm_campaign"),
+    path: text("path"),
+    referrerHost: text("referrer_host"),
   },
   (table) => [
     check("events_country_check", sql`${table.country} ~ '^[A-Z]{2}$'`),
+    check("events_path_check", sql`${table.path} ~ '^/[^?#]*$' and char_length(${table.path}) <= 150`),
+    check(
+      "events_referrer_host_check",
+      sql`${table.referrerHost} ~ '^[^/?#[:space:]]+$' and char_length(${table.referrerHost}) <= 100`,
+    ),
     index("events_occurred_at_idx").on(table.occurredAt),
     index("events_visitor_id_idx").on(table.visitorId),
     index("events_puzzle_id_occurred_at_idx").on(table.puzzleId, table.occurredAt),

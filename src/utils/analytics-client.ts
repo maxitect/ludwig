@@ -1,6 +1,8 @@
 import {
   CONSENT_PATH,
   EVENTS_PATH,
+  JOURNEY_MAX_STEPS,
+  JOURNEY_STORAGE_KEY,
   NOTICE_VERSION,
   UTM_MAX_LENGTH,
 } from "@/config/analytics";
@@ -11,6 +13,15 @@ import {
   writeConsent,
   writeVisitorId,
 } from "./consent";
+import {
+  EMPTY_JOURNEY,
+  isRecordablePath,
+  referrerHostOf,
+  startsVisit,
+  takeBatch,
+  visitPage,
+  type JourneyState,
+} from "./journey";
 
 type Landing = {
   kind: "landing";
@@ -46,8 +57,8 @@ function post(path: string, body: object) {
 }
 
 let pendingLanding: Landing | null = null;
-/** The last consent write: events wait for it, so a visitor row exists before an event names it. */
-let consentRecorded: Promise<unknown> = Promise.resolve();
+/** The last consent write, and whether it reached the server: events wait for it, so a visitor row exists before an event names it. */
+let consentRecorded: Promise<boolean> = Promise.resolve(true);
 
 function send(event: TrackedEvent) {
   return consentRecorded.then(() => {
@@ -65,6 +76,78 @@ export function flushPendingLanding() {
   send(landing);
 }
 
+let journey: JourneyState | null = null;
+let documentStarted = false;
+
+function storedJourney(): JourneyState {
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(JOURNEY_STORAGE_KEY) ?? "null");
+    if (stored && typeof stored === "object" && "lastPath" in stored && "steps" in stored) {
+      return stored as JourneyState;
+    }
+  } catch {
+    // no storage, or not ours: start again
+  }
+  return EMPTY_JOURNEY;
+}
+
+/** Kept in memory until the visitor accepts: only then is it also kept in the tab, so a reload does not lose it. */
+function loadJourney() {
+  journey ??= readConsent() === "granted" ? storedJourney() : EMPTY_JOURNEY;
+  return journey;
+}
+
+function saveJourney(state: JourneyState) {
+  journey = state;
+  if (readConsent() !== "granted") return;
+  try {
+    sessionStorage.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // no storage: a reload may lose the steps not yet sent
+  }
+}
+
+/** Forgets the buffered journey, in memory and in the tab. */
+function dropJourney() {
+  journey = EMPTY_JOURNEY;
+  try {
+    sessionStorage.removeItem(JOURNEY_STORAGE_KEY);
+  } catch {
+    // nothing stored
+  }
+}
+
+/**
+ * Sends the waiting entry and page steps in one request, after the consent write, for a visitor who accepted. Nothing
+ * otherwise. The tab keeps the batch until the request goes, so a page left before the consent write answers (which
+ * cuts that write off on this page) sends it from the next page instead of losing it.
+ */
+export function flushJourney() {
+  if (!analyticsOn() || readConsent() !== "granted" || !readVisitorId()) return;
+  const { batch, state } = takeBatch(loadJourney());
+  if (!batch) return;
+  journey = state;
+  void consentRecorded.then((recorded) => {
+    if (!recorded) return;
+    saveJourney(loadJourney());
+    const visitorId = readConsent() === "granted" ? readVisitorId() : null;
+    if (visitorId) return post(EVENTS_PATH, { kind: "journey", visitorId, ...batch });
+  });
+}
+
+/** Notes a page the visitor reached. Held in memory until they accept, and not at all once they reject. Does nothing off production. */
+export function trackPage(path: string, now = Date.now()) {
+  if (!analyticsOn() || !isRecordablePath(path) || readConsent() === "rejected") return;
+  const current = loadJourney();
+  if (startsVisit(current, now) || current.steps.length === JOURNEY_MAX_STEPS) flushJourney();
+  const referrer =
+    documentStarted || !document.referrer
+      ? undefined
+      : referrerHostOf(document.referrer, location.hostname);
+  documentStarted = true;
+  saveJourney(visitPage(loadJourney(), path, now, referrer));
+}
+
 /** Sends a play event, or holds a landing until the banner is answered. Does nothing off production. */
 export function trackEvent(event: TrackedEvent) {
   if (!analyticsOn()) return;
@@ -76,6 +159,7 @@ export function trackEvent(event: TrackedEvent) {
     return void send(event);
   }
   flushPendingLanding();
+  flushJourney();
   send(event);
 }
 
@@ -138,7 +222,10 @@ function recordConsent(action: "grant" | "withdraw" | "forget", visitorId: strin
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ action, visitorId, noticeVersion: NOTICE_VERSION }),
     keepalive: true,
-  }).catch(() => undefined);
+  }).then(
+    (response) => response.ok,
+    () => false,
+  );
 }
 
 /** Sets the visitor cookie and records the consent before any held landing or later event goes out, so they are tied to the visitor. */
@@ -147,6 +234,7 @@ export function acceptCookies() {
   writeVisitorId(visitorId);
   writeConsent("granted");
   recordConsent("grant", visitorId);
+  saveJourney(loadJourney());
   flushPendingLanding();
 }
 
@@ -155,6 +243,7 @@ export function rejectCookies() {
   const visitorId = readVisitorId();
   clearVisitorId();
   writeConsent("rejected");
+  dropJourney();
   if (visitorId) recordConsent("withdraw", visitorId);
   flushPendingLanding();
 }
@@ -164,12 +253,16 @@ export function forgetMe() {
   const visitorId = readVisitorId();
   clearVisitorId();
   writeConsent("rejected");
+  dropJourney();
   if (visitorId) recordConsent("forget", visitorId);
 }
 
-/** Sends a landing still held when the page is left, as an anonymous event. */
+/** Sends a landing still held when the page is left, as an anonymous event, and the visit's entry and page steps. */
 export function flushOnLeave() {
-  const flush = () => flushPendingLanding();
+  const flush = () => {
+    flushPendingLanding();
+    flushJourney();
+  };
   const hidden = () => {
     if (document.visibilityState === "hidden") flush();
   };

@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { NOTICE_VERSION } from "./src/config/analytics";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -17,7 +18,7 @@ const consentAnswered = {
   cookies: [
     {
       name: "ludwig_consent",
-      value: "rejected.1",
+      value: `rejected.${NOTICE_VERSION}`,
       domain: new URL(baseURL).hostname,
       path: "/",
       expires: Math.floor(Date.now() / 1000) + 365 * 86_400,

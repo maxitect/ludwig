@@ -66,7 +66,7 @@ import {
 } from "@/utils/local-progress";
 import { Deferred } from "@/components/after-hydration";
 import { PuzzleMenuButton } from "./puzzle-menu-button";
-import { ShareButton } from "./share-button";
+import { ShareResult } from "./share-button";
 import { usePuzzleTimer } from "./use-puzzle-timer";
 
 const SAVE_DEBOUNCE_MS = 800;
@@ -721,24 +721,17 @@ function SolveBoard({
             </div>
             {/* In the panel the column keeps to the room beside the stamp, and the rating buttons stack in it. */}
             <div className={cn("flex flex-col items-start gap-3", signedIn && "panel:min-w-0 panel:flex-1 panel:basis-0 panel:gap-2", stage && "shrink-0 touch-flat:gap-1")}>
-              <p>
-                Solved in{" "}
-                <span className="font-mono tabular-nums">
-                  {formatDuration(solvedMs)}
-                </span>
-              </p>
-              <div className="flex flex-wrap items-center gap-3 panel:gap-2">
-                <ShareButton
-                  puzzleId={puzzleId}
-                  title={title}
-                  typeName={typeName}
-                  dailyDate={share.dailyDate}
-                  durationMs={solvedMs}
-                  signedIn={signedIn}
-                  to={share.to}
-                />
+              <ShareResult
+                puzzleId={puzzleId}
+                title={title}
+                typeName={typeName}
+                dailyDate={share.dailyDate}
+                durationMs={solvedMs}
+                signedIn={signedIn}
+                to={share.to}
+              >
                 {signedIn && <RatingButtons puzzleId={puzzleId} initial={rating} />}
-              </div>
+              </ShareResult>
             </div>
             {typeof epilogue === "string" && (
               <p data-testid="epilogue">{epilogue}</p>

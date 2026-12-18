@@ -60,6 +60,7 @@ export async function Play({ range }: { range: AdminRange }) {
             <Read read={types}>{(rows) => <TypeBars rows={rows} />}</Read>
             <Read read={puzzles}>{(rows) => <PuzzleBars rows={rows} />}</Read>
           </div>
+          <Read read={types}>{(rows) => <ShareBars rows={rows} />}</Read>
           <Read read={funnel}>{(rows) => <FunnelBars rows={rows} />}</Read>
           <Read read={audience}>
             {({ countries, devices }) => (
@@ -106,6 +107,39 @@ function TypeBars({ rows }: { rows: Awaited<ReturnType<typeof getAdminTypes>> })
           r.signedInSolves,
           percent(r.signedInSolves, r.signedInStarts),
         ]),
+      }}
+    />
+  );
+}
+
+function ShareBars({ rows }: { rows: Awaited<ReturnType<typeof getAdminTypes>> }) {
+  const solvesOf = (row: (typeof rows)[number]) => row.signedInSolves + row.signedOutSolves;
+  const total = {
+    name: "All types",
+    solves: rows.reduce((sum, row) => sum + solvesOf(row), 0),
+    shares: rows.reduce((sum, row) => sum + row.shares, 0),
+  };
+  const lines = [
+    total,
+    ...rows.map((row) => ({ name: row.name, solves: solvesOf(row), shares: row.shares })),
+  ];
+  return (
+    <BarList
+      id="chart-admin-shares"
+      question="How often is a solve shared?"
+      rows={lines.map(({ name, solves, shares }) => ({
+        label: name,
+        detail: `${shares} shares · ${solves} solves · ${percent(shares, solves)}`,
+        bars: [
+          { name: "Solves", value: solves, tone: "foreground" },
+          { name: "Shares", value: shares, tone: "primary" },
+        ],
+      }))}
+      note="Shares per solve, overall and by type. After the dot: shares, solves and shares per solve."
+      table={{
+        caption: "Shares, solves and shares per solve, overall and by type",
+        head: ["Type", "Shares", "Solves", "Shares per solve"],
+        rows: lines.map(({ name, solves, shares }) => [name, shares, solves, percent(shares, solves)]),
       }}
     />
   );

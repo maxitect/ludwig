@@ -87,16 +87,18 @@ export async function getAdminTypes(
     signedInSolves: number;
     signedOutStarts: number;
     signedOutSolves: number;
+    shares: number;
   }>(sql`
     with ${countsCte(window)}
     select t.key, t.name,
            coalesce(sum(c.events) filter (where c.signed_in and c.kind_key = 'puzzle_started'), 0)::integer as "signedInStarts",
            coalesce(sum(c.events) filter (where c.signed_in and c.kind_key = 'puzzle_solved'), 0)::integer as "signedInSolves",
            coalesce(sum(c.events) filter (where not c.signed_in and c.kind_key = 'puzzle_started'), 0)::integer as "signedOutStarts",
-           coalesce(sum(c.events) filter (where not c.signed_in and c.kind_key = 'puzzle_solved'), 0)::integer as "signedOutSolves"
+           coalesce(sum(c.events) filter (where not c.signed_in and c.kind_key = 'puzzle_solved'), 0)::integer as "signedOutSolves",
+           coalesce(sum(c.events) filter (where c.kind_key = 'shared'), 0)::integer as "shares"
       from counts c
       join puzzle_types t on t.key = c.type_key
-     where c.kind_key in ('puzzle_started', 'puzzle_solved')
+     where c.kind_key in ('puzzle_started', 'puzzle_solved', 'shared')
      group by t.key, t.name, t.sort
      order by sum(c.events) filter (where c.kind_key = 'puzzle_started') desc nulls last, t.sort
   `);

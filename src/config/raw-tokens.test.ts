@@ -40,6 +40,7 @@ const ALLOWED: Record<string, readonly RawToken[]> = {
   "src/puzzles/sudoku/cages.tsx": ["border-ink"],
   "src/puzzles/sudoku/solver.tsx": ["bg-paper"],
   "src/puzzles/_shared/chess-board/side-to-move.tsx": ["bg-paper"],
+  "src/components/desk/desk-scene/drawer-chest.tsx": ["bg-paper", "text-ink", "border-ink"],
   "src/components/trail/case-file.css": ["var(--color-shadow)"],
 };
 

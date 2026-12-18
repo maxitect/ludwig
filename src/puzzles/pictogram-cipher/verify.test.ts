@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { verifyPictogramCipher } from "./verify";
+import { readDictionaryFile } from "../word-ladder/dictionary";
+import { otherReadingWarnings, verifyPictogramCipher } from "./verify";
 
 const plaintext = "paper boats cannot cross the river twice";
 const given = ["e", "t", "o", "a", "r"];
@@ -49,5 +50,34 @@ describe("verifyPictogramCipher", () => {
         given: [...new Set(plaintext.replace(/ /g, ""))],
       }),
     ).toThrow("nothing is left");
+  });
+});
+
+describe("otherReadingWarnings", () => {
+  const chalk = "every letter was burned except the last";
+  const chalkGiven = ["e", "t", "a", "r", "b", "u", "x"];
+  const dictionary = new Set(readDictionaryFile());
+
+  it("names burned and buried for Chalk Marks as first written", () => {
+    const warnings = otherReadingWarnings({ plaintext: chalk, given: chalkGiven }, dictionary);
+    expect(warnings.join("; ")).toMatch(/"burned" also reads as: .*buried/);
+  });
+
+  it("no longer warns about burned once n is given", () => {
+    const warnings = otherReadingWarnings(
+      { plaintext: chalk, given: [...chalkGiven, "n"] },
+      dictionary,
+    );
+    expect(warnings.join("; ")).not.toContain('"burned"');
+  });
+
+  it("ignores an alternative whose glyph another word pins", () => {
+    const dict = new Set(["burned", "buried"]);
+    expect(
+      otherReadingWarnings(
+        { plaintext: "burned deny stub blue rent", given: ["b", "u", "r", "e"] },
+        dict,
+      ),
+    ).toEqual([]);
   });
 });

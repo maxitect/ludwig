@@ -71,7 +71,7 @@ function Puzzles({ keys }: { keys: string[] }) {
   return (
     <ul className="m-0 flex list-none flex-col gap-1 p-0">
       {keys.map((key) => (
-        <li key={key} className="break-all">
+        <li key={key} className="whitespace-nowrap">
           <Link href={`/admin/puzzles/${key}`} prefetch={false} className={adminLink}>
             {key}
           </Link>
@@ -86,7 +86,7 @@ function Path({ visit }: { visit: Visit }) {
   return (
     <ol className="m-0 flex list-decimal flex-col gap-0.5 pl-5">
       {visit.paths.map((path, index) => (
-        <li key={index} className="break-all">
+        <li key={index} className="whitespace-nowrap">
           {path}
         </li>
       ))}

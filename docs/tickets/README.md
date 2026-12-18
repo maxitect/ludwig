@@ -184,8 +184,8 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T240](./done/T240-desk-layout-route-handler-leak.md) | The Desk layout spec's route handler outlives its page and fails the next test | — | | | done |
 | [T256](./done/T256-unwind-layout-test-flake-third.md) | The Reverse Chess unwind layout test still times out on the check POST under gate load (third pass, after T220 and T228) | — | | | done |
 | [T258](./done/T258-click-listener-and-sign-in-flake.md) | The bullet-hole click listener forces a layout on every click, and the phone sign-in spec times out under load (**low priority**) | — | | | done |
-| [T280](./T280-tests-that-fail-without-a-bug.md) | Tests that keep failing: audit the specs that failed gates and `main` in sessions fifty and fifty-one (trail playthrough first, before 20 December), then fix the app, fix the test or delete it | — | | | todo |
-| [T286](./T286-pictogram-cipher-one-reading-only.md) | Pictogram cipher: one reading only. Chalk Marks also reads "buried" for "burned" (player report); give the n glyph, and make `puzzles:verify` check every word against the dictionary for another reading | — | | | todo |
+| [T280](./done/T280-tests-that-fail-without-a-bug.md) | Tests that keep failing: audit the specs that failed gates and `main` in sessions fifty and fifty-one (trail playthrough first, before 20 December), then fix the app, fix the test or delete it | — | | | done |
+| [T286](./done/T286-pictogram-cipher-one-reading-only.md) | Pictogram cipher: one reading only. Chalk Marks also reads "buried" for "burned" (player report); give the n glyph, and make `puzzles:verify` check every word against the dictionary for another reading | — | | | done |
 
 ## M6: Radio Times set
 
@@ -293,7 +293,7 @@ User request (2026-12-02): choosing from the library is too much thinking for a 
 | [T203](./done/T203-quick-play-entry-points.md) | Quick play entry points: a Play button in the header, kinds on the Collection, type pages, the Desk and home-screen shortcuts | T202 | | | done |
 | [T204](./done/T204-solved-footer-play-another.md) | Solved footer: "Another crossword", one press from a solve to the next puzzle of the kind | T202 | | | done |
 | [T223](./done/T223-back-to-launch-and-midnight-dailies.md) | The solve page's back link returns to where the puzzle was opened, and new dailies reach their shelf at midnight | — | | | done |
-| [T279](./T279-play-again-hangs-on-the-second-press.md) | Play again hangs on the walker: the second visit to `/play/<kind>` in one sitting never picks a puzzle, and an installed app cannot refresh out of it (**high priority**; reproduced) | — | | | todo |
+| [T279](./done/T279-play-again-hangs-on-the-second-press.md) | Play again hangs on the walker: the second visit to `/play/<kind>` in one sitting never picks a puzzle, and an installed app cannot refresh out of it (**high priority**; reproduced) | — | | | done |
 
 ## M11: Dailies for the popular types
 
@@ -376,10 +376,10 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T270](./done/T270-player-feedback.md) | Player feedback, only when they want to give it: report a problem with a puzzle, rate one once solved, or tell us about a type or the site | — | ✔ | | done |
 | [T272](./done/T272-search-snippets-that-say-play.md) | Search snippets that say what the page is: puzzle titles and descriptions that read as something to play, Christmas in the trail's title, and auth pages out of the index | — | | | done |
 | [T273](./done/T273-print-a-puzzle.md) | Print a puzzle: a Print action on every type that can be solved on paper, one clean A4 page with the site's address on it | — | | | done |
-| [T274](./T274-the-weekly-print-pack.md) | The weekly print pack: a `/print` page that prints this week's puzzles in one go, one per page | T273 | | | todo |
+| [T274](./done/T274-the-weekly-print-pack.md) | The weekly print pack: a `/print` page that prints this week's puzzles in one go, one per page | T273 | | | done |
 | [T275](./done/T275-share-the-closed-case.md) | Share the closed case: a spoiler-free Share on the finished Snowed-In case file, with its own tagged link (**merge before the last step opens**) | — | | | done |
 | [T276](./done/T276-a-share-people-use.md) | A share people use: the solved footer shows the result that will be shared, Share is the main action there, and the dashboard shows shares per solve | — | | | done |
 | [T277](./done/T277-admin-page-funnel.md) | One funnel per page in the owner dashboard: search impressions and clicks, page views, starts and solves side by side for every path | — | | | done |
 | [T278](./T278-consented-visitor-journeys.md) | Journeys for visitors who accepted the cookie: where they came from, the pages they moved through and what they played, in one write per visit | — | ✔ | ✔ | todo |
-| [T281](./T281-sentry-first-reports.md) | Sentry's first reports: find out what "Connection closed." on `/admin` was, and keep navigation noise out of the owner's inbox | — | | | todo |
+| [T281](./done/T281-sentry-first-reports.md) | Sentry's first reports: find out what "Connection closed." on `/admin` was, and keep navigation noise out of the owner's inbox | — | | | done |
 | [T285](./T285-what-the-numbers-say-next.md) | What the numbers say to do next: a review of search, traffic, play and feedback data after the trail, ending in a ranked plan and its tickets (spike; findings stay in `.private/`) | — | | ✔ | todo |

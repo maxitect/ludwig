@@ -37,7 +37,7 @@ const consentAnswered = {
  * the run says so. `VISUAL_WHEN_BUSY=1` runs them anyway.
  */
 const skipVisual = !process.env.VISUAL_WHEN_BUSY && machineBusy(SCENE_BUSY);
-if (skipVisual) console.log(`@visual specs skipped: the machine is busy (load ${loadavg()[0].toFixed(0)} on ${cpus().length} cores). Set VISUAL_WHEN_BUSY=1 to run them.`);
+if (skipVisual) console.log(`@visual specs skipped: the machine is busy (load ${Math.max(...loadavg().slice(0, 2)).toFixed(0)} on ${cpus().length} cores). Set VISUAL_WHEN_BUSY=1 to run them.`);
 const leftOut = skipVisual ? /@perf|@visual/ : /@perf/;
 
 const phone = {

@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { countsCte, resolveWindow, windowStart, type Client } from "@/lib/data/admin-window";
 import { requireAdmin } from "@/lib/data/user";
 import {
+  classifyPath,
   OTHER_HOSTS,
   type PlayFigures,
   type SearchFigures,
@@ -95,7 +96,9 @@ export async function getAdminPagesPlay(
          and (${only ?? null}::text is null or '/puzzles/' || p.type_key || '/' || p.slug = ${only ?? null})
        group by p.type_key, p.slug
     `),
-    client.execute<PlayFigures & { typeKey: string }>(sql`
+    only && classifyPath(only).kind !== "type"
+      ? { rows: [] }
+      : client.execute<PlayFigures & { typeKey: string }>(sql`
       with ${countsCte(window)}
       select type_key as "typeKey",
              coalesce(sum(events) filter (where kind_key = 'puzzle_started'), 0)::integer as "starts",

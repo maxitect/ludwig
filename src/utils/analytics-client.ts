@@ -57,8 +57,8 @@ function post(path: string, body: object) {
 }
 
 let pendingLanding: Landing | null = null;
-/** The last consent write: events wait for it, so a visitor row exists before an event names it. */
-let consentRecorded: Promise<unknown> = Promise.resolve();
+/** The last consent write, and whether it reached the server: events wait for it, so a visitor row exists before an event names it. */
+let consentRecorded: Promise<boolean> = Promise.resolve(true);
 
 function send(event: TrackedEvent) {
   return consentRecorded.then(() => {
@@ -117,13 +117,19 @@ function dropJourney() {
   }
 }
 
-/** Sends the waiting entry and page steps in one request, after the consent write, for a visitor who accepted. Nothing otherwise. */
+/**
+ * Sends the waiting entry and page steps in one request, after the consent write, for a visitor who accepted. Nothing
+ * otherwise. The tab keeps the batch until the request goes, so a page left before the consent write answers (which
+ * cuts that write off on this page) sends it from the next page instead of losing it.
+ */
 export function flushJourney() {
   if (!analyticsOn() || readConsent() !== "granted" || !readVisitorId()) return;
   const { batch, state } = takeBatch(loadJourney());
   if (!batch) return;
-  saveJourney(state);
-  void consentRecorded.then(() => {
+  journey = state;
+  void consentRecorded.then((recorded) => {
+    if (!recorded) return;
+    saveJourney(loadJourney());
     const visitorId = readConsent() === "granted" ? readVisitorId() : null;
     if (visitorId) return post(EVENTS_PATH, { kind: "journey", visitorId, ...batch });
   });
@@ -216,7 +222,10 @@ function recordConsent(action: "grant" | "withdraw" | "forget", visitorId: strin
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ action, visitorId, noticeVersion: NOTICE_VERSION }),
     keepalive: true,
-  }).catch(() => undefined);
+  }).then(
+    (response) => response.ok,
+    () => false,
+  );
 }
 
 /** Sets the visitor cookie and records the consent before any held landing or later event goes out, so they are tied to the visitor. */

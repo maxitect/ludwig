@@ -30,13 +30,20 @@ async function analyticsOn(page: Page) {
   return posts;
 }
 
+/** Follows a header link, through the menu on a phone, where the header's links sit behind it. */
+async function navTo(page: Page, name: string) {
+  const menu = page.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("link", { name, exact: true }).filter({ visible: true }).first().click();
+}
+
 async function fourPages(page: Page) {
   await page.goto("/about");
-  await page.getByRole("link", { name: "Collection" }).first().click();
+  await navTo(page, "Collection");
   await expect(page).toHaveURL(/\/puzzles$/);
-  await page.getByRole("link", { name: "This Week" }).first().click();
+  await navTo(page, "This Week");
   await expect(page).toHaveURL(/\/this-week$/);
-  await page.getByRole("link", { name: "Gears" }).first().click();
+  await navTo(page, "Gears");
   await expect(page).toHaveURL(/\/gears$/);
 }
 

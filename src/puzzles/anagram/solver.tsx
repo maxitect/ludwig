@@ -152,7 +152,7 @@ export function Solver({
           })}
         </div>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 print:hidden">
         <Button
           type="button"
           variant="secondary"

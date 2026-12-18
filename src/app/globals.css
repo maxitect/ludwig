@@ -523,3 +523,88 @@
     animation: count-up 700ms steps(24, end) backwards;
   }
 }
+
+/* A printed puzzle (T273): the solve page as set, in black on plain paper, with none of the site around it. */
+@media print {
+  :root:root:root {
+    --background: var(--color-paper);
+    --foreground: var(--color-ink);
+    --card: transparent;
+    --card-foreground: var(--color-ink);
+    --popover: transparent;
+    --popover-foreground: var(--color-ink);
+    --primary: var(--color-ink);
+    --primary-foreground: var(--color-paper);
+    --muted: transparent;
+    --muted-foreground: var(--color-ink);
+    --border: var(--color-ink);
+    --input: var(--color-ink);
+    --cast: transparent;
+    --sheet-cast: transparent;
+    --hand: var(--color-ink);
+    --ring: transparent;
+    --color-crayon: var(--color-ink);
+    --color-ludwig-red: var(--color-ink);
+  }
+
+  * {
+    print-color-adjust: economy;
+  }
+
+  [class*="bg-ink"],
+  [class*="bg-foreground"] {
+    print-color-adjust: exact;
+  }
+
+  body::before,
+  [data-site-header],
+  [data-print-hide],
+  [data-solve-mode] [role="status"] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: transparent !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  [data-solve-mode] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  [data-solve-mode] [data-active] {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  [data-print-flow] {
+    container-type: normal !important;
+    display: block !important;
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  main[data-solve-layout] {
+    display: block !important;
+    height: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+}
+
+@page {
+  margin: 12mm;
+}

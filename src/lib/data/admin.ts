@@ -29,6 +29,7 @@ export async function getAdminTiles(
     solves: number;
     hints: number;
     shares: number;
+    prints: number;
     consentedPlay: number;
     play: number;
     newAccounts: number;
@@ -39,6 +40,7 @@ export async function getAdminTiles(
       coalesce(sum(events) filter (where kind_key = 'puzzle_solved'), 0)::integer as "solves",
       coalesce(sum(events) filter (where kind_key = 'hint_used'), 0)::integer as "hints",
       coalesce(sum(events) filter (where kind_key = 'shared'), 0)::integer as "shares",
+      coalesce(sum(events) filter (where kind_key = 'printed'), 0)::integer as "prints",
       coalesce(sum(events) filter (where consented and kind_key in ('puzzle_started', 'puzzle_solved')), 0)::integer as "consentedPlay",
       coalesce(sum(events) filter (where kind_key in ('puzzle_started', 'puzzle_solved')), 0)::integer as "play",
       (select count(*)::integer from "user"

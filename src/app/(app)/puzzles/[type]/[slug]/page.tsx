@@ -119,6 +119,7 @@ async function Solve({
     <SolveChrome
       puzzleId={play.puzzle.id}
       typeKey={typeKey}
+      slug={slug}
       typeName={summary.typeName}
       typeNames={typeNames}
       category={summary.categoryName}

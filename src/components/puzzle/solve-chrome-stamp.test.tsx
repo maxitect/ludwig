@@ -42,6 +42,7 @@ describe("SolveChrome solved stamp chunk", () => {
       <SolveChrome
         puzzleId="00000000-0000-0000-0000-000000000001"
         typeKey="anagram"
+        slug="test"
         typeName="Anagram"
         typeNames={{ anagram: "Anagram" }}
         category="Word"

@@ -19,7 +19,7 @@ type Landing = {
   utmCampaign?: string;
 };
 type PuzzleEvent = {
-  kind: "puzzle_started" | "puzzle_solved" | "hint_used" | "shared";
+  kind: "puzzle_started" | "puzzle_solved" | "hint_used" | "shared" | "printed";
   puzzleId: string;
 };
 export type TrackedEvent = Landing | PuzzleEvent;

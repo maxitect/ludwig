@@ -5,6 +5,7 @@ export const EVENT_KINDS = [
   { key: "puzzle_solved", takesPuzzle: true },
   { key: "hint_used", takesPuzzle: true },
   { key: "shared", takesPuzzle: true },
+  { key: "printed", takesPuzzle: true },
 ] as const;
 
 export type EventKindKey = (typeof EVENT_KINDS)[number]["key"];

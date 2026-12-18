@@ -190,6 +190,7 @@ export function DigitGrid({
   const actions = (
     <>
       <Toggle
+        className="print:hidden"
         pressed={notesMode}
         onPressedChange={(on) => {
           setNotesMode(on);
@@ -202,6 +203,7 @@ export function DigitGrid({
         type="button"
         variant="secondary"
         size="sm"
+        className="print:hidden"
         disabled={!notes.size}
         onClick={() => {
           report(digits, new Map());

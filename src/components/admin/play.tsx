@@ -1,3 +1,4 @@
+import { Count, Tile } from "@/components/casebook/stat-tiles";
 import { plural } from "@/components/casebook/chart-model";
 import {
   Notice,
@@ -12,6 +13,7 @@ import {
   getAdminAudience,
   getAdminDaily,
   getAdminFunnel,
+  getAdminTiles,
   getAdminTypes,
   getAdminTopPuzzles,
 } from "@/lib/data/admin";
@@ -20,7 +22,8 @@ import { TimeChart } from "./time-chart";
 
 export async function Play({ range }: { range: AdminRange }) {
   const now = new Date();
-  const [daily, types, puzzles, funnel, audience] = await Promise.all([
+  const [tiles, daily, types, puzzles, funnel, audience] = await Promise.all([
+    settle("Prints", getAdminTiles(range, now)),
     settle("Plays per day", getAdminDaily(range, now)),
     settle("Plays by type", getAdminTypes(range, now)),
     settle("Most played puzzles", getAdminTopPuzzles(range, now)),
@@ -34,6 +37,15 @@ export async function Play({ range }: { range: AdminRange }) {
     <div className="flex flex-col gap-8">
       <h2 className="sr-only">Play, {rangeLabel(range)}</h2>
       <RangeNav days={range} path="/admin/play" />
+      <Read read={tiles}>
+        {({ prints }) => (
+          <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <Tile label="Prints">
+              <Count value={prints} className="font-display text-4xl font-bold" />
+            </Tile>
+          </dl>
+        )}
+      </Read>
       {empty ? (
         <Notice title="No plays yet">
           Nothing was started or solved in this range. Events are recorded on production only.

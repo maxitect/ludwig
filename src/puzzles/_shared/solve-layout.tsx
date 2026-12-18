@@ -15,7 +15,7 @@ export const heightWidth = (cols: number, rows: number) =>
  * them: the board on the left, the panel's head, body (which scrolls) and foot on the right above Check and Reset.
  */
 export function SolveLayout({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn(className, "panel:contents")} {...rest} />;
+  return <div className={cn(className, "panel:contents print:gap-3!")} {...rest} />;
 }
 
 export function BoardCell({ className, ...rest }: ComponentProps<"div">) {

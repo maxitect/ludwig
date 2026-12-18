@@ -92,7 +92,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           <strong>Play events.</strong> When a puzzle is started, solved,
-          helped by a hint or shared, and when a visit arrives through a tagged
+          helped by a hint, shared or printed, and when a visit arrives through a tagged
           link, the site records a small event. It holds the kind of event, the
           puzzle, the time, your country, whether you are on a phone, tablet or
           computer, whether you were signed in, and the tag of the link. It

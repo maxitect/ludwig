@@ -292,7 +292,7 @@ export function Solver({
         Tab moves to the next clue and Enter checks the grid.
       </p>
       <p
-        className="min-h-7 text-lg touch:sr-only"
+        className="min-h-7 text-lg touch:sr-only print:hidden"
         aria-live="polite"
         aria-atomic="true"
       >
@@ -333,10 +333,29 @@ export function Solver({
         />
         </BoardCell>
         <PanelCell className="panel:flex panel:flex-col">
+        <div className="hidden columns-3 gap-6 text-xs print:block">
+          {DIRECTIONS.map((along) => (
+            <section key={along}>
+              <h2 className="font-display text-lg font-bold uppercase">{along}</h2>
+              <ol className="list-none">
+                {entries
+                  .filter((entry) => entry.direction === along)
+                  .map((entry) => (
+                    <li key={entry.number} className="flex gap-2">
+                      <span className="w-6 shrink-0 font-display font-bold">{entry.number}</span>
+                      <span>
+                        {entry.clueText} <span className="whitespace-nowrap">{entry.enumeration}</span>
+                      </span>
+                    </li>
+                  ))}
+              </ol>
+            </section>
+          ))}
+        </div>
         <Suspense fallback={null}>
           <ClueTabs
             split
-            className="touch:hidden"
+            className="touch:hidden print:hidden"
             entries={entries}
             direction={direction}
             activeEntry={activeEntry}
@@ -349,7 +368,7 @@ export function Solver({
         </PanelCell>
       </div>
       <PanelCell part="foot" className="panel:flex panel:flex-wrap panel:items-center panel:gap-3">
-      <div className="flex flex-wrap items-center gap-3 touch:contents">
+      <div data-print-hide className="flex flex-wrap items-center gap-3 touch:contents">
         <div className="contents touch:hidden">{actions}</div>
         <p role="status" aria-live="polite" className="touch:sr-only">
           {cellNotice}

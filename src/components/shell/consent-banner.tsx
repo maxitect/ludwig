@@ -40,7 +40,7 @@ export function ConsentBanner() {
     <aside
       aria-label="Cookies"
       data-testid="consent-banner"
-      className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-3 border-t-2 border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm sm:flex-row sm:items-center sm:gap-6 sm:px-8"
+      className="print:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col gap-3 border-t-2 border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm sm:flex-row sm:items-center sm:gap-6 sm:px-8"
     >
       <p className="max-w-prose flex-1">
         {asking

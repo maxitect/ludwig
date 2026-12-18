@@ -294,7 +294,7 @@ export function CellGrid({
   return (
     <div
       ref={rootRef}
-      className="group relative w-full [container-type:inline-size] touch:mx-auto"
+      className="group relative w-full [container-type:inline-size] touch:mx-auto print:max-w-[100mm]!"
       style={{ maxWidth: capWidth(cols, cellRem) }}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}

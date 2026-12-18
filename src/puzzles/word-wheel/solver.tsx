@@ -130,7 +130,7 @@ export function Solver({
         </BoardCell>
       </div>
       <PanelCell className="panel:flex panel:flex-col panel:gap-4">
-        <div className="-mt-2 flex flex-col gap-2 panel:mt-0">
+        <div className="-mt-2 flex flex-col gap-2 panel:mt-0 print:hidden">
           <label htmlFor="wheel-word" className="font-display text-sm uppercase">
             Your word
           </label>
@@ -188,7 +188,7 @@ export function Solver({
             {message}
           </p>
         </div>
-      <div className="flex flex-col gap-3 touch:lg:col-start-2 touch:lg:row-span-2 touch:lg:row-start-1">
+      <div className="flex flex-col gap-3 touch:lg:col-start-2 touch:lg:row-span-2 touch:lg:row-start-1 print:hidden">
         <h2 className="font-display text-xl uppercase">
           Found <span className="font-mono tabular-nums">{found.length}</span>
         </h2>

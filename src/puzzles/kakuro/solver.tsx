@@ -174,6 +174,7 @@ export function Solver({
   const activeRuns = runsAt.get(cellKey(active.row, active.col));
   const actions = (
     <Toggle
+      className="print:hidden"
       pressed={hints}
       onPressedChange={(on) => {
         setHints(on);

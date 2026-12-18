@@ -192,7 +192,7 @@ export function CipherKeyPanel({
   );
 
   const clearButton = (
-    <Button type="button" variant="secondary" size="sm" onClick={onClear}>
+    <Button type="button" variant="secondary" size="sm" className="print:hidden" onClick={onClear}>
       Clear
     </Button>
   );

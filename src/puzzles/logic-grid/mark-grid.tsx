@@ -120,7 +120,7 @@ export function MarkGrid({ categories, marks, wrongParts, onCycle }: MarkGridPro
 
   return (
     <div style={{ "--mg-cell": `min(2.25rem, calc((var(--board-h, 100000px) - 4px - var(--mg-band)) / ${rows.length}), calc((var(--board-w, 100000px) - 4px - var(--mg-band)) / ${columns.length}))` } as CSSProperties}
-      className="[--mg-band:8rem] panel:[--mg-band:6rem] panel:mx-auto w-fit max-w-full overflow-x-auto border-2 border-border bg-paper text-ink shadow-[3px_3px_0_var(--cast)]">
+      className="print:[--mg-cell:1.5rem]! print:[--mg-band:7rem] [--mg-band:8rem] panel:[--mg-band:6rem] panel:mx-auto w-fit max-w-full overflow-x-auto border-2 border-border bg-paper text-ink shadow-[3px_3px_0_var(--cast)]">
       <div
         ref={gridRef}
         role="grid"
@@ -142,7 +142,7 @@ export function MarkGrid({ categories, marks, wrongParts, onCycle }: MarkGridPro
                   "border-l-2",
               )}
             >
-              <span className="font-display text-sm font-bold uppercase panel:text-xs [writing-mode:vertical-rl] rotate-180">
+              <span className="font-display text-sm font-bold uppercase panel:text-xs print:text-xs print:leading-none [writing-mode:vertical-rl] rotate-180">
                 {item.label}
               </span>
             </div>
@@ -156,7 +156,7 @@ export function MarkGrid({ categories, marks, wrongParts, onCycle }: MarkGridPro
           >
             <div
               role="rowheader"
-              className="flex h-(--mg-cell) w-(--mg-band) shrink-0 items-center px-2 font-display text-sm font-bold uppercase panel:px-1 panel:text-xs panel:leading-none"
+              className="flex h-(--mg-cell) w-(--mg-band) shrink-0 items-center px-2 font-display text-sm font-bold uppercase panel:px-1 panel:text-xs panel:leading-none print:px-1 print:text-xs print:leading-none"
             >
               {item.label}
             </div>

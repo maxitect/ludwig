@@ -98,7 +98,7 @@ export function Solver({
       <PanelSection title="Case notes">
         <section
           aria-labelledby="logic-grid-case-notes"
-          className="paper-sheet flex flex-col gap-1 p-3"
+          className="paper-sheet flex flex-col gap-1 p-3 print:p-2 print:text-xs"
         >
           <h2
             id="logic-grid-case-notes"
@@ -160,13 +160,13 @@ export function Solver({
               Exactly one statement is false. Name the liar.
             </p>
           )}
-          <ol className="flex flex-col gap-3 panel:gap-2">
+          <ol className="flex flex-col gap-3 panel:gap-2 print:block print:columns-3 print:gap-4 print:text-xs">
             {payload.clues.map(({ position, content, speakerItemId }) => {
               const isStruck = struck.has(position);
               const speaker = speakerOf(speakerItemId);
               const control = speaker ? "Name the liar" : "Mark the false statement";
               return (
-                <li key={position} className="flex items-start gap-3">
+                <li key={position} className="flex items-start gap-3 print:mb-1 print:break-inside-avoid">
                   <span className="w-6 shrink-0 font-mono tabular-nums">
                     {position + 1}.
                   </span>
@@ -195,7 +195,7 @@ export function Solver({
                       )}
                     </button>
                     {payload.variant && (
-                      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
+                      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm print:hidden">
                         <input
                           type="radio"
                           name="false-clue"

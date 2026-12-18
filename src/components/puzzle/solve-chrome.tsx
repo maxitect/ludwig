@@ -3,6 +3,7 @@
 import { ChevronLeftIcon } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
 import {
   type ComponentType,
   type CSSProperties,
@@ -26,6 +27,8 @@ import {
   solveSlotReserve,
   stageSolveTypes,
 } from "@/config/solve-layout";
+import { PRINT_RULES, PRINTABLE_TYPES } from "@/config/printable";
+import { SITE_URL } from "@/config/site";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
 import { markCaseOpen } from "@/utils/case-file-open";
@@ -78,6 +81,8 @@ const ReportDialog = dynamic(() =>
   import("@/components/feedback/report-dialog").then((m) => m.ReportDialog),
 );
 
+const noop = () => {};
+
 const reportLinkClass =
   "cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -99,6 +104,7 @@ const noticeText: Record<Exclude<Notice, "cell-sign-in">, string> = {
 type SolveChromeProps = {
   puzzleId: string;
   typeKey: string;
+  slug: string;
   typeName: string;
   /** Every type's name by key, to label a back link to the type page the puzzle was opened from. */
   typeNames: Record<string, string>;
@@ -180,6 +186,7 @@ function EpilogueLines({ lines, shown }: { lines: string[]; shown: boolean }) {
 function SolveBoard({
   puzzleId,
   typeKey,
+  slug,
   typeName,
   typeNames,
   category,
@@ -226,6 +233,11 @@ function SolveBoard({
   );
   const touch = useTouch();
   const [attempt, setAttempt] = useState(0);
+  const printable = PRINTABLE_TYPES.has(typeKey);
+  // A printed page is the puzzle as set: while the browser prints, the solver is remounted empty, then put back as it was.
+  const [printing, setPrinting] = useState(false);
+  const [resumeFrom, setResumeFrom] = useState<SolverProps["initialState"] | undefined>();
+  const liveState = useRef<SolverProps["initialState"] | undefined>(undefined);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [localState, setLocalState] = useState<unknown>(undefined);
   const localRead = useRef(false);
@@ -358,6 +370,7 @@ function SolveBoard({
 
   const onStateChange = useCallback<SolverProps["onStateChange"]>(
     (state) => {
+      liveState.current = state;
       edits.current++;
       setWrongParts(undefined);
       if (solved) return;
@@ -449,8 +462,31 @@ function SolveBoard({
     [puzzleId, signedIn, setNotice],
   );
 
+  useEffect(() => {
+    if (!printable) return;
+    const before = () =>
+      flushSync(() => {
+        setResumeFrom(liveState.current);
+        setPrinting(true);
+      });
+    const after = () => setPrinting(false);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [printable]);
+
+  const print = useCallback(() => {
+    trackEvent({ kind: "printed", puzzleId });
+    window.print();
+  }, [puzzleId]);
+
   function reset() {
     if (solved) return;
+    liveState.current = undefined;
+    setResumeFrom(undefined);
     clearTimeout(saveTimeout.current);
     pendingState.current = null;
     readAnswer.current = null;
@@ -487,7 +523,14 @@ function SolveBoard({
           stage && "desk:mx-auto desk:w-full desk:flex-1 desk:max-w-[max(44rem,calc((100dvh-22.5rem)*8/3+1rem))] desk:pb-0",
         )}
       >
-        <header className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))] touch:has-data-stage-controls:gap-1.5 max-[340px]:touch:gap-0.5 max-[340px]:touch:pr-2">
+        <div data-print-header className="hidden print:block">
+          <p className="font-display text-sm tracking-[0.04em] uppercase">
+            {typeName} · Difficulty {difficulty} of 5
+          </p>
+          <p className="font-display text-3xl font-bold tracking-[0.04em] uppercase">{title}</p>
+          {PRINT_RULES[typeKey] && <p>{PRINT_RULES[typeKey]}</p>}
+        </div>
+        <header data-print-hide className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))] touch:has-data-stage-controls:gap-1.5 max-[340px]:touch:gap-0.5 max-[340px]:touch:pr-2">
           <div className="desk:hidden touch:hidden">
             <BackLink href={back.href} label={back.label} prefetch={caseFile ? false : undefined} />
           </div>
@@ -554,15 +597,26 @@ function SolveBoard({
           >
             Report a problem
           </button>
+          {printable && (
+            <button
+              type="button"
+              onClick={print}
+              disabled={!hydrated}
+              className={cn(reportLinkClass, "self-start desk:shrink-0 desk:self-center touch:hidden", stage && "desk:order-3")}
+            >
+              Print
+            </button>
+          )}
           <Deferred
             load={loadPuzzleMenu}
-            props={{ deviceKeyboard, onReport: openReport }}
+            props={{ deviceKeyboard, onReport: openReport, onPrint: printable ? print : undefined }}
             fallback={<PuzzleMenuButton />}
           />
         </header>
 
         <div
           key={attempt}
+          data-print-flow
           role={touch ? "region" : undefined}
           aria-label={touch ? title : undefined}
           tabIndex={touch ? 0 : undefined}
@@ -584,16 +638,24 @@ function SolveBoard({
         >
           <div className="contents" inert={solved && !stage} data-testid="solver">
             <Solver
-              key={resumeLocal ? "local" : "initial"}
+              key={printing ? "print" : resumeLocal ? "local" : "initial"}
               payload={payload}
               initialState={
-                attempt === 0 ? (resumeLocal ? localState : initialState) : null
+                printing
+                  ? null
+                  : resumeFrom !== undefined
+                    ? resumeFrom
+                    : attempt === 0
+                      ? resumeLocal
+                        ? localState
+                        : initialState
+                      : null
               }
-              onStateChange={onStateChange}
+              onStateChange={printing ? noop : onStateChange}
               registerCheck={registerCheck}
               requestCheck={requestCheck}
               requestReset={reset}
-              solved={solved}
+              solved={solved && !printing}
               chessNotation={chessNotation}
               trail={trail}
               leadIn={leadIn}
@@ -605,7 +667,7 @@ function SolveBoard({
             />
           </div>
           {!stage && !ownsTouchControls.has(typeKey) && (
-            <div className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden">
+            <div data-print-hide className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden">
               {!ownsCheckButton.has(typeKey) && (
                 <Button onClick={check} disabled={!hydrated || pending || solved}>
                   Check
@@ -623,17 +685,30 @@ function SolveBoard({
           {/* Solve mode shows no menu without something in the bottom slot, so the link sits under the board. */}
           <button
             type="button"
+            data-print-hide
             onClick={openReport}
             disabled={!hydrated}
             className={cn(reportLinkClass, "hidden min-h-11 shrink-0 touch:block touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden")}
           >
             Report a problem
           </button>
+          {printable && (
+            <button
+              type="button"
+              data-print-hide
+              onClick={print}
+              disabled={!hydrated}
+              className={cn(reportLinkClass, "hidden min-h-11 shrink-0 touch:block touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden")}
+            >
+              Print
+            </button>
+          )}
         </div>
 
         {!stage && (
           <>
             <div
+              data-print-hide
               className={cn(
                 "flex flex-wrap gap-3 panel:col-start-2 panel:row-start-5 panel:pt-4 panel:pb-3 touch:hidden",
                 solved && "panel:hidden",
@@ -656,6 +731,7 @@ function SolveBoard({
             </div>
 
             <div
+              data-print-hide
               role="status"
               aria-live="polite"
               className="min-h-6 panel:col-start-2 panel:row-start-6 touch:-order-1 touch:shrink-0 touch:truncate touch:px-4 touch:py-1 touch:empty:min-h-0 touch:empty:py-0"
@@ -683,6 +759,7 @@ function SolveBoard({
 
         {solved && (
           <footer
+            data-print-hide
             ref={solvedFooter}
             tabIndex={-1}
             data-testid="solved-footer"
@@ -793,6 +870,7 @@ function SolveBoard({
         )}
 
         <div
+          data-print-hide
           ref={setSlot}
           data-testid="solve-slot"
           data-solve-slot
@@ -805,6 +883,9 @@ function SolveBoard({
           }
           className="hidden shrink-0 touch:empty:min-h-[calc(var(--slot-reserve)+max(0.5rem,env(safe-area-inset-bottom)))] touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"
         />
+        <p data-print-footer className="hidden print:block">
+          Solve and check your answer at {SITE_URL.replace("https://", "")}/puzzles/{typeKey}/{slug}. Unofficial fan site for the BBC drama Ludwig.
+        </p>
         {reporting && (
           <ReportDialog puzzleId={puzzleId} onClose={() => setReporting(false)} />
         )}

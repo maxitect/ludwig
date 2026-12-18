@@ -123,6 +123,7 @@ function renderChrome(
     <SolveChrome
       puzzleId="00000000-0000-0000-0000-000000000001"
       typeKey={typeKey}
+      slug="test"
       typeName="Anagram"
       typeNames={{ anagram: "Anagram" }}
       category="Word"

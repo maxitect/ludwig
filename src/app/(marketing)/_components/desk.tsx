@@ -17,7 +17,7 @@ import {
   stretchedLinkClass,
 } from "@/components/puzzle/puzzle-card";
 import { PuzzleThumbnail, TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
-import { DrawerShelfList } from "@/components/desk/desk-scene/drawer-list";
+import { DrawerChest } from "@/components/desk/desk-scene/drawer-chest";
 import { BoardHero } from "@/components/desk/desk-scene/board-hero";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
 import { ViewSwitch } from "@/components/desk/view-switch";
@@ -328,7 +328,8 @@ function RecommendedShelf({
 function DrawersShelf({ drawers }: { drawers: DeskData["drawers"] }) {
   return (
     <Shelf id="drawers" title="In the drawers" className={pileShelfClass}>
-      <DrawerShelfList drawers={drawers} />
+      <p>Press a drawer to open it. Some are locked, and some hold puzzles that are listed nowhere else.</p>
+      <DrawerChest drawers={drawers} />
     </Shelf>
   );
 }

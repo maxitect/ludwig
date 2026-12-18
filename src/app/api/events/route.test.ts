@@ -5,8 +5,9 @@ vi.mock("@/env", () => ({
   env: { BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-1234" },
 }));
 const recordEvent = vi.hoisted(() => vi.fn());
+const recordJourney = vi.hoisted(() => vi.fn());
 const takeRateLimit = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/data/analytics", () => ({ recordEvent }));
+vi.mock("@/lib/data/analytics", () => ({ recordEvent, recordJourney }));
 vi.mock("@/lib/data/rate-limit", () => ({ takeRateLimit }));
 
 const { POST } = await import("./route");
@@ -26,6 +27,7 @@ const call = (body: unknown, headers: Record<string, string> = {}) =>
 
 beforeEach(() => {
   recordEvent.mockReset().mockResolvedValue(true);
+  recordJourney.mockReset().mockResolvedValue(true);
   takeRateLimit.mockReset().mockResolvedValue(true);
 });
 
@@ -93,5 +95,73 @@ describe("POST /api/events", () => {
     takeRateLimit.mockResolvedValue(false);
     expect((await call({ kind: "puzzle_started", puzzleId })).status).toBe(429);
     expect(recordEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/events, a journey batch", () => {
+  const visitorId = "0b0f1f4e-9d0f-4c52-8a6f-6c2f1e0b7a11";
+  const at = Date.now() - 1000;
+
+  it("stores an entry and its page steps in one write", async () => {
+    const response = await call({
+      kind: "journey",
+      visitorId,
+      entry: { path: "/", at: at - 3, referrerHost: "example.org" },
+      steps: [
+        { path: "/puzzles", at: at - 2 },
+        { path: "/about", at: at - 1 },
+      ],
+    });
+    expect(response.status).toBe(204);
+    expect(recordJourney).toHaveBeenCalledTimes(1);
+    const [id, rows] = recordJourney.mock.calls[0];
+    expect(id).toBe(visitorId);
+    expect(rows.map((row: { kindKey: string; path: string }) => [row.kindKey, row.path])).toEqual([
+      ["entry", "/"],
+      ["page_step", "/puzzles"],
+      ["page_step", "/about"],
+    ]);
+  });
+
+  it("leaves out an excluded path and rejects a path with a query, storing neither", async () => {
+    await call({
+      kind: "journey",
+      visitorId,
+      steps: [
+        { path: "/admin", at },
+        { path: "/puzzles", at },
+      ],
+    });
+    expect(recordJourney.mock.calls[0][1].map((row: { path: string }) => row.path)).toEqual(["/puzzles"]);
+    recordJourney.mockClear();
+    const response = await call({
+      kind: "journey",
+      visitorId,
+      steps: [
+        { path: "/admin", at },
+        { path: "/puzzles?q=1", at },
+      ],
+    });
+    expect(response.status).toBe(400);
+    expect(recordJourney).not.toHaveBeenCalled();
+  });
+
+  it("needs a visitor, takes at most 30 steps and counts once against the limit", async () => {
+    const steps = (n: number) => Array.from({ length: n }, () => ({ path: "/about", at }));
+    expect((await call({ kind: "journey", steps: steps(1) })).status).toBe(400);
+    expect((await call({ kind: "journey", visitorId, steps: steps(31) })).status).toBe(400);
+    takeRateLimit.mockClear();
+    expect((await call({ kind: "journey", visitorId, steps: steps(30) })).status).toBe(204);
+    expect(takeRateLimit).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers 404 for a visitor with no row", async () => {
+    recordJourney.mockResolvedValue(false);
+    expect((await call({ kind: "journey", visitorId, steps: [{ path: "/about", at }] })).status).toBe(404);
+  });
+
+  it("keeps the small cap for any other event", async () => {
+    const response = await call({ kind: "puzzle_started", puzzleId, padding: "x".repeat(3000) });
+    expect(response.status).toBe(400);
   });
 });

@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { ConsentBanner } from "@/components/shell/consent-banner";
+import { JourneyTracker } from "@/components/shell/journey-tracker";
 import { LandingTracker } from "@/components/shell/landing-tracker";
 import { LaunchOriginTracker } from "@/components/shell/launch-origin-tracker";
 import { InitScript } from "@/components/shell/init-script";
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <LaunchOriginTracker />
         <LandingTracker />
+        <JourneyTracker />
         <ConsentBanner />
         {process.env.NODE_ENV === "production" && <ServiceWorkerRegistration />}
         {env.VERCEL_ENV === "production" && (

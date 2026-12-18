@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const LAST_UPDATED = "14 December 2026";
+const LAST_UPDATED = "18 December 2026";
 
 const mail = (
   <a href={`mailto:${CONTACT_EMAIL}`} className={proseLink}>
@@ -109,10 +109,22 @@ export default function PrivacyPage() {
           <strong>The visitor cookie, only if you accept it.</strong> If you
           press Accept on the cookie notice, the site sets a cookie holding a
           random ID. Play events then carry that ID, so we can tell that a visit
-          from a certain link led to puzzles being started and solved. The ID
-          is never linked to an account and never sent to anyone else. The site
-          also records your choice, the version of the notice you saw and the
-          time, as proof that you agreed.
+          from a certain link led to puzzles being started and solved.
+        </p>
+        <p>
+          <strong>Which pages you visit, only if you accept the cookie.</strong>{" "}
+          With the cookie, the site also records which of its pages you visited,
+          in order, and the website you came from, if any. For the website you
+          came from it keeps only its name, such as a search engine&apos;s, never
+          the page or the search you made there. For your own pages it keeps
+          only the address of the page, without anything after a question mark
+          or a hash. Pages that could carry a personal link, such as sign-in,
+          account, unsubscribe and admin pages, are never recorded. The
+          pages are held in your browser until you leave, then sent together in
+          one request. Without the cookie none of this is recorded, and nothing
+          is kept in your browser. The ID is never linked to an account and
+          never sent to anyone else. The site also records your choice, the
+          version of the notice you saw and the time, as proof that you agreed.
         </p>
         <Basis>consent. Reject and nothing changes about how the site works.</Basis>
         <p>
@@ -291,6 +303,13 @@ export default function PrivacyPage() {
             </td>
           </tr>
           <tr>
+            <th scope="row" className="font-normal">The pages you visited, and the site you came from (only with the visitor cookie)</th>
+            <td>
+              Deleted with the visitor ID: 13 months from when you pressed
+              Accept, or at once when you press Reject or Forget me
+            </td>
+          </tr>
+          <tr>
             <th scope="row" className="font-normal">Page-view totals</th>
             <td>
               Kept, with no end date. They are daily counts and hold nothing
@@ -444,7 +463,7 @@ export default function PrivacyPage() {
               &ldquo;Delete account&rdquo;, removes the account and everything
               tied to it, and emails you to confirm. &ldquo;Forget me&rdquo;
               under Cookie settings in the footer deletes the visitor ID, its
-              events and the record of your choice. The link in a reminder email
+              events, the pages it visited and the record of your choice. The link in a reminder email
               deletes that address. &ldquo;Clear progress on this device&rdquo;
               in Settings empties what is saved in your browser
             </td>
@@ -483,7 +502,8 @@ export default function PrivacyPage() {
         <p>
           A request about the visitor cookie is different: the ID is not tied to
           a name or an account, so we can only find its records if you tell us
-          the ID. Forget me does the same job without an email.
+          the ID. That includes the pages that ID visited. Forget me does the same
+          job without an email.
         </p>
       </ProseSection>
 

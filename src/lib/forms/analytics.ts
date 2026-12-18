@@ -2,6 +2,9 @@ import { createInsertSchema } from "drizzle-orm/zod";
 import { z } from "zod";
 import {
   EVENT_KINDS,
+  JOURNEY_HOST_MAX_LENGTH,
+  JOURNEY_MAX_STEPS,
+  JOURNEY_PATH_MAX_LENGTH,
   UTM_MAX_LENGTH,
 } from "@/config/analytics";
 import { events } from "@/db/schema";
@@ -18,9 +21,18 @@ const base = createInsertSchema(events)
   .pick({ visitorId: true })
   .extend({ visitorId: z.uuid().optional() });
 
+type PuzzleKind = Extract<(typeof EVENT_KINDS)[number], { takesPuzzle: true }>["key"];
 const puzzleKinds = EVENT_KINDS.flatMap((kind) =>
   kind.takesPuzzle ? [kind.key] : [],
-) as [string, ...string[]];
+) as [PuzzleKind, ...PuzzleKind[]];
+
+/** A pathname: it starts with a slash and holds no query or fragment, as the `events_path_check` constraint says. */
+const path = z.string().max(JOURNEY_PATH_MAX_LENGTH).regex(/^\/[^?#]*$/);
+const referrerHost = z
+  .string()
+  .max(JOURNEY_HOST_MAX_LENGTH)
+  .regex(/^[^/?#\s]+$/);
+const step = z.object({ path, at: z.number().int().positive() });
 
 export const eventSchema = z.discriminatedUnion("kind", [
   base.extend({
@@ -32,6 +44,12 @@ export const eventSchema = z.discriminatedUnion("kind", [
   base.extend({
     kind: z.enum(puzzleKinds),
     puzzleId: z.uuid(),
+  }),
+  base.extend({
+    kind: z.literal("journey"),
+    visitorId: z.uuid(),
+    entry: step.extend({ referrerHost: referrerHost.optional() }).optional(),
+    steps: z.array(step).max(JOURNEY_MAX_STEPS),
   }),
 ]);
 

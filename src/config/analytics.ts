@@ -1,11 +1,24 @@
-/** Kinds of play event, in the order of `event_kinds.sort`. `takesPuzzle` mirrors the lookup row the trigger reads. */
+const NONE = {
+  takesPuzzle: false,
+  takesUtm: false,
+  takesVisitor: false,
+  takesPath: false,
+  takesReferrer: false,
+} as const;
+
+/**
+ * Kinds of event, in the order of `event_kinds.sort`. The flags mirror the lookup row `trg_events_require_kind_columns`
+ * reads: a flagged column is required (the referrer, which a direct arrival lacks, only allowed) and any other is forbidden.
+ */
 export const EVENT_KINDS = [
-  { key: "landing", takesPuzzle: false },
-  { key: "puzzle_started", takesPuzzle: true },
-  { key: "puzzle_solved", takesPuzzle: true },
-  { key: "hint_used", takesPuzzle: true },
-  { key: "shared", takesPuzzle: true },
-  { key: "printed", takesPuzzle: true },
+  { key: "landing", ...NONE, takesUtm: true },
+  { key: "puzzle_started", ...NONE, takesPuzzle: true },
+  { key: "puzzle_solved", ...NONE, takesPuzzle: true },
+  { key: "hint_used", ...NONE, takesPuzzle: true },
+  { key: "shared", ...NONE, takesPuzzle: true },
+  { key: "printed", ...NONE, takesPuzzle: true },
+  { key: "entry", ...NONE, takesVisitor: true, takesPath: true, takesReferrer: true },
+  { key: "page_step", ...NONE, takesVisitor: true, takesPath: true },
 ] as const;
 
 export type EventKindKey = (typeof EVENT_KINDS)[number]["key"];
@@ -16,7 +29,7 @@ export const CONSENT_COOKIE = "ludwig_consent";
 export const VISITOR_COOKIE = "ludwig_vid";
 
 /** Raise it when the wording or the purposes change: every visitor is then asked again. */
-export const NOTICE_VERSION = 1;
+export const NOTICE_VERSION = 2;
 
 export const CONSENT_COOKIE_DAYS = 365;
 export const VISITOR_COOKIE_MONTHS = 13;
@@ -45,6 +58,58 @@ export const EVENTS_IP_LIMIT = { windowSeconds: 10, max: 8 };
 export const CONSENT_IP_LIMIT = { windowSeconds: 60, max: 10 };
 
 export const UTM_MAX_LENGTH = 64;
+
+/** A visit ends after this long without an event, on the client and where a visit is derived on read. */
+export const VISIT_GAP_MINUTES = 30;
+/** Page steps one request carries, and how far back a step's recorded time may be. */
+export const JOURNEY_MAX_STEPS = 30;
+export const JOURNEY_MAX_AGE_MINUTES = 60;
+export const JOURNEY_PATH_MAX_LENGTH = 150;
+export const JOURNEY_HOST_MAX_LENGTH = 100;
+/** A batch of 30 paths with their times; every other event body keeps the 2,048-byte cap. */
+export const JOURNEY_BODY_BYTES = 8192;
+export const JOURNEY_STORAGE_KEY = "ludwig:journey";
+
+/**
+ * The only routes whose path is recorded, as Next route patterns (`[x]` is one segment). Everything not listed is left
+ * out, so a new route is never recorded by accident; `journey-paths.test.ts` makes every route in the app answer for itself.
+ */
+export const JOURNEY_ROUTES = [
+  "/",
+  "/about",
+  "/about/how-its-made",
+  "/casebook",
+  "/cookies",
+  "/desk",
+  "/feedback",
+  "/gears",
+  "/play",
+  "/play/[kind]",
+  "/print",
+  "/privacy",
+  "/puzzles",
+  "/puzzles/[type]",
+  "/puzzles/[type]/[slug]",
+  "/reverse-chess",
+  "/snowed-in",
+  "/this-week",
+] as const;
+
+/** Hosts whose referrals are grouped under one "search" label. */
+export const SEARCH_HOSTS = [
+  "google",
+  "bing.com",
+  "duckduckgo.com",
+  "ecosia.org",
+  "yahoo.com",
+  "search.brave.com",
+  "yandex",
+  "baidu.com",
+  "startpage.com",
+  "qwant.com",
+] as const;
+export const SEARCH_LABEL = "search";
+export const DIRECT_LABEL = "direct";
 
 export const VERCEL_TEAM_ID = "team_711GDPInJ7HPDPbaBtUXNPZh";
 export const VERCEL_PROJECT_ID = "prj_LjiTaW3OEqx9y01sCWPpXeBUM86I";

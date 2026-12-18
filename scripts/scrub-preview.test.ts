@@ -2,7 +2,8 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { rolledBack } from "@/db/integrity/harness";
-import { admins, feedback, trailReminders, user, visitors } from "@/db/schema";
+import { admins, events, feedback, trailReminders, user, visitors } from "@/db/schema";
+import { upsertEventKinds } from "@/lib/data/analytics";
 import { upsertFeedbackReasons } from "@/lib/data/feedback";
 import { PRODUCTION_BRANCH_ID, scrubAccounts, scrubGuard } from "./scrub-preview";
 
@@ -56,7 +57,12 @@ describe("scrubAccounts", () => {
         .returning({ id: user.id });
       await tx.insert(admins).values({ userId: owner.id });
       await tx.insert(trailReminders).values({ email: "t266scrub-p@example.com" });
-      await tx.insert(visitors).values({ id: crypto.randomUUID() });
+      const visitorId = crypto.randomUUID();
+      await tx.insert(visitors).values({ id: visitorId });
+      await upsertEventKinds(tx);
+      await tx.insert(events).values({
+        kindKey: "page_step", visitorId, path: "/about", signedIn: false, deviceType: "desktop",
+      });
       await upsertFeedbackReasons(tx);
       await tx.insert(feedback).values(
         [
@@ -71,6 +77,7 @@ describe("scrubAccounts", () => {
         reminders: await tx.select().from(trailReminders),
         reports: (await tx.select({ body: feedback.body }).from(feedback)).map((row) => row.body).filter((body) => body.startsWith("t266scrub-")),
         visitors: await tx.select().from(visitors),
+        steps: await tx.select().from(events).where(eq(events.kindKey, "page_step")),
         playerGone: (await tx.select().from(user).where(eq(user.id, player.id))).length === 0,
         testerKept: (await tx.select().from(user).where(eq(user.id, tester.id))).length === 1,
       };
@@ -81,5 +88,6 @@ describe("scrubAccounts", () => {
     expect(result.reminders).toEqual([]);
     expect(result.reports).toEqual(["t266scrub-tester"]);
     expect(result.visitors).toEqual([]);
+    expect(result.steps).toEqual([]);
   });
 });

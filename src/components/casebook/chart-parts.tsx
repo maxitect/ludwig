@@ -2,7 +2,7 @@
 
 import { select } from "d3-selection";
 import "d3-transition";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 
 const DURATION = 500;
@@ -90,6 +90,23 @@ export function useIntro<T extends Element>() {
   return ref;
 }
 
+/** A dashboard chart's axis labels, in CSS px at any width: the chart scales with its card, its lettering does not. */
+export const LABEL_PX = 11;
+
+/** The element's CSS width, kept current; 0 until it is measured. */
+export function useWidth(ref: React.RefObject<HTMLElement | null>) {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    setWidth(node.clientWidth);
+    const observer = new ResizeObserver(() => setWidth(node.clientWidth));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
 export type TipState = { text: string; x: number; y: number } | null;
 
 /** A tooltip shown on hover and on focus, positioned from the mark's own box inside the chart frame. */
@@ -136,13 +153,14 @@ export function ChartFrame({
   children: React.ReactNode;
   className?: string;
 }) {
+  const heading = `${id}${useId()}`;
   return (
     <section
-      aria-labelledby={id}
+      aria-labelledby={heading}
       className={`flex flex-col gap-3 border-2 border-border bg-card p-4 ${className}`}
     >
       <h3
-        id={id}
+        id={heading}
         className="font-display text-lg font-bold tracking-[0.04em] uppercase"
       >
         {question}

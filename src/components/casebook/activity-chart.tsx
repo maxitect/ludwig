@@ -7,19 +7,37 @@ import type { CasebookChartData } from "@/lib/data/casebook-charts";
 import {
   ChartFrame,
   DataTable,
+  LABEL_PX,
   Tip,
   useIntro,
   useTip,
+  useWidth,
 } from "./chart-parts";
 import { heatCells, longDay, plural, shortMonth } from "./chart-model";
 
 /** The dashboard's heatmap, and the book page's (T249): smaller cells, so its labels are 15 px on the printed page. */
 const LAYOUTS = {
-  dashboard: { CELL: 16, PITCH: 20, LEFT: 26, TOP: 18, month: 11, size: 10, text: "text-[10px]" },
-  page: { CELL: 8.6, PITCH: 10.8, LEFT: 40, TOP: 24, month: 15, size: 15, text: "text-[15px]" },
+  dashboard: { CELL: 16, PITCH: 20, LEFT: 34, TOP: 18, month: 11, size: 10 },
+  page: { CELL: 8.6, PITCH: 10.8, LEFT: 40, TOP: 24, month: 15, size: 15 },
 } as const;
 /** A bold uppercase display letter's advance, in ems, generous so a month label never runs off the chart. */
 const LETTER_EM = 0.8;
+/** The same for the weekday gutter, wide enough for "MON" and a clear gap before the first column. */
+const GUTTER_EM = 1.05;
+
+/**
+ * The dashboard's labels are `LABEL_PX` on screen at any width: the label size in the chart's own units, and the gutter
+ * and head room it needs, follow the chart's measured width. The gutter holds "MON", so the width depends on the size;
+ * the size is solved for both at once.
+ */
+function dashboardLabels(width: number) {
+  const { CELL, PITCH, LEFT, TOP, month, size } = LAYOUTS.dashboard;
+  if (!width) return { CELL, PITCH, LEFT, TOP, month, size };
+  const cells = HEAT_WEEKS * PITCH;
+  const gutter = (units: number) => Math.ceil(3 * GUTTER_EM * units) + 8;
+  const units = (LABEL_PX * (cells + 8)) / (width - 3 * GUTTER_EM * LABEL_PX);
+  return { CELL, PITCH, LEFT: gutter(units), TOP: Math.ceil(units * 1.6), month: Math.ceil(units), size: units };
+}
 const WEEKDAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""];
 
 const inner = scaleLinear().domain([0, 4]).range([0.35, 1]).clamp(true);
@@ -33,12 +51,13 @@ export function ActivityChart({
   currentStreak: number;
   layout?: keyof typeof LAYOUTS;
 }) {
-  const { CELL, PITCH, LEFT, TOP, month, size, text } = LAYOUTS[layout];
+  const { frame, tip, show, hide } = useTip();
+  const width = useWidth(frame);
+  const { CELL, PITCH, LEFT, TOP, month, size } = layout === "dashboard" ? dashboardLabels(width) : LAYOUTS.page;
   const WIDTH = LEFT + HEAT_WEEKS * PITCH;
   const HEIGHT = TOP + 7 * PITCH;
   const cells = heatCells(charts, currentStreak);
   const [active, setActive] = useState(cells.length - 1);
-  const { frame, tip, show, hide } = useTip();
   const intro = useIntro<SVGSVGElement>();
   const total = cells.reduce((sum, { solves }) => sum + solves, 0);
 
@@ -71,8 +90,9 @@ export function ActivityChart({
             <text
               key={row}
               x={0}
-              y={TOP + row * PITCH + CELL - 3}
-              className={`fill-muted-foreground font-display ${text} font-bold uppercase`}
+              y={TOP + row * PITCH + (layout === "page" ? CELL - 3 : CELL / 2 + size * 0.35)}
+              fontSize={size}
+              className="fill-muted-foreground font-display font-bold uppercase"
             >
               {name}
             </text>
@@ -89,7 +109,8 @@ export function ActivityChart({
                 key={day}
                 x={LEFT + week * PITCH}
                 y={month}
-                className={`fill-muted-foreground font-display ${text} font-bold uppercase`}
+                fontSize={size}
+                className="fill-muted-foreground font-display font-bold uppercase"
               >
                 {shortMonth(day)}
               </text>

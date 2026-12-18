@@ -106,7 +106,7 @@ export function ShareResult({
         aria-label="The result that will be shared"
         data-testid="share-slip"
         data-copied={copied}
-        className="paper-sheet relative m-0 list-none px-3 py-2 font-mono text-xs leading-snug data-[copied=true]:border-primary touch:py-1.5 touch:leading-tight"
+        className="paper-sheet relative m-0 max-w-full list-none px-3 py-2 font-mono text-xs leading-snug break-words data-[copied=true]:border-primary touch:py-1.5 touch:leading-tight panel:px-2 panel:py-1.5 panel:text-[11px] panel:leading-tight"
       >
         {lines.map((line, index) => (
           <li key={index}>{line}</li>
@@ -124,7 +124,7 @@ export function ShareResult({
       </ul>
       <div className="flex flex-wrap items-center gap-3 panel:gap-2">
         <Button
-          className="touch:px-3 touch:text-xs"
+          className="touch:px-3 touch:text-xs panel:px-3 panel:text-xs"
           onClick={share}
           disabled={!hydrated || facts === undefined}
         >

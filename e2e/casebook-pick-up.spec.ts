@@ -198,6 +198,8 @@ async function save(frames: Frame[], dir: string, from: number) {
 }
 
 test.describe("picking up the Casebook", { tag: "@visual" }, () => {
+  /** Waits on a WebGL scene's first frame, which other jobs on the machine can delay past any budget: one retry, local only (@visual never runs in CI, T280). */
+  test.describe.configure({ retries: 1 });
   test.slow();
 
   test("a press on the book lifts, opens and ends on /casebook in one motion, in the same canvas", async ({ page, isMobile }, info) => {

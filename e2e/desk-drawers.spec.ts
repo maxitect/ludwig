@@ -61,6 +61,8 @@ test.describe("hidden puzzles", () => {
 });
 
 test.describe("the desk's drawers", { tag: "@visual" }, () => {
+  /** Waits on a WebGL scene's first frame, which other jobs on the machine can delay past any budget: one retry, local only (@visual never runs in CI, T280). */
+  test.describe.configure({ retries: 1 });
   test.skip(({ isMobile }) => isMobile, "phones keep the shelves");
   test.use({ viewport: { width: 1280, height: 800 } });
 

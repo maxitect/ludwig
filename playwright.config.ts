@@ -1,7 +1,5 @@
 import { existsSync } from "node:fs";
-import { cpus, loadavg } from "node:os";
 import { defineConfig, devices } from "@playwright/test";
-import { machineBusy, SCENE_BUSY } from "./e2e/helpers/load";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -31,15 +29,6 @@ const consentAnswered = {
   origins: [],
 };
 
-/**
- * `@visual` specs wait for a WebGL scene to draw, which on a machine running other agents' gates takes longer than any
- * test budget: they would fail on the load, not on a bug (T280). They are left out while the load is that high, and
- * the run says so. `VISUAL_WHEN_BUSY=1` runs them anyway.
- */
-const skipVisual = !process.env.VISUAL_WHEN_BUSY && machineBusy(SCENE_BUSY);
-if (skipVisual) console.log(`@visual specs skipped: the machine is busy (load ${Math.max(...loadavg().slice(0, 2)).toFixed(0)} on ${cpus().length} cores). Set VISUAL_WHEN_BUSY=1 to run them.`);
-const leftOut = skipVisual ? /@perf|@visual/ : /@perf/;
-
 const phone = {
   ...devices["Desktop Chrome"],
   viewport: { width: 390, height: 844 },
@@ -64,8 +53,8 @@ export default defineConfig({
       : undefined,
   },
   projects: [
-    { name: "desktop", grepInvert: leftOut, use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", grepInvert: leftOut, use: phone },
+    { name: "desktop", grepInvert: /@perf/, use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", grepInvert: /@perf/, use: phone },
     {
       name: "landing-fallback",
       testMatch: /landing-walls\.spec\.ts$/,

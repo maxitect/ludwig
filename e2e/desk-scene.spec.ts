@@ -70,8 +70,12 @@ const threeRequests = (page: Page) => {
   return urls;
 };
 
-/** The scene-interaction specs wait for the scene to draw, so they are @visual: local only, never in CI (T222). */
+/**
+ * The scene-interaction specs wait for the scene to draw, so they are @visual: local only, never in CI (T222). Other jobs
+ * on the machine can delay that first frame past any budget, so each @visual describe retries once (T280).
+ */
 test.describe("the working desk", { tag: "@visual" }, () => {
+  test.describe.configure({ retries: 1 });
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.slow();
   test.use({ viewport: { width: 1280, height: 800 } });
@@ -201,6 +205,7 @@ test("the Desk's heading is real text over the scene, on its own box", async ({ 
 });
 
 test.describe("the Desk's heading over the drawn scene", { tag: "@visual" }, () => {
+  test.describe.configure({ retries: 1 });
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.slow();
   test.use({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
@@ -277,6 +282,7 @@ test.describe("the Desk's heading over the drawn scene", { tag: "@visual" }, () 
 });
 
 test.describe("a lost WebGL context", { tag: "@visual" }, () => {
+  test.describe.configure({ retries: 1 });
   /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
   test.slow();
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
@@ -346,6 +352,7 @@ test.describe("a lost WebGL context", { tag: "@visual" }, () => {
 });
 
 test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () => {
+  test.describe.configure({ retries: 1 });
   /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
   test.slow();
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
@@ -383,6 +390,7 @@ test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () =>
 });
 
 test.describe("touch on a landscape tablet", { tag: "@visual" }, () => {
+  test.describe.configure({ retries: 1 });
   /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
   test.slow();
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");

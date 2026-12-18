@@ -99,8 +99,8 @@ function e2e(): Result {
       `PLAYWRIGHT_BASE_URL=${url} VERCEL_ENV=preview VERCEL_AUTOMATION_BYPASS_SECRET= pnpm exec playwright test ${specs.join(" ")} ${projects.map((p) => `--project=${p}`).join(" ")} --reporter=line --output=${path.join(dir, "test-results")} --pass-with-no-tests`,
     );
     if (!run.ok) return run;
-    const leftOut = /@visual specs skipped: the machine is busy \(load (\d+) on (\d+) cores\)/.exec(run.out)?.slice(1);
-    e2eStamp = `e2e: ${specs.join(" ")} on ${projects.join(", ")}${leftOut ? `; @visual specs NOT run: the machine was busy (load ${leftOut[0]} on ${leftOut[1]} cores)` : ""}`;
+    const flaky = /(\d+) flaky/.exec(run.out)?.[1];
+    e2eStamp = `e2e: ${specs.join(" ")} on ${projects.join(", ")}${flaky ? `; ${flaky} load-dependent @visual test(s) passed on their one retry` : ""}`;
     return pass;
   } finally {
     stop();

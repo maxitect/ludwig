@@ -7,3 +7,30 @@ export const fanSiteDescription = (lead: string) =>
 
 /** The project's Web Analytics tab: page views and referrers are read there, not copied in. */
 export const VERCEL_ANALYTICS_URL = "https://vercel.com/maxitects-projects/ludwig/analytics";
+
+/** A puzzle type's name as a noun phrase in mid-sentence: a leading "The" goes lower case, and the noun is added unless the name ends in "puzzle". */
+const typeNoun = (typeName: string, plural: boolean) => {
+  const named = typeName.replace(/^The /, (match) => match.toLowerCase());
+  if (/puzzle$/i.test(typeName)) return named;
+  return `${named} ${plural ? "puzzles" : "puzzle"}`;
+};
+
+const withArticle = (typeName: string) => {
+  const noun = typeNoun(typeName, false);
+  if (typeName.startsWith("The ")) return noun;
+  return `${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}`;
+};
+
+/** Search title and description for one puzzle: the first sentence says it is a puzzle played here and stands alone. */
+export const puzzleSnippet = (title: string, typeName: string, typeDescription: string) => ({
+  title: `${title}: play ${withArticle(typeName)} online`,
+  description: fanSiteDescription(
+    `Play ${title}, ${withArticle(typeName)}, free online. ${typeDescription}`,
+  ),
+});
+
+/** Search title and description for a puzzle type's page. */
+export const typeSnippet = (typeName: string, typeDescription: string) => ({
+  title: `${typeName}: puzzles to play online`,
+  description: fanSiteDescription(`Play ${typeNoun(typeName, true)} free online. ${typeDescription}`),
+});

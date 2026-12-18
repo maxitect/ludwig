@@ -31,6 +31,7 @@ export const ADMIN_PAGES = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/traffic", label: "Traffic" },
   { href: "/admin/search", label: "Search" },
+  { href: "/admin/pages", label: "Pages" },
   { href: "/admin/play", label: "Play" },
   { href: "/admin/puzzles", label: "Puzzles" },
   { href: "/admin/accounts", label: "Accounts" },
@@ -63,6 +64,42 @@ export function parseSearchOrder(sort?: string | string[], direction?: string | 
     sort: known,
     descending: direction === "asc" ? false : direction === "desc" ? true : searchSortDescends(known),
   };
+}
+
+export const PAGES_ROWS_LIMIT = 200;
+export const SEEN_NOT_CLICKED_LIMIT = 20;
+/** The flagship hubs, each showing the starts and solves of the type it presents. */
+export const HUB_TYPES: Record<string, string> = {
+  "/gears": "gears",
+  "/reverse-chess": "reverse-chess",
+};
+
+export const PAGES_SORTS = [
+  "impressions",
+  "clicks",
+  "ctr",
+  "position",
+  "visitors",
+  "pageViews",
+  "starts",
+  "startRate",
+  "solves",
+  "solveRate",
+] as const;
+export type PagesSort = (typeof PAGES_SORTS)[number];
+export const PAGES_SHOWS = ["all", "puzzles", "types", "other"] as const;
+export type PagesShow = (typeof PAGES_SHOWS)[number];
+export type PagesOrder = { sort: PagesSort; descending: boolean; show: PagesShow };
+
+export function parsePagesOrder(
+  sort?: string | string[],
+  direction?: string | string[],
+  show?: string | string[],
+): PagesOrder {
+  const known = PAGES_SORTS.find((option) => option === sort) ?? "impressions";
+  const descending =
+    direction === "asc" ? false : direction === "desc" ? true : known !== "position";
+  return { sort: known, descending, show: PAGES_SHOWS.find((option) => option === show) ?? "all" };
 }
 
 export const ACCOUNT_SORTS = [

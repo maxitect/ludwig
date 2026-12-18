@@ -78,6 +78,8 @@ test("no session-dependent response is cached and sign-out leaves nothing readab
   page,
   context,
 }) => {
+  // Sign-up and six page loads in a row, each followed by the worker's cache write: more than 30 s while other jobs hold the CPU (T280).
+  test.slow();
   await waitForControl(page);
   await expect
     .poll(async () =>

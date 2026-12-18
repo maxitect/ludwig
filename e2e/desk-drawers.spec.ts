@@ -19,7 +19,8 @@ async function ready(page: Page) {
 /** Waits for the scene to come to rest with `key` published, then presses it. */
 async function press(scene: Locator, key: string) {
   const pattern = new RegExp(`(?:^| )${key}:([\\d.]+),([\\d.]+)`);
-  await expect(scene).toHaveAttribute("data-anchors", pattern, { timeout: 15_000 });
+  // The anchors are published by the first frame, which takes tens of seconds on software GL while other jobs hold the CPU (T280).
+  await expect(scene).toHaveAttribute("data-anchors", pattern, { timeout: 60_000 });
   const match = pattern.exec((await scene.getAttribute("data-anchors")) ?? "")!;
   const box = (await scene.boundingBox())!;
   await scene.click({ position: { x: Number(match[1]) * box.width, y: Number(match[2]) * box.height } });

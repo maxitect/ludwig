@@ -277,6 +277,8 @@ test.describe("the Desk's heading over the drawn scene", { tag: "@visual" }, () 
 });
 
 test.describe("a lost WebGL context", { tag: "@visual" }, () => {
+  /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
+  test.slow();
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -344,6 +346,8 @@ test.describe("a lost WebGL context", { tag: "@visual" }, () => {
 });
 
 test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () => {
+  /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
+  test.slow();
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -379,6 +383,8 @@ test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () =>
 });
 
 test.describe("touch on a landscape tablet", { tag: "@visual" }, () => {
+  /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
+  test.slow();
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
 

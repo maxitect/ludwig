@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { QUICK_PLAY_MAX_IDS } from "@/config/quick-play";
+import { PICK_TIMEOUT_MS, QUICK_PLAY_MAX_IDS } from "@/config/quick-play";
 import { QuickPlay } from "./quick-play";
 
 const { pickPuzzle } = vi.hoisted(() => ({ pickPuzzle: vi.fn() }));
@@ -11,7 +11,8 @@ const entry = (completedAt?: number) =>
   JSON.stringify({ typeKey: "sudoku", startedAt: Date.now(), completedAt });
 
 vi.mock("@/lib/actions/quick-play", () => ({ pickPuzzle }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+const router = { replace: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 afterEach(() => {
   cleanup();
@@ -47,8 +48,27 @@ describe("QuickPlay", () => {
 
     expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Back to the Collection" }).getAttribute("href"),
-    ).toBe("/puzzles");
+      screen.getByRole("link", { name: "Browse crossword puzzles" }).getAttribute("href"),
+    ).toBe("/puzzles/crossword");
+  });
+
+  it("fails visibly when no pick arrives in time, and picks again on Try again", async () => {
+    vi.useFakeTimers();
+    pickPuzzle.mockReturnValueOnce(new Promise(() => {}));
+    render(<QuickPlay kind="gears" label="Gears" />);
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+
+    await act(() => vi.advanceTimersByTimeAsync(PICK_TIMEOUT_MS));
+    vi.useRealTimers();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Browse gears puzzles" }).getAttribute("href"),
+    ).toBe("/puzzles/gears");
+
+    pickPuzzle.mockResolvedValue({ status: "finished" });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText(/solved every gears/i)).toBeTruthy();
+    expect(pickPuzzle).toHaveBeenCalledTimes(2);
   });
 
   it("says every puzzle is solved, without kind links, when any puzzle is finished", async () => {

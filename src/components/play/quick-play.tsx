@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Credit, Walker } from "@/components/brand";
 import { buttonVariants } from "@/components/ui/button";
 import {
   QUICK_PLAY_KINDS,
+  kindCollectionHref,
+  PICK_TIMEOUT_MS,
   QUICK_PLAY_MAX_IDS,
   RESUME_WINDOW_DAYS,
 } from "@/config/quick-play";
@@ -42,26 +44,36 @@ function localHistory() {
 
 type State = "picking" | "finished" | "failed";
 
-/** Picks after mount, because a signed-out player's progress is only in this browser, then replaces itself with the puzzle's URL. */
+/** Picks each time the page is shown, not only on mount, because the router keeps a left route's state and shows it again. A pick that has not moved the page on within `PICK_TIMEOUT_MS` fails visibly, so the walker is never all there is. */
 export function QuickPlay({ kind, label }: { kind?: string; label: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>("picking");
   const [attempt, setAttempt] = useState(0);
-  const started = useRef(-1);
 
   useEffect(() => {
-    if (started.current === attempt) return;
-    started.current = attempt;
+    let live = true;
+    const timeout = setTimeout(() => setState("failed"), PICK_TIMEOUT_MS);
     pickPuzzle({ kind, ...localHistory(), offeredIds: readOfferedIds() })
       .then((result) => {
+        if (!live) return;
         if (result.status === "pick") {
           recordOffered(result.puzzleId, kind ?? "");
           router.replace(result.href);
         } else {
+          clearTimeout(timeout);
           setState(result.status === "finished" ? "finished" : "failed");
         }
       })
-      .catch(() => setState("failed"));
+      .catch(() => {
+        if (!live) return;
+        clearTimeout(timeout);
+        setState("failed");
+      });
+    return () => {
+      live = false;
+      clearTimeout(timeout);
+      setState("picking");
+    };
   }, [attempt, kind, router]);
 
   const others = QUICK_PLAY_KINDS.filter(({ key }) => key !== kind);
@@ -111,8 +123,8 @@ export function QuickPlay({ kind, label }: { kind?: string; label: string }) {
           >
             Try again
           </button>
-          <Link href="/puzzles" className={linkClass}>
-            Back to the Collection
+          <Link href={kindCollectionHref(kind)} className={linkClass}>
+            {kind ? `Browse ${label.toLowerCase()} puzzles` : "Back to the Collection"}
           </Link>
         </>
       )}

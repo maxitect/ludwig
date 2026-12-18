@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { PRINTABLE_TYPES } from "@/config/printable";
 import { db } from "@/db";
@@ -26,7 +26,7 @@ const packColumns = {
   typeName: puzzleTypes.name,
 };
 
-/** The week's printable puzzles in slot order, then, when there are fewer than `PACK_MIN`, the newest printable dailies up to `PACK_SIZE`, one per type first (a tie on the day broken by week), then repeats of a type. */
+/** The week's printable puzzles in slot order, then, when there are fewer than `PACK_MIN`, the newest printable dailies dated on or before the week's Monday (so the pack holds still all week) up to `PACK_SIZE`, one per type first (a tie on the day broken by week), then repeats of a type. */
 export async function getPrintPack(weekStart: string) {
   const printable = [...PRINTABLE_TYPES];
   const weekly = await db
@@ -49,7 +49,13 @@ export async function getPrintPack(weekStart: string) {
     .from(dailyPuzzles)
     .innerJoin(puzzles, eq(puzzles.id, dailyPuzzles.puzzleId))
     .innerJoin(puzzleTypes, eq(puzzleTypes.key, puzzles.typeKey))
-    .where(and(inArray(puzzles.typeKey, printable), isListed(puzzles)))
+    .where(
+      and(
+        inArray(puzzles.typeKey, printable),
+        lte(dailyPuzzles.date, weekStart),
+        isListed(puzzles),
+      ),
+    )
     .orderBy(desc(dailyPuzzles.date), asc(puzzles.typeKey))
     .limit(CANDIDATES);
   const taken = new Set(weekly.map(({ id }) => id));

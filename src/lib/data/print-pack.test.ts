@@ -41,6 +41,7 @@ beforeAll(async () => {
     await generateDailies(db, registry, { typeKey, from: "2001-03-02", days: 1 });
   }
   await generateDailies(db, registry, { typeKey: "sudoku", from: "2001-03-01", days: 1 });
+  await generateDailies(db, registry, { typeKey: "norinori", from: "2001-03-06", days: 1 });
   await db.insert(weeklyPuzzles).values([
     { weekStart: weekOne, slot: "first", puzzleId: await idOf("sudoku", "2001-03-01") },
     { weekStart: weekOne, slot: "second", puzzleId: await idOf("futoshiki", "2001-03-02") },
@@ -67,6 +68,8 @@ describe("getPrintPack", () => {
     expect(new Set(filled.map(({ typeKey }) => typeKey)).size).toBe(filled.length);
     expect(filled.every(({ typeKey }) => PRINTABLE_TYPES.has(typeKey))).toBe(true);
     expect(slugsOf(filled)).not.toContain(slug("futoshiki", "2001-03-02"));
+    expect(slugsOf(filled)).not.toContain(slug("norinori", "2001-03-06"));
+    expect(filled.every(({ slug }) => /-2001-03-0[1-5]$/.test(slug))).toBe(true);
   });
 
   it("leaves out a week's puzzle that cannot be printed, and a different week gives a different pack", async () => {
@@ -76,6 +79,7 @@ describe("getPrintPack", () => {
     expect(pack[0].slug).toBe(slug("kakuro", "2001-03-02"));
     expect(pack.every(({ typeKey }) => PRINTABLE_TYPES.has(typeKey))).toBe(true);
     expect(slugsOf(pack)).not.toContain(slug("troix", "2001-03-02"));
+    expect(slugsOf(pack)).toContain(slug("norinori", "2001-03-06"));
     expect(slugsOf(pack)).not.toEqual(slugsOf(await getPrintPack(weekOne)));
   });
 

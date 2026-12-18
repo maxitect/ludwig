@@ -59,8 +59,8 @@ export function Solver({
           The hidden message
         </label>
         <p id={hintId} className="text-muted-foreground">
-          {ruleLabel}. Spaces, capitals and punctuation do not matter. Press
-          Enter to check.
+          {ruleLabel}. Spaces, capitals and punctuation do not matter.
+          <span className="print:hidden"> Press Enter to check.</span>
         </p>
         <Input
           id={inputId}

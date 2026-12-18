@@ -30,7 +30,8 @@ export type SceneFailure = "webgl2" | "chunk" | "scene" | "context-lost";
 
 /**
  * Fetches a scene's chunk once `hero` is displayed (CSS decides that), 250 ms after it first is, and only if WebGL 2
- * works and `skip` is false. A chunk that fails, or no WebGL 2, marks the scene failed with the reason.
+ * works and `skip` is false. A chunk that fails, or no WebGL 2, marks the scene failed with the reason. WebGL 2 is
+ * asked at once, so a fallback that lays out differently does so as the page hydrates, not under a first tap.
  */
 export function useLazyScene<P>(
   hero: RefObject<HTMLElement | null>,
@@ -44,12 +45,8 @@ export function useLazyScene<P>(
     if (skip || Scene || failed || !node) return;
     let current = true;
     let timer = 0;
-    const start = () => {
-      if (!webgl2()) {
-        setFailed("webgl2");
-        return;
-      }
-      return load().then(
+    const start = () =>
+      load().then(
         (module) => {
           if (current) setScene(() => module.default);
         },
@@ -57,11 +54,13 @@ export function useLazyScene<P>(
           if (current) setFailed("chunk");
         },
       );
-    };
     const check = () => {
-      if (!timer && node.getClientRects().length > 0) {
-        timer = window.setTimeout(start, 250);
+      if (timer || node.getClientRects().length === 0) return;
+      if (!webgl2()) {
+        setFailed("webgl2");
+        return;
       }
+      timer = window.setTimeout(start, 250);
     };
     const observer = new ResizeObserver(check);
     observer.observe(node);

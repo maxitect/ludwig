@@ -11,6 +11,22 @@ export const databaseAvailable =
   Boolean(process.env.DATABASE_URL) &&
   LOCAL_HOSTS.includes(new URL(baseURL).hostname);
 
+/** Whether the puzzle's `published_at` has passed, as the server reads it: a trail step is published only on its day, whatever the page shows. */
+export async function puzzleIsPublished(typeKey: string, slug: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ published: boolean }>(
+      "select published_at <= now() as published from puzzles where type_key = $1 and slug = $2",
+      [typeKey, slug],
+    );
+    return rows[0]?.published === true;
+  } finally {
+    await pool.end();
+  }
+}
+
 export type AttemptRow = { typeKey: string; slug: string; completed: boolean };
 
 export async function sudokuAttemptCounts(email: string) {

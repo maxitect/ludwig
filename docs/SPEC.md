@@ -1299,6 +1299,11 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 4. Gears: crank, scrub to the convergence, accuse, and see the success stamp.
 5. Keyboard-only solve of a sudoku.
 
+**A test that fails without a bug is a bug in the test (T280).** Each failure is read from its trace and ends as one of: an app fault (fixed in the app: the accusation trail's step 3 failed on `main` three times because the rooms jumped 73 px when WebGL was missing, and a click landed on the wrong spot), a test that waits on the clock instead of an event, a test in the wrong tier, or a test deleted because a cheaper one guards the same thing.
+
+- **Tiers.** Anything that depends on frame timing, frame diffs or the GPU is `@visual` (local) or `@perf` (benchmarked), never CI. A `@visual` spec that asserts a limit on frames or pixels reads the load after it has measured and skips its limits above 1 per core (`machineBusy()` in `e2e/helpers/load.ts`, the benchmark-and-skip rule of the `@perf` specs). The `@visual` describes that wait on a WebGL scene's first frame (`desk-scene`, `desk-drawers`, `casebook-pick-up`) retry once, and the gate's stamp counts the tests that passed only on that retry. No spec retries in CI.
+- **Tests that read the source tree** (`src/app/dev/kitchen-sink/coverage.test.ts`, `src/config/raw-tokens.test.ts`, `src/config/browser-storage.test.ts`) never import what they check, so Vitest's `--changed` cannot select them for a new file. `pnpm test:tree` runs them on every pull request (CI) and every gate.
+
 ### 8.3 Brand acceptance checklist
 
 - The wordmark reads "Ludwig." in script with a full stop, in red on paper and in ink with a splat on the dark landing.

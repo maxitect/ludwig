@@ -283,9 +283,9 @@ function Item({ pictogram, verb, how, keys }: { pictogram: keyof typeof pictogra
  * The board's controls as a legend of drawn pictograms, mouse and keys; `TouchHint` stands in for it under `touch`.
  * Both are a picture of the hidden text description, so screen readers skip them.
  */
-export function MouseHint() {
+export function MouseHint({ className }: { className?: string | false }) {
   return (
-    <ul aria-hidden="true" data-controls-hint="mouse" className="m-0 grid list-none gap-x-4 gap-y-2 p-0 sm:grid-cols-2 md:gap-x-2 md:grid-cols-4 lg:gap-x-4 touch:hidden">
+    <ul aria-hidden="true" data-controls-hint="mouse" className={cn("m-0 grid list-none gap-x-4 gap-y-2 p-0 sm:grid-cols-2 md:gap-x-2 md:grid-cols-4 lg:gap-x-4 touch:hidden", className)}>
       <Item pictogram="drag" verb="Move" how="Drag" keys={<><Key wide>Shift</Key><Arrows /></>} />
       <Item pictogram="orbit" verb="Turn" how="Right-drag" keys={<><Key wide>Alt</Key><Arrows /></>} />
       <Item pictogram="scroll" verb="Zoom" how="Scroll" keys={<><GlyphKey glyph="plus" /><GlyphKey glyph="minus" /></>} />
@@ -304,9 +304,9 @@ const touchItems = (
 );
 
 /** The gestures above the rooms on a tablet held sideways, which has the height for them. */
-export function TouchLegend() {
+export function TouchLegend({ className }: { className?: string | false }) {
   return (
-    <ul aria-hidden="true" data-controls-hint="tablet" className="m-0 hidden list-none grid-cols-4 gap-4 p-0 touch-wide:grid">
+    <ul aria-hidden="true" data-controls-hint="tablet" className={cn("m-0 hidden list-none grid-cols-4 gap-4 p-0 touch-wide:grid", className)}>
       {touchItems}
     </ul>
   );

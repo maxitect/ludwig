@@ -99,7 +99,8 @@ function e2e(): Result {
       `PLAYWRIGHT_BASE_URL=${url} VERCEL_ENV=preview VERCEL_AUTOMATION_BYPASS_SECRET= pnpm exec playwright test ${specs.join(" ")} ${projects.map((p) => `--project=${p}`).join(" ")} --reporter=line --output=${path.join(dir, "test-results")} --pass-with-no-tests`,
     );
     if (!run.ok) return run;
-    e2eStamp = `e2e: ${specs.join(" ")} on ${projects.join(", ")}`;
+    const flaky = /(\d+) flaky/.exec(run.out)?.[1];
+    e2eStamp = `e2e: ${specs.join(" ")} on ${projects.join(", ")}${flaky ? `; ${flaky} load-dependent @visual test(s) passed on their one retry` : ""}`;
     return pass;
   } finally {
     stop();
@@ -109,7 +110,7 @@ function e2e(): Result {
 runSteps("GATES", [
   { name: "typecheck", run: () => sh("pnpm typecheck") },
   { name: "lint", run: () => sh("pnpm lint") },
-  { name: "test", run: () => sh("pnpm test --changed origin/main --passWithNoTests") },
+  { name: "test", run: () => sh("pnpm test --changed origin/main --passWithNoTests && pnpm test:tree") },
   { name: "build", run: () => sh("pnpm build") },
   { name: "puzzles:verify", run: () => sh("pnpm puzzles:verify") },
   { name: "e2e", run: e2e },

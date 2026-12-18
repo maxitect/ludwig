@@ -1023,7 +1023,7 @@ const measureSolved = (page: Page) =>
       scrollers,
       past: {
         stamp: below(section.querySelector("[data-testid=solved-stamp]")),
-        time: below([...footer.querySelectorAll("p")].find((p) => /Solved in/.test(p.textContent ?? "")) ?? null),
+        time: below([...footer.querySelectorAll("li")].find((line) => /Solved in/.test(line.textContent ?? "")) ?? null),
         next: below([...footer.querySelectorAll("a")].at(-1) ?? null),
       },
       linksPastSide: Math.max(

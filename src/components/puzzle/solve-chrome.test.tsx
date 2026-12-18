@@ -348,7 +348,7 @@ describe("SolveChrome Enter", () => {
 describe("SolveChrome already solved", () => {
   it("opens solved with the recorded time and refuses check and reset", async () => {
     renderChrome(true, { answer: "x" }, { durationMs: 83_000 });
-    expect(await screen.findByText("01:23", { selector: "span" })).toBeTruthy();
+    expect(await screen.findByText("Solved in 01:23")).toBeTruthy();
     expect(screen.getByTestId("solved-stamp")).toBeTruthy();
     for (const name of ["Check", "Reset"]) {
       for (const button of screen.getAllByRole("button", { name })) {

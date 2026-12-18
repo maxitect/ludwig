@@ -15,7 +15,7 @@ import {
   getCompletion,
   getSolvedEpilogue,
 } from "@/lib/data/attempts";
-import { fanSiteDescription } from "@/config/site";
+import { puzzleSnippet } from "@/config/site";
 import { isTrailStep, LEAD_INS, TRAIL_VOLUME } from "@/config/trail";
 import { getTrailFacts } from "@/lib/data/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
@@ -41,8 +41,7 @@ export async function generateMetadata({
   if (!summary) return {};
   if (lock) return { title: "A locked drawer", robots: { index: false } };
   return {
-    title: `${summary.title} | ${summary.typeName}`,
-    description: fanSiteDescription(`${summary.title} (${summary.typeName}): ${summary.typeDescription}`),
+    ...puzzleSnippet(summary.title, summary.typeName, summary.typeDescription),
     alternates: { canonical: `/puzzles/${type}/${slug}` },
   };
 }

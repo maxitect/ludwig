@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "every letter was burned except the last",
-  given: ["e", "t", "a", "r", "b", "u", "x"],
+  given: ["e", "t", "a", "r", "b", "u", "x", "n"],
 } satisfies Content;

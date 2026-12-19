@@ -81,6 +81,8 @@ function SceneCanvasImpl({
   const pointerMissed = useCallback((event: MouseEvent) => missed.current?.(event), []);
   const [block, setBlock] = useState<Promise<never> | false>(false);
   const [error, setError] = useState<unknown>(false);
+  const fail = useCallback((reason: unknown) => setError(reason), []);
+  const hold = useCallback((next: Promise<never> | false) => setBlock(next), []);
   if (block) throw block;
   if (error) throw error;
 
@@ -120,11 +122,11 @@ function SceneCanvasImpl({
           onCreated?.(state);
         },
       })
-      .catch(setError);
+      .catch(fail);
     root.current.render(
       <Bridge>
-        <Boundary set={setError}>
-          <Suspense fallback={<Block set={setBlock} />}>{children ?? null}</Suspense>
+        <Boundary set={fail}>
+          <Suspense fallback={<Block set={hold} />}>{children ?? null}</Suspense>
         </Boundary>
       </Bridge>,
     );

@@ -55,7 +55,9 @@ export function Merged({ children }: { children: ReactNode }) {
 }
 
 type Piece = { object: Mesh | LineSegments; geometry: BufferGeometry; material: Material; start: number; count: number };
-type Built = { signature: string; object: Mesh | LineSegments };
+type Built = { signature: Signature; object: Mesh | LineSegments };
+/** What a merged look was baked from: each piece's geometry, its attributes' versions, its group and its matrix. */
+type Signature = { geometry: BufferGeometry; version: number; start: number; matrix: Float64Array }[];
 
 const live = (object: Object3D) => object.userData.live === true;
 
@@ -105,6 +107,7 @@ function collect(root: Object3D, into: Piece[], hidden: Object3D[]) {
       !(child as Mesh & { isInstancedMesh?: boolean }).isInstancedMesh &&
       !child.geometry.morphAttributes.position &&
       child.geometry.getAttribute("position") !== undefined &&
+      floatOnly(child.geometry) &&
       child.onBeforeRender === defaultRender;
     if (!plain) {
       if (!drawable) collect(child, into, hidden);
@@ -134,39 +137,41 @@ const layoutOf = (geometry: BufferGeometry) =>
     .map((name) => `${name}${geometry.getAttribute(name).itemSize}`)
     .join(",");
 
+/** Float attributes in their own arrays, which `bake` reads directly. */
+const floatOnly = (geometry: BufferGeometry) =>
+  Object.values(geometry.attributes).every((attribute) => attribute instanceof BufferAttribute && !attribute.normalized && attribute.array instanceof Float32Array);
+
 const relative = new Matrix4();
 const inverse = new Matrix4();
 const normals = new Matrix3();
+
+/** The vertices one piece draws: all of them in order for a plain geometry, those its index range uses for an indexed one. */
+function verticesOf({ geometry, start, count }: Piece) {
+  const index = geometry.index;
+  const total = index ? index.count : geometry.getAttribute("position").count;
+  const from = Math.max(0, start);
+  const to = Math.min(total, from + count);
+  if (!index) return { from, to, index: null, map: null, used: null };
+  const map = new Int32Array(geometry.getAttribute("position").count).fill(-1);
+  const used: number[] = [];
+  const order = index.array;
+  for (let k = from; k < to; k++) {
+    const v = order[k];
+    if (map[v] === -1) {
+      map[v] = used.length;
+      used.push(v);
+    }
+  }
+  return { from, to, index: order, map, used };
+}
 
 /** Every piece of one look as one geometry, in `root`'s space: positions and normals moved, winding kept on mirrored parts. */
 function bake(pieces: Piece[], root: Object3D, lines: boolean) {
   inverse.copy(root.matrixWorld).invert();
   const names = Object.keys(pieces[0].geometry.attributes);
-  const runs = pieces.map(({ geometry, start, count }) => {
-    const index = geometry.index;
-    const total = index ? index.count : geometry.getAttribute("position").count;
-    const from = Math.max(0, start);
-    const to = Math.min(total, from + count);
-    return { from, to, index };
-  });
-  const remaps = pieces.map(({ geometry }, i) => {
-    const { from, to, index } = runs[i];
-    const vertices = geometry.getAttribute("position").count;
-    if (!index) return { map: null, used: Array.from({ length: to - from }, (_, k) => from + k) };
-    const map = new Int32Array(vertices).fill(-1);
-    const used: number[] = [];
-    for (let k = from; k < to; k++) {
-      const v = index.getX(k);
-      if (map[v] === -1) {
-        map[v] = used.length;
-        used.push(v);
-      }
-    }
-    return { map, used };
-  });
-  const vertexCount = remaps.reduce((sum, { used }) => sum + used.length, 0);
+  const runs = pieces.map(verticesOf);
+  const vertexCount = runs.reduce((sum, run) => sum + (run.used ? run.used.length : run.to - run.from), 0);
   const indexCount = runs.reduce((sum, { from, to }) => sum + (to - from), 0);
-  const merged = new BufferGeometry();
   const arrays = names.map((name) => {
     const size = pieces[0].geometry.getAttribute(name).itemSize;
     return { name, size, array: new Float32Array(vertexCount * size) };
@@ -179,39 +184,42 @@ function bake(pieces: Piece[], root: Object3D, lines: boolean) {
     normals.getNormalMatrix(relative);
     const e = relative.elements;
     const n = normals.elements;
-    const { used, map } = remaps[i];
+    const { from, to, index, map, used } = runs[i];
+    const length = used ? used.length : to - from;
     for (const { name, size, array } of arrays) {
-      const attribute = piece.geometry.getAttribute(name);
-      for (let k = 0; k < used.length; k++) {
+      const input = (piece.geometry.getAttribute(name) as BufferAttribute).array;
+      for (let k = 0; k < length; k++) {
+        const v = (used ? used[k] : from + k) * size;
         const out = (base + k) * size;
-        const v = used[k];
-        if (name === "position") {
-          const [x, y, z] = [attribute.getX(v), attribute.getY(v), attribute.getZ(v)];
-          array[out] = e[0] * x + e[4] * y + e[8] * z + e[12];
-          array[out + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
-          array[out + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
-        } else if (name === "normal") {
-          const [x, y, z] = [attribute.getX(v), attribute.getY(v), attribute.getZ(v)];
-          const nx = n[0] * x + n[3] * y + n[6] * z;
-          const ny = n[1] * x + n[4] * y + n[7] * z;
-          const nz = n[2] * x + n[5] * y + n[8] * z;
-          const length = Math.hypot(nx, ny, nz) || 1;
-          array[out] = nx / length;
-          array[out + 1] = ny / length;
-          array[out + 2] = nz / length;
+        if (name === "position" || name === "normal") {
+          const [x, y, z] = [input[v], input[v + 1], input[v + 2]];
+          if (name === "position") {
+            array[out] = e[0] * x + e[4] * y + e[8] * z + e[12];
+            array[out + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+            array[out + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+          } else {
+            const nx = n[0] * x + n[3] * y + n[6] * z;
+            const ny = n[1] * x + n[4] * y + n[7] * z;
+            const nz = n[2] * x + n[5] * y + n[8] * z;
+            const scale = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+            array[out] = nx * scale;
+            array[out + 1] = ny * scale;
+            array[out + 2] = nz * scale;
+          }
         } else {
-          for (let c = 0; c < size; c++) array[out + c] = attribute.getComponent(v, c);
+          for (let c = 0; c < size; c++) array[out + c] = input[v + c];
         }
       }
     }
-    const { from, to, index } = runs[i];
     const flip = !lines && relative.determinant() < 0;
     for (let k = from; k < to; k++) {
-      const source = flip ? k - ((k - from) % 3) + [0, 2, 1][(k - from) % 3] : k;
-      order[at++] = base + (index && map ? map[index.getX(source)] : source - from);
+      const corner = (k - from) % 3;
+      const source = flip && corner !== 0 ? k + (corner === 1 ? 1 : -1) : k;
+      order[at++] = base + (index && map ? map[index[source]] : source - from);
     }
-    base += used.length;
+    base += length;
   });
+  const merged = new BufferGeometry();
   for (const { name, size, array } of arrays) merged.setAttribute(name, new BufferAttribute(array, size));
   merged.setIndex(new BufferAttribute(order, 1));
   merged.computeBoundingSphere();
@@ -226,6 +234,17 @@ function versionOf(geometry: BufferGeometry) {
     sum += attribute instanceof BufferAttribute ? attribute.version : 0;
   }
   return sum;
+}
+
+function same(signature: Signature, pieces: Piece[]) {
+  if (signature.length !== pieces.length) return false;
+  return pieces.every(({ object, geometry, start }, i) => {
+    const was = signature[i];
+    if (was.geometry !== geometry || was.start !== start || was.version !== versionOf(geometry)) return false;
+    const e = object.matrixWorld.elements;
+    for (let k = 0; k < 16; k++) if (e[k] !== was.matrix[k]) return false;
+    return true;
+  });
 }
 
 function merge(source: Group, target: Group, built: Map<string, Built>) {
@@ -252,14 +271,12 @@ function merge(source: Group, target: Group, built: Map<string, Built>) {
   }
   for (const [key, list] of looks) {
     list.sort((a, b) => idOf(a.material) - idOf(b.material));
-    const signature = list
-      .map(({ object, geometry, start }) => `${geometry.id}:${versionOf(geometry)}:${start}:${object.matrixWorld.elements.join(",")}`)
-      .join(";");
     const known = built.get(key);
-    if (known?.signature === signature) {
+    if (known && same(known.signature, list)) {
       known.object.material = list[0].material;
       continue;
     }
+    const signature = list.map(({ object, geometry, start }) => ({ geometry, version: versionOf(geometry), start, matrix: Float64Array.from(object.matrixWorld.elements) }));
     const lines = list[0].object instanceof LineSegments;
     const geometry = bake(list, source, lines);
     if (known) {

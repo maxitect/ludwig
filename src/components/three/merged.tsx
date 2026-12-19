@@ -1,9 +1,12 @@
 "use client";
 
+import { useThree } from "@react-three/fiber";
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import {
   BufferAttribute,
   BufferGeometry,
+  DirectionalLight,
+  Frustum,
   type Group,
   LineSegments,
   Material,
@@ -11,39 +14,64 @@ import {
   Matrix4,
   Mesh,
   type Object3D,
+  Sphere,
 } from "three";
 import { useZoom } from "./zoom";
 
 /**
- * Static parts drawn as few meshes (T291). Every mesh and line set under `<Merged>` that nothing can move, press or
- * hover itself is baked, in place, into one geometry per look: same material settings, same shadow flags, same kind (faces or
- * lines). The parts themselves stay in the tree, hidden, so each still builds its own hull and creases and the merged
- * copy draws exactly what they drew, in fewer calls. Hidden parts still catch the pointer (three.js raycasts invisible
- * objects), so a group that is pressed as a whole (the chest, to look at it) keeps its handler. Skipped, and drawn as
- * they are: anything under a group marked `userData.live` (it moves or answers the pointer on its own: a drawer, a card,
- * the pad), transparent or custom-shaded
- * materials, a set render order, and anything but `Mesh` and `LineSegments`. The merge is redone in the same commit
- * when the zoom (the hulls' width) or what the parts are changes; parts with a geometry or material unchanged keep
- * their merged copy.
+ * Static parts drawn as few meshes (T291). Every mesh and line set under `<Merged>` that does not move or answer the
+ * pointer on its own is baked, in place, into one geometry per look: same material settings, same shadow flags, same
+ * kind (faces or lines). The parts themselves stay in the tree, hidden, so each still builds its own hull and creases
+ * and the merged copy draws exactly what they drew, in fewer calls. Hidden parts still catch the pointer (three.js
+ * raycasts invisible objects), so a group pressed as a whole (the chest, to look at it) keeps its handler. Skipped, and
+ * drawn as they are: anything under a group marked `userData.live` (a drawer, the pad, a find), transparent or
+ * custom-shaded materials, a set render order, and anything but `Mesh` and `LineSegments`.
+ *
+ * The first merge waits until the canvas has drawn its first frame and the page is idle, so it never delays that frame;
+ * until then the parts draw themselves, which looks the same. After it, the merge is redone in the same commit as any
+ * change to the parts (the zoom, the hulls' width, is read here so a new zoom re-renders this), and a look whose parts
+ * are unchanged keeps its merged copy.
  */
 export function Merged({ children }: { children: ReactNode }) {
   const source = useRef<Group>(null);
   const target = useRef<Group>(null);
   const built = useRef(new Map<string, Built>());
+  const armed = useRef(false);
+  const gl = useThree((state) => state.gl);
+  const invalidate = useThree((state) => state.invalidate);
   useZoom();
   useLayoutEffect(() => {
-    if (source.current && target.current) merge(source.current, target.current, built.current);
+    if (armed.current && source.current && target.current) merge(source.current, target.current, built.current);
   });
   useEffect(() => {
     const kept = built.current;
+    const from = source.current;
+    const idle = typeof requestIdleCallback === "function";
+    let pending = 0;
+    const later = (run: () => void) => (pending = idle ? requestIdleCallback(run, { timeout: 500 }) : window.setTimeout(run, 50));
+    const arm = () => {
+      if (gl.info.render.frame === 0) return later(arm);
+      armed.current = true;
+      if (source.current && target.current) {
+        merge(source.current, target.current, kept);
+        release(source.current);
+      }
+      invalidate();
+    };
+    later(arm);
     return () => {
+      if (idle) cancelIdleCallback(pending);
+      else window.clearTimeout(pending);
+      armed.current = false;
       for (const { object } of kept.values()) {
         object.removeFromParent();
         object.geometry.dispose();
       }
       kept.clear();
+      for (const object of from?.userData.hidden ?? []) (object as Object3D).visible = true;
+      if (from) from.userData.hidden = [];
     };
-  }, []);
+  }, [gl, invalidate]);
   return (
     <group>
       <group ref={source}>
@@ -94,7 +122,7 @@ function lookOf(material: Material) {
 }
 
 /** The pieces under `root` that can be merged, with the parts (a multi-material mesh's groups) of each. */
-function collect(root: Object3D, into: Piece[], hidden: Object3D[]) {
+function collect(root: Object3D, into: Piece[], hidden: Object3D[], apart: (object: Object3D) => boolean) {
   for (const child of root.children) {
     if (!child.visible) continue;
     if (live(child)) continue;
@@ -110,10 +138,11 @@ function collect(root: Object3D, into: Piece[], hidden: Object3D[]) {
       floatOnly(child.geometry) &&
       child.onBeforeRender === defaultRender;
     if (!plain) {
-      if (!drawable) collect(child, into, hidden);
+      if (!drawable) collect(child, into, hidden, apart);
       continue;
     }
     const object = child as Mesh | LineSegments;
+    if (apart(object)) continue;
     const { geometry } = object;
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     const parts = Array.isArray(object.material)
@@ -142,6 +171,23 @@ const floatOnly = (geometry: BufferGeometry) =>
   Object.values(geometry.attributes).every((attribute) => attribute instanceof BufferAttribute && !attribute.normalized && attribute.array instanceof Float32Array);
 
 const relative = new Matrix4();
+const bound = new Sphere();
+const seen = new Sphere();
+
+/**
+ * three.js culls a mesh by its bounds before each pass; a merged mesh's bounds span all its pieces, so it would be drawn
+ * into passes (the shadow map's, the camera's) that culled every piece of it. It is drawn only where one piece would be.
+ */
+function anyPiece(object: Object3D, frustum: Frustum) {
+  const spheres = (object as Mesh).geometry.userData.spheres as Float32Array;
+  const grow = object.matrixWorld.getMaxScaleOnAxis();
+  for (let at = 0; at < spheres.length; at += 4) {
+    seen.center.set(spheres[at], spheres[at + 1], spheres[at + 2]).applyMatrix4(object.matrixWorld);
+    seen.radius = spheres[at + 3] * grow;
+    if (frustum.intersectsSphere(seen)) return true;
+  }
+  return false;
+}
 const inverse = new Matrix4();
 const normals = new Matrix3();
 
@@ -179,8 +225,13 @@ function bake(pieces: Piece[], root: Object3D, lines: boolean) {
   const order = vertexCount > 65535 ? new Uint32Array(indexCount) : new Uint16Array(indexCount);
   let base = 0;
   let at = 0;
+  /** Each piece's bounding sphere in the merged space, so the merged mesh is culled as its pieces were. */
+  const spheres = new Float32Array(pieces.length * 4);
   pieces.forEach((piece, i) => {
     relative.multiplyMatrices(inverse, piece.object.matrixWorld);
+    if (!piece.geometry.boundingSphere) piece.geometry.computeBoundingSphere();
+    bound.copy(piece.geometry.boundingSphere!).applyMatrix4(relative);
+    spheres.set([bound.center.x, bound.center.y, bound.center.z, bound.radius], i * 4);
     normals.getNormalMatrix(relative);
     const e = relative.elements;
     const n = normals.elements;
@@ -220,6 +271,7 @@ function bake(pieces: Piece[], root: Object3D, lines: boolean) {
     base += length;
   });
   const merged = new BufferGeometry();
+  merged.userData.spheres = spheres;
   for (const { name, size, array } of arrays) merged.setAttribute(name, new BufferAttribute(array, size));
   merged.setIndex(new BufferAttribute(order, 1));
   merged.computeBoundingSphere();
@@ -247,12 +299,49 @@ function same(signature: Signature, pieces: Piece[]) {
   });
 }
 
+const projection = new Matrix4();
+
+/**
+ * The Casebook carries its own small shadow light (`userData.book`). A part inside its reach when the merge is made
+ * stays apart, drawn as it was, so that light's pass draws what it drew before (T291).
+ */
+function bookReach(scene: Object3D) {
+  const reaches: Frustum[] = [];
+  scene.traverse((node) => {
+    if (!(node instanceof DirectionalLight) || !node.castShadow) return;
+    if (!node.userData.book) return;
+    node.updateMatrixWorld();
+    node.shadow.updateMatrices(node);
+    projection.multiplyMatrices(node.shadow.camera.projectionMatrix, node.shadow.camera.matrixWorldInverse);
+    reaches.push(new Frustum().setFromProjectionMatrix(projection));
+  });
+  return (object: Object3D) => (object as Mesh).castShadow && reaches.some((frustum) => frustum.intersectsObject(object));
+}
+
+/**
+ * The first frame drew the parts themselves, so their geometries were uploaded; once merged, the GPU's copies of those
+ * no visible object still draws are freed (the geometry stays, and is uploaded again if it is ever drawn).
+ */
+function release(source: Group) {
+  let scene: Object3D = source;
+  while (scene.parent) scene = scene.parent;
+  const drawn = new Set<BufferGeometry>();
+  scene.traverseVisible((node) => {
+    if (node instanceof Mesh || node instanceof LineSegments) drawn.add(node.geometry);
+  });
+  for (const object of (source.userData.hidden ?? []) as (Mesh | LineSegments)[]) {
+    if (!drawn.has(object.geometry)) object.geometry.dispose();
+  }
+}
+
 function merge(source: Group, target: Group, built: Map<string, Built>) {
   for (const object of source.userData.hidden ?? []) (object as Object3D).visible = true;
   source.updateWorldMatrix(true, true);
+  let scene: Object3D = source;
+  while (scene.parent) scene = scene.parent;
   const pieces: Piece[] = [];
   const hidden: Object3D[] = [];
-  collect(source, pieces, hidden);
+  collect(source, pieces, hidden, bookReach(scene));
   const looks = new Map<string, Piece[]>();
   for (const piece of pieces) {
     const lines = piece.object instanceof LineSegments;
@@ -292,6 +381,7 @@ function merge(source: Group, target: Group, built: Map<string, Built>) {
       object.receiveShadow = (list[0].object as Mesh).receiveShadow;
     }
     object.layers.mask = list[0].object.layers.mask;
+    object.intersectsFrustum = (frustum: Frustum) => anyPiece(object, frustum);
     object.frustumCulled = list[0].object.frustumCulled;
     object.matrixAutoUpdate = false;
     object.userData.merged = true;

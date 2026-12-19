@@ -24,8 +24,9 @@ import {
   trailLine,
   trailWords,
 } from "./model";
-import { SceneBoundary, useLazyScene } from "./lazy-scene";
+import { SceneBoundary, startScene, useLazyScene } from "./lazy-scene";
 import { ScenePoster } from "./scene-poster";
+import { DESK_SHAPE } from "@/config/desk-shape";
 import { WALNUT_URL } from "@/config/wood";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
@@ -36,6 +37,7 @@ type CanvasProps = React.ComponentProps<
 const loadScene = () => import("./desk-canvas");
 /** The scene's wood, fetched beside its chunk. */
 const IMAGES = [WALNUT_URL];
+startScene(DESK_SHAPE.landscape, loadScene, IMAGES);
 
 const linkKey = (pile: number, sheet: number) => `${pile}:${sheet}`;
 

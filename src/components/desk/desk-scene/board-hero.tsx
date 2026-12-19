@@ -12,8 +12,9 @@ import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
-import { SceneBoundary, useLazyScene } from "./lazy-scene";
+import { SceneBoundary, startScene, useLazyScene } from "./lazy-scene";
 import { ScenePoster } from "./scene-poster";
+import { DESK_SHAPE } from "@/config/desk-shape";
 import { WALNUT_URL } from "@/config/wood";
 import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
@@ -23,6 +24,7 @@ type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>
 const loadScene = () => import("./board-canvas");
 /** The scene's wood, fetched beside its chunk. */
 const IMAGES = [WALNUT_URL];
+startScene(DESK_SHAPE.portrait, loadScene, IMAGES);
 
 const linkKey = (group: number, card: number) => `${group}:${card}`;
 

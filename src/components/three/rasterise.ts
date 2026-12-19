@@ -68,11 +68,17 @@ function toDataUri(blob: Blob) {
   });
 }
 
-/** A file (a font, an image) as a data URI, fetched once. */
+/** A file (a font, an image) as a data URI, fetched once. A failed fetch throws and is not kept, so the next draw retries. */
 function fileDataUri(url: string) {
   const cached = fileCache.get(url);
   if (cached) return cached;
-  const job = fetch(url).then((response) => response.blob()).then(toDataUri);
+  const job = fetch(url)
+    .then((response) => {
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return response.blob();
+    })
+    .then(toDataUri);
+  job.catch(() => fileCache.delete(url));
   fileCache.set(url, job);
   return job;
 }

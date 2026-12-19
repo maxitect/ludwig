@@ -386,6 +386,10 @@ async function one(browser: Browser, state: State, item: (typeof CASES)[number],
       p50: round(pct(deltas, 0.5)),
       p95: round(pct(deltas, 0.95)),
       max: round(deltas.at(-1) ?? null),
+      maxWhere: (() => {
+        const worst = drawing.reduce<[number, number] | null>((top, frame) => (!top || frame[1] > top[1] ? frame : top), null);
+        return worst ? `${stepOf(worst[0])}+${Math.round(worst[0] - (probe.steps.filter(([, t]) => t <= worst[0]).at(-1)?.[1] ?? 0))}` : "";
+      })(),
       frames: deltas.length,
       renderP95: round(pct(renderMs, 0.95)),
       renderMax: round(renderMs.at(-1) ?? null),

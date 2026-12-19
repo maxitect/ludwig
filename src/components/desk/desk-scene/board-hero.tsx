@@ -30,6 +30,9 @@ const linkKey = (group: number, card: number) => `${group}:${card}`;
 const listLinkClass =
   "block truncate py-3 text-sm leading-5 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
+/** The board's edges out of the scene's anchors, or "" while they are cleared. */
+const boardEdges = (anchors: string) => anchors.match(/(?:^| )board-(?:left|right):[\d.]+,[\d.]+/g)?.join("") ?? "";
+
 /** Where the scene puts the middles of the board's edges, in percent of the hero; the middles of its sides until it says. */
 function boardSides(anchors: string) {
   const at = (key: string, fallback: [number, number]) => {
@@ -252,7 +255,12 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     return () => window.removeEventListener("keydown", onKey);
   }, [chest, drawers.reading, found, putBack]);
 
-  const sides = boardSides(anchors);
+  const arrows = live && !held && !chest && pages > 1;
+  /** The board's edges as last published: a turn clears the anchors while the cards move, but the board stays put (T288). */
+  const [edges, setEdges] = useState("");
+  const published = boardEdges(anchors);
+  if (arrows && published && published !== edges) setEdges(published);
+  const sides = boardSides(edges);
 
   const place = drawers.tried ?? drawers.open;
   const shown = live && place ? desk.drawers.find((drawer) => drawer.place === place) : undefined;
@@ -488,30 +496,30 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
             )}
           </div>
         )}
-        {live && !held && !chest && pages > 1 && (
+        {arrows && (
           <>
-            <Button
-              variant="secondary"
-              size="icon"
-              aria-label="Previous board"
-              className="absolute -translate-y-1/2"
-              style={{ left: `max(0.25rem, calc(${sides.left[0]}% - 3.25rem))`, top: `${sides.left[1]}%` }}
-              disabled={board.page === 0}
-              onClick={() => dispatch({ type: "turn", by: -1 })}
-            >
-              <ChevronLeft />
-            </Button>
-            <Button
-              variant="secondary"
-              size="icon"
-              aria-label="Next board"
-              className="absolute -translate-y-1/2"
-              style={{ right: `max(0.25rem, calc(${100 - sides.right[0]}% - 3.25rem))`, top: `${sides.right[1]}%` }}
-              disabled={board.page === pages - 1}
-              onClick={() => dispatch({ type: "turn", by: 1 })}
-            >
-              <ChevronRight />
-            </Button>
+            <div className="absolute flex -translate-y-1/2" style={{ left: `max(0.25rem, calc(${sides.left[0]}% - 3.25rem))`, top: `${sides.left[1]}%` }}>
+              <Button
+                variant="secondary"
+                size="icon"
+                aria-label="Previous board"
+                disabled={board.page === 0}
+                onClick={() => dispatch({ type: "turn", by: -1 })}
+              >
+                <ChevronLeft />
+              </Button>
+            </div>
+            <div className="absolute flex -translate-y-1/2" style={{ right: `max(0.25rem, calc(${100 - sides.right[0]}% - 3.25rem))`, top: `${sides.right[1]}%` }}>
+              <Button
+                variant="secondary"
+                size="icon"
+                aria-label="Next board"
+                disabled={board.page === pages - 1}
+                onClick={() => dispatch({ type: "turn", by: 1 })}
+              >
+                <ChevronRight />
+              </Button>
+            </div>
           </>
         )}
         <div

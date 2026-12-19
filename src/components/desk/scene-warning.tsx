@@ -41,7 +41,7 @@ export function SceneWarning({ open, onStay, onUse }: { open: boolean; onStay: (
         <AlertDialogHeader>
           <AlertDialogTitle>This desk may run slow.</AlertDialogTitle>
           <AlertDialogDescription>
-            The 3D view works this device hard, and yours may stutter, heat up or drain the battery. The plain view shows the same puzzles.
+            The 3D view asks a lot of a device, and this one may stutter, run hot or drain its battery. The plain view shows the same puzzles.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

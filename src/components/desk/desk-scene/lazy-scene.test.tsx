@@ -9,8 +9,7 @@ afterEach(() => {
   document.cookie = "device-tier=; path=/; max-age=0";
 });
 
-it("fetches the chunk once while the caller re-renders, with no images given", async () => {
-  document.cookie = "device-tier=capable; path=/";
+function stubDisplayed() {
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -23,6 +22,10 @@ it("fetches the chunk once while the caller re-renders, with no images given", a
   );
   vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([new DOMRect()] as unknown as DOMRectList);
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ getExtension: () => null } as unknown as RenderingContext);
+}
+
+it("fetches the chunk once while the caller re-renders, with no images given", async () => {
+  stubDisplayed();
   const load = vi.fn(() => new Promise<{ default: () => null }>(() => {}));
   function Hero() {
     const hero = useRef<HTMLDivElement>(null);
@@ -37,4 +40,22 @@ it("fetches the chunk once while the caller re-renders, with no images given", a
     render(<Hero />);
   });
   expect(load).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  [false, 1],
+  [true, 0],
+])("on a weak device with no saved view, plainOnWeak %s fetches the chunk %i times", async (plainOnWeak, calls) => {
+  document.cookie = "device-tier=weak; path=/";
+  stubDisplayed();
+  const load = vi.fn(() => new Promise<{ default: () => null }>(() => {}));
+  function Hero() {
+    const hero = useRef<HTMLDivElement>(null);
+    useLazyScene(hero, load, false, { plainOnWeak });
+    return <div ref={hero} />;
+  }
+  await act(async () => {
+    render(<Hero />);
+  });
+  expect(load).toHaveBeenCalledTimes(calls);
 });

@@ -75,7 +75,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const swipe = useRef<number | null>(null);
   const [clear, setClear] = useState(0);
   const [ready, setReady] = useState(false);
-  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape, { ready, images: IMAGES });
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape, { ready, images: IMAGES, plainOnWeak: true });
   const [focused, setFocused] = useState(false);
   const [anchors, setAnchors] = useState("");
   const [board, dispatch] = useReducer(boardReducer, desk, initialBoard);

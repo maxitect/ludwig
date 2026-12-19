@@ -101,4 +101,13 @@ describe("startScene", () => {
     startScene("[data-desk-scene]", "(aspect-ratio >= 1/1)", load);
     expect(load).not.toHaveBeenCalled();
   });
+
+  it("fetches nothing without WebGL 2", async () => {
+    const load = page();
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(null);
+    vi.resetModules();
+    const fresh = await import("./lazy-scene");
+    fresh.startScene("[data-desk-scene]", "(aspect-ratio >= 1/1)", load);
+    expect(load).not.toHaveBeenCalled();
+  });
 });

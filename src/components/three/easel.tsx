@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { type CanvasTexture, Euler, LatheGeometry, type Material, Matrix4, Quaternion, Vector2, Vector3 } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { roundedBox } from "./shapes";
 import { Board, Kit, Part, taperedPost } from "./desk-model";
 import type { Shot } from "./frontal";
 import type { Palette } from "./palette";
@@ -137,7 +137,7 @@ const NAME_Z = legZ(NAME_Y - N.height / 2) + leg.foot / 2 + N.thickness / 2;
 /** The nickel plate on the name board, its face drawn by the scene. */
 function NamePlate({ palette, face }: { palette: Palette; face?: CanvasTexture }) {
   const { plate } = N;
-  const parts = useMemo(() => ({ plate: new RoundedBoxGeometry(plate.width, plate.height, plate.thickness, 1, 0.0005) }), [plate]);
+  const parts = useMemo(() => ({ plate: roundedBox(plate.width, plate.height, plate.thickness, 1, 0.0005) }), [plate]);
   useDisposeAll(parts);
   return (
     <group position={[0, NAME_Y, NAME_Z + N.thickness / 2 + plate.thickness / 2 + 0.0002]}>

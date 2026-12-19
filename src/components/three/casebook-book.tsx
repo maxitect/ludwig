@@ -16,7 +16,7 @@ import {
   SRGBColorSpace,
   type Texture,
 } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { roundedBox } from "./shapes";
 import type { Palette } from "@/components/three/palette";
 import { Inked, paperRamp, useDisposeAll } from "@/components/three/props";
 import { shadeOf } from "@/components/three/room";
@@ -373,7 +373,7 @@ export function CasebookBook({
   const { board: t, hinge: h } = BOOK;
   const fixed = useMemo(
     () => ({
-      board: new RoundedBoxGeometry(BOARD.width, BOARD.height, t, 2, 0.0009),
+      board: roundedBox(BOARD.width, BOARD.height, t, 2, 0.0009),
       lines: { left: leafLines("left"), right: leafLines("right") },
       band: new CylinderGeometry(0.0013, 0.0013, 1.6 * h, 16, 1).rotateZ(Math.PI / 2),
       tooling: (() => {

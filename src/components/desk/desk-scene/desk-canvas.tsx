@@ -12,6 +12,8 @@ import {
   Vector3,
 } from "three";
 import { DESK, DRAWER_INSIDE, drawerAt, type DrawerDressing, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
+import { Stillness } from "@/components/three/stillness";
+import { useWarmShaders } from "@/components/three/warm";
 import { fovOf, FrontalRig, type Shot } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
 import { Bishop, paperRamp, Pawn, Pencil, Scaled } from "@/components/three/props";
@@ -175,7 +177,8 @@ function heldPose(s: number, front: number, size: number, camera: PerspectiveCam
   out.quaternion.copy(camera.quaternion).multiply(turn.setFromEuler(euler.set(-HAND.tilt, 0, roll))).multiply(flat);
 }
 
-type Anim = { from: Pose; at: number; key: string; held: boolean; leafing: boolean };
+/** `key` is the sheet's pile front, negated (less one) while the pile lies on the desk. */
+type Anim = { from: Pose; at: number; key: number; held: boolean; leafing: boolean };
 
 type Handlers = {
   onPickUp: (pile: number) => void;
@@ -237,7 +240,7 @@ function anchorsOf(desk: Desk, hold: Hold, groups: Map<string, Group>, camera: P
 }
 
 /** Every pile's sheets, posed each frame from the hold: on the desk, or in the hand. Renders only while one moves. */
-function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: { desk: Desk; hold: Hold; palette: Palette; textures: Map<string, CanvasTexture>; sharp: Map<string, CanvasTexture>; handlers: Handlers; anchorsRef: RefObject<string> }) {
+function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: { desk: Desk; hold: Hold; palette: Palette; textures: Map<string, CanvasTexture>; sharp: Map<string, CanvasTexture>; handlers: Handlers; anchorsRef: RefObject<string | null> }) {
   const invalidate = useThree((state) => state.invalidate);
   const groups = useRef(new Map<string, Group>());
   const casts = useRef(new Map<string, Group>());
@@ -245,6 +248,7 @@ function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: {
   const current = useRef(new Map<string, Pose>());
   const casting = useRef(new Map<string, boolean>());
   const target = useMemo(() => newPose(), []);
+  const ids = useMemo(() => desk.piles.map((pile, p) => pile.sheets.map((_, s) => `${p}:${s}`)), [desk.piles]);
   const holdKey = `${hold.pile}:${hold.fronts.join(",")}`;
 
   useEffect(() => {
@@ -255,15 +259,16 @@ function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: {
     const now = performance.now();
     const camera = state.camera as PerspectiveCamera;
     let moving = false;
-    desk.piles.forEach((pile, p) => {
+    for (let p = 0; p < desk.piles.length; p++) {
+      const pile = desk.piles[p];
       const size = pile.sheets.length;
       const front = hold.fronts[p];
       const held = hold.pile === p;
-      const key = `${held}:${front}`;
-      pile.sheets.forEach((_, s) => {
-        const id = `${p}:${s}`;
+      const key = held ? front : -1 - front;
+      for (let s = 0; s < size; s++) {
+        const id = ids[p][s];
         const group = groups.current.get(id);
-        if (!group) return;
+        if (!group) continue;
         if (held) heldPose(s, front, size, camera, state.size, target);
         else deskPose(pile, p, s, size, front, target);
         let cur = current.current.get(id);
@@ -307,10 +312,12 @@ function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: {
           });
         }
         if (u < 1) moving = true;
-      });
-    });
-    if (moving) state.invalidate();
-    else anchorsRef.current = anchorsOf(desk, hold, groups.current, camera);
+      }
+    }
+    if (moving) {
+      anchorsRef.current = null;
+      state.invalidate();
+    } else anchorsRef.current = anchorsOf(desk, hold, groups.current, camera);
   });
 
   const point = handlers.onHover;
@@ -618,19 +625,28 @@ const ANCHORS_REST_MS = 250;
  * demand loop has then drawn nothing for a while, so a moving camera neither re-renders the hero every frame nor
  * publishes a position it is still passing through, even when a frame stalls mid-move.
  */
-function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject<string>; items: RefObject<Map<string, Group>>; drawers: Drawers; trail: boolean; onAnchors: (anchors: string) => void }) {
+function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject<string | null>; items: RefObject<Map<string, Group>>; drawers: Drawers; trail: boolean; onAnchors: (anchors: string) => void }) {
   const published = useRef("");
-  const previous = useRef("");
+  const lastPiles = useRef<string | null>(null);
+  const stillness = useMemo(() => new Stillness(), []);
   const timer = useRef(0);
   const settle = `${drawers.view}:${drawers.open}:${drawers.tried}`;
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
     window.clearTimeout(timer.current);
     published.current = "";
-    previous.current = "";
+    lastPiles.current = null;
+    stillness.reset();
     onAnchors("");
-  }, [settle, onAnchors]);
+  }, [settle, onAnchors, stillness]);
   useFrame(({ camera, invalidate }) => {
+    const still = stillness.begin(camera).addAll(items.current).still() && piles.current !== null && piles.current === lastPiles.current;
+    lastPiles.current = piles.current;
+    window.clearTimeout(timer.current);
+    if (!still) {
+      invalidate();
+      return;
+    }
     const at = anchorAt(camera as PerspectiveCamera);
     const list = [
       piles.current,
@@ -648,13 +664,6 @@ function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject
       list.push(at(key, group.localToWorld(projected.set(0, 0, 0))));
     });
     const next = list.filter(Boolean).join(" ");
-    window.clearTimeout(timer.current);
-    const still = next === previous.current;
-    previous.current = next;
-    if (!still) {
-      invalidate();
-      return;
-    }
     timer.current = window.setTimeout(() => {
       if (next === published.current) return;
       published.current = next;
@@ -672,7 +681,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
   const sharp = useSharp(desk, hold, palette, art?.faces);
   const invalidate = useThree((state) => state.invalidate);
   const done = Boolean(wood && art && cover && (season === null || christmas));
-  const pileAnchors = useRef("");
+  const pileAnchors = useRef<string | null>("");
   const items = useRef(new Map<string, Group>());
   const { onPress, onHover } = handlers;
   const byPlace = useMemo(() => new Map(desk.drawers.map((drawer) => [drawer.place, drawer])), [desk.drawers]);
@@ -700,12 +709,13 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
     [byPlace, textures, drawers.tried, drawers.rattle, drawers.open, onHover, onPress, palette, handlers, items],
   );
 
+  const warm = useWarmShaders(done);
   useEffect(() => {
-    if (!done) return;
+    if (!done || !warm) return;
     invalidate();
     const frame = requestAnimationFrame(() => requestAnimationFrame(onReady));
     return () => cancelAnimationFrame(frame);
-  }, [done, invalidate, onReady]);
+  }, [done, warm, invalidate, onReady]);
 
   if (!wood || !art || !textures) return null;
   const empty = desk.piles.length === 0;

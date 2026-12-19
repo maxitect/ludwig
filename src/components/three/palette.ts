@@ -28,21 +28,22 @@ export type Palette = Record<keyof typeof TOKENS, Color> & {
  */
 export function readPalette(): Palette {
   const root = getComputedStyle(document.documentElement);
-  const context = document.createElement("canvas").getContext("2d", {
-    willReadFrequently: true,
-  });
-  const resolve = (token: string) => {
-    if (!context) return [0, 0, 0, 255] as const;
-    context.clearRect(0, 0, 1, 1);
+  const tokens = Object.entries(TOKENS);
+  const canvas = document.createElement("canvas");
+  canvas.width = tokens.length;
+  canvas.height = 1;
+  const context = canvas.getContext("2d");
+  /** Each token one pixel wide, read back at once. */
+  tokens.forEach(([, token], x) => {
+    if (!context) return;
     context.fillStyle = "transparent";
     context.fillStyle = root.getPropertyValue(token).trim();
-    context.fillRect(0, 0, 1, 1);
-    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
-    return [r, g, b, a] as const;
-  };
+    context.fillRect(x, 0, 1, 1);
+  });
+  const pixels = context?.getImageData(0, 0, tokens.length, 1).data;
   const colours = Object.fromEntries(
-    Object.entries(TOKENS).map(([name, token]) => {
-      const [r, g, b, a] = resolve(token);
+    tokens.map(([name], x) => {
+      const [r, g, b, a] = pixels ? pixels.subarray(x * 4, x * 4 + 4) : [0, 0, 0, 255];
       return [name, { colour: new Color().setRGB(r / 255, g / 255, b / 255, "srgb"), a }];
     }),
   );

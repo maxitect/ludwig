@@ -1,7 +1,8 @@
 "use client";
 
 import { CLOSED_BOOK, restMiddle, SceneCasebook, standingRest, useCoverLabel } from "./scene-casebook";
-import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { SceneCanvas } from "@/components/three/scene-canvas";
 import { memo, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
@@ -686,7 +687,7 @@ export default function BoardCanvas({
   const shot = useMemo(() => chestShot(drawers), [drawers]);
   if (!palette) return null;
   return (
-    <Canvas
+    <SceneCanvas
       flat
       frameloop="demand"
       dpr={[1, 2]}
@@ -701,6 +702,6 @@ export default function BoardCanvas({
       <FrontalRig shot={shot} duration={LOOK_MS} clear={clear} holdZoom>
         <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
       </FrontalRig>
-    </Canvas>
+    </SceneCanvas>
   );
 }

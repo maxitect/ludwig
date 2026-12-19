@@ -1,6 +1,6 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
+import { SceneCanvas } from "@/components/three/scene-canvas";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { BasicShadowMap, ExtrudeGeometry, Path, Shape } from "three";
 import type { Palette } from "@/components/three/palette";
@@ -96,7 +96,7 @@ export default function GearDaily() {
         }}
       >
         {palette && (
-          <Canvas
+          <SceneCanvas
             aria-hidden="true"
             orthographic
             frameloop="demand"
@@ -106,7 +106,7 @@ export default function GearDaily() {
             camera={{ position: [0, 0, 20], zoom: 48 }}
           >
             <Gears tick={tick} palette={palette} />
-          </Canvas>
+          </SceneCanvas>
         )}
       </div>
       <p className="text-sm font-semibold">Crank tick: {tick}. Drag around the red gear.</p>

@@ -65,6 +65,9 @@ importers:
       drizzle-orm:
         specifier: 1.0.0-rc.4
         version: 1.0.0-rc.4(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.5)
+      its-fine:
+        specifier: 2.1.1
+        version: 2.1.1(@types/react@19.3.0)(react@19.2.8)
       lucide-react:
         specifier: ^1.49.0
         version: 1.49.0(@types/react@19.3.0)(react@19.2.8)
@@ -95,6 +98,9 @@ importers:
       react-hook-form:
         specifier: ^7.89.0
         version: 7.89.0(@types/react@19.3.0)(react@19.2.8)
+      react-use-measure:
+        specifier: 2.1.7
+        version: 2.1.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       resend:
         specifier: 6.32.1
         version: 6.32.1(@react-email/render@2.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))

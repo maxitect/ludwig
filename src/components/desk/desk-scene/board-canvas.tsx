@@ -446,6 +446,9 @@ function blankFace(palette: Palette, faces: Faces) {
   );
 }
 
+/** The chest is built before its art: its labels, pad and finds fill in when drawn, before the first frame. */
+const NO_ART = new Map<string, CanvasTexture>();
+
 /** How long the frame loop must stay idle, its last two frames agreeing, before the scene counts as at rest. */
 const ANCHORS_REST_MS = 250;
 
@@ -579,19 +582,17 @@ function Scene({
       <Room palette={palette} wall={-0.75} />
       <Easel palette={palette} wood={wood} plate={plate ?? undefined} />
       {christmas && <EaselChristmas palette={palette} art={christmas} />}
-      {chest && (
-        <EaselChest
-          palette={palette}
-          wood={wood}
-          drawers={desk.drawers}
-          state={drawers}
-          held={found}
-          textures={chest}
-          items={items}
-          handRef={hand}
-          handlers={handlers}
-        />
-      )}
+      <EaselChest
+        palette={palette}
+        wood={wood}
+        drawers={desk.drawers}
+        state={drawers}
+        held={found}
+        textures={chest ?? NO_ART}
+        items={items}
+        handRef={hand}
+        handlers={handlers}
+      />
       {desk.trail && (
         <group
           position={CHEST_FILE.at}

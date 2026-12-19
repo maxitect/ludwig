@@ -683,12 +683,13 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
   const items = useRef(new Map<string, Group>());
   const { onPress, onHover } = handlers;
   const byPlace = useMemo(() => new Map(desk.drawers.map((drawer) => [drawer.place, drawer])), [desk.drawers]);
-  const textures = art?.textures;
+  /** The scene is built before its art: the sheets, labels and plate fill in when drawn, before the first frame. */
+  const textures = art?.textures ?? EMPTY;
   const dressing = useCallback(
     (side: 1 | -1, row: number): DrawerDressing | undefined => {
       const place = placeOf(side, row);
       const drawer = place ? byPlace.get(place) : undefined;
-      if (!place || !textures) return undefined;
+      if (!place) return undefined;
       const locked = drawer?.locked ?? false;
       return {
         lock: row === 0 && drawer ? (drawer.locked ? "locked" : drawer.keyed ? "keyed" : undefined) : undefined,
@@ -715,7 +716,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
     return () => cancelAnimationFrame(frame);
   }, [done, warm, invalidate, onReady]);
 
-  if (!wood || !art || !textures) return null;
+  if (!wood) return null;
   const empty = desk.piles.length === 0;
   const placed = desk.trail ? TRAIL_DRESSING : DRESSING;
   const openDrawer = drawers.open ? DRAWER_OF[drawers.open] : undefined;

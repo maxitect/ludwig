@@ -28,6 +28,11 @@ test("every type's preview survives the conversion to a 3D sheet's texture", asy
   const failures: string[] = [];
   for (const key of keys) {
     const row = page.locator(`[data-raster-type="${key}"]`);
+    const error = await row.getAttribute("data-raster-error");
+    if (error) {
+      failures.push(`${key}: the conversion threw ${error}`);
+      continue;
+    }
     const pageShot = await row.locator("[data-preview] svg").first().screenshot();
     const rasterShot = await row.locator("[data-raster-out] canvas").screenshot();
     const [shown, drawn] = await Promise.all([ink(pageShot), ink(rasterShot)]);

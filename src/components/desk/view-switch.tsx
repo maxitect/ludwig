@@ -16,9 +16,20 @@ const drawable = () => (canDraw ??= webgl2());
  * The switch's place, the same in both views: the top right of the stage's `main`, its middle on the line the page title
  * is centred on (`top-11`, 44px down). Every page title is placed to that line, so the switch sits on the title's line.
  */
-const slot = "absolute min-w-[6.75rem] top-11 right-4 z-20 -mt-4 sm:right-8 pointer-coarse:-mt-[1.375rem]";
+const slot = "absolute min-w-[6.75rem] touch:min-w-[6.75rem] top-11 right-4 z-20 -mt-4 sm:right-8 pointer-coarse:-mt-[1.375rem]";
 
-const flatOnly = "hidden book:inline-flex";
+/**
+ * "Plain view" shows with the scene, and steps aside with the heading wherever the scene needs the top of the frame: a
+ * drawer slid out (the camera frames the desk top), the whole drawer view on a short landscape screen, the easel's plan
+ * chest (the board's cards rise behind the switch) and a turning leaf of the Casebook.
+ */
+const flatOnly = cn(
+  "hidden book:inline-flex transition-[opacity,visibility] duration-150",
+  "scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:invisible scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0",
+  "[@media(max-height:28rem)]:scene:group-has-[[data-view=drawers]]/desk:invisible [@media(max-height:28rem)]:scene:group-has-[[data-view=drawers]]/desk:opacity-0",
+  "board:group-has-[[data-chest]]/desk:invisible board:group-has-[[data-chest]]/desk:opacity-0",
+  "book:group-has-[[data-book-leaf=true]]/stage:invisible book:group-has-[[data-book-leaf=true]]/stage:opacity-0",
+);
 
 /** "3D view" shows only in the plain view and only where the scene could show: motion allowed, no scene failed this visit. */
 const sceneOnly =
@@ -57,7 +68,7 @@ export function ViewSwitch({ to }: { to: "flat" | "scene" }) {
       data-view-switch={to}
       disabled={pending}
       onClick={choose}
-      className={cn("pointer-coarse:h-11 pointer-coarse:min-w-11", slot, to === "scene" ? sceneOnly : flatOnly)}
+      className={cn("pointer-coarse:h-11", slot, to === "scene" ? sceneOnly : flatOnly)}
     >
       {to === "flat" ? "Plain view" : "3D view"}
     </Button>

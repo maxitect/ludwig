@@ -23,7 +23,7 @@ export default function CasebookPage() {
         level={1}
         top="Your progress"
         bottom="Casebook"
-        className="-mt-[18px] pr-[6.75rem] [&>span:last-child]:mt-3 book:absolute book:top-11 book:left-4 book:z-20 book:mt-0 book:flex book:w-max book:-translate-y-1/2 book:cursor-text book:p-0 book:[&>span:last-child]:mt-0 sm:book:left-8 book:items-baseline book:gap-2 book:tracking-[0.12em] book:*:text-[clamp(0.875rem,min(1.6vw,3svh),1.375rem)] book:*:leading-none book:transition-opacity book:duration-150 book:group-has-[[data-book-leaf=true]]/stage:opacity-0"
+        className="-mt-[18px] pr-[7.5rem] [&>span:last-child]:mt-4 book:absolute book:top-11 book:left-4 book:z-20 book:mt-0 book:flex book:w-max book:max-w-[calc(100%-9.5rem)] sm:book:max-w-[calc(100%-11.5rem)] book:-translate-y-1/2 book:cursor-text book:p-0 book:[&>span:last-child]:mt-0 sm:book:left-8 book:flex-wrap book:items-baseline book:gap-x-2 book:gap-y-1 book:tracking-[0.12em] book:*:text-[clamp(0.875rem,min(1.6vw,3svh),1.375rem)] book:*:leading-none book:transition-opacity book:duration-150 book:group-has-[[data-book-leaf=true]]/stage:opacity-0"
       />
       <ViewSwitch to="scene" />
       <Suspense fallback={null}>

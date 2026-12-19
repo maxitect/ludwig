@@ -4,6 +4,7 @@ import { signUp, uniqueEmail } from "./helpers/auth";
 /**
  * The view switch beside the page title (T289): in the same place in the 3D and the plain view of the Desk and the
  * Casebook, so the pointer that pressed it is still over the other view's switch, and clear of what either view draws.
+ * The phone projects run the first test at their own size, so a touch screen's taller switch is held to it too.
  */
 
 const SIZES = [
@@ -23,11 +24,9 @@ async function boxOfSwitch(page: Page) {
 }
 
 test.describe("the view switch holds its place", () => {
-  test.skip(({ isMobile }) => isMobile, "the sizes are set here, on the desktop project");
-
-  test("the other view's switch is under the pointer that pressed this one, on the Desk and the Casebook", async ({ page }) => {
+  test("the other view's switch is under the pointer that pressed this one, on the Desk and the Casebook", async ({ page, isMobile }) => {
     await signUp(page, uniqueEmail("view-switch"));
-    for (const size of [SIZES[0], SIZES[2]]) {
+    for (const size of isMobile ? [page.viewportSize()!] : [SIZES[0], SIZES[2]]) {
       await page.setViewportSize(size);
       for (const path of ["/", "/casebook"]) {
         await page.goto(path);

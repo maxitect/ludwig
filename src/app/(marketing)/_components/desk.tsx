@@ -93,14 +93,15 @@ export async function Desk() {
  * `main`, which the plain heading is pulled up to by the stage's `-mt-7`). Over the 3D desk it is set into the top of the
  * scene, and over the easel the same at a smaller size; the name is on the scene's nameplate (kept here for assistive
  * technology), and wherever neither scene draws, the name shows under the heading, with room beside it for the switch.
- * While a drawer is slid out the camera frames the desk top where the heading sits, and while the easel's camera is at
+ * While a drawer is slid out (or, on a short landscape screen, in the whole drawer view) the camera frames the desk top
+ * where the heading sits, and while the easel's camera is at
  * its plan chest the board's cards are behind it (`data-chest`), so it steps aside (still in the a11y tree, and no longer
  * catching presses). The box is the text's own, so the canvas around it still takes presses and the heading can be
  * selected and copied like any text.
  */
 function DeskTitle({ name }: { name: string }) {
   return (
-    <hgroup className="flex flex-col gap-1 pr-[6.75rem] group-data-[stage=casebook]/stage:hidden book:absolute book:top-11 book:left-4 book:z-10 book:w-max book:max-w-[calc(100%-8rem)] book:-translate-y-1/2 book:cursor-text book:p-0 sm:book:left-8 scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 board:transition-opacity board:duration-300 board:group-has-[[data-chest]]/desk:pointer-events-none board:group-has-[[data-chest]]/desk:opacity-0">
+    <hgroup className="flex flex-col gap-1 pr-[7.5rem] group-data-[stage=casebook]/stage:hidden book:absolute book:top-11 book:left-4 book:z-10 book:w-max book:max-w-[calc(100%-9.5rem)] sm:book:max-w-[calc(100%-11.5rem)] book:-translate-y-1/2 book:cursor-text book:p-0 sm:book:left-8 scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:pointer-events-none scene:group-has-[[data-view=drawers][data-open]:not([data-open=under-pad])]/desk:opacity-0 [@media(max-height:28rem)]:scene:group-has-[[data-view=drawers]]/desk:pointer-events-none [@media(max-height:28rem)]:scene:group-has-[[data-view=drawers]]/desk:opacity-0 board:transition-opacity board:duration-300 board:group-has-[[data-chest]]/desk:pointer-events-none board:group-has-[[data-chest]]/desk:opacity-0">
       <h1 className="font-display text-5xl font-bold tracking-[0.04em] uppercase scene:text-[clamp(1.25rem,min(2.6vw,5.5svh),3rem)] scene:tracking-[0.12em] board:text-base board:leading-7 board:tracking-[0.12em]">
         Your Desk
       </h1>

@@ -53,7 +53,7 @@ export function startScene(hero: string, shape: string, load: () => Promise<unkn
   if (!shown()) return;
   if (flatDeskChoice() === null && deviceTier() === "weak") return;
   if (!shown() || !webgl2()) return;
-  for (const href of images) preload(href, { as: "image", crossOrigin: "anonymous" });
+  for (const href of images) preload(href, { as: "fetch", crossOrigin: "anonymous" });
   load().catch(() => {});
 }
 
@@ -65,9 +65,9 @@ export const SCENE_LIMIT_MS = 8_000;
 
 /**
  * Fetches a scene's chunk as soon as `hero` is displayed (CSS decides that), from hydration, and only if WebGL 2 works
- * and `skip` is false, with the images the scene draws (`images`) beside it. With `plainOnWeak` (the Desk's heroes,
- * T290), a player who never chose a view, on a device that would draw the scene badly (`deviceTier`), is moved to the
- * plain view instead, before the chunk is asked for. A chunk that fails, or no WebGL 2, marks
+ * and `skip` is false, with the images the scene draws (`images`, preloaded as the `fetch` its `ImageBitmapLoader`
+ * makes) beside it. With `plainOnWeak` (the Desk's heroes, T290), a player who never chose a view, on a device that
+ * would draw the scene badly (`deviceTier`), is moved to the plain view instead, before the chunk is asked for. A chunk that fails, or no WebGL 2, marks
  * the scene failed with the reason. With `ready` given, a scene that has not drawn its first frame `SCENE_LIMIT_MS`
  * after the hero is displayed (counted while the page is shown: a background tab draws nothing) is marked failed too
  * (`timeout`).
@@ -95,7 +95,7 @@ export function useLazyScene<P>(
         return;
       }
       setExpected(true);
-      for (const href of images) preload(href, { as: "image", crossOrigin: "anonymous" });
+      for (const href of images) preload(href, { as: "fetch", crossOrigin: "anonymous" });
       load().then(
         (module) => {
           if (current) setScene(() => module.default);

@@ -145,6 +145,8 @@ export function endGrain(long: Texture) {
   canvas.height = 256;
   const c = canvas.getContext("2d");
   if (!pc || !c) throw new Error("no 2d context");
+  /** A decoded bitmap scaled at the default quality reads a lighter tone than the map's (T291). */
+  pc.imageSmoothingQuality = "high";
   pc.drawImage(image, 0, 0, 1, 1);
   const [r, g, b] = pc.getImageData(0, 0, 1, 1).data;
   const tone = (k: number) => `rgb(${Math.round(r * k)}, ${Math.round(g * k)}, ${Math.round(b * k)})`;

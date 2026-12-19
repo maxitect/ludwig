@@ -17,16 +17,8 @@ export type Faces = { display: string; sans: string };
 
 /** The page's display and body faces, as the browser resolved their `next/font` families. */
 export function readFaces(): Faces {
-  const probe = (className: string) => {
-    const span = document.createElement("span");
-    span.className = className;
-    span.hidden = true;
-    document.body.append(span);
-    const family = getComputedStyle(span).fontFamily;
-    span.remove();
-    return family;
-  };
-  return { display: probe("font-display"), sans: probe("font-sans") };
+  const root = getComputedStyle(document.documentElement);
+  return { display: root.getPropertyValue("--font-display").trim(), sans: root.getPropertyValue("--font-sans").trim() };
 }
 
 /** Waits for the server-rendered preview of a puzzle (a `PuzzleThumbnail` on the page's shelves) to stream in. */

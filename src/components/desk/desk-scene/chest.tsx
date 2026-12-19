@@ -101,21 +101,27 @@ export function useChestArt(drawers: Drawer[], streak: number | null, palette: P
         made.set(`label:${place}`, textureOf(drawLabel(palette, faces, { width: 248, height: 88, lines: [{ text: numeral, size: 64, y: 48 }] })));
       }
       made.set("pad", textureOf(drawPad(palette, faces, streak)));
+      /** Every drawing is started at once, so their images decode side by side. */
+      const drawings: [string, Promise<HTMLCanvasElement>][] = [];
       let number = 0;
       for (const drawer of drawers) {
         if (drawer.locked) continue;
         for (const caseFile of drawer.caseFiles) {
           number += 1;
-          made.set(caseKey(caseFile.slug), textureOf(await drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })));
+          drawings.push([caseKey(caseFile.slug), drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })]);
         }
         for (const sheet of drawer.sheets) {
           if (drawer.place === "under-pad") {
-            made.set(findKey(sheet.id), textureOf(await drawNote(palette, faces, sheet)));
+            drawings.push([findKey(sheet.id), drawNote(palette, faces, sheet)]);
             continue;
           }
-          made.set(findKey(sheet.id), textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk })));
-          made.set(`held:${findKey(sheet.id)}`, textureOf(await drawSheet(sheet, palette, faces, { scale: 4, weight: 1, title: TITLE.held })));
+          drawings.push([findKey(sheet.id), drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk })]);
+          drawings.push([`held:${findKey(sheet.id)}`, drawSheet(sheet, palette, faces, { scale: 4, weight: 1, title: TITLE.held })]);
         }
+      }
+      drawings.forEach(([, drawing]) => drawing.catch(() => {}));
+      for (const [key, drawing] of drawings) {
+        made.set(key, textureOf(await drawing));
         if (!live) break;
       }
       if (live) setArt({ palette, textures: made });
@@ -234,7 +240,8 @@ const noHit = () => null;
  */
 function Held({ handRef, held, items, textures, palette, onOpen }: { handRef: RefObject<Group | null>; held: string | null; items: Items; textures: Map<string, CanvasTexture>; palette: Palette; onOpen: (key: string) => void }) {
   const gl = useThree((state) => state.gl);
-  useEffect(() => textures.forEach((texture, key) => key.startsWith("held:") && gl.initTexture(texture)), [textures, gl]);
+  /** Every find's and label's art is uploaded as it arrives, so neither opening a drawer nor taking a find waits on an upload. */
+  useEffect(() => textures.forEach((texture) => gl.initTexture(texture)), [textures, gl]);
   const cast = useRef<Group>(null);
   const poses = useRef({ from: newPose(), to: newPose() });
   const started = useRef(0);

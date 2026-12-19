@@ -126,7 +126,14 @@ export function Tied({
   const shape = useMemo(() => ({ w, h, d, x, z, bow, once }), [w, h, d, x, z, bow, once]);
   const lift = radius;
   const geometry = useMemo(() => tieGeometry(shape, radius, lift), [shape, radius, lift]);
-  const outline = useMemo(() => (edge ? tieGeometry(shape, radius + edge / zoom, lift) : null), [shape, radius, lift, edge, zoom]);
+  /** Positions only, as every hull is: it is drawn unlit, and normals would compile it a program of its own. */
+  const outline = useMemo(() => {
+    if (!edge) return null;
+    const grown = tieGeometry(shape, radius + edge / zoom, lift);
+    grown.deleteAttribute("normal");
+    grown.deleteAttribute("uv");
+    return grown;
+  }, [shape, radius, lift, edge, zoom]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => outline?.dispose(), [outline]);
   return (

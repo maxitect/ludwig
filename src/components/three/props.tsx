@@ -203,6 +203,41 @@ export function hullGeometry(source: BufferGeometry, thickness: number, floor?: 
   return geometry;
 }
 
+type SharedHull = { geometry: BufferGeometry; users: number };
+const sharedHulls = new Map<string, SharedHull>();
+
+/**
+ * `hullGeometry` for a part, freed when the part unmounts or the hull changes. The copies of one tagged shape
+ * (`roundedBox`) at one width and floor share one hull, solved and uploaded once and freed with its last user (T291).
+ */
+export function useHull(source: BufferGeometry | null, thickness: number, floor?: number) {
+  const shape = source?.userData.shape;
+  const key = source && typeof shape === "string" && versionOf(source) === 0 ? `${shape}|${thickness}|${floor}` : null;
+  const hull = useMemo(() => {
+    if (!source) return null;
+    if (!key) return hullGeometry(source, thickness, floor);
+    let shared = sharedHulls.get(key);
+    if (!shared) {
+      shared = { geometry: hullGeometry(source, thickness, floor), users: 0 };
+      sharedHulls.set(key, shared);
+    }
+    return shared.geometry;
+  }, [source, key, thickness, floor]);
+  useEffect(() => {
+    if (!hull) return;
+    const shared = key ? sharedHulls.get(key) : undefined;
+    if (!key || shared?.geometry !== hull) return () => hull.dispose();
+    shared.users += 1;
+    return () => {
+      shared.users -= 1;
+      if (shared.users > 0) return;
+      sharedHulls.delete(key);
+      hull.dispose();
+    };
+  }, [hull, key]);
+  return hull;
+}
+
 const ramps = new Map<string, DataTexture>();
 
 function ramp(levels: readonly number[]) {
@@ -244,13 +279,8 @@ type PartProps = {
 
 /** A toon solid with a chosen outline: crease edges (`EdgesGeometry`), an inverted-hull silhouette, or both. */
 export function Inked({ geometry, colour, line, outline = "both", receive = true, cast = true, floor, ramp = toonGradient(), ...group }: PartProps) {
-  const thickness = OUTLINE_PX / useZoom();
-  const hull = useMemo(
-    () => (outline === "edges" ? null : hullGeometry(geometry, thickness, floor)),
-    [geometry, outline, thickness, floor],
-  );
+  const hull = useHull(outline === "edges" ? null : geometry, OUTLINE_PX / useZoom(), floor);
   const edges = useMemo(() => (outline === "hull" ? null : edgesOf(geometry, 30)), [geometry, outline]);
-  useEffect(() => () => hull?.dispose(), [hull]);
   useEffect(() => () => edges?.dispose(), [edges]);
   return (
     <group {...group}>

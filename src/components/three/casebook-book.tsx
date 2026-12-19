@@ -486,6 +486,8 @@ export function leafGeometries() {
   }
   const front = new BufferGeometry();
   front.setAttribute("position", position);
+  /** Filled by `poseLeaf`; there from the start, so the warm-up links the program the turn draws with (T291). */
+  front.setAttribute("normal", new BufferAttribute(new Float32Array(count * 3), 3));
   front.setAttribute("uv", new BufferAttribute(new Float32Array(uvFront), 2));
   front.setIndex(index);
   const back = new BufferGeometry();

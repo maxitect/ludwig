@@ -255,7 +255,10 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   }, [chest, drawers.reading, found, putBack]);
 
   const arrows = live && !held && !chest && pages > 1;
-  /** The board's edges as last published: a turn clears the anchors while the cards move, but the board stays put (T288). */
+  /**
+   * The board's edges as last published: a turn clears the anchors while the cards move, but the board stays put (T288).
+   * The arrows show only once the scene has published them, so they never stand at a guess first (T291).
+   */
   const [edges, setEdges] = useState("");
   const published = boardEdges(anchors);
   if (arrows && published && published !== edges) setEdges(published);
@@ -490,7 +493,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
             Board {board.page + 1} of {pages}
           </p>
         )}
-        {arrows && (
+        {arrows && edges && (
           <>
             <div className="absolute flex -translate-y-1/2" style={{ left: `max(0.25rem, calc(${sides.left[0]}% - 3.25rem))`, top: `${sides.left[1]}%` }}>
               <Button

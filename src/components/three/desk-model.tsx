@@ -20,7 +20,7 @@ import {
 } from "three";
 import { roundedBox } from "./shapes";
 import type { Palette } from "./palette";
-import { hullGeometry, Inked, OUTLINE_PX, turnedRamp } from "./props";
+import { Inked, OUTLINE_PX, turnedRamp, useHull } from "./props";
 import { KEY_LIGHT } from "./room";
 import { AXIS, grainUV } from "./wood";
 import { useZoom } from "./zoom";
@@ -141,9 +141,7 @@ type PartProps = {
 /** One wooden part: grain-mapped, with an optional 2 px ink hull and hairline creases. */
 export function Part({ geometry, crease, hull = true, floor, receive = true, position, rotation }: PartProps) {
   const { wood, palette } = useKit();
-  const thickness = OUTLINE_PX / useZoom();
-  const shell = useMemo(() => (hull ? hullGeometry(geometry, thickness, floor) : null), [geometry, hull, thickness, floor]);
-  useEffect(() => () => shell?.dispose(), [shell]);
+  const shell = useHull(hull ? geometry : null, OUTLINE_PX / useZoom(), floor);
   return (
     <group position={position as [number, number, number]} rotation={rotation as [number, number, number]}>
       <mesh geometry={geometry} material={wood} castShadow receiveShadow={receive} />

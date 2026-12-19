@@ -2,7 +2,7 @@
 
 import { CLOSED_BOOK, restMiddle, SceneCasebook, standingRest, useCoverLabel } from "./scene-casebook";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
 import { Stillness } from "@/components/three/stillness";
@@ -306,9 +306,9 @@ function Cards({
 type Face = { palette: Palette; texture: CanvasTexture };
 
 /**
- * The faces of the cards on show, drawn at 512 x 384 one after another (each card appears as its face is ready) and
- * kept only while their board is up; a face of the old palette stays until its new one is drawn. A face that fails
- * to draw is thrown to the hero's error boundary.
+ * The faces of the cards on show, drawn at 512 x 384 (each card appears as its face is ready) and kept only while their
+ * board is up; a face of the old palette stays until its new one is drawn. A face that fails to draw is thrown to the
+ * hero's error boundary.
  */
 function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
   const invalidate = useThree((state) => state.invalidate);
@@ -324,10 +324,19 @@ function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
     const keep = new Set(wantedKey.split(","));
     const wanted = sheets;
     let live = true;
+    const draw = (sheet: Sheet) => drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk });
+    /**
+     * Before the first frame every card is drawn at once, so their images decode side by side; after it (a turn of the
+     * board) one at a time, so no frame waits on several drawings finishing together. Each is pinned as it is ready.
+     */
+    const together = latest.current.size === 0;
+    const drawn = wanted
+      .filter((sheet) => latest.current.get(sheet.id)?.palette !== palette)
+      .map((sheet) => ({ sheet, canvas: together ? draw(sheet) : null }));
+    drawn.forEach(({ canvas }) => canvas?.catch(() => {}));
     (async () => {
-      for (const sheet of wanted) {
-        if (latest.current.get(sheet.id)?.palette === palette) continue;
-        const texture = textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }));
+      for (const { sheet, canvas } of drawn) {
+        const texture = textureOf(await (canvas ?? draw(sheet)));
         if (!live) {
           texture.dispose();
           return;
@@ -446,6 +455,18 @@ function blankFace(palette: Palette, faces: Faces) {
     }),
   );
 }
+
+/** The chest is built before its art: its labels, pad and finds fill in when drawn, before the first frame. */
+const NO_ART = new Map<string, CanvasTexture>();
+
+/**
+ * The scene's parts a turn of the board or a pick-up does not change, memoised, so those re-render only the cards and
+ * the hand: re-rendering the whole easel on a turn was a 50 ms task on the throttled phone (T291).
+ */
+const StillRoom = memo(Room);
+const StillEasel = memo(Easel);
+const StillChristmas = memo(EaselChristmas);
+const StillChest = memo(EaselChest);
 
 /** How long the frame loop must stay idle, its last two frames agreeing, before the scene counts as at rest. */
 const ANCHORS_REST_MS = 250;
@@ -572,27 +593,27 @@ function Scene({
     const frame = requestAnimationFrame(() => requestAnimationFrame(onReady));
     return () => cancelAnimationFrame(frame);
   }, [done, warm, invalidate, onReady]);
+  const { onLook, onPress, onRead, onTakeFind, onOpenFind } = handlers;
+  const chestHandlers = useMemo(() => ({ onLook, onPress, onRead, onTakeFind, onOpenFind }), [onLook, onPress, onRead, onTakeFind, onOpenFind]);
 
   if (!wood) return null;
   return (
-    <>
+    <ShadowGate held={!warm}>
       <KeyLight />
-      <Room palette={palette} wall={-0.75} />
-      <Easel palette={palette} wood={wood} plate={plate ?? undefined} />
-      {christmas && <EaselChristmas palette={palette} art={christmas} />}
-      {chest && (
-        <EaselChest
-          palette={palette}
-          wood={wood}
-          drawers={desk.drawers}
-          state={drawers}
-          held={found}
-          textures={chest}
-          items={items}
-          handRef={hand}
-          handlers={handlers}
-        />
-      )}
+      <StillRoom palette={palette} wall={-0.75} />
+      <StillEasel palette={palette} wood={wood} plate={plate ?? undefined} />
+      {christmas && <StillChristmas palette={palette} art={christmas} />}
+      <StillChest
+        palette={palette}
+        wood={wood}
+        drawers={desk.drawers}
+        state={drawers}
+        held={found}
+        textures={chest ?? NO_ART}
+        items={items}
+        handRef={hand}
+        handlers={chestHandlers}
+      />
       {desk.trail && (
         <group
           position={CHEST_FILE.at}
@@ -621,7 +642,7 @@ function Scene({
       />
       {book && <SceneCasebook palette={palette} view="easel" shown={ready} rest={BOOK_REST} label={label ?? undefined} />}
       <Anchors settle={`${board.group}:${board.page}:${board.held}:${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} track={track} onAnchors={handlers.onAnchors} />
-    </>
+    </ShadowGate>
   );
 }
 
@@ -678,9 +699,7 @@ export default function BoardCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS} clear={clear} holdZoom>
-        <ShadowGate>
-          <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
-        </ShadowGate>
+        <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
       </FrontalRig>
     </Canvas>
   );

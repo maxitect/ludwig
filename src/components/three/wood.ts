@@ -3,7 +3,6 @@ import {
   type BufferGeometry,
   CanvasTexture,
   DataTexture,
-  ImageBitmapLoader,
   type Material,
   MeshBasicMaterial,
   MeshLambertMaterial,
@@ -16,6 +15,7 @@ import {
   Vector3,
 } from "three";
 import { WALNUT_URL } from "@/config/wood";
+import { imageBitmap } from "@/utils/image-bitmap";
 
 /**
  * CC0 colour maps from ambientCG, resized to 1024 along the grain by 2048 across it (the grain is the image's x axis)
@@ -104,14 +104,14 @@ export function grainUV(
 const loaded = new Map<Species, Promise<Texture>>();
 
 /**
- * Loads a species' colour map once, set to repeat and read as sRGB. It is decoded off the main thread into an
- * `ImageBitmap` (flipped as `Texture.flipY` would), so neither its upload nor the end grain's sampling of it decodes the
- * JPEG on the main thread (T291: about 20 ms on a throttled phone).
+ * Loads a species' colour map once, set to repeat and read as sRGB. It is decoded off the main thread (`imageBitmap`,
+ * which the Desk starts beside the scene's chunk), so neither its upload nor the end grain's sampling of it decodes the
+ * JPEG on the main thread (T291: about 20 ms on a throttled phone), and the scene does not wait on its decode.
  */
 export function loadWood(species: Species) {
   let promise = loaded.get(species);
   if (!promise) {
-    promise = new ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" }).loadAsync(SPECIES[species].url).then(
+    promise = imageBitmap(SPECIES[species].url).then(
       (bitmap) => {
         const texture = new Texture(bitmap);
         texture.needsUpdate = true;

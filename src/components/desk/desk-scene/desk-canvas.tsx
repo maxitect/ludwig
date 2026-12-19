@@ -404,8 +404,30 @@ function useArt(desk: Desk, palette: Palette, still: boolean) {
       const faces = readFaces();
       const sheets = new Map<string, Sheet>();
       desk.piles.forEach((pile) => pile.sheets.forEach((sheet) => sheets.set(sheet.id, sheet)));
-      for (const sheet of sheets.values()) {
-        made.set(sheet.id, textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk })));
+      /** Every drawing that waits on an image is started at once, so the images decode side by side. */
+      const drawings: [string, Promise<HTMLCanvasElement>][] = [...sheets.values()].map((sheet) => [
+        sheet.id,
+        drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }),
+      ]);
+      drawings.push(["nameplate", drawNameplate(palette, faces, desk.name, NAMEPLATE.plate)]);
+      if (desk.trail) drawings.push([TRAIL, drawTrailCover(palette, faces, { ...desk.trail, line: trailLine(desk.trail) })]);
+      let number = 0;
+      for (const drawer of desk.drawers) {
+        if (drawer.locked) continue;
+        for (const caseFile of drawer.caseFiles) {
+          number += 1;
+          drawings.push([caseKey(caseFile.slug), drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })]);
+        }
+        for (const sheet of drawer.sheets) {
+          drawings.push([
+            findKey(sheet.id),
+            drawer.place === "under-pad" ? drawNote(palette, faces, sheet) : drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }),
+          ]);
+        }
+      }
+      drawings.forEach(([, drawing]) => drawing.catch(() => {}));
+      for (const [key, drawing] of drawings) {
+        made.set(key, textureOf(await drawing));
         if (!live) return;
       }
       for (const pile of desk.piles) {
@@ -417,27 +439,6 @@ function useArt(desk: Desk, palette: Palette, still: boolean) {
       made.set("pad", textureOf(drawPad(palette, faces, still ? null : desk.streak)));
       made.set("tray", textureOf(drawPlain(palette, faces, `Solved ${desk.solved}`)));
       made.set("blank", textureOf(drawPlain(palette, faces)));
-      made.set("nameplate", textureOf(await drawNameplate(palette, faces, desk.name, NAMEPLATE.plate)));
-      if (desk.trail) made.set(TRAIL, textureOf(await drawTrailCover(palette, faces, { ...desk.trail, line: trailLine(desk.trail) })));
-      let number = 0;
-      for (const drawer of desk.drawers) {
-        if (drawer.locked) continue;
-        for (const caseFile of drawer.caseFiles) {
-          number += 1;
-          made.set(caseKey(caseFile.slug), textureOf(await drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })));
-        }
-        for (const sheet of drawer.sheets) {
-          made.set(
-            findKey(sheet.id),
-            textureOf(
-              drawer.place === "under-pad"
-                ? await drawNote(palette, faces, sheet)
-                : await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }),
-            ),
-          );
-        }
-        if (!live) return;
-      }
       if (live) setArt({ palette, textures: made, faces });
     })().catch((error: Error) => {
       if (live) setFailure(error);

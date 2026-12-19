@@ -324,10 +324,14 @@ function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
     const keep = new Set(wantedKey.split(","));
     const wanted = sheets;
     let live = true;
+    /** Every card is drawn at once, so their images decode side by side; each is pinned as it is ready, in order. */
+    const drawn = wanted
+      .filter((sheet) => latest.current.get(sheet.id)?.palette !== palette)
+      .map((sheet) => ({ sheet, canvas: drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }) }));
+    drawn.forEach(({ canvas }) => canvas.catch(() => {}));
     (async () => {
-      for (const sheet of wanted) {
-        if (latest.current.get(sheet.id)?.palette === palette) continue;
-        const texture = textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }));
+      for (const { sheet, canvas } of drawn) {
+        const texture = textureOf(await canvas);
         if (!live) {
           texture.dispose();
           return;

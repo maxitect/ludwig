@@ -37,14 +37,14 @@ export function webgl2() {
 }
 
 /**
- * Starts a Desk hero's scene chunk, and the images it draws, as the hero's module evaluates in the client, before
- * hydration reaches the hero's effect (T291): only where `useLazyScene` would fetch it, read from what is known before
- * the hero renders. That is the hero's CSS conditions (`shape`, the `DESK_SHAPE` query its `scene:` or `board:` variant
- * uses, with motion allowed by the OS and the account and no plain view), then the device's verdict (`deviceTier`,
- * which may turn the plain view on), then WebGL 2. Anything it misses the hook still asks for, from hydration.
+ * Starts a Desk hero's scene chunk, and the images it draws, before hydration reaches the hero (T291; `SceneStart`), only
+ * where `useLazyScene` would fetch it, read from what is known before the hero renders: the hero's server-rendered
+ * element (`hero`, a selector) is in the page, the hero's CSS conditions hold (`shape`, the `DESK_SHAPE` query of its
+ * `scene:` or `board:` variant, with motion allowed by the OS and the account and no plain view), then the device's
+ * verdict (`deviceTier`, which may turn the plain view on), then WebGL 2. Anything it misses the hook still asks for.
  */
-export function startScene(shape: string, load: () => Promise<unknown>, images: readonly string[] = NO_IMAGES) {
-  if (typeof window === "undefined") return;
+export function startScene(hero: string, shape: string, load: () => Promise<unknown>, images: readonly string[] = NO_IMAGES) {
+  if (typeof window === "undefined" || !document.querySelector(hero)) return;
   const root = document.documentElement;
   const shown = () =>
     matchMedia(`${shape} and (prefers-reduced-motion: no-preference)`).matches &&

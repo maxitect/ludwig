@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from "@testing-library/react";
 import { useEffect, useRef, useState } from "react";
-import { afterEach, expect, it, vi } from "vitest";
-import { useLazyScene } from "./lazy-scene";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { startScene, useLazyScene } from "./lazy-scene";
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   document.cookie = "device-tier=; path=/; max-age=0";
+  document.documentElement.removeAttribute("data-flat-desk");
+  document.documentElement.removeAttribute("data-reduce-motion");
+  document.body.replaceChildren();
 });
 
 function stubDisplayed() {
@@ -58,4 +62,43 @@ it.each([
     render(<Hero />);
   });
   expect(load).toHaveBeenCalledTimes(calls);
+});
+
+describe("startScene", () => {
+  function page({ hero = true, matches = true }: { hero?: boolean; matches?: boolean } = {}) {
+    stubDisplayed();
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches, media: query }));
+    if (hero) {
+      const node = document.createElement("div");
+      node.setAttribute("data-desk-scene", "static");
+      document.body.append(node);
+    }
+    document.cookie = "device-tier=capable; path=/";
+    return vi.fn(() => new Promise<unknown>(() => {}));
+  }
+
+  it("fetches the chunk where the hero is on the page and the scene would show", () => {
+    const load = page();
+    startScene("[data-desk-scene]", "(aspect-ratio >= 1/1)", load);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["no hero on the page", () => page({ hero: false })],
+    ["the wrong shape or reduced motion", () => page({ matches: false })],
+    ["the account's reduced motion", () => (document.documentElement.setAttribute("data-reduce-motion", ""), page())],
+    ["the plain view", () => (document.documentElement.setAttribute("data-flat-desk", ""), page())],
+    [
+      "a weak device",
+      () => {
+        const load = page();
+        document.cookie = "device-tier=weak; path=/";
+        return load;
+      },
+    ],
+  ])("fetches nothing with %s", (_, arrange) => {
+    const load = arrange();
+    startScene("[data-desk-scene]", "(aspect-ratio >= 1/1)", load);
+    expect(load).not.toHaveBeenCalled();
+  });
 });

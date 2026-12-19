@@ -144,6 +144,9 @@ function usePageTextures(palette: Palette) {
   const gl = useThree((state) => state.gl);
   const [textures, setTextures] = useState<Map<number, CanvasTexture>>(new Map());
   const kept = useRef(textures);
+  /** Pages whose DOM changed since they were last painted, and what the kept paintings were made with. */
+  const dirty = useRef(new Set<number>());
+  const paintedWith = useRef("");
 
   const paint = useCallback(async () => {
     if (!view) return;
@@ -153,26 +156,52 @@ function usePageTextures(palette: Palette) {
      * (T250; mipmapped, or at the page's size on screen, it drew softer and lighter).
      */
     const pixels = Math.min(3, window.devicePixelRatio);
+    const paper = palette.sheet.getStyle();
+    const same = paintedWith.current === `${paper}:${pixels}`;
+    paintedWith.current = `${paper}:${pixels}`;
     const made = new Map<number, CanvasTexture>();
+    let painted = false;
     for (const index of paintedAround(view, stop, keys.length)) {
       const node = pagesRef.current[index];
       if (!node) continue;
+      const known = kept.current.get(index);
+      /** A page already painted, unchanged since, keeps its texture: repainting it would redraw the scene for nothing. */
+      if (same && known && !dirty.current.has(index)) {
+        made.set(index, known);
+        continue;
+      }
+      dirty.current.delete(index);
       const canvas = await paintPage(node, {
         width: BOOK.length * PX_PER_M,
         height: PAGE_PX.height,
         offset: index % 2 === 1 ? BOOK.gutter * PX_PER_M : 0,
         scale: pixels,
-        paper: palette.sheet.getStyle(),
+        paper,
       });
+      /**
+       * A page repainted in the same palette is uploaded into its own texture, now, while the scene is still: its
+       * materials keep their map, so nothing re-renders, and the next frame that shows it finds it on the GPU.
+       */
+      if (same && known) {
+        known.image = canvas;
+        known.needsUpdate = true;
+        gl.initTexture(known);
+        made.set(index, known);
+        continue;
+      }
+      painted = true;
       const texture = textureOf(canvas);
       texture.generateMipmaps = false;
       texture.minFilter = LinearFilter;
       gl.initTexture(texture);
       made.set(index, texture);
     }
-    kept.current.forEach((texture) => texture.dispose());
+    kept.current.forEach((texture, index) => {
+      if (made.get(index) !== texture) texture.dispose();
+    });
+    const dropped = [...kept.current.keys()].some((index) => !made.has(index));
     kept.current = made;
-    setTextures(made);
+    if (painted || dropped) setTextures(made);
     setPaintedFor(restKey);
   }, [view, stop, restKey, keys.length, pagesRef, palette, gl, setPaintedFor]);
 
@@ -188,8 +217,14 @@ function usePageTextures(palette: Palette) {
     };
     later();
     const root = pagesRef.current.find(Boolean)?.parentElement;
-    const observer = new MutationObserver(later);
-    if (root) observer.observe(root, { childList: true, subtree: true });
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        const index = pagesRef.current.findIndex((page) => page?.contains(record.target));
+        if (index >= 0) dirty.current.add(index);
+      }
+      if (records.some((record) => record.type === "childList")) later();
+    });
+    if (root) observer.observe(root, { childList: true, subtree: true, attributes: true, characterData: true });
     return () => {
       window.clearTimeout(timer);
       observer.disconnect();
@@ -465,8 +500,11 @@ export function SceneCasebook({
       updateSpine(spine, angle, spineEnds);
       const hull = spineHull.current;
       if (hull) {
-        hull.geometry.dispose();
-        hull.geometry = hullGeometry(spine, OUTLINE_PX / stepped);
+        const next = hullGeometry(spine, OUTLINE_PX / stepped, undefined, hull.geometry);
+        if (next !== hull.geometry) {
+          hull.geometry.dispose();
+          hull.geometry = next;
+        }
       }
     }
 

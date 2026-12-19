@@ -26,6 +26,7 @@ type Tools = {
   only: string[];
   out: string;
   trace: boolean;
+  shots: boolean;
   account: (browser: Browser) => Promise<State>;
   open: (browser: Browser, state: State, device: Device) => Promise<Opened>;
   url: (route: string) => string;
@@ -58,6 +59,7 @@ function sessionProbe() {
     longtasks: [] as [number, number][],
     steps: [] as [string, number][],
     programsAtFirst: [] as number[],
+    stacks: ((window as unknown as { __t291All?: boolean }).__t291All ? [] : null) as string[] | null,
   };
   (window as unknown as { __t291: typeof store }).__t291 = store;
   const hook = new EventTarget();
@@ -69,10 +71,19 @@ function sessionProbe() {
     renderer.render = (scene, camera) => {
       const at = performance.now();
       render(scene, camera);
+      if (store.stacks) store.stacks.push(new Error().stack ?? "");
       store.renders.push([at, performance.now() - at, renderer.info.render.calls, renderer.info.render.triangles]);
     };
   });
   (window as unknown as { __THREE_DEVTOOLS__: EventTarget }).__THREE_DEVTOOLS__ = hook;
+  const raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (callback) => {
+    if (store.stacks) {
+      const stack = new Error().stack ?? "";
+      if (!stack.includes("tick")) store.stacks.push(`raf ${performance.now().toFixed(0)}\n${stack}`);
+    }
+    return raf(callback);
+  };
   const link = WebGL2RenderingContext.prototype.linkProgram;
   WebGL2RenderingContext.prototype.linkProgram = function (program) {
     store.links.push([performance.now(), this.canvas as HTMLCanvasElement]);
@@ -136,6 +147,14 @@ async function settle(page: Page, quiet = 600, limit = 15_000) {
   );
 }
 
+/** Set by `--shots`: a screenshot of each state of the session, once it has settled. */
+let shoot: ((page: Page, name: string) => Promise<void>) | null = null;
+/** What asked for a frame while the scene was meant to be idle after load (`idle-renders-load-*.txt`). */
+const idleStacks: string[] = [];
+const snap = async (page: Page, name: string) => {
+  if (shoot) await shoot(page, name);
+};
+
 async function session(page: Page, device: Device, url: Tools["url"]) {
   const portrait = device !== "desktop";
   const hero = page.locator(portrait ? "[data-board-scene]" : "[data-desk-scene]");
@@ -145,32 +164,50 @@ async function session(page: Page, device: Device, url: Tools["url"]) {
     portrait ? "[data-board-scene]" : "[data-desk-scene]",
     { timeout: 60_000 },
   );
-  await settle(page);
+  /** Past the book's first paint of its pages (900 ms after the scene shows), the last of the load's work. */
+  await settle(page, 1_500);
+  await snap(page, "0-rest");
   const rest = await readInfo(page);
+  await page.evaluate(() => {
+    const store = (window as unknown as { __t291: { stacks: string[] | null } }).__t291;
+    store.stacks = [...(store.stacks ?? []), "IDLE-START"];
+  });
   await page.waitForTimeout(2_000);
   const idle = (await readInfo(page)).frame - rest.frame;
+  const loadStacks = await page.evaluate(() => {
+    const store = (window as unknown as { __t291: { stacks: string[] | null } }).__t291;
+    const kept = store.stacks ?? [];
+    store.stacks = null;
+    return kept;
+  });
+  if (loadStacks.some((stack) => stack.startsWith("raf") && stack.includes("_next"))) idleStacks.push(...loadStacks);
 
   await step(page, "pick-up");
   await hero.locator("nav a").first().focus();
   await page.waitForFunction((selector) => document.querySelector(selector)?.hasAttribute("data-held"), portrait ? "[data-board-scene]" : "[data-desk-scene]");
   await settle(page);
+  await snap(page, "1-held");
   for (let card = 0; card < 3; card += 1) {
     await step(page, `browse-${card}`);
     await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(150);
     await settle(page);
+    await snap(page, `2-browse-${card}`);
   }
   await step(page, "put-down");
   await page.keyboard.press("Escape");
   await settle(page);
+  await snap(page, "3-put-down");
 
   await step(page, "drawer-open");
   const drawer = page.getByRole("navigation", { name: "In the drawers" }).getByRole("button").first();
   await drawer.focus();
   await settle(page);
+  await snap(page, "4-drawers");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(150);
   await settle(page);
+  await snap(page, "5-drawer-open");
   await step(page, "drawer-close");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(150);
@@ -187,6 +224,7 @@ async function session(page: Page, device: Device, url: Tools["url"]) {
     else await page.getByRole("radiogroup", { name: "Groups on the board" }).getByRole("radio").nth(1).click();
     await page.waitForTimeout(150);
     await settle(page);
+    await snap(page, "6-board-turn");
   }
 
   await step(page, "casebook-open");
@@ -206,13 +244,19 @@ async function session(page: Page, device: Device, url: Tools["url"]) {
     { timeout: 60_000 },
   );
   await settle(page);
+  await snap(page, "7-casebook");
   for (let turn = 0; turn < 3; turn += 1) {
     await step(page, `page-${turn}`);
     await page.getByRole("button", { name: "Next", exact: true }).click();
     await page.waitForFunction(() => document.querySelector("[data-book-region]")?.getAttribute("data-book-turning") === "false", undefined, { timeout: 20_000 });
     await settle(page);
+    await snap(page, `8-page-${turn}`);
   }
+  await settle(page, 1_500);
   await step(page, "end");
+  await page.evaluate(() => {
+    (window as unknown as { __t291: { stacks: string[] | null } }).__t291.stacks = [];
+  });
   void region;
   const after = await readInfo(page);
   await page.waitForTimeout(2_000);
@@ -227,6 +271,7 @@ const round = (value: number | null, by = 10) => (value === null ? null : Math.r
 
 async function one(browser: Browser, state: State, item: (typeof CASES)[number], tools: Tools, tracePath: string | null) {
   const { context, page, cdp } = await tools.open(browser, state, item.device);
+  if (process.env.T291_STACKS) await context.addInitScript({ content: "globalThis.__t291All = true;" });
   await context.addInitScript(sessionProbe);
   const scripts = new Map<string, { at: number; body: Buffer }>();
   page.on("response", async (response) => {
@@ -273,7 +318,7 @@ async function one(browser: Browser, state: State, item: (typeof CASES)[number],
         steps: store.steps,
         scripts: resources.map((entry) => ({ name: entry.name, start: entry.startTime })),
         late: (store as unknown as { renderers: { info: { programs: { name: string; cacheKey: string }[] | null } }[]; programsAtFirst: number[] }).renderers.flatMap((renderer, at, all) =>
-          (renderer.info.programs ?? []).slice((all.length === 1 ? (store as unknown as { programsAtFirst: number[] }).programsAtFirst[at] : 0) ?? 0).map((program) => `${program.name} ${program.cacheKey.slice(0, 400)}`),
+          (renderer.info.programs ?? []).slice((all.length === 1 ? (store as unknown as { programsAtFirst: number[] }).programsAtFirst[at] : 0) ?? 0).map((program) => `${program.name} ${program.cacheKey}`),
         ),
       };
     });
@@ -332,6 +377,15 @@ async function one(browser: Browser, state: State, item: (typeof CASES)[number],
       chunkKB: round(sceneScripts.raw / 1024, 1),
       chunkGzKB: round(sceneScripts.gzip / 1024, 1),
     };
+    const all = await page.evaluate(() =>
+      (window as unknown as { __t291: { renderers: { info: { programs: { name: string; cacheKey: string }[] | null } }[] } }).__t291.renderers.flatMap((renderer) =>
+        (renderer.info.programs ?? []).map((program) => `${program.name} ${program.cacheKey}`),
+      ),
+    );
+    writeFileSync(path.join(tools.out, `programs-${tools.label}-${item.name}.txt`), all.join("\n"));
+    const stacks = await page.evaluate(() => (window as unknown as { __t291: { stacks: string[] | null } }).__t291.stacks ?? []);
+    if (idleStacks.length) writeFileSync(path.join(tools.out, `idle-renders-load-${tools.label}-${item.name}.txt`), idleStacks.splice(0).join("\n\n"));
+    if (stacks.length) writeFileSync(path.join(tools.out, `idle-renders-${tools.label}-${item.name}.txt`), stacks.join("\n\n"));
     if (probe.late.length) writeFileSync(path.join(tools.out, `late-programs-${tools.label}-${item.name}.txt`), probe.late.join("\n\n"));
     return row;
   } finally {
@@ -345,9 +399,47 @@ const median = (values: (number | string | null)[]) => {
   return known.length ? known[Math.floor((known.length - 1) / 2)] : null;
 };
 
+/** `--shots`: every state of the session at 1440 x 900, 1024 x 768 and 390 x 844, in Paper and Ink, unthrottled. */
+async function runShots(tools: Tools, browser: Browser, state: State) {
+  const sizes = [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 390, height: 844 },
+  ];
+  for (const size of sizes) {
+    for (const theme of ["paper", "ink"] as const) {
+      const portrait = size.height > size.width;
+      const context = await browser.newContext({ storageState: state, viewport: size, isMobile: portrait, hasTouch: portrait, colorScheme: theme === "ink" ? "dark" : "light" });
+      await context.addInitScript({ content: "globalThis.__name = (fn) => fn;" });
+      await context.addInitScript(sessionProbe);
+      const page = await context.newPage();
+      const dir = path.join(tools.out, "shots", tools.label);
+      mkdirSync(dir, { recursive: true });
+      shoot = async (page, name) => {
+        await page.waitForTimeout(1_200);
+        await page.screenshot({ path: path.join(dir, `${size.width}x${size.height}-${theme}-${name}.png`) });
+      };
+      try {
+        await page.goto(tools.url("/"), { waitUntil: "commit" });
+        await session(page, portrait ? "phone" : "desktop", tools.url);
+      } catch (error) {
+        console.error(size, theme, String(error).slice(0, 300));
+      } finally {
+        shoot = null;
+        await context.close();
+      }
+    }
+  }
+}
+
 export async function runSession(tools: Tools) {
   const browser = await chromium.launch({ args: GPU });
   const state = await tools.account(browser);
+  if (tools.shots) {
+    await runShots(tools, browser, state);
+    await browser.close();
+    return;
+  }
   const table: Record<string, Row> = {};
   const traces = path.join(tools.out, "traces");
   mkdirSync(traces, { recursive: true });

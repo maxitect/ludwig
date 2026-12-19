@@ -335,7 +335,7 @@ async function writeFilm(item: Case, frames: Frame[], reading: Reading) {
 
 if (args.includes("--session")) {
   const { runSession } = await import("./scene-session.mjs");
-  await runSession({ base, label, runs, only, out, trace: args.includes("--trace"), account, open, url, noteJs: noteThree, measure });
+  await runSession({ base, label, runs, only, out, trace: args.includes("--trace"), shots: args.includes("--shots"), account, open, url, noteJs: noteThree, measure });
   process.exit(0);
 }
 

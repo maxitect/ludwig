@@ -14,7 +14,7 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { roundedBox } from "@/components/three/shapes";
 import { CARD_Z, EASEL, onBoard } from "@/components/three/easel";
 import { CHEST } from "@/components/three/plan-chest";
 import type { Palette } from "@/components/three/palette";
@@ -155,7 +155,7 @@ function boxUV(geometry: BufferGeometry) {
  */
 function Parcel({ palette, size, art, tag = false, position, rotation, knot = [0, 0] }: { palette: Palette; size: At; art: ChristmasArt; tag?: boolean; position: At; rotation?: At; knot?: [number, number] }) {
   const [w, h, d] = size;
-  const box = useMemo(() => ({ box: boxUV(new RoundedBoxGeometry(w, h, d, 2, 0.003)) }), [w, h, d]);
+  const box = useMemo(() => ({ box: boxUV(roundedBox(w, h, d, 2, 0.003)) }), [w, h, d]);
   useDisposeAll(box);
   const thickness = OUTLINE_PX / useZoom();
   const hull = useMemo(() => hullGeometry(box.box, thickness, -h / 2), [box, thickness, h]);

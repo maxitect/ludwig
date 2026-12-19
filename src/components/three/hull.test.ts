@@ -1,9 +1,10 @@
-import { BoxGeometry, LatheGeometry, Matrix3, Vector2, Vector3 } from "three";
+import { BoxGeometry, type BufferGeometry, EdgesGeometry, LatheGeometry, Matrix3, Vector2, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { hullGeometry } from "./props";
+import { edgesOf, roundedBox } from "./shapes";
 
 /** The hull as T214 built it, every corner's mitre solved at the given thickness: the cached build must match it to a micron (Float32). */
-function reference(source: BoxGeometry | LatheGeometry, thickness: number, floor?: number) {
+function reference(source: BufferGeometry, thickness: number, floor?: number) {
   const geometry = source.index ? source.toNonIndexed() : source.clone();
   geometry.computeVertexNormals();
   const position = geometry.getAttribute("position");
@@ -58,5 +59,23 @@ describe("hullGeometry", () => {
     source.scale(2, 1, 1);
     const hull = Array.from(hullGeometry(source, 0.002).getAttribute("position").array);
     reference(source, 0.002).forEach((value, i) => expect(hull[i]).toBeCloseTo(value, 6));
+  });
+
+  it("solves a rounded box's copies once, and a reshaped copy on its own", () => {
+    const first = roundedBox(0.1, 0.02, 0.05, 2, 0.003);
+    const second = roundedBox(0.1, 0.02, 0.05, 2, 0.003);
+    expect(second.getAttribute("position").array).not.toBe(first.getAttribute("position").array);
+    const expected = reference(roundedBox(0.1, 0.02, 0.05, 2, 0.003), 0.002);
+    for (const copy of [first, second]) Array.from(hullGeometry(copy, 0.002).getAttribute("position").array).forEach((value, i) => expect(value).toBeCloseTo(expected[i], 6));
+    second.translate(0, 1, 0);
+    const moved = reference(second, 0.002);
+    Array.from(hullGeometry(second, 0.002).getAttribute("position").array).forEach((value, i) => expect(value).toBeCloseTo(moved[i], 6));
+  });
+
+  it("finds a copy's creases as EdgesGeometry does", () => {
+    const box = roundedBox(0.2, 0.03, 0.1, 2, 0.004);
+    const expected = Array.from(new EdgesGeometry(box, 30).getAttribute("position").array);
+    expect(Array.from(edgesOf(box, 30).getAttribute("position").array)).toEqual(expected);
+    expect(Array.from(edgesOf(roundedBox(0.2, 0.03, 0.1, 2, 0.004), 30).getAttribute("position").array)).toEqual(expected);
   });
 });

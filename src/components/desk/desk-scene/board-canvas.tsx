@@ -5,6 +5,8 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
+import { Stillness } from "@/components/three/stillness";
+import { useWarmShaders } from "@/components/three/warm";
 import { fovOf, FrontalRig } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
 import { CHEST_FRONT, chestDrawerAt } from "@/components/three/plan-chest";
@@ -144,8 +146,8 @@ function Cards({
   trail: RefObject<Group | null>;
   /** The easel framed whole: away from it, at the chest, the cards take no presses. */
   still: boolean;
-  /** Where the cards and the file are on screen (`anchorsOf`), written each frame for `Anchors` to publish. */
-  anchorsRef: RefObject<string>;
+  /** Where the cards and the file are on screen (`anchorsOf`), written at rest for `Anchors` to publish; null while a card moves. */
+  anchorsRef: RefObject<string | null>;
   cards: number[];
   held: number | null;
   boardKey: string;
@@ -241,10 +243,10 @@ function Cards({
       if (u < 1) moving = true;
     }
     if (moving) {
+      anchorsRef.current = null;
       moved();
       state.invalidate();
-    }
-    anchorsRef.current = anchorsOf(shown, held, groups.current, trail.current, camera);
+    } else anchorsRef.current = anchorsOf(shown, held, groups.current, trail.current, camera);
   });
 
   return (
@@ -455,27 +457,26 @@ const ANCHORS_REST_MS = 250;
  * frame rather than cleared on unmount: the first frame can run before passive effects, and strict mode's effect
  * replay would clear it with nothing left to re-arm it (T232).
  */
-function Anchors({ settle, read, onAnchors }: { settle: string; read: (camera: PerspectiveCamera) => string; onAnchors: (anchors: string) => void }) {
-  const previous = useRef("");
+function Anchors({ settle, read, track, onAnchors }: { settle: string; read: (camera: PerspectiveCamera) => string; track: (stillness: Stillness) => boolean; onAnchors: (anchors: string) => void }) {
+  const stillness = useMemo(() => new Stillness(), []);
   const published = useRef("");
   const timer = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
     window.clearTimeout(timer.current);
-    previous.current = "";
+    stillness.reset();
     published.current = "";
     onAnchors("");
     invalidate();
-  }, [settle, onAnchors, invalidate]);
+  }, [settle, onAnchors, invalidate, stillness]);
   useFrame(({ camera }) => {
-    const next = read(camera as PerspectiveCamera);
+    const still = track(stillness.begin(camera));
     window.clearTimeout(timer.current);
-    const still = next === previous.current;
-    previous.current = next;
     if (!still) {
       invalidate();
       return;
     }
+    const next = read(camera as PerspectiveCamera);
     timer.current = window.setTimeout(() => {
       if (next === published.current) return;
       published.current = next;
@@ -529,7 +530,7 @@ function Scene({
   const file = useRef<Group>(null);
   const items = useRef(new Map<string, Group>());
   const hand = useRef<Group>(null);
-  const boardAnchors = useRef("");
+  const boardAnchors = useRef<string | null>("");
   const blank = useMemo(() => (group || still ? null : blankFace(palette, faces)), [group, still, palette, faces]);
   useEffect(() => () => blank?.dispose(), [blank]);
   const byCard = useMemo(() => {
@@ -556,13 +557,21 @@ function Scene({
     },
     [drawers, found, book],
   );
+  const lastCards = useRef<string | null>(null);
+  /** Whether nothing the anchors read has moved since the last frame: the camera, the chest's finds, the hand, the cards. */
+  const track = useCallback((stillness: Stillness) => {
+    const still = stillness.addAll(items.current).add(hand.current).still() && boardAnchors.current !== null && boardAnchors.current === lastCards.current;
+    lastCards.current = boardAnchors.current;
+    return still;
+  }, []);
 
+  const warm = useWarmShaders(done);
   useEffect(() => {
-    if (!done) return;
+    if (!done || !warm) return;
     invalidate();
     const frame = requestAnimationFrame(() => requestAnimationFrame(onReady));
     return () => cancelAnimationFrame(frame);
-  }, [done, invalidate, onReady]);
+  }, [done, warm, invalidate, onReady]);
 
   if (!wood) return null;
   return (
@@ -611,7 +620,7 @@ function Scene({
         handlers={handlers}
       />
       {book && <SceneCasebook palette={palette} view="easel" shown={ready} rest={BOOK_REST} label={label ?? undefined} />}
-      <Anchors settle={`${board.group}:${board.page}:${board.held}:${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} onAnchors={handlers.onAnchors} />
+      <Anchors settle={`${board.group}:${board.page}:${board.held}:${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} track={track} onAnchors={handlers.onAnchors} />
     </>
   );
 }

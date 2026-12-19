@@ -12,7 +12,7 @@ import {
   type Material,
   Shape,
 } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { roundedBox } from "@/components/three/shapes";
 import { Kit, Part } from "@/components/three/desk-model";
 import type { Palette } from "@/components/three/palette";
 import { Inked, paperRamp, useDisposeAll } from "@/components/three/props";
@@ -104,10 +104,10 @@ export function OutTray({ palette, count, top, position }: { palette: Palette; c
     lip.closePath();
     const panel = new ExtrudeGeometry(lip, { depth: t, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -t / 2);
     return {
-      floor: new RoundedBoxGeometry(w, floor, d, 2, 0.0018),
+      floor: roundedBox(w, floor, d, 2, 0.0018),
       side,
       front: panel,
-      back: new RoundedBoxGeometry(w, back, t, 2, 0.0015),
+      back: roundedBox(w, back, t, 2, 0.0015),
       roll: new CylinderGeometry(0.003, 0.003, w, 12).rotateZ(Math.PI / 2),
     };
   }, [w, d, t, back, front, floor]);
@@ -160,9 +160,9 @@ export function CalendarPad({ palette, page, position }: { palette: Palette; pag
     cheek.lineTo(-0.036, 0);
     cheek.closePath();
     return {
-      base: new RoundedBoxGeometry(w + 0.012, 0.005, 0.075, 2, 0.0018),
+      base: roundedBox(w + 0.012, 0.005, 0.075, 2, 0.0018),
       cheek: new ExtrudeGeometry(cheek, { depth: 0.003, bevelEnabled: false, curveSegments: 8 }).rotateY(-Math.PI / 2).translate(0.0015, 0, 0),
-      block: new RoundedBoxGeometry(w, h, t, 2, 0.0012),
+      block: roundedBox(w, h, t, 2, 0.0012),
       bar: new CylinderGeometry(0.0055, 0.0055, w + 0.006, 16).rotateZ(Math.PI / 2),
       leaves: pageEdges(w, h, t),
     };
@@ -214,8 +214,8 @@ export function CaseFolder({ palette, cover, position, rotation }: { palette: Pa
     back.closePath();
     return {
       back: lying(back, board),
-      papers: new RoundedBoxGeometry(w - 0.018, papers, d - 0.012, 1, 0.0006),
-      front: new RoundedBoxGeometry(w - 0.006, board, d, 1, 0.0005),
+      papers: roundedBox(w - 0.018, papers, d - 0.012, 1, 0.0006),
+      front: roundedBox(w - 0.006, board, d, 1, 0.0005),
     };
   }, [w, d, board, papers, tab]);
   useDisposeAll(parts);
@@ -278,7 +278,7 @@ export function Nameplate({ palette, wood, face, position }: { palette: Palette;
     const made = {
       wedge: grainUV(solid, AXIS.x, { origin: [x, y, z], shift: [0.41, 0.23] }),
       crease: new EdgesGeometry(sharp),
-      plate: new RoundedBoxGeometry(plate.width, plate.height, plate.thickness, 1, 0.0005),
+      plate: roundedBox(plate.width, plate.height, plate.thickness, 1, 0.0005),
     };
     solid.dispose();
     sharp.dispose();
@@ -338,9 +338,9 @@ export function TrailFile({ palette, cover, solved, closed }: { palette: Palette
   const papers = height - 2 * board;
   const parts = useMemo(
     () => ({
-      back: new RoundedBoxGeometry(w, board, d, 1, 0.0005),
-      papers: new RoundedBoxGeometry(w - 0.014, papers, d - 0.01, 1, 0.0006),
-      front: new RoundedBoxGeometry(w - 0.004, board, d - 0.002, 1, 0.0005),
+      back: roundedBox(w, board, d, 1, 0.0005),
+      papers: roundedBox(w - 0.014, papers, d - 0.01, 1, 0.0006),
+      front: roundedBox(w - 0.004, board, d - 0.002, 1, 0.0005),
     }),
     [w, d, board, papers],
   );

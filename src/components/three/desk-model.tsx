@@ -18,7 +18,7 @@ import {
   ShapeGeometry,
   Vector3,
 } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { roundedBox } from "./shapes";
 import type { Palette } from "./palette";
 import { hullGeometry, Inked, OUTLINE_PX, turnedRamp } from "./props";
 import { KEY_LIGHT } from "./room";
@@ -108,7 +108,7 @@ function useDispose(geometry: BufferGeometry | undefined) {
   useEffect(() => () => geometry?.dispose(), [geometry]);
 }
 
-const rounded = (w: number, h: number, d: number, r = 0.003) => new RoundedBoxGeometry(w, h, d, 2, r);
+const rounded = (w: number, h: number, d: number, r = 0.003) => roundedBox(w, h, d, 2, r);
 
 /** Hairline creases for a rounded box: the box's own edges, pulled in to sit just proud of the rounded corner. */
 const creaseBox = (w: number, h: number, d: number, r = 0.003) =>
@@ -116,7 +116,7 @@ const creaseBox = (w: number, h: number, d: number, r = 0.003) =>
 
 /** A square post tapering from `top` to `foot` over `length`, hanging down from y = 0. */
 export function taperedPost(top: number, foot: number, length: number, r: number, rounded = true) {
-  const geometry = rounded ? new RoundedBoxGeometry(top, length, top, 2, r) : new BoxGeometry(top - r, length, top - r);
+  const geometry = rounded ? roundedBox(top, length, top, 2, r) : new BoxGeometry(top - r, length, top - r);
   geometry.translate(0, -length / 2, 0);
   const position = geometry.getAttribute("position");
   for (let i = 0; i < position.count; i++) {

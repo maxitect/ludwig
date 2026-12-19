@@ -10,29 +10,31 @@ export const fovOf = (lens: number) => (2 * Math.atan(12 / lens) * 180) / Math.P
 
 export type Box = { min: readonly [number, number, number]; max: readonly [number, number, number] };
 export type Shot = { pitch: number; lens: number; box: Box; margin: number };
-
-const corners = ({ min, max }: Box) =>
-  [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new Vector3(i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]));
+/** A shot the rig rewrites in place each frame of a move. */
+type Moving = { pitch: number; lens: number; margin: number; box: { min: [number, number, number]; max: [number, number, number] } };
 
 const forward = new Vector3();
 const up = new Vector3();
 const rel = new Vector3();
+const points = Array.from({ length: 8 }, () => new Vector3());
+const framed = { position: new Vector3(), target: new Vector3(), distance: 0, fov: 0, tan: 0 };
 
 /**
  * Frames a box with a camera on the box's own centre line in x (x = 0 for every centred shot), pitched down by `pitch`
  * degrees, with no yaw and no roll: it moves along its own view axis to fit and along its up axis to centre, so only
- * the vertical angle is ever free. Only the easel chest's close-ups use an off-centre box.
+ * the vertical angle is ever free. Only the easel chest's close-ups use an off-centre box. The result is shared and
+ * overwritten by the next call (the rig calls it every frame of a move, and allocates nothing).
  */
 export function fit(shot: Shot, aspect: number) {
   const p = (shot.pitch * Math.PI) / 180;
   const tan = Math.tan((fovOf(shot.lens) * Math.PI) / 360);
   forward.set(0, -Math.sin(p), -Math.cos(p));
   up.set(0, Math.cos(p), -Math.sin(p));
-  const points = corners(shot.box);
   const { min, max } = shot.box;
-  const target = new Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+  points.forEach((point, i) => point.set(i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]));
+  const { target, position } = framed;
+  target.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
   let distance = 3;
-  const position = new Vector3();
   for (let step = 0; step < 60; step++) {
     position.copy(target).addScaledVector(forward, -distance);
     let [low, high, wide] = [Infinity, -Infinity, 0];
@@ -49,8 +51,15 @@ export function fit(shot: Shot, aspect: number) {
     distance *= 1 + (k - 1) * 0.8;
   }
   position.copy(target).addScaledVector(forward, -distance);
-  return { position, target, distance, fov: fovOf(shot.lens), tan };
+  framed.distance = distance;
+  framed.fov = fovOf(shot.lens);
+  framed.tan = tan;
+  return framed;
 }
+
+/** Pixels per metre at a framed distance, stepped to twelfths of an octave so outlines rebuild only on a real change. */
+const steppedZoom = (height: number, distance: number, tan: number) =>
+  2 ** (Math.round(Math.log2(height / (2 * distance * tan)) * 12) / 12);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
@@ -75,44 +84,58 @@ export function FrontalRig({
   children: ReactNode;
 }) {
   const invalidate = useThree((state) => state.invalidate);
+  const size = useThree((state) => state.size);
   const from = useRef<Shot>(shot);
   const shown = useRef<Shot>(shot);
-  const started = useRef(0);
-  const [zoom, setZoom] = useState(400);
+  const first = useRef(true);
+  /** No move on mount: the camera starts on its shot. */
+  const started = useRef(-Infinity);
+  const now = useRef<Moving>({ pitch: 0, lens: 0, margin: 0, box: { min: [0, 0, 0], max: [0, 0, 0] } });
+  /** The first shot's own zoom, so every outline is built once, at its width, rather than first at a guess. */
+  const [zoom, setZoom] = useState(() => {
+    const height = Math.max(1, size.height - clear);
+    const framed = fit(shot, size.width / height);
+    return steppedZoom(height, framed.distance, framed.tan);
+  });
   useEffect(() => {
-    from.current = shown.current;
+    if (first.current) {
+      first.current = false;
+      invalidate();
+      return;
+    }
+    const at = shown.current;
+    from.current = { pitch: at.pitch, lens: at.lens, margin: at.margin, box: { min: [...at.box.min], max: [...at.box.max] } };
     started.current = performance.now();
     invalidate();
   }, [shot, invalidate]);
   useEffect(() => invalidate(), [clear, invalidate]);
   useFrame((state) => {
     const camera = state.camera as PerspectiveCamera;
-    const { size } = state;
     const u = duration === 0 ? 1 : Math.min(1, (performance.now() - started.current) / duration);
     const e = ease(u);
     const a = from.current;
-    const mix = (i: 0 | 1 | 2, key: "min" | "max") => lerp(a.box[key][i], shot.box[key][i], e);
-    const now: Shot = {
-      pitch: lerp(a.pitch, shot.pitch, e),
-      lens: lerp(a.lens, shot.lens, e),
-      margin: lerp(a.margin, shot.margin, e),
-      box: { min: [mix(0, "min"), mix(1, "min"), mix(2, "min")], max: [mix(0, "max"), mix(1, "max"), mix(2, "max")] },
-    };
-    shown.current = now;
-    const height = Math.max(1, size.height - clear);
-    const framed = fit(now, size.width / height);
+    const moving = now.current;
+    moving.pitch = lerp(a.pitch, shot.pitch, e);
+    moving.lens = lerp(a.lens, shot.lens, e);
+    moving.margin = lerp(a.margin, shot.margin, e);
+    for (let i = 0; i < 3; i++) {
+      moving.box.min[i] = lerp(a.box.min[i], shot.box.min[i], e);
+      moving.box.max[i] = lerp(a.box.max[i], shot.box.max[i], e);
+    }
+    shown.current = moving;
+    const height = Math.max(1, state.size.height - clear);
+    const framed = fit(moving, state.size.width / height);
     camera.fov = framed.fov;
     camera.near = 0.05;
     camera.far = 40;
-    camera.aspect = size.width / height;
-    if (clear > 0) camera.setViewOffset(size.width, height, 0, 0, size.width, size.height);
+    camera.aspect = state.size.width / height;
+    if (clear > 0) camera.setViewOffset(state.size.width, height, 0, 0, state.size.width, state.size.height);
     else camera.clearViewOffset();
     camera.position.copy(framed.position);
     camera.lookAt(framed.target);
     camera.updateProjectionMatrix();
-    const perMetre = height / (2 * framed.distance * framed.tan);
-    const stepped = 2 ** (Math.round(Math.log2(perMetre) * 12) / 12);
-    if (!holdZoom || u === 1) setZoom(stepped);
+    const stepped = steppedZoom(height, framed.distance, framed.tan);
+    if ((!holdZoom || u === 1) && stepped !== zoom) setZoom(stepped);
     if (u < 1) invalidate();
   });
   return <Zoom value={zoom}>{children}</Zoom>;

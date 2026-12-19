@@ -3,7 +3,7 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import type { CanvasTexture, Group } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { roundedBox } from "./shapes";
 import { Board, escutcheonGeometry, Key, KEYHOLE_ROUND, keyholeGeometry, MAX_STEP, PLATE_FACE, RATTLE } from "./desk-model";
 import type { Palette } from "./palette";
 import { Inked, paperRamp, useDisposeAll } from "./props";
@@ -72,8 +72,8 @@ export function ChestCarcass({ palette }: { palette: Palette }) {
 function LabelHolder({ palette, label }: { palette: Palette; label?: CanvasTexture }) {
   const parts = useMemo(
     () => ({
-      frame: new RoundedBoxGeometry(0.074, 0.032, 0.0016, 1, 0.0006),
-      lip: new RoundedBoxGeometry(0.074, 0.007, 0.014, 2, 0.002),
+      frame: roundedBox(0.074, 0.032, 0.0016, 1, 0.0006),
+      lip: roundedBox(0.074, 0.007, 0.014, 2, 0.002),
     }),
     [],
   );

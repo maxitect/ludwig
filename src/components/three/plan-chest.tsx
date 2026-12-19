@@ -6,7 +6,7 @@ import type { CanvasTexture, Group } from "three";
 import { roundedBox } from "./shapes";
 import { Board, escutcheonGeometry, Key, KEYHOLE_ROUND, keyholeGeometry, MAX_STEP, PLATE_FACE, RATTLE } from "./desk-model";
 import type { Palette } from "./palette";
-import { Inked, paperRamp, useDisposeAll } from "./props";
+import { Inked, paperRamp, unlit, useDisposeAll } from "./props";
 import { useShadowDirty } from "./shadow-gate";
 
 /**
@@ -57,11 +57,11 @@ export function ChestCarcass({ palette }: { palette: Palette }) {
       <Board size={[CHEST.stile, INNER, CHEST.depth]} at={[0, CHEST.plinth + INNER / 2, z]} grain="y" />
       <Board size={[CHEST.width - 2 * CHEST.end, CHEST.plinth - 0.004, 0.016]} at={[0, (CHEST.plinth - 0.004) / 2, CHEST.front - 0.022]} grain="x" hull={false} />
       <mesh position={[0, CHEST.plinth + INNER / 2, CHEST.front - CHEST.depth + 0.012]}>
-        <boxGeometry args={[CHEST.width - 2 * CHEST.end, INNER, 0.004]} />
+        <boxGeometry args={[CHEST.width - 2 * CHEST.end, INNER, 0.004]} onUpdate={unlit} />
         <meshBasicMaterial color={palette.line} />
       </mesh>
       <mesh position={[0, CHEST.plinth - 0.002, z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[CHEST.width - 2 * CHEST.end, CHEST.depth]} />
+        <planeGeometry args={[CHEST.width - 2 * CHEST.end, CHEST.depth]} onUpdate={unlit} />
         <meshBasicMaterial color={palette.line} />
       </mesh>
     </>

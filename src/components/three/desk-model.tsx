@@ -20,7 +20,7 @@ import {
 } from "three";
 import { roundedBox } from "./shapes";
 import type { Palette } from "./palette";
-import { hullGeometry, Inked, OUTLINE_PX, turnedRamp } from "./props";
+import { hullGeometry, Inked, OUTLINE_PX, turnedRamp, unlit } from "./props";
 import { KEY_LIGHT } from "./room";
 import { AXIS, grainUV } from "./wood";
 import { useZoom } from "./zoom";
@@ -259,7 +259,7 @@ export function keyholeGeometry() {
   shape.lineTo(-0.0019, -0.007);
   shape.lineTo(0.0019, -0.007);
   shape.closePath();
-  return new ExtrudeGeometry(shape, { depth: 0.0003, bevelEnabled: false, curveSegments: 16 });
+  return unlit(new ExtrudeGeometry(shape, { depth: 0.0003, bevelEnabled: false, curveSegments: 16 }));
 }
 
 export const RATTLE = { seconds: 0.4, travel: 0.006, shakes: 3 } as const;
@@ -496,7 +496,7 @@ function Pedestal({
       <Board size={[c, P.height - 2 * c, P.depth]} at={[x + P.width / 2 - c / 2, top - P.height / 2, zc]} grain="z" shift={shift} />
       <Board size={[P.width - 2 * c, P.height - 2 * c, c]} at={[x, top - P.height / 2, PLANES.back + c / 2]} grain="x" hull={false} crease={false} />
       <mesh position={[x, top - P.height / 2, PLANES.front - D.front - 0.002 - voidDepth / 2]}>
-        <boxGeometry args={[OPENING.width, OPENING.height, voidDepth]} />
+        <boxGeometry args={[OPENING.width, OPENING.height, voidDepth]} onUpdate={unlit} />
         <meshBasicMaterial color={palette.line} />
       </mesh>
       {[0, 1, 2].map((row) => (

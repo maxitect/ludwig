@@ -203,6 +203,15 @@ export function hullGeometry(source: BufferGeometry, thickness: number, floor?: 
   return geometry;
 }
 
+/**
+ * Drops a geometry's normals and returns it, for a surface drawn unlit (`meshBasicMaterial`): it never reads them, and
+ * with them it would link a program of its own beside the one the hulls and lines share, which have none (T291).
+ */
+export const unlit = <T extends BufferGeometry>(geometry: T) => {
+  geometry.deleteAttribute("normal");
+  return geometry;
+};
+
 const ramps = new Map<string, DataTexture>();
 
 function ramp(levels: readonly number[]) {

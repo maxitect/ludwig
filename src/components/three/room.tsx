@@ -4,6 +4,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import type { Texture } from "three";
 import { isInk, type Palette } from "./palette";
+import { unlit } from "./props";
 import { Block } from "./solid";
 import { endGrain, loadWood, type Species, type Treatment, woodMaterials } from "./wood";
 
@@ -29,7 +30,7 @@ export function Room({ palette, wall = -0.62 }: { palette: Palette; wall?: numbe
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, wall + 6]}>
-        <planeGeometry args={[16, 12]} />
+        <planeGeometry args={[16, 12]} onUpdate={unlit} />
         <meshBasicMaterial color={palette.mat} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, wall + 6]} receiveShadow>
@@ -37,7 +38,7 @@ export function Room({ palette, wall = -0.62 }: { palette: Palette; wall?: numbe
         <Catcher palette={palette} scale={FLOOR_CAST} />
       </mesh>
       <mesh position={[0, 3, wall]}>
-        <planeGeometry args={[16, 6]} />
+        <planeGeometry args={[16, 6]} onUpdate={unlit} />
         <meshBasicMaterial color={palette.room} />
       </mesh>
       <mesh position={[0, 3, wall + 0.0005]} receiveShadow>

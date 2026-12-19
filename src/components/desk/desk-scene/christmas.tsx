@@ -18,7 +18,7 @@ import { roundedBox } from "@/components/three/shapes";
 import { CARD_Z, EASEL, onBoard } from "@/components/three/easel";
 import { CHEST } from "@/components/three/plan-chest";
 import type { Palette } from "@/components/three/palette";
-import { hullGeometry, Inked, OUTLINE_PX, paperRamp, useDisposeAll } from "@/components/three/props";
+import { hullGeometry, Inked, OUTLINE_PX, paperRamp, unlit, useDisposeAll } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { Tied } from "@/components/three/tied";
 import { useZoom } from "@/components/three/zoom";
@@ -84,7 +84,7 @@ function hollyLeaf(length: number) {
 
 /** A leaf's midrib: a paper-shade hairline from the stalk most of the way to the tip, on the leaf's top face. */
 function midrib(length: number) {
-  return new PlaneGeometry(length * 0.82, length * 0.035).rotateX(-Math.PI / 2).translate(length * 0.46, 0.0011, 0);
+  return unlit(new PlaneGeometry(length * 0.82, length * 0.035).rotateX(-Math.PI / 2).translate(length * 0.46, 0.0011, 0));
 }
 
 /** One leaf of a sprig: its direction on the surface (`turn`, radians from +x towards -z), tip lift and twist. */

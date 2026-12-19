@@ -13,6 +13,7 @@ import {
 } from "three";
 import { DESK, DRAWER_INSIDE, drawerAt, type DrawerDressing, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
 import { Stillness } from "@/components/three/stillness";
+import { HoldFrames } from "@/components/three/shadow-gate";
 import { useWarmShaders } from "@/components/three/warm";
 import { fovOf, FrontalRig, type Shot } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
@@ -725,6 +726,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
   const underPad = byPlace.get("under-pad");
   return (
     <>
+      {!warm && <HoldFrames />}
       <KeyLight />
       <Room palette={palette} />
       <MidCenturyDesk palette={palette} wood={wood} open={openDrawer ?? null} dressing={dressing} />

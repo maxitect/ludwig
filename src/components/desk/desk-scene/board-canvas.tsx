@@ -578,7 +578,7 @@ function Scene({
 
   if (!wood) return null;
   return (
-    <>
+    <ShadowGate held={!warm}>
       <KeyLight />
       <Room palette={palette} wall={-0.75} />
       <Easel palette={palette} wood={wood} plate={plate ?? undefined} />
@@ -622,7 +622,7 @@ function Scene({
       />
       {book && <SceneCasebook palette={palette} view="easel" shown={ready} rest={BOOK_REST} label={label ?? undefined} />}
       <Anchors settle={`${board.group}:${board.page}:${board.held}:${drawers.view}:${drawers.open}:${drawers.tried}:${found}`} read={read} track={track} onAnchors={handlers.onAnchors} />
-    </>
+    </ShadowGate>
   );
 }
 
@@ -679,9 +679,7 @@ export default function BoardCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS} clear={clear} holdZoom>
-        <ShadowGate>
-          <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
-        </ShadowGate>
+        <Scene desk={desk} season={season} board={board} drawers={drawers} found={found} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
       </FrontalRig>
     </Canvas>
   );

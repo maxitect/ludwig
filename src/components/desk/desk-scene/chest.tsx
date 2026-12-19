@@ -234,7 +234,8 @@ const noHit = () => null;
  */
 function Held({ handRef, held, items, textures, palette, onOpen }: { handRef: RefObject<Group | null>; held: string | null; items: Items; textures: Map<string, CanvasTexture>; palette: Palette; onOpen: (key: string) => void }) {
   const gl = useThree((state) => state.gl);
-  useEffect(() => textures.forEach((texture, key) => key.startsWith("held:") && gl.initTexture(texture)), [textures, gl]);
+  /** Every find's and label's art is uploaded as it arrives, so neither opening a drawer nor taking a find waits on an upload. */
+  useEffect(() => textures.forEach((texture) => gl.initTexture(texture)), [textures, gl]);
   const cast = useRef<Group>(null);
   const poses = useRef({ from: newPose(), to: newPose() });
   const started = useRef(0);

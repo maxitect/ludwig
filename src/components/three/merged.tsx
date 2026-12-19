@@ -103,8 +103,10 @@ const live = (object: Object3D) => object.userData.live === true;
 const defaultCompile = Material.prototype.onBeforeCompile;
 
 /** The settings that decide how a material draws; materials with the same key draw alike. */
+const mergeable = (material: Material) =>
+  !material.transparent && material.onBeforeCompile === defaultCompile && material.customProgramCacheKey === Material.prototype.customProgramCacheKey;
+
 function lookOf(material: Material) {
-  if (material.transparent || material.onBeforeCompile !== defaultCompile || material.customProgramCacheKey !== Material.prototype.customProgramCacheKey) return null;
   const m = material as Material & {
     color?: { r: number; g: number; b: number };
     map?: { id: number } | null;
@@ -159,7 +161,7 @@ function collect(root: Object3D, into: Piece[], hidden: Object3D[], apart: (obje
     const parts = Array.isArray(object.material)
       ? geometry.groups.map((group) => ({ material: materials[group.materialIndex ?? 0], start: group.start, count: group.count }))
       : [{ material: materials[0], start: 0, count: Infinity }];
-    if (parts.length === 0 || parts.some(({ material }) => !material || lookOf(material) === null)) continue;
+    if (parts.length === 0 || parts.some(({ material }) => !material || !mergeable(material))) continue;
     for (const part of parts) into.push({ object, geometry, ...part });
     hidden.push(object);
   }
@@ -351,6 +353,26 @@ function release(source: Group) {
   }
 }
 
+/** What decides a piece's merged copy, as numbers and references, so an unchanged tree is recognised without building keys. */
+type Snapshot = { object: Object3D; geometry: BufferGeometry; material: Material; start: number; version: number; colour: number; matrix: Float64Array; cast: boolean; receive: boolean };
+
+function snapshot({ object, geometry, material, start }: Piece): Snapshot {
+  const colour = (material as Material & { color?: { getHex: () => number } }).color?.getHex() ?? -1;
+  const mesh = object as Mesh;
+  return { object, geometry, material, start, version: versionOf(geometry) + material.version, colour, matrix: Float64Array.from(within(object)), cast: mesh.castShadow, receive: mesh.receiveShadow };
+}
+
+const alike = (a: Snapshot, b: Snapshot) =>
+  a.object === b.object &&
+  a.geometry === b.geometry &&
+  a.material === b.material &&
+  a.start === b.start &&
+  a.version === b.version &&
+  a.colour === b.colour &&
+  a.cast === b.cast &&
+  a.receive === b.receive &&
+  a.matrix.every((value, k) => value === b.matrix[k]);
+
 /**
  * Merges the parts under `source` into `target`. With `defer`, a look whose parts changed is not baked: its merged
  * copy is hidden and its parts drawn as they are, and the call returns true so the caller bakes it when idle.
@@ -364,6 +386,13 @@ function merge(source: Group, target: Group, built: Map<string, Built>, defer = 
   const pieces: Piece[] = [];
   const hidden: Object3D[] = [];
   collect(source, pieces, hidden, bookReach(scene));
+  const before = source.userData.pieces as Snapshot[] | undefined;
+  const now = pieces.map(snapshot);
+  if (before && built.size > 0 && before.length === now.length && now.every((piece, i) => alike(piece, before[i]))) {
+    for (const object of hidden) object.visible = false;
+    source.userData.hidden = hidden;
+    return false;
+  }
   const looks = new Map<string, Piece[]>();
   for (const piece of pieces) {
     const lines = piece.object instanceof LineSegments;
@@ -431,5 +460,6 @@ function merge(source: Group, target: Group, built: Map<string, Built>, defer = 
   const merged = hidden.filter((object) => !waiting.has(object));
   for (const object of merged) object.visible = false;
   source.userData.hidden = merged;
+  source.userData.pieces = waiting.size > 0 ? undefined : now;
   return waiting.size > 0;
 }

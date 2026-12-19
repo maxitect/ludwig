@@ -70,7 +70,8 @@ export const userSettings = pgTable("user_settings", {
     .notNull()
     .default("algebraic"),
   reduceMotion: boolean("reduce_motion").notNull().default(false),
-  flatDesk: boolean("flat_desk").notNull().default(false),
+  // null: the player has never chosen a view, so the device decides (T290)
+  flatDesk: boolean("flat_desk"),
   notifyDigest: boolean("notify_digest").notNull().default(false),
   // Unread since T268. Kept so the deploy that precedes it still runs during the build; drop next.
   notifyFavourites: boolean("notify_favourites").notNull().default(false),

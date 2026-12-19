@@ -265,7 +265,7 @@ describe("deleting an account", () => {
     expect(data.attempts).toHaveLength(1);
     expect(data.attempts[0].hintsUsed).toHaveLength(1);
     expect(data.settings?.theme).toBe("ink");
-    expect(data.settings?.flatDesk).toBe(false);
+    expect(data.settings?.flatDesk).toBeNull();
     expect(data.favouriteTypes).toHaveLength(1);
     expect(data.feedback).toEqual([
       expect.objectContaining({ reason: "Idea", puzzle: null, type: null, message: `made-up note from ${other.email}` }),

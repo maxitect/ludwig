@@ -2,6 +2,8 @@
 
 import { Component, useCallback, useEffect, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { preload } from "react-dom";
+import { deviceTier } from "@/utils/device-tier";
+import { flatDeskChoice } from "@/utils/flat-desk";
 
 /** Catches a scene that throws (a texture or sheet art that did not load) so the hero can bring the shelves back. */
 export class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -36,7 +38,9 @@ const NO_IMAGES: readonly string[] = [];
 
 /**
  * Fetches a scene's chunk as soon as `hero` is displayed (CSS decides that), from hydration, and only if WebGL 2 works
- * and `skip` is false, with the images the scene draws (`images`) beside it. A chunk that fails, or no WebGL 2, marks
+ * and `skip` is false, with the images the scene draws (`images`) beside it. With `plainOnWeak` (the Desk's heroes,
+ * T290), a player who never chose a view, on a device that would draw the scene badly (`deviceTier`), is moved to the
+ * plain view instead, before the chunk is asked for. A chunk that fails, or no WebGL 2, marks
  * the scene failed with the reason. With `ready` given, a scene that has not drawn its first frame `SCENE_LIMIT_MS`
  * after the hero is displayed (counted while the page is shown: a background tab draws nothing) is marked failed too
  * (`timeout`).
@@ -45,7 +49,7 @@ export function useLazyScene<P>(
   hero: RefObject<HTMLElement | null>,
   load: () => Promise<{ default: ComponentType<P> }>,
   skip: boolean,
-  { ready, images = NO_IMAGES }: { ready?: boolean; images?: readonly string[] } = {},
+  { ready, images = NO_IMAGES, plainOnWeak = false }: { ready?: boolean; images?: readonly string[]; plainOnWeak?: boolean } = {},
 ) {
   const [Scene, setScene] = useState<ComponentType<P> | null>(null);
   const [failed, setFailed] = useState<SceneFailure | null>(null);
@@ -58,6 +62,7 @@ export function useLazyScene<P>(
     const check = () => {
       if (started || node.getClientRects().length === 0) return;
       started = true;
+      if (plainOnWeak && flatDeskChoice() === null && deviceTier() === "weak") return;
       if (!webgl2()) {
         setFailed("webgl2");
         return;
@@ -80,7 +85,7 @@ export function useLazyScene<P>(
       current = false;
       observer.disconnect();
     };
-  }, [hero, load, skip, Scene, failed, images]);
+  }, [hero, load, skip, Scene, failed, images, plainOnWeak]);
   const waiting = ready === false && expected && !skip && !failed;
   useEffect(() => {
     if (!waiting) return;

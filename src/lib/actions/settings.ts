@@ -19,12 +19,13 @@ export async function saveSettings(
   formData: FormData,
 ): Promise<SettingsFormState> {
   await requireUser();
+  const view = formData.get("flatDesk");
   const parsed = settingsSchema.safeParse({
     name: formData.get("name"),
     theme: formData.get("theme"),
     chessNotation: formData.get("chessNotation"),
     reduceMotion: formData.get("reduceMotion") === "on",
-    flatDesk: formData.get("flatDesk") === "on",
+    flatDesk: view === "on" ? true : view === "off" ? false : null,
     notifyDigest: formData.get("notifyDigest") === "on",
     notifyStreak: formData.get("notifyStreak") === "on",
   });

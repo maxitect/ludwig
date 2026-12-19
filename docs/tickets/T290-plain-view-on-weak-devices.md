@@ -4,7 +4,7 @@ title: "Plain view by default on devices that can't draw the 3D scene well, and 
 milestone: M12
 epic: E16
 depends_on: [T289]
-migrations: false
+migrations: true
 requires_human: false
 preview: true
 spec: ["SPEC §3", "SPEC §6.3", "SPEC §7.1"]

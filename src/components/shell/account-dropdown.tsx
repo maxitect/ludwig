@@ -17,6 +17,7 @@ import {
   writeThemeCookie,
   type Theme,
 } from "@/utils/theme";
+import { forgetSceneWarning } from "@/components/desk/scene-warning";
 import { applyFlatDesk } from "@/utils/flat-desk";
 import { applyReduceMotion } from "@/utils/reduce-motion";
 import { AccountButton } from "./account-button";
@@ -32,7 +33,8 @@ export function AccountDropdown({ name, theme, admin }: AccountDropdownProps) {
     await authClient.signOut();
     writeThemeCookie(null);
     applyReduceMotion(false);
-    applyFlatDesk(false);
+    applyFlatDesk(null);
+    forgetSceneWarning();
     applyTheme(readStoredTheme());
     window.location.reload();
   }

@@ -69,7 +69,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const quietFocus = useRef(false);
   const swipe = useRef<number | null>(null);
   const [ready, setReady] = useState(false);
-  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape, { ready, images: IMAGES });
+  const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape, { ready, images: IMAGES, plainOnWeak: true });
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
   const [anchors, setAnchors] = useState("");

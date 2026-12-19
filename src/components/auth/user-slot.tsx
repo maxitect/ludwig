@@ -15,7 +15,7 @@ export async function UserSlot() {
       <>
         <ThemeSync />
         <ReduceMotionSync reduceMotion={false} />
-        <FlatDeskSync flatDesk={false} />
+        <FlatDeskSync flatDesk={null} />
         <GuestMenu />
       </>
     );

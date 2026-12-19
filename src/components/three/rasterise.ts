@@ -22,10 +22,25 @@ const INLINED = [
   "display",
 ] as const;
 
+/** The box and paint of HTML in a `<foreignObject>` (a masked scene engraving), which its classes gave it. */
+const HTML_INLINED = [
+  "display",
+  "position",
+  "top",
+  "left",
+  "width",
+  "height",
+  "color",
+  "background-color",
+  "mask-image",
+  "mask-size",
+  "mask-repeat",
+] as const;
+
 /** Copies the computed paint of every node onto the clone, since an SVG drawn as an image sees no stylesheet. */
 function inlineStyles(source: Element, target: Element, weight: number) {
   const computed = getComputedStyle(source);
-  const value = (name: (typeof INLINED)[number]) => {
+  const value = (name: string) => {
     const raw = computed.getPropertyValue(name);
     if (name !== "stroke-width" || weight === 1) return raw;
     const width = parseFloat(raw);
@@ -33,7 +48,7 @@ function inlineStyles(source: Element, target: Element, weight: number) {
   };
   target.setAttribute(
     "style",
-    INLINED.map((name) => `${name}:${value(name)}`).join(";"),
+    (source instanceof HTMLElement ? HTML_INLINED : INLINED).map((name) => `${name}:${value(name)}`).join(";"),
   );
   target.removeAttribute("class");
   Array.from(source.children).forEach((child, index) => {
@@ -42,7 +57,7 @@ function inlineStyles(source: Element, target: Element, weight: number) {
   });
 }
 
-const fontCache = new Map<string, Promise<string>>();
+const fileCache = new Map<string, Promise<string>>();
 
 function toDataUri(blob: Blob) {
   return new Promise<string>((resolve, reject) => {
@@ -53,13 +68,41 @@ function toDataUri(blob: Blob) {
   });
 }
 
-/** A font file as a data URI, fetched once. */
-function fontDataUri(url: string) {
-  const cached = fontCache.get(url);
+/** A file (a font, an image) as a data URI, fetched once. A failed fetch throws and is not kept, so the next draw retries. */
+function fileDataUri(url: string) {
+  const cached = fileCache.get(url);
   if (cached) return cached;
-  const job = fetch(url).then((response) => response.blob()).then(toDataUri);
-  fontCache.set(url, job);
+  const job = fetch(url)
+    .then((response) => {
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return response.blob();
+    })
+    .then(toDataUri);
+  job.catch(() => fileCache.delete(url));
+  fileCache.set(url, job);
   return job;
+}
+
+const URL_IN_CSS = /url\(["']?([^"')]+)["']?\)/;
+
+/**
+ * Inlines every file the clone points at (an `<image>`'s href, a mask's CSS `url()`) as a data URI,
+ * since an SVG drawn as an image loads nothing outside itself and draws those as blank.
+ */
+async function inlineFiles(clone: SVGSVGElement) {
+  const external = (url: string) => !url.startsWith("data:") && !url.startsWith("#");
+  const jobs = Array.from(clone.querySelectorAll("image"), async (image) => {
+    const href = image.getAttribute("href") ?? image.getAttribute("xlink:href");
+    if (!href || !external(href)) return;
+    image.setAttribute("href", await fileDataUri(new URL(href, location.href).href));
+    image.removeAttribute("xlink:href");
+  });
+  const styled = Array.from(clone.querySelectorAll<HTMLElement | SVGElement>("[style]"), async (node) => {
+    const match = URL_IN_CSS.exec(node.style.getPropertyValue("mask-image"));
+    if (!match || !external(match[1])) return;
+    node.style.setProperty("mask-image", `url("${await fileDataUri(new URL(match[1], location.href).href)}")`);
+  });
+  await Promise.all([...jobs, ...styled]);
 }
 
 const NAMED_WEIGHTS: Record<string, number> = { normal: 400, bold: 700 };
@@ -87,9 +130,9 @@ async function fontFaceCss(family: string, { text, weights }: FamilyUse) {
   const weighted = rules.filter((rule) => weightCovers(rule.style.getPropertyValue("font-weight"), weights));
   const css = await Promise.all(
     (weighted.length > 0 ? weighted : rules).map(async (rule) => {
-      const match = /url\(["']?([^"')]+)["']?\)/.exec(rule.style.getPropertyValue("src"));
+      const match = URL_IN_CSS.exec(rule.style.getPropertyValue("src"));
       if (!match) return "";
-      const uri = await fontDataUri(new URL(match[1], rule.parentStyleSheet?.href ?? location.href).href);
+      const uri = await fileDataUri(new URL(match[1], rule.parentStyleSheet?.href ?? location.href).href);
       const range = rule.style.getPropertyValue("unicode-range");
       return `@font-face{font-family:"${family}";font-weight:${rule.style.getPropertyValue("font-weight") || "400"};${range ? `unicode-range:${range};` : ""}src:url(${uri})}`;
     }),
@@ -115,6 +158,7 @@ export async function rasterise(
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
+  await inlineFiles(clone);
   if (embedFonts) {
     const families = new Map<string, FamilyUse>();
     for (const node of Array.from(clone.querySelectorAll<SVGElement>("text, tspan"))) {

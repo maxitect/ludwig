@@ -896,3 +896,21 @@ export async function journeyRowsFor(visitorId: string) {
     await pool.end();
   }
 }
+
+/** Gives each of the account's unfinished sudoku attempts an empty saved state, so the Desk lists them under Continue. */
+export async function saveSudokuAttemptsFor(email: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    await pool.query(
+      `insert into sudoku_attempts (attempt_id)
+       select a.id from attempts a join "user" u on u.id = a.user_id
+        where u.email = $1 and a.type_key = 'sudoku' and a.completed_at is null
+       on conflict do nothing`,
+      [email],
+    );
+  } finally {
+    await pool.end();
+  }
+}

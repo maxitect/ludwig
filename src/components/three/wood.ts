@@ -11,11 +11,11 @@ import {
   RedFormat,
   RepeatWrapping,
   SRGBColorSpace,
-  type Texture,
-  TextureLoader,
+  Texture,
   Vector3,
 } from "three";
 import { WALNUT_URL } from "@/config/wood";
+import { imageBitmap } from "@/utils/image-bitmap";
 
 /**
  * CC0 colour maps from ambientCG, resized to 1024 along the grain by 2048 across it (the grain is the image's x axis)
@@ -103,12 +103,18 @@ export function grainUV(
 
 const loaded = new Map<Species, Promise<Texture>>();
 
-/** Loads a species' colour map once, set to repeat and read as sRGB. */
+/**
+ * Loads a species' colour map once, set to repeat and read as sRGB. It is decoded off the main thread (`imageBitmap`,
+ * which the Desk starts beside the scene's chunk), so neither its upload nor the end grain's sampling of it decodes the
+ * JPEG on the main thread (T291: about 20 ms on a throttled phone), and the scene does not wait on its decode.
+ */
 export function loadWood(species: Species) {
   let promise = loaded.get(species);
   if (!promise) {
-    promise = new TextureLoader().loadAsync(SPECIES[species].url).then(
-      (texture) => {
+    promise = imageBitmap(SPECIES[species].url).then(
+      (bitmap) => {
+        const texture = new Texture(bitmap);
+        texture.needsUpdate = true;
         texture.colorSpace = SRGBColorSpace;
         texture.wrapS = RepeatWrapping;
         texture.wrapT = RepeatWrapping;
@@ -129,7 +135,7 @@ export function loadWood(species: Species) {
  * Generated, so it costs nothing over the wire.
  */
 export function endGrain(long: Texture) {
-  const image = long.image as HTMLImageElement;
+  const image = long.image as CanvasImageSource;
   const probe = document.createElement("canvas");
   probe.width = 1;
   probe.height = 1;
@@ -139,6 +145,8 @@ export function endGrain(long: Texture) {
   canvas.height = 256;
   const c = canvas.getContext("2d");
   if (!pc || !c) throw new Error("no 2d context");
+  /** A decoded bitmap scaled at the default quality reads a lighter tone than the map's (T291). */
+  pc.imageSmoothingQuality = "high";
   pc.drawImage(image, 0, 0, 1, 1);
   const [r, g, b] = pc.getImageData(0, 0, 1, 1).data;
   const tone = (k: number) => `rgb(${Math.round(r * k)}, ${Math.round(g * k)}, ${Math.round(b * k)})`;

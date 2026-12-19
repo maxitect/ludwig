@@ -144,7 +144,6 @@ export function ChestDrawer({
   const target = open ? CHEST.open : 0;
   const shown = useRef(target);
   const box = useRef<Group>(null);
-  const warm = useRef(true);
   const moved = useShadowDirty();
   const rattled = useRef({ count: rattle, at: -Infinity });
   useEffect(() => invalidate(), [target, invalidate]);
@@ -161,11 +160,8 @@ export function ChestDrawer({
     const t = (performance.now() - rattled.current.at) / 1000 / RATTLE.seconds;
     const shake = t >= 0 && t < 1 ? RATTLE.travel * Math.abs(Math.sin(t * Math.PI * RATTLE.shakes)) * (1 - t) : 0;
     node.position.z = at[2] + shown.current + shake;
-    if (box.current) box.current.visible = warm.current || shown.current > 0 || target > 0;
-    if (warm.current) {
-      warm.current = false;
-      invalidate();
-    }
+    /** Drawn only while out: its programs are linked and its art uploaded before the first frame (T291). */
+    if (box.current) box.current.visible = shown.current > 0 || target > 0;
     if (shown.current !== target || shake !== 0) {
       moved();
       invalidate();

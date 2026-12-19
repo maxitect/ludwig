@@ -69,6 +69,7 @@ function sessionProbe() {
     store.renderers.push(renderer);
     const render = renderer.render.bind(renderer);
     renderer.render = (scene, camera) => {
+      (renderer as unknown as { lastScene: unknown }).lastScene = scene;
       const at = performance.now();
       render(scene, camera);
       if (store.stacks) store.stacks.push(new Error().stack ?? "");
@@ -83,6 +84,13 @@ function sessionProbe() {
       if (!stack.includes("tick")) store.stacks.push(`raf ${performance.now().toFixed(0)}\n${stack}`);
     }
     return raf(callback);
+  };
+  const used = new Set<WebGLProgram>();
+  (window as unknown as { __t291Used: Set<WebGLProgram> }).__t291Used = used;
+  const useProgram = WebGL2RenderingContext.prototype.useProgram;
+  WebGL2RenderingContext.prototype.useProgram = function (program) {
+    if (program) used.add(program);
+    return useProgram.call(this, program);
   };
   const link = WebGL2RenderingContext.prototype.linkProgram;
   WebGL2RenderingContext.prototype.linkProgram = function (program) {
@@ -109,6 +117,32 @@ function sessionProbe() {
   };
   requestAnimationFrame(tick);
 }
+
+/**
+ * `T291_GEOMS=1`: what the live renderers' scenes hold, by geometry type and (for tagged copies) shape, against what the
+ * renderer counts as uploaded, so geometries kept alive outside the scene show as the difference.
+ */
+const census = (page: Page) =>
+  page.evaluate(() => {
+    type Node = { geometry?: { uuid: string; type: string; userData: { shape?: string }; _listeners?: { dispose?: unknown[] } }; children: Node[]; visible: boolean; type: string; parent: Node | null; name: string };
+    /** three.js listens for a geometry's disposal once it has uploaded it. */
+    const uploaded = (node: Node) => (node.geometry?._listeners?.dispose?.length ?? 0) > 0;
+    const shown = (node: Node | null): boolean => !node || (node.visible && shown(node.parent));
+    const { renderers } = (window as unknown as { __t291: { renderers: { domElement: HTMLCanvasElement; lastScene?: Node; info: { memory: { geometries: number } } }[] } }).__t291;
+    return renderers
+      .filter((renderer) => renderer.domElement.isConnected)
+      .map((renderer) => {
+        const seen = new Map<string, string>();
+        const walk = (node: Node) => {
+          if (node.geometry) seen.set(node.geometry.uuid, `${node.type}:${node.geometry.type}${shown(node) ? "" : ` hidden ${node.geometry.userData.shape ?? ""}`}${uploaded(node) ? " up" : ""}`);
+          node.children.forEach(walk);
+        };
+        if (renderer.lastScene) walk(renderer.lastScene);
+        const byType: Record<string, number> = {};
+        seen.forEach((kind) => (byType[kind] = (byType[kind] ?? 0) + 1));
+        return { uploaded: renderer.info.memory.geometries, inScene: seen.size, byType };
+      });
+  });
 
 type Info = { calls: number; triangles: number; programs: number; textures: number; geometries: number; frame: number };
 
@@ -168,6 +202,7 @@ async function session(page: Page, device: Device, url: Tools["url"]) {
   await settle(page, 1_500);
   await snap(page, "0-rest");
   const rest = await readInfo(page);
+  if (process.env.T291_GEOMS) console.log("census rest", JSON.stringify(await census(page)));
   await page.evaluate(() => {
     const store = (window as unknown as { __t291: { stacks: string[] | null } }).__t291;
     store.stacks = [...(store.stacks ?? []), "IDLE-START"];
@@ -259,6 +294,7 @@ async function session(page: Page, device: Device, url: Tools["url"]) {
   });
   void region;
   const after = await readInfo(page);
+  if (process.env.T291_GEOMS) console.log("census end", JSON.stringify(await census(page)));
   await page.waitForTimeout(2_000);
   const idleAfter = (await readInfo(page)).frame - after.frame;
   return { rest, idle, after, idleAfter };
@@ -350,6 +386,10 @@ async function one(browser: Browser, state: State, item: (typeof CASES)[number],
       p50: round(pct(deltas, 0.5)),
       p95: round(pct(deltas, 0.95)),
       max: round(deltas.at(-1) ?? null),
+      maxWhere: (() => {
+        const worst = drawing.reduce<[number, number] | null>((top, frame) => (!top || frame[1] > top[1] ? frame : top), null);
+        return worst ? `${stepOf(worst[0])}+${Math.round(worst[0] - (probe.steps.filter(([, t]) => t <= worst[0]).at(-1)?.[1] ?? 0))}` : "";
+      })(),
       frames: deltas.length,
       renderP95: round(pct(renderMs, 0.95)),
       renderMax: round(renderMs.at(-1) ?? null),
@@ -377,11 +417,13 @@ async function one(browser: Browser, state: State, item: (typeof CASES)[number],
       chunkKB: round(sceneScripts.raw / 1024, 1),
       chunkGzKB: round(sceneScripts.gzip / 1024, 1),
     };
-    const all = await page.evaluate(() =>
-      (window as unknown as { __t291: { renderers: { info: { programs: { name: string; cacheKey: string }[] | null } }[] } }).__t291.renderers.flatMap((renderer) =>
-        (renderer.info.programs ?? []).map((program) => `${program.name} ${program.cacheKey}`),
-      ),
-    );
+    /** Every program the renderers hold, marked `unused` when nothing was ever drawn with it. */
+    const all = await page.evaluate(() => {
+      const used = (window as unknown as { __t291Used: Set<WebGLProgram> }).__t291Used;
+      return (window as unknown as { __t291: { renderers: { info: { programs: { name: string; cacheKey: string; program: WebGLProgram }[] | null } }[] } }).__t291.renderers.flatMap((renderer) =>
+        (renderer.info.programs ?? []).map((program) => `${used.has(program.program) ? "used" : "unused"} ${program.name} ${program.cacheKey}`),
+      );
+    });
     writeFileSync(path.join(tools.out, `programs-${tools.label}-${item.name}.txt`), all.join("\n"));
     const stacks = await page.evaluate(() => (window as unknown as { __t291: { stacks: string[] | null } }).__t291.stacks ?? []);
     if (idleStacks.length) writeFileSync(path.join(tools.out, `idle-renders-load-${tools.label}-${item.name}.txt`), idleStacks.splice(0).join("\n\n"));

@@ -4,10 +4,10 @@ import { signUp, uniqueEmail } from "./helpers/auth";
 import { databaseAvailable, saveSudokuAttemptsFor, seedAttemptsFor } from "./helpers/db";
 
 /**
- * The easel's Previous and Next board arrows hold still through a press and a turn (T288): sampled every animation
- * frame, neither moves more than 4px from where it rests, which leaves the house's 3px press offset. The `mobile`
- * project presses by touch and the `desktop` one by mouse, both at portrait sizes. They wait for the scene to draw, so
- * they are `@visual`: local only, never in CI (T222).
+ * The easel's Previous and Next board arrows hold still through a press and a turn (T288), and first appear where they
+ * rest (T291): sampled every animation frame, neither moves more than 4px from where it rests, which leaves the house's
+ * 3px press offset. The `mobile` project presses by touch and the `desktop` one by mouse, both at portrait sizes. They
+ * wait for the scene to draw, so they are `@visual`: local only, never in CI (T222).
  */
 
 const SIZES = [
@@ -45,6 +45,25 @@ function startSampling(page: Page) {
         }),
       });
       if (kept.__arrowSampling) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, ARROWS);
+}
+
+/** Records each arrow's box every animation frame from the page's first frame, so its first draw is seen (T291). */
+function sampleFromLoad(page: Page) {
+  return page.addInitScript((labels) => {
+    const samples: Sample[] = [];
+    (window as unknown as { __firstDraw?: Sample[] }).__firstDraw = samples;
+    const tick = () => {
+      samples.push({
+        t: Math.round(performance.now()),
+        boxes: labels.map((label) => {
+          const rect = document.querySelector(`button[aria-label="${label}"]`)?.getBoundingClientRect();
+          return rect ? { x: rect.x, y: rect.y } : null;
+        }),
+      });
+      requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }, ARROWS);
@@ -100,6 +119,7 @@ test("the board arrows hold still through a press and a turn, at every portrait 
   await saveSudokuAttemptsFor(email);
   const report: string[] = [];
   const frames: Record<string, Sample[]> = {};
+  await sampleFromLoad(page);
   for (const [width, height] of SIZES) {
     const size = `${width}x${height}`;
     await page.setViewportSize({ width, height });
@@ -107,6 +127,14 @@ test("the board arrows hold still through a press and a turn, at every portrait 
     await expect(hero(page)).toHaveAttribute("data-board-scene", "webgl", { timeout: 45_000 });
     await expect(page.getByText("Board 1 of 2", { exact: true })).toBeVisible();
     await expect(hero(page)).toHaveAttribute("data-anchors", /board-left:/);
+    await page.waitForTimeout(AFTER_MS);
+    const drawn = (await page.evaluate(() => (window as unknown as { __firstDraw?: Sample[] }).__firstDraw ?? [])).filter((sample) => sample.boxes.every(Boolean));
+    expect(drawn.length, `${size} the arrows are drawn`).toBeGreaterThan(0);
+    for (const { label: arrow, rest, worst } of strays(drawn)) {
+      const line = `${size} first draw: ${arrow} first at ${rest?.x.toFixed(1)},${rest?.y.toFixed(1)}, worst ${worst.px.toFixed(1)}px at ${worst.t}ms (${drawn.length} frames)`;
+      report.push(line);
+      expect.soft(worst.px, line).toBeLessThanOrEqual(STRAY_PX);
+    }
     for (const [label, to] of [["Next board", "Board 2 of 2"], ["Previous board", "Board 1 of 2"]] as const) {
       await startSampling(page);
       await press(page, label, by);

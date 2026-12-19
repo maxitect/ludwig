@@ -7,7 +7,7 @@ import { SourceMap } from "node:module";
  * time went between two marks (default: navigation start to `t291:first-frame`): the main thread's split (script, GC,
  * style and layout, paint, GPU and idle), the long tasks, and the functions with the most self and total time from the
  * CPU profile, mapped to source through `<build>/static/chunks/*.js.map` when the build has browser source maps.
- * `pnpm tsx scripts/dev/trace-profile.mts <trace.json> [--from <mark>] [--to <mark>] [--build .next] [--top 30]`.
+ * `pnpm tsx scripts/dev/trace-profile.mts <trace.json> [--from <mark>] [--to <mark>] [--offset <ms> --span <ms>] [--build .next] [--top 30]`.
  */
 const args = process.argv.slice(2);
 const flag = (name: string, fallback: string) => {
@@ -30,7 +30,10 @@ const end = markOf(to);
 if (!end) throw new Error(`no mark ${to}; marks: ${[...new Set(marks.map((event) => event.name))].join(", ")}`);
 const startMark = from === "navigationStart" ? marks.filter((event) => event.name === "navigationStart" && event.pid === end.pid && event.ts <= end.ts && (event.args?.data as { documentLoaderURL?: string } | undefined)?.documentLoaderURL).at(-1) : markOf(from);
 if (!startMark) throw new Error(`no mark ${from}`);
-const [t0, t1] = [startMark.ts, end.ts];
+/** `--offset <ms>` and `--span <ms>` narrow the window to `span` ms starting `offset` ms after `--from` (one task). */
+const offset = Number(flag("--offset", "0")) * 1000;
+const span = flag("--span", "");
+const [t0, t1] = [startMark.ts + offset, span ? startMark.ts + offset + Number(span) * 1000 : end.ts];
 const pid = end.pid;
 const tid = events.find((event) => event.name === "thread_name" && event.pid === pid && (event.args?.name as string) === "CrRendererMain")?.tid;
 const main = events.filter((event) => event.pid === pid && event.tid === tid && event.ph === "X" && event.ts + (event.dur ?? 0) > t0 && event.ts < t1);

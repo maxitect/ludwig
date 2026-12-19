@@ -13,6 +13,7 @@ import {
 } from "three";
 import { DESK, DRAWER_INSIDE, drawerAt, type DrawerDressing, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
 import { Stillness } from "@/components/three/stillness";
+import { HoldFrames } from "@/components/three/shadow-gate";
 import { useWarmShaders } from "@/components/three/warm";
 import { fovOf, FrontalRig, type Shot } from "@/components/three/frontal";
 import { isInk, type Palette } from "@/components/three/palette";
@@ -403,8 +404,30 @@ function useArt(desk: Desk, palette: Palette, still: boolean) {
       const faces = readFaces();
       const sheets = new Map<string, Sheet>();
       desk.piles.forEach((pile) => pile.sheets.forEach((sheet) => sheets.set(sheet.id, sheet)));
-      for (const sheet of sheets.values()) {
-        made.set(sheet.id, textureOf(await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk })));
+      /** Every drawing that waits on an image is started at once, so the images decode side by side. */
+      const drawings: [string, Promise<HTMLCanvasElement>][] = [...sheets.values()].map((sheet) => [
+        sheet.id,
+        drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }),
+      ]);
+      drawings.push(["nameplate", drawNameplate(palette, faces, desk.name, NAMEPLATE.plate)]);
+      if (desk.trail) drawings.push([TRAIL, drawTrailCover(palette, faces, { ...desk.trail, line: trailLine(desk.trail) })]);
+      let number = 0;
+      for (const drawer of desk.drawers) {
+        if (drawer.locked) continue;
+        for (const caseFile of drawer.caseFiles) {
+          number += 1;
+          drawings.push([caseKey(caseFile.slug), drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })]);
+        }
+        for (const sheet of drawer.sheets) {
+          drawings.push([
+            findKey(sheet.id),
+            drawer.place === "under-pad" ? drawNote(palette, faces, sheet) : drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }),
+          ]);
+        }
+      }
+      drawings.forEach(([, drawing]) => drawing.catch(() => {}));
+      for (const [key, drawing] of drawings) {
+        made.set(key, textureOf(await drawing));
         if (!live) return;
       }
       for (const pile of desk.piles) {
@@ -416,27 +439,6 @@ function useArt(desk: Desk, palette: Palette, still: boolean) {
       made.set("pad", textureOf(drawPad(palette, faces, still ? null : desk.streak)));
       made.set("tray", textureOf(drawPlain(palette, faces, `Solved ${desk.solved}`)));
       made.set("blank", textureOf(drawPlain(palette, faces)));
-      made.set("nameplate", textureOf(await drawNameplate(palette, faces, desk.name, NAMEPLATE.plate)));
-      if (desk.trail) made.set(TRAIL, textureOf(await drawTrailCover(palette, faces, { ...desk.trail, line: trailLine(desk.trail) })));
-      let number = 0;
-      for (const drawer of desk.drawers) {
-        if (drawer.locked) continue;
-        for (const caseFile of drawer.caseFiles) {
-          number += 1;
-          made.set(caseKey(caseFile.slug), textureOf(await drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })));
-        }
-        for (const sheet of drawer.sheets) {
-          made.set(
-            findKey(sheet.id),
-            textureOf(
-              drawer.place === "under-pad"
-                ? await drawNote(palette, faces, sheet)
-                : await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk }),
-            ),
-          );
-        }
-        if (!live) return;
-      }
       if (live) setArt({ palette, textures: made, faces });
     })().catch((error: Error) => {
       if (live) setFailure(error);
@@ -685,12 +687,13 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
   const items = useRef(new Map<string, Group>());
   const { onPress, onHover } = handlers;
   const byPlace = useMemo(() => new Map(desk.drawers.map((drawer) => [drawer.place, drawer])), [desk.drawers]);
-  const textures = art?.textures;
+  /** The scene is built before its art: the sheets, labels and plate fill in when drawn, before the first frame. */
+  const textures = art?.textures ?? EMPTY;
   const dressing = useCallback(
     (side: 1 | -1, row: number): DrawerDressing | undefined => {
       const place = placeOf(side, row);
       const drawer = place ? byPlace.get(place) : undefined;
-      if (!place || !textures) return undefined;
+      if (!place) return undefined;
       const locked = drawer?.locked ?? false;
       return {
         lock: row === 0 && drawer ? (drawer.locked ? "locked" : drawer.keyed ? "keyed" : undefined) : undefined,
@@ -717,13 +720,14 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
     return () => cancelAnimationFrame(frame);
   }, [done, warm, invalidate, onReady]);
 
-  if (!wood || !art || !textures) return null;
+  if (!wood) return null;
   const empty = desk.piles.length === 0;
   const placed = desk.trail ? TRAIL_DRESSING : DRESSING;
   const openDrawer = drawers.open ? DRAWER_OF[drawers.open] : undefined;
   const underPad = byPlace.get("under-pad");
   return (
     <>
+      {!warm && <HoldFrames />}
       <KeyLight />
       <Room palette={palette} />
       <MidCenturyDesk palette={palette} wood={wood} open={openDrawer ?? null} dressing={dressing} />

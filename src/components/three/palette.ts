@@ -21,31 +21,32 @@ export type Palette = Record<keyof typeof TOKENS, Color> & {
 };
 
 /**
- * Resolves the brand tokens to three.js colours at call time, so Paper and Ink both work.
- * A 2D canvas turns any computed CSS colour (including `color-mix`) into plain RGBA.
+ * Resolves the brand tokens to three.js colours at call time, so Paper and Ink both work. The tokens are read off the
+ * root's custom properties, which every theme sets on `:root`, and not through a probe element: that read forces the
+ * page's pending style work (25 ms on a throttled phone, T291), the root's own does not. A 2D canvas turns any CSS
+ * colour (including `color-mix`) into plain RGBA.
  */
 export function readPalette(): Palette {
-  const probe = document.createElement("span");
-  document.body.append(probe);
-  const context = document.createElement("canvas").getContext("2d", {
-    willReadFrequently: true,
+  const root = getComputedStyle(document.documentElement);
+  const tokens = Object.entries(TOKENS);
+  const canvas = document.createElement("canvas");
+  canvas.width = tokens.length;
+  canvas.height = 1;
+  const context = canvas.getContext("2d");
+  /** Each token one pixel wide, read back at once. */
+  tokens.forEach(([, token], x) => {
+    if (!context) return;
+    context.fillStyle = "transparent";
+    context.fillStyle = root.getPropertyValue(token).trim();
+    context.fillRect(x, 0, 1, 1);
   });
-  const resolve = (token: string) => {
-    probe.style.color = `var(${token})`;
-    if (!context) return [0, 0, 0, 255] as const;
-    context.clearRect(0, 0, 1, 1);
-    context.fillStyle = getComputedStyle(probe).color;
-    context.fillRect(0, 0, 1, 1);
-    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
-    return [r, g, b, a] as const;
-  };
+  const pixels = context?.getImageData(0, 0, tokens.length, 1).data;
   const colours = Object.fromEntries(
-    Object.entries(TOKENS).map(([name, token]) => {
-      const [r, g, b, a] = resolve(token);
+    tokens.map(([name], x) => {
+      const [r, g, b, a] = pixels ? pixels.subarray(x * 4, x * 4 + 4) : [0, 0, 0, 255];
       return [name, { colour: new Color().setRGB(r / 255, g / 255, b / 255, "srgb"), a }];
     }),
   );
-  probe.remove();
 
   const pick = (name: keyof typeof TOKENS) => colours[name].colour;
   return {

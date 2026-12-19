@@ -12,8 +12,8 @@ import { machineBusy } from "./helpers/load";
 const GPU = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"];
 test.use({ launchOptions: { args: GPU } });
 
-/** T291's after table, `phone-warm`: first frame and frame p95, in ms. */
-const MEASURED = { first: 1226, p95: 16.8 };
+/** T291 at the top of its stack (PR D): this spec's own median first frame and frame p95 on the throttled phone, in ms. */
+const MEASURED = { first: 969, p95: 16.8 };
 const LIMIT = { first: MEASURED.first * 1.15, p95: MEASURED.p95 * 1.15 };
 
 const board = (page: Page) => page.locator("[data-board-scene]");

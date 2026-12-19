@@ -353,11 +353,11 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T282](./done/T282-plain-casebook-is-a-normal-page.md) | The plain Casebook is a normal page: tiles, charts, categories and recent solves in one considered layout, not the book's pages in a grid (art review) | — | | | done |
 | [T283](./done/T283-plain-desk-drawers-worth-opening.md) | The plain Desk's drawers look like drawers: a drawn chest you can see, open and find things in, not a list of text links (art review) | — | | | done |
 | [T284](./done/T284-no-list-before-the-3d-scene.md) | No list before the scene: the Desk and the Casebook never show their 2D fallback for seconds while the 3D loads, and the 3D arrives sooner (three.js, art review) | — | | | done |
-| [T287](./T287-pictogram-cards-blank-in-3d.md) | Pictogram cipher cards are blank in 3D: Chalk Marks shows only its title on the Desk, and a test proves every type's preview reaches the 3D card (three.js) | — | | | todo |
-| [T288](./T288-easel-arrows-jump-on-press.md) | The easel's Previous and Next board arrows jump towards the middle of the screen on press: reproduce frame by frame, then fix (second report; three.js) | — | | | todo |
-| [T289](./T289-view-switch-beside-the-title.md) | The view switch sits on the title's line, in the same place in both views, and titles are left-aligned in both (art review) | — | | | todo |
-| [T290](./T290-plain-view-on-weak-devices.md) | Plain view by default on devices that can't draw the 3D scene well, and a warning before choosing 3D on one (art review for the warning) | T289 | | | todo |
-| [T291](./T291-ruthless-3d-optimisation.md) | A ruthless optimisation of the 3D Desk and Casebook: much faster to first frame and every frame, no loss of detail (three.js, **perf review** and art review) | T287–T290 | | | todo |
+| [T287](./done/T287-pictogram-cards-blank-in-3d.md) | Pictogram cipher cards are blank in 3D: Chalk Marks shows only its title on the Desk, and a test proves every type's preview reaches the 3D card (three.js) | — | | | done |
+| [T288](./done/T288-easel-arrows-jump-on-press.md) | The easel's Previous and Next board arrows jump towards the middle of the screen on press: reproduce frame by frame, then fix (second report; three.js) | — | | | done |
+| [T289](./done/T289-view-switch-beside-the-title.md) | The view switch sits on the title's line, in the same place in both views, and titles are left-aligned in both (art review) | — | | | done |
+| [T290](./done/T290-plain-view-on-weak-devices.md) | Plain view by default on devices that can't draw the 3D scene well, and a warning before choosing 3D on one (art review for the warning) | T289 | ✔ | | done |
+| [T291](./done/T291-ruthless-3d-optimisation.md) | A ruthless optimisation of the 3D Desk and Casebook: much faster to first frame and every frame, no loss of detail (three.js, **perf review** and art review) | T287–T290 | | | done |
 
 ## M13: Visibility
 

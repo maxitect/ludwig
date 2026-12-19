@@ -13,7 +13,7 @@ const SETTING = "Plain pages instead of the 3D Desk and Casebook";
 const html = (page: Page) => page.locator("html");
 
 function setTier(page: Page, tier: "weak" | "capable") {
-  return page.context().addCookies([{ name: "device-tier", value: tier, url: page.url().startsWith("http") ? page.url() : "http://localhost:3000" }]);
+  return page.context().addCookies([{ name: "device-tier", value: tier, url: page.url() }]);
 }
 
 async function choose(page: Page, view: "On" | "Off" | "Automatic") {

@@ -66,6 +66,7 @@ export function Merged({ children }: { children: ReactNode }) {
       later(() => {
         if (!armed.current || !source.current || !target.current) return;
         merge(source.current, target.current, kept);
+        release(source.current);
         invalidate();
       });
     };
@@ -338,8 +339,9 @@ function bookReach(scene: Object3D) {
 }
 
 /**
- * The first frame drew the parts themselves, so their geometries were uploaded; once merged, the GPU's copies of those
- * no visible object still draws are freed (the geometry stays, and is uploaded again if it is ever drawn).
+ * The first frame drew the parts themselves, so their geometries were uploaded, as is a part shown again until a
+ * change to it is baked; once merged, the GPU's copies of those no visible object still draws are freed (the geometry
+ * stays, and is uploaded again if it is ever drawn).
  */
 function release(source: Group) {
   let scene: Object3D = source;
@@ -354,12 +356,12 @@ function release(source: Group) {
 }
 
 /** What decides a piece's merged copy, as numbers and references, so an unchanged tree is recognised without building keys. */
-type Snapshot = { object: Object3D; geometry: BufferGeometry; material: Material; start: number; version: number; colour: number; matrix: Float64Array; cast: boolean; receive: boolean };
+type Snapshot = { object: Object3D; geometry: BufferGeometry; material: Material; start: number; version: number; colour: number; map: number; matrix: Float64Array; cast: boolean; receive: boolean };
 
 function snapshot({ object, geometry, material, start }: Piece): Snapshot {
-  const colour = (material as Material & { color?: { getHex: () => number } }).color?.getHex() ?? -1;
+  const { color, map } = material as Material & { color?: { getHex: () => number }; map?: { id: number } | null };
   const mesh = object as Mesh;
-  return { object, geometry, material, start, version: versionOf(geometry) + material.version, colour, matrix: Float64Array.from(within(object)), cast: mesh.castShadow, receive: mesh.receiveShadow };
+  return { object, geometry, material, start, version: versionOf(geometry) + material.version, colour: color?.getHex() ?? -1, map: map?.id ?? -1, matrix: Float64Array.from(within(object)), cast: mesh.castShadow, receive: mesh.receiveShadow };
 }
 
 const alike = (a: Snapshot, b: Snapshot) =>
@@ -369,6 +371,7 @@ const alike = (a: Snapshot, b: Snapshot) =>
   a.start === b.start &&
   a.version === b.version &&
   a.colour === b.colour &&
+  a.map === b.map &&
   a.cast === b.cast &&
   a.receive === b.receive &&
   a.matrix.every((value, k) => value === b.matrix[k]);
@@ -443,6 +446,11 @@ function merge(source: Group, target: Group, built: Map<string, Built>, defer = 
       object.castShadow = (list[0].object as Mesh).castShadow;
       object.receiveShadow = (list[0].object as Mesh).receiveShadow;
     }
+    /**
+     * A depth tie goes to what draws later. Each part's lines drew after its own faces and so won the ties with the
+     * faces they lie on; merged lines draw after every opaque face to keep that.
+     */
+    if (lines) object.renderOrder = 1;
     object.layers.mask = list[0].object.layers.mask;
     object.intersectsFrustum = (frustum: Frustum) => anyPiece(object, frustum);
     object.frustumCulled = list[0].object.frustumCulled;

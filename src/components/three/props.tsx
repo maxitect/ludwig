@@ -113,6 +113,42 @@ const versionOf = (source: BufferGeometry) => {
   return from instanceof BufferAttribute ? from.version : from.data.version;
 };
 
+/**
+ * Numbers the distinct corners of a triangle soup: vertices whose positions round to the same tenth of a millimetre
+ * (1e-4 of a unit) are one corner. An open-addressed table of the rounded integers, so no string is made per vertex.
+ */
+function weld(position: Float32Array) {
+  const count = position.length / 3;
+  const keys = new Int32Array(count * 3);
+  for (let i = 0; i < keys.length; i++) keys[i] = Math.round(position[i] * 1e4);
+  let size = 16;
+  while (size < count * 2) size *= 2;
+  const table = new Int32Array(size).fill(-1);
+  const first = new Int32Array(count);
+  const corner = new Int32Array(count);
+  let corners = 0;
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = [keys[i * 3], keys[i * 3 + 1], keys[i * 3 + 2]];
+    let slot = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) & (size - 1);
+    for (;;) {
+      const at = table[slot];
+      if (at === -1) {
+        table[slot] = corners;
+        first[corners] = i;
+        corner[i] = corners++;
+        break;
+      }
+      const j = first[at] * 3;
+      if (keys[j] === x && keys[j + 1] === y && keys[j + 2] === z) {
+        corner[i] = at;
+        break;
+      }
+      slot = (slot + 1) & (size - 1);
+    }
+  }
+  return { corner, corners };
+}
+
 function hullBase(source: BufferGeometry): HullBase {
   const version = versionOf(source);
   const known = hullBases.get(source);
@@ -129,19 +165,9 @@ function hullBase(source: BufferGeometry): HullBase {
   const normal = base.getAttribute("normal").array;
   base.dispose();
   const count = position.length / 3;
-  const corner = new Int32Array(count);
-  const corners = new Map<string, number>();
-  for (let i = 0; i < count; i++) {
-    const key = `${Math.round(position[i * 3] * 1e4)},${Math.round(position[i * 3 + 1] * 1e4)},${Math.round(position[i * 3 + 2] * 1e4)}`;
-    let at = corners.get(key);
-    if (at === undefined) {
-      at = corners.size;
-      corners.set(key, at);
-    }
-    corner[i] = at;
-  }
+  const { corner, corners } = weld(position);
   /** Each corner's distinct face normals (as T214 solved them: a normal within 0.999 of one already seen is the same face). */
-  const faces: number[][] = Array.from({ length: corners.size }, () => []);
+  const faces: number[][] = Array.from({ length: corners }, () => []);
   for (let i = 0; i < count; i++) {
     const [x, y, z] = [normal[i * 3], normal[i * 3 + 1], normal[i * 3 + 2]];
     if (x * x + y * y + z * z < 0.5) continue;
@@ -152,7 +178,7 @@ function hullBase(source: BufferGeometry): HullBase {
   }
   const m = new Matrix3();
   const sum = new Vector3();
-  const moves = new Float32Array(corners.size * 3);
+  const moves = new Float32Array(corners * 3);
   faces.forEach((normals, at) => {
     if (!normals.length) return;
     const e = [0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01];

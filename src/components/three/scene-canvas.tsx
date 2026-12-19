@@ -118,6 +118,8 @@ function SceneCanvasImpl({
         onPointerMissed: pointerMissed,
         onCreated: (state) => {
           rootState.current = state;
+          /** Reading each program's logs on its first use waits for the driver to finish linking it (T291). */
+          state.gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
           state.events.connect?.(divRef.current);
           onCreated?.(state);
         },

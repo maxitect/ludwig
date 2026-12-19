@@ -13,6 +13,7 @@ import {
   Vector3,
 } from "three";
 import { DESK, DRAWER_INSIDE, drawerAt, type DrawerDressing, MidCenturyDesk, PLANES } from "@/components/three/desk-model";
+import { Merged } from "@/components/three/merged";
 import { Stillness } from "@/components/three/stillness";
 import { HoldFrames } from "@/components/three/shadow-gate";
 import { useWarmShaders } from "@/components/three/warm";
@@ -730,8 +731,28 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
     <>
       {!warm && <HoldFrames />}
       <KeyLight />
-      <Room palette={palette} />
-      <MidCenturyDesk palette={palette} wood={wood} open={openDrawer ?? null} dressing={dressing} />
+      <Merged>
+        <Room palette={palette} />
+        <MidCenturyDesk palette={palette} wood={wood} open={openDrawer ?? null} dressing={dressing} />
+        <Nameplate palette={palette} wood={wood} face={textures.get("nameplate")} position={[...DRESSING.nameplate]} />
+        {christmas && <DeskChristmas palette={palette} art={christmas} nameplate={[...DRESSING.nameplate]} plateWidth={NAMEPLATE.width} top={TOP} />}
+        <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
+        {!still && (
+          <>
+            <Scaled by={PROP_UNIT * 0.6} position={[...placed.pawn]}>
+              <Pawn palette={palette} position={[0, 0, 0]} />
+            </Scaled>
+            <Scaled by={PROP_UNIT * 0.6} position={[...placed.bishop]}>
+              <Bishop palette={palette} position={[0, 0, 0]} />
+            </Scaled>
+          </>
+        )}
+        {!still && !empty && (
+          <Scaled by={PROP_UNIT * 0.95} position={[...placed.pencil]} rotation={desk.trail ? [0, 0.04, 0] : undefined}>
+            <Pencil palette={palette} position={[0, 0, 0]} />
+          </Scaled>
+        )}
+      </Merged>
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, TOP + 0.0001, 0]}
@@ -781,19 +802,6 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
           />
         </group>
       )}
-      <Nameplate palette={palette} wood={wood} face={textures.get("nameplate")} position={[...DRESSING.nameplate]} />
-      {christmas && <DeskChristmas palette={palette} art={christmas} nameplate={[...DRESSING.nameplate]} plateWidth={NAMEPLATE.width} top={TOP} />}
-      <OutTray palette={palette} count={desk.tray} top={desk.tray > 0 ? textures.get("tray") : undefined} position={[...DRESSING.tray]} />
-      {!still && (
-        <>
-          <Scaled by={PROP_UNIT * 0.6} position={[...placed.pawn]}>
-            <Pawn palette={palette} position={[0, 0, 0]} />
-          </Scaled>
-          <Scaled by={PROP_UNIT * 0.6} position={[...placed.bishop]}>
-            <Bishop palette={palette} position={[0, 0, 0]} />
-          </Scaled>
-        </>
-      )}
       {desk.trail && (
         <group
           position={[...TRAIL_DRESSING.file]}
@@ -814,12 +822,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
       {still ? null : empty ? (
         <BlankSheet palette={palette} texture={textures.get("blank")} onPress={() => handlers.onFollow(BLANK)} />
       ) : (
-        <>
-          <Scaled by={PROP_UNIT * 0.95} position={[...placed.pencil]} rotation={desk.trail ? [0, 0.04, 0] : undefined}>
-            <Pencil palette={palette} position={[0, 0, 0]} />
-          </Scaled>
-          <Piles desk={desk} hold={hold} palette={palette} textures={textures} sharp={sharp} handlers={handlers} anchorsRef={pileAnchors} />
-        </>
+        <Piles desk={desk} hold={hold} palette={palette} textures={textures} sharp={sharp} handlers={handlers} anchorsRef={pileAnchors} />
       )}
       {/* Last, so its frame callback reads the piles' anchors after they are posed. */}
       <Anchors piles={pileAnchors} items={items} drawers={drawers} trail={Boolean(desk.trail)} onAnchors={handlers.onAnchors} />

@@ -123,6 +123,7 @@ function SceneCanvasImpl({
         },
       })
       .catch(fail);
+    if (root.current.ready.status === "rejected") return;
     root.current.render(
       <Bridge>
         <Boundary set={fail}>

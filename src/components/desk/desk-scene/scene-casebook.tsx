@@ -219,6 +219,8 @@ function usePageTextures(palette: Palette) {
     const root = pagesRef.current.find(Boolean)?.parentElement;
     const observer = new MutationObserver((records) => {
       for (const record of records) {
+        /** A wrapper's own style is where the page lies, not what it shows (and `paintPage` itself sets it). */
+        if (record.type === "attributes" && pagesRef.current.includes(record.target as HTMLElement)) continue;
         const index = pagesRef.current.findIndex((page) => page?.contains(record.target));
         if (index >= 0) dirty.current.add(index);
       }

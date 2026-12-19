@@ -307,9 +307,9 @@ function Cards({
 type Face = { palette: Palette; texture: CanvasTexture };
 
 /**
- * The faces of the cards on show, drawn at 512 x 384 one after another (each card appears as its face is ready) and
- * kept only while their board is up; a face of the old palette stays until its new one is drawn. A face that fails
- * to draw is thrown to the hero's error boundary.
+ * The faces of the cards on show, drawn at 512 x 384 (each card appears as its face is ready) and kept only while their
+ * board is up; a face of the old palette stays until its new one is drawn. A face that fails to draw is thrown to the
+ * hero's error boundary.
  */
 function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
   const invalidate = useThree((state) => state.invalidate);

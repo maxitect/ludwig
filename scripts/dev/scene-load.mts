@@ -31,13 +31,14 @@ const runs = Number(flag("--runs", "3"));
 const only = flag("--only", "").split(",").filter(Boolean);
 const film = !args.includes("--no-film");
 const local = ["localhost", "127.0.0.1"].includes(new URL(base).hostname);
-const out = path.join(process.cwd(), ".verification", "T284");
+const out = path.join(process.cwd(), ".verification", flag("--out", "T284"));
 process.loadEnvFile(".env.local");
 
 const GPU = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"];
 const THREE_MARKER = "THREE.";
 
-type Device = "desktop" | "phone";
+type Device = "desktop" | "phone" | "phone6x";
+const PHONE_CPU: Record<Device, number> = { desktop: 1, phone: 4, phone6x: 6 };
 type Case = { name: string; device: Device; path: string; from?: string; cache: "cold" | "warm" };
 
 const CASES: Case[] = (["desktop", "phone"] as const).flatMap((device) => [
@@ -117,6 +118,10 @@ async function account(browser: Browser) {
   if (local) {
     const { seedCasebook } = await import("../../e2e/helpers/casebook");
     await seedCasebook(email);
+    const { seedAttemptsFor } = await import("../../e2e/helpers/db");
+    const started = [1, 2, 3, 4].map((startedDaysAgo) => ({ startedDaysAgo }));
+    await seedAttemptsFor(email, "word-search", started);
+    await seedAttemptsFor(email, "odd-one-out", started);
   }
   await context.addCookies([consent(base)]);
   const state = await context.storageState();
@@ -129,8 +134,8 @@ async function open(browser: Browser, state: Awaited<ReturnType<typeof account>>
     storageState: state,
     serviceWorkers: "allow",
     viewport: device === "desktop" ? { width: 1280, height: 800 } : { width: 390, height: 844 },
-    isMobile: device === "phone",
-    hasTouch: device === "phone",
+    isMobile: device !== "desktop",
+    hasTouch: device !== "desktop",
     extraHTTPHeaders: bypassHeaders,
   });
   /** tsx keeps function names with an `__name` helper, which the page does not have. */
@@ -138,8 +143,8 @@ async function open(browser: Browser, state: Awaited<ReturnType<typeof account>>
   await context.addInitScript(probe);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
-  if (device === "phone") {
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  if (device !== "desktop") {
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: PHONE_CPU[device] });
     await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", {
       offline: false,
@@ -258,7 +263,7 @@ async function measure(page: Page, start: number, limit: number): Promise<Readin
 async function visit(browser: Browser, state: Awaited<ReturnType<typeof account>>, item: Case, record: boolean) {
   const { context, page, cdp } = await open(browser, state, item.device);
   noteThree(page);
-  const limit = item.device === "phone" ? 60_000 : 30_000;
+  const limit = item.device === "desktop" ? 30_000 : 60_000;
   try {
     if (item.cache === "warm") {
       await page.goto(url(item.path), { waitUntil: "domcontentloaded" });
@@ -326,6 +331,12 @@ async function writeFilm(item: Case, frames: Frame[], reading: Reading) {
     create: { width: columns * width, height: rows * height, channels: 3, background: { r: 128, g: 128, b: 128 } },
   }).composite(tiles.map((tile, at) => ({ ...tile, top: Math.floor(at / columns) * height })));
   await sheet.jpeg({ quality: 70 }).toFile(path.join(out, "film", label, `${item.name}.jpg`));
+}
+
+if (args.includes("--session")) {
+  const { runSession } = await import("./scene-session.mjs");
+  await runSession({ base, label, runs, only, out, trace: args.includes("--trace"), account, open, url, noteJs: noteThree, measure });
+  process.exit(0);
 }
 
 const browser = await chromium.launch({ args: GPU });

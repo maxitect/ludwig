@@ -4,45 +4,9 @@ import { type CanvasProps, createRoot, events as pointerEvents, extend, type Rec
 import { FiberProvider, traverseFiber, useActivityBridge, useContextBridge, useFiber } from "its-fine";
 import { Component, Fragment, type ReactNode, StrictMode, Suspense, useCallback, useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useMeasure from "react-use-measure";
-import {
-  AmbientLight,
-  BoxGeometry,
-  Color,
-  DirectionalLight,
-  EdgesGeometry,
-  Group,
-  LineBasicMaterial,
-  LineLoop,
-  LineSegments,
-  Mesh,
-  MeshBasicMaterial,
-  MeshToonMaterial,
-  PlaneGeometry,
-  PointLight,
-  ShadowMaterial,
-} from "three";
+import { CATALOGUE } from "./catalogue";
 
-/**
- * The three.js classes the scenes write as JSX, and no others. `<Canvas>` registers the whole `THREE` namespace, which keeps
- * all of three.js in the bundle; a root that registers only these lets the build drop what no scene uses (T291).
- */
-extend({
-  AmbientLight,
-  BoxGeometry,
-  Color,
-  DirectionalLight,
-  EdgesGeometry,
-  Group,
-  LineBasicMaterial,
-  LineLoop,
-  LineSegments,
-  Mesh,
-  MeshBasicMaterial,
-  MeshToonMaterial,
-  PlaneGeometry,
-  PointLight,
-  ShadowMaterial,
-});
+extend(CATALOGUE);
 
 export type SceneCanvasProps = Omit<CanvasProps, "ref" | "fallback" | "resize" | "eventSource" | "eventPrefix">;
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber";
+import { createPortal, useFrame, useThree } from "@react-three/fiber";
+import { SceneCanvas } from "@/components/three/scene-canvas";
 import { Fragment, type RefObject, useEffect, useMemo } from "react";
 import { BasicShadowMap, BoxGeometry, type PerspectiveCamera, Scene as ThreeScene } from "three";
 import { ContextGuard } from "@/components/desk/desk-scene/context-guard";
@@ -138,7 +139,7 @@ export default function LiveCanvas({
   const scene = getScene(sceneKey);
   if (!palette || !scene || !rooms[sceneKey]) return null;
   return (
-    <Canvas
+    <SceneCanvas
       flat
       frameloop="demand"
       dpr={[1, 2]}
@@ -160,6 +161,6 @@ export default function LiveCanvas({
         palette={palette}
         onFrame={onFrame}
       />
-    </Canvas>
+    </SceneCanvas>
   );
 }

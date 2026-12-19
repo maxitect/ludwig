@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import { SceneCanvas } from "@/components/three/scene-canvas";
 import { useRef, useState } from "react";
 import { BasicShadowMap, type PerspectiveCamera } from "three";
 import type { Palette } from "@/components/three/palette";
@@ -69,7 +70,7 @@ export default function BoardRoom() {
     <div>
       <div className="relative h-72 w-full">
         {palette && (
-          <Canvas
+          <SceneCanvas
             aria-hidden="true"
             frameloop="demand"
             dpr={[1, 2]}
@@ -79,7 +80,7 @@ export default function BoardRoom() {
           >
             <Walk walk={walk} />
             <Room palette={palette} />
-          </Canvas>
+          </SceneCanvas>
         )}
       </div>
       <label className="flex items-center gap-3 text-sm font-semibold">

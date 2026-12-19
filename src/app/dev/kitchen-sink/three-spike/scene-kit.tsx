@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, useThree } from "@react-three/fiber";
+import { useThree } from "@react-three/fiber";
+import { SceneCanvas } from "@/components/three/scene-canvas";
 import { useEffect, type ReactNode } from "react";
 import { BasicShadowMap, type Camera } from "three";
 import type { Palette } from "@/components/three/palette";
@@ -87,7 +88,7 @@ export function SpikeCanvas({
   onPointerMissed?: () => void;
 }) {
   return (
-    <Canvas
+    <SceneCanvas
       orthographic
       frameloop="demand"
       dpr={[1, 2]}
@@ -99,6 +100,6 @@ export function SpikeCanvas({
       {...rest}
     >
       <Rig frame={frame}>{children}</Rig>
-    </Canvas>
+    </SceneCanvas>
   );
 }

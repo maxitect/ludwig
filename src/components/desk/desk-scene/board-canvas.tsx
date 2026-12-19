@@ -564,13 +564,13 @@ function Scene({
     return still;
   }, []);
 
+  const warm = useWarmShaders(done);
   useEffect(() => {
-    if (!done) return;
+    if (!done || !warm) return;
     invalidate();
     const frame = requestAnimationFrame(() => requestAnimationFrame(onReady));
     return () => cancelAnimationFrame(frame);
-  }, [done, invalidate, onReady]);
-  useWarmShaders(done && ready);
+  }, [done, warm, invalidate, onReady]);
 
   if (!wood) return null;
   return (

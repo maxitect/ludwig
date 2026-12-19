@@ -707,13 +707,13 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
     [byPlace, textures, drawers.tried, drawers.rattle, drawers.open, onHover, onPress, palette, handlers, items],
   );
 
+  const warm = useWarmShaders(done);
   useEffect(() => {
-    if (!done) return;
+    if (!done || !warm) return;
     invalidate();
     const frame = requestAnimationFrame(() => requestAnimationFrame(onReady));
     return () => cancelAnimationFrame(frame);
-  }, [done, invalidate, onReady]);
-  useWarmShaders(done && ready);
+  }, [done, warm, invalidate, onReady]);
 
   if (!wood || !art || !textures) return null;
   const empty = desk.piles.length === 0;

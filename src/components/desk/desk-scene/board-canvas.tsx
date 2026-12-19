@@ -146,8 +146,8 @@ function Cards({
   trail: RefObject<Group | null>;
   /** The easel framed whole: away from it, at the chest, the cards take no presses. */
   still: boolean;
-  /** Where the cards and the file are on screen (`anchorsOf`), written each frame for `Anchors` to publish. */
-  anchorsRef: RefObject<string>;
+  /** Where the cards and the file are on screen (`anchorsOf`), written at rest for `Anchors` to publish; null while a card moves. */
+  anchorsRef: RefObject<string | null>;
   cards: number[];
   held: number | null;
   boardKey: string;
@@ -243,6 +243,7 @@ function Cards({
       if (u < 1) moving = true;
     }
     if (moving) {
+      anchorsRef.current = null;
       moved();
       state.invalidate();
     } else anchorsRef.current = anchorsOf(shown, held, groups.current, trail.current, camera);
@@ -532,7 +533,7 @@ function Scene({
   const file = useRef<Group>(null);
   const items = useRef(new Map<string, Group>());
   const hand = useRef<Group>(null);
-  const boardAnchors = useRef("");
+  const boardAnchors = useRef<string | null>("");
   const blank = useMemo(() => (group || still ? null : blankFace(palette, faces)), [group, still, palette, faces]);
   useEffect(() => () => blank?.dispose(), [blank]);
   const byCard = useMemo(() => {
@@ -562,7 +563,7 @@ function Scene({
   const lastCards = useRef<string | null>(null);
   /** Whether nothing the anchors read has moved since the last frame: the camera, the chest's finds, the hand, the cards. */
   const track = useCallback((stillness: Stillness) => {
-    const still = stillness.addAll(items.current).add(hand.current).still() && boardAnchors.current === lastCards.current;
+    const still = stillness.addAll(items.current).add(hand.current).still() && boardAnchors.current !== null && boardAnchors.current === lastCards.current;
     lastCards.current = boardAnchors.current;
     return still;
   }, []);

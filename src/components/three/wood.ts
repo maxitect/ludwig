@@ -3,6 +3,7 @@ import {
   type BufferGeometry,
   CanvasTexture,
   DataTexture,
+  ImageBitmapLoader,
   type Material,
   MeshBasicMaterial,
   MeshLambertMaterial,
@@ -11,8 +12,7 @@ import {
   RedFormat,
   RepeatWrapping,
   SRGBColorSpace,
-  type Texture,
-  TextureLoader,
+  Texture,
   Vector3,
 } from "three";
 import { WALNUT_URL } from "@/config/wood";
@@ -103,12 +103,18 @@ export function grainUV(
 
 const loaded = new Map<Species, Promise<Texture>>();
 
-/** Loads a species' colour map once, set to repeat and read as sRGB. */
+/**
+ * Loads a species' colour map once, set to repeat and read as sRGB. It is decoded off the main thread into an
+ * `ImageBitmap` (flipped as `Texture.flipY` would), so neither its upload nor the end grain's sampling of it decodes the
+ * JPEG on the main thread (T291: about 20 ms on a throttled phone).
+ */
 export function loadWood(species: Species) {
   let promise = loaded.get(species);
   if (!promise) {
-    promise = new TextureLoader().loadAsync(SPECIES[species].url).then(
-      (texture) => {
+    promise = new ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" }).loadAsync(SPECIES[species].url).then(
+      (bitmap) => {
+        const texture = new Texture(bitmap);
+        texture.needsUpdate = true;
         texture.colorSpace = SRGBColorSpace;
         texture.wrapS = RepeatWrapping;
         texture.wrapT = RepeatWrapping;
@@ -129,7 +135,7 @@ export function loadWood(species: Species) {
  * Generated, so it costs nothing over the wire.
  */
 export function endGrain(long: Texture) {
-  const image = long.image as HTMLImageElement;
+  const image = long.image as CanvasImageSource;
   const probe = document.createElement("canvas");
   probe.width = 1;
   probe.height = 1;

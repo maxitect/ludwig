@@ -11,7 +11,6 @@ import {
   CylinderGeometry,
   DataTexture,
   DoubleSide,
-  EdgesGeometry,
   LatheGeometry,
   Matrix3,
   NearestFilter,
@@ -21,6 +20,7 @@ import {
   Vector3,
 } from "three";
 import type { Palette } from "./palette";
+import { edgesOf } from "./shapes";
 import { toonGradient } from "./solid";
 import { useZoom, Zoom } from "./zoom";
 
@@ -100,46 +100,76 @@ function mitreSlit(facing: number, { height = 0.99, slope = 0.85, width = 0.022,
 }
 
 /**
- * Per source geometry: its non-indexed copy with normals, and each vertex's mitred move for a hull 1 unit thick, kept
- * while the source's positions are unchanged (a geometry reshaped in place bumps its position attribute's version).
+ * Per source geometry: its non-indexed positions and each vertex's mitred move for a hull 1 unit thick, kept while the
+ * source's positions are unchanged (a geometry reshaped in place bumps its position attribute's version). A geometry
+ * tagged with `userData.shape` (`roundedBox`) and never reshaped shares one entry with every copy of its shape.
  */
-const hullBases = new WeakMap<BufferGeometry, { version: number; base: BufferGeometry; unit: Float32Array }>();
+type HullBase = { version: number; position: Float32Array; unit: Float32Array };
+const hullBases = new WeakMap<BufferGeometry, HullBase>();
+const hullShapes = new Map<string, HullBase>();
 
-function hullBase(source: BufferGeometry) {
+const versionOf = (source: BufferGeometry) => {
   const from = source.getAttribute("position");
-  const version = from instanceof BufferAttribute ? from.version : from.data.version;
+  return from instanceof BufferAttribute ? from.version : from.data.version;
+};
+
+function hullBase(source: BufferGeometry): HullBase {
+  const version = versionOf(source);
   const known = hullBases.get(source);
   if (known?.version === version) return known;
-  known?.base.dispose();
+  const shape = version === 0 && typeof source.userData.shape === "string" ? (source.userData.shape as string) : null;
+  const shared = shape ? hullShapes.get(shape) : undefined;
+  if (shared) {
+    hullBases.set(source, shared);
+    return shared;
+  }
   const base = source.index ? source.toNonIndexed() : source.clone();
   base.computeVertexNormals();
-  const position = base.getAttribute("position");
-  const normal = base.getAttribute("normal");
-  const key = (i: number) =>
-    `${Math.round(position.getX(i) * 1e4)},${Math.round(position.getY(i) * 1e4)},${Math.round(position.getZ(i) * 1e4)}`;
-  const faces = new Map<string, Vector3[]>();
-  for (let i = 0; i < position.count; i++) {
-    const n = new Vector3().fromBufferAttribute(normal, i);
-    if (n.lengthSq() < 0.5) continue;
-    const seen = faces.get(key(i)) ?? [];
-    if (!seen.some((other) => other.dot(n) > 0.999)) seen.push(n);
-    faces.set(key(i), seen);
-  }
-  const moves = new Map<string, Vector3>();
-  for (const [corner, normals] of faces) {
-    const m = [0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01];
-    const sum = new Vector3();
-    for (const n of normals) {
-      const v = n.toArray();
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) m[r * 3 + c] += v[r] * v[c];
-      sum.add(n);
+  const position = Float32Array.from(base.getAttribute("position").array);
+  const normal = base.getAttribute("normal").array;
+  base.dispose();
+  const count = position.length / 3;
+  const corner = new Int32Array(count);
+  const corners = new Map<string, number>();
+  for (let i = 0; i < count; i++) {
+    const key = `${Math.round(position[i * 3] * 1e4)},${Math.round(position[i * 3 + 1] * 1e4)},${Math.round(position[i * 3 + 2] * 1e4)}`;
+    let at = corners.get(key);
+    if (at === undefined) {
+      at = corners.size;
+      corners.set(key, at);
     }
-    moves.set(corner, sum.applyMatrix3(new Matrix3().fromArray(m).invert()).clampLength(0, 2.5));
+    corner[i] = at;
   }
-  const unit = new Float32Array(position.count * 3);
-  for (let i = 0; i < position.count; i++) moves.get(key(i))?.toArray(unit, i * 3);
-  const made = { version, base, unit };
+  /** Each corner's distinct face normals (as T214 solved them: a normal within 0.999 of one already seen is the same face). */
+  const faces: number[][] = Array.from({ length: corners.size }, () => []);
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = [normal[i * 3], normal[i * 3 + 1], normal[i * 3 + 2]];
+    if (x * x + y * y + z * z < 0.5) continue;
+    const seen = faces[corner[i]];
+    let same = false;
+    for (let k = 0; k < seen.length && !same; k += 3) same = seen[k] * x + seen[k + 1] * y + seen[k + 2] * z > 0.999;
+    if (!same) seen.push(x, y, z);
+  }
+  const m = new Matrix3();
+  const sum = new Vector3();
+  const moves = new Float32Array(corners.size * 3);
+  faces.forEach((normals, at) => {
+    if (!normals.length) return;
+    const e = [0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01];
+    sum.set(0, 0, 0);
+    for (let k = 0; k < normals.length; k += 3) {
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) e[r * 3 + c] += normals[k + r] * normals[k + c];
+      sum.x += normals[k];
+      sum.y += normals[k + 1];
+      sum.z += normals[k + 2];
+    }
+    sum.applyMatrix3(m.fromArray(e).invert()).clampLength(0, 2.5).toArray(moves, at * 3);
+  });
+  const unit = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) unit.set(moves.subarray(corner[i] * 3, corner[i] * 3 + 3), i * 3);
+  const made = { version, position, unit };
   hullBases.set(source, made);
+  if (shape) hullShapes.set(shape, made);
   return made;
 }
 
@@ -149,20 +179,26 @@ function hullBase(source: BufferGeometry) {
  * `thickness` (a mitre), so a box keeps closed corners and a lathe keeps a smooth rim. Sharp points are clamped.
  * `floor` is the local height the solid stands on: the hull stops just above it, or the desk would hide the line
  * along the foot. The mitre is linear in `thickness`, so each source's moves are found once and a new zoom only
- * rescales them (T247: the easel's camera moves change the zoom, and rebuilding every hull cost whole frames).
+ * rescales them (T247: the easel's camera moves change the zoom, and rebuilding every hull cost whole frames). The
+ * hull has positions only: it is drawn unlit in one colour. Given `into` (a hull of the same source), it is rewritten in
+ * place, for a hull that follows a solid reshaped every frame.
  */
-export function hullGeometry(source: BufferGeometry, thickness: number, floor?: number) {
-  const { base, unit } = hullBase(source);
-  const geometry = base.clone();
-  const from = base.getAttribute("position");
-  const next = new Float32Array(from.count * 3);
-  for (let i = 0; i < from.count; i++) {
-    const at = i * 3;
-    next[at] = from.getX(i) + unit[at] * thickness;
-    next[at + 1] = from.getY(i) + unit[at + 1] * thickness;
-    next[at + 2] = from.getZ(i) + unit[at + 2] * thickness;
-    if (floor !== undefined) next[at + 1] = Math.max(next[at + 1], floor + 0.002);
+export function hullGeometry(source: BufferGeometry, thickness: number, floor?: number, into?: BufferGeometry) {
+  const { position, unit } = hullBase(source);
+  const reused = into?.getAttribute("position");
+  const next = reused instanceof BufferAttribute && reused.array.length === position.length ? (reused.array as Float32Array) : new Float32Array(position.length);
+  const lowest = floor === undefined ? -Infinity : floor + 0.002;
+  for (let at = 0; at < position.length; at += 3) {
+    next[at] = position[at] + unit[at] * thickness;
+    next[at + 1] = Math.max(position[at + 1] + unit[at + 1] * thickness, lowest);
+    next[at + 2] = position[at + 2] + unit[at + 2] * thickness;
   }
+  if (into && reused instanceof BufferAttribute && reused.array === next) {
+    reused.needsUpdate = true;
+    into.computeBoundingSphere();
+    return into;
+  }
+  const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(next, 3));
   return geometry;
 }
@@ -213,7 +249,7 @@ export function Inked({ geometry, colour, line, outline = "both", receive = true
     () => (outline === "edges" ? null : hullGeometry(geometry, thickness, floor)),
     [geometry, outline, thickness, floor],
   );
-  const edges = useMemo(() => (outline === "hull" ? null : new EdgesGeometry(geometry, 30)), [geometry, outline]);
+  const edges = useMemo(() => (outline === "hull" ? null : edgesOf(geometry, 30)), [geometry, outline]);
   useEffect(() => () => hull?.dispose(), [hull]);
   useEffect(() => () => edges?.dispose(), [edges]);
   return (

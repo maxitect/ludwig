@@ -31,12 +31,13 @@ async function expectShelves(page: Page) {
 test.describe("the device's verdict sets the default view", () => {
   test.skip(!databaseAvailable, "seeds solves");
 
-  test("a weak device with no saved choice gets the plain view, and the scene's chunk is never fetched", async ({ page }) => {
+  test("a weak device with no saved choice gets the plain view, and the scene's chunk is never fetched", async ({ page, baseURL }) => {
     const email = uniqueEmail("tier-weak");
-    await signUp(page, email);
-    await seedCasebook(email);
-    await setTier(page, "weak");
+    await page.context().addCookies([{ name: "device-tier", value: "weak", url: baseURL }]);
     const three = threeRequests(page);
+    await signUp(page, email);
+    await expect(html(page)).toHaveAttribute("data-flat-desk", "");
+    await seedCasebook(email);
     await page.goto("/");
     await expect(html(page)).toHaveAttribute("data-flat-desk", "");
     await expectShelves(page);
@@ -51,6 +52,7 @@ test.describe("the device's verdict sets the default view", () => {
 
   test("a first visit with no verdict yet is swapped to plain before the chunk is fetched", async ({ page }) => {
     await signUp(page, uniqueEmail("tier-first"));
+    await page.waitForLoadState("networkidle");
     const three = threeRequests(page);
     await page.goto("/?device-tier=weak");
     await expect(html(page)).toHaveAttribute("data-flat-desk", "");

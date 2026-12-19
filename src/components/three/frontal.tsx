@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
+import { SceneCanvas } from "@/components/three/scene-canvas";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BasicShadowMap, type PerspectiveCamera, Vector3 } from "three";
 import { Zoom } from "./zoom";
@@ -156,7 +157,7 @@ export function FrontalCanvas({
   onPointerMissed?: () => void;
 }) {
   return (
-    <Canvas
+    <SceneCanvas
       flat
       frameloop="demand"
       dpr={[1, 2]}
@@ -171,6 +172,6 @@ export function FrontalCanvas({
       <FrontalRig shot={shot} duration={duration}>
         {children}
       </FrontalRig>
-    </Canvas>
+    </SceneCanvas>
   );
 }

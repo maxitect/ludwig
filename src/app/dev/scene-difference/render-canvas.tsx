@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import { SceneCanvas } from "@/components/three/scene-canvas";
 import { useRef } from "react";
 import { BasicShadowMap, type PerspectiveCamera } from "three";
 import { usePalette } from "@/components/three/use-palette";
@@ -36,7 +37,7 @@ export default function RenderCanvas({ scene: key, viewpoint: viewpointKey, alte
   const height = Math.round(RENDER_WIDTH / scene.aspect);
   return (
     <div style={{ width, height }}>
-      <Canvas
+      <SceneCanvas
         flat
         dpr={1}
         shadows={{ type: BasicShadowMap }}
@@ -45,7 +46,7 @@ export default function RenderCanvas({ scene: key, viewpoint: viewpointKey, alte
       >
         <Shot scene={scene} viewpoint={viewpoint} />
         <Room altered={altered} palette={palette} />
-      </Canvas>
+      </SceneCanvas>
     </div>
   );
 }

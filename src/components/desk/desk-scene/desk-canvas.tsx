@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { SceneCanvas } from "@/components/three/scene-canvas";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BasicShadowMap,
@@ -859,7 +860,7 @@ export default function DeskCanvas({
   if (!palette) return null;
   const shot = drawers.view === "desk" ? SHOT : drawers.open && drawers.open !== "under-pad" ? OPEN_SHOT : DRAWERS_SHOT;
   return (
-    <Canvas
+    <SceneCanvas
       flat
       frameloop="demand"
       dpr={[1, 2]}
@@ -877,6 +878,6 @@ export default function DeskCanvas({
       <FrontalRig shot={shot} duration={LOOK_MS}>
         <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
       </FrontalRig>
-    </Canvas>
+    </SceneCanvas>
   );
 }

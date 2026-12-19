@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { type CanvasTexture, type Group, type Material, type PerspectiveCamera, Quaternion, Vector3 } from "three";
-import { Kit } from "@/components/three/desk-model";
+import { Kit, LIVE } from "@/components/three/desk-model";
 import { EASEL, EASEL_SHOT } from "@/components/three/easel";
 import type { Shot } from "@/components/three/frontal";
 import type { Palette } from "@/components/three/palette";
@@ -219,6 +219,7 @@ function SlidingPad({ palette, page, open, onPress }: { palette: Palette; page?:
     <group
       ref={group}
       position={[...PAD_AT]}
+      userData={LIVE}
       onClick={(event) => {
         event.stopPropagation();
         if (event.delta <= 6) onPress();
@@ -298,6 +299,7 @@ function Held({ handRef, held, items, textures, palette, onOpen }: { handRef: Re
     <group
       ref={handRef}
       visible={false}
+      userData={LIVE}
       onClick={(event) => {
         if (!held) return;
         event.stopPropagation();
@@ -432,7 +434,7 @@ export function EaselChest({
         {noteSheet && (
           <group
             ref={register(items, findKey(noteSheet.id))}
-            userData={{ width: NOTE.width, depth: NOTE.depth, place: "under-pad" }}
+            userData={{ width: NOTE.width, depth: NOTE.depth, place: "under-pad", live: true }}
             position={[...NOTE_AT]}
             rotation={[0, 0.09, 0]}
             onClick={(event) => {

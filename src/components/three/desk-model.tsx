@@ -18,7 +18,8 @@ import {
   ShapeGeometry,
   Vector3,
 } from "three";
-import { roundedBox } from "./shapes";
+import { Merged } from "./merged";
+import { copyOf, edgesOf, roundedBox } from "./shapes";
 import type { Palette } from "./palette";
 import { Inked, OUTLINE_PX, turnedRamp, useHull } from "./props";
 import { KEY_LIGHT } from "./room";
@@ -112,10 +113,13 @@ const rounded = (w: number, h: number, d: number, r = 0.003) => roundedBox(w, h,
 
 /** Hairline creases for a rounded box: the box's own edges, pulled in to sit just proud of the rounded corner. */
 const creaseBox = (w: number, h: number, d: number, r = 0.003) =>
-  new EdgesGeometry(new BoxGeometry(w - r, h - r, d - r));
+  copyOf(`crease:${w},${h},${d},${r}`, () => new EdgesGeometry(new BoxGeometry(w - r, h - r, d - r)));
 
-/** A square post tapering from `top` to `foot` over `length`, hanging down from y = 0. */
-export function taperedPost(top: number, foot: number, length: number, r: number, rounded = true) {
+/** A square post tapering from `top` to `foot` over `length`, hanging down from y = 0, built once per size. */
+export const taperedPost = (top: number, foot: number, length: number, r: number, rounded = true) =>
+  copyOf(`post:${top},${foot},${length},${r},${rounded}`, () => buildPost(top, foot, length, r, rounded));
+
+function buildPost(top: number, foot: number, length: number, r: number, rounded: boolean) {
   const geometry = rounded ? roundedBox(top, length, top, 2, r) : new BoxGeometry(top - r, length, top - r);
   geometry.translate(0, -length / 2, 0);
   const position = geometry.getAttribute("position");
@@ -130,6 +134,8 @@ export function taperedPost(top: number, foot: number, length: number, r: number
 
 type PartProps = {
   geometry: BufferGeometry;
+  /** The shape the hull is grown from when `geometry` is a re-mapped copy of it (`grainUV`): copies of one shape share it. */
+  outline?: BufferGeometry;
   crease?: BufferGeometry;
   hull?: boolean;
   floor?: number;
@@ -139,9 +145,9 @@ type PartProps = {
 };
 
 /** One wooden part: grain-mapped, with an optional 2 px ink hull and hairline creases. */
-export function Part({ geometry, crease, hull = true, floor, receive = true, position, rotation }: PartProps) {
+export function Part({ geometry, outline = geometry, crease, hull = true, floor, receive = true, position, rotation }: PartProps) {
   const { wood, palette } = useKit();
-  const shell = useHull(hull ? geometry : null, OUTLINE_PX / useZoom(), floor);
+  const shell = useHull(hull ? outline : null, OUTLINE_PX / useZoom(), floor);
   return (
     <group position={position as [number, number, number]} rotation={rotation as [number, number, number]}>
       <mesh geometry={geometry} material={wood} castShadow receiveShadow={receive} />
@@ -182,14 +188,16 @@ export function Board({
   const [w, h, d] = size;
   const [x, y, z] = at;
   const [su, sv] = shift ?? [0, 0];
+  const shape = useMemo(() => rounded(w, h, d, r), [w, h, d, r]);
   const geometry = useMemo(
-    () => grainUV(rounded(w, h, d, r), AXIS[grain], { origin: [x, y, z], shift: [su, sv] }),
-    [w, h, d, r, grain, x, y, z, su, sv],
+    () => grainUV(shape, AXIS[grain], { origin: [x, y, z], shift: [su, sv] }),
+    [shape, grain, x, y, z, su, sv],
   );
   const lines = useMemo(() => (crease ? creaseBox(w, h, d, r) : undefined), [crease, w, h, d, r]);
+  useDispose(shape);
   useDispose(geometry);
   useDispose(lines);
-  return <Part geometry={geometry} crease={lines} hull={hull} receive={receive} position={at} />;
+  return <Part geometry={geometry} outline={shape} crease={lines} hull={hull} receive={receive} position={at} />;
 }
 
 const stadium = (path: Path, width: number, height: number, cy: number) => {
@@ -260,6 +268,10 @@ export function keyholeGeometry() {
   return new ExtrudeGeometry(shape, { depth: 0.0003, bevelEnabled: false, curveSegments: 16 });
 }
 
+
+/** Marks a group that moves, so `Merged` leaves it as it is. */
+export const LIVE = { live: true };
+
 export const RATTLE = { seconds: 0.4, travel: 0.006, shakes: 3 } as const;
 
 /** A drawer: front, pull, escutcheon (`keyhole` gives its side), and a box behind with sides, back and bottom. */
@@ -311,7 +323,7 @@ function Drawer({
   });
   const side = (x: number) => [x, boxY, -D.front - D.length / 2] as const;
   return (
-    <group ref={group} position={at as [number, number, number]}>
+    <group ref={group} position={at as [number, number, number]} userData={LIVE}>
       <group
         onClick={dressing?.onPress}
         onPointerOver={
@@ -326,10 +338,12 @@ function Drawer({
         <Part geometry={front} />
         <Part geometry={pullFloor} hull={false} />
       </group>
-      <Board size={[D.side, boxH, D.length]} at={side(-w / 2 + 0.012 + D.side / 2)} grain="z" crease={false} />
-      <Board size={[D.side, boxH, D.length]} at={side(w / 2 - 0.012 - D.side / 2)} grain="z" crease={false} />
-      <Board size={[w - 0.024 - 2 * D.side, boxH, D.side]} at={[0, boxY, -D.front - D.length + D.side / 2]} grain="x" crease={false} />
-      <Board size={[w - 0.024, 0.006, D.length]} at={[0, boxY - boxH / 2 + 0.003, -D.front - D.length / 2]} grain="x" crease={false} hull={false} />
+      <Merged>
+        <Board size={[D.side, boxH, D.length]} at={side(-w / 2 + 0.012 + D.side / 2)} grain="z" crease={false} />
+        <Board size={[D.side, boxH, D.length]} at={side(w / 2 - 0.012 - D.side / 2)} grain="z" crease={false} />
+        <Board size={[w - 0.024 - 2 * D.side, boxH, D.side]} at={[0, boxY, -D.front - D.length + D.side / 2]} grain="x" crease={false} />
+        <Board size={[w - 0.024, 0.006, D.length]} at={[0, boxY - boxH / 2 + 0.003, -D.front - D.length / 2]} grain="x" crease={false} hull={false} />
+      </Merged>
       {keyhole && (
         <group position={[keyhole * DESK.escutcheon.from, h / 2 - 0.024, 0.0006]}>
           <Inked geometry={plate} colour={palette.sheetShade} line={palette.line} receive={false} cast={false} />
@@ -516,21 +530,27 @@ function LegPair({ side }: { side: 1 | -1 }) {
   const x = side * PLANES.pedestalX;
   const y = PLANES.pedestalBottom;
   const length = y / (Math.cos(L.rake) * Math.cos(L.splay));
-  const crease = useMemo(() => new EdgesGeometry(taperedPost(L.top - 0.002, L.foot - 0.002, length, 0, false)), [L.top, L.foot, length]);
-  const legs = useMemo(() => {
-    const post = taperedPost(L.top, L.foot, length, 0.004);
-    const made = ([1, -1] as const).map((end) => {
-      const at = [x, y, end === 1 ? PLANES.front - L.inset : PLANES.back + L.inset] as const;
-      return {
-        end,
-        at,
-        rotation: [-end * L.rake, 0, side * L.splay] as const,
-        geometry: grainUV(post, AXIS.y, { origin: at, shift: [0.2 * side, 0.4] }),
-      };
-    });
+  const crease = useMemo(() => {
+    const post = taperedPost(L.top - 0.002, L.foot - 0.002, length, 0, false);
+    const edges = edgesOf(post, 1);
     post.dispose();
-    return made;
-  }, [L.top, L.foot, L.inset, L.rake, L.splay, length, x, y, side]);
+    return edges;
+  }, [L.top, L.foot, length]);
+  const post = useMemo(() => taperedPost(L.top, L.foot, length, 0.004), [L.top, L.foot, length]);
+  const legs = useMemo(
+    () =>
+      ([1, -1] as const).map((end) => {
+        const at = [x, y, end === 1 ? PLANES.front - L.inset : PLANES.back + L.inset] as const;
+        return {
+          end,
+          at,
+          rotation: [-end * L.rake, 0, side * L.splay] as const,
+          geometry: grainUV(post, AXIS.y, { origin: at, shift: [0.2 * side, 0.4] }),
+        };
+      }),
+    [post, L.inset, L.rake, L.splay, x, y, side],
+  );
+  useDispose(post);
   useEffect(() => () => legs.forEach(({ geometry }) => geometry.dispose()), [legs]);
   useDispose(crease);
   const S = DESK.stretcher;
@@ -540,7 +560,7 @@ function LegPair({ side }: { side: 1 | -1 }) {
   return (
     <group>
       {legs.map(({ end, at, rotation, geometry }) => (
-        <Part key={end} geometry={geometry} crease={crease} floor={-length} receive={false} position={at} rotation={rotation} />
+        <Part key={end} geometry={geometry} outline={post} crease={crease} floor={-length} receive={false} position={at} rotation={rotation} />
       ))}
       <Board
         size={[S.width, S.depth, spread]}

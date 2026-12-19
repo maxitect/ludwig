@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { type CanvasTexture, Euler, LatheGeometry, type Material, Matrix4, Quaternion, Vector2, Vector3 } from "three";
 import { roundedBox } from "./shapes";
 import { Board, Kit, Part, taperedPost } from "./desk-model";
@@ -107,17 +107,17 @@ export function Pin({ palette }: { palette: Palette }) {
 /** A straight post from `from` to `to`, tapering. */
 function Post({ from, to, top, foot, shift }: { from: Vector3; to: Vector3; top: number; foot: number; shift: number }) {
   const length = from.distanceTo(to);
-  const geometry = useMemo(
-    () => grainUV(taperedPost(top, foot, length, 0.003), AXIS.y, { shift: [shift, 0.3] }),
-    [top, foot, length, shift],
-  );
+  const post = useMemo(() => taperedPost(top, foot, length, 0.003), [top, foot, length]);
+  const geometry = useMemo(() => grainUV(post, AXIS.y, { shift: [shift, 0.3] }), [post, shift]);
+  useEffect(() => () => post.dispose(), [post]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   const quaternion = useMemo(
     () => new Quaternion().setFromUnitVectors(new Vector3(0, -1, 0), to.clone().sub(from).normalize()),
     [from, to],
   );
   return (
     <group position={from} quaternion={quaternion}>
-      <Part geometry={geometry} floor={-length} receive={false} />
+      <Part geometry={geometry} outline={post} floor={-length} receive={false} />
     </group>
   );
 }

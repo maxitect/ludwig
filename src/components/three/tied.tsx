@@ -5,6 +5,7 @@ import { BackSide, type BufferGeometry, CatmullRomCurve3, CylinderGeometry, Sphe
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Palette } from "./palette";
 import { turnedRamp } from "./props";
+import { copyOf } from "./shapes";
 import { useZoom } from "./zoom";
 
 type At = [number, number, number];
@@ -93,6 +94,12 @@ function tieGeometry({ w, h, d, x, z, bow, once }: { w: number; h: number; d: nu
   return merged;
 }
 
+type Tie = Parameters<typeof tieGeometry>[0];
+
+/** `tieGeometry`, built once per shape, radius and lift: the Desk ties several parcels alike. */
+const tieOf = (shape: Tie, r: number, lift: number) =>
+  copyOf(`tie:${shape.w},${shape.h},${shape.d},${shape.x},${shape.z},${shape.bow},${shape.once},${r},${lift}`, () => tieGeometry(shape, r, lift));
+
 /**
  * Red cord tied round a box `w x h x d` standing on y = 0, across the top and down the sides, with a bow at (`x`, `z`)
  * on the top. `once` ties it one way only, front to back, as a document wallet is tied. One merged mesh, one draw call.
@@ -125,11 +132,11 @@ export function Tied({
   const zoom = useZoom();
   const shape = useMemo(() => ({ w, h, d, x, z, bow, once }), [w, h, d, x, z, bow, once]);
   const lift = radius;
-  const geometry = useMemo(() => tieGeometry(shape, radius, lift), [shape, radius, lift]);
+  const geometry = useMemo(() => tieOf(shape, radius, lift), [shape, radius, lift]);
   /** Positions only, as every hull is: it is drawn unlit, and normals would compile it a program of its own. */
   const outline = useMemo(() => {
     if (!edge) return null;
-    const grown = tieGeometry(shape, radius + edge / zoom, lift);
+    const grown = tieOf(shape, radius + edge / zoom, lift);
     grown.deleteAttribute("normal");
     grown.deleteAttribute("uv");
     return grown;

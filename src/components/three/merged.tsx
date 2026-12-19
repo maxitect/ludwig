@@ -40,8 +40,9 @@ export function Merged({ children }: { children: ReactNode }) {
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   useZoom();
+  const settle = useRef<() => void>(() => {});
   useLayoutEffect(() => {
-    if (armed.current && source.current && target.current) merge(source.current, target.current, built.current);
+    if (armed.current && source.current && target.current && merge(source.current, target.current, built.current, true)) settle.current();
   });
   useEffect(() => {
     const kept = built.current;
@@ -57,6 +58,16 @@ export function Merged({ children }: { children: ReactNode }) {
         release(source.current);
       }
       invalidate();
+    };
+    /** A change to the parts (a new zoom) shows them as they are at once and bakes their look again when idle. */
+    settle.current = () => {
+      if (idle) cancelIdleCallback(pending);
+      else window.clearTimeout(pending);
+      later(() => {
+        if (!armed.current || !source.current || !target.current) return;
+        merge(source.current, target.current, kept);
+        invalidate();
+      });
     };
     later(arm);
     return () => {
@@ -84,7 +95,7 @@ export function Merged({ children }: { children: ReactNode }) {
 
 type Piece = { object: Mesh | LineSegments; geometry: BufferGeometry; material: Material; start: number; count: number };
 type Built = { signature: Signature; object: Mesh | LineSegments };
-/** What a merged look was baked from: each piece's geometry, its attributes' versions, its group and its matrix. */
+/** What a merged look was baked from: each piece's geometry, its attributes' versions, its group and its matrix in the merge's space. */
 type Signature = { geometry: BufferGeometry; version: number; start: number; matrix: Float64Array }[];
 
 const live = (object: Object3D) => object.userData.live === true;
@@ -288,12 +299,18 @@ function versionOf(geometry: BufferGeometry) {
   return sum;
 }
 
+const placed = new Matrix4();
+const rootInverse = new Matrix4();
+
+/** A piece's matrix in the merge's own space, so a merge that moves as a whole (a drawer's box) is not baked again. */
+const within = (object: Object3D) => placed.multiplyMatrices(rootInverse, object.matrixWorld).elements;
+
 function same(signature: Signature, pieces: Piece[]) {
   if (signature.length !== pieces.length) return false;
   return pieces.every(({ object, geometry, start }, i) => {
     const was = signature[i];
     if (was.geometry !== geometry || was.start !== start || was.version !== versionOf(geometry)) return false;
-    const e = object.matrixWorld.elements;
+    const e = within(object);
     for (let k = 0; k < 16; k++) if (e[k] !== was.matrix[k]) return false;
     return true;
   });
@@ -334,9 +351,14 @@ function release(source: Group) {
   }
 }
 
-function merge(source: Group, target: Group, built: Map<string, Built>) {
+/**
+ * Merges the parts under `source` into `target`. With `defer`, a look whose parts changed is not baked: its merged
+ * copy is hidden and its parts drawn as they are, and the call returns true so the caller bakes it when idle.
+ */
+function merge(source: Group, target: Group, built: Map<string, Built>, defer = false) {
   for (const object of source.userData.hidden ?? []) (object as Object3D).visible = true;
   source.updateWorldMatrix(true, true);
+  rootInverse.copy(source.matrixWorld).invert();
   let scene: Object3D = source;
   while (scene.parent) scene = scene.parent;
   const pieces: Piece[] = [];
@@ -358,20 +380,32 @@ function merge(source: Group, target: Group, built: Map<string, Built>) {
     if (list) list.push(piece);
     else looks.set(key, [piece]);
   }
+  const waiting = new Set<Object3D>();
   for (const [key, list] of looks) {
     list.sort((a, b) => idOf(a.material) - idOf(b.material));
     const known = built.get(key);
-    if (known && same(known.signature, list)) {
+    if (defer && !(known && same(known.signature, list))) for (const { object } of list) waiting.add(object);
+  }
+  for (const [key, list] of looks) {
+    const known = built.get(key);
+    if (known && same(known.signature, list) && !list.some(({ object }) => waiting.has(object))) {
       known.object.material = list[0].material;
+      known.object.visible = true;
       continue;
     }
-    const signature = list.map(({ object, geometry, start }) => ({ geometry, version: versionOf(geometry), start, matrix: Float64Array.from(object.matrixWorld.elements) }));
+    if (waiting.size > 0 && list.some(({ object }) => waiting.has(object))) {
+      for (const { object } of list) waiting.add(object);
+      if (known) known.object.visible = false;
+      continue;
+    }
+    const signature = list.map(({ object, geometry, start }) => ({ geometry, version: versionOf(geometry), start, matrix: Float64Array.from(within(object)) }));
     const lines = list[0].object instanceof LineSegments;
     const geometry = bake(list, source, lines);
     if (known) {
       known.object.geometry.dispose();
       known.object.geometry = geometry;
       known.object.material = list[0].material;
+      known.object.visible = true;
       known.signature = signature;
       continue;
     }
@@ -394,6 +428,8 @@ function merge(source: Group, target: Group, built: Map<string, Built>) {
     object.geometry.dispose();
     built.delete(key);
   }
-  for (const object of hidden) object.visible = false;
-  source.userData.hidden = hidden;
+  const merged = hidden.filter((object) => !waiting.has(object));
+  for (const object of merged) object.visible = false;
+  source.userData.hidden = merged;
+  return waiting.size > 0;
 }

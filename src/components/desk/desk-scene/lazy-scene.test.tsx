@@ -4,9 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useLazyScene } from "./lazy-scene";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  document.cookie = "device-tier=; path=/; max-age=0";
+});
 
 it("fetches the chunk once while the caller re-renders, with no images given", async () => {
+  document.cookie = "device-tier=capable; path=/";
   vi.stubGlobal(
     "ResizeObserver",
     class {

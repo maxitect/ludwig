@@ -27,6 +27,12 @@ const MOTION = [
   { value: "on", label: "On" },
 ] as const;
 
+const VIEWS = [
+  { value: "auto", label: "Automatic" },
+  { value: "off", label: "Off" },
+  { value: "on", label: "On" },
+] as const;
+
 const initialState: SettingsFormState = { fieldErrors: {}, saved: false };
 
 type Option<T extends string> = { value: T; label: string };
@@ -170,10 +176,10 @@ export function SettingsForm({ initial }: SettingsFormProps) {
       <Choice
         name="flatDesk"
         label="Plain pages instead of the 3D Desk and Casebook"
-        hint="Motion everywhere else stays as it is."
-        options={MOTION}
-        value={flatDesk ? "on" : "off"}
-        onChange={(next) => setFlatDesk(next === "on")}
+        hint="Automatic gives plain pages on a device that may draw the 3D view slowly. Motion everywhere else stays as it is."
+        options={VIEWS}
+        value={flatDesk === null ? "auto" : flatDesk ? "on" : "off"}
+        onChange={(next) => setFlatDesk(next === "auto" ? null : next === "on")}
       />
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-display text-xs font-semibold tracking-[0.08em] uppercase">

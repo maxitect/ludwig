@@ -2,6 +2,8 @@
 
 import { Component, useCallback, useEffect, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { preload } from "react-dom";
+import { deviceTier } from "@/utils/device-tier";
+import { flatDeskChoice } from "@/utils/flat-desk";
 
 /** Catches a scene that throws (a texture or sheet art that did not load) so the hero can bring the shelves back. */
 export class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -35,8 +37,9 @@ export const SCENE_LIMIT_MS = 8_000;
 const NO_IMAGES: readonly string[] = [];
 
 /**
- * Fetches a scene's chunk as soon as `hero` is displayed (CSS decides that), from hydration, and only if WebGL 2 works
- * and `skip` is false, with the images the scene draws (`images`) beside it. A chunk that fails, or no WebGL 2, marks
+ * Fetches a scene's chunk as soon as `hero` is displayed (CSS decides that), from hydration, and only if WebGL 2 works,
+ * `skip` is false and the device is not weak (T290: a player who never chose a view, on a device that would draw the scene
+ * badly, is moved to the plain view first, which sets `skip`; the verdict is measured once and kept in a cookie), with the images the scene draws (`images`) beside it. A chunk that fails, or no WebGL 2, marks
  * the scene failed with the reason. With `ready` given, a scene that has not drawn its first frame `SCENE_LIMIT_MS`
  * after the hero is displayed (counted while the page is shown: a background tab draws nothing) is marked failed too
  * (`timeout`).
@@ -58,6 +61,7 @@ export function useLazyScene<P>(
     const check = () => {
       if (started || node.getClientRects().length === 0) return;
       started = true;
+      if (flatDeskChoice() === null && deviceTier() === "weak") return;
       if (!webgl2()) {
         setFailed("webgl2");
         return;

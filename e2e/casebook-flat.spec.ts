@@ -123,7 +123,7 @@ test.describe("the plain view of the Desk and the Casebook", () => {
 
     await chooseInSettings(page, false);
     expect(await flatDeskFor(email)).toBe(false);
-    expect((await page.context().cookies()).find(({ name }) => name === "flat-desk")).toBeUndefined();
+    expect((await page.context().cookies()).find(({ name }) => name === "flat-desk")?.value).toBe("0");
   });
 
   test("the 3D view switch brings the book's layout back in place and saves it, and is gone where no scene could show", async ({ page, browser }) => {

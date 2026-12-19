@@ -58,7 +58,7 @@ export async function getUserSettings(userId: string) {
       theme: "system" as const,
       chessNotation: "algebraic" as const,
       reduceMotion: false,
-      flatDesk: false,
+      flatDesk: null,
       notifyDigest: false,
       notifyStreak: false,
     }
@@ -96,7 +96,7 @@ export async function setUserChessNotation(
     });
 }
 
-export async function setUserFlatDesk(userId: string, flatDesk: boolean) {
+export async function setUserFlatDesk(userId: string, flatDesk: boolean | null) {
   await db
     .insert(userSettings)
     .values({ userId, flatDesk })

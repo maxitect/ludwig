@@ -24,7 +24,7 @@ export async function saveSettings(
     theme: formData.get("theme"),
     chessNotation: formData.get("chessNotation"),
     reduceMotion: formData.get("reduceMotion") === "on",
-    flatDesk: formData.get("flatDesk") === "on",
+    flatDesk: { on: true, off: false }[String(formData.get("flatDesk"))] ?? null,
     notifyDigest: formData.get("notifyDigest") === "on",
     notifyStreak: formData.get("notifyStreak") === "on",
   });

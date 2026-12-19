@@ -6,7 +6,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DeskSeason } from "@/config/season";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { ViewSwitch } from "@/components/desk/view-switch";
 import { cn } from "@/utils/cn";
 import { useDeskShape } from "@/utils/use-desk-shape";
 import { useFlatDesk } from "@/utils/use-flat-desk";
@@ -486,15 +485,10 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
             {caption}
           </p>
         )}
-        {live && !chest && !found && (
-          <div className="absolute top-3 right-[max(1rem,env(safe-area-inset-right))] flex flex-col items-end gap-2">
-            <ViewSwitch to="flat" />
-            {!held && pages > 1 && (
-              <p className="paper-sheet px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase">
-                Board {board.page + 1} of {pages}
-              </p>
-            )}
-          </div>
+        {live && !chest && !found && !held && pages > 1 && (
+          <p className="paper-sheet absolute top-[4.75rem] right-[max(1rem,calc(50%-30rem))] px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase max-sm:right-4 sm:right-[max(2rem,calc(50%-30rem))]">
+            Board {board.page + 1} of {pages}
+          </p>
         )}
         {arrows && (
           <>

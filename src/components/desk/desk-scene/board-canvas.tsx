@@ -6,6 +6,7 @@ import { SceneCanvas } from "@/components/three/scene-canvas";
 import { memo, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BasicShadowMap, type CanvasTexture, type Group, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { BOARD_TURN, CARD_Z, cardSlot, EASEL, EASEL_SHOT, Easel, onBoard, Pin } from "@/components/three/easel";
+import { Merged } from "@/components/three/merged";
 import { Stillness } from "@/components/three/stillness";
 import { useWarmShaders } from "@/components/three/warm";
 import { fovOf, FrontalRig } from "@/components/three/frontal";
@@ -601,20 +602,22 @@ function Scene({
   return (
     <ShadowGate held={!warm}>
       <KeyLight />
-      <StillRoom palette={palette} wall={-0.75} />
-      <StillEasel palette={palette} wood={wood} plate={plate ?? undefined} />
-      {christmas && <StillChristmas palette={palette} art={christmas} />}
-      <StillChest
-        palette={palette}
-        wood={wood}
-        drawers={desk.drawers}
-        state={drawers}
-        held={found}
-        textures={chest ?? NO_ART}
-        items={items}
-        handRef={hand}
-        handlers={chestHandlers}
-      />
+      <Merged>
+        <StillRoom palette={palette} wall={-0.75} />
+        <StillEasel palette={palette} wood={wood} plate={plate ?? undefined} />
+        {christmas && <StillChristmas palette={palette} art={christmas} />}
+        <StillChest
+          palette={palette}
+          wood={wood}
+          drawers={desk.drawers}
+          state={drawers}
+          held={found}
+          textures={chest ?? NO_ART}
+          items={items}
+          handRef={hand}
+          handlers={chestHandlers}
+        />
+      </Merged>
       {desk.trail && (
         <group
           position={CHEST_FILE.at}

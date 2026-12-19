@@ -3,8 +3,9 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import type { CanvasTexture, Group } from "three";
+import { Merged } from "./merged";
 import { roundedBox } from "./shapes";
-import { Board, escutcheonGeometry, Key, KEYHOLE_ROUND, keyholeGeometry, MAX_STEP, PLATE_FACE, RATTLE } from "./desk-model";
+import { Board, escutcheonGeometry, Key, KEYHOLE_ROUND, keyholeGeometry, LIVE, MAX_STEP, PLATE_FACE, RATTLE } from "./desk-model";
 import type { Palette } from "./palette";
 import { Inked, paperRamp, useDisposeAll } from "./props";
 import { useShadowDirty } from "./shadow-gate";
@@ -172,17 +173,19 @@ export function ChestDrawer({
   const sideX = FRONT_W / 2 - 0.008 - CHEST.side / 2;
   const boxZ = -CHEST.face - LENGTH / 2;
   return (
-    <group ref={group} position={[at[0], at[1], at[2]]}>
+    <group ref={group} position={[at[0], at[1], at[2]]} userData={LIVE}>
       <group onClick={onPress}>
         <Board size={[FRONT_W, FRONT_H, CHEST.face]} at={[0, 0, -CHEST.face / 2]} grain="x" shift={[index * 0.17, index * 0.11]} r={0.002} />
         <LabelHolder palette={palette} label={label} />
         {lock && <Lock palette={palette} keyed={lock === "keyed"} x={Math.sign(at[0]) * 0.098} />}
       </group>
       <group ref={box}>
-        <Board size={[CHEST.side, boxH, LENGTH]} at={[-sideX, boxY, boxZ]} grain="z" crease={false} />
-        <Board size={[CHEST.side, boxH, LENGTH]} at={[sideX, boxY, boxZ]} grain="z" crease={false} />
-        <Board size={[2 * sideX - CHEST.side, boxH, CHEST.side]} at={[0, boxY, -CHEST.face - LENGTH + CHEST.side / 2]} grain="x" crease={false} />
-        <Board size={[2 * sideX + CHEST.side, 0.005, LENGTH]} at={[0, boxY - boxH / 2 + 0.0025, boxZ]} grain="x" crease={false} hull={false} />
+        <Merged>
+          <Board size={[CHEST.side, boxH, LENGTH]} at={[-sideX, boxY, boxZ]} grain="z" crease={false} />
+          <Board size={[CHEST.side, boxH, LENGTH]} at={[sideX, boxY, boxZ]} grain="z" crease={false} />
+          <Board size={[2 * sideX - CHEST.side, boxH, CHEST.side]} at={[0, boxY, -CHEST.face - LENGTH + CHEST.side / 2]} grain="x" crease={false} />
+          <Board size={[2 * sideX + CHEST.side, 0.005, LENGTH]} at={[0, boxY - boxH / 2 + 0.0025, boxZ]} grain="x" crease={false} hull={false} />
+        </Merged>
         <group position={[0, boxY - boxH / 2 + 0.005, 0]}>{children}</group>
       </group>
     </group>

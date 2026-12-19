@@ -3,8 +3,12 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 const made = new Map<string, BufferGeometry>();
 
-/** A copy of the geometry `build` makes for `key`, built once per page: the copy is the caller's to reshape and dispose. */
-function copyOf(key: string, build: () => BufferGeometry) {
+/**
+ * A copy of the geometry `build` makes for `key`, built once per page: the copy is the caller's to reshape and dispose.
+ * The copy is tagged with `key` (`userData.shape`), so its outline (`hullGeometry`) and its creases (`edgesOf`) are
+ * solved once for every copy.
+ */
+export function copyOf(key: string, build: () => BufferGeometry) {
   let first = made.get(key);
   if (!first) {
     first = build();

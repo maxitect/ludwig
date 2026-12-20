@@ -56,7 +56,7 @@ describe("isRecordablePath", () => {
       "/admin",
       "/admin/journeys",
       "/api/events",
-      "/go/hn",
+      "/go/print",
       "/dev/gears",
       "/sign-in",
       "/reset-password",
@@ -99,7 +99,7 @@ describe("journeyRows", () => {
 
 describe("visitSource and referrerHostOf", () => {
   it("prefers a tag, groups search engines, and calls no referrer direct", () => {
-    expect(visitSource("hn", "www.google.com")).toBe("hn");
+    expect(visitSource("print", "www.google.com")).toBe("print");
     expect(visitSource(null, "www.google.co.uk")).toBe("search");
     expect(visitSource(null, "duckduckgo.com")).toBe("search");
     expect(visitSource(null, "news.example.org")).toBe("news.example.org");

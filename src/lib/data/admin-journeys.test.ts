@@ -30,7 +30,7 @@ async function seed(tx: Tx) {
     ...base, kindKey, visitorId, puzzleId: puzzle.id, occurredAt: at(minutes),
   });
   await tx.insert(events).values([
-    { ...base, kindKey: "landing", visitorId: tagged, utmSource: "hn", occurredAt: at(0) },
+    { ...base, kindKey: "landing", visitorId: tagged, utmSource: "print", occurredAt: at(0) },
     entry(tagged, 0),
     step(tagged, 1, "/puzzles"),
     play(tagged, 2, "puzzle_started"),
@@ -57,11 +57,11 @@ describe("getAdminJourneys", () => {
     const summary = summariseSources(visits);
     expect(summary).toEqual([
       { source: "direct", visits: 2, started: 0, solved: 0 },
-      { source: "hn", visits: 1, started: 1, solved: 1 },
+      { source: "print", visits: 1, started: 1, solved: 1 },
       { source: "search", visits: 1, started: 1, solved: 0 },
     ]);
     expect(summary.reduce((sum, row) => sum + row.visits, 0)).toBe(visits.length);
-    expect(visits.find((visit) => visit.source === "hn")?.solved).toEqual(["fx/made-up"]);
+    expect(visits.find((visit) => visit.source === "print")?.solved).toEqual(["fx/made-up"]);
     expect(filterVisits(visits, undefined, "none")).toHaveLength(2);
     expect(filterVisits(visits, "search", "started")).toHaveLength(1);
   });

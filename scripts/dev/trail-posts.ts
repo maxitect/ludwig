@@ -3,9 +3,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { currentAirDate, TRAIL_VOLUME } from "../../src/config/trail";
 import {
-  handPostedCopy,
   TRAIL_POST_CARD,
-  trailOccasion,
   trailPosts,
 } from "../../src/config/trail-posts";
 
@@ -28,7 +26,7 @@ function stepTitles(contentDir = "content") {
   return titles;
 }
 
-/** Prints every planned trail post with its date and run, and the owner's email copy on its two dates, for review. Sends nothing. */
+/** Prints every planned trail post with its date and run, for review. Sends nothing. */
 function main() {
   const { values } = parseArgs({ options: { "air-date": { type: "string" } } });
   const airDate = values["air-date"]
@@ -41,13 +39,6 @@ function main() {
     if (!title) throw new Error(`No content file for step ${post.step}. ${usage}`);
     const run = post.run === "morning" ? "08:00 UTC run" : "17:00 UTC run";
     console.log(`=== Bluesky, ${post.date}, ${run}\n${post.text(title)}\n[card: ${TRAIL_POST_CARD.uri}]\n`);
-    const occasion = post.run === "morning" ? trailOccasion(post.date, airDate) : null;
-    if (!occasion) continue;
-    for (const copy of handPostedCopy(occasion)) {
-      console.log(
-        `=== Owner email, ${post.date}: ${copy.name}\nRule: ${copy.rule}\nTitle: ${copy.title}\n${copy.body}\n`,
-      );
-    }
   }
 }
 

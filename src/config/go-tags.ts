@@ -7,14 +7,6 @@ export const GO_TAGS = [
   "share-solve",
   "share-trail",
   "bsky-trail",
-  "hn",
-  "reddit-puzzles",
-  "reddit-tv",
-  "tv-forum",
-  "crossword-blog",
-  "reddit-puzzles-made",
-  "reddit-crossword",
-  "reddit-chess",
   "print",
 ] as const;
 

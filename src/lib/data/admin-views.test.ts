@@ -30,7 +30,7 @@ const row = (extra: Record<string, string | number>) => ({ visitors: 2, pageview
 const webDay = (day: string, extra = {}) => ({
   day,
   total: row({}),
-  paths: [row({ requestPath: "/", pageviews: 9 }), row({ requestPath: "/go/hn" }), row({ requestPath: "/about" })],
+  paths: [row({ requestPath: "/", pageviews: 9 }), row({ requestPath: "/go/print" }), row({ requestPath: "/about" })],
   dimensions: {
     referrerHostname: [row({ referrerHostname: "" }), row({ referrerHostname: "example.org" })],
     country: [row({ country: "GB" })],
@@ -109,7 +109,7 @@ describe("traffic", () => {
       go: await getAdminGoLinks("7", NOW, tx),
     }));
     expect(paths.map(({ path, pageViews }) => [path, pageViews])).toEqual([["/", 18], ["/about", 12]]);
-    expect(go).toEqual([{ path: "/go/hn", visitors: 4, pageViews: 12 }]);
+    expect(go).toEqual([{ path: "/go/print", visitors: 4, pageViews: 12 }]);
   });
 
   it("lists the top values of every dimension, an empty referrer included", async () => {

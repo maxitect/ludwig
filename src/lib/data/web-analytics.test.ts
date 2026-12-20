@@ -19,7 +19,7 @@ function fetcher() {
   const fetchRows = async (day: string, by: WebBy) => {
     calls.push({ day, by });
     if (by === "day") return [row({})];
-    if (by === "requestPath") return [row({ requestPath: "/", pageviews: 4 }), row({ requestPath: "/go/hn" })];
+    if (by === "requestPath") return [row({ requestPath: "/", pageviews: 4 }), row({ requestPath: "/go/print" })];
     return [row({ [by]: by === "referrerHostname" ? "" : "x" })];
   };
   return { calls, fetchRows };

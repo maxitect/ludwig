@@ -14,8 +14,6 @@ const { dailyDigest } = await import("./templates/daily-digest");
 const { streakNudge } = await import("./templates/streak-nudge");
 const { trailReminder } = await import("./templates/trail-reminder");
 const { existingSignUp } = await import("./templates/existing-sign-up");
-const { trailOwner } = await import("./templates/trail-owner");
-const { handPostedCopy } = await import("@/config/trail-posts");
 const { trailReminderConfirm } = await import(
   "./templates/trail-reminder-confirm"
 );
@@ -65,13 +63,8 @@ describe("links in notification emails built on a preview", () => {
     }),
   ];
 
-  it.each([
-    ["existing sign-up", existingSignUp({ name: "Ann" })],
-    [
-      "trail owner",
-      trailOwner({ occasion: "opening", communities: handPostedCopy("opening") }),
-    ],
-  ])("the %s email names no other origin", async (_, email) => {
+  it("the existing sign-up email names no other origin", async () => {
+    const email = existingSignUp({ name: "Ann" });
     const html = await render(email.react);
     const links = [...html.matchAll(/https?:\/\/[^\s"<]+/g)].map((m) => m[0]);
     for (const link of links.filter((url) => !url.includes("w3.org"))) {

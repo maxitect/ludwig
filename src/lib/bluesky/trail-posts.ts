@@ -1,22 +1,17 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { CONTACT_EMAIL } from "@/config/about";
 import { currentAirDate } from "@/config/trail";
 import {
   dueTrailPosts,
-  handPostedCopy,
   isTrailPostWindow,
   TRAIL_POST_CARD,
   type TrailPostRun,
-  trailOccasion,
 } from "@/config/trail-posts";
 import { env } from "@/env";
 import { blueskyClient } from "@/lib/bluesky/client";
 import { getTrailSteps } from "@/lib/data/trail";
-import { sendEmail } from "@/lib/email/send";
 import { reportJobError } from "@/lib/sentry/report";
-import { trailOwner } from "@/lib/email/templates/trail-owner";
 import { londonDate } from "@/utils/london-time";
 
 /** `/snowed-in`'s link-preview image; `next.config.ts` traces it into the cron functions. */
@@ -33,7 +28,6 @@ export type TrailPostsSummary = {
   due: number;
   posted: number;
   skipped: number;
-  ownerEmail: "none" | "sent" | "logged" | "failed";
   failed: number;
 };
 
@@ -95,27 +89,9 @@ async function postDue(
   }
 }
 
-async function emailOwner(today: string, airDate: string, dryRun: boolean) {
-  const occasion = trailOccasion(today, airDate);
-  if (!occasion) return "none" as const;
-  const email = trailOwner({ occasion, communities: handPostedCopy(occasion) });
-  if (dryRun) {
-    console.log(`[trail-posts] dry run: would email the owner "${email.subject}"`);
-    return "logged" as const;
-  }
-  await sendEmail({
-    to: CONTACT_EMAIL,
-    ...email,
-    idempotencyKey: `trail-owner/${today}`,
-  });
-  return "sent" as const;
-}
-
 /**
  * Called by both crons after their own work. From step 1's date to the air date (London) it posts the trail's due
- * posts to the site's Bluesky account, skipping any whose marker and tagged link are already among its recent posts,
- * and on step 1's day and the air date emails the owner the hand-posted copy (one Resend idempotency key per date,
- * so the second run of the day sends nothing new). The posts and the email are isolated from each other.
+ * posts to the site's Bluesky account, skipping any whose marker and tagged link are already among its recent posts.
  */
 export async function runTrailPosts(
   run: TrailPostRun,
@@ -129,27 +105,17 @@ export async function runTrailPosts(
     due: 0,
     posted: 0,
     skipped: 0,
-    ownerEmail: "none",
     failed: 0,
   };
   if (!isTrailPostWindow(today, airDate)) return summary;
   const due = dueTrailPosts(today, run, airDate);
   summary.due = due.length;
-  const [posts, email] = await Promise.allSettled([
-    postDue(due, today, dryRun, summary),
-    emailOwner(today, airDate, dryRun),
-  ]);
-  if (posts.status === "rejected") {
-    console.error("[trail-posts] posting failed", posts.reason);
-    reportJobError(`trail-posts-${run}`, posts.reason);
+  try {
+    await postDue(due, today, dryRun, summary);
+  } catch (error) {
+    console.error("[trail-posts] posting failed", error);
+    reportJobError(`trail-posts-${run}`, error);
     summary.failed += 1;
-  }
-  if (email.status === "rejected") {
-    console.error("[trail-posts] owner email failed", email.reason);
-    reportJobError(`trail-posts-${run}`, email.reason);
-    summary.ownerEmail = "failed";
-  } else {
-    summary.ownerEmail = email.value;
   }
   return summary;
 }

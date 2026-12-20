@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { GO_TAGS } from "@/config/go-tags";
 import { AIR_DATE } from "@/config/trail";
 import { addDays, londonDate } from "@/utils/london-time";
 import {
   dueTrailPosts,
-  HAND_POSTED_COMMUNITIES,
-  handPostedCopy,
   TRAIL_POST_CARD,
   TRAIL_POST_HASHTAGS,
-  trailOccasion,
   trailPosts,
 } from "./trail-posts";
 
@@ -65,14 +61,6 @@ describe("trail post schedule", () => {
       ["2027-01-04", [], []],
     ]);
   });
-
-  it("emails the owner on step 1's day and the air date only", () => {
-    expect(trailOccasion("2026-12-19", AIR_DATE)).toBeNull();
-    expect(trailOccasion("2026-12-20", AIR_DATE)).toBe("opening");
-    expect(trailOccasion("2026-12-23", AIR_DATE)).toBeNull();
-    expect(trailOccasion("2026-12-26", AIR_DATE)).toBe("airing");
-    expect(trailOccasion("2026-12-27", AIR_DATE)).toBeNull();
-  });
 });
 
 describe("trail post copy", () => {
@@ -99,20 +87,5 @@ describe("trail post copy", () => {
     expect(TRAIL_POST_CARD.uri).toBe(
       "https://ludwigpuzzles.com/go/bsky-trail?to=%2Fsnowed-in",
     );
-  });
-
-  it("gives every hand-posted community its own known tag and an unofficial body", () => {
-    for (const { tag } of HAND_POSTED_COMMUNITIES) {
-      expect(GO_TAGS).toContain(tag);
-    }
-    for (const occasion of ["opening", "airing"] as const) {
-      const copy = handPostedCopy(occasion);
-      expect(new Set(copy.map(({ link }) => link)).size).toBe(copy.length);
-      for (const { body, link } of copy) {
-        expect(body).toContain(link);
-        expect(link).toContain("/go/");
-        expect(body).toContain("unofficial fan site");
-      }
-    }
   });
 });

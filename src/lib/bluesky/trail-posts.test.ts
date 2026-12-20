@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stepReleaseDate } from "@/config/trail";
 import { TRAIL_POST_CARD } from "@/config/trail-posts";
 import type { BlueskyClient } from "@/lib/bluesky/client";
-import type { sendEmail as sendEmailType } from "@/lib/email/send";
 
 vi.mock("server-only", () => ({}));
 const env = vi.hoisted(() => ({
@@ -20,8 +19,6 @@ const blueskyClient = vi.hoisted(() => vi.fn(async () => client));
 vi.mock("@/lib/bluesky/client", () => ({ blueskyClient }));
 const getTrailSteps = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data/trail", () => ({ getTrailSteps }));
-const sendEmail = vi.hoisted(() => vi.fn<typeof sendEmailType>(async () => {}));
-vi.mock("@/lib/email/send", () => ({ sendEmail }));
 
 const { runTrailPosts } = await import("./trail-posts");
 
@@ -64,7 +61,7 @@ beforeEach(() => {
 });
 
 describe("runTrailPosts", () => {
-  it("posts step 1 with its title, card and tagged link, and emails the owner", async () => {
+  it("posts step 1 with its title, card and tagged link", async () => {
     getTrailSteps.mockResolvedValue(releasedThrough(1));
     const summary = await runTrailPosts("morning", morning("2026-12-20"), AIR);
     expect(client.post).toHaveBeenCalledTimes(1);
@@ -72,11 +69,7 @@ describe("runTrailPosts", () => {
     expect(text).toMatch(/^Clue 1 of 7 in The Snowed-In Case is open: The Guest Register\./);
     expect(text).toContain("unofficial fan site");
     expect(card).toMatchObject({ uri: TRAIL_POST_CARD.uri, image: expect.any(Uint8Array) });
-    expect(sendEmail).toHaveBeenCalledTimes(1);
-    expect(sendEmail.mock.calls[0][0]).toMatchObject({
-      idempotencyKey: "trail-owner/2026-12-20",
-    });
-    expect(summary).toMatchObject({ dryRun: false, due: 1, posted: 1, ownerEmail: "sent" });
+    expect(summary).toMatchObject({ dryRun: false, due: 1, posted: 1 });
   });
 
   it("posts nothing new on a second run when the account already has the step's post", async () => {
@@ -84,8 +77,6 @@ describe("runTrailPosts", () => {
     const second = await runTrailPosts("evening", evening("2026-12-20"), AIR);
     expect(client.post).toHaveBeenCalledTimes(1);
     expect(second).toMatchObject({ due: 1, posted: 0, skipped: 1 });
-    const keys = sendEmail.mock.calls.map(([email]) => email.idempotencyKey);
-    expect(keys).toEqual(["trail-owner/2026-12-20", "trail-owner/2026-12-20"]);
   });
 
   it("skips a post the account already has from an earlier run (mocked feed)", async () => {
@@ -97,8 +88,7 @@ describe("runTrailPosts", () => {
     ]);
     const summary = await runTrailPosts("morning", morning("2026-12-22"), AIR);
     expect(client.post).not.toHaveBeenCalled();
-    expect(sendEmail).not.toHaveBeenCalled();
-    expect(summary).toMatchObject({ posted: 0, skipped: 1, ownerEmail: "none" });
+    expect(summary).toMatchObject({ posted: 0, skipped: 1 });
   });
 
   it("does not count a post with another link as already posted", async () => {
@@ -142,7 +132,6 @@ describe("runTrailPosts", () => {
     }
     expect(blueskyClient).not.toHaveBeenCalled();
     expect(getTrailSteps).not.toHaveBeenCalled();
-    expect(sendEmail).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -152,19 +141,15 @@ describe("runTrailPosts", () => {
     Object.assign(env, overrides);
     const summary = await runTrailPosts("morning", morning("2026-12-20"), AIR);
     expect(blueskyClient).not.toHaveBeenCalled();
-    expect(sendEmail).not.toHaveBeenCalled();
-    expect(summary).toMatchObject({ dryRun: true, ownerEmail: "logged" });
+    expect(summary).toMatchObject({ dryRun: true });
     expect(console.log).toHaveBeenCalledWith(
       expect.stringContaining("dry run: would post"),
     );
   });
 
-  it("still emails the owner when posting fails, and still posts when the email fails", async () => {
+  it("reports a posting failure and carries on", async () => {
     blueskyClient.mockRejectedValueOnce(new Error("login failed"));
     const first = await runTrailPosts("morning", morning("2026-12-20"), AIR);
-    expect(first).toMatchObject({ failed: 1, ownerEmail: "sent" });
-    sendEmail.mockRejectedValueOnce(new Error("resend down"));
-    const second = await runTrailPosts("evening", evening("2026-12-20"), AIR);
-    expect(second).toMatchObject({ posted: 1, ownerEmail: "failed" });
+    expect(first).toMatchObject({ failed: 1 });
   });
 });

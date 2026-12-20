@@ -51,7 +51,7 @@ beforeEach(async () => {
   jobs.runDailyDigest.mockReset().mockResolvedValue({ eligible: 3, sent: 3, failed: 0 });
   jobs.runStreakNudge.mockReset().mockResolvedValue({ eligible: 1, sent: 1, failed: 0 });
   jobs.runTrailReminders.mockReset().mockResolvedValue({ eligible: 0, sent: 0, failed: 0, deleted: 0 });
-  jobs.runTrailPosts.mockReset().mockResolvedValue({ dryRun: true, due: 1, posted: 0, skipped: 1, ownerEmail: "none", failed: 0 });
+  jobs.runTrailPosts.mockReset().mockResolvedValue({ dryRun: true, due: 1, posted: 0, skipped: 1, failed: 0 });
   jobs.runAnalyticsRetention.mockReset().mockResolvedValue({ visitorsDeleted: 2, recordsDeleted: 0 });
   jobs.runAccountRetention.mockReset().mockResolvedValue({ sessionsDeleted: 1 });
   jobs.importWebAnalytics.mockReset().mockResolvedValue({ skipped: "no token" });

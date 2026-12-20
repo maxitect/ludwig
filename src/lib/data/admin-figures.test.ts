@@ -59,7 +59,7 @@ async function setUp(tx: Tx) {
     kindKey: "landing" as const,
     occurredAt,
     visitorId,
-    utmSource: "hn",
+    utmSource: "print",
     utmMedium: "go",
     utmCampaign,
   });
@@ -226,8 +226,8 @@ describe("admin figures", () => {
   it("the funnel follows consenting visitors from landing to start to solve", async () => {
     const rows = await figures((tx) => getAdminFunnel("7", NOW, tx));
     expect(rows).toEqual([
-      { source: "hn", campaign: "", landings: 1, starts: 1, solves: 1 },
-      { source: "hn", campaign: "spring", landings: 1, starts: 1, solves: 0 },
+      { source: "print", campaign: "", landings: 1, starts: 1, solves: 1 },
+      { source: "print", campaign: "spring", landings: 1, starts: 1, solves: 0 },
     ]);
   });
 

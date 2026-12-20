@@ -367,8 +367,8 @@ User request (2026-12-09): help more people find the site, and count what each e
 |---|---|---|---|---|---|
 | [T251](./done/T251-search-basics.md) | Search basics: every public puzzle in the sitemap, a robots file, descriptions that say what the page is, link previews everywhere, and Search Console | — | | ✔ | done |
 | [T252](./done/T252-share-result-and-tagged-links.md) | Share your result: a spoiler-free share on every solve, and tagged `/go/<tag>` links that Web Analytics can count on the free plan | — | | | done |
-| [T253](./done/T253-trail-launch-posts.md) | Trail launch posts: the site's Bluesky account posts each clue as it opens and on the night of the special, and the owner gets the forum posts ready to paste (**merge by 19 December**) | T251, T252 | | ✔ | done |
-| [T254](./done/T254-how-its-made-and-solver-communities.md) | How it's made: a public write-up of how every puzzle is proved to have one solution, and a launch kit for puzzle-solver and developer communities | T251, T252 | | ✔ | done |
+| [T253](./done/T253-trail-launch-posts.md) | Trail launch posts: the site's Bluesky account posts each clue as it opens and on the night of the special (**merge by 19 December**) | T251, T252 | | ✔ | done |
+| [T254](./done/T254-how-its-made.md) | How it's made: a public write-up of how every puzzle is proved to have one solution | T251, T252 | | ✔ | done |
 | [T255](./done/T255-own-analytics-with-consent.md) | Our own analytics in Postgres: anonymous play events for everyone, and with consent from a cookie banner, a visitor cookie that ties a visit's tag to what that visitor played | — | ✔ | ✔ | done |
 | [T261](./done/T261-previews-never-email-real-people.md) | Previews and local runs never email real people: a send guard outside production, a Production-only Resend key, crons off on previews (**high priority**) | — | | ✔ | done |
 | [T262](./done/T262-admin-analytics-dashboard.md) | Admin dashboard: a private `/admin` page that charts T255's analytics, open only to accounts in an `admins` table | T255 | ✔ | ✔ | done |

@@ -23,7 +23,6 @@ Previews can email real people. Each preview's Neon branch is a copy of producti
 - the streak nudge;
 - the trail confirmation;
 - Better Auth's verification and reset emails;
-- the T253 owner email (only dry-run by its own flag).
 
 All of it is reachable from any preview, or from an agent's local run against a production copy.
 

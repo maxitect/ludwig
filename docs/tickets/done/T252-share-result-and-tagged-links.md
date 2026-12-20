@@ -23,7 +23,7 @@ Nothing on the site can be shared. A solved daily that a player can post to a ch
 
 - **Tagged links, `/go/<tag>`:**
   - A page whose path is the tag. It records a page view (`/go/<tag>` in Web Analytics), then sends the visitor on with `router.replace` to the target in `?to=`. The target must be a same-origin path (anything else goes to `/`).
-  - Tags come from one list in `src/config/` (for example `share-daily`, `share-solve`, `bsky-trail`, `hn`, `reddit-puzzles`) and the page is static per tag (`generateStaticParams`, `dynamicParams = false`), so an unknown tag is a 404 and tags never create new ISR entries. The target is read on the client, so `?to=` adds no cache variants.
+  - Tags come from one list in `src/config/` (for example `share-daily`, `share-solve`, `bsky-trail`) and the page is static per tag (`generateStaticParams`, `dynamicParams = false`), so an unknown tag is a 404 and tags never create new ISR entries. The target is read on the client, so `?to=` adds no cache variants.
   - Confirm the page view of `/go/<tag>` is sent before the replace (the analytics script must have loaded). If it is not, delay the replace until it is, with a short timeout. Prove it on production.
   - Tags are opaque slugs. Never a person's name, email address or organisation.
 - **The share action** in the solved footer (T122) of every puzzle:

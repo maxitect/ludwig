@@ -1,6 +1,6 @@
 ---
 id: T306
-title: "A reason to come back: tomorrow's daily for players without an account, and a few well-placed prompts to sign up before progress is lost"
+title: "A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost"
 milestone: M13
 epic: E17
 depends_on: []
@@ -36,7 +36,8 @@ Two things are wanted: a hook that works without an account, and a small number 
   - when a signed-out player opens a puzzle they began on this device some days ago.
   One quiet line and a link each: no modal, no toast, no blocking the puzzle, and never before or during a solve.
 - **Limits, written into SPEC §4.5 beside the feedback rule:** at most one prompt on a page, at most one new prompt a day per browser, a dismissed prompt never returns, and nothing shows to a signed-in player. The feedback rule (nothing ever asks for feedback) is unchanged.
-- **After sign-up**, the digest is offered once, plainly, off by default.
+- **The email opt-in is on the sign-up form.** The setting lives in Settings today, where few players go. The form gains one checkbox, "Email me the day's puzzles each morning", unticked by default (a pre-ticked box is not consent under UK GDPR and PECR), with a line saying it can be turned off in Settings or from any email. Ticked, it sets `notify_digest` when the account is created; the first email goes only after the address is verified. The checkbox is a form field, not a column: extend the sign-up schema with it. A player who arrives from an emailed-daily address sees it ticked, since they already chose it.
+- **For accounts that exist already**, and for anyone who left the box empty: one quiet line on the Desk and on a daily's solved footer offering the morning email, under the same limits as the sign-up prompts, dismissed for good.
 - **Privacy.** The address list is personal data: the privacy notice (SPEC §7.3, T266) gains it, with retention and erasure; `sendEmail`'s guard outside production applies (T261); deletion requests cover it. The user reads the notice's change before merge (the human step).
 - **Counting.** Sign-ups by prompt and subscriptions by source go to the existing events (a kind per prompt shown and per prompt followed, no visitor id without consent), shown on `/admin`. The report gives the query that will judge it after a fortnight.
 
@@ -69,6 +70,9 @@ Two things are wanted: a hook that works without an account, and a small number 
 - [ ] **AC5**: Signing up from a prompt keeps the local progress and any emailed-daily address becomes the account's digest setting.
   - _Verify (browser):_ Solve three signed out, follow the prompt, sign up, and find the three in the Casebook.
   - _Verify (db):_ The address row is gone and `notify_digest` is set.
+- [ ] **AC5b**: The sign-up form has the morning-email checkbox, unticked by default; ticking it sets `notify_digest` on the new account, leaving it sets nothing, and no digest is sent to an unverified address.
+  - _Verify (browser):_ The form at 390px and 1280px in both themes; sign up once with it ticked and once without.
+  - _Verify (db):_ `user_settings.notify_digest` for both accounts; the digest job's selection excludes the unverified one.
 - [ ] **AC6**: The solved footer does not move when a prompt shows.
   - _Verify (browser):_ CLS under 0.01 on a signed-out solve that triggers the prompt, in the panel layout and in solve mode.
 - [ ] **AC7** (human): The user has read the privacy notice's change.

@@ -402,4 +402,4 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T295](./T295-shared-links-show-the-puzzles-card.md) | A shared link shows the puzzle's own card: `/go/<tag>` links carry the card of the page they lead to (art review) | — |  |  | todo |
 | [T297](./T297-this-week-shows-the-weeks-releases.md) | This Week shows everything that came out this week: the pair, the dailies, new puzzles in the Collection, the trail and the print pack | — |  |  | todo |
 | [T305](./T305-search-answers-what-people-ask.md) | Search answers what people ask: a page for "what is a Ludwig puzzle", a trail snippet that gets the click, and puzzle pages that say they are puzzles | — |  |  | todo |
-| [T306](./T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | todo |
+| [T306](./T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | todo |

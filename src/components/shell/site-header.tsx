@@ -18,7 +18,7 @@ export async function SiteHeader({
   return (
     <header
       data-site-header
-      className="sticky top-0 z-40 bg-background group-has-[[data-solve-page]]/body:touch:hidden flex items-center gap-4 border-b-2 border-border pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-3 pl-[max(1rem,env(safe-area-inset-left))] lg:gap-6"
+      className="sticky top-0 z-40 bg-background group-has-[[data-solve-page]]/body:touch:hidden flex items-center gap-4 max-sm:gap-2 border-b-2 border-border pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-3 pl-[max(1rem,env(safe-area-inset-left))] lg:gap-6"
     >
       <Link href="/" prefetch={false} aria-label="Ludwig, home" className="w-24 shrink-0">
         <Wordmark />
@@ -36,7 +36,7 @@ export async function SiteHeader({
           </Link>
         ))}
       </nav>
-      <div className="ml-auto flex items-center gap-3 lg:ml-0">
+      <div className="ml-auto flex items-center gap-3 max-sm:gap-2 lg:ml-0">
         <Link
           href="/play"
           prefetch={false}

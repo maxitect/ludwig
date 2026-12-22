@@ -23,7 +23,7 @@ const solutionOf = ({ rows, cols, grid }: typeof inkWell): Cell[] =>
   solve(cluesOf(rows, cols, shadedCells({ grid }))) ?? [];
 
 const status = (page: Page) =>
-  page.getByRole("status").filter({ hasText: "clues met" });
+  page.getByRole("status").filter({ hasText: "rows and columns done" });
 
 async function tabIntoGrid(page: Page) {
   await expect(page.getByRole("grid", { name: "Nonogram grid" })).toBeVisible();
@@ -103,7 +103,7 @@ test("solve by keyboard, hear each clue, keep the marks across a reload", async 
 
   await tabIntoGrid(page);
   await fill(page, cells.slice(4), { row: 0, col: 0 });
-  await expect(status(page)).toHaveText(`${inkWell.rows + inkWell.cols} of ${inkWell.rows + inkWell.cols} clues met`);
+  await expect(status(page)).toHaveText(`${inkWell.rows + inkWell.cols} of ${inkWell.rows + inkWell.cols} rows and columns done`);
   await expect(page.getByText(/Solved in/)).toBeVisible();
   await expect(page.getByTestId("epilogue")).toHaveText(inkWell.caption);
   await expect

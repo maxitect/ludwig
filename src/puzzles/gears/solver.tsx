@@ -154,7 +154,7 @@ export function Solver({
               <p className="mt-1 text-sm">
                 This diagram as printed has no solution. Swap up to{" "}
                 {payload.maxAdjustments} {payload.maxAdjustments === 1 ? "pair" : "pairs"} of starting
-                slots to fix it, then find the crank, the convergence and the
+                places to fix it, then find the crank, the convergence and the
                 killer.
               </p>
             </blockquote>

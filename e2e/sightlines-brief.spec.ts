@@ -9,6 +9,7 @@ test("a sightlines puzzle shows its brief in the panel beside the grid and names
   const brief = page.getByTestId("puzzle-brief");
   await expect(brief).toHaveText(sightlines.brief);
   const grid = page.getByRole("grid", { name: "Sightlines floor plan" });
+  await expect(grid).toBeVisible();
   const briefBox = (await brief.boundingBox())!;
   const gridBox = (await grid.boundingBox())!;
   if (test.info().project.use.hasTouch) {

@@ -299,7 +299,7 @@ const touchItems = (
     <Item pictogram="touch-drag" verb="Move" how="Drag" />
     <Item pictogram="touch-turn" verb="Turn" how="Two fingers" />
     <Item pictogram="pinch" verb="Zoom" how="Pinch" />
-    <Item pictogram="tap" verb="Try" how="Tap" />
+    <Item pictogram="tap" verb="Find" how="Tap a change" />
   </>
 );
 
@@ -317,7 +317,7 @@ export function TouchHint({ folded, className }: { folded: boolean; className?: 
   return (
     <div aria-hidden="true" data-controls-hint="touch" className={cn("hidden touch:block touch-wide:hidden", className)}>
       <p className={cn("m-0 truncate text-xs text-muted-foreground touch-flat:whitespace-normal", !folded && "hidden touch-flat:block")}>
-        <b>Drag</b> move · <b>Two fingers</b> turn · <b>Pinch</b> zoom · <b>Tap</b> try
+        <b>Drag</b> move · <b>Two fingers</b> turn · <b>Pinch</b> zoom · <b>Tap</b> what has changed
       </p>
       {!folded && (
         <ul data-small="" className="m-0 grid list-none grid-cols-4 gap-2 p-0 touch-flat:hidden">

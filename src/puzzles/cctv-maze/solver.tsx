@@ -150,10 +150,6 @@ export function Solver({
     <SolveLayout className="flex flex-col gap-4">
       <PanelCell part="head" hideSolved className="panel:flex panel:flex-col panel:gap-4">
       <BriefSheet brief={payload.brief} />
-      <p>
-        Walk from the start to the exit without entering a camera&apos;s view.
-        The cameras are hidden: revealing them counts as a hint.
-      </p>
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"

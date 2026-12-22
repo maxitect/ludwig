@@ -3,6 +3,7 @@
 import {
   lazy,
   Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -94,6 +95,12 @@ export function Solver({
   const padWanted = usePadWanted();
   const grid = useRef<CellGridHandle>(null);
   const clueList = useRef<HTMLOListElement>(null);
+  // The lists are a lazy chunk, so the active clue is also scrolled to as they attach.
+  const attachClueList = useCallback((list: HTMLOListElement | null) => {
+    clueList.current = list;
+    // A frame later, once the panel has given the list its height.
+    requestAnimationFrame(() => scrollWithin(list?.querySelector("[aria-current=true]")));
+  }, []);
 
   const entryAt = (position: CellPosition, along: Direction) =>
     entries.find(
@@ -361,7 +368,7 @@ export function Solver({
             activeEntry={activeEntry}
             onDirection={selectDirection}
             onSelect={selectEntry}
-            listRef={clueList}
+            listRef={attachClueList}
             listClassName="max-h-80"
           />
         </Suspense>

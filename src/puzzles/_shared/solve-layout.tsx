@@ -22,7 +22,7 @@ export function BoardCell({ className, ...rest }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "contents panel:col-start-1 panel:row-span-6 panel:row-start-2 panel:block panel:min-h-0 panel:min-w-0 panel:[--board-h:var(--solver-height)] panel:[--board-w:100cqw] panel:[--cell-cap:4.5rem] panel:[container-type:inline-size]",
+        "contents panel:col-start-1 panel:row-span-7 panel:row-start-2 panel:block panel:min-h-0 panel:min-w-0 panel:[--board-h:var(--solver-height)] panel:[--board-w:100cqw] panel:[--cell-cap:4.5rem] panel:[container-type:inline-size]",
         className,
       )}
       {...rest}
@@ -31,9 +31,9 @@ export function BoardCell({ className, ...rest }: ComponentProps<"div">) {
 }
 
 const PART = {
-  head: "panel:row-start-2",
-  body: "panel:relative panel:row-start-3 panel:min-h-0",
-  foot: "panel:row-start-4",
+  head: "panel:row-start-3",
+  body: "panel:relative panel:row-start-4 panel:min-h-0",
+  foot: "panel:row-start-5",
 } as const;
 
 /**

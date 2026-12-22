@@ -131,12 +131,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head">
-      <p>
-        Fill every cell with X, O or I. Each row and column holds {size / 3} of
-        each symbol, and never three alike in a row.
-      </p>
-      </PanelCell>
       <BoardCell>
       <div className="mx-auto w-full max-w-xl p-4 panel:flex panel:max-w-none panel:justify-center panel:p-0 touch:px-0">
         <CellGrid

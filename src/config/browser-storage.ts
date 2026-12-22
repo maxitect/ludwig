@@ -218,6 +218,17 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     keys: ["DEVICE_KEYBOARD_KEY"],
   },
   {
+    name: "ludwig:rules-seen",
+    store: "local storage",
+    group: "preference",
+    does: "Which kinds of puzzle you have made a move on, so their rules start folded away.",
+    lifetime: "Until you clear it",
+    setWhen: "When you make your first move on a kind of puzzle",
+    sources: ["src/utils/rules-seen.ts"],
+    match: "ludwig:rules-seen",
+    keys: ["KEY"],
+  },
+  {
     name: "gears-state-table",
     store: "local storage",
     group: "preference",

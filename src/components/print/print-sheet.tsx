@@ -11,7 +11,6 @@ const noop = () => {};
 
 type PrintSheetProps = ComponentProps<typeof PrintHeader> & {
   slug: string;
-  payload: SolverProps["payload"];
 };
 
 export function PrintSheet(props: PrintSheetProps) {
@@ -29,7 +28,7 @@ function Sheet({
   const address = decodeURIComponent(goPath("print", `/puzzles/${header.typeKey}/${slug}`));
   return (
     <section data-print-sheet data-solve-mode className="hidden flex-col gap-3 print:flex">
-      <PrintHeader {...header} />
+      <PrintHeader {...header} payload={payload} />
       <div data-print-flow>
         <Solver payload={payload} initialState={null} onStateChange={noop} registerCheck={noop} />
       </div>

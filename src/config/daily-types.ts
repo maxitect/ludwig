@@ -6,3 +6,8 @@ export const dailyTypes: readonly string[] = [
   "word-ladder",
   "gear-train",
 ];
+
+/** The types that share the authored "Daily cipher", one a day by the weekday. */
+export const cipherDailyTypes = ["caesar", "keyword", "pictogram-cipher"] as const;
+
+export type CipherDailyType = (typeof cipherDailyTypes)[number];

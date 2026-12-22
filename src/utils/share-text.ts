@@ -1,4 +1,5 @@
 import { SNOWED_IN_TITLE } from "@/config/trail";
+import { cipherDailyTypes } from "@/config/daily-types";
 import { goPath } from "@/config/go-tags";
 import { formatDuration } from "@/utils/format-duration";
 
@@ -12,6 +13,7 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", {
 type ShareInput = {
   title: string;
   typeName: string;
+  typeKey: string;
   /** The London date of a daily puzzle (`YYYY-MM-DD`); null for any other puzzle. */
   dailyDate: string | null;
   durationMs: number;
@@ -25,9 +27,10 @@ type ShareInput = {
 
 /** A spoiler-free share: one fact per line, then a tagged link. Nothing the player typed or the answer. */
 export function buildShare(input: ShareInput, origin: string) {
+  const kind = cipherDailyTypes.some((key) => key === input.typeKey) ? "cipher" : input.typeName.replace(/^The /, "");
   const lines = [
     input.dailyDate
-      ? `Daily ${input.typeName.replace(/^The /, "")}, ${dayFormat.format(new Date(`${input.dailyDate}T00:00:00Z`))}`
+      ? `Daily ${kind}, ${dayFormat.format(new Date(`${input.dailyDate}T00:00:00Z`))}`
       : input.title,
     `Solved in ${formatDuration(input.durationMs)}`,
   ];

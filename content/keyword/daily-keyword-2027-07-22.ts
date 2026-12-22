@@ -1,0 +1,14 @@
+import type { ContentMeta } from "../../scripts/content-files";
+import type { Content } from "../../src/puzzles/keyword/schema";
+
+export const meta = {
+  slug: "daily-keyword-2027-07-22",
+  title: "Daily cipher, 22 July",
+  difficulty: 3,
+  daily: "2027-07-22",
+} satisfies ContentMeta;
+
+export const content = {
+  plaintext: "the crossword was finished in ink, by a man who swears he cannot spell.",
+  keyword: "twilight",
+} satisfies Content;

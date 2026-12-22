@@ -59,6 +59,7 @@ export async function pickPuzzle(input: unknown): Promise<PickPuzzleResult> {
     unfinished,
     offeredIds: parsed.data.offeredIds,
     today: londonDate(new Date(now)),
+    dailyFirst: kind.dailyFirst,
     now,
     random: Math.random,
   });

@@ -75,7 +75,7 @@ async function metadataFor(url: string) {
 
 const share = (slug: string, dailyDate: string | null = null) =>
   buildShare(
-    { title: "x", typeName: "Troix", dailyDate, durationMs: 1000, hints: 0, streak: null, to: `/puzzles/troix/${slug}` },
+    { title: "x", typeName: "Troix", typeKey: "troix", dailyDate, durationMs: 1000, hints: 0, streak: null, to: `/puzzles/troix/${slug}` },
     ORIGIN,
   ).url;
 

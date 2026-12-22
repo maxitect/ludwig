@@ -62,6 +62,15 @@ describe("pickQuickPlay", () => {
     expect(slugOf(result)).toBe("a");
   });
 
+  it("offers the kind's daily of today before choosing a type, when the kind asks for it", () => {
+    const library = puzzle({ slug: "library", typeKey: "caesar" });
+    const todays = puzzle({ slug: "today", typeKey: "keyword", dailyDate: TODAY });
+    const candidates = [library, todays];
+    expect(slugOf(pick({ candidates, dailyFirst: true, random: () => 0 }))).toBe("today");
+    expect(slugOf(pick({ candidates, random: () => 0 }))).toBe("library");
+    expect(slugOf(pick({ candidates, dailyFirst: true, solvedIds: new Set([todays.id]) }))).toBe("library");
+  });
+
   it("never returns a solved puzzle, even a resumable one", () => {
     const a = puzzle({ slug: "a" });
     const b = puzzle({ slug: "b" });

@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { type PuzzleTypeKey, registry } from "./registry";
+import { rulesFor } from "./rules";
+import { samplePayloads } from "./sample-payloads";
+
+describe("rulesFor", () => {
+  it("gives every registry type a rules line", () => {
+    for (const typeKey of Object.keys(registry)) {
+      const rules = rulesFor(typeKey, samplePayloads[typeKey as PuzzleTypeKey]);
+      expect(rules?.line.trim(), typeKey).toBeTruthy();
+    }
+  });
+
+  it("is the one source the solve page and the print header read", () => {
+    for (const file of ["src/components/puzzle/solve-chrome.tsx", "src/components/puzzle/print-header.tsx"]) {
+      expect(readFileSync(file, "utf8"), file).toContain("rulesFor(typeKey, payload");
+    }
+  });
+
+  it("has none for an unknown type", () => {
+    expect(rulesFor("nope", {})).toBeNull();
+    expect(rulesFor("toString", {})).toBeNull();
+  });
+});

@@ -19,6 +19,8 @@ type Mark = schema.Mark;
 
 const CYCLE: readonly (Mark | undefined)[] = [undefined, "fill", "cross"];
 const GUIDE = 5;
+/** Shared with the corner spacer, whose `ch` width must match the row clues'. 14px is the legibility floor. */
+const CLUE_TYPE = "font-display text-sm font-bold tabular-nums";
 const ARROWS: Partial<Record<string, readonly [number, number]>> = {
   ArrowUp: [-1, 0],
   ArrowDown: [1, 0],
@@ -69,11 +71,14 @@ function Clue({
       data-satisfied={satisfied}
       style={{ width }}
       className={cn(
-        "flex gap-[0.3em] font-display text-[0.7rem] leading-tight font-bold tabular-nums sm:text-sm",
+        CLUE_TYPE,
+        "flex gap-[0.3em] leading-tight",
         vertical
           ? "min-w-0 flex-1 flex-col items-center justify-end py-[0.3em]"
           : "shrink-0 flex-row items-center justify-end px-[0.3em]",
-        satisfied && "opacity-35",
+        satisfied && "text-ink-soft",
+        // A struck-through 0 reads as a letter.
+        satisfied && clue.length > 0 && "line-through decoration-2",
         active && "bg-paper-shade",
       )}
     >
@@ -281,14 +286,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head">
-      <p>
-        Shade the cells so each row and column holds runs of the lengths its
-        clue lists, in order, with at least one empty cell between runs. Mark
-        cells you know are empty with a cross. Solve it and the picture
-        appears.
-      </p>
-      </PanelCell>
       <BoardCell>
       <div
         className="paper-sheet mx-auto w-full p-2 select-none"
@@ -313,7 +310,7 @@ export function Solver({
             <div
               aria-hidden
               style={{ width: clueWidth }}
-              className="shrink-0"
+              className={cn(CLUE_TYPE, "shrink-0")}
             />
             {colClues.map((clue, col) => (
               <Clue
@@ -401,11 +398,11 @@ export function Solver({
         empty, Backspace to clear it, or Enter to cycle through filled,
         crossed and empty. Each cell reads out its row clue and column clue.
         Tap or click a cell to cycle it, and drag along a line to paint a
-        run. The grid is checked when every clue is met.
+        run. The grid is checked when every row and column is done.
       </p>
       <PanelCell>
       <p role="status" aria-live="polite" className="font-display text-sm uppercase">
-        {done} of {rows + cols} clues met
+        {done} of {rows + cols} rows and columns done
       </p>
       </PanelCell>
     </SolveLayout>

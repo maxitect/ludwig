@@ -72,13 +72,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head">
-      <p>
-        This is not a Sudoku. Circle nine of the numbers: one of each digit
-        from 1 to 9, with exactly one circle in every row, every column and
-        every 3 by 3 box.
-      </p>
-      </PanelCell>
       <BoardCell>
       <RegionMarkGrid
         label="Circle9 grid"

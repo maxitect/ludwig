@@ -24,11 +24,13 @@ import { Button } from "@/components/ui/button";
 import {
   boardOnlySolveTypes,
   narrowPanelSolveTypes,
+  panelSolveTypes,
   solveSlotReserve,
   stageSolveTypes,
 } from "@/config/solve-layout";
 import { PRINTABLE_TYPES } from "@/config/printable";
 import { PrintHeader } from "./print-header";
+import { HowToPlay } from "./how-to-play";
 import { SITE_HOST } from "@/config/site";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
@@ -56,12 +58,14 @@ import { SolveSlotProvider } from "@/puzzles/_shared/solve-slot";
 import { useWholeRows } from "@/puzzles/_shared/use-whole-rows";
 import type { WrongPart } from "@/puzzles/registry";
 import type { RungProblem } from "@/puzzles/word-ladder/schema";
+import { rulesFor } from "@/puzzles/rules";
 import { getSolver, ownsCheckButton, ownsTouchControls } from "@/puzzles/solvers";
 import type { SolverProps } from "@/puzzles/solver-types";
 import { formatDuration } from "@/utils/format-duration";
 import { trackEvent } from "@/utils/analytics-client";
 import { createPlayTracker } from "@/utils/play-tracker";
 import { useHydrated } from "@/utils/use-hydrated";
+import { markRulesSeen } from "@/utils/rules-seen";
 import {
   clearProgress,
   completeProgress,
@@ -83,6 +87,10 @@ const ReportDialog = dynamic(() =>
 );
 
 const noop = () => {};
+
+/** Folded, the rules are one line at the head of the panel; open, they fill the left column beside the board. */
+const PANEL_RULES =
+  "panel:col-start-2 panel:row-start-2 panel:min-w-0 panel:has-[details[open]]:absolute panel:has-[details[open]]:col-start-1 panel:has-[details[open]]:row-end-[-1] panel:has-[details[open]]:inset-y-0 panel:has-[details[open]]:left-[calc(-1*var(--rules-w)-1.5rem)] panel:has-[details[open]]:w-(--rules-w) panel:has-[details[open]]:panel-scroll";
 
 const reportLinkClass =
   "cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -210,6 +218,8 @@ function SolveBoard({
   share,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const stage = stageSolveTypes.has(typeKey);
+  // A stage type is one screen with its own brief line, which its rules would push off it.
+  const rules = stage ? null : rulesFor(typeKey, payload, trail);
   const boardOnly = boardOnlySolveTypes.has(typeKey);
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
@@ -372,6 +382,7 @@ function SolveBoard({
   const onStateChange = useCallback<SolverProps["onStateChange"]>(
     (state) => {
       liveState.current = state;
+      markRulesSeen(typeKey);
       edits.current++;
       setWrongParts(undefined);
       if (solved) return;
@@ -516,7 +527,9 @@ function SolveBoard({
         data-solve-mode
         data-solved={solved || undefined}
         className={cn(
-          "group/solve flex flex-col gap-6 desk:gap-3 panel:grid panel:h-[calc(100dvh-5.625rem-var(--lead-in,0px))] desk:pb-3 panel:min-h-[30rem] panel:grid-rows-[auto_auto_minmax(0,1fr)_auto_auto_auto_auto] panel:gap-x-6 panel:gap-y-0 panel:[--solver-height:max(calc(100dvh-176px-var(--lead-in,0px)),24rem)] touch:h-full touch:min-h-0 touch:gap-0",
+          "group/solve [--rules-w:clamp(13rem,25vw,21rem)] flex flex-col gap-6 desk:gap-3 panel:grid panel:h-[calc(100dvh-5.625rem-var(--lead-in,0px))] desk:pb-3 panel:min-h-[30rem] panel:grid-rows-[auto_auto_auto_minmax(0,1fr)_auto_auto_auto_auto] panel:gap-x-6 panel:gap-y-0 panel:[--solver-height:max(calc(100dvh-176px-var(--lead-in,0px)),24rem)] touch:h-full touch:min-h-0 touch:gap-0",
+          // Open in the panel layout, the rules take a column of their own on the left, so the panel keeps its height.
+          panelSolveTypes.has(typeKey) && "panel:relative panel:has-[[data-how-to-play][open]]:pl-[calc(var(--rules-w)+1.5rem)]",
           narrowPanelSolveTypes.has(typeKey)
             ? "panel:grid-cols-[minmax(0,1fr)_18rem]"
             : "panel:grid-cols-[minmax(0,1fr)_24rem]",
@@ -524,8 +537,8 @@ function SolveBoard({
           stage && "desk:mx-auto desk:w-full desk:flex-1 desk:max-w-[max(44rem,calc((100dvh-22.5rem)*8/3+1rem))] desk:pb-0",
         )}
       >
-        <PrintHeader typeKey={typeKey} typeName={typeName} difficulty={difficulty} title={title} />
-        <header data-print-hide className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))] touch:has-data-stage-controls:gap-1.5 max-[340px]:touch:gap-0.5 max-[340px]:touch:pr-2">
+        <PrintHeader typeKey={typeKey} typeName={typeName} difficulty={difficulty} title={title} payload={payload} />
+        <header data-print-hide className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 panel:group-has-[[data-how-to-play][open]]/solve:ml-[calc(-1*var(--rules-w)-1.5rem)] touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))] touch:has-data-stage-controls:gap-1.5 max-[340px]:touch:gap-0.5 max-[340px]:touch:pr-2">
           <div className="desk:hidden touch:hidden">
             <BackLink href={back.href} label={back.label} prefetch={caseFile ? false : undefined} />
           </div>
@@ -621,7 +634,7 @@ function SolveBoard({
           aria-label={touch ? title : undefined}
           tabIndex={touch ? 0 : undefined}
           className={cn(
-            "panel:contents touch:min-h-0 touch:overflow-y-auto touch:px-4 touch:[--solver-height:100cqh]",
+            "panel:contents touch:relative touch:min-h-0 touch:overflow-y-auto touch:px-4 touch:[--solver-height:100cqh]",
             stage && "desk:flex desk:flex-1 desk:flex-col",
             stage && solved ? "touch:shrink-0" : "touch:flex-1 touch:[container-type:size]",
           )}
@@ -636,6 +649,13 @@ function SolveBoard({
             }
           }}
         >
+          {rules && (
+            <HowToPlay
+              typeKey={typeKey}
+              rules={rules}
+              className={cn(panelSolveTypes.has(typeKey) && PANEL_RULES)}
+            />
+          )}
           <div className="contents" inert={solved && !stage} data-testid="solver">
             <Solver
               key={printing ? "print" : resumeLocal ? "local" : "initial"}
@@ -667,7 +687,7 @@ function SolveBoard({
             />
           </div>
           {!stage && !ownsTouchControls.has(typeKey) && (
-            <div data-print-hide className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden">
+            <div data-print-hide className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden touch:group-has-[[data-how-to-play][open]]/solve:sticky touch:group-has-[[data-how-to-play][open]]/solve:bottom-0 touch:group-has-[[data-how-to-play][open]]/solve:z-20 touch:group-has-[[data-how-to-play][open]]/solve:bg-background">
               {!ownsCheckButton.has(typeKey) && (
                 <Button onClick={check} disabled={!hydrated || pending || solved}>
                   Check
@@ -712,7 +732,7 @@ function SolveBoard({
             <div
               data-print-hide
               className={cn(
-                "flex flex-wrap gap-3 panel:col-start-2 panel:row-start-5 panel:pt-4 panel:pb-3 touch:hidden",
+                "flex flex-wrap gap-3 panel:col-start-2 panel:row-start-6 panel:pt-4 panel:pb-3 touch:hidden",
                 solved && "panel:hidden",
                 !ownsTouchControls.has(typeKey) &&
                   "touch:group-has-[[data-solve-slot]:not(:empty)]/solve:flex touch:mx-auto touch:w-full touch:max-w-xl touch:shrink-0 touch:px-4 touch:py-1",
@@ -736,7 +756,7 @@ function SolveBoard({
               data-print-hide
               role="status"
               aria-live="polite"
-              className="min-h-6 panel:col-start-2 panel:row-start-6 touch:-order-1 touch:shrink-0 touch:truncate touch:px-4 touch:py-1 touch:empty:min-h-0 touch:empty:py-0"
+              className="min-h-6 panel:col-start-2 panel:row-start-7 touch:-order-1 touch:shrink-0 touch:truncate touch:px-4 touch:py-1 touch:empty:min-h-0 touch:empty:py-0"
             >
               {notice?.kind === "cell-sign-in" ? (
                 <p className="touch:truncate">
@@ -766,7 +786,7 @@ function SolveBoard({
             tabIndex={-1}
             data-testid="solved-footer"
             className={cn(
-              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-7 touch:gap-x-4 touch:gap-y-2 touch:py-3 touch:overflow-y-auto",
+              "flex flex-wrap items-center gap-x-12 gap-y-14 p-4 outline-none desk:gap-x-4 desk:gap-y-6 panel:col-start-2 panel:relative panel:row-start-8 touch:gap-x-4 touch:gap-y-2 touch:py-3 touch:overflow-y-auto",
               stage
                 ? "desk:flex-nowrap desk:gap-x-6 desk:py-2 touch:min-h-0 touch:flex-1 touch:content-start touch:gap-y-5 touch:pt-6 touch-flat:flex-nowrap touch-flat:py-0"
                 : "touch:max-h-[37dvh] touch:shrink-0",

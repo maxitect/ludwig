@@ -17,6 +17,7 @@ import {
   getGearTrainCatalogue,
 } from "@/lib/data/gears";
 import { londonDate } from "@/utils/london-time";
+import { rulesFor } from "@/puzzles/rules";
 import { DecorativeGears } from "./decorative-gears";
 import "./hub.css";
 
@@ -40,17 +41,13 @@ const linkClass =
 const gearHref = (slug: string) => `/puzzles/gears/${slug}`;
 const trainHref = (slug: string) => `/puzzles/gear-train/${slug}`;
 
-const HOW_IT_WORKS = [
-  "The victim stands at the centre. Each dancer is a gear that watches through its wedge of red Xs.",
-  "Turn the crank to set the gears before the dance. Meshed gears turn together, neighbours in opposite directions.",
-  "Scrub through the dance. At each of the 8 convergences the dancers close in, and the counter shows how many of them see the victim.",
-  "Only one crank setting and one convergence leave a single dancer watching while everyone else looks away. That dancer is the killer.",
-  "Leave the crank and the scrubber on that moment, then accuse. The crank, the convergence and the gear must all be right.",
-];
+/** The solve page's own rules, so the hub and the puzzle say the same thing. */
+const GEAR_RULES = rulesFor("gears", { maxAdjustments: 0 })!;
+const HOW_IT_WORKS = [GEAR_RULES.line, ...GEAR_RULES.more!];
 
 const FIX_HOW_IT_WORKS = [
   "As printed, the diagram has no moment where exactly one dancer sees the victim.",
-  "Tap two gears to swap their starting slots, up to the number of adjustments allowed.",
+  "Where a gear starts decides which way it must face to see. Tap two gears to swap their starting places, up to the number of adjustments allowed.",
   "Only one set of swaps makes the diagram solvable. Then find the crank, the convergence and the killer as usual.",
 ];
 

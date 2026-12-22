@@ -93,12 +93,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head">
-      <p>
-        Place {perUnit} {perUnit === 1 ? "star" : "stars"} in every row, column
-        and thick-bordered region. No two stars may touch, even diagonally.
-      </p>
-      </PanelCell>
       <BoardCell>
       <RegionMarkGrid
         label="Star battle grid"

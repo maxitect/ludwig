@@ -46,10 +46,6 @@ export function Solver({
     <SolveLayout className="flex flex-col gap-6">
       <PanelCell part="head" className="panel:flex panel:flex-col panel:gap-4">
         <p className="text-lg">{questionText}</p>
-        <p className="text-muted-foreground">
-          Knights always tell the truth. Knaves always lie. Everything a knave
-          says is false.
-        </p>
       </PanelCell>
       <BoardCell>
       <StatementList

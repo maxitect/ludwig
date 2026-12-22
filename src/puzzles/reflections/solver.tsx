@@ -302,14 +302,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head">
-      <p>
-        Put a mirror in every dashed square. A beam leaves each lettered
-        camera, turns at every mirror and must arrive at the other camera with
-        the same letter. Tap a square to cycle a forward slash, a backslash and
-        empty.
-      </p>
-      </PanelCell>
       <BoardCell>
       <div
         className="paper-sheet mx-auto w-full p-2 select-none"

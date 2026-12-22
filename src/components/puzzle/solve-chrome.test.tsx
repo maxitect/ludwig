@@ -319,6 +319,17 @@ describe("SolveChrome Enter", () => {
     expect(actions.checkAnswer).toHaveBeenCalledTimes(1);
   });
 
+  it("says a type's own words after a failed check, and the usual ones otherwise", async () => {
+    actions.checkAnswer.mockResolvedValue({ ok: true, result: { correct: false } });
+    renderChrome(true, null, null, "sightlines");
+    await userEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
+    await screen.findByText("Not quite. A clip blocks, a bare corner doesn't.");
+    cleanup();
+    renderChrome();
+    await userEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
+    await screen.findByText("Not quite. Keep going.");
+  });
+
   it("drops a wrong result for an answer edited while it was checked", async () => {
     let resolve: (value: unknown) => void = () => undefined;
     actions.checkAnswer.mockReturnValue(new Promise((r) => (resolve = r)));

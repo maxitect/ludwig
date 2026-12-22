@@ -13,6 +13,7 @@ import { revealCameras } from "@/lib/actions/cctv-maze";
 import { trackEvent } from "@/utils/analytics-client";
 import { cn } from "@/utils/cn";
 import { BriefSheet } from "../_shared/brief-sheet";
+import { SightCone } from "../_shared/sight-cone";
 import { BoardCell, PanelCell, SolveLayout, capWidth, heightWidth } from "../_shared/solve-layout";
 import type { SolverProps } from "../solver-types";
 import { canStep, deriveSeen } from "./derive";
@@ -262,15 +263,18 @@ export function Solver({
               </g>
             ))}
             {camerasShown &&
-              cameras.map(({ row, col }) => (
-                <rect
-                  key={key(row, col)}
-                  x={col + 0.3}
-                  y={row + 0.3}
-                  width={0.4}
-                  height={0.4}
-                  className="fill-ludwig-red"
-                />
+              cameras.map(({ row, col, facing, fovDeg, rangeCells }) => (
+                <g key={key(row, col)}>
+                  <SightCone
+                    row={row}
+                    col={col}
+                    facing={facing}
+                    fovDeg={fovDeg}
+                    reach={rangeCells ?? rows + cols}
+                    ranged={rangeCells != null}
+                  />
+                  <rect x={col + 0.3} y={row + 0.3} width={0.4} height={0.4} className="fill-ludwig-red" />
+                </g>
               ))}
             {walls.map(({ row, col, side }) => (
               <line

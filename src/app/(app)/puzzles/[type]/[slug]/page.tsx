@@ -142,6 +142,7 @@ async function Solve({
       chessNotation={chessNotation}
       trail={isTrailStep(slug)}
       leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
+      termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
       caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
       signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
       nextHref={

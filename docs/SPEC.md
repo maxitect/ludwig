@@ -923,7 +923,7 @@ drizzle.config.ts
 **Sessions:**
 
 - Sessions are stored in the database (`session` table), so they can be revoked.
-- The `pg` pool (`src/db/index.ts`) listens for its own `error` event and only logs it: a serverless database closes idle connections routinely, the pool has already discarded the one concerned, and with no listener Node ends the process and every request it is serving. It is not reported to Sentry; a query that fails still reports through the request that ran it (T307).
+- The `pg` pool (`src/db/index.ts`) listens for its own `error` event and only logs it: a serverless database closes idle connections routinely, the pool has already discarded the one concerned, and with no listener Node ends the process and every request it is serving. It is not reported to Sentry; a query that fails still reports through the request that ran it. A client lost while checked out (inside a transaction) has a listener too, which releases it as broken: the transaction rejects to its caller and the connection never returns to the pool (T307).
 - `session: { expiresIn: 60*60*24*30, updateAge: 60*60*24, cookieCache: { enabled: true, maxAge: 300 } }`.
 - The session is read with `auth.api.getSession({ headers: await headers() })`, wrapped once as `getCurrentUser()` in `lib/data/user.ts` and marked `server-only`.
 

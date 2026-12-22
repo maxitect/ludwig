@@ -336,10 +336,11 @@ export function Solver({
       </BoardCell>
       <PanelCell>
       <p role="status" className="font-display text-sm uppercase">
-        {atExit
-          ? "At the exit. Check your path."
-          : `${path.length - 1} ${path.length === 2 ? "step" : "steps"} taken`}
-        {message ? ` · ${message}` : ""}
+        {`${
+          atExit
+            ? "At the exit. Check your path."
+            : `${path.length - 1} ${path.length === 2 ? "step" : "steps"} taken`
+        }${message ? ` · ${message}` : ""}`}
       </p>
       </PanelCell>
     </SolveLayout>

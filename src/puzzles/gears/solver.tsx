@@ -183,13 +183,13 @@ export function Solver({
         className="min-h-6"
       >
         {atConvergence ? (
-          <>
+          <span>
             Convergence {convergence}:{" "}
             <output data-testid="seeing-count" className="font-bold">
               {seeing}
             </output>{" "}
             {seeing === 1 ? "dancer sees" : "dancers see"} the victim
-          </>
+          </span>
         ) : null}
       </p>
       <div className={cn("flex flex-col", solvedHidden)}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardCards, boardReducer, initialBoard, pagesOf, PER_BOARD, type BoardState } from "./board-model";
+import { boardCards, boardReducer, initialBoard, pagesOf, PER_BOARD, sizesOf, type BoardState } from "./board-model";
 
 const start: BoardState = { group: 0, page: 0, held: null, sizes: [8, 2, 0] };
 
@@ -57,5 +57,23 @@ describe("the drawing board", () => {
     const held = boardReducer(start, { type: "take", card: 7 });
     expect(boardReducer(held, { type: "putBack" })).toMatchObject({ held: null, page: 1, group: 0 });
     expect(boardReducer(start, { type: "putBack" })).toBe(start);
+  });
+
+  /** LUDWIG-4: the hero keeps its state while the server re-reads the desk under it. */
+  it("never names a card its group lacks after the desk's piles change under it", () => {
+    const deskOf = (...sizes: number[]) =>
+      ({ piles: sizes.map((n) => ({ sheets: Array.from({ length: n }, (_, i) => i) })) }) as unknown as Parameters<typeof initialBoard>[0];
+    const before = deskOf(5, 2, 6);
+    const after = deskOf(1, 5, 2, 6);
+    const held = boardReducer(initialBoard(before), { type: "take", card: 3 });
+    const dealt = boardReducer(held, { type: "deal", sizes: sizesOf(after) });
+    expect(boardCards(dealt).map((card) => after.piles[dealt.group].sheets[card])).toEqual([0]);
+    expect(dealt).toMatchObject({ group: 0, page: 0, held: null });
+  });
+
+  it("deals a shorter desk back to a group it still has, and leaves an unchanged one alone", () => {
+    const last = boardReducer(start, { type: "show", group: 2 });
+    expect(boardReducer(last, { type: "deal", sizes: [4] })).toEqual({ group: 0, page: 0, held: null, sizes: [4] });
+    expect(boardReducer(last, { type: "deal", sizes: [8, 2, 0] })).toBe(last);
   });
 });

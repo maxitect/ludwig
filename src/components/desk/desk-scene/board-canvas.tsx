@@ -559,9 +559,9 @@ function Scene({
   const byCard = useMemo(() => {
     const map = new Map<number, CanvasTexture>();
     if (!group && blank) map.set(0, blank);
-    cards.forEach((card, i) => {
-      const texture = pinned.get(sheets[i].id)?.texture;
-      if (texture) map.set(card, texture);
+    sheets.forEach((sheet, i) => {
+      const texture = pinned.get(sheet.id)?.texture;
+      if (texture) map.set(cards[i], texture);
     });
     return map;
   }, [cards, sheets, pinned, group, blank]);

@@ -10,7 +10,7 @@ import { cn } from "@/utils/cn";
 import { useDeskShape } from "@/utils/use-desk-shape";
 import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
+import { atChest, boardReducer, initialBoard, pagesOf, sizesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { ScenePoster } from "./scene-poster";
@@ -79,6 +79,9 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const [focused, setFocused] = useState(false);
   const [anchors, setAnchors] = useState("");
   const [board, dispatch] = useReducer(boardReducer, desk, initialBoard);
+  /** This hero outlives the desk it was dealt from (a puzzle started, a new day): deal again before the scene renders. */
+  const sizes = sizesOf(desk);
+  if (sizes.join() !== board.sizes.join()) dispatch({ type: "deal", sizes });
   const [drawers, act] = useReducer(drawersReducer, initialDrawers);
   /** The find in the hand: a reducer, so putting it back can run in the effects that put the board card back. */
   const [found, setFound] = useReducer((_: string | null, key: string | null) => key, null);

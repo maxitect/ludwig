@@ -105,8 +105,8 @@ function playwright(runs: Playwright[], suite: string, onProjects: string[]): Re
 
 /**
  * The trail's specs skip until it is released, so they get a build with a past air date, as CI's `trail` target
- * does. It needs a database of its own: the seed skips unchanged content, so it would not move the dates of an
- * already seeded one.
+ * does, seeded before the build because the build prerenders from the database. The database is its own, so
+ * released dates never reach the worktree's, which the next gate builds from.
  */
 function trail(specs: string[]): Result {
   console.log(`e2e: the change touches the trail, so its specs also run against a build with it released: ${specs.join(" ")}`);
@@ -124,17 +124,19 @@ function trail(specs: string[]): Result {
     if (!created.ok) return created;
   }
   const before = { ...process.env };
+  // Neither build may reuse what the other prerendered.
+  const dropBuild = () => rmSync(path.join(root, ".next"), { recursive: true, force: true });
+  dropBuild();
   Object.assign(process.env, released);
   try {
-    for (const command of ["pnpm db:migrate", "pnpm build"]) {
+    for (const command of ["pnpm db:migrate", "pnpm db:seed", "pnpm build"]) {
       const result = sh(command);
       if (!result.ok) return result;
     }
     return playwright([{ specs, args: "--grep-invert=@visual" }], "trail", ["desktop", "mobile"]);
   } finally {
     process.env = before;
-    // A later `pnpm start` must not serve the released build.
-    rmSync(path.join(root, ".next", "BUILD_ID"), { force: true });
+    dropBuild();
   }
 }
 

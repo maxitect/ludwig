@@ -10,8 +10,8 @@ const frameClass = "paper-sheet aspect-4/3 w-24 shrink-0 p-1 sm:w-32";
 type PreviewRenderer = (props: { payload: never; large?: boolean }) => ReactNode;
 
 /**
- * The shelf thumbnail of a published puzzle: its starting state, from the payload alone. `large` is for the Desk, whose 3D
- * sheets are drawn from it.
+ * The shelf thumbnail of a published puzzle: its starting state, from the payload alone. `large` is for a card that
+ * shows it wide, and for the Desk, whose 3D sheets are drawn from it.
  */
 export function PuzzleThumbnail({
   typeKey,
@@ -67,6 +67,7 @@ export function TypeThumbnail({
       <PuzzleThumbnail
         typeKey={typeKey}
         puzzleId={puzzleId}
+        large
         className={className}
       />
     );

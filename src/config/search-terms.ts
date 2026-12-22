@@ -9,7 +9,7 @@ export const TERM_PAGES: Readonly<Record<string, { meaning?: string }>> = {
   },
   "reverse-chess/underpromotion": {
     meaning:
-      "In chess, underpromotion means turning a pawn that reaches the far end into a knight, bishop or rook instead of a queen.",
+      "In chess, underpromotion means promoting a pawn to a piece other than a queen.",
   },
   "book-cipher": {},
   "knights-knaves": {},

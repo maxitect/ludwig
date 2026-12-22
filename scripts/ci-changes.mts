@@ -55,29 +55,45 @@ const types = readdirSync("src/puzzles", { withFileTypes: true })
 const specs = readdirSync("e2e").filter((name) => name.endsWith(".spec.ts"));
 const camel = (type: string) => type.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 
-/** The puzzle types a spec exercises: its file name prefix, or every type its source names. */
+/** The puzzle types a spec exercises: its file name prefix, or every type its source names. A trail spec plays each step's type, so it gets both. */
 function typesOf(spec: string) {
   const prefix = types
     .filter((type) => spec.startsWith(`${type}.`) || spec.startsWith(`${type}-`))
     .sort((a, b) => b.length - a.length)[0];
-  if (prefix) return [prefix];
+  if (prefix && !spec.includes("trail")) return [prefix];
   const text = readFileSync(`e2e/${spec}`, "utf8");
-  return types.filter((type) =>
-    new RegExp(`(?<![a-zA-Z-])(${type}|${camel(type)})(?![a-z-])`).test(text),
+  return types.filter(
+    (type) => type === prefix || new RegExp(`(?<![a-zA-Z-])(${type}|${camel(type)})(?![a-z-])`).test(text),
   );
+}
+
+const imports = (file: string, helper: string) =>
+  new RegExp(`/${helper}(\\.ts)?"`).test(readFileSync(`e2e/${file}`, "utf8"));
+
+/** The specs that import a helper, directly or through another helper. */
+function importersOf(helper: string) {
+  const reached = new Set([helper]);
+  for (const name of reached) {
+    for (const file of readdirSync("e2e/helpers")) if (imports(`helpers/${file}`, name)) reached.add(file.replace(/\.ts$/, ""));
+  }
+  return specs.filter((spec) => [...reached].some((name) => imports(spec, `helpers/${name}`)));
 }
 
 /**
  * Shared code that only some pages use: a change there picks the specs that visit them, not every spec.
- * A directory belongs here only while nothing outside those pages imports it.
+ * A file belongs here only while nothing outside those pages imports it, and one that two areas use is in both.
  */
 const areas: { guard: RegExp[]; picks: (spec: string) => boolean; types?: string[] }[] = [
   {
     guard: [
       /^src\/app\/\(app\)\/admin\//,
       /^src\/components\/admin\//,
-      /^src\/lib\/data\/admin(-[a-z]+)*\.ts$/,
+      // `admin-feedback` is left out: the feedback action imports it, so it reaches every solve page.
+      /^src\/lib\/data\/admin(?!-feedback)(-[a-z]+)*\.ts$/,
       /^src\/utils\/admin-[a-z-]+\.ts$/,
+      // The admin charts are drawn with the casebook's.
+      /^src\/components\/casebook\/(chart-model|chart-parts|stat-tiles)\.tsx?$/,
+      /^src\/config\/casebook\.ts$/,
     ],
     picks: (spec) => /^(admin-|feedback)/.test(spec),
   },
@@ -95,7 +111,7 @@ const areas: { guard: RegExp[]; picks: (spec: string) => boolean; types?: string
       /^public\/(desk|textures)\//,
     ],
     picks: (spec) =>
-      /^(a11y|casebook|desk|flow-|landing|offline|preview-raster|scene-difference|smoke)/.test(spec) ||
+      /^(a11y|casebook|desk|flow-|landing|offline|preview-raster|privacy-account|scene-difference|smoke)/.test(spec) ||
       /["'`]\/["'`]|["'`]\/(desk|casebook|dev)\b/.test(readFileSync(`e2e/${spec}`, "utf8")),
     types: ["scene-difference"],
   },
@@ -113,15 +129,17 @@ function selectSpecs() {
   for (const file of changes) {
     const type = /^(?:src\/puzzles|content)\/([^/]+)\//.exec(file)?.[1];
     const spec = /^e2e\/([^/]+\.spec\.ts)$/.exec(file)?.[1];
-    const helper = /^e2e\/(helpers\/[^/]+)\.ts$/.exec(file)?.[1];
+    const helper = /^e2e\/helpers\/([^/]+)\.ts$/.exec(file)?.[1];
     if (type && types.includes(type)) affected.add(type);
     else if (spec) picked.add(spec);
     else if (helper) {
-      for (const s of specs) if (readFileSync(`e2e/${s}`, "utf8").includes(`./${helper}"`)) picked.add(s);
+      const importers = importersOf(helper);
+      if (!importers.length) shared.push(file);
+      for (const s of importers) picked.add(s);
     } else {
-      const area = areas.find(({ guard }) => guard.some((p) => p.test(file)));
-      if (!area) shared.push(file);
-      else {
+      const matched = areas.filter(({ guard }) => guard.some((p) => p.test(file)));
+      if (!matched.length) shared.push(file);
+      for (const area of matched) {
         for (const s of specs) if (area.picks(s)) picked.add(s);
         for (const t of area.types ?? []) affected.add(t);
       }

@@ -5,6 +5,7 @@ import { ConsentBanner } from "@/components/shell/consent-banner";
 import { JourneyTracker } from "@/components/shell/journey-tracker";
 import { LandingTracker } from "@/components/shell/landing-tracker";
 import { LaunchOriginTracker } from "@/components/shell/launch-origin-tracker";
+import { InstallWatcher } from "@/components/shell/install-watcher";
 import { InitScript } from "@/components/shell/init-script";
 import { ServiceWorkerRegistration } from "@/components/shell/service-worker-registration";
 import { fanSiteDescription, SITE_URL } from "@/config/site";
@@ -12,6 +13,7 @@ import { themeColors } from "@/config/theme-colors";
 import { env } from "@/env";
 import { caseOpenInitScript } from "@/utils/case-file-open";
 import { flatDeskInitScript } from "@/utils/flat-desk";
+import { installPromptInitScript } from "@/utils/install-prompt-init";
 import { reduceMotionInitScript } from "@/utils/reduce-motion";
 import { themeInitScript } from "@/utils/theme";
 import { fontVariables } from "./fonts";
@@ -70,9 +72,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InitScript html={reduceMotionInitScript} />
         <InitScript html={flatDeskInitScript} />
         <InitScript html={caseOpenInitScript} />
+        <InitScript html={installPromptInitScript} />
       </head>
       <body className="group/body flex min-h-dvh flex-col">
         {children}
+        <InstallWatcher />
         <LaunchOriginTracker />
         <LandingTracker />
         <JourneyTracker />

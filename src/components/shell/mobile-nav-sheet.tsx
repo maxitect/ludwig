@@ -13,7 +13,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import type { NavLink } from "@/config/nav";
-import { InstallHint } from "./install-hint";
+import { InstallMenuItem } from "./install-offer";
 import { MenuButton } from "./menu-button";
 
 export type MobileNavProps = {
@@ -39,7 +39,7 @@ export function MobileNavSheet({ links, collectionLink }: MobileNavProps) {
             Site navigation
           </SheetDescription>
         </SheetHeader>
-        <nav aria-label="Primary" className="flex flex-col pb-4">
+        <nav aria-label="Primary" className="flex flex-col">
           {links.map(({ href, label }) => (
             <Link
               key={href}
@@ -53,7 +53,7 @@ export function MobileNavSheet({ links, collectionLink }: MobileNavProps) {
             </Link>
           ))}
         </nav>
-        <InstallHint />
+        <InstallMenuItem />
       </SheetContent>
     </Sheet>
   );

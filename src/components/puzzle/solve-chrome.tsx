@@ -19,6 +19,7 @@ import {
 import { BulletHole, Credit } from "@/components/brand";
 import { RatingButtons } from "@/components/feedback/rating-buttons";
 import { BackLink } from "@/components/shell/back-link";
+import { InstallLine } from "@/components/shell/install-offer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +38,7 @@ import { SITE_HOST } from "@/config/site";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
 import { markCaseOpen } from "@/utils/case-file-open";
+import { claimInstallLine, useInstallOffer } from "@/utils/install-store";
 import {
   backTarget,
   CASE_FILE_PATH,
@@ -352,6 +354,9 @@ function SolveBoard({
     typeNames,
   );
   const another = anotherPuzzleLink(typeKey, arrivedThrough, share.dailyDate !== null);
+  const installOffer = useInstallOffer();
+  const [installLine, setInstallLine] = useState(false);
+  const lineOffer = installLine ? installOffer : null;
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
   const epilogueUncut = Array.isArray(epilogue) && !hydrated;
@@ -451,6 +456,8 @@ function SolveBoard({
           setEpilogue(response.result.epilogue ?? null);
           focusSolvedFooter.current = true;
           setArrivedThrough(readQuickPlayKind());
+          // A trail step's footer already carries the case-file line.
+          if (!caseFile) setInstallLine(claimInstallLine());
           setSolvedMs(durationMs);
         } else if (edits.current === checkedEdit) {
           setRungProblems(response.result.rungProblems);
@@ -912,7 +919,7 @@ function SolveBoard({
                 )}
               </div>
             ) : (
-              <div className="flex flex-wrap gap-3">
+              <div className={cn("flex flex-wrap gap-3", lineOffer && "min-w-0 flex-1 basis-40 items-center touch:min-[46rem]:flex-none touch:min-[46rem]:flex-col touch:min-[46rem]:items-stretch")}>
                 {nextHref && (
                   <Button asChild variant="secondary">
                     <Link href={nextHref} prefetch={false}>
@@ -920,15 +927,23 @@ function SolveBoard({
                     </Link>
                   </Button>
                 )}
-                <Button
-                  asChild
-                  variant="secondary"
-                  className="h-auto min-h-10 max-w-full py-2 text-center whitespace-normal touch:h-auto touch:min-h-11"
-                >
-                  <Link href={another.href} prefetch={false}>
-                    {another.label}
-                  </Link>
-                </Button>
+                {/* On a first solve the line takes the room beside the last button, which wraps to make it, so the footer is no taller. */}
+                <div className={lineOffer ? "flex min-w-0 flex-1 basis-64 items-center gap-2 touch:min-[46rem]:basis-auto touch:min-[46rem]:flex-col touch:min-[46rem]:items-stretch" : "contents"}>
+                  <Button
+                    asChild
+                    variant="secondary"
+                    className={cn(
+                      "h-auto min-h-10 max-w-full py-2 text-center whitespace-normal touch:h-auto touch:min-h-11",
+                      lineOffer && "max-w-[57%] shrink px-2 py-1 leading-3.5 touch:min-[46rem]:max-w-full touch:min-[46rem]:px-5",
+                      lineOffer && narrowPanelSolveTypes.has(typeKey) && "panel:text-xs panel:leading-3.5",
+                    )}
+                  >
+                    <Link href={another.href} prefetch={false}>
+                      {another.label}
+                    </Link>
+                  </Button>
+                  {lineOffer && <InstallLine offer={lineOffer} onDismiss={() => setInstallLine(false)} />}
+                </div>
               </div>
             )}
           </footer>

@@ -784,9 +784,11 @@ for (const viewport of [...VIEWPORTS, { width: 1440, height: 1000 }]) {
   test.describe(`AC5: blocks open at first read without scrolling at ${viewport.width}x${viewport.height}`, { tag: "@visual" }, () => {
     test.use({ viewport });
 
-    test("rota canteen-queue: the incident sheet and the five headers", async ({ page }) => {
+    test("rota canteen-queue: the incident sheet and the four headers", async ({ page }) => {
       await openPuzzle(page, { typeKey: "rota", slug: "canteen-queue" });
-      await expect(page.locator("details[name=rota-sections]")).toHaveCount(5);
+      await expect(page.locator("details[name=rota-sections]")).toHaveCount(4);
+      // The rules are the chrome's "How to play" line, not one of the rota's own sections (T292).
+      await expect(page.locator("[data-how-to-play] > summary")).toBeInViewport({ ratio: 1 });
       for (const summary of await page.locator("details[name=rota-sections] > summary").all()) {
         const b = await box(summary);
         expect(bottomOf(b)).toBeLessThanOrEqual(viewport.height);

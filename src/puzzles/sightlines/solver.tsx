@@ -143,10 +143,6 @@ export function Solver({
     <SolveLayout className="flex flex-col gap-4">
       <PanelCell part="head" className="panel:flex panel:flex-col panel:gap-4">
       <BriefSheet brief={payload.brief} />
-      <p>
-        Pillars block the view. Mark every floor cell that no observer can
-        see, the alcove included.
-      </p>
       </PanelCell>
       <BoardCell>
       <div

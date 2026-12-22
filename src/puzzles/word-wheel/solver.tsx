@@ -87,11 +87,6 @@ export function Solver({
   return (
     <SolveLayout className="flex flex-col gap-6 touch:lg:grid touch:lg:grid-cols-[24rem_minmax(0,1fr)] touch:lg:grid-rows-[auto_1fr] touch:lg:items-start">
       <div className="flex flex-col gap-4 panel:contents">
-        <p className="sr-only">
-          Make words from the nine letters. Every word must use the centre
-          letter and be at least {minLength} letters long. Type a word and press
-          Enter. Finding the nine-letter word solves the puzzle.
-        </p>
         <BoardCell>
         <div
           role="group"

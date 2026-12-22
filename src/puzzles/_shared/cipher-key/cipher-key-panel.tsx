@@ -198,7 +198,7 @@ export function CipherKeyPanel({
   );
 
   return (
-    <SolveLayout className="paper-sheet flex flex-col gap-6 p-4 sm:p-6 touch:gap-3 touch-short:p-3">
+    <SolveLayout className="paper-sheet flex flex-col gap-6 p-4 sm:p-6 touch:gap-3 touch-short:px-2 touch-short:py-0.5">
       <p className="sr-only">
         Each slot stands for one letter of the cipher. Type the letter you think
         it stands for, and Backspace clears it. The message below updates as you

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 import { NOTICE_VERSION } from "./src/config/analytics";
+import { samplePayloads } from "./src/puzzles/sample-payloads";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -27,7 +28,13 @@ const consentAnswered = {
       sameSite: "Lax" as const,
     },
   ],
-  origins: [],
+  // Likewise every type's rules start folded, as for a returning player; `how-to-play.spec.ts` starts without this.
+  origins: [
+    {
+      origin: new URL(baseURL).origin,
+      localStorage: [{ name: "ludwig:rules-seen", value: Object.keys(samplePayloads).join(" ") }],
+    },
+  ],
 };
 
 const phone = {

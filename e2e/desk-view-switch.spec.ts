@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
+import { databaseAvailable, saveSudokuAttemptsFor, seedAttemptsFor } from "./helpers/db";
 
 /**
  * The view switch beside the page title (T289): in the same place in the 3D and the plain view of the Desk and the
@@ -68,9 +69,13 @@ test.describe("the view switch holds its place", () => {
 test.describe("the view switch covers nothing", { tag: "@visual" }, () => {
   test.skip(({ isMobile }) => isMobile, "the sizes are set here, on the desktop project");
 
-  test("it overlaps no button the scene shows and no anchor, at each size", async ({ page }) => {
+  test("it overlaps no button or board count the scene shows and no anchor, at each size", async ({ page }) => {
+    test.skip(!databaseAvailable, "seeds seven puzzles in progress, for the easel's board count");
     test.setTimeout(480_000);
-    await signUp(page, uniqueEmail("view-switch-clear"));
+    const email = uniqueEmail("view-switch-clear");
+    await signUp(page, email);
+    await seedAttemptsFor(email, "sudoku", Array.from({ length: 7 }, () => ({ startedDaysAgo: 1 })));
+    await saveSudokuAttemptsFor(email);
     for (const size of SIZES) {
       await page.setViewportSize(size);
       for (const path of ["/", "/casebook"]) {
@@ -78,10 +83,11 @@ test.describe("the view switch covers nothing", { tag: "@visual" }, () => {
         await expect(page.locator("[data-view-switch=flat]:visible")).toHaveCount(1, { timeout: 30_000 });
         await expect(page.locator("canvas")).toHaveCount(1, { timeout: 60_000 });
         await page.waitForTimeout(2500);
+        if (path === "/" && size.width < size.height) await expect(page.locator("[data-board-count]")).toBeVisible({ timeout: 30_000 });
         const covered = await page.evaluate(() => {
           const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
           const mine = document.querySelector<HTMLElement>("[data-view-switch=flat]")!.getBoundingClientRect();
-          const buttons = [...document.querySelectorAll<HTMLElement>("section button, [data-book-region] button")]
+          const buttons = [...document.querySelectorAll<HTMLElement>("section button, [data-book-region] button, [data-board-count]")]
             .filter((node) => node.getClientRects().length > 0)
             .filter((node) => !node.matches("[data-view-switch]"))
             .filter((node) => overlaps(mine, node.getBoundingClientRect()))

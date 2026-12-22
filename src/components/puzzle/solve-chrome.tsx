@@ -635,6 +635,8 @@ function SolveBoard({
           tabIndex={touch ? 0 : undefined}
           className={cn(
             "panel:contents touch:relative touch:min-h-0 touch:overflow-y-auto touch:px-4 touch:[--solver-height:100cqh]",
+            // The folded "How to play" line (2rem) is not the board's to fill.
+            rules && "touch:[--solver-height:calc(100cqh-2rem)]",
             stage && "desk:flex desk:flex-1 desk:flex-col",
             stage && solved ? "touch:shrink-0" : "touch:flex-1 touch:[container-type:size]",
           )}

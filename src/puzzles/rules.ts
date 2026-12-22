@@ -6,6 +6,8 @@ export type Rules = {
   line: string;
   /** What each mark on the board means, and any term the line uses. */
   more?: string[];
+  /** How to act on screen, left off the printed page. */
+  play?: string;
   /** A short row of cells drawn beside its numbers, `#` shaded and `.` empty. */
   example?: { numbers: string; cells: string; caption: string };
 };
@@ -111,14 +113,12 @@ const RULES: Builders = {
   }),
   "logic-grid": ({ variant }) => ({
     line: "Use the clues to work out which items belong together: each item goes with exactly one item of every other group.",
-    more: [
-      "In the grid, tap a square once to rule that pair out and twice to confirm it.",
-      ...(variant ? ["Exactly one statement is false: find that one too."] : []),
-    ],
+    play: `In the grid, tap a square once to rule that pair out and twice to confirm it.${variant ? " Exactly one statement is false: find that one too." : ""}`,
   }),
   "napkin-maths": () => ({
-    line: "Work out the number the question asks for from the handwritten lines, then type it and press Enter.",
+    line: "Work out the number the question asks for from the handwritten lines.",
     more: ["A letter such as P stands for a number you have to work out."],
+    play: "Type your number and press Enter.",
   }),
   nonogram: () => ({
     line: "Each number beside a row or above a column is itself the whole clue: it counts a block of shaded cells in that line. There is no other clue to find.",
@@ -140,7 +140,8 @@ const RULES: Builders = {
     ],
   }),
   "odd-one-out": () => ({
-    line: "All but one of these belong together. Choose the odd one out, then press Check.",
+    line: "All but one of these belong together. Find the odd one out.",
+    play: "Choose it, then press Check.",
   }),
   railroad: () => ({
     line: "Lay one track from the entry light (a black disc) to the exit light (a red square). It never branches or crosses itself, and every piece of track is on it.",
@@ -205,13 +206,13 @@ const RULES: Builders = {
       `Each row and column holds ${size / 3} of each symbol, and never three of the same symbol side by side. Printed symbols are fixed.`,
     ],
   }),
-  "word-ladder": () => ({
-    line: "Climb from the first word to the last, changing one letter at a time.",
+  "word-ladder": ({ startWord, endWord, rungCount }) => ({
+    line: `Climb from ${startWord.toUpperCase()} to ${endWord.toUpperCase()} in ${rungCount} ${rungCount === 1 ? "rung" : "rungs"}, changing one letter at a time.`,
     more: ["Each rung, a line of the ladder, must be a real word one letter different from the rung above."],
   }),
   "word-search": () => ({
     line: "Find every listed word in the grid. Each runs in a straight line, in any direction, backwards and diagonally included.",
-    more: ["Drag from the word's first letter to its last."],
+    play: "Drag from the word's first letter to its last.",
   }),
   "word-wheel": ({ minLength }) => ({
     line: "Make words from the nine letters; every word must use the centre letter. Finding the word that uses all nine solves the puzzle.",

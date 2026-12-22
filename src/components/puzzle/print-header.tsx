@@ -23,7 +23,11 @@ export function PrintHeader({
         {typeName} · Difficulty {difficulty} of 5
       </p>
       <p className="font-display text-3xl font-bold tracking-[0.04em] uppercase">{title}</p>
-      {rules && <RulesText rules={rules} />}
+      {rules && (
+        <div className="text-sm leading-snug">
+          <RulesText rules={rules} />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { Rules } from "@/puzzles/rules";
 import { cn } from "@/utils/cn";
 
-export function RulesText({ rules: { line, more, example } }: { rules: Rules }) {
+export function RulesText({ rules: { line, more, example, play } }: { rules: Rules }) {
   return (
     <div data-rules className="flex flex-col gap-1.5">
       <p>{line}</p>
@@ -15,7 +15,7 @@ export function RulesText({ rules: { line, more, example } }: { rules: Rules }) 
           >
             <span className="flex border-t-2 border-l-2 border-current">
               {[...example.cells].map((cell, i) => (
-                <span key={i} className={cn("size-5 border-r-2 border-b-2 border-current", cell === "#" && "bg-current")} />
+                <span key={i} className={cn("size-5 border-r-2 border-b-2 border-current", cell === "#" && "bg-current bg-clip-content p-0.5")} />
               ))}
             </span>
           </span>
@@ -23,6 +23,7 @@ export function RulesText({ rules: { line, more, example } }: { rules: Rules }) 
         </p>
       )}
       {more?.map((sentence) => <p key={sentence}>{sentence}</p>)}
+      {play && <p className="print:hidden">{play}</p>}
     </div>
   );
 }

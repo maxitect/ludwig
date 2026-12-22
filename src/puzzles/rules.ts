@@ -199,11 +199,11 @@ const RULES: Builders = {
   sightlines: () => ({
     line: "Mark every floor cell that no observer can see. The dashed ring is the alcove: it is one of those cells.",
     more: [
-      "An observer sees a cell when a straight line between the two cell middles touches no pillar, however slightly. A line through an exact corner gets past, unless the cells on both sides of that corner are pillars.",
+      "An observer sees a cell when a straight line between the two cell middles cuts through no pillar, however small the clip. A line through an exact corner gets past, unless the cells on both sides of that corner are pillars.",
       "The cell's middle must also be inside their cone, edges included: their listed angle, half each side of the way they face. Dashed red lines mark the edges. Observers see their own cell and do not block each other.",
     ],
     sight: "pillars",
-    wrong: "Not quite. Any touch of a pillar blocks.",
+    wrong: "Not quite. A clip blocks, a bare corner doesn't.",
   }),
   "scene-difference": () => ({
     line: "Two versions of one room, the same but for a few things. Tap what has changed.",

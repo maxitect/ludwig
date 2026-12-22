@@ -14,7 +14,7 @@ describe("the sightlines rule as written", () => {
   it("lineOfSight does what the text says", () => {
     // middle to middle, with a pillar beside the line: clear
     expect(sees(["...", "..#"], [1, 0], [0, 2])).toBe(true);
-    // the line cuts only a sliver of the pillar: any touch blocks
+    // the line cuts only a sliver of the pillar: any clip blocks
     expect(sees(["...", ".#."], [1, 0], [0, 2])).toBe(false);
     // through the exact corner, one pillar beside it: not blocked
     expect(sees(["#..", "..."], [1, 0], [0, 1])).toBe(true);

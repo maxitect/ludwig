@@ -452,7 +452,7 @@ function SolveBoard({
         } else if (edits.current === checkedEdit) {
           setRungProblems(response.result.rungProblems);
           setWrongParts(response.result.wrongParts);
-          setNotice("wrong");
+          setNoticeState({ kind: "wrong", text: rules?.wrong ?? noticeText.wrong });
         }
       } catch {
         setNotice("error");

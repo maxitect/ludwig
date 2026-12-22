@@ -186,7 +186,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T258](./done/T258-click-listener-and-sign-in-flake.md) | The bullet-hole click listener forces a layout on every click, and the phone sign-in spec times out under load (**low priority**) | — | | | done |
 | [T280](./done/T280-tests-that-fail-without-a-bug.md) | Tests that keep failing: audit the specs that failed gates and `main` in sessions fifty and fifty-one (trail playthrough first, before 20 December), then fix the app, fix the test or delete it | — | | | done |
 | [T286](./done/T286-pictogram-cipher-one-reading-only.md) | Pictogram cipher: one reading only. Chalk Marks also reads "buried" for "burned" (player report); give the n glyph, and make `puzzles:verify` check every word against the dictionary for another reading | — | | | done |
-| [T292](./T292-rules-a-first-timer-can-follow.md) | Rules a first-timer can follow: the nonogram says what its numbers mean, the gears say what the player is meant to do, and every type explains itself, well-known games included (player report) | — |  |  | todo |
+| [T292](./T292-rules-a-first-timer-can-follow.md) | Rules a first-timer can follow: the nonogram says what its numbers mean, the gears say what the player is meant to do, and every type explains itself, well-known games included (player report) | — |  |  | review |
 | [T293](./T293-what-an-observer-can-see.md) | Sightlines and the CCTV maze say what "seen" means, and show it: one stated rule for when a pillar blocks a cell, and the lines drawn on the board | — |  |  | todo |
 
 ## M6: Radio Times set
@@ -287,8 +287,8 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T241](./done/T241-next-step-link-first-press.md) | The link to the next trail step does nothing on its first press | — | | | done |
 | [T242](./done/T242-snowed-in-case-file-page.md) | The `/snowed-in` page becomes a Christmas case file you open and rummage through (three-viewport art review) | — | | | done |
 | [T244](./done/T244-case-file-fixes.md) | Case file fixes: the cord unties like a real bow, a held card's pin is not cut off, and a step's back link returns to the case file (art review) | — | | | done |
-| [T303](./T303-rename-the-engraved-room-12.md) | The engraved "Room 12" gets its own name, so only the 3D room is Room 12 (slug renamed in place, old address redirected) | — | ✔ |  | todo |
-| [T304](./T304-trail-landing-starts-the-case.md) | The trail's landing starts the case: on a phone the first screen says what this is and offers the first clue, and the cookie notice covers neither (**urgent: merge by 24 December**) | — |  |  | todo |
+| [T303](./done/T303-rename-the-engraved-room-12.md) | The engraved "Room 12" gets its own name, so only the 3D room is Room 12 (slug renamed in place) | — | ✔ |  | done |
+| [T304](./done/T304-trail-landing-starts-the-case.md) | The trail's landing starts the case: on a phone the first screen says what this is and offers the first clue, and the cookie notice covers neither (**urgent: merge by 24 December**) | — |  |  | done |
 
 ## M10: Quick play
 
@@ -366,7 +366,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T289](./done/T289-view-switch-beside-the-title.md) | The view switch sits on the title's line, in the same place in both views, and titles are left-aligned in both (art review) | — | | | done |
 | [T290](./done/T290-plain-view-on-weak-devices.md) | Plain view by default on devices that can't draw the 3D scene well, and a warning before choosing 3D on one (art review for the warning) | T289 | ✔ | | done |
 | [T291](./done/T291-ruthless-3d-optimisation.md) | A ruthless optimisation of the 3D Desk and Casebook: much faster to first frame and every frame, no loss of detail (three.js, **perf review** and art review) | T287–T290 | | | done |
-| [T296](./T296-collection-cards-fit-a-phone.md) | Collection cards fit a phone: the New, Complete and count badges never push `/puzzles` wider than the screen | — |  |  | todo |
+| [T296](./done/T296-collection-cards-fit-a-phone.md) | Collection cards fit a phone: the New, Complete and count badges never push `/puzzles` wider than the screen | — |  |  | done |
 | [T298](./T298-picture-previews-reach-every-card.md) | Picture previews reach every card: spot the difference is still blank on the 3D Desk's sheets, and has no art on its share card (T287 did not fix it; three.js) | — |  |  | todo |
 | [T299](./T299-cards-for-the-3d-room-and-the-detective-scene.md) | Cards worth opening for the 3D room and the detective scene: the room's own render in black and white with its red kept, and a detective card drawn from the real scene (art review) | T298 |  |  | todo |
 | [T301](./T301-new-year-case-file-design.md) | Design: a new-year case file in a jammed drawer. The plot, its puzzles, and how the drawer comes free (design and plan; three.js to follow) | — |  | ✔ | todo |
@@ -401,8 +401,8 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T278](./done/T278-consented-visitor-journeys.md) | Journeys for visitors who accepted the cookie: where they came from, the pages they moved through and what they played, in one write per visit | — | ✔ | ✔ | done |
 | [T281](./done/T281-sentry-first-reports.md) | Sentry's first reports: find out what "Connection closed." on `/admin` was, and keep navigation noise out of the owner's inbox | — | | | done |
 | [T285](./T285-what-the-numbers-say-next.md) | What the numbers say to do next: a review of search, traffic, play and feedback data after the trail, ending in a ranked plan and its tickets (spike; findings stay in `.private/`) | — | | ✔ | todo |
-| [T294](./T294-traffic-chart-ends-at-the-last-stored-day.md) | The traffic chart ends at the last stored day: no false drop to zero for today | — |  |  | todo |
-| [T295](./T295-shared-links-show-the-puzzles-card.md) | A shared link shows the puzzle's own card: `/go/<tag>` links carry the card of the page they lead to (art review) | — |  |  | todo |
+| [T294](./done/T294-traffic-chart-ends-at-the-last-stored-day.md) | The traffic chart ends at the last stored day: no false drop to zero for today | — |  |  | done |
+| [T295](./done/T295-shared-links-show-the-puzzles-card.md) | A shared link shows the puzzle's own card: `/go/<tag>` links carry the card of the page they lead to (art review) | — |  |  | done |
 | [T297](./T297-this-week-shows-the-weeks-releases.md) | This Week shows everything that came out this week: the pair, the dailies, new puzzles in the Collection, the trail and the print pack | — |  |  | todo |
 | [T305](./T305-search-answers-what-people-ask.md) | Search answers what people ask: a page for "what is a Ludwig puzzle", a trail snippet that gets the click, and puzzle pages that say they are puzzles | — |  |  | todo |
 | [T306](./T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | todo |

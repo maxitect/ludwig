@@ -7,22 +7,26 @@ import {
 } from "@/config/admin";
 import { WEB_DIMENSIONS, type WebDimension } from "@/config/analytics";
 import { db } from "@/db";
+import { webDailyTotals } from "@/db/schema";
 import {
   bucketOf,
   fillBuckets,
-  resolveWindow,
+  resolveStoredWindow,
   type Client,
 } from "@/lib/data/admin-window";
 import { requireAdmin } from "@/lib/data/user";
 
-/** Page views and visitors per bucket from the stored history, and how many days of the range it holds. Daily visitors are not additive across days. */
+/**
+ * Page views and visitors per bucket up to `end`, the last day stored, and how many days of the range are stored. A
+ * bucket with none is `null`. Daily visitors are not additive across days.
+ */
 export async function getAdminTrafficSeries(
   range: AdminRange,
   now = new Date(),
   client: Client = db,
 ) {
   await requireAdmin();
-  const window = await resolveWindow(range, now, client);
+  const window = await resolveStoredWindow(range, now, webDailyTotals, client);
   const [series, coverage] = await Promise.all([
     client.execute<{ day: string; visitors: number; pageViews: number }>(sql`
       select ${bucketOf(sql`day`, window.bucket)}::text as "day",
@@ -39,7 +43,12 @@ export async function getAdminTrafficSeries(
   ]);
   return {
     bucket: window.bucket,
-    points: fillBuckets(window, series.rows, (day) => ({ day, visitors: 0, pageViews: 0 })),
+    end: window.today,
+    points: fillBuckets<{ day: string; visitors: number | null; pageViews: number | null }>(
+      window,
+      series.rows,
+      (day) => ({ day, visitors: null, pageViews: null }),
+    ),
     coverage: coverage.rows[0],
   };
 }
@@ -50,7 +59,7 @@ async function topPaths(
   client: Client,
   goLinks: boolean,
 ) {
-  const { start, today } = await resolveWindow(range, now, client);
+  const { start, today } = await resolveStoredWindow(range, now, webDailyTotals, client);
   const { rows } = await client.execute<{ path: string; visitors: number; pageViews: number }>(sql`
     select path, sum(visitors)::integer as "visitors", sum(page_views)::integer as "pageViews"
       from web_daily_paths
@@ -81,7 +90,7 @@ export async function getAdminTrafficDimensions(
   client: Client = db,
 ) {
   await requireAdmin();
-  const { start, today } = await resolveWindow(range, now, client);
+  const { start, today } = await resolveStoredWindow(range, now, webDailyTotals, client);
   const { rows } = await client.execute<{
     dimension: WebDimension;
     value: string;

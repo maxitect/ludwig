@@ -45,7 +45,7 @@ test.describe("on a phone, with the cookie notice showing", () => {
       const noticeTop = (await notice.boundingBox())!.y;
       for (const target of [
         page.getByText("A seven-clue Christmas mystery to solve, one clue a day."),
-        action(page, "Start with clue 1"),
+        action(page, "Play the first clue"),
       ]) {
         // The placeholder action is swapped for the streamed one, and has no box at that instant.
         let box = await target.boundingBox();
@@ -55,7 +55,7 @@ test.describe("on a phone, with the cookie notice showing", () => {
         expect(box!.y).toBeGreaterThanOrEqual(0);
         expect(box!.y + box!.height).toBeLessThanOrEqual(noticeTop);
       }
-      await action(page, "Start with clue 1").tap();
+      await action(page, "Play the first clue").tap();
       await page.waitForURL(`**${STEP_1}`);
     });
   }
@@ -66,7 +66,7 @@ for (const [width, height] of [[1280, 800], [1440, 900]]) {
     await skipUnlessReleased(page, STEP_1);
     await page.setViewportSize({ width, height });
     await page.goto("/snowed-in");
-    await expect(action(page, "Start with clue 1")).toBeInViewport({ ratio: 1 });
+    await expect(action(page, "Play the first clue")).toBeInViewport({ ratio: 1 });
     await expect(page.getByText("Press the file to untie it")).toBeInViewport({ ratio: 1 });
   });
 }
@@ -77,11 +77,11 @@ test.describe("without JavaScript", () => {
   test("the action still goes to clue 1", async ({ page }) => {
     await skipUnlessReleased(page, STEP_1);
     await page.goto("/snowed-in");
-    await expect(action(page, "Start with clue 1")).toHaveAttribute("href", STEP_1);
+    await expect(action(page, "Play the first clue")).toHaveAttribute("href", STEP_1);
   });
 });
 
-test("local progress on clue 1 words the action as continuing it", async ({ page }) => {
+test("local progress on clue 1 keeps the action on the first clue", async ({ page }) => {
   await skipUnlessReleased(page, STEP_1);
   await page.goto(STEP_1);
   await page.waitForLoadState("networkidle");
@@ -89,7 +89,9 @@ test("local progress on clue 1 words the action as continuing it", async ({ page
   await page.keyboard.type("bell");
   await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith("ludwig:progress:")))).toBe(true);
   await page.goto("/snowed-in");
-  await action(page, "Continue: clue 1").click();
+  // The note goes once the progress is read.
+  await expect(page.getByText("The first clue takes a few minutes. No account needed.")).toBeHidden();
+  await action(page, "Play the first clue").click();
   await page.waitForURL(`**${STEP_1}`);
 });
 
@@ -103,11 +105,22 @@ const signUpWithSteps = async (page: Page, steps: number) => {
 test.describe("signed in", () => {
   test.skip(!databaseAvailable, "needs the local database");
 
-  test("two steps solved, the action continues on clue 3", async ({ page }) => {
+  test("two steps solved, the action plays the third clue", async ({ page }) => {
     await skipUnlessReleased(page, STEP_3);
     await signUpWithSteps(page, 2);
-    await action(page, "Continue: clue 3").click();
+    await action(page, "Play the third clue").click();
     await page.waitForURL(`**${STEP_3}`);
+  });
+
+  test("six steps solved, the longest label stays on one line at 360px", async ({ page }) => {
+    await skipUnlessReleased(page, LAST_STEP);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await signUpWithSteps(page, 6);
+    const button = action(page, "Play the seventh clue");
+    await expect(button).toBeInViewport({ ratio: 1 });
+    expect((await button.boundingBox())!.height).toBe(48);
+    expect(await button.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 
   for (const [when, early] of [

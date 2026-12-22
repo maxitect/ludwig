@@ -3,6 +3,7 @@ import { openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseEnv } from "node:util";
 import { takeE2eLock } from "./e2e-lock";
+import { parseSelection } from "./merge-gate";
 import {
   adminUrl,
   currentBranch,
@@ -13,6 +14,7 @@ import {
   port,
   type Result,
   runSteps,
+  selectionOutput,
   sh,
   text,
   topLevel,
@@ -79,10 +81,17 @@ function withServer(env: NodeJS.ProcessEnv, run: (url: string) => Result): Resul
 
 const localEnv = () => parseEnv(readFileSync(path.join(root, ".env.local"), "utf8"));
 
-/** Seeds, clears the rate limits and runs each Playwright invocation against the built app. Returns the flaky count in `out`. */
+/** Seeds before building, because the build prerenders from the database: a stale one would be served to every spec. */
+function seededBuild(): Result {
+  for (const command of ["pnpm db:migrate", "pnpm db:seed", "pnpm build"]) {
+    const result = sh(command);
+    if (!result.ok) return result;
+  }
+  return pass;
+}
+
+/** Clears the rate limits and runs each Playwright invocation against the built app. Returns the flaky count in `out`. */
 function playwright(runs: Playwright[], suite: string, onProjects: string[]): Result {
-  const seeded = sh("pnpm db:seed");
-  if (!seeded.ok) return seeded;
   // Every sign-in from localhost shares one rate-limit bucket (5 per 15 min) that outlives a run.
   const DATABASE_URL = process.env.DATABASE_URL ?? localEnv().DATABASE_URL ?? "";
   if (!URL.canParse(DATABASE_URL) || new URL(DATABASE_URL).hostname !== "localhost") {
@@ -105,8 +114,7 @@ function playwright(runs: Playwright[], suite: string, onProjects: string[]): Re
 
 /**
  * The trail's specs skip until it is released, so they get a build with a past air date, as CI's `trail` target
- * does, seeded before the build because the build prerenders from the database. The database is its own, so
- * released dates never reach the worktree's, which the next gate builds from.
+ * does. The database is its own, so released dates never reach the worktree's, which the next gate builds from.
  */
 function trail(specs: string[]): Result {
   console.log(`e2e: the change touches the trail, so its specs also run against a build with it released: ${specs.join(" ")}`);
@@ -129,10 +137,8 @@ function trail(specs: string[]): Result {
   dropBuild();
   Object.assign(process.env, released);
   try {
-    for (const command of ["pnpm db:migrate", "pnpm db:seed", "pnpm build"]) {
-      const result = sh(command);
-      if (!result.ok) return result;
-    }
+    const built = seededBuild();
+    if (!built.ok) return built;
     return playwright([{ specs, args: "--grep-invert=@visual" }], "trail", ["desktop", "mobile"]);
   } finally {
     process.env = before;
@@ -150,16 +156,9 @@ function e2e(): Result {
       "uncommitted code changes: commit them first, because the e2e selection reads the branch's commits",
     );
   }
-  const base = text("git merge-base origin/main HEAD");
-  const selection = sh(`node scripts/ci-changes.mts ${base}`);
+  const selection = selectionOutput();
   if (!selection.ok) return selection;
-  const value = (key: string) =>
-    new RegExp(`^${key}=(.*)$`, "m").exec(selection.out)?.[1]?.trim() ?? "";
-  const list = (key: string) => value(key).split(" ").filter(Boolean);
-  const visual = list("visual_specs");
-  const selected = value("e2e") === "true" ? list("e2e_specs") : [];
-  const trailSpecs = list("e2e_trail_specs");
-  const every = /^e2e runs every spec: (.*)$/m.exec(selection.out)?.[1];
+  const { every, specs: selected, visual, trail: trailSpecs } = parseSelection(selection.out);
   const specs = [...new Set([...selected, ...visual])];
   if (!specs.length) {
     e2eStamp = "e2e: skipped (no app files changed)";
@@ -194,7 +193,7 @@ runSteps("GATES", [
   { name: "typecheck", run: () => sh("pnpm typecheck") },
   { name: "lint", run: () => sh("pnpm lint") },
   { name: "test", run: () => sh("pnpm test --changed origin/main --passWithNoTests && pnpm test:tree") },
-  { name: "build", run: () => sh("pnpm build") },
+  { name: "build", run: seededBuild },
   { name: "puzzles:verify", run: () => sh("pnpm puzzles:verify") },
   { name: "e2e", run: e2e },
   {

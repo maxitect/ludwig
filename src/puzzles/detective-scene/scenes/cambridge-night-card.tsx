@@ -1,6 +1,8 @@
 /** The part of the scene on its card, in scene units: the moon to the theatre, the skyline to the pavement. */
 const VIEW = { x: 0, y: 24, width: 736, height: 552 } as const;
 const GROUND = 540;
+/** The line round the print. */
+const FRAME = 7;
 
 /** The card's red, in scene units: the lit window over the pub, with someone standing in it. Decoration, not a find. */
 export const CAMBRIDGE_NIGHT_MARKS = [{ x: 183, y: 205, width: 52, height: 62 }] as const;
@@ -57,7 +59,11 @@ const BOOKS = [
  */
 export function CambridgeNightCard() {
   return (
-    <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} className="size-full" aria-hidden="true">
+    <svg
+      viewBox={`${VIEW.x - FRAME / 2} ${VIEW.y - FRAME / 2} ${VIEW.width + FRAME} ${VIEW.height + FRAME}`}
+      className="size-full"
+      aria-hidden="true"
+    >
       <rect {...VIEW} className="fill-paper-deep" />
       <path d={SKY_LINES} className="fill-none stroke-ink" strokeWidth={3} />
       <circle cx={92} cy={82} r={42} className="fill-ink" />
@@ -131,6 +137,7 @@ export function CambridgeNightCard() {
       <path d="M136 356h32l-8 34h-16z" className="fill-paper stroke-ink" strokeWidth={4} />
       <path d="M134 354l18-14 18 14z" className="fill-paper stroke-ink" strokeWidth={4} />
       <path d="M126 368l-14-4M127 382l-12 6M178 368l14-4M177 382l12 6" className="stroke-paper" strokeWidth={3} />
+      <rect {...VIEW} className="fill-none stroke-ink" strokeWidth={FRAME} />
     </svg>
   );
 }

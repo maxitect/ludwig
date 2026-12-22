@@ -4,6 +4,8 @@ import { cardScenes, getScene, stillPath } from "./scenes";
 
 /** Margin round the room's elevation, in millimetres. */
 const PAD = 150;
+/** The line round the printed still, in the render's pixels. */
+const FRAME = 10;
 
 /**
  * The room itself: its opening view as it was before, in black and white with its red kept (`scripts/dev/make-og.ts`).
@@ -15,8 +17,9 @@ export function Preview({ payload: { sceneKey }, large = false }: { payload: Pay
   if (!cardScenes.includes(sceneKey)) return <Elevation scene={scene} />;
   const height = RENDER_WIDTH / scene.aspect;
   return (
-    <svg viewBox={`0 0 ${RENDER_WIDTH} ${height}`} className="size-full" aria-hidden="true">
+    <svg viewBox={`${-FRAME / 2} ${-FRAME / 2} ${RENDER_WIDTH + FRAME} ${height + FRAME}`} className="size-full" aria-hidden="true">
       <image href={stillPath(sceneKey, large ? "sheet" : "thumb")} width={RENDER_WIDTH} height={height} />
+      <rect width={RENDER_WIDTH} height={height} className="fill-none stroke-ink" strokeWidth={FRAME} />
     </svg>
   );
 }

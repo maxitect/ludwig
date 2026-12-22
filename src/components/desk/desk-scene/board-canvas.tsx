@@ -87,8 +87,8 @@ const edgeTurn = new Quaternion();
 
 /**
  * Each shown card's centre on screen as a fraction of the canvas (`card<i>:x,y`, and `held:x,y`), the centre of the
- * trail's file (`trail:x,y`), and the middles of the board's top, left and right edges (`board-top`; `board-left` and
- * `board-right`, where the hero sets its board arrows), space-separated.
+ * trail's file (`trail:x,y`), and the middles of the board's left and right edges (`board-left`, `board-right`, where
+ * the hero sets its board arrows), space-separated.
  */
 function anchorsOf(cards: number[], held: number | null, groups: Map<number, Group>, trail: Group | null, camera: PerspectiveCamera) {
   const fraction = () => `${((projected.x + 1) / 2).toFixed(3)},${((1 - projected.y) / 2).toFixed(3)}`;
@@ -102,11 +102,7 @@ function anchorsOf(cards: number[], held: number | null, groups: Map<number, Gro
     projected.copy(edge).project(camera);
     return fraction();
   };
-  onBoard(0, EASEL.board.height / 2, EASEL.board.thickness / 2, 0, edge, edgeTurn);
-  projected.copy(edge).project(camera);
-  const top = fraction();
   return [
-    `board-top:${top}`,
     `board-left:${side(-EASEL.board.width / 2)}`,
     `board-right:${side(EASEL.board.width / 2)}`,
     ...cards.flatMap((card) => {
@@ -115,6 +111,12 @@ function anchorsOf(cards: number[], held: number | null, groups: Map<number, Gro
     }),
     ...(trail ? [`${TRAIL}:${at(trail)}`] : []),
   ].join(" ");
+}
+
+/** The middle of the board's top edge on screen (`board-top:x,y`), read only once the scene is still. */
+function boardTop(camera: PerspectiveCamera) {
+  onBoard(0, EASEL.board.height / 2, EASEL.board.thickness / 2, 0, edge, edgeTurn);
+  return `board-top:${fractionOf(projected.copy(edge).project(camera))}`;
 }
 
 /** One card: paper with its printed face and an ink border. */
@@ -580,7 +582,7 @@ function Scene({
   const read = useCallback(
     (camera: PerspectiveCamera) => {
       const casebook = book ? ` ${CASEBOOK}:${fractionOf(restMiddle(BOOK_REST, projected).project(camera))}` : "";
-      return [boardAnchors.current, chestAnchors(drawers, items.current, found, hand.current, camera)].join(" ") + casebook;
+      return [boardTop(camera), boardAnchors.current, chestAnchors(drawers, items.current, found, hand.current, camera)].join(" ") + casebook;
     },
     [drawers, found, book],
   );

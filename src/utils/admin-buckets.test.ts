@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bucketStart, bucketStarts } from "./admin-buckets";
+import { bucketStart, bucketStarts, completeBuckets, partialNote } from "./admin-buckets";
 
 describe("bucketStart", () => {
   it("keeps a day, moves to the Monday of its week and to the first of its month", () => {
@@ -24,5 +24,23 @@ describe("bucketStarts", () => {
       "2027-02-01",
     ]);
     expect(bucketStarts("2026-03-04", "2026-03-10", "day")).toHaveLength(7);
+  });
+});
+
+describe("completeBuckets", () => {
+  const points = ["a", "b"];
+
+  it("leaves off a last week or month that runs on past the end, and says so", () => {
+    expect(completeBuckets(points, "2026-03-09", "week")).toEqual(["a"]);
+    expect(completeBuckets(points, "2026-03-01", "month")).toEqual(["a"]);
+    expect(partialNote(points, "2026-03-09", "week")).toContain("last week is part-filled");
+  });
+
+  it("keeps a day, a whole week or month, and a lone bucket", () => {
+    expect(completeBuckets(points, "2026-03-09", "day")).toEqual(points);
+    expect(completeBuckets(points, "2026-03-08", "week")).toEqual(points);
+    expect(completeBuckets(points, "2026-02-28", "month")).toEqual(points);
+    expect(completeBuckets(["a"], "2026-03-09", "week")).toEqual(["a"]);
+    expect(partialNote(points, "2026-03-09", "day")).toBe("");
   });
 });

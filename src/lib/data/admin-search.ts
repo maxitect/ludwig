@@ -9,7 +9,8 @@ import {
 } from "@/config/admin";
 import { SEARCH_DIMENSIONS, type SearchDimension } from "@/config/search-console";
 import { db } from "@/db";
-import { bucketOf, fillBuckets, isoOf, resolveWindow, type Client } from "@/lib/data/admin-window";
+import { searchDailyTotals } from "@/db/schema";
+import { bucketOf, fillBuckets, isoOf, resolveStoredWindow, type Client } from "@/lib/data/admin-window";
 import { requireAdmin } from "@/lib/data/user";
 
 /** Position over several days is the average of the days' positions, weighted by impressions. */
@@ -30,7 +31,7 @@ type Figures = {
 /** The property's totals per bucket and over the range. Search Console's days are Pacific Time. */
 export async function getAdminSearchSeries(range: AdminRange, now = new Date(), client: Client = db) {
   await requireAdmin();
-  const window = await resolveWindow(range, now, client);
+  const window = await resolveStoredWindow(range, now, searchDailyTotals, client);
   const inRange = sql`day >= ${window.start}::date and day <= ${window.today}::date`;
   const [series, totals] = await Promise.all([
     client.execute<Figures & { day: string }>(sql`
@@ -47,6 +48,7 @@ export async function getAdminSearchSeries(range: AdminRange, now = new Date(), 
   ]);
   return {
     bucket: window.bucket,
+    end: window.today,
     points: fillBuckets<{ day: string } & { [K in keyof Figures]: Figures[K] | null }>(
       window,
       series.rows,
@@ -73,7 +75,7 @@ export async function getAdminSearchQueries(
   order: SearchOrder = parseSearchOrder(),
 ) {
   await requireAdmin();
-  const { start, today } = await resolveWindow(range, now, client);
+  const { start, today } = await resolveStoredWindow(range, now, searchDailyTotals, client);
   const { rows } = await client.execute<Figures & { query: string }>(sql`
     select query as "query", ${FIGURES}
       from search_daily_queries
@@ -93,7 +95,7 @@ export async function getAdminSearchPages(
   order: SearchOrder = parseSearchOrder(),
 ) {
   await requireAdmin();
-  const { start, today } = await resolveWindow(range, now, client);
+  const { start, today } = await resolveStoredWindow(range, now, searchDailyTotals, client);
   const { rows } = await client.execute<
     Figures & { path: string; typeKey: string | null; slug: string | null }
   >(sql`
@@ -121,7 +123,7 @@ export async function getAdminSearchDimensions(
   client: Client = db,
 ) {
   await requireAdmin();
-  const { start, today } = await resolveWindow(range, now, client);
+  const { start, today } = await resolveStoredWindow(range, now, searchDailyTotals, client);
   const { rows } = await client.execute<{
     dimension: SearchDimension;
     value: string;

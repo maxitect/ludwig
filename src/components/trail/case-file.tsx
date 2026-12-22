@@ -98,7 +98,7 @@ export function CaseFile({
           );
         })}
       </ol>
-      <div className="flex flex-col gap-3 border-t-2 border-border pt-4">
+      <div id="case-file-end" className="flex flex-col gap-3 border-t-2 border-border pt-4">
         <p className="m-0 font-display text-xs font-semibold tracking-[0.1em] uppercase">Conclusion</p>
         {closingFailed && (
           <p role="alert" className="m-0">

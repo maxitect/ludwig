@@ -45,6 +45,7 @@
   color: var(--color-ink);
 
   @media (min-width: 64rem) {
+    --cf-w: min(calc(100vw - 2rem), calc((100svh - var(--site-header) - 10.5rem) * 0.714), 34rem);
     width: calc(var(--cf-w) * 2);
   }
 }

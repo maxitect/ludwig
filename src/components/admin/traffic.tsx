@@ -8,6 +8,7 @@ import {
 } from "@/components/admin/admin-parts";
 import { BarList } from "@/components/admin/bar-list";
 import { TimeChart } from "@/components/admin/time-chart";
+import { longDay } from "@/components/casebook/chart-model";
 import type { AdminRange } from "@/config/admin";
 import { WEB_DIMENSIONS, type WebDimension } from "@/config/analytics";
 import {
@@ -16,6 +17,7 @@ import {
   getAdminTrafficDimensions,
   getAdminTrafficSeries,
 } from "@/lib/data/admin-traffic";
+import { completeBuckets, partialNote } from "@/utils/admin-buckets";
 
 const DIMENSION_TITLES: Record<WebDimension, { question: string; label: string; empty: string }> = {
   referrerHostname: { question: "Where do visitors come from?", label: "Referrer", empty: "Direct" },
@@ -74,7 +76,7 @@ export async function Traffic({ range }: { range: AdminRange }) {
       <h2 className="sr-only">Traffic, {rangeLabel(range)}</h2>
       <RangeNav days={range} path="/admin/traffic" />
       <Read read={series}>
-        {({ bucket, points, coverage }) =>
+        {({ bucket, end, points, coverage }) =>
           coverage.days === 0 ? (
             <Notice title="No page views stored">
               The history holds no day in this range. It is filled each morning from Vercel Web
@@ -82,16 +84,19 @@ export async function Traffic({ range }: { range: AdminRange }) {
             </Notice>
           ) : (
             <>
+              <p className="text-xs font-semibold">
+                Figures run to {longDay(end)}, the last day stored.
+              </p>
               <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
                 <Tile label="Page views">
                   <Count
-                    value={points.reduce((sum, { pageViews }) => sum + pageViews, 0)}
+                    value={points.reduce((sum, { pageViews }) => sum + (pageViews ?? 0), 0)}
                     className="font-display text-4xl font-bold"
                   />
                 </Tile>
                 <Tile label="Daily visitors, summed">
                   <Count
-                    value={points.reduce((sum, { visitors }) => sum + visitors, 0)}
+                    value={points.reduce((sum, { visitors }) => sum + (visitors ?? 0), 0)}
                     className="font-display text-4xl font-bold"
                   />
                   <dd className="text-xs font-semibold">
@@ -114,12 +119,12 @@ export async function Traffic({ range }: { range: AdminRange }) {
                   { name: "Page views", tone: "foreground" },
                   { name: "Visitors", tone: "primary" },
                 ]}
-                points={points.map(({ day, pageViews, visitors }) => ({
+                points={completeBuckets(points, end, bucket).map(({ day, pageViews, visitors }) => ({
                   day,
                   values: [pageViews, visitors],
                 }))}
                 caption={`Page views and visitors per London ${bucket}`}
-                note="Visitors are the sum of each day's visitors. Days without a stored row read as zero."
+                note={`Visitors are the sum of each day's visitors. A ${bucket} with nothing stored is a gap.${partialNote(points, end, bucket)}`}
               />
             </>
           )

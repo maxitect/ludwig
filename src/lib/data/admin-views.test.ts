@@ -94,13 +94,30 @@ const inTx = <T>(read: (ids: Awaited<ReturnType<typeof setUp>>, tx: Tx) => Promi
   rolledBack(async (tx) => read(await setUp(tx), tx));
 
 describe("traffic", () => {
-  it("sums the stored days into the range's buckets and says how many days it holds", async () => {
+  it("ends at the last stored day, not today, and leaves a day with no row empty", async () => {
     const result = await inTx((_, tx) => getAdminTrafficSeries("7", NOW, tx));
+    expect(result.end).toBe("2026-03-09");
     expect(result.coverage).toEqual({ days: 2, first: "2026-03-08", last: "2026-03-09" });
     expect(result.points.map(({ day, pageViews }) => [day, pageViews])).toEqual([
-      ["2026-03-04", 0], ["2026-03-05", 0], ["2026-03-06", 0], ["2026-03-07", 0],
-      ["2026-03-08", 6], ["2026-03-09", 6], ["2026-03-10", 0],
+      ["2026-03-03", null], ["2026-03-04", null], ["2026-03-05", null], ["2026-03-06", null],
+      ["2026-03-07", null], ["2026-03-08", 6], ["2026-03-09", 6],
     ]);
+  });
+
+  it("ends two days back before the morning import, with a missing day in the middle as a gap", async () => {
+    const { week, month } = await inTx(async (_, tx) => {
+      await tx.execute(sql`delete from web_daily_totals`);
+      for (const day of ["2026-03-05", "2026-03-06", "2026-03-08"]) await storeWebDay(webDay(day), tx);
+      return {
+        week: await getAdminTrafficSeries("7", NOW, tx),
+        month: await getAdminTrafficSeries("30", NOW, tx),
+      };
+    });
+    expect(week.points).toHaveLength(7);
+    expect(month.points).toHaveLength(30);
+    expect([week.points[0].day, month.points[0].day]).toEqual(["2026-03-02", "2026-02-07"]);
+    expect(week.points.at(-1)).toEqual({ day: "2026-03-08", visitors: 2, pageViews: 6 });
+    expect(week.points.at(-2)).toEqual({ day: "2026-03-07", visitors: null, pageViews: null });
   });
 
   it("ranks paths and keeps the /go/ links in their own list", async () => {

@@ -53,7 +53,8 @@ describe("search reads", () => {
     });
     expect(totals).toMatchObject({ clicks: 4, impressions: 40, ctr: 0.1, position: 5, days: 2 });
     expect(points).toHaveLength(7);
-    expect(points.at(-1)).toEqual({ day: "2026-12-14", clicks: null, impressions: null, ctr: null, position: null });
+    expect(points[0].day).toBe("2026-12-05");
+    expect(points.at(-1)).toMatchObject({ day: "2026-12-11", clicks: 3 });
   });
 
   it("starts all time at the first stored day", async () => {

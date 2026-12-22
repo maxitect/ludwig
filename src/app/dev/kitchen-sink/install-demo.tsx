@@ -13,11 +13,7 @@ export function InstallDemo() {
         <div key={offer} data-testid={`install-demo-${offer}`} className="flex flex-wrap items-start gap-8">
           <p className="m-0 w-16 font-mono text-xs">{offer}</p>
           <InstallItem offer={offer} className={link} />
-          <InstallLine offer={offer} onDismiss={noop}>
-            <a href="#top" className={link}>
-              Another anagram puzzle
-            </a>
-          </InstallLine>
+          <InstallLine offer={offer} onDismiss={noop} />
         </div>
       ))}
     </div>

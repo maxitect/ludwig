@@ -112,8 +112,6 @@ const panelRulesClass = (narrow: boolean, inPanel: boolean) =>
 /** The two-up types keep their height on a wide screen: the rules sit at the end of the solver's own first line. */
 const wideRulesClass = "lg:absolute lg:-top-4 lg:right-0 lg:touch:static";
 
-const installLinkClass = "underline underline-offset-4";
-
 const reportLinkClass =
   "cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -358,6 +356,7 @@ function SolveBoard({
   const another = anotherPuzzleLink(typeKey, arrivedThrough);
   const installOffer = useInstallOffer();
   const [installLine, setInstallLine] = useState(false);
+  const lineOffer = installLine ? installOffer : null;
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
   const epilogueUncut = Array.isArray(epilogue) && !hydrated;
@@ -918,20 +917,8 @@ function SolveBoard({
                   </Button>
                 )}
               </div>
-            ) : installLine && installOffer ? (
-              // On a first solve the line takes the links' place and keeps them, so the footer is no taller.
-              <InstallLine offer={installOffer} onDismiss={() => setInstallLine(false)}>
-                {nextHref && (
-                  <Link href={nextHref} prefetch={false} className={installLinkClass}>
-                    {nextLabel}
-                  </Link>
-                )}
-                <Link href={another.href} prefetch={false} className={installLinkClass}>
-                  {another.label}
-                </Link>
-              </InstallLine>
             ) : (
-              <div className="flex flex-wrap gap-3">
+              <div className={cn("flex flex-wrap gap-3", lineOffer && "min-w-0 flex-1 basis-40 items-center touch:min-[46rem]:flex-none touch:min-[46rem]:flex-col touch:min-[46rem]:items-stretch")}>
                 {nextHref && (
                   <Button asChild variant="secondary">
                     <Link href={nextHref} prefetch={false}>
@@ -939,15 +926,23 @@ function SolveBoard({
                     </Link>
                   </Button>
                 )}
-                <Button
-                  asChild
-                  variant="secondary"
-                  className="h-auto min-h-10 max-w-full py-2 text-center whitespace-normal touch:h-auto touch:min-h-11"
-                >
-                  <Link href={another.href} prefetch={false}>
-                    {another.label}
-                  </Link>
-                </Button>
+                {/* On a first solve the line takes the room beside the last button, which wraps to make it, so the footer is no taller. */}
+                <div className={lineOffer ? "flex min-w-0 flex-1 basis-64 items-center gap-2 touch:min-[46rem]:basis-auto touch:min-[46rem]:flex-col touch:min-[46rem]:items-stretch" : "contents"}>
+                  <Button
+                    asChild
+                    variant="secondary"
+                    className={cn(
+                      "h-auto min-h-10 max-w-full py-2 text-center whitespace-normal touch:h-auto touch:min-h-11",
+                      lineOffer && "max-w-[57%] shrink px-2 py-1 leading-3.5 touch:min-[46rem]:max-w-full touch:min-[46rem]:px-5",
+                      lineOffer && narrowPanelSolveTypes.has(typeKey) && "panel:text-xs panel:leading-3.5",
+                    )}
+                  >
+                    <Link href={another.href} prefetch={false}>
+                      {another.label}
+                    </Link>
+                  </Button>
+                  {lineOffer && <InstallLine offer={lineOffer} onDismiss={() => setInstallLine(false)} />}
+                </div>
               </div>
             )}
           </footer>

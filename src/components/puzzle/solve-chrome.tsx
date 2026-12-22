@@ -351,7 +351,7 @@ function SolveBoard({
     typeName,
     typeNames,
   );
-  const another = anotherPuzzleLink(typeKey, arrivedThrough);
+  const another = anotherPuzzleLink(typeKey, arrivedThrough, share.dailyDate !== null);
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
   const epilogueUncut = Array.isArray(epilogue) && !hydrated;
@@ -873,6 +873,7 @@ function SolveBoard({
                 puzzleId={puzzleId}
                 title={title}
                 typeName={typeName}
+                typeKey={typeKey}
                 dailyDate={share.dailyDate}
                 durationMs={solvedMs}
                 signedIn={signedIn}

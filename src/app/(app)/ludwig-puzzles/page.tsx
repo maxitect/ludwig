@@ -34,7 +34,7 @@ const questions: { question: string; answer: Part[] }[] = [
   {
     question: "What is the gear puzzle?",
     answer: [
-      "From series two, episode two: the dancers at a cèilidh, drawn as gears that turn and move in and out. Here, you find the turn at which every dancer but one looks away from the victim, and name the one who doesn’t. Try ",
+      "From series two, episode two: the dancers at a cèilidh, drawn as gears that turn and move in and out. On this site, you find the moment when every dancer but one looks away from the victim, and name the one who doesn’t. Try ",
       { href: "/gears", text: "the Gear Puzzle" },
       ".",
     ],
@@ -42,7 +42,7 @@ const questions: { question: string; answer: Part[] }[] = [
   {
     question: "What about the cryptic crosswords?",
     answer: [
-      "A cryptic clue is wordplay as well as a definition. The show’s puzzle consultant, Alan Connor, has also made Ludwig puzzles for the Guardian. The ",
+      "The first episode opens with one. Most clues give the answer twice, as a definition and as wordplay. The show’s puzzle consultant, Alan Connor, has also made Ludwig puzzles for the Guardian. The ",
       { href: "/puzzles/crossword", text: "crosswords here" },
       ", cryptic and quick, are this site’s own, not the show’s or the Guardian’s.",
     ],
@@ -50,7 +50,7 @@ const questions: { question: string; answer: Part[] }[] = [
   {
     question: "Where can I play Ludwig puzzles free?",
     answer: [
-      "Here. This is an unofficial fan site, not made or endorsed by the BBC, and you can play without an account. Beyond the two headline puzzles, ",
+      "Here, without an account. This is an unofficial fan site, not made or endorsed by the BBC, and its puzzles are its own, based on the kinds in the show. Beyond reverse chess and the gear puzzle, ",
       { href: "/puzzles", text: "the Collection" },
       " has word, logic, spatial and cipher puzzles. There is also a ",
       { href: "/snowed-in", text: "Christmas mystery in seven puzzles" },
@@ -92,7 +92,7 @@ export default function LudwigPuzzlesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Credit level={1} top="From the show" bottom="Ludwig puzzles" />
+      <Credit level={1} top="Questions about" bottom="Ludwig puzzles" />
       {questions.map(({ question, answer }) => (
         <ProseSection key={question} title={question}>
           <p>

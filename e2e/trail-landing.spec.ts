@@ -59,6 +59,16 @@ test.describe("on a phone, with the cookie notice showing", () => {
   }
 });
 
+for (const [width, height] of [[1280, 800], [1440, 900]]) {
+  test(`the action and the folder's invitation share the first screen at ${width}x${height}`, async ({ page }) => {
+    await skipUnlessReleased(page, STEP_1);
+    await page.setViewportSize({ width, height });
+    await page.goto("/snowed-in");
+    await expect(action(page, "Start with clue 1")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Press the file to untie it")).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

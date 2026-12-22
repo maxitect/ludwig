@@ -14,7 +14,7 @@ async function AccountStart({ slots }: { slots: TrailSlot[] }) {
 /** The landing's first screen: what this is and the way straight into the next clue. The default is in the server's HTML; a player's progress only rewords it. */
 export function TrailStart({ slots }: { slots: TrailSlot[] }) {
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-3 text-center">
+    <div className="flex w-full max-w-md flex-col items-center gap-3 text-center lg:-mb-6 lg:grid lg:w-auto lg:max-w-none lg:grid-cols-[auto_auto] lg:gap-x-8 lg:gap-y-0 lg:text-left">
       <p className="m-0 text-lg font-medium text-balance">
         A seven-clue Christmas mystery to solve, one clue a day.
       </p>

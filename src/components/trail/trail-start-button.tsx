@@ -43,7 +43,7 @@ export function TrailStartButton({
   );
   return (
     <>
-      <Button asChild size="lg" className="w-full">
+      <Button asChild size="lg" className="w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-auto lg:min-w-64">
         {href.startsWith("#") ? (
           <a href={href} onClick={markCaseOpen}>
             {label}

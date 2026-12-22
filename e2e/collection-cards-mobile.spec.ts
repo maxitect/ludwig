@@ -9,8 +9,12 @@ import {
 test.skip(({ isMobile }) => !isMobile, "touch phones only");
 
 const WIDTHS = [360, 390];
+/** The narrowest two-column cards, and the last width before the badges share a line. */
+const STACKED_WIDTHS = [...WIDTHS, 640, 1023];
 /** The longest one-word names, so they are measured beside all three badges. */
 const COMPLETED = ["pictogram-cipher", "spot-difference", "scene-difference"];
+/** Pages that list puzzles in rows; the hubs clip their overflow, so the rows are measured as well as the page. */
+const LISTS = ["/puzzles/spot-difference", "/puzzles/reverse-chess", "/puzzles/reflections", "/reverse-chess", "/gears"];
 
 /**
  * New comes from `published_at` through the cached catalogue, which a running app never re-reads, and content ages
@@ -26,7 +30,7 @@ async function ensureNewBadges(page: Page) {
       const added = status.cloneNode() as HTMLElement;
       added.textContent = "1 new";
       status.before(added);
-      status.parentElement!.classList.replace("max-sm:min-h-13", "max-sm:min-h-20");
+      status.parentElement!.classList.replace("max-lg:min-h-13", "max-lg:min-h-20");
     }
   }, COMPLETED);
 }
@@ -63,6 +67,7 @@ async function cardProblems(page: Page) {
       const badges = [...card.querySelectorAll('[data-slot="badge"]')];
       const boxes = badges.map((badge) => badge.getBoundingClientRect());
       const column = badges.at(-1)!.parentElement!;
+      const row = column.parentElement!.getBoundingClientRect();
       const others = [
         column.previousElementSibling!,
         ...item.querySelectorAll("button, a[href^='/sign-in']"),
@@ -71,7 +76,7 @@ async function cardProblems(page: Page) {
         badge.textContent === "Complete" ? 0 : / new$/.test(badge.textContent!) ? 1 : 2,
       );
       const found = [
-        boxes.some((box) => box.left < bounds.left || box.right > bounds.right || box.top < bounds.top || box.bottom > bounds.bottom) && "outside the card",
+        boxes.some((box) => box.left < row.left || box.right > row.right + 0.5 || box.top < bounds.top || box.bottom > bounds.bottom) && "outside the card",
         boxes.some((box, i) => [...others, ...boxes.slice(i + 1)].some((other) => overlaps(box, other))) && "overlapping",
         boxes.some((box) => Math.abs(box.right - boxes[0].right) > 0.5) && "right edges differ",
         boxes.some((box, i) => i > 0 && box.top < boxes[i - 1].bottom) && "not stacked",
@@ -84,7 +89,7 @@ async function cardProblems(page: Page) {
 }
 
 test("the Collection fits a phone signed out", async ({ page }) => {
-  for (const width of WIDTHS) {
+  for (const width of STACKED_WIDTHS) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/puzzles");
     await ensureNewBadges(page);
@@ -113,7 +118,7 @@ test("the Collection fits a phone with all three badges, and Complete shifts not
     }).observe({ type: "layout-shift", buffered: true });
   });
 
-  for (const width of WIDTHS) {
+  for (const width of STACKED_WIDTHS) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/puzzles");
     for (const key of COMPLETED) {
@@ -130,5 +135,54 @@ test("the Collection fits a phone with all three badges, and Complete shifts not
     await ensureNewBadges(page);
     await expectFits(page);
     expect(await cardProblems(page)).toEqual([]);
+  }
+});
+
+/** Rows whose badges leave the row, and rows whose height Solved changes when it streams in. */
+async function rowProblems(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("main li:has([data-preview])")].flatMap((row) => {
+      const bounds = row.getBoundingClientRect();
+      const badges = [...row.querySelectorAll<HTMLElement>('[data-slot="badge"]')];
+      const outside = badges.some((badge) => badge.getBoundingClientRect().right > bounds.right + 0.5);
+      const solved = badges.find((badge) => badge.textContent === "Solved");
+      if (solved) solved.style.display = "none";
+      const moved = row.getBoundingClientRect().height !== bounds.height;
+      if (solved) solved.style.display = "";
+      const found = [outside && "outside the row", moved && "Solved moves the row"].filter(Boolean);
+      return found.length ? [`${row.textContent}: ${found.join(", ")}`] : [];
+    }),
+  );
+}
+
+test("the puzzle lists fit a phone with New and Solved on a row", async ({ page }) => {
+  test.skip(!databaseAvailable, "needs the local database");
+  test.slow();
+  const email = uniqueEmail("rows");
+  await signUp(page, email);
+  const curated = Map.groupBy((await publishedPuzzles()).filter(({ daily }) => !daily), ({ typeKey }) => typeKey);
+  for (const typeKey of new Set(LISTS.map((path) => path.split("/").at(-1)!))) {
+    for (const { slug } of curated.get(typeKey)!.slice(0, 5)) await completeAttemptFor(email, typeKey, slug);
+  }
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of LISTS) {
+      await page.goto(path);
+      await expect(page.locator("main li").getByText("Solved", { exact: true }).first()).toBeVisible();
+      // Newness ages out of the content, so a row without a New badge gets a copy of the real one's size.
+      await page.evaluate(() => {
+        for (const solved of document.querySelectorAll<HTMLElement>('main li [data-slot="badge"]')) {
+          if (solved.textContent !== "Solved") continue;
+          const badges = solved.parentElement!;
+          if ([...badges.children].some((badge) => badge.textContent === "New")) continue;
+          const added = solved.cloneNode() as HTMLElement;
+          added.textContent = "New";
+          badges.prepend(added);
+        }
+      });
+      await expectFits(page);
+      expect(await rowProblems(page), `${path} at ${width}px`).toEqual([]);
+    }
   }
 });

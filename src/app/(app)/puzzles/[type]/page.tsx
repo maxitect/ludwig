@@ -72,7 +72,12 @@ export default async function TypePage({
     <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
       <header className="flex flex-col gap-3">
         <BackLink href="/puzzles" label="Back to Collection" />
-        <Credit level={1} top={type.category.name} bottom={type.name} />
+        <Credit
+          level={1}
+          top={type.category.name}
+          bottom={type.name}
+          className="max-sm:[&>span:last-child]:text-[min(3rem,12.4vw)]"
+        />
         <Suspense fallback={null}>
           <CompleteBadge
             puzzleIds={puzzleIds}
@@ -239,27 +244,29 @@ async function PuzzleList({
                     <Link
                       href={`/puzzles/${typeKey}/${puzzle.slug}`}
                       prefetch={false}
-                      className="flex items-center justify-between gap-4 py-3 hover:bg-muted focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="flex items-center justify-between gap-4 max-sm:gap-2.5 py-3 hover:bg-muted focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       <PuzzleThumbnail typeKey={typeKey} puzzleId={puzzle.id} />
-                      <span className="mr-auto font-display text-lg font-semibold tracking-[0.04em] uppercase">
-                        {puzzle.title}
-                      </span>
-                      {puzzle.dailyDate &&
-                        !puzzle.title.includes(puzzle.dailyDate) && (
-                          <time
-                            dateTime={puzzle.dailyDate}
-                            className="shrink-0 text-sm whitespace-nowrap text-muted-foreground"
-                          >
-                            {puzzle.dailyDate}
-                          </time>
-                        )}
-                      <span className="flex items-center gap-3">
-                        {puzzle.isNew && <Badge>New</Badge>}
-                        <Suspense fallback={null}>
-                          <SolvedBadge puzzleId={puzzle.id} solved={solved} />
-                        </Suspense>
-                        <Badge variant="difficulty" level={puzzle.difficulty} />
+                      <span className="flex min-w-0 flex-1 flex-col gap-1 sm:contents">
+                        <span className="mr-auto font-display text-lg font-semibold tracking-[0.04em] uppercase">
+                          {puzzle.title}
+                        </span>
+                        {puzzle.dailyDate &&
+                          !puzzle.title.includes(puzzle.dailyDate) && (
+                            <time
+                              dateTime={puzzle.dailyDate}
+                              className="shrink-0 text-sm whitespace-nowrap text-muted-foreground"
+                            >
+                              {puzzle.dailyDate}
+                            </time>
+                          )}
+                        <span className="flex min-h-6 flex-wrap items-center gap-1 sm:min-h-0 sm:flex-nowrap sm:gap-3">
+                          {puzzle.isNew && <Badge>New</Badge>}
+                          <Suspense fallback={null}>
+                            <SolvedBadge puzzleId={puzzle.id} solved={solved} />
+                          </Suspense>
+                          <Badge variant="difficulty" level={puzzle.difficulty} />
+                        </span>
                       </span>
                     </Link>
                   </li>

@@ -222,17 +222,19 @@ function ModeSections({ hub, solved }: { hub: Hub; solved: SolvedIds }) {
               <Link
                 href={`/puzzles/reverse-chess/${puzzle.slug}`}
                 prefetch={false}
-                className="flex items-center justify-between gap-4 py-3 hover:bg-muted focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex items-center justify-between gap-4 max-sm:gap-2.5 py-3 hover:bg-muted focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <PuzzleThumbnail typeKey="reverse-chess" puzzleId={puzzle.id} />
-                <span className="mr-auto font-display text-lg font-semibold tracking-[0.04em] uppercase">
-                  {puzzle.title}
-                </span>
-                <span className="flex items-center gap-3">
-                  <Suspense fallback={null}>
-                    <SolvedBadge puzzleId={puzzle.id} solved={solved} />
-                  </Suspense>
-                  <Badge variant="difficulty" level={puzzle.difficulty} />
+                <span className="flex min-w-0 flex-1 flex-col gap-1 sm:contents">
+                  <span className="mr-auto font-display text-lg font-semibold tracking-[0.04em] uppercase">
+                    {puzzle.title}
+                  </span>
+                  <span className="flex min-h-6 flex-wrap items-center gap-1 sm:min-h-0 sm:flex-nowrap sm:gap-3">
+                    <Suspense fallback={null}>
+                      <SolvedBadge puzzleId={puzzle.id} solved={solved} />
+                    </Suspense>
+                    <Badge variant="difficulty" level={puzzle.difficulty} />
+                  </span>
                 </span>
               </Link>
             </li>

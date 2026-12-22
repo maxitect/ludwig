@@ -86,7 +86,7 @@ function CameraCase() {
 export function SightDiagram({ kind }: { kind: "pillars" | "camera" }) {
   if (kind === "camera") return <CameraCase />;
   return (
-    <div data-sight-diagram className="grid max-w-md grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2">
+    <div data-sight-diagram className="grid max-w-md grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2 panel:grid-cols-2 print:hidden">
       {PILLAR_CASES.map((example) => (
         <PillarCase key={example.caption} {...example} />
       ))}

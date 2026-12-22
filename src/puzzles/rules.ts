@@ -197,11 +197,10 @@ const RULES: Builders = {
     play: "Tap two tokens, or drag one onto another, to unswap them. Undo takes the last one back.",
   }),
   sightlines: () => ({
-    line: "Mark every floor cell that no observer can see. The dashed ring is the alcove the witnesses speak of: it is one of those cells.",
+    line: "Mark every floor cell that no observer can see. The dashed ring is the alcove: it is one of those cells.",
     more: [
-      "To see a cell, an observer draws a straight line from the middle of their own cell to the middle of that one. Any touch of a pillar blocks it, however small.",
-      "A bare corner does not: a line through the exact point where four cells meet is blocked only if the cells on both sides of it are pillars.",
-      "The middle of the cell must also be inside the observer's cone, edges included: the angle listed for them, half each side of the way they face, as far as the floor goes. Dashed red lines mark its edges. Observers see their own cell and do not block each other.",
+      "An observer sees a cell when a straight line between the two cell middles touches no pillar, however slightly. A line through an exact corner gets past, unless the cells on both sides of that corner are pillars.",
+      "The cell's middle must also be inside their cone, edges included: their listed angle, half each side of the way they face. Dashed red lines mark the edges. Observers see their own cell and do not block each other.",
     ],
     sight: "pillars",
     wrong: "Not quite. Test your cells against How to play: middle to middle, and any touch of a pillar blocks.",

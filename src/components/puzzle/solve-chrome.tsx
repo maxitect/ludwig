@@ -88,9 +88,18 @@ const ReportDialog = dynamic(() =>
 
 const noop = () => {};
 
-/** Folded, the rules are one line at the head of the panel; open, they fill the left column beside the board. */
-const PANEL_RULES =
-  "panel:col-start-2 panel:row-start-2 panel:min-w-0 panel:has-[details[open]]:absolute panel:has-[details[open]]:col-start-1 panel:has-[details[open]]:row-end-[-1] panel:has-[details[open]]:inset-y-0 panel:has-[details[open]]:left-[calc(-1*var(--rules-w)-1.5rem)] panel:has-[details[open]]:w-(--rules-w) panel:has-[details[open]]:panel-scroll";
+/**
+ * Folded, "How to play" ends the Check row, costing the panel no height; an 18rem panel has no width for that there,
+ * so it heads the panel. Open, the rules fill a column left of the board.
+ */
+const panelRulesClass = (narrow: boolean) =>
+  cn(
+    "panel:col-start-2 panel:min-w-0",
+    narrow ? "panel:row-start-2" : "panel:row-start-6 panel:z-10 panel:self-center panel:justify-self-end",
+    "panel:has-[details[open]]:absolute panel:has-[details[open]]:col-start-1 panel:has-[details[open]]:row-start-2 panel:has-[details[open]]:row-end-[-1] panel:has-[details[open]]:inset-y-0",
+    "panel:has-[details[open]]:self-stretch panel:has-[details[open]]:justify-self-stretch",
+    "panel:has-[details[open]]:left-[calc(-1*var(--rules-w)-1.5rem)] panel:has-[details[open]]:w-(--rules-w) panel:has-[details[open]]:panel-scroll",
+  );
 
 const reportLinkClass =
   "cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -655,7 +664,9 @@ function SolveBoard({
             <HowToPlay
               typeKey={typeKey}
               rules={rules}
-              className={cn(panelSolveTypes.has(typeKey) && PANEL_RULES)}
+              className={cn(
+                panelSolveTypes.has(typeKey) && panelRulesClass(narrowPanelSolveTypes.has(typeKey)),
+              )}
             />
           )}
           <div className="contents" inert={solved && !stage} data-testid="solver">

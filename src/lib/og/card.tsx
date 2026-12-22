@@ -7,6 +7,7 @@ import { InkSplat } from "@/components/brand/ink-splat";
 import { WORDMARK_PATH } from "@/components/brand/wordmark";
 import { ogContentType, ogSize } from "@/config/og";
 import { themeColors } from "@/config/theme-colors";
+import { indexedPng } from "@/lib/og/indexed-png";
 import { hashSeed, mulberry32 } from "@/puzzles/_shared/prng";
 
 export { ogContentType, ogSize };
@@ -211,7 +212,7 @@ export async function ogPng(card: ReactElement) {
       { name: "Josefin Sans", data: bold, weight: 700, style: "normal" },
     ],
   });
-  return new Uint8Array(await image.arrayBuffer());
+  return indexedPng(new Uint8Array(await image.arrayBuffer()));
 }
 
 export function pngResponse(png: Uint8Array<ArrayBuffer>) {

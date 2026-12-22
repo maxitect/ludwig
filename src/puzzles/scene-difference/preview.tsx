@@ -1,16 +1,31 @@
-import type { Box, Payload } from "./schema";
-import { getScene } from "./scenes";
+import type { Box, Payload, Scene } from "./schema";
+import { RENDER_WIDTH } from "./scenes/render-size";
+import { cardScenes, getScene, stillPath } from "./scenes";
 
 /** Margin round the room's elevation, in millimetres. */
 const PAD = 150;
 
 /**
+ * The room itself: its opening view as it was before, in black and white with its red kept (`scripts/dev/make-og.ts`).
+ * A scene with no still draws its elevation instead.
+ */
+export function Preview({ payload: { sceneKey }, large = false }: { payload: Payload; large?: boolean }) {
+  const scene = getScene(sceneKey);
+  if (!scene) return <svg viewBox="0 0 4 3" className="size-full" aria-hidden="true" />;
+  if (!cardScenes.includes(sceneKey)) return <Elevation scene={scene} />;
+  const height = RENDER_WIDTH / scene.aspect;
+  return (
+    <svg viewBox={`0 0 ${RENDER_WIDTH} ${height}`} className="size-full" aria-hidden="true">
+      <image href={stillPath(sceneKey, large ? "sheet" : "thumb")} width={RENDER_WIDTH} height={height} />
+    </svg>
+  );
+}
+
+/**
  * The original room's front elevation, drawn from the boxes in its `scene.ts`: the fixtures and the changed things as
  * they first stand, furthest first, on the card paper.
  */
-export function Preview({ payload: { sceneKey } }: { payload: Payload }) {
-  const scene = getScene(sceneKey);
-  if (!scene) return <svg viewBox="0 0 4 3" className="size-full" aria-hidden="true" />;
+function Elevation({ scene }: { scene: Scene }) {
   const { min, max } = scene.bounds;
   const height = max.y - min.y;
   const boxes: Box[] = [

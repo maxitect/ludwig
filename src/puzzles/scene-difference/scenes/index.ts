@@ -18,3 +18,10 @@ export type Version = "original" | "altered";
 
 export const renderPath = (key: string, viewpoint: string, theme: Theme, version: Version) =>
   `/scene-difference/${key}/${viewpoint}-${theme}-${version}.webp`;
+
+/** The scenes with a still for their card: every one a published puzzle uses. `scripts/dev/make-og.ts` makes the stills. */
+export const cardScenes: readonly string[] = ["room-12"];
+
+/** A scene's card, in black and white with its red kept: `thumb` for lists, `sheet` for the Desk and share cards. */
+export const stillPath = (key: string, size: "thumb" | "sheet") =>
+  `/scene-difference/${key}/${size}.${size === "sheet" ? "png" : "webp"}`;

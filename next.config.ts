@@ -13,6 +13,16 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return { beforeFiles: goRewrites, afterFiles: [], fallback: [] };
   },
+  /** Old addresses of renamed puzzles. */
+  async redirects() {
+    return [
+      {
+        source: "/puzzles/spot-difference/room-12",
+        destination: "/puzzles/spot-difference/the-state-bedchamber",
+        permanent: true,
+      },
+    ];
+  },
   cacheLife: {
     unpublished: { stale: 60, revalidate: 60, expire: 300 },
   },

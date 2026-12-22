@@ -123,7 +123,7 @@ Vercel MCP `aggregate_pageviews` (production only), with `projectId`, `teamId`, 
 | What | `by` | `filter` |
 |---|---|---|
 | Landing | `["day"]` | `requestPath eq '/snowed-in'` |
-| The seven solve pages | `["requestPath"]` | `requestPath in ('/puzzles/acrostic/the-guest-register','/puzzles/caesar/the-note-under-the-door','/puzzles/spot-difference/room-12','/puzzles/gear-train/the-hall-clock','/puzzles/reverse-chess/the-lounge-game','/puzzles/rota/the-night-rota','/puzzles/accusation/the-accusation')` |
+| The seven solve pages | `["requestPath"]` | `requestPath in ('/puzzles/acrostic/the-guest-register','/puzzles/caesar/the-note-under-the-door','/puzzles/scene-difference/room-12-3d','/puzzles/gear-train/the-hall-clock','/puzzles/reverse-chess/the-lounge-game','/puzzles/rota/the-night-rota','/puzzles/accusation/the-accusation')` |
 | Whole site, per day | `["day"]` | none |
 | Where the landing's visitors come from | `["referrerHostname"]` | `requestPath eq '/snowed-in'` |
 

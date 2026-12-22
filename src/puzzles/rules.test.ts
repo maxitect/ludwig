@@ -28,11 +28,6 @@ describe("rulesFor", () => {
     expect(text(0)).not.toMatch(/swap/);
   });
 
-  it("keeps a rule out of `play`, which the printed page leaves off", () => {
-    const rules = rulesFor("logic-grid", { variant: true })!;
-    expect(rules.more?.join(" ")).toContain("Exactly one statement is false");
-  });
-
   it("has none for an unknown type", () => {
     expect(rulesFor("nope", {})).toBeNull();
     expect(rulesFor("toString", {})).toBeNull();

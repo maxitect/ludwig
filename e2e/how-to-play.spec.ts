@@ -31,7 +31,7 @@ test("a gears puzzle says what to do before the first move", async ({ page }) =>
   await openPuzzle(page, { typeKey: "gears", slug: "first-rehearsal" });
   const rules = page.locator("details[data-how-to-play]");
   await expect(rules).toContainText("Find the killer");
-  await expect(rules).toContainText("reads exactly 1");
+  await expect(rules).toContainText("exactly 1 dancer sees the victim");
   await expect(page.getByRole("button", { name: "Check", exact: true })).toBeInViewport();
 });
 

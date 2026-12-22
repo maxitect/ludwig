@@ -121,8 +121,8 @@ const RULES: Builders = {
   }),
   "logic-grid": ({ variant }) => ({
     line: "Use the clues to work out which items belong together: each item goes with exactly one item of every other group.",
-    ...(variant && { more: ["Exactly one statement is false: find that one too."] }),
-    play: "In the grid, tap a square once to rule that pair out and twice to confirm it.",
+    // The solver heads its clues with the false statement on paper as well, where another line would not fit.
+    play: `In the grid, tap a square once to rule that pair out and twice to confirm it.${variant ? " Exactly one statement is false: find that one too." : ""}`,
   }),
   "napkin-maths": () => ({
     line: "Work out the number the question asks for from the handwritten lines.",

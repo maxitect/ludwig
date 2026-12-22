@@ -452,7 +452,7 @@ function SolveBoard({
         } else if (edits.current === checkedEdit) {
           setRungProblems(response.result.rungProblems);
           setWrongParts(response.result.wrongParts);
-          setNoticeState({ kind: "wrong", text: rules?.wrong ?? noticeText.wrong });
+          setNotice("wrong");
         }
       } catch {
         setNotice("error");
@@ -808,7 +808,7 @@ function SolveBoard({
               ) : (
                 notice && (
                   <p className="touch:truncate">
-                    {notice.text}
+                    {(notice.kind === "wrong" && rules?.wrong) || notice.text}
                     {notice.kind === "wrong" && wrongParts?.length
                       ? ` ${wrongParts.length} ${wrongParts.length === 1 ? "part is" : "parts are"} marked wrong.`
                       : ""}

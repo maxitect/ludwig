@@ -12,7 +12,7 @@ export type Rules = {
   example?: { numbers: string; cells: string; caption: string };
   /** The drawing of what counts as seen. */
   sight?: "pillars" | "camera";
-  /** Said after a failed check in place of the usual words, where those would leave the player nowhere to look. */
+  /** Said after a failed check in place of the usual words, short enough for the one line a phone gives it. */
   wrong?: string;
 };
 
@@ -61,7 +61,7 @@ const RULES: Builders = {
       "Walls stop you, but not the camera: it sees straight through them.",
     ],
     sight: "camera",
-    wrong: "Not quite: your path enters a camera's view somewhere. How to play says what a camera sees.",
+    wrong: "Not quite: a camera sees your path.",
   }),
   "chess-problem": ({ mateIn }) => ({
     line: `Move White's pieces to checkmate Black in ${mateIn} ${mateIn === 1 ? "move" : "moves"}. Black's replies are played for you.`,
@@ -203,7 +203,7 @@ const RULES: Builders = {
       "The cell's middle must also be inside their cone, edges included: their listed angle, half each side of the way they face. Dashed red lines mark the edges. Observers see their own cell and do not block each other.",
     ],
     sight: "pillars",
-    wrong: "Not quite. Test your cells against How to play: middle to middle, and any touch of a pillar blocks.",
+    wrong: "Not quite. Any touch of a pillar blocks.",
   }),
   "scene-difference": () => ({
     line: "Two versions of one room, the same but for a few things. Tap what has changed.",

@@ -13,6 +13,7 @@ const publicRoutes = [
   "/print",
   "/about",
   "/about/how-its-made",
+  "/ludwig-puzzles",
 ];
 
 const latest = (dates: (Date | null)[]) =>

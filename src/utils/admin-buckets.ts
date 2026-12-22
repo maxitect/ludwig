@@ -27,3 +27,18 @@ export function bucketStarts(start: string, end: string, bucket: AdminBucket) {
   }
   return starts;
 }
+
+const isPartial = (end: string, bucket: AdminBucket) =>
+  bucketStart(addDays(end, 1), bucket) === bucketStart(end, bucket);
+
+/** The points a chart draws: the last bucket is left off when it runs on past `end`, so it does not read as a fall. */
+export function completeBuckets<T>(points: T[], end: string, bucket: AdminBucket) {
+  return isPartial(end, bucket) && points.length > 1 ? points.slice(0, -1) : points;
+}
+
+/** The sentence a chart adds when `completeBuckets` leaves a bucket off, else empty. */
+export function partialNote(points: unknown[], end: string, bucket: AdminBucket) {
+  return completeBuckets(points, end, bucket).length < points.length
+    ? ` The last ${bucket} is part-filled, so it is left off the chart. Totals still count it.`
+    : "";
+}

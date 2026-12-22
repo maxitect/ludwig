@@ -18,7 +18,7 @@ const typeNoun = (typeName: string, plural: boolean) => {
   return `${named} ${plural ? "puzzles" : "puzzle"}`;
 };
 
-const withArticle = (typeName: string) => {
+export const withArticle = (typeName: string) => {
   const noun = typeNoun(typeName, false);
   if (typeName.startsWith("The ")) return noun;
   return `${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}`;

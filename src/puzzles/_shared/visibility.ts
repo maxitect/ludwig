@@ -1,4 +1,4 @@
-const FACING_DEG = {
+export const FACING_DEG = {
   n: 0,
   ne: 45,
   e: 90,

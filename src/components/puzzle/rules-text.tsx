@@ -1,10 +1,12 @@
+import { SightDiagram } from "@/puzzles/_shared/sight-diagram";
 import type { Rules } from "@/puzzles/rules";
 import { cn } from "@/utils/cn";
 
-export function RulesText({ rules: { line, more, example, play } }: { rules: Rules }) {
+export function RulesText({ rules: { line, more, example, sight, play } }: { rules: Rules }) {
   return (
     <div data-rules className="flex flex-col gap-1.5">
       <p>{line}</p>
+      {sight && <SightDiagram kind={sight} />}
       {example && (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-display font-bold tabular-nums">{example.numbers}</span>

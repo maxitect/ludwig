@@ -2,9 +2,10 @@
 
 import { Lock } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Credit } from "@/components/brand/credit";
 import { revealCaseClosing } from "@/lib/actions/trail";
+import { markCaseOpen } from "@/utils/case-file-open";
 import { cn } from "@/utils/cn";
 import { readProgress } from "@/utils/local-progress";
 import { CaseFile } from "./case-file";
@@ -60,9 +61,12 @@ export function TrailStepList({
   serverSolved,
   facts,
   closing,
+  pending = false,
 }: {
   slots: TrailSlot[];
   serverSolved: string[] | null;
+  /** True while this stands in for the account's list. */
+  pending?: boolean;
   /** The fact sentence of each released step, by its puzzle id. Shown only for the steps the player has solved. */
   facts: Readonly<Record<string, string>>;
   /** The closing text when the account has solved the last step. Signed out it is fetched for the stored accusation. */
@@ -81,6 +85,19 @@ export function TrailStepList({
   }, [slots, serverSolved]);
 
   const signedOut = serverSolved === null;
+  const settled = signedOut ? local !== NOTHING_LOCAL : !pending;
+  const arrived = useRef(false);
+  // A press on a link into the file can beat this list or its script: the browser then jumps in a file still closed,
+  // or before the solved steps change its height. Once the list is final, open the file and go there again.
+  useEffect(() => {
+    if (!settled || arrived.current) return;
+    arrived.current = true;
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (!target?.closest(".cf-spread")) return;
+    markCaseOpen();
+    target.scrollIntoView();
+  }, [settled]);
+
   const solved = signedOut ? local.solved : new Set(serverSolved);
   const states = trailStepStates(slots, solved);
 

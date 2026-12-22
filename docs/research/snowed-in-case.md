@@ -144,7 +144,7 @@ Each brief is the lead-in a player reads before the puzzle (three lines at most)
 
 ### Step 3: Room 12, before and after (spot the difference)
 
-> **Superseded by T246.** Step 3 is now the 3D Room 12 (`scene-difference`, `room-12-3d`, "Room 12 in 3D", difficulty 2; the same seven differences in the same roles, the window and the fire carrying the fact, solvable without WebGL in the type's static mode). The engraving below (`spot-difference`, `room-12`) is an ordinary puzzle in no volume. The rest of this section describes the engraving.
+> **Superseded by T246.** Step 3 is now the 3D Room 12 (`scene-difference`, `room-12-3d`, "Room 12", difficulty 2; the same seven differences in the same roles, the window and the fire carrying the fact, solvable without WebGL in the type's static mode). The engraving below is an ordinary puzzle in no volume, renamed "The State Bedchamber" (`the-state-bedchamber`) by T303. The rest of this section describes the engraving.
 
 - **Type, slug, title, difficulty:** `spot-difference`, `room-12`, "Room 12", 2.
 - **Brief:** Room 12 as the night porter last saw it at ten, and as it was found on Christmas morning. Find what changed.

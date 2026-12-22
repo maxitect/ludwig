@@ -28,7 +28,7 @@ const evening = (date: string) => new Date(`${date}T17:00:00Z`);
 const TITLES = [
   "The Guest Register",
   "The Note Under the Door",
-  "Room 12 in 3D",
+  "Room 12",
   "The Hall Clock",
   "The Lounge Game",
   "The Night Rota",
@@ -82,7 +82,7 @@ describe("runTrailPosts", () => {
   it("skips a post the account already has from an earlier run (mocked feed)", async () => {
     client.recentPosts.mockResolvedValue([
       {
-        text: "Clue 3 of 7 in The Snowed-In Case is open: Room 12 in 3D.",
+        text: "Clue 3 of 7 in The Snowed-In Case is open: Room 12.",
         link: TRAIL_POST_CARD.uri,
       },
     ]);

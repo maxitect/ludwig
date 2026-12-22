@@ -746,6 +746,8 @@ function SolveBoard({
               data-print-hide
               className={cn(
                 "flex flex-wrap gap-3 panel:col-start-2 panel:row-start-6 panel:pt-4 panel:pb-3 touch:hidden",
+                // Only as wide as its buttons, leaving the row's end to the folded "How to play".
+                !narrowPanelSolveTypes.has(typeKey) && "panel:justify-self-start",
                 solved && "panel:hidden",
                 !ownsTouchControls.has(typeKey) &&
                   "touch:group-has-[[data-solve-slot]:not(:empty)]/solve:flex touch:mx-auto touch:w-full touch:max-w-xl touch:shrink-0 touch:px-4 touch:py-1",

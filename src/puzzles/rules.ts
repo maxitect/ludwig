@@ -206,8 +206,9 @@ const RULES: Builders = {
       `Each row and column holds ${size / 3} of each symbol, and never three of the same symbol side by side. Printed symbols are fixed.`,
     ],
   }),
-  "word-ladder": ({ startWord, endWord, rungCount }) => ({
-    line: `Climb from ${startWord.toUpperCase()} to ${endWord.toUpperCase()} in ${rungCount} ${rungCount === 1 ? "rung" : "rungs"}, changing one letter at a time.`,
+  "word-ladder": () => ({
+    // The solver names the two words and the number of rungs right under this.
+    line: "Change one letter at a time to get from the first word to the last.",
     more: ["Each rung, a line of the ladder, must be a real word one letter different from the rung above."],
   }),
   "word-search": () => ({

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { LetterTiles } from "../_shared/letter-tiles/letter-tile";
-import { BoardCell, SolveLayout } from "../_shared/solve-layout";
+import { BoardCell, PanelCell, SolveLayout } from "../_shared/solve-layout";
 import { RungInput } from "../_shared/letter-tiles/rung-input";
 import type { SolverProps } from "../solver-types";
 import type * as schema from "./schema";
@@ -73,6 +73,15 @@ export function Solver({
         letter from the rung above. Type to fill a tile, use the arrow keys to
         move between tiles and press Enter to check the ladder.
       </p>
+      <PanelCell part="head">
+      <p className="text-lg">
+        Climb from{" "}
+        <strong className="font-display uppercase">{startWord}</strong> to{" "}
+        <strong className="font-display uppercase">{endWord}</strong> in{" "}
+        {rungCount} {rungCount === 1 ? "rung" : "rungs"}, changing one letter
+        at a time.
+      </p>
+      </PanelCell>
       <BoardCell className="panel:overflow-y-auto panel:pr-1 panel:pb-1">
       <ol className="flex flex-col gap-4 panel:grid panel:grid-cols-[auto_1fr] panel:content-start panel:gap-x-12">
         <li className="flex flex-col gap-1 panel:col-start-2 panel:row-start-1">

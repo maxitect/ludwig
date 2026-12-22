@@ -808,7 +808,7 @@ function SolveBoard({
               ) : (
                 notice && (
                   <p className="touch:truncate">
-                    {notice.text}
+                    {(notice.kind === "wrong" && rules?.wrong) || notice.text}
                     {notice.kind === "wrong" && wrongParts?.length
                       ? ` ${wrongParts.length} ${wrongParts.length === 1 ? "part is" : "parts are"} marked wrong.`
                       : ""}

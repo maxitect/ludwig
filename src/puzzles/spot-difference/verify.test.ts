@@ -132,8 +132,8 @@ describe("a doctored fixture scene", () => {
   });
 });
 
-describe("a scene without its thumbnail", () => {
-  it("fails, as the shelf preview would render blank", async () => {
+describe("a scene without one of its preview's pictures", () => {
+  it("fails, as a list or a sheet would have no picture", async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "spot-difference-"));
     const from = path.join(process.cwd(), "public", "spot-difference", fixture.sceneKey);
     const to = path.join(root, fixture.sceneKey);
@@ -141,6 +141,8 @@ describe("a scene without its thumbnail", () => {
     await copyFile(path.join(from, "original.webp"), path.join(to, "original.webp"));
     await copyFile(path.join(from, "altered.webp"), path.join(to, "altered.webp"));
     await expect(verifyScene(fixture, root)).rejects.toThrow(/has no thumb\.webp/);
+    await copyFile(path.join(from, "thumb.webp"), path.join(to, "thumb.webp"));
+    await expect(verifyScene(fixture, root)).rejects.toThrow(/has no sheet\.png/);
     await rm(root, { recursive: true, force: true });
   });
 });

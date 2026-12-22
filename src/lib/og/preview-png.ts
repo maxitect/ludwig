@@ -1,4 +1,5 @@
 import "server-only";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { ReactNode } from "react";
 import { Resvg } from "@resvg/resvg-js";
@@ -29,14 +30,27 @@ const tokenVars = Object.fromEntries(
   Object.entries(themeColors).map(([name, hex]) => [`--color-${name}`, hex]),
 );
 
+const IMAGE_TYPES: Record<string, string> = { ".png": "image/png", ".svg": "image/svg+xml" };
+
+/**
+ * A file in `public/` that a preview's `<image>` names, as a data URI, since the rasteriser fetches nothing. Throws on a
+ * format it does not decode: a WebP would draw blank without an error.
+ */
+function publicFile(href: string) {
+  const type = IMAGE_TYPES[path.extname(href)];
+  if (!type) throw new Error(`the rasteriser cannot draw ${href}`);
+  return `data:${type};base64,${readFileSync(path.join(process.cwd(), "public", href)).toString("base64")}`;
+}
+
 /**
  * Rasterises a puzzle preview (its unsolved starting state, drawn from the payload alone) on a paper sheet,
- * as a PNG data URL for an `ImageResponse`. Text is drawn with the brand's mono and display faces. Null for a preview
- * that embeds an image or HTML (spot the difference, the pictogram cipher), which the rasteriser cannot fetch.
+ * as a PNG data URL for an `ImageResponse`. Text is drawn with the brand's mono and display faces, and images from
+ * `public/` are inlined. Throws on a preview it cannot draw (HTML in a `<foreignObject>`, a missing file).
  */
 export function previewPng(preview: ReactNode, width: number, height: number) {
-  const markup = svgMarkup(preview, tokenVars);
-  if (/<(image|foreignObject)\b/.test(markup)) return null;
+  const drawn = svgMarkup(preview, tokenVars);
+  if (drawn.includes("<foreignObject")) throw new Error("the rasteriser cannot draw HTML in a <foreignObject>");
+  const markup = drawn.replace(/(<image\b[^>]*? href=")(\/[^"]*)"/g, (_, before: string, href: string) => `${before}${publicFile(href)}"`);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${tokenCss}</style><rect width="${width}" height="${height}" fill="${themeColors.paper}"/>${markup.replace("<svg", '<svg width="100%" height="100%"')}</svg>`;
   const png = new Resvg(svg, {
     fitTo: { mode: "width", value: width },

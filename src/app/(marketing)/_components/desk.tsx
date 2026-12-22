@@ -177,6 +177,7 @@ function ContinueShelf({ continuing }: { continuing: DeskData["continuing"] }) {
           {continuing.map(({ puzzle, lastSavedAt }) => (
             <li key={puzzleHref(puzzle)}>
               <PuzzleCard
+                large
                 href={puzzleHref(puzzle)}
                 typeKey={puzzle.typeKey}
                 puzzleId={puzzle.id}
@@ -260,6 +261,7 @@ function PuzzleList({ puzzles }: { puzzles: DeskData["today"] }) {
       {puzzles.map((puzzle) => (
         <li key={puzzle.id}>
           <PuzzleCard
+            large
             href={puzzleHref(puzzle)}
             typeKey={puzzle.typeKey}
             puzzleId={puzzle.id}
@@ -313,6 +315,7 @@ function RecommendedShelf({
         {recommended.picks.map((pick) => (
           <li key={pick.id}>
             <PuzzleCard
+              large
               href={puzzleHref(pick)}
               typeKey={pick.typeKey}
               puzzleId={pick.id}
@@ -339,7 +342,8 @@ function DrawersShelf({ drawers }: { drawers: DeskData["drawers"] }) {
 
 /**
  * Every sheet the scenes draw (the piles' and the open drawers' loose sheets), rendered for them to rasterise
- * (`data-preview`); never displayed. In the stage, so `/casebook` (which has no shelves) draws the same desk.
+ * (`data-preview`); never displayed. In the stage, so `/casebook` (which has no shelves) draws the same desk. The
+ * shelves' cards are `large` too, so a puzzle's picture is one download.
  */
 function ScenePreviews({ desk }: { desk: DeskData }) {
   const sheets = [
@@ -354,7 +358,7 @@ function ScenePreviews({ desk }: { desk: DeskData }) {
   return (
     <div hidden>
       {unique.map((sheet) => (
-        <PuzzleThumbnail key={sheet.id} typeKey={sheet.typeKey} puzzleId={sheet.id} />
+        <PuzzleThumbnail key={sheet.id} typeKey={sheet.typeKey} puzzleId={sheet.id} large />
       ))}
     </div>
   );

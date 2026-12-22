@@ -1,50 +1,31 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import type { Socket } from "node:net";
 import path from "node:path";
-import { mainCheckout, sh } from "./lib";
-
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { mainCheckout, readIfExists, sh } from "./lib";
 
 /**
  * Lets one gate at a time run its e2e step across every worktree: parallel browser runs load the machine and
- * exhaust Postgres connections. Waits for the holder, takes over from a dead one, and releases on exit.
+ * exhaust Postgres connections. `lockf` holds a kernel lock for as long as this process keeps its stdin open, so a
+ * crash or a kill releases it and two gates can never hold it. The file names the last holder and is never deleted.
  */
 export function takeE2eLock(file = path.join(mainCheckout(), ".verification", "e2e.lock")) {
   mkdirSync(path.dirname(file), { recursive: true });
+  const owner = `${process.cwd()} (pid ${process.pid}, ${randomUUID()})`;
+  const holder = spawn("lockf", ["-k", file, "sh", "-c", 'printf %s "$1" > "$2"; exec cat', "sh", owner, file], {
+    stdio: ["pipe", "ignore", "ignore"],
+  });
+  if (!holder.pid) throw new Error("e2e: could not run lockf, which holds the one-run-at-a-time lock");
+  holder.unref();
+  (holder.stdin as Socket).unref();
   let waitingFor = "";
   for (;;) {
-    try {
-      writeFileSync(file, `${process.pid} ${process.cwd()}`, { flag: "wx" });
-      break;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    }
-    let holder: string;
-    try {
-      holder = readFileSync(file, "utf8");
-    } catch {
-      continue;
-    }
-    const pid = Number(holder.split(" ")[0]);
-    if (pid && !alive(pid)) {
-      // A rename succeeds for one waiter only.
-      try {
-        renameSync(file, `${file}.${process.pid}`);
-        rmSync(`${file}.${process.pid}`);
-      } catch {
-        // another waiter cleared it
-      }
-      continue;
-    }
-    if (holder !== waitingFor) console.log(`e2e: waiting for the gate run in ${holder.split(" ").slice(1).join(" ")} (pid ${pid})`);
-    waitingFor = holder;
-    sh("sleep 10");
+    sh("sleep 0.2");
+    const current = readIfExists(file) ?? "";
+    if (current === owner) return;
+    if (current && current !== waitingFor) console.log(`e2e: waiting for the gate run in ${current}`);
+    waitingFor = current;
+    sh("sleep 2");
   }
-  process.on("exit", () => rmSync(file, { force: true }));
 }

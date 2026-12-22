@@ -26,7 +26,7 @@ Two things are wanted: a hook that works without an account, and a small number 
 - **Design note first**, at the top of the report: the hooks and prompts chosen, where each appears, how often, and what stops each from nagging. Then build.
 - **A hook without an account.** Weigh these and build the best one or two:
   - **Tomorrow's daily by email:** on the solved footer of a daily, one line and an address field, "Send me tomorrow's". Double opt-in and one-press unsubscribe, in the pattern of the trail reminder (T188). It sends the day's dailies each morning through the digest's job (T268). A new table for these addresses; an address that later signs up is folded into the account's digest setting.
-  - **The installed app:** the install hint exists (T112). Offer it at a better moment, after a solve, on phones that can install.
+  - **The installed app:** moved to T308, which offers the install on the solved footer under this ticket's limits. Nothing to build here; count it as one of the day's prompts.
   - **A streak without an account:** the count kept locally and shown on the solved footer of a daily ("2 days running"), with the line that an account keeps it across devices.
   - **A calendar reminder or web push:** say why not, if not.
 - **Prompts to sign up**, each at a moment when the benefit is concrete, each dismissible for good:

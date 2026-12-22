@@ -4,8 +4,11 @@ import sharp from "sharp";
 /** Both pictures at a CSS pixel per pixel, blurred by a stroke's width so half a pixel of offset does not count. */
 const GRID = { width: 236, height: 128 };
 const BLUR = 2;
-/** The likeness (Pearson's, of the two pictures' greys) below which they are not the same picture. */
-const LIKENESS = 0.9;
+/**
+ * The likeness (Pearson's, of the two pictures' greys) below which they are not the same picture. Lines of text score
+ * 0.88 on Linux, which sets them about 3% wider on the page than on the sheet; broken previews scored 0.4 or less.
+ */
+const LIKENESS = 0.8;
 /** Types with nothing published before the last day of the trail: they draw their sample payload. */
 const UNPUBLISHED = ["accusation"];
 

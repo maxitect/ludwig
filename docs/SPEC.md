@@ -1234,7 +1234,7 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 - Previews add `https://${VERCEL_URL}` dynamically, so sign-in works on preview URLs.
 - The rate-limit store is the database (section 7.3), which is required on serverless.
 
-**CI:** a GitHub Action runs typecheck, lint, Vitest and `puzzles:verify` on each PR. Vercel's git integration handles deploys. End-to-end Playwright tests run against the preview URL once it is ready.
+**CI (T311):** a GitHub Action runs typecheck and lint on each pull request that is not a draft and on each push to `main`. Vitest, `puzzles:verify` and the Playwright suite run in CI only on a pull request labelled `full-ci` or a manual run, against a local production build; otherwise they run in the local ticket gate. Vercel's git integration handles deploys.
 
 **Crons (T157):** the only scheduler is Vercel Cron, and these two are the only crons. The daily-digest route also calls `runTrailReminders` (T188) after the digest, each isolated from the other, so the trail reminder and its deletions add no cron; both routes then run the trail posts (T253, below). `/api/cron/daily-digest` (`0 8 * * *`) and `/api/cron/streak-nudge` (`0 17 * * *`), both authorised by `Authorization: Bearer $CRON_SECRET` and idempotent within a London day. Vercel crons run in UTC, so these are 09:00 and 18:00 in London in summer (BST) and 08:00 and 17:00 in winter (GMT); Hobby also fires a cron at any point within its hour. Both are acceptable for these emails, and "today" in the selection always means the London date, whatever the hour. Because opt-in is off by default, a deploy sends nothing until players opt in.
 
@@ -1324,10 +1324,12 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 4. Gears: crank, scrub to the convergence, accuse, and see the success stamp.
 5. Keyboard-only solve of a sudoku.
 
+**Where they run (T311).** Not in CI by default. `pnpm ticket:gates` runs the specs a branch selects, every spec for a change to shared code, CI or dependencies, and the trail specs against a build with the trail released for a change to the trail. CI runs them only on a pull request labelled `full-ci` or a manual run.
+
 **A test that fails without a bug is a bug in the test (T280).** Each failure is read from its trace and ends as one of: an app fault (fixed in the app: the accusation trail's step 3 failed on `main` three times because the rooms jumped 73 px when WebGL was missing, and a click landed on the wrong spot), a test that waits on the clock instead of an event, a test in the wrong tier, or a test deleted because a cheaper one guards the same thing.
 
 - **Tiers.** Anything that depends on frame timing, frame diffs or the GPU is `@visual` (local) or `@perf` (benchmarked), never CI. A `@visual` spec that asserts a limit on frames or pixels reads the load after it has measured and skips its limits above 1 per core (`machineBusy()` in `e2e/helpers/load.ts`, the benchmark-and-skip rule of the `@perf` specs). The `@visual` describes that wait on a WebGL scene's first frame (`desk-scene`, `desk-drawers`, `casebook-pick-up`) retry once, and the gate's stamp counts the tests that passed only on that retry. No spec retries in CI.
-- **Tests that read the source tree** (`src/app/dev/kitchen-sink/coverage.test.ts`, `src/config/raw-tokens.test.ts`, `src/config/browser-storage.test.ts`) never import what they check, so Vitest's `--changed` cannot select them for a new file. `pnpm test:tree` runs them on every pull request (CI) and every gate.
+- **Tests that read the source tree** (`src/app/dev/kitchen-sink/coverage.test.ts`, `src/config/raw-tokens.test.ts`, `src/config/browser-storage.test.ts`) never import what they check, so Vitest's `--changed` cannot select them for a new file. `pnpm test:tree` runs them in every gate and every full CI run.
 
 ### 8.3 Brand acceptance checklist
 

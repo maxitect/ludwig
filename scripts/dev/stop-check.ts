@@ -1,12 +1,11 @@
 import { readFileSync } from "node:fs";
 import {
-  codeUnchangedSince,
   currentBranch,
   idFromBranch,
   readIfExists,
-  readStamp,
   reportPath,
   sh,
+  stampProblem,
   text,
   topLevel,
 } from "./lib";
@@ -38,11 +37,8 @@ if (untrackedReport || text("git status --porcelain --untracked-files=no", cwd))
   block("commit your changes, including the report.");
 }
 
-const stamp = readStamp(id, root);
-if (!stamp || !codeUnchangedSince(stamp.tree, cwd)) {
-  block("code changed since the last green `pnpm ticket:gates`. Run it again.");
-}
-if (!stamp.e2e) block("the last green `pnpm ticket:gates` predates the e2e step. Run it again.");
+const problem = stampProblem(id, root);
+if (problem) block(problem);
 
 const prs = sh(`gh pr list --head "${branch}" --state open --json number`, cwd);
 if (!prs.ok || prs.out.trim() === "[]") {

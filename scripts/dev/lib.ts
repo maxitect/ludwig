@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { e2eStampProblem, parseSelection } from "./merge-gate";
 
 export type Result = { ok: boolean; out: string };
 export type Step = { name: string; run: () => Result };
@@ -133,6 +134,21 @@ export function readStamp(id: string, root: string): GatesStamp | undefined {
   return { tree: tree.trim(), e2e: rest.find((l) => l.startsWith("e2e:")) };
 }
 
+/** Runs the checkout's own `ci-changes` on what its branch changed since it left `origin/main`. */
+export function selectionOutput(cwd = process.cwd()): Result {
+  return sh(`node scripts/ci-changes.mts ${text("git merge-base origin/main HEAD", cwd)}`, cwd);
+}
+
+/** Why the checkout's `gates.ok` does not clear its committed code, or undefined when it does. */
+export function stampProblem(id: string, root: string): string | undefined {
+  const stamp = readStamp(id, root);
+  if (!stamp) return `no gates.ok in ${root}: run pnpm ticket:gates`;
+  if (!codeUnchangedSince(stamp.tree, root)) return `code changed since gates.ok in ${root}: rerun pnpm ticket:gates`;
+  const selection = selectionOutput(root);
+  if (!selection.ok) return `could not read the e2e selection in ${root}: ${selection.out.trim()}`;
+  return e2eStampProblem(stamp.e2e, parseSelection(selection.out));
+}
+
 export function ticketBranch(id: string, root = mainCheckout()): string {
   return `ticket/${path.basename(ticketFile(id, root), ".md")}`;
 }
@@ -193,7 +209,7 @@ export function prChecks(pr: number, cwd?: string): Check[] {
 }
 
 export function dropDatabases(id: string) {
-  for (const name of [dbName(id), `${dbName(id)}_test`]) {
+  for (const name of [dbName(id), `${dbName(id)}_test`, `${dbName(id)}_trail`]) {
     sh(`psql "${adminUrl}" -c 'DROP DATABASE IF EXISTS ${name} WITH (FORCE)'`);
   }
 }

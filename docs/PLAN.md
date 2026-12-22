@@ -341,12 +341,13 @@ graph LR
 | Engines, checkers, generators | Vitest | Test-driven. Fixtures for known positions and diagrams. Property tests for generator uniqueness |
 | Zod schemas and content | `puzzles:verify` (CI) | Every content file parses and has exactly one solution |
 | Server actions and data access | Vitest against a local Postgres | Auth guard, solution never returned, attempt upsert |
-| Flows | Playwright on preview | The five flows in spec section 8.2, plus a sign-in smoke test on every PR |
+| Flows | Playwright against a local production build | The five flows in spec section 8.2, plus a sign-in smoke test, in the ticket gate (CI only with the `full-ci` label) |
 | Brand | Kitchen-sink route plus a manual checklist | Spec section 8.3, reviewed in each UI PR |
 
 ### 5.3 Definition of done (every ticket)
 
 - Acceptance criteria met on the preview deploy.
+- `pnpm ticket:gates` passed on the final code: it runs the end-to-end specs the change selects. CI itself runs typecheck and lint only, unless the pull request carries `full-ci` (spec section 7.7).
 - `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build` are green. `puzzles:verify` is green if content changed.
 - No `any`. Types come from Zod (`z.infer`) or from `drizzle-orm/zod` schemas.
 - Schema changes follow `SPEC.md` section 7.4.1:

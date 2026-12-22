@@ -1,19 +1,22 @@
 name: CI
 
-# One workflow so `needs:` can gate the slow suites behind the cheap ones: lint and typecheck,
-# then the unit and database Vitest projects in parallel, then the E2E shards against a local
-# production build. `changes` gates every job on the files the change touches (job-level `if:`s
-# rather than a workflow `paths:` filter, so a skipped suite still reports), and on pull requests
-# narrows Vitest to the tests importing a changed file and Playwright to the affected puzzle
-# types. A push to main runs everything in full. `all-checks` is the one check to require.
+# One workflow in two tiers. Essentials, on every pull request that is not a draft and every push to main:
+# typecheck and lint. Full, only on a pull request labelled `full-ci` and on a manual run: the unit and
+# database Vitest projects in parallel, then the E2E shards against a local production build. Everything
+# else runs locally in `pnpm ticket:gates`. `validate` also picks the suites from the files the change
+# touches (job-level `if:`s rather than a workflow `paths:` filter, so a skipped suite still reports).
+# `all-checks` is the one check to read; it does not run on a draft, so a draft is never green.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  workflow_dispatch:
 
+# A push to main has a group of its own, so the next one never cancels it.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -24,13 +27,18 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
 
 jobs:
-  changes:
+  validate:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
-      validate: ${{ steps.paths.outputs.validate }}
+      full_tier: ${{ steps.tier.outputs.full }}
       vitest: ${{ steps.paths.outputs.vitest }}
       vitest_full: ${{ steps.paths.outputs.vitest_full }}
+      unit_matrix: ${{ steps.paths.outputs.unit_matrix }}
       db_full: ${{ steps.paths.outputs.db_full }}
       verify: ${{ steps.paths.outputs.verify }}
       e2e: ${{ steps.paths.outputs.e2e }}
@@ -42,38 +50,48 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - id: paths
-        run: node scripts/ci-changes.mts HEAD^1 ${{ github.event_name == 'push' && 'full' || '' }}
-
-  validate:
-    needs: changes
-    if: needs.changes.outputs.validate == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
+      # The label is read live, so "Re-run all jobs" after adding it takes effect. If it cannot be read, run everything.
+      - id: tier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          full=false
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            full=true
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            if labels=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name'); then
+              if grep -qx full-ci <<<"$labels"; then full=true; fi
+            else
+              echo "::warning::could not read the labels, so the full tier runs"
+              full=true
+            fi
+          fi
+          echo "full=$full" | tee -a "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
+      - id: paths
+        run: node scripts/ci-changes.mts HEAD^1 ${{ github.event_name == 'workflow_dispatch' && 'full' || '' }}
+      - if: steps.paths.outputs.validate == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.paths.outputs.validate == 'true'
+        run: pnpm typecheck
+      - if: steps.paths.outputs.validate == 'true'
+        run: pnpm lint
 
   unit:
-    name: unit (${{ matrix.shard }}/3)
-    needs: [changes, validate]
-    if: needs.changes.outputs.vitest == 'true' && needs.validate.result == 'success'
+    name: unit (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: validate
+    if: needs.validate.outputs.full_tier == 'true' && needs.validate.outputs.vitest == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.validate.outputs.unit_matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,16 +108,18 @@ jobs:
           path: node_modules/.vite/vitest
           key: vitest-unit-${{ matrix.shard }}-${{ github.sha }}
           restore-keys: vitest-unit-${{ matrix.shard }}-
-      - run: pnpm test --project unit --shard ${{ matrix.shard }}/3 --passWithNoTests --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/vitest.json" ${{ needs.changes.outputs.vitest_full != 'true' && '--changed HEAD^1' || '' }}
+      - run: pnpm test --project unit --shard ${{ matrix.shard }}/${{ strategy.job-total }} --passWithNoTests --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/vitest.json" ${{ needs.validate.outputs.vitest_full != 'true' && '--changed HEAD^1' || '' }}
       # These read the whole source tree instead of importing it, so `--changed` never selects them for a new file.
-      - if: matrix.shard == 1 && needs.changes.outputs.vitest_full != 'true'
+      - if: matrix.shard == 1 && needs.validate.outputs.vitest_full != 'true'
         run: pnpm test:tree
       - if: always()
         run: test -s "$RUNNER_TEMP/vitest.json" && pnpm exec tsx scripts/unit-timing.mts "$RUNNER_TEMP/vitest.json" | tee -a "$GITHUB_STEP_SUMMARY" || true
 
   db:
-    needs: [changes, validate]
-    if: (needs.changes.outputs.vitest == 'true' || needs.changes.outputs.verify == 'true') && needs.validate.result == 'success'
+    needs: validate
+    if: >-
+      needs.validate.outputs.full_tier == 'true' &&
+      (needs.validate.outputs.vitest == 'true' || needs.validate.outputs.verify == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -127,16 +147,17 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:migrate
-      - if: needs.changes.outputs.vitest == 'true'
-        run: pnpm test --project db --passWithNoTests ${{ needs.changes.outputs.db_full != 'true' && '--changed HEAD^1' || '' }}
-      - if: needs.changes.outputs.verify == 'true'
+      - if: needs.validate.outputs.vitest == 'true'
+        run: pnpm test --project db --passWithNoTests ${{ needs.validate.outputs.db_full != 'true' && '--changed HEAD^1' || '' }}
+      - if: needs.validate.outputs.verify == 'true'
         run: pnpm puzzles:verify
 
   e2e:
     name: e2e (${{ matrix.target }})
-    needs: [changes, validate, unit, db]
+    needs: [validate, unit, db]
     if: >-
-      !cancelled() && needs.changes.outputs.e2e == 'true' && needs.validate.result == 'success' &&
+      !cancelled() && needs.validate.result == 'success' &&
+      needs.validate.outputs.full_tier == 'true' && needs.validate.outputs.e2e == 'true' &&
       contains(fromJSON('["success","skipped"]'), needs.unit.result) &&
       contains(fromJSON('["success","skipped"]'), needs.db.result)
     runs-on: ubuntu-24.04
@@ -144,7 +165,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(needs.changes.outputs.e2e_matrix) }}
+        target: ${{ fromJSON(needs.validate.outputs.e2e_matrix) }}
     # Runs the app as a preview, so sign-ups on the E2E email domain skip verification.
     env:
       VERCEL_ENV: preview
@@ -168,10 +189,13 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ steps.playwright.outputs.version }}
       # The browsers' system packages come from apt, whose mirror can take 20 minutes; keep the downloaded archives.
-      - uses: actions/cache@v4
+      # Restored and saved in separate steps, so a job that fails on a slow mirror still keeps what it downloaded.
+      - id: apt
+        uses: actions/cache/restore@v4
         with:
           path: ~/apt-archives
           key: playwright-apt-${{ steps.playwright.outputs.version }}
+          restore-keys: playwright-apt-${{ steps.playwright.outputs.version }}-partial-
       # A slow mirror stalled this step for 20+ minutes (a hit normally takes under a minute), so cap each
       # attempt, make apt itself give up on a stalled connection, and retry. A kill that lands while dpkg
       # is unpacking leaves it interrupted and every later apt-get refuses to run, hence the repair.
@@ -183,8 +207,9 @@ jobs:
           INSTALL: ${{ steps.browsers.outputs.cache-hit == 'true' && 'install-deps' || 'install --with-deps' }}
           LIMIT: ${{ steps.browsers.outputs.cache-hit == 'true' && '4m' || '6m' }}
         run: |
+          read -ra install <<<"$INSTALL"
           for attempt in 1 2 3; do
-            timeout -k 10s "$LIMIT" pnpm exec playwright $INSTALL chromium webkit && exit 0
+            timeout -k 10s "$LIMIT" pnpm exec playwright "${install[@]}" chromium webkit && exit 0
             echo "::warning::playwright $INSTALL attempt $attempt failed or timed out"
             sudo pkill -x "apt-get|dpkg" || true
             sleep 5
@@ -192,14 +217,16 @@ jobs:
             sudo dpkg --configure -a || true
           done
           exit 1
-      - run: sudo chown -R "$USER" ~/apt-archives
+      - if: always()
+        run: |
+          if [ -d ~/apt-archives ]; then sudo chown -R "$USER" ~/apt-archives; fi
+      - if: always() && steps.apt.outcome == 'success' && steps.apt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/apt-archives
+          key: playwright-apt-${{ steps.playwright.outputs.version }}${{ job.status != 'success' && format('-partial-{0}-{1}', github.run_id, strategy.job-index) || '' }}
       - run: pnpm db:migrate
       - run: pnpm db:seed
-      - uses: actions/cache@v4
-        with:
-          path: .next/cache
-          key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm build
       - name: Start the app
         run: |
@@ -207,8 +234,8 @@ jobs:
           curl -sf --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:3000
       - name: Playwright
         env:
-          SPECS: ${{ needs.changes.outputs.e2e_specs }}
-          TRAIL_SPECS: ${{ needs.changes.outputs.e2e_trail_specs }}
+          SPECS: ${{ needs.validate.outputs.e2e_specs }}
+          TRAIL_SPECS: ${{ needs.validate.outputs.e2e_trail_specs }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/playwright.json
         run: |
           # The @visual tier (animation, frame sampling, screenshot and size sweeps) runs locally only: `pnpm test:e2e:visual`.
@@ -234,10 +261,10 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
 
-  # Passes only when every suite succeeded or was skipped by its path gate.
+  # Passes only when every suite succeeded or was skipped by its tier or path gate.
   all-checks:
-    if: always()
-    needs: [changes, validate, unit, db, e2e]
+    if: always() && github.event.pull_request.draft != true
+    needs: [validate, unit, db, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

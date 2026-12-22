@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { QUICK_PLAY_KINDS } from "@/config/quick-play";
+import { SCREENSHOTS } from "@/config/screenshots";
 import { themeColors } from "@/config/theme-colors";
 
 const shortcutIcon = {
@@ -10,6 +11,7 @@ const shortcutIcon = {
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Ludwig.",
     short_name: "Ludwig",
     description:
@@ -25,6 +27,14 @@ export default function manifest(): MetadataRoute.Manifest {
         ["crossword", "sudoku"].includes(key),
       ).map(({ key, label }) => ({ name: label, url: `/play/${key}` })),
     ].map((shortcut) => ({ ...shortcut, icons: [shortcutIcon] })),
+    // With these Chrome shows its full install sheet, not the small bar. Made by `scripts/dev/make-screenshots.ts`.
+    screenshots: SCREENSHOTS.map(({ name, form_factor, width, height, scale, label }) => ({
+      src: `/screenshots/${name}.png`,
+      sizes: `${width * scale}x${height * scale}`,
+      type: "image/png",
+      form_factor,
+      label,
+    })),
     icons: [
       shortcutIcon,
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

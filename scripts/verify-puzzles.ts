@@ -144,6 +144,17 @@ export function verifyCrosswords(files: ContentFile[], contentDir: string) {
   );
 }
 
+/** A dated pictogram cipher has one reading only: a second reading of any word fails it. */
+export function verifyDailyPictograms(files: ContentFile[], contentDir: string) {
+  const dated = files.filter(({ typeKey, meta }) => typeKey === "pictogram-cipher" && meta.daily);
+  if (!dated.length) return [];
+  const dictionary = new Set(readDictionaryFile(path.join(contentDir, "words.txt")));
+  return dated.flatMap(({ typeKey, slug, file, content }) => {
+    const readings = otherReadingWarnings(pictogramContent.parse(content), dictionary);
+    return readings.length ? [{ typeKey, slug, file, error: readings.join("; ") }] : [];
+  });
+}
+
 /** Parses every content file with its `contentSchema`, then runs the module's `verify` hook. */
 export async function verifyPuzzles(
   registry: PuzzleRegistry,
@@ -162,6 +173,7 @@ export async function verifyPuzzles(
   );
   all.push(...verifyAnagrams(files, contentDir).failures);
   all.push(...verifyCrosswords(files, contentDir));
+  all.push(...verifyDailyPictograms(files, contentDir));
   for (const {
     typeKey,
     slug,
@@ -353,7 +365,7 @@ async function main() {
   }
   const dictionary = new Set(readDictionaryFile(path.join(contentDir, "words.txt")));
   const readingWarnings = files
-    .filter(({ typeKey }) => typeKey === "pictogram-cipher")
+    .filter(({ typeKey, meta }) => typeKey === "pictogram-cipher" && !meta.daily)
     .flatMap(({ slug, content }) =>
       otherReadingWarnings(pictogramContent.parse(content), dictionary).map(
         (warning) => `  pictogram-cipher/${slug}: ${warning}`,

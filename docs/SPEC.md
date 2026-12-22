@@ -200,7 +200,7 @@ These types come from the Radio Times special (section 1.2.1) and from KrazyDad'
 /play  /play/[kind]        Quick play (section 4.7): picks a puzzle and replaces itself with its URL. A static shell, `noindex`, not in the sitemap. `[kind]` is one of five named kinds or any puzzle type key; anything else is 404
 /reverse-chess             Flagship hub (modes, intro "how it works")
 /gears                     Flagship hub (intro "how it works", daily diagram, curated diagrams, Mode B: Classic Gear Train)
-/this-week                 "Two puzzles a week": the current weekly pair
+/this-week                 the week's releases: the pair, dailies, new puzzles, trail steps and print pack
 /print                     The weekly print pack (T274, section 4.5): this week's printable puzzles as one print job, one per page
 /casebook                  Your record (T234), as the pages of a book (T249): a title page with the contents (or, with no solves, the empty state), streaks and totals (current and longest streak, solved, this week, favourite category, fastest solve), a page per chart (T160; the activity heatmap on its own, the type tiles `TYPES_PER_PAGE` a page over as many pages as they need, each tile's name clamped to two lines with its count and bars on the tile's floor, so a row's figures line up and a one-line row stays short, and the key to the bars printed once, on the last type page (T271); from 3 solves, below that one page saying they fill in), a per-category table of best time and average hints, and the latest solves over as many pages as they need (`RECENT_ROWS_PER_PAGE` rows a page). Each figure shows once. Where a scene shows, `/casebook` is the Desk's scene with the book held open (section 6.3); elsewhere it is the plain Casebook, an ordinary page and not the book's pages (T282): one h1, then an h2 per section in T234's order (streaks and totals as five tiles, the charts under "Over time" with each card carrying its own title and question, by category, recent solves), the page's width, gutters and card style as the Collection's, the charts in the theme's own colours. At `lg` its rows are whole (cards in a row share top and bottom, wide charts take the full width), under `lg` one column; no contents list, folios, running heads or "Continued" cards, and the type tiles are one card with "Show all". With under 3 solves one line says the charts fill in; with none, the empty state with a link to the Collection. A player chooses between the two views with `user_settings.flat_desk` ("Plain pages instead of the 3D Desk and Casebook" in settings, or the on-page switch: one button on the heading's line at the right, "Plain view" with the scene and "3D view" in the plain view, T271, T289). No printed page's content may cross its page's edge: `e2e/casebook-pages.spec.ts` checks every page laid out as the book's. It shares one layout with the Desk (`(marketing)/(desk)/layout.tsx`), so the scene's canvas is kept between them
 /settings                  Display name, email address, theme (paper/ink), notation (algebraic/descriptive), reduce motion, plain pages instead of the 3D Desk and Casebook (T271), password, "Download my data" and "Delete account" (T266). Signed out it offers only "Clear progress on this device"
@@ -260,7 +260,18 @@ src/puzzles/<type>/
 
 ### 4.4 "This Week" cadence
 
-Every Monday two puzzles are published, nodding to the paper's "two puzzles a week" deal. Implementation is a `weekly_puzzles` table keyed by `(week_start, slot)`. There is no cron in v1: an admin sets the pairs ahead of time with a seed script.
+Two puzzles are picked for every week, nodding to the paper's "two puzzles a week" deal. The pair is a `weekly_puzzles` table keyed by `(week_start, slot)`. There is no cron for it: an admin sets the pairs ahead of time in `content/weekly.ts`, which `db:seed` writes. A pair is usually picked from puzzles already in the Collection, so the site never says it is new. From the week of 21 December 2026 to the end of March 2027 no type appears twice in three weeks and no puzzle is scheduled twice (T297).
+
+`/this-week` is what has come out since Monday (London), in this order. A section shows only when it has something, and nothing dated after today is ever shown.
+
+1. **This week's pair**, as cards.
+2. **Today's dailies**, every kind (generated, curated and the daily gear diagram), as cards, then one folded row for each earlier day of the week back to Monday, newest first.
+3. **New in the Collection:** listed puzzles published since Monday that carry the New marker (`isNewlyPublished`, so never a daily). No hidden or drawer puzzle and no trail step.
+4. **The Snowed-In Case:** the steps open so far and a link to `/snowed-in`, only while the Desk's file shows (the dates in `src/config/trail.ts`).
+5. **The print pack:** a link to `/print`, when the pack has puzzles.
+6. **Previous weeks:** each earlier week's pair.
+
+Every entry carries Solved, or "In progress" when a signed-in player has saved work on it, each behind its own `<Suspense>`. The sections are reads over `puzzles`, the daily tables and the trail config (`getWeekReleases`, `src/lib/data/this-week.ts`), cached with the `puzzles` tag until London midnight so a midnight release shows without a deploy.
 
 ### 4.5 Solve-page chrome (all types)
 

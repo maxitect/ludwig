@@ -8,6 +8,8 @@ const LONG_EDGE = 1000;
 const THUMB_EDGE = 800;
 /** Paper, three greys and solid ink: what the prepared originals already hold, at about half the size of eight. */
 const THUMB_TONES = 5;
+/** Alpha below this is the scan's own paper (Room 12's margin sits at 48), not ink. */
+const THUMB_PAPER = 56;
 const PAPER_LEVEL = 215;
 const INK_LEVEL = 75;
 const ALPHA_QUALITY = 15;
@@ -54,7 +56,7 @@ async function prepareThumb(directory: string) {
     .toBuffer({ resolveWithObject: true });
   const { width, height } = info;
   const step = 255 / (THUMB_TONES - 1);
-  const alpha = Buffer.from(data.map((value) => Math.round(Math.round(value / step) * step)));
+  const alpha = Buffer.from(data.map((value) => (value < THUMB_PAPER ? 0 : Math.round(Math.round(value / step) * step))));
   await sharp({ create: { width, height, channels: 3, background: themeColors.ink } })
     .joinChannel(alpha, { raw: { width, height, channels: 1 } })
     .png({ palette: true, colours: 16, dither: 0, effort: 10, compressionLevel: 9 })

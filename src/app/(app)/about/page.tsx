@@ -112,11 +112,11 @@ export default function AboutPage() {
             </li>
           </ul>
         </section>
-        <section id="install" className="flex scroll-mt-4 flex-col gap-3">
+        <section id="install" className="flex scroll-mt-20 flex-col gap-3">
           <h2 className={headingClass}>Install</h2>
           <p>
-            Ludwig can be installed like an app: the puzzles on your home
-            screen or in your Dock, in a full screen of their own.
+            Ludwig can be installed like an app: an icon of its own on your
+            phone or computer, and the puzzles without the browser&apos;s bars.
           </p>
           <ul className="flex flex-col gap-2">
             <li>
@@ -130,13 +130,16 @@ export default function AboutPage() {
               address bar.
             </li>
             <li>
-              <strong>iPhone and iPad:</strong> <InstallSteps offer="ios" />
+              <strong>iPhone and iPad (Safari, Chrome, Firefox):</strong>{" "}
+              <InstallSteps offer="ios" />
             </li>
             <li>
-              <strong>Safari on a Mac:</strong> <InstallSteps offer="mac" />
+              <strong>Safari 17 or later on a Mac:</strong>{" "}
+              <InstallSteps offer="mac" />
             </li>
             <li>
-              <strong>Firefox on a computer:</strong> it cannot install sites.
+              <strong>Firefox on Windows:</strong> press the web apps button in
+              the address bar. Firefox on a Mac or Linux has no install.
             </li>
           </ul>
         </section>

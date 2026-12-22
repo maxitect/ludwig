@@ -30,7 +30,7 @@ async function AccountSteps({ slots, facts }: StepsProps) {
 export function TrailSteps(props: StepsProps) {
   return (
     <Suspense
-      fallback={<TrailStepList {...props} serverSolved={[]} closing={null} />}
+      fallback={<TrailStepList {...props} serverSolved={[]} closing={null} pending />}
     >
       <AccountSteps {...props} />
     </Suspense>

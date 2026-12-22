@@ -108,6 +108,43 @@ test.describe("signed in", () => {
     await page.waitForURL(`**${STEP_3}`);
   });
 
+  for (const [when, early] of [
+    [
+      "before its script has loaded",
+      (page: Page) =>
+        page.route("**/_next/static/**/*.js*", async (route) => {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          await route.continue().catch(() => {});
+        }),
+    ],
+    [
+      "before the solved steps are shown",
+      (page: Page) =>
+        page.route("**/snowed-in", async (route) => {
+          const response = await route.fetch();
+          const html = await response.text();
+          // React spaces the reveals of streamed parts 300ms apart, so the button (shown at once here) can be pressed
+          // before the step list, the last part, replaces its placeholder. This widens that gap to 1.5s.
+          const reveal = html.match(/\$RC\("B:[^)]*\)/g)!.at(-1)!;
+          await route.fulfill({ response, body: html.replace(reveal, () => `$RV($RB);$RB=[];$RT=performance.now()+1200;${reveal}`) });
+        }),
+    ],
+  ] as const) {
+    test(`the closed case's end comes into view when the action is pressed ${when}`, async ({ page }) => {
+      await skipUnlessReleased(page, LAST_STEP);
+      const email = uniqueEmail("trail-landing");
+      await signUp(page, email);
+      await solveSteps(email, 7);
+      await early(page);
+      await page.goto("/snowed-in", { waitUntil: "commit" });
+      await action(page, "Read your closed case").click();
+      await expect(page.locator("[data-fact]").filter({ visible: true })).toHaveCount(6);
+      await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-case-open"))).toBe(true);
+      await page.waitForTimeout(1000);
+      await expect(page.locator("#case-file-end").filter({ visible: true })).toBeInViewport();
+    });
+  }
+
   test("all seven solved, the action goes to the case file's end", async ({ page }) => {
     await skipUnlessReleased(page, LAST_STEP);
     await signUpWithSteps(page, 7);

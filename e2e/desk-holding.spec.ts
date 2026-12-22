@@ -2,6 +2,7 @@ import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { seedCasebook } from "./helpers/casebook";
 import { databaseAvailable } from "./helpers/db";
+import { hydrated } from "./helpers/solve";
 import { withoutWebGL } from "./helpers/webgl";
 
 /**
@@ -108,9 +109,16 @@ test.describe("the holding state", () => {
     }
     for (const path of ["/", "/casebook"] as const) {
       await page.goto("/puzzles", { waitUntil: "domcontentloaded" });
-      await page.evaluate((href) => document.querySelector<HTMLAnchorElement>(`header a[href="${href}"]`)!.click(), path);
-      await page.waitForURL((url) => url.pathname === (path === "/" ? "/" : path));
+      // A click before the router has hydrated is a full load, whose `load` event waits on the held chunk until the
+      // hero's time limit has passed.
+      await hydrated(page.locator(`header a[href="${path}"]`).first());
+      await page.evaluate((href) => {
+        document.documentElement.dataset.sameDocument = "";
+        document.querySelector<HTMLAnchorElement>(`header a[href="${href}"]`)!.click();
+      }, path);
+      await page.waitForURL((url) => url.pathname === path);
       await holdsFor(page, `client navigation to ${path}`);
+      await expect(page.locator("html"), `${path} was reached without a full load`).toHaveAttribute("data-same-document");
     }
   });
 

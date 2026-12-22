@@ -4,6 +4,7 @@ import { anagramPuzzle } from "./helpers/content";
 import {
   checkSolved,
   clickCheck,
+  hydrated,
   openPuzzle,
   typeAnagram,
   SOLVE_URL,
@@ -14,6 +15,8 @@ const hole = (page: Page) => page.getByTestId("solved-hole");
 async function typeUnsolved(page: Page) {
   const anagram = await anagramPuzzle();
   await openPuzzle(page, anagram);
+  // `networkidle` can resolve before hydration, and letters typed then are lost.
+  await hydrated(page.getByRole("group", { name: "Anagram", exact: true }));
   await typeAnagram(page, anagram.letters);
 }
 
@@ -140,10 +143,8 @@ test("slowed, the hole is still growing while the stamp is not at rest", async (
   );
   await clickCheck(page);
   const wrapper = page.getByTestId("solved-hole").locator("..");
-  await page.waitForTimeout(250);
-  await wrapper.screenshot({
-    path: `.verification/T122/${info.project.name}-mid-open.png`,
-  });
+  // The stamp is a lazy chunk, so it can reach the page well after the hole starts to open.
+  await page.getByTestId("solved-stamp").waitFor({ state: "attached" });
   const state = await page.evaluate(() => {
     const open = document
       .querySelector('[data-testid="solved-hole"]')!
@@ -155,6 +156,9 @@ test("slowed, the hole is still growing while the stamp is not at rest", async (
       progress: Number(open?.currentTime ?? 300) / 300,
       stampTransform: getComputedStyle(stamp).transform,
     };
+  });
+  await wrapper.screenshot({
+    path: `.verification/T122/${info.project.name}-mid-open.png`,
   });
   expect(state.name).toBe("solved-hole-open");
   expect(state.progress).toBeLessThan(1);

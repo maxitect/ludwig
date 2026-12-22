@@ -16,20 +16,34 @@ describe("trailAction", () => {
     expect(trailAction(slots(0), solved())).toEqual({ label: "See when it starts", href: "#notice-heading", first: false });
   });
 
-  it("starts a new visitor on clue 1, however many are open", () => {
-    expect(trailAction(slots(3), solved())).toEqual({ label: "Start with clue 1", href: "/puzzles/x/1", first: true });
+  it.each(["first", "second", "third", "fourth", "fifth", "sixth", "seventh"].map((word, index) => [index + 1, word]))(
+    "plays clue %i as the %s, with or without progress",
+    (position, word) => {
+      const before = Array.from({ length: Number(position) - 1 }, (_, index) => index + 1);
+      const action = { label: `Play the ${word} clue`, href: `/puzzles/x/${position}` };
+      expect(trailAction(slots(7), solved(...before))).toEqual({ ...action, first: position === 1 });
+      expect(trailAction(slots(7), solved(...before), true)).toEqual({ ...action, first: false });
+    },
+  );
+
+  it("plays the first clue for a new visitor, however many are open", () => {
+    expect(trailAction(slots(3), solved())).toEqual({ label: "Play the first clue", href: "/puzzles/x/1", first: true });
   });
 
-  it("continues clue 1 once it is started", () => {
-    expect(trailAction(slots(3), solved(), true)).toEqual({ label: "Continue: clue 1", href: "/puzzles/x/1", first: false });
+  it("says when the next clue opens once every released clue is solved", () => {
+    expect(trailAction(slots(3), solved(1, 2, 3))).toEqual({ label: "The fourth clue opens on 23 December", href: null, first: false });
   });
 
-  it("continues on the next unsolved open clue", () => {
-    expect(trailAction(slots(3), solved(1, 2))).toEqual({ label: "Continue: clue 3", href: "/puzzles/x/3", first: false });
+  it("words the last clue's opening by the occasion", () => {
+    const closing = slots(6).map((slot) =>
+      slot.released ? slot : { ...slot, opens: "on the day the special airs" },
+    );
+    expect(trailAction(closing, solved(1, 2, 3, 4, 5, 6)).label).toBe("The seventh clue opens on the day the special airs");
   });
 
-  it("shows the case file when every released clue is solved", () => {
-    expect(trailAction(slots(2), solved(1, 2))).toEqual({ label: "See your case file", href: "#steps-heading", first: false });
+  it("names no day for a step that is past its date and not built", () => {
+    const unbuilt = slots(2).map((slot) => (slot.released ? slot : { ...slot, opens: null }));
+    expect(trailAction(unbuilt, solved(1, 2))).toEqual({ label: "The next clue is not out yet", href: null, first: false });
   });
 
   it("goes to the end of the case file once the case is closed", () => {

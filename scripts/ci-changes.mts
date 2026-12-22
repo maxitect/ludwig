@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 
 /**
- * Decides which CI suites a change needs, from the files changed since `base`. `full` (a push to
- * main) or a change to CI or dependencies runs every suite in full. Prints `key=value` lines and
- * appends them to $GITHUB_OUTPUT when it is set.
+ * Decides which suites a change needs, from the files changed since `base`. CI and `pnpm ticket:gates`
+ * both read it. `full` (a manual CI run) or a change to CI or dependencies runs every suite in full.
+ * Prints `key=value` lines and appends them to $GITHUB_OUTPUT when it is set.
  */
 
 const [base, mode] = process.argv.slice(2);
@@ -67,6 +67,44 @@ function typesOf(spec: string) {
   );
 }
 
+/**
+ * Shared code that only some pages use: a change there picks the specs that visit them, not every spec.
+ * A directory belongs here only while nothing outside those pages imports it.
+ */
+const areas: { guard: RegExp[]; picks: (spec: string) => boolean; types?: string[] }[] = [
+  {
+    guard: [
+      /^src\/app\/\(app\)\/admin\//,
+      /^src\/components\/admin\//,
+      /^src\/lib\/data\/admin(-[a-z]+)*\.ts$/,
+      /^src\/utils\/admin-[a-z-]+\.ts$/,
+    ],
+    picks: (spec) => /^(admin-|feedback)/.test(spec),
+  },
+  {
+    // The desk, the casebook and the 3D they are drawn with, on `/`, `/desk`, `/casebook`, the dev pages and scene-difference.
+    // `desk/scene-warning` is left out: the account menu imports it, so it reaches every page.
+    guard: [
+      /^src\/components\/(casebook|three)\//,
+      /^src\/components\/desk\/(?!scene-warning)/,
+      /^src\/app\/\(marketing\)\/\(desk\)\//,
+      /^src\/app\/\(marketing\)\/_components\/(desk|casebook-stage)\.tsx$/,
+      /^src\/app\/dev\//,
+      /^src\/config\/(casebook\.ts|scene-poster\.ts|wood\.ts|book-still\.json)$/,
+      /^src\/utils\/image-bitmap\.ts$/,
+      /^public\/(desk|textures)\//,
+    ],
+    picks: (spec) =>
+      /^(a11y|casebook|desk|flow-|landing|offline|preview-raster|scene-difference|smoke)/.test(spec) ||
+      /["'`]\/["'`]|["'`]\/(desk|casebook|dev)\b/.test(readFileSync(`e2e/${spec}`, "utf8")),
+    types: ["scene-difference"],
+  },
+  {
+    guard: [/^src\/app\/serwist\//, /^src\/app\/sw\.ts$/],
+    picks: (spec) => spec.startsWith("offline"),
+  },
+];
+
 function selectSpecs() {
   const changes = appFiles.filter((file) => !registration.some((p) => p.test(file)));
   const affected = new Set<string>();
@@ -80,11 +118,18 @@ function selectSpecs() {
     else if (spec) picked.add(spec);
     else if (helper) {
       for (const s of specs) if (readFileSync(`e2e/${s}`, "utf8").includes(`./${helper}"`)) picked.add(s);
-    } else shared.push(file);
+    } else {
+      const area = areas.find(({ guard }) => guard.some((p) => p.test(file)));
+      if (!area) shared.push(file);
+      else {
+        for (const s of specs) if (area.picks(s)) picked.add(s);
+        for (const t of area.types ?? []) affected.add(t);
+      }
+    }
   }
   if (full || shared.length) {
     console.log(`e2e runs every spec: ${full ? "full run" : shared.slice(0, 5).join(", ")}`);
-    return [];
+    return specs;
   }
   return specs.filter((spec) => {
     const exercised = typesOf(spec);
@@ -95,10 +140,12 @@ function selectSpecs() {
 const e2e = full || appFiles.length > 0;
 const selected = e2e ? selectSpecs() : [];
 const shards = selected.length ? Math.min(2, Math.ceil(selected.length / 10)) : 2;
+/** A narrowed Vitest run is well under a minute a shard, and each job bills a whole one. */
+const unitShards = full ? [1, 2, 3] : [1];
 /**
  * Specs that need the trail released: the shards skip them, and the `trail` target runs them on its own build
  * seeded with a past air date. That is one more build, so it runs only for a change to the trail (its files,
- * the accusation type, the epilogue or a step's content file) and on a push to main.
+ * the accusation type, the epilogue or a step's content file) and on a manual run.
  */
 const trailSpecs = specs.filter((spec) =>
   ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts", "trail-back-link.spec.ts", "trail-landing.spec.ts", "scene-difference-room-12-trail.spec.ts"].includes(spec),
@@ -238,6 +285,7 @@ const outputs = {
   validate: full || relevant.length > 0,
   vitest: full || matching(vitestPaths).length > 0,
   vitest_full: full,
+  unit_matrix: JSON.stringify(unitShards),
   db_full: full || matching(dbPaths).length > 0,
   verify: full || matching(verifyPaths).length > 0,
   e2e,

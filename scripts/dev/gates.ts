@@ -4,6 +4,7 @@ import path from "node:path";
 import { parseEnv } from "node:util";
 import { takeE2eLock } from "./e2e-lock";
 import {
+  adminUrl,
   currentBranch,
   fail,
   idFromBranch,
@@ -76,24 +77,24 @@ function withServer(env: NodeJS.ProcessEnv, run: (url: string) => Result): Resul
   }
 }
 
+const localEnv = () => parseEnv(readFileSync(path.join(root, ".env.local"), "utf8"));
+
 /** Seeds, clears the rate limits and runs each Playwright invocation against the built app. Returns the flaky count in `out`. */
-function playwright(runs: Playwright[], suite: string, onProjects: string[], extraEnv: Record<string, string> = {}): Result {
-  const env = { ...process.env, ...extraEnv, VERCEL_ENV: "preview" };
-  const prefix = Object.entries(extraEnv).map(([key, value]) => `${key}=${value} `).join("");
-  const seeded = sh(`${prefix}pnpm db:seed`);
+function playwright(runs: Playwright[], suite: string, onProjects: string[]): Result {
+  const seeded = sh("pnpm db:seed");
   if (!seeded.ok) return seeded;
   // Every sign-in from localhost shares one rate-limit bucket (5 per 15 min) that outlives a run.
-  const { DATABASE_URL = "" } = parseEnv(readFileSync(path.join(root, ".env.local"), "utf8"));
+  const DATABASE_URL = process.env.DATABASE_URL ?? localEnv().DATABASE_URL ?? "";
   if (!URL.canParse(DATABASE_URL) || new URL(DATABASE_URL).hostname !== "localhost") {
     return fail(".env.local: DATABASE_URL must point at the local Postgres before the gates clear its rate limits");
   }
   const cleared = sh(`psql "${DATABASE_URL}" -qc "delete from rate_limit"`);
   if (!cleared.ok) return cleared;
-  return withServer(env, (url) => {
+  return withServer({ ...process.env, VERCEL_ENV: "preview" }, (url) => {
     let flaky = 0;
     for (const [index, { specs, args }] of runs.entries()) {
       const run = sh(
-        `${prefix}PLAYWRIGHT_BASE_URL=${url} VERCEL_ENV=preview VERCEL_AUTOMATION_BYPASS_SECRET= pnpm exec playwright test ${specs.join(" ")} ${onProjects.map((p) => `--project=${p}`).join(" ")} ${args} --workers=${workers} --reporter=line --output=${path.join(dir, "test-results", `${suite}-${index}`)} --pass-with-no-tests`,
+        `PLAYWRIGHT_BASE_URL=${url} VERCEL_ENV=preview VERCEL_AUTOMATION_BYPASS_SECRET= pnpm exec playwright test ${specs.join(" ")} ${onProjects.map((p) => `--project=${p}`).join(" ")} ${args} --workers=${workers} --reporter=line --output=${path.join(dir, "test-results", `${suite}-${index}`)} --pass-with-no-tests`,
       );
       if (!run.ok) return run;
       flaky += Number(/(\d+) flaky/.exec(run.out)?.[1] ?? 0);
@@ -102,17 +103,39 @@ function playwright(runs: Playwright[], suite: string, onProjects: string[], ext
   });
 }
 
-/** The trail's specs skip until it is released, so they get a build and a seed with a past air date, as CI's `trail` target does. */
+/**
+ * The trail's specs skip until it is released, so they get a build with a past air date, as CI's `trail` target
+ * does. It needs a database of its own: the seed skips unchanged content, so it would not move the dates of an
+ * already seeded one.
+ */
 function trail(specs: string[]): Result {
-  const released = { TRAIL_AIR_DATE: "2020-01-07" };
   console.log(`e2e: the change touches the trail, so its specs also run against a build with it released: ${specs.join(" ")}`);
-  const built = sh(`TRAIL_AIR_DATE=${released.TRAIL_AIR_DATE} VERCEL_ENV=preview pnpm build`);
-  if (!built.ok) return built;
-  const run = playwright([{ specs, args: "--grep-invert=@visual" }], "trail", ["desktop", "mobile"], released);
-  // Leave neither the released dates in the database nor a released build for a later `pnpm start` to serve.
-  rmSync(path.join(root, ".next", "BUILD_ID"), { force: true });
-  const restored = sh("pnpm db:seed");
-  return run.ok && !restored.ok ? restored : run;
+  const local = localEnv();
+  const released: Record<string, string> = { TRAIL_AIR_DATE: "2020-01-07", VERCEL_ENV: "preview" };
+  for (const key of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
+    const url = new URL(local[key] ?? "");
+    if (url.hostname !== "localhost") return fail(`.env.local: ${key} must point at the local Postgres`);
+    url.pathname += "_trail";
+    released[key] = url.toString();
+  }
+  const name = new URL(released.DATABASE_URL!).pathname.slice(1);
+  if (text(`psql "${adminUrl}" -tAc "select 1 from pg_database where datname = '${name}'"`) !== "1") {
+    const created = sh(`psql "${adminUrl}" -c "create database ${name}"`);
+    if (!created.ok) return created;
+  }
+  const before = { ...process.env };
+  Object.assign(process.env, released);
+  try {
+    for (const command of ["pnpm db:migrate", "pnpm build"]) {
+      const result = sh(command);
+      if (!result.ok) return result;
+    }
+    return playwright([{ specs, args: "--grep-invert=@visual" }], "trail", ["desktop", "mobile"]);
+  } finally {
+    process.env = before;
+    // A later `pnpm start` must not serve the released build.
+    rmSync(path.join(root, ".next", "BUILD_ID"), { force: true });
+  }
 }
 
 /**

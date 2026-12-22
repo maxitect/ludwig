@@ -193,7 +193,7 @@ export function prChecks(pr: number, cwd?: string): Check[] {
 }
 
 export function dropDatabases(id: string) {
-  for (const name of [dbName(id), `${dbName(id)}_test`]) {
+  for (const name of [dbName(id), `${dbName(id)}_test`, `${dbName(id)}_trail`]) {
     sh(`psql "${adminUrl}" -c 'DROP DATABASE IF EXISTS ${name} WITH (FORCE)'`);
   }
 }

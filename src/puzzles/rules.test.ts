@@ -18,6 +18,21 @@ describe("rulesFor", () => {
     }
   });
 
+  it("tells a Fix the Diagram player what a wrong swap looks like, since it can also show a count of 1", () => {
+    const text = (maxAdjustments: number) => {
+      const { line, more } = rulesFor("gears", { maxAdjustments })!;
+      return [line, ...more!].join(" ");
+    };
+    expect(text(1)).toMatch(/three things.*the swap was wrong, so undo it/);
+    expect(text(0)).toMatch(/two things/);
+    expect(text(0)).not.toMatch(/swap/);
+  });
+
+  it("keeps a rule out of `play`, which the printed page leaves off", () => {
+    const rules = rulesFor("logic-grid", { variant: true })!;
+    expect(rules.more?.join(" ")).toContain("Exactly one statement is false");
+  });
+
   it("has none for an unknown type", () => {
     expect(rulesFor("nope", {})).toBeNull();
     expect(rulesFor("toString", {})).toBeNull();

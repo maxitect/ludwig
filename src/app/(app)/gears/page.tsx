@@ -48,7 +48,7 @@ const HOW_IT_WORKS = [GEAR_RULES.line, ...GEAR_RULES.more!];
 const FIX_HOW_IT_WORKS = [
   "As printed, the diagram has no moment where exactly one dancer sees the victim.",
   "Where a gear starts decides which way it must face to see. Tap two gears to swap their starting places, up to the number of adjustments allowed.",
-  "Only one set of swaps makes the diagram solvable. Then find the crank, the convergence and the killer as usual.",
+  "The right swaps leave exactly one crank number and convergence at which one dancer sees the victim. If you find a second, undo a swap and try another.",
 ];
 
 const TRAIN_HOW_IT_WORKS = [

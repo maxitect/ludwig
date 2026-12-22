@@ -25,8 +25,10 @@ import {
   boardOnlySolveTypes,
   narrowPanelSolveTypes,
   panelSolveTypes,
+  rulesInPanelTypes,
   solveSlotReserve,
   stageSolveTypes,
+  wideSolveTypes,
 } from "@/config/solve-layout";
 import { PRINTABLE_TYPES } from "@/config/printable";
 import { PrintHeader } from "./print-header";
@@ -65,7 +67,7 @@ import { formatDuration } from "@/utils/format-duration";
 import { trackEvent } from "@/utils/analytics-client";
 import { createPlayTracker } from "@/utils/play-tracker";
 import { useHydrated } from "@/utils/use-hydrated";
-import { markRulesSeen } from "@/utils/rules-seen";
+import { hasSeenRules, markRulesSeen } from "@/utils/rules-seen";
 import {
   clearProgress,
   completeProgress,
@@ -90,16 +92,23 @@ const noop = () => {};
 
 /**
  * Folded, "How to play" ends the Check row, costing the panel no height; an 18rem panel has no width for that there,
- * so it heads the panel. Open, the rules fill a column left of the board.
+ * so it heads the panel. Open, the rules fill a column left of the board, or head the panel for `rulesInPanelTypes`.
  */
-const panelRulesClass = (narrow: boolean) =>
+const panelRulesClass = (narrow: boolean, inPanel: boolean) =>
   cn(
     "panel:col-start-2 panel:min-w-0",
     narrow ? "panel:row-start-2" : "panel:row-start-6 panel:z-10 panel:self-center panel:justify-self-end",
-    "panel:has-[details[open]]:absolute panel:has-[details[open]]:col-start-1 panel:has-[details[open]]:row-start-2 panel:has-[details[open]]:row-end-[-1] panel:has-[details[open]]:inset-y-0",
-    "panel:has-[details[open]]:self-stretch panel:has-[details[open]]:justify-self-stretch",
-    "panel:has-[details[open]]:left-[calc(-1*var(--rules-w)-1.5rem)] panel:has-[details[open]]:w-(--rules-w) panel:has-[details[open]]:panel-scroll",
+    inPanel
+      ? "panel:has-[details[open]]:row-start-2 panel:has-[details[open]]:justify-self-stretch"
+      : [
+          "panel:has-[details[open]]:absolute panel:has-[details[open]]:col-start-1 panel:has-[details[open]]:row-start-2 panel:has-[details[open]]:row-end-[-1] panel:has-[details[open]]:inset-y-0",
+          "panel:has-[details[open]]:self-stretch panel:has-[details[open]]:justify-self-stretch",
+          "panel:has-[details[open]]:left-[calc(-1*var(--rules-w)-1.5rem)] panel:has-[details[open]]:w-(--rules-w) panel:has-[details[open]]:panel-scroll panel:has-[details[open]]:border-b-0",
+        ],
   );
+
+/** The two-up types keep their height on a wide screen: the rules sit at the end of the solver's own first line. */
+const wideRulesClass = "lg:absolute lg:-top-4 lg:right-0 lg:touch:static";
 
 const reportLinkClass =
   "cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -230,6 +239,13 @@ function SolveBoard({
   // A stage type is one screen with its own brief line, which its rules would push off it.
   const rules = stage ? null : rulesFor(typeKey, payload, trail);
   const boardOnly = boardOnlySolveTypes.has(typeKey);
+  const panelLayout = panelSolveTypes.has(typeKey);
+  const rulesInPanel = rulesInPanelTypes.has(typeKey);
+  const rulesColumn = panelLayout && !rulesInPanel;
+  // Held here, outside the keyed solver, so Reset leaves the rules as the player had them.
+  const [rulesOpen, setRulesOpen] = useState(
+    () => typeof window === "undefined" || !hasSeenRules(typeKey),
+  );
   const [solvedMs, setSolvedMs] = useState<number | null>(
     completion ? (completion.durationMs ?? 0) : null,
   );
@@ -538,7 +554,7 @@ function SolveBoard({
         className={cn(
           "group/solve [--rules-w:clamp(13rem,25vw,21rem)] flex flex-col gap-6 desk:gap-3 panel:grid panel:h-[calc(100dvh-5.625rem-var(--lead-in,0px))] desk:pb-3 panel:min-h-[30rem] panel:grid-rows-[auto_auto_auto_minmax(0,1fr)_auto_auto_auto_auto] panel:gap-x-6 panel:gap-y-0 panel:[--solver-height:max(calc(100dvh-176px-var(--lead-in,0px)),24rem)] touch:h-full touch:min-h-0 touch:gap-0",
           // Open in the panel layout, the rules take a column of their own on the left, so the panel keeps its height.
-          panelSolveTypes.has(typeKey) && "panel:relative panel:has-[[data-how-to-play][open]]:pl-[calc(var(--rules-w)+1.5rem)]",
+          rulesColumn && "panel:relative panel:has-[[data-how-to-play][open]]:pl-[calc(var(--rules-w)+1.5rem)]",
           narrowPanelSolveTypes.has(typeKey)
             ? "panel:grid-cols-[minmax(0,1fr)_18rem]"
             : "panel:grid-cols-[minmax(0,1fr)_24rem]",
@@ -547,7 +563,13 @@ function SolveBoard({
         )}
       >
         <PrintHeader typeKey={typeKey} typeName={typeName} difficulty={difficulty} title={title} payload={payload} />
-        <header data-print-hide className="flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 panel:group-has-[[data-how-to-play][open]]/solve:ml-[calc(-1*var(--rules-w)-1.5rem)] touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))] touch:has-data-stage-controls:gap-1.5 max-[340px]:touch:gap-0.5 max-[340px]:touch:pr-2">
+        <header
+          data-print-hide
+          className={cn(
+            "flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-4 desk:border-b-2 desk:border-border desk:py-2 panel:col-span-2 panel:row-start-1 panel:mb-3 touch:-order-2 touch:flex-row touch:items-center touch:border-b-2 touch:border-border touch:pt-[max(0.5rem,env(safe-area-inset-top))] touch:pr-[max(1rem,env(safe-area-inset-right))] touch:pb-2 touch:pl-[max(0.5rem,env(safe-area-inset-left))] touch:has-data-stage-controls:gap-1.5 max-[340px]:touch:gap-0.5 max-[340px]:touch:pr-2",
+            rulesColumn && "panel:group-has-[[data-how-to-play][open]]/solve:ml-[calc(-1*var(--rules-w)-1.5rem)]",
+          )}
+        >
           <div className="desk:hidden touch:hidden">
             <BackLink href={back.href} label={back.label} prefetch={caseFile ? false : undefined} />
           </div>
@@ -643,7 +665,7 @@ function SolveBoard({
           aria-label={touch ? title : undefined}
           tabIndex={touch ? 0 : undefined}
           className={cn(
-            "panel:contents touch:relative touch:min-h-0 touch:overflow-y-auto touch:px-4 touch:[--solver-height:100cqh]",
+            "relative panel:contents touch:min-h-0 touch:overflow-y-auto touch:px-4 touch:[--solver-height:100cqh]",
             // The folded "How to play" line (1.5rem) is not the board's to fill.
             rules && "touch:[--solver-height:calc(100cqh-1.5rem)]",
             stage && "desk:flex desk:flex-1 desk:flex-col",
@@ -654,7 +676,7 @@ function SolveBoard({
               event.key === "Enter" &&
               !event.defaultPrevented &&
               event.target instanceof Element &&
-              !event.target.closest("button, a, input, textarea, select")
+              !event.target.closest("button, a, input, textarea, select, summary")
             ) {
               check();
             }
@@ -664,8 +686,11 @@ function SolveBoard({
             <HowToPlay
               typeKey={typeKey}
               rules={rules}
+              open={rulesOpen}
+              onOpenChange={setRulesOpen}
               className={cn(
-                panelSolveTypes.has(typeKey) && panelRulesClass(narrowPanelSolveTypes.has(typeKey)),
+                panelLayout && panelRulesClass(narrowPanelSolveTypes.has(typeKey), rulesInPanel),
+                wideSolveTypes.has(typeKey) && wideRulesClass,
               )}
             />
           )}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { boardCards, boardReducer, initialBoard, pagesOf, PER_BOARD, sizesOf, type BoardState } from "./board-model";
+import { boardCards, boardReducer, initialBoard, pagesOf, PER_BOARD, type BoardState } from "./board-model";
+import { sizesOf } from "./model";
 
 const start: BoardState = { group: 0, page: 0, held: null, sizes: [8, 2, 0] };
 

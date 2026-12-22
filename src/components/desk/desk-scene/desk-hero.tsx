@@ -20,6 +20,7 @@ import {
   initialDrawers,
   initialHold,
   PLACE_NAMES,
+  sizesOf,
   TRAIL,
   trailLine,
   trailWords,
@@ -73,7 +74,11 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const [focused, setFocused] = useState(false);
   const [hover, setHover] = useState(false);
   const [anchors, setAnchors] = useState("");
-  const [hold, dispatch] = useReducer(holdReducer, desk, initialHold);
+  const [dealt, dispatch] = useReducer(holdReducer, desk, initialHold);
+  /** This hero outlives the desk it was dealt from (a puzzle started, a new day): deal again, and read only the new deal. */
+  const deal = { type: "deal", sizes: sizesOf(desk) } as const;
+  const hold = holdReducer(dealt, deal);
+  if (hold !== dealt) dispatch(deal);
   const [drawers, act] = useReducer(drawersReducer, initialDrawers);
   const showScene = Scene !== null && !reduceMotion && !flat && !failed;
   /** The plain view unmounts the canvas; back in 3D a fresh one mounts, and the lists show until it draws its first frame. */

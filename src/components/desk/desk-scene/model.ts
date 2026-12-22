@@ -184,18 +184,25 @@ export type HoldAction =
   | { type: "pickUp"; pile: number; sheet?: number }
   | { type: "next" }
   | { type: "previous" }
-  | { type: "putDown" };
+  | { type: "putDown" }
+  | { type: "deal"; sizes: number[] };
+
+/** How many sheets each pile holds: what the heroes' reducers are dealt from, and dealt again from when it changes. */
+export const sizesOf = (desk: Pick<Desk, "piles">) => desk.piles.map((pile) => pile.sheets.length);
 
 export const initialHold = (desk: Pick<Desk, "piles">): Hold => ({
   pile: null,
   fronts: desk.piles.map(() => 0),
-  sizes: desk.piles.map((pile) => pile.sheets.length),
+  sizes: sizesOf(desk),
 });
 
 const clamp = (value: number, size: number) =>
   Math.max(0, Math.min(size - 1, value));
 
-/** Pick up, leaf forward or back (stopping at the first and last sheet), and put down. One pile is held at a time. */
+/**
+ * Pick up, leaf forward or back (stopping at the first and last sheet), put down, and deal again when the desk's piles
+ * change. One pile is held at a time.
+ */
 export function holdReducer(state: Hold, action: HoldAction): Hold {
   const step = (by: number) => {
     if (state.pile === null) return state;
@@ -231,6 +238,9 @@ export function holdReducer(state: Hold, action: HoldAction): Hold {
       return step(-1);
     case "putDown":
       return state.pile === null ? state : { ...state, pile: null };
+    case "deal":
+      if (action.sizes.join() === state.sizes.join()) return state;
+      return { pile: null, fronts: action.sizes.map(() => 0), sizes: action.sizes };
   }
 }
 

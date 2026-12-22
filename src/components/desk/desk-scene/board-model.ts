@@ -1,4 +1,4 @@
-import type { Desk, Drawers } from "./model";
+import { type Desk, type Drawers, sizesOf } from "./model";
 
 /** Whether the easel's camera is at the plan chest (lowered to its drawers, looking into one, or down on its top). */
 export const atChest = (drawers: Pick<Drawers, "view" | "open">) => drawers.view === "drawers" || drawers.open !== null;
@@ -26,8 +26,6 @@ export function boardCards(state: Pick<BoardState, "page" | "group" | "sizes">) 
   const first = state.page * PER_BOARD;
   return Array.from({ length: Math.max(0, Math.min(PER_BOARD, size - first)) }, (_, i) => first + i);
 }
-
-export const sizesOf = (desk: Pick<Desk, "piles">) => desk.piles.map((pile) => pile.sheets.length);
 
 export const initialBoard = (desk: Pick<Desk, "piles">): BoardState => ({
   group: 0,

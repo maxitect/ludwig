@@ -28,6 +28,8 @@ export type QuickPlayInput = {
   offeredIds: readonly string[];
   /** London date, `YYYY-MM-DD`. */
   today: string;
+  /** Offer the kind's daily of today before choosing among its types. */
+  dailyFirst?: boolean;
   now: number;
   random: () => number;
 };
@@ -77,6 +79,7 @@ export function pickQuickPlay({
   unfinished,
   offeredIds,
   today,
+  dailyFirst,
   now,
   random,
 }: QuickPlayInput): QuickPlayResult {
@@ -98,6 +101,9 @@ export function pickQuickPlay({
   if (resumable.length > 0) {
     return { status: "pick", puzzle: resumable[0], resumed: true };
   }
+
+  const todays = dailyFirst ? pool.find(({ dailyDate }) => dailyDate === today) : undefined;
+  if (todays) return { status: "pick", puzzle: todays, resumed: false };
 
   const lastOffered = released.find(({ id }) => id === offeredIds.at(-1));
   const types = [...new Set(pool.map(({ typeKey }) => typeKey))].toSorted();

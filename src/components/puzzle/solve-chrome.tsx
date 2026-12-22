@@ -19,6 +19,7 @@ import {
 import { BulletHole, Credit } from "@/components/brand";
 import { RatingButtons } from "@/components/feedback/rating-buttons";
 import { BackLink } from "@/components/shell/back-link";
+import { InstallLine } from "@/components/shell/install-offer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +38,7 @@ import { SITE_HOST } from "@/config/site";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
 import { markCaseOpen } from "@/utils/case-file-open";
+import { claimInstallLine, useInstallOffer } from "@/utils/install-store";
 import {
   backTarget,
   CASE_FILE_PATH,
@@ -109,6 +111,8 @@ const panelRulesClass = (narrow: boolean, inPanel: boolean) =>
 
 /** The two-up types keep their height on a wide screen: the rules sit at the end of the solver's own first line. */
 const wideRulesClass = "lg:absolute lg:-top-4 lg:right-0 lg:touch:static";
+
+const installLinkClass = "underline underline-offset-4";
 
 const reportLinkClass =
   "cursor-pointer text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -352,6 +356,8 @@ function SolveBoard({
     typeNames,
   );
   const another = anotherPuzzleLink(typeKey, arrivedThrough);
+  const installOffer = useInstallOffer();
+  const [installLine, setInstallLine] = useState(false);
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
   const epilogueUncut = Array.isArray(epilogue) && !hydrated;
@@ -451,6 +457,8 @@ function SolveBoard({
           setEpilogue(response.result.epilogue ?? null);
           focusSolvedFooter.current = true;
           setArrivedThrough(readQuickPlayKind());
+          // A trail step's footer already carries the case-file line.
+          if (!caseFile) setInstallLine(claimInstallLine());
           setSolvedMs(durationMs);
         } else if (edits.current === checkedEdit) {
           setRungProblems(response.result.rungProblems);
@@ -910,6 +918,18 @@ function SolveBoard({
                   </Button>
                 )}
               </div>
+            ) : installLine && installOffer ? (
+              // On a first solve the line takes the links' place and keeps them, so the footer is no taller.
+              <InstallLine offer={installOffer} onDismiss={() => setInstallLine(false)}>
+                {nextHref && (
+                  <Link href={nextHref} prefetch={false} className={installLinkClass}>
+                    {nextLabel}
+                  </Link>
+                )}
+                <Link href={another.href} prefetch={false} className={installLinkClass}>
+                  {another.label}
+                </Link>
+              </InstallLine>
             ) : (
               <div className="flex flex-wrap gap-3">
                 {nextHref && (

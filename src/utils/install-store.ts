@@ -1,0 +1,90 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { installSteps } from "./install-platform";
+import { londonDate } from "./london-time";
+
+const LINE_KEY = "ludwig:install-line";
+
+const listeners = new Set<() => void>();
+/** Set while the browser holds an unused `beforeinstallprompt` event. */
+let ask: (() => Promise<boolean>) | null = null;
+let installed = false;
+
+function emit() {
+  listeners.forEach((listener) => listener());
+}
+
+// Listens on import: the event fires once a load, before anything that offers the install may have mounted.
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (event) => {
+    // Without this Chrome on Android shows its own bar as well.
+    event.preventDefault();
+    const offered = event as Event & {
+      prompt: () => Promise<unknown>;
+      userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+    };
+    ask = async () => {
+      await offered.prompt();
+      return (await offered.userChoice).outcome === "accepted";
+    };
+    installed = false;
+    emit();
+  });
+  window.addEventListener("appinstalled", () => {
+    ask = null;
+    installed = true;
+    emit();
+  });
+}
+
+function isStandalone() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
+/** What this browser can offer now: its own prompt, the steps for iOS or for Safari on a Mac, or nothing. */
+export function installOffer() {
+  if (installed || isStandalone()) return null;
+  return ask ? "prompt" : installSteps(navigator.userAgent, navigator.maxTouchPoints);
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** Null on the server and during hydration. */
+export function useInstallOffer() {
+  return useSyncExternalStore(subscribe, installOffer, () => null);
+}
+
+/** Opens the browser's install prompt. Call it from a press: the browser refuses it otherwise. */
+export async function promptInstall() {
+  const prompt = ask;
+  if (!prompt) return;
+  // The browser allows one `prompt()` an event.
+  ask = null;
+  try {
+    installed = await prompt();
+  } finally {
+    emit();
+  }
+}
+
+/**
+ * Whether to show the solved footer's install line after this solve. It is shown once on a device, on the first
+ * solve where there is something to offer; the stored date is when.
+ */
+export function claimInstallLine() {
+  if (!installOffer()) return false;
+  try {
+    if (localStorage.getItem(LINE_KEY)) return false;
+    localStorage.setItem(LINE_KEY, londonDate(new Date()));
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -405,6 +405,7 @@ test.describe("journeys at 1280x650", () => {
     page,
   }) => {
     await openPuzzle(page, { typeKey: "crossword", slug: "stage-door" });
+    await clueListReady(page);
     const cells = crosswordStageDoor.cells;
     const last = cells[cells.length - 1];
     await crosswordCell(page, last).click();
@@ -418,6 +419,11 @@ test.describe("journeys at 1280x650", () => {
     await clickCheck(page);
     await expectSolvedInView(page);
   });
+
+  /** The clue lists load in their own chunk after the grid, and a cell picked before then scrolls no list. */
+  async function clueListReady(page: Page) {
+    await expect(page.locator("details ol button[aria-current=true]")).toBeVisible();
+  }
 
   async function clueInView(page: Page) {
     return page.evaluate(() => {
@@ -478,6 +484,7 @@ test.describe("journeys at 1280x650", () => {
     page,
   }) => {
     await openPuzzle(page, { typeKey: "crossword", slug: "fine-print" });
+    await clueListReady(page);
     const cells = crosswordFinePrint.cells;
     await crosswordCell(page, cells[cells.length - 1]).click();
     await expect.poll(() => clueInView(page)).toBe(true);

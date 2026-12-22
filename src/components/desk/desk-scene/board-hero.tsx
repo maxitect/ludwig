@@ -489,7 +489,11 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           </p>
         )}
         {live && !chest && !found && !held && pages > 1 && (
-          <p className="paper-sheet absolute top-[4.75rem] right-[max(1rem,calc(50%-30rem))] px-3 py-1.5 font-display text-xs font-bold tracking-[0.04em] uppercase max-sm:right-4 sm:right-[max(2rem,calc(50%-30rem))]">
+          <p
+            aria-hidden="true"
+            data-board-count
+            className="absolute top-[3.625rem] left-4 cursor-text font-display text-xs leading-4 font-bold tracking-[0.04em] uppercase sm:left-8"
+          >
             Board {board.page + 1} of {pages}
           </p>
         )}

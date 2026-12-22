@@ -184,6 +184,14 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
     ],
   ],
   [
+    "desk-view-switch.spec.ts",
+    [
+      ...deskScene,
+      /^src\/app\/\(marketing\)\/\(desk\)\//,
+      /^src\/components\/(desk|casebook)\//,
+    ],
+  ],
+  [
     "scene-difference-live.spec.ts",
     [
       /^src\/puzzles\/scene-difference\//,

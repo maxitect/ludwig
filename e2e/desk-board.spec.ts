@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
+import { databaseAvailable, saveSudokuAttemptsFor, seedAttemptsFor } from "./helpers/db";
 import { openPuzzle, typeAnagram } from "./helpers/solve";
 import { forceContext } from "./helpers/webgl";
 
@@ -39,6 +40,14 @@ async function twoInProgress(page: Page) {
   await second;
   return { anagram, sudoku };
 }
+
+/** Seven sudokus in progress, so the Continue group runs to a second board and the board count shows. */
+async function twoBoards(email: string) {
+  await seedAttemptsFor(email, "sudoku", Array.from({ length: 7 }, () => ({ startedDaysAgo: 1 })));
+  await saveSudokuAttemptsFor(email);
+}
+
+const boardCount = (page: Page) => page.locator("[data-board-count]");
 
 const board = (page: Page) => page.locator("[data-board-scene]");
 const status = (page: Page) => page.locator("[data-board-status]");
@@ -282,6 +291,40 @@ const inside = (box: Box, outer: Box) =>
   box.x + box.width <= outer.x + outer.width + 0.5 &&
   box.y + box.height <= outer.y + outer.height + 0.5;
 
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.width - 0.5 && a.x + a.width > b.x + 0.5 && a.y < b.y + b.height - 0.5 && a.y + a.height > b.y + 0.5;
+
+/**
+ * The board count's box is clear of the drawn board (from its published top and side edges down), every control and
+ * caption, the page title, the view switch and every place the scene publishes (the cards, the file, the chest's finds).
+ */
+async function expectCountClear(page: Page, hero: Locator, size: string) {
+  await expect(boardCount(page), size).toHaveText("Board 1 of 2");
+  await expect(hero).toHaveAttribute("data-anchors", /board-top:/);
+  const count = (await boardCount(page).boundingBox())!;
+  const scene = (await hero.boundingBox())!;
+  const anchors = (await hero.getAttribute("data-anchors")) ?? "";
+  const places = new Map(
+    [...anchors.matchAll(/(\S+):([\d.-]+),([\d.-]+)(?= |$)/g)].map(([, key, x, y]) => [
+      key,
+      { x: scene.x + Number(x) * scene.width, y: scene.y + Number(y) * scene.height },
+    ]),
+  );
+  const [top, left, right] = ["board-top", "board-left", "board-right"].map((key) => places.get(key)!);
+  const drawn = { x: left.x, y: top.y, width: right.x - left.x, height: scene.y + scene.height - top.y };
+  expect(overlaps(count, drawn), `${size}: the count covers the board`).toBe(false);
+  const others = [
+    ...(await heroControls(hero)),
+    { name: "the title", box: (await page.getByRole("heading", { level: 1, name: "Your Desk" }).boundingBox())! },
+    { name: "the view switch", box: (await page.locator("[data-view-switch]:visible").boundingBox())! },
+  ];
+  for (const { name, box } of others) expect(overlaps(count, box), `${size}: the count covers ${name}`).toBe(false);
+  await expect(hero.locator("[data-easel-caption]"), size).toHaveCount(0);
+  for (const [key, at] of places) {
+    expect(overlaps(count, { ...at, width: 1, height: 1 }), `${size}: the count covers ${key}`).toBe(false);
+  }
+}
+
 /** Every button and group toggle shown in the hero, with its box; the link lists' buttons (the drawer list) sit unseen under the scene. */
 async function heroControls(hero: Locator) {
   const boxes: { name: string; box: Box }[] = [];
@@ -327,16 +370,18 @@ test("turning the screen swaps the easel and the desk in place, puts the held ca
 });
 
 test("at every portrait size the easel and its buttons are on one screen, clear of the file at its foot", { tag: "@visual" }, async ({ page }) => {
-  test.slow();
-  await signUp(page, uniqueEmail("board-fit"));
-  await twoInProgress(page);
+  test.skip(!databaseAvailable, "seeds seven puzzles in progress into the local database");
+  test.setTimeout(240_000);
+  const email = uniqueEmail("board-fit");
+  await signUp(page, email);
+  await twoBoards(email);
   for (const [width, height] of [[360, 780], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [820, 1180], [1024, 1366]]) {
     const size = `${width}x${height}`;
     await page.setViewportSize({ width, height });
     await page.goto("/");
     const hero = board(page);
     await expect(hero).toHaveAttribute("data-board-scene", "webgl", { timeout: 45_000 });
-    await expect(hero).toHaveAttribute("data-anchors", /card0:/);
+    await expect(hero).toHaveAttribute("data-anchors", /card0:/, { timeout: 30_000 });
     expect(await page.evaluate(() => window.scrollY), size).toBe(0);
     const header = (await page.locator("[data-site-header]").boundingBox())!;
     const box = (await hero.boundingBox())!;
@@ -354,11 +399,41 @@ test("at every portrait size the easel and its buttons are on one screen, clear 
       }
     };
     await check("groups");
+    await expectCountClear(page, hero, size);
     await tap(page, "card0");
     await expect(hero).toHaveAttribute("data-held", "0");
     await expect(page.getByRole("button", { name: "Put back", exact: true })).toBeVisible();
     await check("held");
   }
+});
+
+test("the board count is announced once, and is gone with one board, a sheet held and at the chest", { tag: "@visual" }, async ({ page }) => {
+  test.skip(!databaseAvailable, "seeds seven puzzles in progress into the local database");
+  test.slow();
+  const email = uniqueEmail("board-count");
+  await signUp(page, email);
+  await page.goto("/");
+  await ready(page);
+  await expect(boardCount(page)).toHaveCount(0);
+  await expect(status(page)).not.toContainText(/board \d of/);
+
+  await twoBoards(email);
+  await page.goto("/");
+  await ready(page);
+  const scene = board(page);
+  await expect(boardCount(page)).toHaveText("Board 1 of 2");
+  await expect(status(page)).toContainText("board 1 of 2");
+  expect((await page.locator("body").ariaSnapshot()).match(/board 1 of 2/gi)).toHaveLength(1);
+
+  await tap(page, "card0");
+  await expect(scene).toHaveAttribute("data-held", "0");
+  await expect(boardCount(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Put back", exact: true }).tap();
+  await expect(boardCount(page)).toHaveText("Board 1 of 2");
+
+  await tap(page, "chest");
+  await expect(page.getByRole("button", { name: "Back to the board", exact: true })).toBeVisible();
+  await expect(boardCount(page)).toHaveCount(0);
 });
 
 test("on a landscape phone the desk shows whole, and a pile and a drawer open by touch", { tag: "@visual" }, async ({ page }) => {

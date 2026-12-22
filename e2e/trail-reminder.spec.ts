@@ -1,10 +1,17 @@
 import { expect, test } from "@playwright/test";
+import { stepReleaseDate } from "../src/config/trail";
+import { londonDate } from "../src/utils/london-time";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import {
   databaseAvailable,
   trailConfirmToken,
   trailReminderRows,
 } from "./helpers/db";
+
+test.skip(
+  () => londonDate(new Date()) >= stepReleaseDate(1),
+  "the reminder form closes when the first clue opens",
+);
 
 /** Each test posts from its own client address, so the form's per-client limit is not shared across projects and reruns. */
 test.beforeEach(async ({ context }) => {

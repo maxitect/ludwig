@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "some things are hidden simply by leaving them where all can see",
-  given: ["b", "c", "m", "o", "v"],
+  plaintext: "he signed for the package with the name of a man who moved away",
+  given: ["c", "g", "k", "p", "r", "v"],
 } satisfies Content;

@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "do not fill a silence; the other fellow will often fill it far better.",
+  plaintext: "hold the letter up to the light, since paper remembers what was pressed on it.",
   keyword: "velvet",
 } satisfies Content;

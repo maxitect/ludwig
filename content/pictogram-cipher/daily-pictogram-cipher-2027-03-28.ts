@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "a tidy room can hide more than a dirty one if you know where to look",
-  given: ["c", "f", "k", "l", "u"],
+  plaintext: "the smallest bedroom has the strongest bolt on the outside of its door",
+  given: ["b", "f", "l", "o", "t"],
 } satisfies Content;

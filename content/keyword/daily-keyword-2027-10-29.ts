@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "if a thing has been hidden badly, consider whether it was hidden on purpose.",
+  plaintext: "he claims not to know her, yet he knows exactly how she spells her surname.",
   keyword: "sundial",
 } satisfies Content;

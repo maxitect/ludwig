@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "a clerk who never takes a holiday may be afraid of what turns up while away.",
+  plaintext: "a clerk who never takes a holiday may be afraid of what his deputy would find.",
   keyword: "whisper",
 } satisfies Content;

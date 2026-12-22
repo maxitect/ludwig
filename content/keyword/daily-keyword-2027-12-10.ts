@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "he has given us a full account of everything except the hour in question.",
+  plaintext: "he gave a false name at the hotel, then paid the bill with a signed cheque.",
   keyword: "kettle",
 } satisfies Content;

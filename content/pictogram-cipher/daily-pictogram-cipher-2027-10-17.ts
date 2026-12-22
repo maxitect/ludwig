@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "find out who swept the step and you may find out why",
-  given: ["f", "i", "m", "t", "w"],
+  plaintext: "the postcard shows a sunny beach but the ink has run in the rain",
+  given: ["d", "h", "p", "r", "u"],
 } satisfies Content;

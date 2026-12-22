@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "tidiness proves nothing, though sudden tidiness proves a little.",
+  plaintext: "there are easier ways to lose a wheelbarrow than to push it into a pond.",
   shift: 19,
 } satisfies Content;

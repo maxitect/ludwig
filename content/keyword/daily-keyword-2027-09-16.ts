@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "an old grudge can keep for years in a drawer with the takeaway menus.",
+  plaintext: "a man with a bad back has no business owning such a heavy suitcase.",
   keyword: "notebook",
 } satisfies Content;

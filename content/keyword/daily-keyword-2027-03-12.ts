@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "most secrets in a village are kept by everyone, from exactly one person.",
+  plaintext: "the safe is behind the dullest painting they own, which was rather clever of them.",
   keyword: "wardrobe",
 } satisfies Content;

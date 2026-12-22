@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "the baker is up at four and misses nothing on his side of the road.",
+  plaintext: "he polished the brass plate every day but never saw it was misspelt.",
   shift: 10,
 } satisfies Content;

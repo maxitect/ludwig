@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "the difficulty is not that there are no clues but that there are so many.",
+  plaintext: "the crossword was finished in ink, by a man who swears he cannot spell.",
   keyword: "twilight",
 } satisfies Content;

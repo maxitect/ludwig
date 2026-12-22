@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "he remembers the exact minute, which is more than honest people manage.",
+  plaintext: "only one glass has been rinsed, so that is the one i want to see.",
   shift: 5,
 } satisfies Content;

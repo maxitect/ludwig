@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "a soft voice and a plain notebook have caught more rogues than a siren.",
+  plaintext: "the flowers are a week old and the card with them is brand new.",
   keyword: "windmill",
 } satisfies Content;

@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "when the story changes write down both and see which one is kept",
-  given: ["a", "b", "d", "k", "y"],
+  plaintext: "when the story changes write down both and ask which one he prefers",
+  given: ["a", "b", "d", "e", "y"],
 } satisfies Content;

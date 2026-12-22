@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "rain washes away footprints but it is very kind to fingerprints.",
+  plaintext: "snow is the best constable we have, for it writes down every visitor.",
   shift: 4,
 } satisfies Content;

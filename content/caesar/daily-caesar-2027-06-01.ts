@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "an early riser sees more than a late sleeper will ever believe.",
+  plaintext: "borrowed books go home eventually; borrowed money needs a detective.",
   shift: 8,
 } satisfies Content;

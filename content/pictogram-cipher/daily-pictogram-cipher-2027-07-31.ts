@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "a map with no marks on it may have been bought as a spare",
-  given: ["a", "e", "i", "t", "u", "v", "y"],
+  plaintext: "the river keeps a secret for a week and then it gives it back",
+  given: ["b", "d", "e", "g", "n", "o", "p", "t", "w"],
 } satisfies Content;

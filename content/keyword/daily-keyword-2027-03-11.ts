@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "there is nothing so suspicious as an answer prepared for a question not yet asked.",
+  plaintext: "most secrets in a village are kept by everyone, from exactly one person.",
   keyword: "splinter",
 } satisfies Content;

@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "if he says it in exactly the same words again, he has been practising.",
+  plaintext: "an old grudge can keep for years in a drawer with the takeaway menus.",
   keyword: "sparrow",
 } satisfies Content;

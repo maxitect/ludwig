@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "the warm chair in the study had been occupied, and not by the invalid.",
+  plaintext: "the patient has not left his bed in a month, yet his slippers are worn through.",
   keyword: "biscuit",
 } satisfies Content;

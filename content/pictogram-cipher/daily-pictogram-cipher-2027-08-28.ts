@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "a sleeping dog tells you the visitor was not a stranger to him",
-  given: ["d", "e", "g", "h", "m", "p", "r", "t", "u", "v"],
+  plaintext: "the bed was made with hospital corners and he has never been a nurse",
+  given: ["a", "e", "h", "i", "m", "n", "w"],
 } satisfies Content;

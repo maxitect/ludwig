@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "sometimes the best thing a detective can do is sit still and be underrated.",
+  plaintext: "sometimes the best thing a detective can do is sit still and be underestimated.",
   keyword: "satchel",
 } satisfies Content;

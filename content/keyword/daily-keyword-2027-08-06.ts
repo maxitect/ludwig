@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "i counted the chairs round the table and found one more than the story allows.",
+  plaintext: "the parrot has a new phrase, and none of the family will admit to teaching it.",
   keyword: "whisper",
 } satisfies Content;

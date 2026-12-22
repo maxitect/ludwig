@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "a timetable proves where the train was, not where the passenger chose to be.",
+  plaintext: "the stamp on this letter was not printed until the year after he died.",
   keyword: "inkstand",
 } satisfies Content;

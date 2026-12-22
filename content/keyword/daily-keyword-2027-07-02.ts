@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "nobody locks a bicycle that they expect to be gone for only a minute.",
+  plaintext: "he left his bicycle unlocked, so he cannot have meant to be gone for long.",
   keyword: "wardrobe",
 } satisfies Content;

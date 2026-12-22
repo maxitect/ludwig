@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "good manners will open a door that a warrant would only break.",
+  plaintext: "the scales in the kitchen are set to ounces, but the cook weighs in grams.",
   keyword: "quarry",
 } satisfies Content;

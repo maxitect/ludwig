@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "the paint was still tacky where no one claimed to have been.",
+  plaintext: "the scarecrow is wearing a better coat than the farmer, so ask why.",
   shift: 8,
 } satisfies Content;

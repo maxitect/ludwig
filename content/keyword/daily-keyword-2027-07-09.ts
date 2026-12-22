@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "leave the obvious suspect a cup of tea and go to speak to the quiet one.",
+  plaintext: "leave the obvious suspect a cup of tea, and go and speak to the quiet one.",
   keyword: "sundial",
 } satisfies Content;

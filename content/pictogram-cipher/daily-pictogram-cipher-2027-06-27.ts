@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "you can learn a great deal from what a person throws away",
-  given: ["a", "c", "d", "l", "u"],
+  plaintext: "the bread knife is in the wrong drawer and the cook is furious",
+  given: ["c", "f", "k", "s", "t", "u"],
 } satisfies Content;

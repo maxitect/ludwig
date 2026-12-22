@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "the shed key hangs on a nail where any passing person could reach it",
-  given: ["a", "e", "k", "t", "y"],
+  plaintext: "a man who hates the cold does not take a winter walk without a reason",
+  given: ["a", "c", "l", "m", "r"],
 } satisfies Content;

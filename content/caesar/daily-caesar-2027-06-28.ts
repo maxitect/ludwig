@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "curiosity is not a crime, though it has certainly annoyed a few.",
+  plaintext: "curiosity is not a crime, though it has certainly annoyed a few people.",
   shift: 24,
 } satisfies Content;

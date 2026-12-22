@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "the roof was still dry under the box so it was put there first",
-  given: ["b", "n", "p", "u", "w", "x"],
+  plaintext: "the roof is dry under that box so it was there before the rain",
+  given: ["d", "f", "n", "u", "w", "x"],
 } satisfies Content;

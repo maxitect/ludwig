@@ -252,21 +252,6 @@ export function Solver({
               </ul>
             </section>
           </PanelSection>
-          <PanelSection
-            title="How to play"
-            disclosure
-            className="text-sm"
-            {...sectionProps("how")}
-          >
-            <div data-testid="rota-how-to-play">
-              <p className="pt-1 panel:pt-0">
-                The board shows the final rota. Tap or select two tokens (or
-                drag one onto another) to unswap them, until every{" "}
-                {wording.person} is back on the intended rota. Press U to undo. Then name who
-                insisted on the first swap, and press Check.
-              </p>
-            </div>
-          </PanelSection>
         </div>
         <div className="mt-3 flex flex-col gap-6 panel:contents touch:lg:col-start-2 touch:lg:row-span-3 touch:lg:row-start-1 touch:lg:mt-0">
           <PanelSection title="Clues" scroll rows="li" {...sectionProps("clues")}>

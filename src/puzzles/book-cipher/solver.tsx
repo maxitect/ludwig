@@ -188,12 +188,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head" className="panel:pb-3">
-      <p className={cn("text-lg touch:sr-only", reader && "touch:not-sr-only")}>
-        Each reference names a page, a line and a word in the book. Find the
-        word, write it down, and read the message the words make together.
-      </p>
-      </PanelCell>
       <div className="grid gap-6 panel:contents touch:lg:grid-cols-[minmax(0,1fr)_14rem]">
         <style>{BOOK_PAGE_STYLES}</style>
         <BoardCell>

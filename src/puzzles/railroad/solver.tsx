@@ -345,15 +345,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head">
-      <p>
-        Lay one track from the entry light (a black disc) to the exit light (a
-        red square). It never branches or crosses itself, every piece of track
-        is on it, and each row and column holds as many pieces as its number
-        says. Drag across cells to lay track, or tap a cell to cycle through
-        the pieces, a cross and empty.
-      </p>
-      </PanelCell>
       <BoardCell>
       <div
         className="paper-sheet mx-auto w-full p-2 select-none"

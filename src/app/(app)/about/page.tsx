@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
 import { Credit } from "@/components/brand";
+import { InstallSteps } from "@/components/shell/install-offer";
 import { PrivacyHashRedirect } from "@/components/shell/privacy-hash-redirect";
 import { ProsePage } from "@/components/shell/prose-page";
 import { Button } from "@/components/ui/button";
@@ -108,6 +109,34 @@ export default function AboutPage() {
               </Link>
               : how each puzzle here is checked for exactly one answer, and
               where I check by hand.
+            </li>
+          </ul>
+        </section>
+        <section id="install" className="flex scroll-mt-4 flex-col gap-3">
+          <h2 className={headingClass}>Install</h2>
+          <p>
+            Ludwig can be installed like an app: the puzzles on your home
+            screen or in your Dock, in a full screen of their own.
+          </p>
+          <ul className="flex flex-col gap-2">
+            <li>
+              <strong>Android (Chrome, Edge, Samsung Internet):</strong> press
+              Install the app in the menu or at the foot of a page, or choose
+              Install app or Add to Home screen in the browser&apos;s menu.
+            </li>
+            <li>
+              <strong>Windows, Mac or Linux (Chrome, Edge):</strong> press
+              Install the app at the foot of a page, or the install icon in the
+              address bar.
+            </li>
+            <li>
+              <strong>iPhone and iPad:</strong> <InstallSteps offer="ios" />
+            </li>
+            <li>
+              <strong>Safari on a Mac:</strong> <InstallSteps offer="mac" />
+            </li>
+            <li>
+              <strong>Firefox on a computer:</strong> it cannot install sites.
             </li>
           </ul>
         </section>

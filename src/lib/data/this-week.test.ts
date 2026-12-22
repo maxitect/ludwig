@@ -1,14 +1,17 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { stepPublishedAt, TRAIL_STEPS, TRAIL_VOLUME } from "@/config/trail";
 import { db } from "@/db";
-import { dailyPuzzles, puzzleCategories, puzzleTypes, puzzles } from "@/db/schema";
+import { dailyPuzzles, gearDaily, puzzleCategories, puzzleTypes, puzzles } from "@/db/schema";
 import { registry } from "@/puzzles/__fixture/registry";
+import { difficulties } from "@/puzzles/gears/presets";
+import { registry as allTypes } from "@/puzzles/registry";
 import { londonMidnight } from "@/utils/london-time";
 import { seed } from "../../../scripts/seed";
+import { generateDailies } from "./gear-dailies";
 import { getWeekReleases } from "./this-week";
 
 vi.mock("server-only", () => ({}));
@@ -136,6 +139,26 @@ describe("getWeekReleases", () => {
     expect(after.days[0]).toEqual(["2001-03-08", "daily-thursday"]);
     expect(after.added).toEqual(["later-thursday", "new-tuesday"]);
     expect(after.trail).toContain("trail-step-5");
+  });
+
+  it("lists the gear daily with the day's others, and not the next day's", async () => {
+    const dates = ["2001-03-07", "2001-03-08"];
+    await generateDailies(db, allTypes, { from: dates[0], days: 2, cycle: difficulties });
+    const rows = await db.select().from(gearDaily).where(inArray(gearDaily.date, dates));
+    expect(rows).toHaveLength(2);
+    try {
+      vi.stubEnv("TRAIL_AIR_DATE", AIR_DATE);
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2001-03-07T23:59:00Z") });
+      const { days, added } = await getWeekReleases();
+      const listed = days.flatMap(({ date, puzzles }) =>
+        puzzles.filter(({ typeKey }) => typeKey === "gears").map(({ id }) => [date, id]),
+      );
+      const today = rows.find(({ date }) => date === dates[0])!;
+      expect(listed).toEqual([[today.date, today.puzzleId]]);
+      expect(added.filter(({ typeKey }) => typeKey === "gears")).toEqual([]);
+    } finally {
+      await db.delete(puzzles).where(inArray(puzzles.id, rows.map(({ puzzleId }) => puzzleId)));
+    }
   });
 
   it("drops the trail once the Desk's file has gone", async () => {

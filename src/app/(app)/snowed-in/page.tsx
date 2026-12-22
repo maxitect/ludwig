@@ -9,9 +9,7 @@ import { TrailSteps } from "@/components/trail/trail-steps";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
 import { SNOWED_IN_DESCRIPTION, SNOWED_IN_TITLE } from "@/config/trail";
 import {
-  getTrailFacts,
-  getTrailSteps,
-  getTrailToday,
+  getTrailLanding,
   isTrailTeaserPublished,
 } from "@/lib/data/trail";
 
@@ -28,8 +26,8 @@ export const metadata: Metadata = {
 
 export default async function SnowedInPage() {
   if (!(await isTrailTeaserPublished())) notFound();
-  const slots = trailSlots(await getTrailSteps(), await getTrailToday());
-  const allFacts = await getTrailFacts();
+  const { steps, today, facts: allFacts } = await getTrailLanding();
+  const slots = trailSlots(steps, today);
   const facts = Object.fromEntries(
     slots.flatMap((slot) =>
       slot.released && allFacts[slot.id]

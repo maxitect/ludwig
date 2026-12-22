@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import {
   Card,
   CardContent,
@@ -15,7 +17,17 @@ import { cn } from "@/utils/cn";
 import { trailCardState } from "./trail-card-state";
 
 /** Links to the trail while it is public: a teaser before step 1, the open count after, gone 14 days past the air date. Identical for every visitor, so it adds no cache variant. */
-export async function TrailCard({ className }: { className?: string }) {
+export function TrailCard({ className }: { className?: string }) {
+  return (
+    <Suspense>
+      <TrailCardAtRequest className={className} />
+    </Suspense>
+  );
+}
+
+/** Rendered per request: a prerendered card can outlive London midnight and count yesterday's steps. */
+async function TrailCardAtRequest({ className }: { className?: string }) {
+  await connection();
   if (!(await isTrailTeaserOpen()) || (await isTrailCardOver())) return null;
   const steps = await getTrailSteps();
   const state = trailCardState(steps.filter((step) => step.released).length);

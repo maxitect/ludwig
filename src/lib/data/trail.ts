@@ -8,7 +8,7 @@ import {
 import { db } from "@/db";
 import { env } from "@/env";
 import { checkPuzzleAnswer } from "@/lib/data/puzzles";
-import { londonDate } from "@/utils/london-time";
+import { londonDate, untilLondonMidnight } from "@/utils/london-time";
 
 /**
  * Whether the teaser is public, for the nav, the cards and the sitemap. The answer is the same for every
@@ -36,15 +36,16 @@ export async function isTrailTeaserPublished() {
 }
 
 /**
- * Whether the home and Desk cards have gone. Once over it stays over, so that answer takes the `max` profile
- * and the home page stops regenerating hourly; until then it refreshes with the steps the card counts.
+ * Whether the home and Desk cards have gone. Once over it stays over, so that answer takes the `max` profile;
+ * until then it lasts until London midnight, like the steps the card counts.
  */
 export async function isTrailCardOver() {
   "use cache";
   cacheTag("puzzles");
-  const over = isCardWindowOver(londonDate(new Date()));
+  const now = new Date();
+  const over = isCardWindowOver(londonDate(now));
   if (over) cacheLife("max");
-  else cacheLife("hours");
+  else cacheLife(untilLondonMidnight(now));
   return over;
 }
 
@@ -60,13 +61,14 @@ export const TRAIL_STEP_COLUMNS = {
 
 /**
  * The trail's steps in order, released or not, with each one's London release day. Cached for
- * everyone with the other shared reads, so `released` can lag London midnight by up to an hour.
+ * everyone until London midnight, when the next step opens. A prerender that holds this answer can
+ * outlive that midnight, so read it at request time or through `getTrailLanding`.
  * The caller must not show an unreleased step's title.
  */
 export async function getTrailSteps() {
   "use cache";
   cacheTag("puzzles");
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   const volume = await db.query.volumes.findFirst({
     where: { slug: TRAIL_VOLUME },
     columns: { id: true },
@@ -93,12 +95,28 @@ export async function getTrailSteps() {
   );
 }
 
-/** London's date, cached on the steps' tag and profile so the two refresh together and the page can prerender. */
+/** London's date, cached on the steps' tag and profile so the two refresh together. */
 export async function getTrailToday() {
   "use cache";
   cacheTag("puzzles");
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   return londonDate(new Date());
+}
+
+/**
+ * Everything the landing shows, as an entry no other surface creates. The landing is prerendered, and a
+ * page rebuilt from an older entry would keep that entry's full life and run past London midnight.
+ */
+export async function getTrailLanding() {
+  "use cache";
+  cacheTag("puzzles");
+  cacheLife(untilLondonMidnight(new Date()));
+  const [steps, today, facts] = await Promise.all([
+    getTrailSteps(),
+    getTrailToday(),
+    getTrailFacts(),
+  ]);
+  return { steps, today, facts };
 }
 
 /** The only columns the facts read selects: the sentence and the step it belongs to. Never an elimination. */

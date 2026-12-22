@@ -12,6 +12,13 @@ export type TrailStepRow = Awaited<ReturnType<typeof getTrailSteps>>[number];
 /** The last step's line names its day by the occasion; its envelope's postmark gives the date. */
 const LAST_STEP_OPENS = "on the day the special airs";
 
+/** The released step after `slug`, for the solve page's next-step link; `rows` come in position order. */
+export function nextTrailStep(rows: TrailStepRow[], slug: string) {
+  const own = rows.find((row) => row.slug === slug);
+  if (!own) return null;
+  return rows.find((row) => row.released && row.position > own.position) ?? null;
+}
+
 /** Always `TRAIL_STEPS` slots, so the landing renders with no steps seeded. An unreleased step whose date has passed (a preview with a past air date and the step not built) has `opens: null`. */
 export function trailSlots(
   rows: TrailStepRow[],

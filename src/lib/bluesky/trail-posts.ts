@@ -40,7 +40,7 @@ export function isTrailPostsDryRun(source: {
 }
 
 /**
- * `released` in the cached steps can be up to a day stale, so a step counts as open from its London release date:
+ * `released` is cached until London midnight, so a step counts as open from its London release date:
  * a trail step is published at London midnight (`stepPublishedAt`), so that date has begun only once it is out.
  */
 async function postDue(

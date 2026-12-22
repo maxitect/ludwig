@@ -19,7 +19,8 @@ import {
 import { TERM_PAGES } from "@/config/search-terms";
 import { puzzleSnippet } from "@/config/site";
 import { isTrailStep, LEAD_INS, TRAIL_VOLUME } from "@/config/trail";
-import { getTrailFacts } from "@/lib/data/trail";
+import { nextTrailStep } from "@/components/trail/trail-slots";
+import { getTrailFacts, getTrailSteps } from "@/lib/data/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
 import { getPuzzleRating } from "@/lib/data/feedback";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
@@ -108,11 +109,6 @@ async function Solve({
     getTypeNames(),
   ]);
   if (!play) notFound();
-  const nextLabel = !inTrail
-    ? undefined
-    : summary.next && isTrailStep(summary.next.slug)
-      ? "Next clue"
-      : "Make the accusation";
   const [initialState, chessNotation, completion, epilogue, rating] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
@@ -122,6 +118,13 @@ async function Solve({
         getPuzzleRating(user.id, play.puzzle.id),
       ])
     : [null, undefined, null, null, null];
+  // Read after the session, so never prerendered: `summary.next` comes with the shell and can predate a midnight.
+  const next = inTrail ? nextTrailStep(await getTrailSteps(), slug) : summary.next;
+  const nextLabel = !inTrail
+    ? undefined
+    : next && isTrailStep(next.slug)
+      ? "Next clue"
+      : "Make the accusation";
 
   return (
     <SolveChrome
@@ -146,7 +149,7 @@ async function Solve({
       caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
       signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
       nextHref={
-        summary.next ? `/puzzles/${summary.next.typeKey}/${summary.next.slug}` : null
+        next ? `/puzzles/${next.typeKey}/${next.slug}` : null
       }
       nextLabel={nextLabel}
       share={{

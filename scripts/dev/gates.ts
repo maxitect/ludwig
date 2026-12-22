@@ -23,6 +23,8 @@ const id = idFromBranch(currentBranch()) ?? "local";
 const dir = path.join(root, ".verification", id);
 const devPort = id === "local" ? 3099 : port(id);
 const projects = ["desktop", "mobile", "iphone"];
+/** Half of a ten-core machine: every spec takes about six minutes and already loads all ten (T311). */
+const workers = 5;
 
 openLog(path.join(dir, "gates.log"));
 rmSync(path.join(dir, "e2e-server.log"), { force: true });
@@ -91,7 +93,7 @@ function playwright(runs: Playwright[], suite: string, onProjects: string[], ext
     let flaky = 0;
     for (const [index, { specs, args }] of runs.entries()) {
       const run = sh(
-        `${prefix}PLAYWRIGHT_BASE_URL=${url} VERCEL_ENV=preview VERCEL_AUTOMATION_BYPASS_SECRET= pnpm exec playwright test ${specs.join(" ")} ${onProjects.map((p) => `--project=${p}`).join(" ")} ${args} --reporter=line --output=${path.join(dir, "test-results", `${suite}-${index}`)} --pass-with-no-tests`,
+        `${prefix}PLAYWRIGHT_BASE_URL=${url} VERCEL_ENV=preview VERCEL_AUTOMATION_BYPASS_SECRET= pnpm exec playwright test ${specs.join(" ")} ${onProjects.map((p) => `--project=${p}`).join(" ")} ${args} --workers=${workers} --reporter=line --output=${path.join(dir, "test-results", `${suite}-${index}`)} --pass-with-no-tests`,
       );
       if (!run.ok) return run;
       flaky += Number(/(\d+) flaky/.exec(run.out)?.[1] ?? 0);

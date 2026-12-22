@@ -159,16 +159,16 @@ function TypeCardBody({
         puzzleId={type.representativeId}
         className="w-full max-w-60 sm:w-full"
       />
-      <span className="flex items-end justify-between gap-3 sm:items-center">
+      <span className="flex items-end justify-between gap-3 lg:items-center">
         <span className="font-display text-lg font-bold tracking-[0.04em] uppercase max-lg:min-w-0">
           {type.name}
         </span>
-        {/* Below `sm` the badges stack, with room held for Complete so its arrival moves nothing. */}
+        {/* Below `lg` the badges stack, with room held for Complete so its arrival moves nothing. */}
         <span
           className={cn(
-            "flex shrink-0 flex-col items-end justify-end gap-1 sm:flex-row sm:items-center sm:gap-2",
+            "flex shrink-0 flex-col items-end justify-end gap-1 lg:flex-row lg:items-center lg:gap-2",
             type.published > 0 &&
-              (type.newCount > 0 ? "max-sm:min-h-20" : "max-sm:min-h-13"),
+              (type.newCount > 0 ? "max-lg:min-h-20" : "max-lg:min-h-13"),
           )}
         >
           <Suspense fallback={null}>

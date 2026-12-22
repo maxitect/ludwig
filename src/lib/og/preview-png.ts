@@ -20,6 +20,7 @@ const tokenCss = [
   ".fill-none{fill:none}",
   ".stroke-transparent{stroke:none}",
   ".font-mono{font-family:'JetBrains Mono'}",
+  ".font-sans{font-family:'Josefin Sans'}",
   ".font-display{font-family:'Josefin Sans'}",
   ".font-bold{font-weight:700}",
 ].join("");

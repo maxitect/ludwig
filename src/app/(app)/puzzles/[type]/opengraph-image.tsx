@@ -7,8 +7,9 @@ import { puzzlePreviewPng } from "@/lib/og/puzzle-preview";
 import { previews } from "@/puzzles/previews";
 import { getPuzzleModule, type PuzzleTypeKey } from "@/puzzles/registry";
 import { samplePayloads } from "@/puzzles/sample-payloads";
+import { typeCardAlt } from "@/utils/card-alt";
 
-export const alt = "A puzzle of this type, unsolved, on an unofficial Ludwig fan site card";
+export const alt = typeCardAlt;
 export const size = ogSize;
 export const contentType = ogContentType;
 

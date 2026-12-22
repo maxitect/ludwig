@@ -5,11 +5,11 @@ import type { ReactElement } from "react";
 import { ImageResponse } from "next/og";
 import { InkSplat } from "@/components/brand/ink-splat";
 import { WORDMARK_PATH } from "@/components/brand/wordmark";
+import { ogContentType, ogSize } from "@/config/og";
 import { themeColors } from "@/config/theme-colors";
 import { hashSeed, mulberry32 } from "@/puzzles/_shared/prng";
 
-export const ogSize = { width: 1200, height: 630 };
-export const ogContentType = "image/png";
+export { ogContentType, ogSize };
 
 const { paper, ink } = themeColors;
 const red = themeColors["ludwig-red"];
@@ -59,14 +59,14 @@ function marks(seed: string) {
     tilt: between(-3.5, 3.5),
     splat: { size: between(170, 230), right: between(-50, 60), top: splatLow ? between(400, 460) : between(-60, 10), turn: between(0, 360) },
     hole: { x: between(70, 400), y: holeLow ? between(480, 500) : between(16, 44), size: between(84, 100), turn: between(0, 360), rim: shard(15, 14, 0.12), core: shard(10, 11, 0.1), cracks },
-    ring: { pips: ring(176, 66), wordmark: ring(214, 98), turn: between(-7, 7) },
+    ring: { pips: ring(220, 76), wordmark: ring(214, 98), turn: between(-7, 7) },
     teeth,
   };
 }
 
 function Difficulty({ level }: { level: number }) {
   return (
-    <svg width={5 * 22} height={16} viewBox="0 0 110 16">
+    <svg width={154} height={22} viewBox="0 0 110 16">
       {[0, 1, 2, 3, 4].map((i) => (
         <rect
           key={i}
@@ -120,7 +120,7 @@ export function PuzzleCard({
         <InkSplat width={splat.size} height={splat.size} style={{ color: red }} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", width: 500, marginLeft: 48 }}>
-        <div style={{ ...credit, fontSize: 30, fontWeight: 300 }}>{category}</div>
+        <div style={{ ...credit, fontSize: 38, fontWeight: 300, textWrap: "balance" }}>{category}</div>
         <div
           style={{
             ...credit,
@@ -128,31 +128,33 @@ export function PuzzleCard({
             fontWeight: 700,
             lineHeight: 1.05,
             marginTop: 8,
+            textWrap: "balance",
           }}
         >
-          {title}
+          {title.replace(/ (?=\d+\b)/g, "\u00a0")}
         </div>
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: 44,
-            marginTop: 32,
-            paddingTop: 20,
+            flexDirection: "column",
+            alignItems: "flex-start",
+            gap: 26,
+            marginTop: 28,
+            paddingTop: 24,
             borderTop: `2px solid ${ink}`,
           }}
         >
           <div style={{ display: "flex", position: "relative" }}>
             {difficulty ? <Difficulty level={difficulty} /> : <Wordmark width={150} />}
             <svg
-              width={difficulty ? 176 : 214}
-              height={difficulty ? 66 : 98}
-              style={{ position: "absolute", left: -32, top: difficulty ? -25 : -23, transform: `rotate(${ring.turn}deg)` }}
+              width={difficulty ? 220 : 214}
+              height={difficulty ? 76 : 98}
+              style={{ position: "absolute", left: -32, top: difficulty ? -27 : -23, transform: `rotate(${ring.turn}deg)` }}
             >
               <path d={difficulty ? ring.pips : ring.wordmark} fill="none" stroke={red} strokeWidth={4} strokeLinecap="round" />
             </svg>
           </div>
-          <div style={{ ...credit, fontSize: 22, fontWeight: 300 }}>Unofficial fan site</div>
+          <div style={{ ...credit, fontSize: 30, fontWeight: 300 }}>Unofficial fan site</div>
         </div>
       </div>
       {preview ? (

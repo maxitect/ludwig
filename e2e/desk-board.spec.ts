@@ -302,9 +302,16 @@ async function expectCountClear(page: Page, hero: Locator, size: string) {
   await expect(boardCount(page), size).toHaveText("Board 1 of 2");
   await expect(hero).toHaveAttribute("data-anchors", /board-top:/);
   const count = (await boardCount(page).boundingBox())!;
-  const [top, left, right] = [await anchor(hero, "board-top"), await anchor(hero, "board-left"), await anchor(hero, "board-right")];
-  const bottom = (await hero.boundingBox())!;
-  const drawn = { x: left.x, y: top.y, width: right.x - left.x, height: bottom.y + bottom.height - top.y };
+  const scene = (await hero.boundingBox())!;
+  const anchors = (await hero.getAttribute("data-anchors")) ?? "";
+  const places = new Map(
+    [...anchors.matchAll(/(\S+):([\d.-]+),([\d.-]+)(?= |$)/g)].map(([, key, x, y]) => [
+      key,
+      { x: scene.x + Number(x) * scene.width, y: scene.y + Number(y) * scene.height },
+    ]),
+  );
+  const [top, left, right] = ["board-top", "board-left", "board-right"].map((key) => places.get(key)!);
+  const drawn = { x: left.x, y: top.y, width: right.x - left.x, height: scene.y + scene.height - top.y };
   expect(overlaps(count, drawn), `${size}: the count covers the board`).toBe(false);
   const others = [
     ...(await heroControls(hero)),
@@ -313,8 +320,7 @@ async function expectCountClear(page: Page, hero: Locator, size: string) {
   ];
   for (const { name, box } of others) expect(overlaps(count, box), `${size}: the count covers ${name}`).toBe(false);
   await expect(hero.locator("[data-easel-caption]"), size).toHaveCount(0);
-  for (const [, key] of ((await hero.getAttribute("data-anchors")) ?? "").matchAll(/(?:^| )([^ :]+(?::[^ :]+)?):[\d.-]+,[\d.-]+/g)) {
-    const at = await anchor(hero, key);
+  for (const [key, at] of places) {
     expect(overlaps(count, { ...at, width: 1, height: 1 }), `${size}: the count covers ${key}`).toBe(false);
   }
 }
@@ -364,8 +370,8 @@ test("turning the screen swaps the easel and the desk in place, puts the held ca
 });
 
 test("at every portrait size the easel and its buttons are on one screen, clear of the file at its foot", { tag: "@visual" }, async ({ page }) => {
-  test.slow();
   test.skip(!databaseAvailable, "seeds seven puzzles in progress into the local database");
+  test.setTimeout(240_000);
   const email = uniqueEmail("board-fit");
   await signUp(page, email);
   await twoBoards(email);

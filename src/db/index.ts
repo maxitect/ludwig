@@ -11,6 +11,14 @@ const pool = new Pool({
   idleTimeoutMillis: 5_000,
 });
 
+/**
+ * An idle connection the server closes (Neon suspending, a frozen instance) is emitted here after the pool has dropped
+ * it; with no listener Node ends the process. A query that fails still reports through the request that ran it.
+ */
+pool.on("error", (error) => {
+  console.warn(`Database: an idle connection was dropped (${error.message}).`);
+});
+
 if (process.env.VERCEL) {
   attachDatabasePool(pool);
 }

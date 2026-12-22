@@ -100,9 +100,12 @@ export function chooseGiven(plaintext: string, difficulty: number, dictionary: S
   const letters = lettersOf(plaintext);
   const count = (letter: string) => [...letters].filter((other) => other === letter).length;
   const byFrequency = [...new Set(letters)].sort((a, b) => count(b) - count(a) || a.localeCompare(b));
-  // Every letter but the rarest: a puzzle with nothing to solve does not verify.
-  let given = byFrequency.slice(0, -1);
-  if (!passes(plaintext, given, sameLength)) return null;
+  // All letters but one, the rarest that can be left out: a puzzle with nothing to solve does not verify.
+  const hidden = byFrequency.toReversed().find((letter) =>
+    passes(plaintext, byFrequency.filter((other) => other !== letter), sameLength),
+  );
+  if (!hidden) return null;
+  let given = byFrequency.filter((letter) => letter !== hidden);
   for (const letter of byFrequency) {
     const without = given.filter((other) => other !== letter);
     if (without.length && passes(plaintext, without, sameLength)) given = without;

@@ -71,6 +71,12 @@ export default function AboutPage() {
             I like puzzles, and I like staying with a hard problem until it
             gives.
           </p>
+          <p>
+            New to the puzzles in the show?{" "}
+            <Link href="/ludwig-puzzles" className={link}>
+              What is a Ludwig puzzle?
+            </Link>
+          </p>
         </section>
         <section className="flex flex-col gap-3">
           <h2 className={headingClass}>What&apos;s here</h2>

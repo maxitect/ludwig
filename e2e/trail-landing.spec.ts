@@ -90,7 +90,7 @@ test("local progress on clue 1 keeps the action on the first clue", async ({ pag
   await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith("ludwig:progress:")))).toBe(true);
   await page.goto("/snowed-in");
   // The note goes once the progress is read.
-  await expect(page.getByText("The first clue takes a few minutes. No account needed.")).toBeHidden();
+  await expect(page.getByText("The first clue takes a few minutes. No account needed.").filter({ visible: true })).toHaveCount(0);
   await action(page, "Play the first clue").click();
   await page.waitForURL(`**${STEP_1}`);
 });

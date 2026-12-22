@@ -149,6 +149,8 @@ type SolveChromeProps = {
   chessNotation?: SolverProps["chessNotation"];
   trail?: boolean;
   leadIn?: string;
+  /** What the title's term means: under the solver on a touch layout, where a line above it would push the board off the screen. */
+  termNote?: string;
   signInHref: string;
   nextHref: string | null;
   /** The solved footer's wording for `nextHref`, where "Next in volume" does not fit. */
@@ -229,6 +231,7 @@ function SolveBoard({
   chessNotation,
   trail,
   leadIn,
+  termNote,
   signInHref,
   nextHref,
   nextLabel = "Next in volume",
@@ -724,6 +727,11 @@ function SolveBoard({
               revealCell={solved ? undefined : revealCellValue}
             />
           </div>
+          {termNote && (
+            <p data-print-hide className="hidden shrink-0 py-3 text-sm touch:block">
+              {termNote}
+            </p>
+          )}
           {!stage && !ownsTouchControls.has(typeKey) && (
             <div data-print-hide className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden touch:group-has-[[data-how-to-play][open]]/solve:sticky touch:group-has-[[data-how-to-play][open]]/solve:bottom-0 touch:group-has-[[data-how-to-play][open]]/solve:z-20 touch:group-has-[[data-how-to-play][open]]/solve:bg-background">
               {!ownsCheckButton.has(typeKey) && (

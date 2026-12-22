@@ -24,16 +24,37 @@ export const withArticle = (typeName: string) => {
   return `${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}`;
 };
 
-/** Search title and description for one puzzle: the first sentence says it is a puzzle played here and stands alone. */
-export const puzzleSnippet = (title: string, typeName: string, typeDescription: string) => ({
-  title: `${title}: play ${withArticle(typeName)} online`,
-  description: fanSiteDescription(
-    `Play ${title}, ${withArticle(typeName)}, free online. ${typeDescription}`,
-  ),
-});
+const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Search title and description for a puzzle type's page. */
-export const typeSnippet = (typeName: string, typeDescription: string) => ({
-  title: `${typeName}: puzzles to play online`,
-  description: fanSiteDescription(`Play ${typeNoun(typeName, true)} free online. ${typeDescription}`),
+/**
+ * Search title and description for one puzzle: the first sentence says it is a puzzle played here and stands alone.
+ * `titleIsTerm` puts the title second, for a title that reads as a term to look up.
+ */
+export const puzzleSnippet = (
+  title: string,
+  typeName: string,
+  typeDescription: string,
+  titleIsTerm = false,
+) => {
+  const what = withArticle(typeName);
+  return {
+    title: titleIsTerm
+      ? `${capitalised(what)} to solve online: ${title}`
+      : `${title}: play ${what} online`,
+    description: fanSiteDescription(
+      titleIsTerm
+        ? `${capitalised(what)} to solve free online, called ${title}. ${typeDescription}`
+        : `Play ${title}, ${what}, free online. ${typeDescription}`,
+    ),
+  };
+};
+
+/** Search title and description for a puzzle type's page; `nameIsTerm` as `titleIsTerm` above. */
+export const typeSnippet = (typeName: string, typeDescription: string, nameIsTerm = false) => ({
+  title: nameIsTerm ? `Puzzles to solve online: ${typeName}` : `${typeName}: puzzles to play online`,
+  description: fanSiteDescription(
+    nameIsTerm
+      ? `Puzzles to solve free online: ${typeName}. ${typeDescription}`
+      : `Play ${typeNoun(typeName, true)} free online. ${typeDescription}`,
+  ),
 });

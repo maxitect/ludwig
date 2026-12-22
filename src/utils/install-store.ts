@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { installSteps } from "./install-platform";
+import { HELD_PROMPT } from "./install-prompt-init";
 import { londonDate } from "./london-time";
 
 const LINE_KEY = "ludwig:install-line";
@@ -15,22 +16,24 @@ function emit() {
   listeners.forEach((listener) => listener());
 }
 
-// Listens on import: the event fires once a load, before anything that offers the install may have mounted.
+function hold(event: Event) {
+  const offered = event as Event & {
+    prompt: () => Promise<unknown>;
+    userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+  };
+  ask = async () => {
+    await offered.prompt();
+    return (await offered.userChoice).outcome === "accepted";
+  };
+  installed = false;
+  emit();
+}
+
 if (typeof window !== "undefined") {
-  window.addEventListener("beforeinstallprompt", (event) => {
-    // Without this Chrome on Android shows its own bar as well.
-    event.preventDefault();
-    const offered = event as Event & {
-      prompt: () => Promise<unknown>;
-      userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-    };
-    ask = async () => {
-      await offered.prompt();
-      return (await offered.userChoice).outcome === "accepted";
-    };
-    installed = false;
-    emit();
-  });
+  const { [HELD_PROMPT]: held } = window as Window & { [HELD_PROMPT]?: Event };
+  if (held) hold(held);
+  // The script in <head> has already prevented its default.
+  window.addEventListener("beforeinstallprompt", hold);
   window.addEventListener("appinstalled", () => {
     ask = null;
     installed = true;

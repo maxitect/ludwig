@@ -5,11 +5,11 @@ import type { ReactElement } from "react";
 import { ImageResponse } from "next/og";
 import { InkSplat } from "@/components/brand/ink-splat";
 import { WORDMARK_PATH } from "@/components/brand/wordmark";
+import { ogContentType, ogSize } from "@/config/og";
 import { themeColors } from "@/config/theme-colors";
 import { hashSeed, mulberry32 } from "@/puzzles/_shared/prng";
 
-export const ogSize = { width: 1200, height: 630 };
-export const ogContentType = "image/png";
+export { ogContentType, ogSize };
 
 const { paper, ink } = themeColors;
 const red = themeColors["ludwig-red"];

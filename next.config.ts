@@ -1,6 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
+import { goRewrites } from "./src/config/go-rewrites";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -9,6 +10,9 @@ const nextConfig: NextConfig = {
     "/api/cron/*": ["src/app/\\(app\\)/snowed-in/opengraph-image.png"],
   },
   partialPrefetching: false,
+  async rewrites() {
+    return { beforeFiles: goRewrites, afterFiles: [], fallback: [] };
+  },
   cacheLife: {
     unpublished: { stale: 60, revalidate: 60, expire: 300 },
   },

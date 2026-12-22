@@ -8,6 +8,7 @@ import { getPuzzleForPlay } from "@/lib/data/puzzles";
 import { ogContentType, ogPng, ogSize, pngResponse, PuzzleCard } from "@/lib/og/card";
 import { puzzlePreviewPng } from "@/lib/og/puzzle-preview";
 import { previews } from "@/puzzles/previews";
+import { puzzleCardAlt } from "@/utils/card-alt";
 
 /** Room 12's own rendered still (Exhibit A, a PNG: the card renderer cannot decode WebP), the preview being a photograph the rasteriser cannot fetch. */
 async function room12Still() {
@@ -30,7 +31,7 @@ export async function generateImageMetadata({ params }: { params: Promise<{ type
       id: "card",
       size: ogSize,
       contentType: ogContentType,
-      alt: `${summary.title}, a ${summary.typeName} puzzle, unsolved, on an unofficial Ludwig fan site card`,
+      alt: puzzleCardAlt(summary.title, summary.typeName),
     },
   ];
 }

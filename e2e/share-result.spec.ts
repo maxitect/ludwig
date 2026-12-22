@@ -46,6 +46,19 @@ test.describe("tagged /go links", () => {
     await expect(page).toHaveURL(/\/puzzles$/);
   });
 
+  test("a link to a puzzle is served with that puzzle's card, then forwards to it", async ({ page, request }) => {
+    const anagram = await anagramPuzzle();
+    const link = `/go/share-solve?to=${encodeURIComponent(`/puzzles/anagram/${anagram.slug}`)}`;
+    const html = await (await request.get(link, { headers: { "User-Agent": "Twitterbot/1.0" } })).text();
+    expect(html).toContain(`<meta property="og:title" content="${anagram.title}: play`);
+    const image = /<meta property="og:image" content="([^"]*)"/.exec(html)![1];
+    const card = await request.get(new URL(image).pathname);
+    expect(card.status()).toBe(200);
+    expect(card.headers()["content-type"]).toBe("image/png");
+    await page.goto(link);
+    await expect(page).toHaveURL(new RegExp(`/puzzles/anagram/${anagram.slug}$`));
+  });
+
   test("the closed case's tag forwards to the landing", async ({ page }) => {
     await page.goto("/go/share-trail?to=%2Fsnowed-in");
     await expect(page).toHaveURL(/\/snowed-in$/);

@@ -46,6 +46,7 @@ export function TileBlock({
   tiles: readonly string[];
   perRow?: number;
 }) {
+  const columns = Math.min(perRow, tiles.length);
   const rows = Math.ceil(tiles.length / perRow);
   const place = (i: number) => ({
     x: (i % perRow) * (TILE + 2),
@@ -53,7 +54,7 @@ export function TileBlock({
   });
   return (
     <svg
-      viewBox={`-1 -1 ${perRow * (TILE + 2) + 1} ${rows * (TILE + 2) + 1}`}
+      viewBox={`-1 -1 ${columns * (TILE + 2) + 1} ${rows * (TILE + 2) + 1}`}
       className="size-full"
       aria-hidden="true"
     >

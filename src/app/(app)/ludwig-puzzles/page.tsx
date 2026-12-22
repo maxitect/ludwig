@@ -50,7 +50,7 @@ const questions: { question: string; answer: Part[] }[] = [
   {
     question: "Where can I play Ludwig puzzles free?",
     answer: [
-      "Here, without an account. This is an unofficial fan site, not made or endorsed by the BBC, and its puzzles are its own, based on the kinds in the show. Beyond reverse chess and the gear puzzle, ",
+      "Here, without an account. This is an unofficial fan site, not made or endorsed by the BBC, and its puzzles are its own. Beyond reverse chess and the gear puzzle, ",
       { href: "/puzzles", text: "the Collection" },
       " has word, logic, spatial and cipher puzzles. There is also a ",
       { href: "/snowed-in", text: "Christmas mystery in seven puzzles" },

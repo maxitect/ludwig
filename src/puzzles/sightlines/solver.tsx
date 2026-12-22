@@ -11,23 +11,11 @@ import {
 import { cn } from "@/utils/cn";
 import { cellRotation } from "../_shared/cell-grid/cell-grid";
 import { BriefSheet } from "../_shared/brief-sheet";
+import { SightCone } from "../_shared/sight-cone";
 import { BoardCell, PanelCell, SolveLayout, capWidth, heightWidth } from "../_shared/solve-layout";
 import type { SolverProps } from "../solver-types";
 import { describeCell, describeObserver } from "./derive";
 import type * as schema from "./schema";
-
-type Observer = schema.Payload["observers"][number];
-
-const BEARING = {
-  n: 0,
-  ne: 45,
-  e: 90,
-  se: 135,
-  s: 180,
-  sw: 225,
-  w: 270,
-  nw: 315,
-} as const satisfies Record<Observer["facing"], number>;
 
 const ARROWS: Partial<Record<string, readonly [number, number]>> = {
   ArrowUp: [-1, 0],
@@ -36,8 +24,6 @@ const ARROWS: Partial<Record<string, readonly [number, number]>> = {
   ArrowRight: [0, 1],
 };
 
-const WEDGE_RADIUS = 1.5;
-
 const key = (row: number, col: number) => `${row},${col}`;
 
 const toMarks = (cells: Set<string>) =>
@@ -45,26 +31,6 @@ const toMarks = (cells: Set<string>) =>
     const [row, col] = cell.split(",").map(Number);
     return { row, col };
   });
-
-/** The facing wedge as an SVG path in cell units, apex on the observer. */
-function wedgePath({ row, col, facing, fovDeg }: Observer) {
-  const cx = col + 0.5;
-  const cy = row + 0.5;
-  const point = (bearing: number): [number, number] => {
-    const rad = (bearing * Math.PI) / 180;
-    return [
-      cx + WEDGE_RADIUS * Math.sin(rad),
-      cy - WEDGE_RADIUS * Math.cos(rad),
-    ];
-  };
-  if (fovDeg >= 360) {
-    return `M ${cx + WEDGE_RADIUS} ${cy} A ${WEDGE_RADIUS} ${WEDGE_RADIUS} 0 1 1 ${cx - WEDGE_RADIUS} ${cy} A ${WEDGE_RADIUS} ${WEDGE_RADIUS} 0 1 1 ${cx + WEDGE_RADIUS} ${cy} Z`;
-  }
-  const [x1, y1] = point(BEARING[facing] - fovDeg / 2);
-  const [x2, y2] = point(BEARING[facing] + fovDeg / 2);
-  const large = fovDeg > 180 ? 1 : 0;
-  return `M ${cx} ${cy} L ${x1.toFixed(3)} ${y1.toFixed(3)} A ${WEDGE_RADIUS} ${WEDGE_RADIUS} 0 ${large} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`;
-}
 
 /** Red pencil hatching across one cell, each stroke nudged by a jitter seeded from the cell. */
 function hatching(row: number, col: number) {
@@ -221,12 +187,7 @@ export function Solver({
             />
             {observers.map((observer) => (
               <g key={key(observer.row, observer.col)}>
-                <path
-                  d={wedgePath(observer)}
-                  strokeWidth={0.05}
-                  strokeLinejoin="round"
-                  className="fill-ludwig-red/25 stroke-ludwig-red"
-                />
+                <SightCone {...observer} reach={rows + cols} />
                 <circle
                   cx={observer.col + 0.5}
                   cy={observer.row + 0.5}

@@ -83,6 +83,7 @@ export const JOURNEY_ROUTES = [
   "/desk",
   "/feedback",
   "/gears",
+  "/ludwig-puzzles",
   "/play",
   "/play/[kind]",
   "/print",

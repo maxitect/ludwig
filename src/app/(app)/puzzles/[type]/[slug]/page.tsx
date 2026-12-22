@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Walker } from "@/components/brand";
+import { TermNote } from "@/components/puzzle/term-note";
 import { TrailLeadIn } from "@/components/trail/trail-lead-in";
 import { SolveChrome } from "@/components/puzzle/solve-chrome";
 import { SolvePageMark } from "@/components/puzzle/solve-page-mark";
@@ -15,6 +16,7 @@ import {
   getCompletion,
   getSolvedEpilogue,
 } from "@/lib/data/attempts";
+import { TERM_PAGES } from "@/config/search-terms";
 import { puzzleSnippet } from "@/config/site";
 import { isTrailStep, LEAD_INS, TRAIL_VOLUME } from "@/config/trail";
 import { getTrailFacts } from "@/lib/data/trail";
@@ -41,7 +43,12 @@ export async function generateMetadata({
   if (!summary) return {};
   if (lock) return { title: "A locked drawer", robots: { index: false } };
   return {
-    ...puzzleSnippet(summary.title, summary.typeName, summary.typeDescription),
+    ...puzzleSnippet(
+      summary.title,
+      summary.typeName,
+      summary.typeDescription,
+      `${type}/${slug}` in TERM_PAGES,
+    ),
     alternates: { canonical: `/puzzles/${type}/${slug}` },
   };
 }
@@ -56,10 +63,11 @@ export default async function SolvePage({
   return (
     <main
       data-solve-layout={solveLayoutOf(type) ?? undefined}
-      className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 ${solveLayoutOf(type) === "stage" ? "desk:max-w-none desk:flex-1" : "desk:max-w-7xl"} desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
+      className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 ${solveLayoutOf(type) === "stage" ? "desk:max-w-none desk:flex-1" : "desk:max-w-7xl"} desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] desk:has-data-term-note:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
     >
       <SolvePageMark />
       {solveLayoutOf(type) !== "stage" && <TrailLeadIn slug={slug} />}
+      <TermNote page={`${type}/${slug}`} />
       <Suspense
         fallback={
           <div
@@ -134,6 +142,7 @@ async function Solve({
       chessNotation={chessNotation}
       trail={isTrailStep(slug)}
       leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
+      termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
       caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
       signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
       nextHref={

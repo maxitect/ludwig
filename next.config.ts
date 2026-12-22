@@ -1,7 +1,11 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 import { goRewrites } from "./src/config/go-rewrites";
+
+/** The link-preview crawlers the firewall lets through (T265) that Next's own list lacks. */
+const PREVIEW_CRAWLERS = "meta-externalagent|Facebot|TelegramBot|Bluesky|Cardyb|Mastodon|Pinterestbot|Embedly|OpenGraph\\.io";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -10,6 +14,8 @@ const nextConfig: NextConfig = {
     "/api/cron/*": ["src/app/\\(app\\)/snowed-in/opengraph-image.png"],
   },
   partialPrefetching: false,
+  /** These get their metadata in `<head>`: a page rendered on request, like a `/go` link's, otherwise streams it after. */
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|${PREVIEW_CRAWLERS}`, "i"),
   async rewrites() {
     return { beforeFiles: goRewrites, afterFiles: [], fallback: [] };
   },

@@ -11,12 +11,13 @@ import { goPath } from "../../src/config/go-tags";
 const [base = "http://localhost:3000", saveDir] = process.argv.slice(2);
 const deployment = process.env.VERCEL_DEPLOYMENT;
 const LIMIT = 300 * 1024;
+const CRAWLER = "Mozilla/5.0 (compatible; Bluesky Cardyb/1.1)";
 if (saveDir) mkdirSync(saveDir, { recursive: true });
 
 function get(url: string) {
   const { pathname, search } = new URL(url);
-  if (!deployment) return fetch(`${base}${pathname}${search}`).then(async (r) => ({ status: r.status, type: r.headers.get("content-type") ?? "", body: Buffer.from(await r.arrayBuffer()) }));
-  const out = execFileSync("vercel", ["curl", "--yes", "--deployment", deployment, `${pathname}${search}`, "--", "-s", "-D", "-", "-o", "-"], { maxBuffer: 64 * 1024 * 1024 });
+  if (!deployment) return fetch(`${base}${pathname}${search}`, { headers: { "User-Agent": CRAWLER } }).then(async (r) => ({ status: r.status, type: r.headers.get("content-type") ?? "", body: Buffer.from(await r.arrayBuffer()) }));
+  const out = execFileSync("vercel", ["curl", "--yes", "--deployment", deployment, `${pathname}${search}`, "--", "-s", "-A", CRAWLER, "-D", "-", "-o", "-"], { maxBuffer: 64 * 1024 * 1024 });
   const split = out.indexOf("\r\n\r\n");
   const head = out.subarray(0, split).toString();
   return Promise.resolve({
@@ -61,6 +62,7 @@ async function checkShared(link: string, page: string) {
   const image = (html: string) => new URL(meta(html, "og:image") ?? "http://none").pathname;
   if (image(shared) !== image(own)) failures.push(`${link}: card ${image(shared)}, the page's is ${image(own)}`);
   if (meta(shared, "og:title") !== meta(own, "og:title")) failures.push(`${link}: title ${meta(shared, "og:title")}`);
+  if (shared.indexOf('<meta property="og:image"') > shared.indexOf("</head>")) failures.push(`${link}: og:image is outside <head>`);
   console.log(`${link} -> ${image(shared)}`);
 }
 

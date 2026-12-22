@@ -369,10 +369,10 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T290](./done/T290-plain-view-on-weak-devices.md) | Plain view by default on devices that can't draw the 3D scene well, and a warning before choosing 3D on one (art review for the warning) | T289 | ✔ | | done |
 | [T291](./done/T291-ruthless-3d-optimisation.md) | A ruthless optimisation of the 3D Desk and Casebook: much faster to first frame and every frame, no loss of detail (three.js, **perf review** and art review) | T287–T290 | | | done |
 | [T296](./done/T296-collection-cards-fit-a-phone.md) | Collection cards fit a phone: the New, Complete and count badges never push `/puzzles` wider than the screen | — |  |  | done |
-| [T298](./T298-picture-previews-reach-every-card.md) | Picture previews reach every card: spot the difference is still blank on the 3D Desk's sheets, and has no art on its share card (T287 did not fix it; three.js) | — |  |  | review |
+| [T298](./done/T298-picture-previews-reach-every-card.md) | Picture previews reach every card: spot the difference is still blank on the 3D Desk's sheets, and has no art on its share card (T287 did not fix it; three.js) | — |  |  | done |
 | [T299](./T299-cards-for-the-3d-room-and-the-detective-scene.md) | Cards worth opening for the 3D room and the detective scene: the room's own render in black and white with its red kept, and a detective card drawn from the real scene (art review) | T298 |  |  | todo |
 | [T301](./T301-new-year-case-file-design.md) | Design: a new-year case file in a jammed drawer. The plot, its puzzles, and how the drawer comes free (design and plan; three.js to follow) | — |  | ✔ | todo |
-| [T302](./T302-board-count-off-the-easel.md) | The "Board 1 of 2" label never covers the easel: try the positions on real phone sizes and keep the one that fits | — |  |  | review |
+| [T302](./done/T302-board-count-off-the-easel.md) | The "Board 1 of 2" label never covers the easel: try the positions on real phone sizes and keep the one that fits | — |  |  | done |
 
 ## M13: Visibility
 
@@ -408,4 +408,4 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T297](./done/T297-this-week-shows-the-weeks-releases.md) | This Week shows everything that came out this week: the pair, the dailies, new puzzles in the Collection, the trail and the print pack | — |  |  | done |
 | [T305](./done/T305-search-answers-what-people-ask.md) | Search answers what people ask: a page for "what is a Ludwig puzzle", a trail snippet that gets the click, and puzzle pages that say they are puzzles | — |  |  | done |
 | [T306](./T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | todo |
-| [T307](./T307-sentrys-second-week.md) | Sentry's second week: a dropped database connection that crashes the server, a card with no sheet on the landing's board, and a removeChild on a gears daily | — |  |  | review |
+| [T307](./done/T307-sentrys-second-week.md) | Sentry's second week: a dropped database connection that crashes the server, a card with no sheet on the landing's board, and a removeChild on a gears daily | — |  |  | done |

@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { attemptHints, attempts, userSolves, userStreaks } from "@/db/schema";
 import { getEpilogueFromState, getPublishedTypeKey } from "@/lib/data/puzzles";
+import { attemptsWithSavedState } from "@/lib/data/saved-state";
 import { getCurrentUser, requireUser } from "@/lib/data/user";
 import type { MergeEntry } from "@/lib/forms/local-progress";
 import { getPuzzleModule } from "@/puzzles/registry";
@@ -138,6 +139,23 @@ export async function getSolvedPuzzleIds(puzzleIds: string[]) {
       userId: user.id,
       puzzleId: { in: puzzleIds },
       completedAt: { isNotNull: true },
+    },
+    columns: { puzzleId: true },
+  });
+  return new Set(rows.map(({ puzzleId }) => puzzleId));
+}
+
+/** The subset of `puzzleIds` the signed-in user has saved work on and not completed; empty when signed out. */
+export async function getStartedPuzzleIds(puzzleIds: string[]) {
+  if (puzzleIds.length === 0) return new Set<string>();
+  const user = await getCurrentUser();
+  if (!user) return new Set<string>();
+  const rows = await db.query.attempts.findMany({
+    where: {
+      userId: user.id,
+      puzzleId: { in: puzzleIds },
+      completedAt: { isNull: true },
+      RAW: (attempt) => sql`${attempt.id} in (${attemptsWithSavedState})`,
     },
     columns: { puzzleId: true },
   });

@@ -1,138 +1,176 @@
 import type { Metadata } from "next";
-import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
-import { connection } from "next/server";
-import { Suspense } from "react";
-import { Credit, Walker } from "@/components/brand";
-import { PuzzleCard } from "@/components/puzzle/puzzle-card";
-import { SolvedBadge } from "@/components/puzzle/solved-badge";
-import { getSolvedPuzzleIds } from "@/lib/data/attempts";
+import type { ReactNode } from "react";
+import { Credit } from "@/components/brand";
+import { buttonVariants } from "@/components/ui/button";
+import { fanSiteDescription } from "@/config/site";
+import { SNOWED_IN_TITLE } from "@/config/trail";
+import { getSolvedPuzzleIds, getStartedPuzzleIds } from "@/lib/data/attempts";
+import { getThisWeeksPrintPack } from "@/lib/data/print-pack";
+import { getWeekReleases } from "@/lib/data/this-week";
 import { getWeeklySchedule } from "@/lib/data/weekly";
-import { londonWeekStart } from "@/utils/london-time";
+import { CardGrid, RowList } from "./_components/entries";
 
 export const metadata: Metadata = {
   title: "This Week",
   description: fanSiteDescription(
-    "This Week: two new puzzles every Monday (anagrams, crosswords, spot the difference and more), with every pair before them.",
+    "This Week: the week's pair of puzzles, the dailies so far, new puzzles in the Collection and the printable pack.",
   ),
   alternates: { canonical: "/this-week" },
 };
 
-type Week = Awaited<ReturnType<typeof getWeeklySchedule>>[number];
-type WeekPuzzle = Week["puzzles"][number];
-
-const headingClass =
-  "border-b-2 border-border pb-1 font-display text-2xl font-bold tracking-[0.04em] uppercase";
-
-const focusClass =
-  "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
-
-function formatWeek(weekStart: string) {
-  return new Date(`${weekStart}T00:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
+function formatDate(date: string, options: Intl.DateTimeFormatOptions) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    ...options,
     timeZone: "UTC",
   });
 }
 
-const puzzleHref = ({ typeKey, slug }: WeekPuzzle) =>
-  `/puzzles/${typeKey}/${slug}`;
+const formatWeek = (weekStart: string) =>
+  formatDate(weekStart, { day: "numeric", month: "long", year: "numeric" });
 
-export default function ThisWeekPage() {
+const formatDayName = (date: string) =>
+  formatDate(date, { weekday: "long", day: "numeric", month: "long" });
+
+const focusClass =
+  "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4">
+      <h2
+        id={id}
+        className="border-b-2 border-border pb-1 font-display text-2xl font-bold tracking-[0.04em] uppercase"
+      >
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export default async function ThisWeekPage() {
+  const [{ today, weekStart, days, added, trail }, pack] = await Promise.all([
+    getWeekReleases(),
+    getThisWeeksPrintPack(),
+  ]);
+  const weeks = await getWeeklySchedule(weekStart);
+  const pair = weeks.find((week) => week.weekStart === weekStart)?.puzzles ?? [];
+  const previous = weeks.filter((week) => week.weekStart !== weekStart);
+  const todays = days.find(({ date }) => date === today)?.puzzles ?? [];
+  const earlier = days.filter(({ date }) => date !== today);
+
+  const ids = [
+    ...[...days, ...previous].flatMap(({ puzzles }) => puzzles),
+    ...pair,
+    ...added,
+    ...trail,
+  ].map(({ id }) => id);
+  const marks = {
+    solved: getSolvedPuzzleIds(ids),
+    started: getStartedPuzzleIds(ids),
+  };
+
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
       <header className="flex flex-col gap-3">
         <Credit level={1} top="This" bottom="Week" />
-        <p>Two puzzles a week, every Monday.</p>
+        <p>
+          What is out since Monday, {formatWeek(weekStart)}. A pair of puzzles
+          is picked for every week.
+        </p>
       </header>
-      <Suspense fallback={<Walker data-footer-pending />}>
-        <Schedule />
-      </Suspense>
-    </main>
-  );
-}
-
-async function Schedule() {
-  await connection();
-  const currentWeekStart = londonWeekStart(new Date());
-  const weeks = await getWeeklySchedule(currentWeekStart);
-  const current = weeks.find(({ weekStart }) => weekStart === currentWeekStart);
-  const previous = weeks.filter(({ weekStart }) => weekStart !== currentWeekStart);
-  const solved = getSolvedPuzzleIds(
-    weeks.flatMap(({ puzzles }) => puzzles.map(({ id }) => id)),
-  );
-
-  return (
-    <>
-      <section aria-labelledby="current-week" className="flex flex-col gap-4">
-        <h2 id="current-week" className={headingClass}>
-          Week of {formatWeek(currentWeekStart)}
-        </h2>
-        {current ? (
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4">
-            {current.puzzles.map((puzzle) => (
-              <li key={puzzle.id}>
-                <PuzzleCard
-                  href={puzzleHref(puzzle)}
-                  typeKey={puzzle.typeKey}
-                  puzzleId={puzzle.id}
-                  title={puzzle.title}
-                  typeName={puzzle.type.name}
-                  difficulty={puzzle.difficulty}
-                  solved={
-                    <Suspense fallback={null}>
-                      <SolvedBadge puzzleId={puzzle.id} solved={solved} />
-                    </Suspense>
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No pair has been set for this week yet.</p>
-        )}
-      </section>
+      {pair.length > 0 && (
+        <Section id="pair" title="This week's pair">
+          <CardGrid puzzles={pair} marks={marks} />
+        </Section>
+      )}
+      {days.length > 0 && (
+        <Section
+          id="dailies"
+          title={todays.length > 0 ? "Today's dailies" : "This week's dailies"}
+        >
+          {todays.length > 0 && <CardGrid puzzles={todays} marks={marks} />}
+          {earlier.length > 0 && (
+            <ul className="flex flex-col">
+              {earlier.map(({ date, puzzles }) => (
+                <li key={date} className="border-b-2 border-border">
+                  <details>
+                    <summary
+                      className={`cursor-pointer py-3 font-display text-sm font-light tracking-[0.04em] uppercase hover:bg-muted ${focusClass}`}
+                    >
+                      {formatDayName(date)}
+                    </summary>
+                    <div className="pb-3">
+                      <RowList puzzles={puzzles} marks={marks} />
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      )}
+      {added.length > 0 && (
+        <Section id="new" title="New in the Collection">
+          <CardGrid puzzles={added} marks={marks} />
+        </Section>
+      )}
+      {trail.length > 0 && (
+        <Section id="trail" title={SNOWED_IN_TITLE}>
+          <RowList puzzles={trail} marks={marks} />
+          <Link
+            href="/snowed-in"
+            prefetch={false}
+            className={buttonVariants({
+              variant: "secondary",
+              className: "self-start",
+            })}
+          >
+            Open the case
+          </Link>
+        </Section>
+      )}
+      {pack.length > 0 && (
+        <Section id="print" title="The print pack">
+          <p>Rather solve on paper? This week&apos;s pack is free to print.</p>
+          <Link
+            href="/print"
+            prefetch={false}
+            className={buttonVariants({
+              variant: "secondary",
+              className: "self-start",
+            })}
+          >
+            Print this week&apos;s pack
+          </Link>
+        </Section>
+      )}
       {previous.length > 0 && (
-        <section aria-labelledby="previous-weeks" className="flex flex-col gap-4">
-          <h2 id="previous-weeks" className={headingClass}>
-            Previous weeks
-          </h2>
+        <Section id="previous-weeks" title="Previous weeks">
           <ul className="flex flex-col">
-            {previous.map(({ weekStart, puzzles }) => (
+            {previous.map((week) => (
               <li
-                key={weekStart}
+                key={week.weekStart}
                 className="flex flex-col gap-1 border-b-2 border-border py-3"
               >
                 <h3 className="font-display text-sm font-light tracking-[0.04em] uppercase">
-                  Week of {formatWeek(weekStart)}
+                  Week of {formatWeek(week.weekStart)}
                 </h3>
-                <ul className="flex flex-col">
-                  {puzzles.map((puzzle) => (
-                    <li key={puzzle.id}>
-                      <Link
-                        href={puzzleHref(puzzle)}
-                        prefetch={false}
-                        className={`flex items-center justify-between gap-4 py-1 hover:bg-muted ${focusClass}`}
-                      >
-                        <span className="font-display text-lg font-semibold tracking-[0.04em] uppercase">
-                          {puzzle.title}
-                          <span className="ml-3 text-sm font-light">
-                            {puzzle.type.name}
-                          </span>
-                        </span>
-                        <Suspense fallback={null}>
-                          <SolvedBadge puzzleId={puzzle.id} solved={solved} />
-                        </Suspense>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <RowList puzzles={week.puzzles} marks={marks} />
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
       )}
-    </>
+    </main>
   );
 }

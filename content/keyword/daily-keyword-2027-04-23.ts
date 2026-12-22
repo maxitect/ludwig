@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "you may borrow my pencil, constable, but i shall want it back with a fact.",
-  keyword: "monocle",
+  keyword: "crumpet",
 } satisfies Content;

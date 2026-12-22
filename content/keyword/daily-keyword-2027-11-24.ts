@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "you should always ask about yesterday before you ask about the day itself.",
-  keyword: "bramble",
+  keyword: "flywheel",
 } satisfies Content;

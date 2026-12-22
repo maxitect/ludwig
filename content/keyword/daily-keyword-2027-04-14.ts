@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "the doctor's note explains the absence but not the mud on his trousers.",
-  keyword: "bramble",
+  keyword: "flywheel",
 } satisfies Content;

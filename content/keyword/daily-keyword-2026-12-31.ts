@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "a locked drawer is an invitation to ask who holds the other key.",
-  keyword: "pocket",
+  keyword: "ivory",
 } satisfies Content;

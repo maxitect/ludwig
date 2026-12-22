@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "there were two sets of footprints going in and only one coming out.",
-  keyword: "pocket",
+  keyword: "ivory",
 } satisfies Content;

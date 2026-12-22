@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "a man may change his coat but he seldom thinks to change his walk.",
-  keyword: "rainfall",
+  keyword: "gravy",
 } satisfies Content;

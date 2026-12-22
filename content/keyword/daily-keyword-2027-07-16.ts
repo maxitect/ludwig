@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "when the gossip and the ledger agree, you may safely begin to take notice.",
-  keyword: "plimsoll",
+  keyword: "snowdrop",
 } satisfies Content;

@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "most secrets in a village are kept by everyone, from exactly one person.",
-  keyword: "magpie",
+  keyword: "wardrobe",
 } satisfies Content;

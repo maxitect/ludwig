@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "they speak of the fire as though it happened long ago to other people.",
-  keyword: "lantern",
+  keyword: "cutlery",
 } satisfies Content;

@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "you are allowed to change your mind, provided you write down why.",
-  keyword: "kipper",
+  keyword: "dovetail",
 } satisfies Content;

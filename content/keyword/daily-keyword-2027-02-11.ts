@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "patience is mostly a matter of bringing a sandwich and a comfortable chair.",
-  keyword: "rainfall",
+  keyword: "gravy",
 } satisfies Content;

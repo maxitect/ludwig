@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "the smell of fresh paint in one corner only is worth a second look.",
-  keyword: "kipper",
+  keyword: "dovetail",
 } satisfies Content;

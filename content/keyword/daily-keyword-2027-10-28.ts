@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "he claims not to know her, yet he knew how she spells her own surname.",
-  keyword: "ledger",
+  keyword: "pavement",
 } satisfies Content;

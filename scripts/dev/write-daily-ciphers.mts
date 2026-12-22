@@ -1,5 +1,5 @@
 /** Dates the lines of `daily-cipher-lines/` into `content/`, replacing every daily cipher there. */
-import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { cipherDailyTypes } from "../../src/config/daily-types";
 import { readDictionaryFile } from "../../src/puzzles/word-ladder/dictionary";

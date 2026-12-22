@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "whenever a story has a hero, notice which fellow was left out of the telling.",
-  keyword: "orchard",
+  keyword: "lawyer",
 } satisfies Content;

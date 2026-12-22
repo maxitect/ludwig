@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "a promise to tell you everything is usually a promise to tell you most of it.",
-  keyword: "orchard",
+  keyword: "lawyer",
 } satisfies Content;

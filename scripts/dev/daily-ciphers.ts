@@ -1,6 +1,5 @@
 import { lettersOf } from "../../src/puzzles/_shared/cipher-key/cipher-key";
 import { hashSeed, mulberry32 } from "../../src/puzzles/_shared/prng";
-import { keywordAlphabet } from "../../src/puzzles/keyword/derive";
 import { verifyCaesar } from "../../src/puzzles/caesar/verify";
 import { verifyKeyword } from "../../src/puzzles/keyword/verify";
 import {
@@ -41,12 +40,12 @@ export const SHIFTS: Record<number, readonly number[]> = {
 };
 
 export const KEYWORDS = [
-  "lantern", "whisper", "inkstand", "pocket", "monocle", "satchel", "harbour", "kettle",
-  "quarry", "thimble", "gazette", "curtain", "biscuit", "muffler", "orchard", "vicarage",
-  "footpath", "puzzle", "notebook", "sparrow", "jigsaw", "rainfall", "chimney", "bicycle",
-  "umbrella", "mystery", "sleuth", "parlour", "hedgerow", "velvet", "kipper", "drizzle",
-  "warrant", "splinter", "magpie", "cobweb", "ledger", "sundial", "toffee", "windmill",
-  "plimsoll", "greyhound", "marmalade", "signpost", "skylight", "rhubarb", "quilted", "bramble",
+  "cutlery", "whisper", "inkstand", "ivory", "crumpet", "satchel", "harbour", "kettle",
+  "quarry", "thimble", "gazette", "curtain", "biscuit", "muffler", "lawyer", "vicarage",
+  "footpath", "puzzle", "notebook", "sparrow", "jigsaw", "gravy", "chimney", "bicycle",
+  "umbrella", "mystery", "sleuth", "parlour", "hedgerow", "velvet", "dovetail", "drizzle",
+  "warrant", "splinter", "wardrobe", "cobweb", "pavement", "sundial", "toffee", "windmill",
+  "snowdrop", "greyhound", "twilight", "signpost", "skylight", "rhubarb", "quilted", "flywheel",
 ];
 
 /** A Saturday gets this many letters more than the fewest that pin the message down. */
@@ -235,10 +234,6 @@ export function buildDailies({ pools, dictionary, used = [], from = START, days 
   }
   return { dailies, rejections };
 }
-
-/** Keyword alphabets that leave most letters where they were give the game away. */
-export const movedLetters = (keyword: string) =>
-  [...keywordAlphabet(keyword)].filter((letter, i) => letter !== "abcdefghijklmnopqrstuvwxyz"[i]).length;
 
 const titleDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 

@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "people rarely lie about everything, only about the part that matters to them.",
-  keyword: "lantern",
+  keyword: "cutlery",
 } satisfies Content;

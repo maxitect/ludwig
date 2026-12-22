@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "you do not need to raise your voice when the dates are on your side.",
-  keyword: "bramble",
+  keyword: "flywheel",
 } satisfies Content;

@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "you will learn more from the recycling than from the statement.",
-  keyword: "monocle",
+  keyword: "crumpet",
 } satisfies Content;

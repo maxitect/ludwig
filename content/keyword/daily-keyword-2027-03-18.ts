@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "you cannot question a filing cabinet, but it will not change its story either.",
-  keyword: "ledger",
+  keyword: "pavement",
 } satisfies Content;

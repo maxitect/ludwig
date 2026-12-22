@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "i would rather have one dull fact than a dozen exciting theories.",
-  keyword: "plimsoll",
+  keyword: "snowdrop",
 } satisfies Content;

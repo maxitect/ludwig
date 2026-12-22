@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "whoever typed this note was taught to leave two spaces after a full stop.",
-  keyword: "pocket",
+  keyword: "ivory",
 } satisfies Content;

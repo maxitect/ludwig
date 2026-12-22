@@ -10,5 +10,5 @@ export const meta = {
 
 export const content = {
   plaintext: "the friend who speaks for him is better informed than a friend should be.",
-  keyword: "lantern",
+  keyword: "cutlery",
 } satisfies Content;

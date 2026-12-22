@@ -166,9 +166,9 @@ export function Solver({
   useEffect(() => {
     if (checkOnEntry.current) {
       checkOnEntry.current = false;
-      requestCheck?.();
+      if (complete) requestCheck?.();
     }
-  }, [marks, requestCheck]);
+  }, [marks, complete, requestCheck]);
 
   useEffect(() => {
     if (!focusCursor.current) return;

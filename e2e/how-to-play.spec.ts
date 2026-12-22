@@ -16,6 +16,8 @@ test("the nonogram's rules are open on a first visit and folded after a first mo
 
   await page.getByRole("button", { name: "Reject", exact: true }).click();
   await page.locator("[data-index='0']").click();
+  // Shading a cell is not an attempt to check the puzzle.
+  await expect(page.getByText("Finish the puzzle before checking it.")).toHaveCount(0);
   // Folding mid-puzzle would move the board under the player, so it waits for the next visit.
   await expect(rules).toHaveAttribute("open", "");
 

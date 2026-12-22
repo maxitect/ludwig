@@ -66,6 +66,6 @@ export async function getGoCard(segments: string[]) {
           ? await puzzleCard(type, slug)
           : await typeCard(type);
   if (card) cacheLife("days");
-  else cacheLife("hours");
+  else cacheLife("unpublished");
   return card;
 }

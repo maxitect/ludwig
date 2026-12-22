@@ -3,14 +3,16 @@ import type { IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { like } from "drizzle-orm";
+import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import { matchHas, prepareDestination } from "next/dist/shared/lib/router/utils/prepare-destination";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { generateMetadata } from "@/app/go/[tag]/[...to]/page";
+import { targetMetadata } from "@/app/go/[tag]/target-metadata";
 import { GO_TAGS, goPath } from "@/config/go-tags";
 import { goRewrites } from "@/config/go-rewrites";
 import { db } from "@/db";
 import { hiddenPuzzles, puzzles, troixPuzzles } from "@/db/schema";
 import { registry } from "@/puzzles/registry";
+import { puzzleCardAlt } from "@/utils/card-alt";
 import { safeRedirectPath } from "@/utils/safe-redirect-path";
 import { buildShare, buildTrailShare } from "@/utils/share-text";
 import { seed } from "../../../scripts/seed";
@@ -52,12 +54,12 @@ afterAll(async () => {
 /** Where Next's own matcher sends a request under the configured rewrites; null when none applies. */
 function rewritten(url: string) {
   const { pathname, searchParams } = new URL(url);
-  const tag = /^\/go\/([^/]+)$/.exec(pathname)?.[1];
   const query = Object.fromEntries(searchParams);
-  for (const { has, destination } of goRewrites) {
-    const params = tag && matchHas({ headers: {} } as IncomingMessage, query, has, []);
+  for (const { source, has, destination } of goRewrites) {
+    const path = getPathMatch(source)(pathname);
+    const params = path && matchHas({ headers: {} } as IncomingMessage, query, has, []);
     if (params) {
-      return prepareDestination({ appendParamsToQuery: false, destination, params: { ...params, tag }, query }).newUrl;
+      return prepareDestination({ appendParamsToQuery: false, destination, params: { ...params, ...path }, query }).newUrl;
     }
   }
   return null;
@@ -68,7 +70,7 @@ async function metadataFor(url: string) {
   const destination = rewritten(url);
   if (!destination) return null;
   const [, , tag, ...to] = destination.split("/");
-  return generateMetadata({ params: Promise.resolve({ tag, to }), searchParams: Promise.resolve({}) });
+  return targetMetadata(tag, to);
 }
 
 const share = (slug: string, dailyDate: string | null = null) =>
@@ -95,6 +97,15 @@ describe("the card of a /go link", () => {
     expect(metadata?.robots).toEqual({ index: false });
   });
 
+  it("caches no page per puzzle target, so a made-up ?to= writes no ISR entry", async () => {
+    expect(await import("@/app/go/[tag]/[...to]/page")).not.toHaveProperty("generateStaticParams");
+  });
+
+  it("writes the article the type's name takes in the card's alt text", () => {
+    expect(puzzleCardAlt("Oil Stain", "Anagram")).toMatch(/^Oil Stain, an Anagram puzzle, unsolved/);
+    expect(puzzleCardAlt("Long Vacation", "The Fob-Off")).toMatch(/^Long Vacation, the Fob-Off puzzle, unsolved/);
+  });
+
   it("names the trail's landing and card for both trail links", async () => {
     for (const url of [buildTrailShare({ solved: 7, total: 7 }, ORIGIN).url, `${ORIGIN}${goPath("bsky-trail", "/snowed-in")}`]) {
       const metadata = await metadataFor(url);
@@ -118,14 +129,17 @@ describe("the card of a /go link", () => {
     },
   );
 
-  it("is a 404 for an unknown tag or an unknown page", async () => {
-    await expect(metadataFor(`${ORIGIN}/go/nope?to=%2Fsnowed-in`)).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
-    await expect(
-      generateMetadata({ params: Promise.resolve({ tag: "hn", to: ["sign-in"] }), searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  it("leaves an unknown tag to the tag page's 404, and is a 404 for an unknown tag or page asked for directly", async () => {
+    expect(rewritten(`${ORIGIN}/go/nope?to=%2Fsnowed-in`)).toBeNull();
+    await expect(targetMetadata("nope", ["snowed-in"])).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    await expect(targetMetadata("hn", ["sign-in"])).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   });
 
   it("keeps the address of a tag link as it was, so links already posted still work", () => {
-    for (const tag of GO_TAGS) expect(goPath(tag, "/snowed-in")).toBe(`/go/${tag}?to=%2Fsnowed-in`);
+    for (const tag of GO_TAGS) {
+      expect(goPath(tag, "/snowed-in")).toBe(`/go/${tag}?to=%2Fsnowed-in`);
+      expect(rewritten(`${ORIGIN}${goPath(tag, "/snowed-in")}`)).toBe(`/go/${tag}/snowed-in`);
+      expect(rewritten(`${ORIGIN}${goPath(tag, "/puzzles/troix/a-b")}`)).toBe(`/go/${tag}/puzzles/troix/a-b`);
+    }
   });
 });

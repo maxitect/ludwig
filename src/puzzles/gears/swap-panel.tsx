@@ -83,8 +83,7 @@ export function SwapPanel({
               onKeyDown={(event) => onKeyDown(event, index)}
               onClick={() => onPick(gear.id)}
             >
-              Gear {gear.label}
-              {partner ? `, swapped with ${labelOf(partner)}` : ""}
+              {`Gear ${gear.label}${partner ? `, swapped with ${labelOf(partner)}` : ""}`}
             </Button>
           );
         })}

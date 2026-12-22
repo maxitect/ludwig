@@ -1,4 +1,4 @@
-import type { Desk, Drawers } from "./model";
+import { type Desk, type Drawers, sizesOf } from "./model";
 
 /** Whether the easel's camera is at the plan chest (lowered to its drawers, looking into one, or down on its top). */
 export const atChest = (drawers: Pick<Drawers, "view" | "open">) => drawers.view === "drawers" || drawers.open !== null;
@@ -15,7 +15,8 @@ export type BoardAction =
   | { type: "take"; card: number; group?: number }
   | { type: "next" }
   | { type: "previous" }
-  | { type: "putBack" };
+  | { type: "putBack" }
+  | { type: "deal"; sizes: number[] };
 
 export const pagesOf = (size: number) => Math.max(1, Math.ceil(size / PER_BOARD));
 
@@ -30,20 +31,24 @@ export const initialBoard = (desk: Pick<Desk, "piles">): BoardState => ({
   group: 0,
   page: 0,
   held: null,
-  sizes: desk.piles.map((pile) => pile.sheets.length),
+  sizes: sizesOf(desk),
 });
 
 const pageOf = (card: number) => Math.floor(card / PER_BOARD);
 
 /**
  * Show a group's first board, turn its boards, take a card off (the board turns to the card's), browse the held
- * card's group a card at a time (stopping at the ends), and put the card back.
+ * card's group a card at a time (stopping at the ends), put the card back, and deal again when the desk's piles change.
  */
 export function boardReducer(state: BoardState, action: BoardAction): BoardState {
   const size = state.sizes[state.group] ?? 0;
   const hold = (card: number): BoardState =>
     card < 0 || card >= size || card === state.held ? state : { ...state, held: card, page: pageOf(card) };
   switch (action.type) {
+    case "deal": {
+      if (action.sizes.join() === state.sizes.join()) return state;
+      return { group: state.group < action.sizes.length ? state.group : 0, page: 0, held: null, sizes: action.sizes };
+    }
     case "show":
       if (action.group < 0 || action.group >= state.sizes.length) return state;
       if (action.group === state.group && state.held === null && state.page === 0) return state;

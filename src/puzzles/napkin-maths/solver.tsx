@@ -83,10 +83,10 @@ export function Solver({
         >
           {invalid && parsed.error
             ? parsed.error.issues[0].message
-            : <>
+            : <span>
                 A number, with a decimal point if it needs one.
                 <span className="print:hidden"> Press Enter to check.</span>
-              </>}
+              </span>}
         </p>
       </div>
       </PanelCell>

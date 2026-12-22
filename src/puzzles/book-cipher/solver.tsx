@@ -258,7 +258,7 @@ export function Solver({
                                 {word}
                               </mark>
                             ) : (
-                              word
+                              <span>{word}</span>
                             )}
                           </span>
                         </Fragment>

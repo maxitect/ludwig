@@ -707,7 +707,7 @@ export function Solver({
           <div className={cn("flex min-w-0 flex-col justify-between gap-1 touch-flat:flex-1", solved ? "flex-1" : "min-h-18 md:max-lg:desk:min-h-24 touch:h-14 touch:min-h-0 touch-flat:h-11 touch-flat:justify-center")}>
             <p role="status" aria-live="polite" aria-atomic="false" className={cn("touch:text-sm touch:leading-[1.125rem] touch-flat:text-xs touch-flat:leading-3.5 max-[340px]:touch:text-xs", !status.text && "sr-only")}>
               {status.lead && <span className="sr-only">{status.lead}</span>}
-              {status.text}
+              <span>{status.text}</span>
               {status.aside && <span className="sr-only"> {status.aside}</span>}
             </p>
             {!status.text && !solved && <p className="text-pretty touch:hidden">{leadIn}</p>}

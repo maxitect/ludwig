@@ -15,7 +15,7 @@ import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
-import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, TRAIL, trailLine, trailWords } from "./model";
+import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, sizesOf, TRAIL, trailLine, trailWords } from "./model";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
@@ -78,7 +78,11 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const { Scene, failed, sceneFailed, contextLost } = useLazyScene<CanvasProps>(hero, loadScene, reduceMotion || flat || !inShape, { ready, images: IMAGES, plainOnWeak: true });
   const [focused, setFocused] = useState(false);
   const [anchors, setAnchors] = useState("");
-  const [board, dispatch] = useReducer(boardReducer, desk, initialBoard);
+  const [dealt, dispatch] = useReducer(boardReducer, desk, initialBoard);
+  /** This hero outlives the desk it was dealt from (a puzzle started, a new day): deal again, and read only the new deal. */
+  const deal = { type: "deal", sizes: sizesOf(desk) } as const;
+  const board = boardReducer(dealt, deal);
+  if (board !== dealt) dispatch(deal);
   const [drawers, act] = useReducer(drawersReducer, initialDrawers);
   /** The find in the hand: a reducer, so putting it back can run in the effects that put the board card back. */
   const [found, setFound] = useReducer((_: string | null, key: string | null) => key, null);

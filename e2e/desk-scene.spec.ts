@@ -168,6 +168,36 @@ test.describe("the working desk", { tag: "@visual" }, () => {
     await page.waitForURL((url) => url.pathname === "/casebook");
   });
 
+  test("a pile in hand survives the desk changing under it on a client navigation (T307)", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const push = (href: string) =>
+      page.evaluate(
+        (to) => (window as unknown as { next: { router: { push(href: string): void } } }).next.router.push(to),
+        href,
+      );
+    await signUp(page, uniqueEmail("desk-redealt"));
+    await page.goto("/");
+    await ready(page);
+    await expect(page.getByRole("navigation", { name: "Continue", exact: true })).toHaveCount(0);
+    await page.locator('nav[aria-labelledby^="desk-pile-"]').first().getByRole("link").last().focus();
+    await expect(hero(page)).toHaveAttribute("data-held", /./);
+
+    const anagram = await anagramPuzzle();
+    await push(`/puzzles/anagram/${anagram.slug}`);
+    await expect(page.getByRole("heading", { name: anagram.title }).first()).toBeVisible();
+    const started = saved(page);
+    await typeAnagram(page, anagram.letters.slice(0, 2));
+    await started;
+    await push("/");
+
+    await expect(pileLinks(page, "Continue")).toHaveCount(1);
+    await ready(page);
+    await press(hero(page), "continue");
+    await expect(page.locator("[data-desk-status]")).toContainText(`Holding Continue: ${anagram.title}, sheet 1 of 1`);
+    expect(errors).toEqual([]);
+  });
+
   test("the scene chunk loads after hydration", async ({ page }) => {
     await signUp(page, uniqueEmail("desk-chunk"));
     const three = threeRequests(page);

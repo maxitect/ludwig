@@ -274,12 +274,12 @@ export function Solver({
           {cellNotice ? (
             cellNotice
           ) : activeEntry ? (
-            <>
+            <span>
               <span className="font-display font-bold">
                 {label(activeEntry)}
               </span>{" "}
               {activeEntry.clueText} {activeEntry.enumeration}
-            </>
+            </span>
           ) : null}
         </span>
       </button>
@@ -304,11 +304,11 @@ export function Solver({
         aria-atomic="true"
       >
         {activeEntry && (
-          <>
+          <span>
             <span className="font-display font-bold">{label(activeEntry)}</span>{" "}
             {activeEntry.clueText}{" "}
             <span className="whitespace-nowrap">{activeEntry.enumeration}</span>
-          </>
+          </span>
         )}
       </p>
       </PanelCell>

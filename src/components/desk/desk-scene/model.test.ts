@@ -180,6 +180,17 @@ describe("holdReducer", () => {
     expect(holdReducer(start, { type: "putDown" })).toBe(start);
     expect(holdReducer(start, { type: "pickUp", pile: 5 })).toBe(start);
   });
+
+  /** T307: the hero keeps its state while the server re-reads the desk, and a "Continue" pile of one takes the first place. */
+  it("never puts a sheet at the front that its pile lacks after the desk's piles change under it", () => {
+    const leafed = holdReducer(start, { type: "pickUp", pile: 0, sheet: 2 });
+    const dealt = holdReducer(leafed, { type: "deal", sizes: [1, 3, 2] });
+    expect(dealt).toEqual({ pile: null, fronts: [0, 0, 0], sizes: [1, 3, 2] });
+    const held = holdReducer(dealt, { type: "pickUp", pile: 0 });
+    expect(holdReducer(held, { type: "next" })).toBe(held);
+    expect(holdReducer(dealt, { type: "pickUp", pile: 2 }).pile).toBe(2);
+    expect(holdReducer(leafed, { type: "deal", sizes: [3, 2] })).toBe(leafed);
+  });
 });
 
 describe("the trail's file", () => {

@@ -26,3 +26,31 @@ export function trailStepStates(
     return before.released && solved.has(before.id) ? "open" : "locked";
   });
 }
+
+/**
+ * The landing's one action: the next open clue, or the part of the case file that has what is left. `first` marks a
+ * visitor who has yet to start clue 1; `started` is whether this browser holds progress on any step.
+ */
+export function trailAction(
+  slots: TrailSlot[],
+  solved: ReadonlySet<string>,
+  started = false,
+) {
+  const fresh = !started && solved.size === 0;
+  if (!slots[0]?.released) {
+    return { label: "See when it starts", href: "#notice-heading", first: false };
+  }
+  const states = trailStepStates(slots, solved);
+  if (states.at(-1) === "solved") {
+    return { label: "Read your closed case", href: "#case-file-end", first: false };
+  }
+  const next = slots[states.indexOf("open")];
+  if (!next?.released) {
+    return { label: "See your case file", href: "#steps-heading", first: false };
+  }
+  return {
+    label: fresh ? "Start with clue 1" : `Continue: clue ${next.position}`,
+    href: next.href,
+    first: fresh,
+  };
+}

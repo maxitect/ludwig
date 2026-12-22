@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PrefilledReminderEmail } from "@/components/trail/prefilled-reminder-email";
 import { ReminderForm } from "@/components/trail/reminder-form";
 import { trailSlots } from "@/components/trail/trail-slots";
+import { TrailStart } from "@/components/trail/trail-start";
 import { TrailSteps } from "@/components/trail/trail-steps";
 import { TrailTeaser } from "@/components/trail/trail-teaser";
 import { SNOWED_IN_DESCRIPTION, SNOWED_IN_TITLE } from "@/config/trail";
@@ -39,6 +40,7 @@ export default async function SnowedInPage() {
   const firstClueOpen = slots[0].released;
   return (
     <TrailTeaser
+      start={<TrailStart slots={slots} />}
       steps={<TrailSteps slots={slots} facts={facts} />}
       firstClueOpen={firstClueOpen}
       reminder={

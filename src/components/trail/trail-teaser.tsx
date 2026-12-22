@@ -219,11 +219,13 @@ function Notice({
 
 export function TrailTeaser({
   airDate = currentAirDate(),
+  start,
   steps,
   firstClueOpen = false,
   reminder,
 }: {
   airDate?: string;
+  start?: ReactNode;
   steps?: ReactNode;
   firstClueOpen?: boolean;
   reminder?: ReactNode;
@@ -231,6 +233,7 @@ export function TrailTeaser({
   return (
     <GridPaper className="flex-1">
       <main className="flex flex-col items-center gap-10 overflow-x-clip px-4 pt-6 pb-12">
+        {start}
         <CaseFileFolder
           inside={
             <Inside

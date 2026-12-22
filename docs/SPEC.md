@@ -271,7 +271,7 @@ Two puzzles are picked for every week, nodding to the paper's "two puzzles a wee
 5. **The print pack:** a link to `/print`, when the pack has puzzles.
 6. **Previous weeks:** each earlier week's pair.
 
-Every entry carries Solved, or "In progress" when a signed-in player has saved work on it, each behind its own `<Suspense>`. The sections are reads over `puzzles`, the daily tables and the trail config (`getWeekReleases`, `src/lib/data/this-week.ts`), cached with the `puzzles` tag until London midnight so a midnight release shows without a deploy.
+Every entry carries Solved, or "In progress" when a signed-in player has saved work on it, each behind its own `<Suspense>`. The sections are reads over `puzzles`, the daily tables and the trail config (`getWeekReleases`, `src/lib/data/this-week.ts`), cached with the `puzzles` tag until London midnight so a midnight release shows without a deploy. The sections render per request over those cached reads, as a prerendered page could still call yesterday's dailies today's after midnight.
 
 ### 4.5 Solve-page chrome (all types)
 

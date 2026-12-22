@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Credit } from "@/components/brand";
+import { connection } from "next/server";
+import { Suspense, type ReactNode } from "react";
+import { Credit, Walker } from "@/components/brand";
 import { buttonVariants } from "@/components/ui/button";
 import { fanSiteDescription } from "@/config/site";
 import { SNOWED_IN_TITLE } from "@/config/trail";
@@ -57,7 +58,26 @@ function Section({
   );
 }
 
-export default async function ThisWeekPage() {
+export default function ThisWeekPage() {
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
+      <header className="flex flex-col gap-3">
+        <Credit level={1} top="This" bottom="Week" />
+        <p>
+          What is out since Monday, with a pair of puzzles picked for every
+          week.
+        </p>
+      </header>
+      <Suspense fallback={<Walker data-footer-pending />}>
+        <Releases />
+      </Suspense>
+    </main>
+  );
+}
+
+/** Rendered per request: a prerendered page can outlive London midnight and call yesterday's dailies today's. */
+async function Releases() {
+  await connection();
   const [{ today, weekStart, days, added, trail }, pack] = await Promise.all([
     getWeekReleases(),
     getThisWeeksPrintPack(),
@@ -80,14 +100,7 @@ export default async function ThisWeekPage() {
   };
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-12 sm:px-8">
-      <header className="flex flex-col gap-3">
-        <Credit level={1} top="This" bottom="Week" />
-        <p>
-          What is out since Monday, {formatWeek(weekStart)}. A pair of puzzles
-          is picked for every week.
-        </p>
-      </header>
+    <>
       {pair.length > 0 && (
         <Section id="pair" title="This week's pair">
           <CardGrid puzzles={pair} marks={marks} />
@@ -171,6 +184,6 @@ export default async function ThisWeekPage() {
           </ul>
         </Section>
       )}
-    </main>
+    </>
   );
 }

@@ -62,7 +62,7 @@ CHIRPdb's workflow (`.github/workflows/ci.yml` there, `changes` job) already doe
 
 **Out**
 
-- Deleting or rewriting any test. The specs stay; what changes is where they run.
+- Deleting or rewriting any test. The specs stay; what changes is where they run. Relaxed by the orchestrator on 22 December for two specs only, `e2e/solved-footer.spec.ts` and `e2e/desk-holding.spec.ts`: both failed every-spec runs, so the gate could not pass until they waited on the right condition.
 - The `@visual` tier (T198) and its guards.
 - Vercel build minutes and preview deployments (`scripts/dev/vercel-ignore.mjs`).
 - A scheduled full run on `main`. The user chose no scheduled runs in T198; `workflow_dispatch` is the manual way to run the full tier on `main`.

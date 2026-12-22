@@ -47,7 +47,7 @@ export function TrailStartButton({
   return (
     <>
       {href === null ? (
-        <p className={cn(ACTION_PLACE, "m-0 flex h-12 items-center justify-center font-medium text-balance")}>
+        <p className={cn(ACTION_PLACE, "m-0 flex h-12 items-center justify-center font-medium text-balance lg:items-start lg:justify-start lg:pt-0.5")}>
           {label}
         </p>
       ) : (

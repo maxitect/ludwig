@@ -10,6 +10,10 @@ export type Rules = {
   play?: string;
   /** A short row of cells drawn beside its numbers, `#` shaded and `.` empty. */
   example?: { numbers: string; cells: string; caption: string };
+  /** The drawing of what counts as seen. */
+  sight?: "pillars" | "camera";
+  /** Said after a failed check in place of the usual words, short enough for the one line a phone gives it. */
+  wrong?: string;
 };
 
 type Builders = {
@@ -52,6 +56,12 @@ const RULES: Builders = {
   }),
   "cctv-maze": () => ({
     line: "Walk from the start to the exit without entering a camera's view. The cameras are hidden: revealing them counts as a hint.",
+    more: [
+      "A camera sees a cell when the middle of the cell is inside its cone, edges included, and no further from the middle of the camera's cell than its range. It sees its own cell.",
+      "Walls stop you, but not the camera: it sees straight through them.",
+    ],
+    sight: "camera",
+    wrong: "Not quite: a camera sees your path.",
   }),
   "chess-problem": ({ mateIn }) => ({
     line: `Move White's pieces to checkmate Black in ${mateIn} ${mateIn === 1 ? "move" : "moves"}. Black's replies are played for you.`,
@@ -187,7 +197,13 @@ const RULES: Builders = {
     play: "Tap two tokens, or drag one onto another, to unswap them. Undo takes the last one back.",
   }),
   sightlines: () => ({
-    line: "Pillars block the view. Mark every floor cell that no observer can see, the alcove included.",
+    line: "Mark every floor cell that no observer can see. The dashed ring is the alcove: it is one of those cells.",
+    more: [
+      "An observer sees a cell when a straight line between the two cell middles cuts through no pillar, however small the clip. A line through an exact corner gets past, unless the cells on both sides of that corner are pillars.",
+      "The cell's middle must also be inside their cone, edges included: their listed angle, half each side of the way they face. Dashed red lines mark the edges. Observers see their own cell and do not block each other.",
+    ],
+    sight: "pillars",
+    wrong: "Not quite. A clip blocks, a bare corner doesn't.",
   }),
   "scene-difference": () => ({
     line: "Two versions of one room, the same but for a few things. Tap what has changed.",

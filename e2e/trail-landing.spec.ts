@@ -47,11 +47,13 @@ test.describe("on a phone, with the cookie notice showing", () => {
         page.getByText("A seven-clue Christmas mystery to solve, one clue a day."),
         action(page, "Start with clue 1"),
       ]) {
-        const box = (await target.boundingBox())!;
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual(width);
-        expect(box.y).toBeGreaterThanOrEqual(0);
-        expect(box.y + box.height).toBeLessThanOrEqual(noticeTop);
+        // The placeholder action is swapped for the streamed one, and has no box at that instant.
+        let box = await target.boundingBox();
+        await expect.poll(async () => (box ??= await target.boundingBox())).not.toBeNull();
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+        expect(box!.y).toBeGreaterThanOrEqual(0);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(noticeTop);
       }
       await action(page, "Start with clue 1").tap();
       await page.waitForURL(`**${STEP_1}`);

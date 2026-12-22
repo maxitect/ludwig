@@ -15,6 +15,7 @@ import {
 } from "@/components/puzzle/solved-badge";
 import { cardCastClass } from "@/components/puzzle/puzzle-card";
 import { FEEDBACK_PATH } from "@/config/feedback";
+import { TERM_PAGES } from "@/config/search-terms";
 import { typeSnippet } from "@/config/site";
 import { cn } from "@/utils/cn";
 import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
@@ -52,7 +53,11 @@ export async function generateMetadata({
   const catalogue = await getTypeCatalogue((await params).type);
   if (!catalogue) return {};
   return {
-    ...typeSnippet(catalogue.type.name, catalogue.type.description),
+    ...typeSnippet(
+      catalogue.type.name,
+      catalogue.type.description,
+      catalogue.type.key in TERM_PAGES,
+    ),
     alternates: { canonical: `/puzzles/${catalogue.type.key}` },
   };
 }

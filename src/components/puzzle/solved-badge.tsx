@@ -22,6 +22,23 @@ export async function SolvedBadge({
   );
 }
 
+/** The mark for one puzzle: Solved, else In progress when work is saved on it, else nothing. */
+export async function ProgressBadge({
+  puzzleId,
+  solved,
+  started,
+}: {
+  puzzleId: string;
+  solved: SolvedIds;
+  started: SolvedIds;
+}) {
+  if ((await solved).has(puzzleId)) {
+    return <SolvedBadge puzzleId={puzzleId} solved={solved} />;
+  }
+  if (!(await started).has(puzzleId)) return null;
+  return <Badge variant="outline">In progress</Badge>;
+}
+
 /** Awaits the shared solved-ids promise; renders only when `puzzleIds` is non-empty and every one is solved. */
 export async function CompleteBadge({
   puzzleIds,

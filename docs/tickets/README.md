@@ -188,7 +188,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T286](./done/T286-pictogram-cipher-one-reading-only.md) | Pictogram cipher: one reading only. Chalk Marks also reads "buried" for "burned" (player report); give the n glyph, and make `puzzles:verify` check every word against the dictionary for another reading | — | | | done |
 | [T292](./done/T292-rules-a-first-timer-can-follow.md) | Rules a first-timer can follow: the nonogram says what its numbers mean, the gears say what the player is meant to do, and every type explains itself, well-known games included (player report) | — |  |  | done |
 | [T293](./done/T293-what-an-observer-can-see.md) | Sightlines and the CCTV maze say what "seen" means, and show it: one stated rule for when a pillar blocks a cell, and the lines drawn on the board | — |  |  | done |
-| [T311](./T311-ci-essentials-and-a-full-ci-label.md) | CI runs typecheck and lint by default, in about two minutes: every test suite runs only on a pull request labelled `full-ci`, a draft runs nothing, and the build cache stops filling the cache limit | — |  |  | todo |
+| [T311](./done/T311-ci-essentials-and-a-full-ci-label.md) | CI runs typecheck and lint by default, in about two minutes: every test suite runs only on a pull request labelled `full-ci`, a draft runs nothing, and the build cache stops filling the cache limit | — |  |  | done |
 
 ## M6: Radio Times set
 
@@ -236,7 +236,7 @@ After launch (PLAN §3 M7). Native apps are not ticketed; the open options are i
 |---|---|---|---|---|---|
 | [T118](./done/T118-service-worker-offline.md) | Service worker and offline fallback (Serwist) | T112, T070 | | | done |
 | [T139](./done/T139-daily-gear-tooth-variety.md) | Widen the tooth sizes used by daily gear diagrams | T119, T070 | | | done |
-| [T308](./T308-an-install-offer-people-can-find.md) | An install offer people can find: an Install button wherever the browser allows one, steps where it does not, and a place for it outside the phone menu | — |  |  | todo |
+| [T308](./T308-an-install-offer-people-can-find.md) | An install offer people can find: an Install button wherever the browser allows one, steps where it does not, and a place for it outside the phone menu | — |  |  | in-progress |
 | [T309](./T309-count-the-installed-app.md) | Count the installed app: offers, installs, launches, and what is played from the home screen rather than a browser tab, in `/admin` | T308 | ✔ | ✔ | todo |
 | [T310](./T310-play-without-a-connection.md) | Play without a connection: puzzles you have opened, and this week's set, kept on the device and solvable offline, checked when the connection returns | — |  |  | todo |
 
@@ -290,7 +290,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T244](./done/T244-case-file-fixes.md) | Case file fixes: the cord unties like a real bow, a held card's pin is not cut off, and a step's back link returns to the case file (art review) | — | | | done |
 | [T303](./done/T303-rename-the-engraved-room-12.md) | The engraved "Room 12" gets its own name, so only the 3D room is Room 12 (slug renamed in place) | — | ✔ |  | done |
 | [T304](./done/T304-trail-landing-starts-the-case.md) | The trail's landing starts the case: on a phone the first screen says what this is and offers the first clue, and the cookie notice covers neither (**urgent: merge by 24 December**) | — |  |  | done |
-| [T312](./T312-trail-button-plays-the-next-clue.md) | The trail's button plays the next clue: "Play the third clue" goes straight to the puzzle, and nothing on `/snowed-in` repeats "Go to the steps" | — |  |  | todo |
+| [T312](./T312-trail-button-plays-the-next-clue.md) | The trail's button plays the next clue: "Play the third clue" goes straight to the puzzle, and nothing on `/snowed-in` repeats "Go to the steps" | — |  |  | in-progress |
 
 ## M10: Quick play
 
@@ -321,7 +321,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T216](./done/T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | done |
 | [T221](./done/T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | done |
 | [T224](./done/T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | done |
-| [T300](./T300-daily-ciphers.md) | A daily cipher: a short coded line every day for a year, on a weekly rotation of Caesar, keyword and pictogram | — |  |  | todo |
+| [T300](./T300-daily-ciphers.md) | A daily cipher: a short coded line every day for a year, on a weekly rotation of Caesar, keyword and pictogram | — |  |  | in-progress |
 
 ## M12: Desk restyle
 

@@ -59,6 +59,7 @@ That is the rule to teach. It stays as it is: every published puzzle is proven u
   - _Verify (browser):_ Screenshots of the diagram, or of the lines drawn for a clear cell, a clipped cell and a corner-graze cell on a published puzzle. With the keyboard alone the same information is reachable.
 - [ ] **AC3**: A failed check draws the proof for a named wrong cell.
   - _Verify (browser):_ Mark a seen cell as hidden, press Check, and expect the clear line to it; leave a hidden cell unmarked on a full attempt and expect the blocking pillar shown. Screenshots.
+  - **Dropped for this PR** (orchestrator's call, 2026-12-22). Drawing the proof names a wrong cell, and repeated checks would then recover the whole answer. That contradicts the standing decision that check results must not be a solution oracle (T059, SPEC §4.1). A failed check restates the rule instead and names no cell. The user may reopen it.
 - [ ] **AC4**: The report says whether live lines make sightlines trivial, and lists any published puzzle whose answer depends on a corner graze.
   - _Verify (cli):_ A script over `content/sightlines` and `content/cctv-maze` counts cells whose visibility flips if a corner touch were to block; the report lists the puzzles.
 - [ ] **AC5**: Gates and the PLAN §5.3 definition of done pass.

@@ -1,9 +1,9 @@
 import type { Scene } from "./schema";
 
 /**
- * One entry per scene key. The prepared images are `original.webp`, `altered.webp` and the preview's `thumb.png`
- * in `public/spot-difference/<key>/` (`scripts/dev/prepare-scene.ts`); `width` and `height` are the size in pixels
- * of the first two.
+ * One entry per scene key. The prepared images are `original.webp`, `altered.webp`, and the preview's `thumb.webp` (lists)
+ * and `sheet.png` (the Desk and share cards) in `public/spot-difference/<key>/` (`scripts/dev/prepare-scene.ts`); `width`
+ * and `height` are the size in pixels of the first two.
  */
 export const scenes: Readonly<Record<string, Scene>> = {
   "fixture-clandon": {
@@ -89,5 +89,5 @@ export const getScene = (key: string) =>
 
 export const sceneImage = (
   key: string,
-  version: "original" | "altered" | "thumb",
-) => `/spot-difference/${key}/${version}.${version === "thumb" ? "png" : "webp"}`;
+  version: "original" | "altered" | "thumb" | "sheet",
+) => `/spot-difference/${key}/${version}.${version === "sheet" ? "png" : "webp"}`;

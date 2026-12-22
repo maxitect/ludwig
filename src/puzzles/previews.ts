@@ -37,8 +37,10 @@ import { Preview as wordLadderPreview } from "./word-ladder/preview";
 import { Preview as wordSearchPreview } from "./word-search/preview";
 import { Preview as wordWheelPreview } from "./word-wheel/preview";
 
+/** `large` asks a preview that is a picture for the size a held sheet and a share card need; one that is drawn ignores it. */
 type PreviewComponent<K extends PuzzleTypeKey> = (props: {
   payload: PayloadOf<K>;
+  large?: boolean;
 }) => ReactNode;
 
 /** Server previews by type key. Typed so a registered type without a preview fails typecheck. */

@@ -7,16 +7,21 @@ import { cn } from "@/utils/cn";
 
 const frameClass = "paper-sheet aspect-4/3 w-24 shrink-0 p-1 sm:w-32";
 
-type PreviewRenderer = (props: { payload: never }) => ReactNode;
+type PreviewRenderer = (props: { payload: never; large?: boolean }) => ReactNode;
 
-/** The shelf thumbnail of a published puzzle: its starting state, from the payload alone. */
+/**
+ * The shelf thumbnail of a published puzzle: its starting state, from the payload alone. `large` is for the Desk, whose 3D
+ * sheets are drawn from it.
+ */
 export function PuzzleThumbnail({
   typeKey,
   puzzleId,
+  large,
   className,
 }: {
   typeKey: string;
   puzzleId: string;
+  large?: boolean;
   className?: string;
 }) {
   return (
@@ -26,7 +31,7 @@ export function PuzzleThumbnail({
       className={cn(frameClass, className)}
     >
       <Suspense fallback={null}>
-        <Thumbnail typeKey={typeKey} puzzleId={puzzleId} />
+        <Thumbnail typeKey={typeKey} puzzleId={puzzleId} large={large} />
       </Suspense>
     </div>
   );
@@ -35,14 +40,16 @@ export function PuzzleThumbnail({
 async function Thumbnail({
   typeKey,
   puzzleId,
+  large,
 }: {
   typeKey: string;
   puzzleId: string;
+  large?: boolean;
 }) {
   if (!Object.hasOwn(previews, typeKey)) return null;
   const payload = await getPuzzlePayload(typeKey, puzzleId);
   const Preview = (previews as Record<string, PreviewRenderer>)[typeKey];
-  return <Preview payload={payload as never} />;
+  return <Preview payload={payload as never} large={large} />;
 }
 
 /** A type card preview: the representative puzzle, or a dashed, faded sample motif when nothing is published. */

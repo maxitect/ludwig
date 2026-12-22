@@ -18,7 +18,7 @@ export function SceneArt({
   children,
   ...props
 }: Pick<Payload, "sceneKey" | "width" | "height"> & {
-  version: Exclude<Parameters<typeof sceneImage>[1], "thumb">;
+  version: Extract<Parameters<typeof sceneImage>[1], "original" | "altered">;
 } & ComponentProps<"div">) {
   const url = `url(${sceneImage(sceneKey, version)})`;
   return (

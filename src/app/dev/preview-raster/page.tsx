@@ -31,7 +31,7 @@ export default async function PreviewRasterPage() {
     <main className="flex flex-col gap-4 p-4">
       <div hidden data-raster-source>
         {rows.map((row) => (
-          <Thumbnail key={row.key} typeKey={row.key} puzzleId={row.puzzleId} id={row.id} />
+          <Thumbnail key={row.key} typeKey={row.key} puzzleId={row.puzzleId} id={row.id} large />
         ))}
       </div>
       <RasterProbe
@@ -49,16 +49,16 @@ export default async function PreviewRasterPage() {
   );
 }
 
-type PreviewRenderer = (props: { payload: unknown }) => ReactNode;
+type PreviewRenderer = (props: { payload: unknown; large?: boolean }) => ReactNode;
 
-function Thumbnail({ typeKey, puzzleId, id }: { typeKey: PuzzleTypeKey; puzzleId: string | null; id: string }) {
+function Thumbnail({ typeKey, puzzleId, id, large }: { typeKey: PuzzleTypeKey; puzzleId: string | null; id: string; large?: boolean }) {
   const frame = "aspect-auto size-full border-0! p-0 shadow-none! sm:w-full";
-  if (puzzleId) return <PuzzleThumbnail typeKey={typeKey} puzzleId={puzzleId} className={frame} />;
+  if (puzzleId) return <PuzzleThumbnail typeKey={typeKey} puzzleId={puzzleId} large={large} className={frame} />;
   const payload = getPuzzleModule(typeKey).schema.payloadSchema.parse(samplePayloads[typeKey]);
   const Preview = previews[typeKey] as PreviewRenderer;
   return (
     <div data-preview={id} className={`paper-sheet ${frame}`}>
-      <Preview payload={payload} />
+      <Preview payload={payload} large={large} />
     </div>
   );
 }

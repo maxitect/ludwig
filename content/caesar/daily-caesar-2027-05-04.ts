@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "it takes two people to keep that gate shut and one of them lied.",
+  plaintext: "that gate takes two people to shut it, so one of them is lying.",
   shift: 10,
 } satisfies Content;

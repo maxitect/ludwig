@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "good news for the suspect is seldom an accident on a weekday.",
+  plaintext: "when luck keeps favouring one suspect, ask who is arranging it.",
   shift: 11,
 } satisfies Content;

@@ -9,6 +9,6 @@ export const meta = {
 } satisfies ContentMeta;
 
 export const content = {
-  plaintext: "the thief knew about the loose tile, and few people ever did.",
+  plaintext: "the thief knew about the loose tile, which hardly anybody did.",
   shift: 17,
 } satisfies Content;

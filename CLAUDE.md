@@ -63,7 +63,14 @@ IDs, the full rules and which method to verify with are in `docs/tickets/INSTRUC
 
 ## CI
 
-`.github/workflows/ci.yml` runs `changes`, then `validate` (typecheck, lint), then `unit` and `db` (migrate, Vitest `db` project, `puzzles:verify`) in parallel, then two `e2e` shards (plus a `trail` runner with the trail released, for trail changes and pushes to `main`), each against its own seeded Postgres and `next start`. Specs tagged `@visual` (landing animation, size sweeps) never run in CI: run them locally with `pnpm test:e2e:visual`; `pnpm ticket:gates` runs them when a branch touches what they guard. `scripts/ci-changes.mts` gates each job on the paths a change touches. On pull requests Vitest runs with `--changed` (import graph) and Playwright runs only the specs for the puzzle types touched, plus specs tied to no type. Shared code, CI or dependency changes run everything, and a push to `main` runs everything. `all-checks` is the single result to read.
+`.github/workflows/ci.yml` has two tiers (T311). `all-checks` is the single result to read.
+
+- **Essentials:** typecheck and lint, on every pull request that is not a draft and on every push to `main`. Nothing else.
+- **Full:** `unit` and `db` (migrate, Vitest `db` project, `puzzles:verify`) in parallel, then two `e2e` shards (plus a `trail` runner with the trail released, for trail changes), each against its own seeded Postgres and `next start`. It runs only on a pull request labelled `full-ci` and on a manual run (`gh workflow run ci.yml --ref <branch>`). The label is off by default and no script needs it. Use it for a pull request made outside the ticket scripts, which has no local gate stamp.
+- **Drafts run nothing.** A ticket's pull request is opened as a draft and marked ready after its last code push, which starts the one run.
+- **The tests run locally.** `pnpm ticket:gates` runs the changed Vitest tests, `puzzles:verify` and the e2e specs the branch selects, every spec when it changes shared code, CI or dependencies. `ticket:merge` refuses a branch without that stamp.
+
+`scripts/ci-changes.mts` picks what runs from the paths a change touches, for CI and the gate alike. Vitest runs with `--changed` (import graph) and Playwright runs the specs for the puzzle types touched, plus specs tied to no type. A change to shared code, CI or dependencies selects every spec, except in the areas the script lists (admin, the desk and casebook). Specs tagged `@visual` (landing animation, size sweeps) never run in CI: run them with `pnpm test:e2e:visual`; `pnpm ticket:gates` runs them when a branch touches what they guard.
 
 - A Vitest file that touches the database belongs in the `db` project (see `dbTests` in `vitest.config.ts`). The `unit` project runs files in parallel and must not need Postgres.
 - A new E2E spec for a puzzle type should start with the type key (`<type>-*.spec.ts`) or name the type in its source, so selection can find it.

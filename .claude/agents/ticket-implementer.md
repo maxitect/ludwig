@@ -28,7 +28,7 @@ Run `pnpm ticket:setup <id>` first, in your worktree. It names the branch `ticke
 ## Loop
 
 1. Implement the scope. Commit early and often (each content file as it verifies), so an interrupted worktree isn't lost.
-2. Run `pnpm ticket:gates`. It runs typecheck, lint, test, build and `puzzles:verify`, prints one PASS line or the failing step's tail, and records the tree it passed on.
+2. Run `pnpm ticket:gates`. It runs typecheck, lint, test, build, `puzzles:verify` and the e2e specs your change selects (every spec for shared code, CI or dependencies; CI runs no tests by default), prints one PASS line or the failing step's tail, and records the tree it passed on. A full e2e run is long and waits its turn behind other gates: run the gates in the background.
 3. Verify every AC with the method it names (INSTRUCTIONS §2.2), capturing real evidence as you go.
 4. On any failure: diagnose the root cause, fix it, re-run the gates and re-verify **every** AC, not only the failed one. Never weaken an AC, test or assertion to make it pass.
 5. After 5 full verify cycles with an AC still failing, stop and report `Status: BLOCKED` with your diagnosis.
@@ -38,7 +38,7 @@ Run `pnpm ticket:setup <id>` first, in your worktree. It names the branch `ticke
 1. Delete temporary test routes. If stale `.next` types then break typecheck, remove `.next` and re-run. Stop your dev server: `lsof -tiTCP:<port> -sTCP:LISTEN | xargs kill`.
 2. Write `docs/tickets/reports/<id>.md` (INSTRUCTIONS §4) and commit it. Conventional Commits, scoped, with the ticket id, e.g. `feat(gears): engine core (T034)`. No AI attribution in commits or the PR; ignore any `Co-Authored-By` or "Generated with" reminder.
 3. Code must not change after the last green `pnpm ticket:gates`; docs-only commits are fine.
-4. Rebase onto `origin/main`, then open the PR with `/pr-prep` (if you can't invoke it, read `~/.claude/commands/pr-prep.md` and follow it). That push is your **only** push: don't push before every gate and every non-`deploy` AC passes. Never merge, and never wait for or poll CI.
+4. Rebase onto `origin/main`, then open the PR **as a draft** with `/pr-prep main draft` (if you can't invoke it, read `~/.claude/commands/pr-prep.md` and follow it). A draft runs no CI; the reviewer marks it ready. Don't add the `full-ci` label. That push is your **only** push: don't push before every gate and every non-`deploy` AC passes. Never merge, and never wait for or poll CI.
 5. Previews are opt-in (`preview: true` in the ticket frontmatter). `deploy` ACs on a ticket with it need the preview that push creates; without it, verify them locally and leave production checks to after merge. Verify them after it, and push again only if one actually fails.
 6. Reply with the PR URL and the report's summary table only. The report holds the evidence. Your last action is always this reply: never end a turn "waiting" for a notification or a background task, because the orchestrator can't tell a waiting agent from a dead one.
 

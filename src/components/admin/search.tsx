@@ -32,6 +32,7 @@ import {
   getAdminSearchSeries,
   getAdminSitemapStatus,
 } from "@/lib/data/admin-search";
+import { completeBuckets, partialNote } from "@/utils/admin-buckets";
 
 export type SearchView = { range: AdminRange; queries: SearchOrder; pages: SearchOrder };
 
@@ -125,7 +126,7 @@ function Total({ label, value, note }: { label: string; value: string; note?: st
 
 type Series = Awaited<ReturnType<typeof getAdminSearchSeries>>;
 
-function Performance({ bucket, points, totals }: Series) {
+function Performance({ bucket, end, points, totals }: Series) {
   if (totals.days === 0) {
     return (
       <Notice title="No search figures stored">
@@ -134,6 +135,8 @@ function Performance({ bucket, points, totals }: Series) {
       </Notice>
     );
   }
+  const drawn = completeBuckets(points, end, bucket);
+  const partial = partialNote(points, end, bucket);
   const chart = (
     id: string,
     question: string,
@@ -147,9 +150,10 @@ function Performance({ bucket, points, totals }: Series) {
       ariaLabel={`${name} per ${bucket}.`}
       bucket={bucket}
       series={[{ name, tone: "foreground" }]}
-      points={points.map((point) => ({ day: point.day, values: [value(point)] }))}
+      points={drawn.map((point) => ({ day: point.day, values: [value(point)] }))}
       caption={`${name} per ${bucket}, Pacific Time`}
-      {...extra}
+      suffix={extra.suffix}
+      note={`${extra.note ?? ""}${partial}`.trim() || undefined}
     />
   );
   return (

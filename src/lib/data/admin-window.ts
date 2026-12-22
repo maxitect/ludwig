@@ -7,6 +7,7 @@ import {
   type AdminRange,
 } from "@/config/admin";
 import { db } from "@/db";
+import type { searchDailyTotals, webDailyTotals } from "@/db/schema";
 import { bucketStarts } from "@/utils/admin-buckets";
 import { addDays, londonDate } from "@/utils/london-time";
 
@@ -33,6 +34,30 @@ export async function resolveWindow(
   if (days !== null) return { start: addDays(today, 1 - days), today, bucket };
   return { start: (await firstDataDay(client)) ?? today, today, bucket };
 }
+
+type DailyTotals = typeof webDailyTotals | typeof searchDailyTotals;
+
+/**
+ * The range's window for figures imported once a day: it ends at the last day `table` stores, not at today, and covers
+ * as many days as the range says. With nothing stored it ends today.
+ */
+export async function resolveStoredWindow(
+  range: AdminRange,
+  now: Date,
+  table: DailyTotals,
+  client: Client,
+) {
+  const last = await lastStoredDay(londonDate(now), table, client);
+  return resolveWindow(range, last ? new Date(`${last}T12:00:00Z`) : now, client);
+}
+
+/** Once per request, so every read on the page covers the same days. */
+const lastStoredDay = cache(async (today: string, table: DailyTotals, client: Client) => {
+  const { rows } = await client.execute<{ last: string | null }>(
+    sql`select max(day)::text as "last" from ${table} where day <= ${today}::date`,
+  );
+  return rows[0]?.last ?? null;
+});
 
 /** Once per request, however many reads on the page ask for `all`. */
 const firstDataDay = cache(async (client: Client) => {

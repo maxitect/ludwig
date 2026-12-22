@@ -353,7 +353,7 @@ function SolveBoard({
     typeName,
     typeNames,
   );
-  const another = anotherPuzzleLink(typeKey, arrivedThrough);
+  const another = anotherPuzzleLink(typeKey, arrivedThrough, share.dailyDate !== null);
   const installOffer = useInstallOffer();
   const [installLine, setInstallLine] = useState(false);
   const lineOffer = installLine ? installOffer : null;
@@ -880,6 +880,7 @@ function SolveBoard({
                 puzzleId={puzzleId}
                 title={title}
                 typeName={typeName}
+                typeKey={typeKey}
                 dailyDate={share.dailyDate}
                 durationMs={solvedMs}
                 signedIn={signedIn}

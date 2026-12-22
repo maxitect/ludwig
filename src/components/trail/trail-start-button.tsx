@@ -10,6 +10,9 @@ import { type TrailSlot, trailAction } from "./trail-step-states";
 
 const NOTHING_LOCAL = { solved: new Set<string>(), started: false };
 
+/** A fixed width from 1024px, so the line beside it stays put whatever the action reads. */
+const ACTION_PLACE = "w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-80";
+
 /** Progress comes from the account (`serverSolved`) when signed in and from `localStorage` when `serverSolved` is null. */
 export function TrailStartButton({
   slots,
@@ -43,17 +46,23 @@ export function TrailStartButton({
   );
   return (
     <>
-      <Button asChild size="lg" className="w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-auto lg:min-w-64">
-        {href.startsWith("#") ? (
-          <a href={href} onClick={markCaseOpen}>
-            {label}
-          </a>
-        ) : (
-          <Link href={href} prefetch={false}>
-            {label}
-          </Link>
-        )}
-      </Button>
+      {href === null ? (
+        <p className={cn(ACTION_PLACE, "m-0 flex h-12 items-center justify-center font-medium text-balance lg:items-start lg:justify-start lg:pt-0.5")}>
+          {label}
+        </p>
+      ) : (
+        <Button asChild size="lg" className={ACTION_PLACE}>
+          {href.startsWith("#") ? (
+            <a href={href} onClick={markCaseOpen}>
+              {label}
+            </a>
+          ) : (
+            <Link href={href} prefetch={false}>
+              {label}
+            </Link>
+          )}
+        </Button>
+      )}
       {/* Kept in place when it does not apply, so nothing below moves once progress is read. */}
       <p className={cn("m-0 text-sm", !first && "invisible")}>
         The first clue takes a few minutes. No account needed.

@@ -14,6 +14,7 @@ type ShareResultProps = {
   puzzleId: string;
   title: string;
   typeName: string;
+  typeKey: string;
   dailyDate: string | null;
   durationMs: number;
   signedIn: boolean;
@@ -38,6 +39,7 @@ export function ShareResult({
   puzzleId,
   title,
   typeName,
+  typeKey,
   dailyDate,
   durationMs,
   signedIn,
@@ -74,6 +76,7 @@ export function ShareResult({
     {
       title,
       typeName,
+      typeKey,
       dailyDate,
       durationMs,
       hints: facts ? facts.hints : signedIn ? null : 0,

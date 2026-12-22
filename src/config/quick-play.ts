@@ -1,3 +1,5 @@
+import { cipherDailyTypes } from "./daily-types";
+
 export const QUICK_PLAY_KINDS = [
   {
     key: "crossword",
@@ -29,6 +31,14 @@ export const QUICK_PLAY_KINDS = [
     another: "Another gear puzzle",
     typeKeys: ["gears", "gear-train"],
   },
+  {
+    key: "cipher",
+    label: "Daily cipher",
+    another: "Another cipher puzzle",
+    typeKeys: cipherDailyTypes,
+    /** Today's daily comes before a type is chosen, so the kind opens on it whichever of its types it is. */
+    dailyFirst: true,
+  },
 ] as const;
 
 /** How long a pick may take before the page stops waiting and offers a retry. */
@@ -47,6 +57,7 @@ export type QuickPlayKind = {
   key: string;
   label: string;
   typeKeys: readonly string[] | null;
+  dailyFirst?: boolean;
 };
 
 export const ANY_KIND: QuickPlayKind = {
@@ -72,18 +83,26 @@ export function resolveKind(
   };
 }
 
-/** The solved footer's "Another ..." link: the kind the player arrived through when this type belongs to it, else the type itself. */
+/**
+ * The solved footer's "Another ..." link: the kind the player arrived through when this type belongs to it, else the
+ * cipher kind for a daily cipher, which is one kind over three types, else the type itself.
+ */
 export function anotherPuzzleLink(
   typeKey: string,
   arrivedThrough: string | null,
+  daily = false,
 ): { href: string; label: string } {
   if (arrivedThrough === ANY_KIND.key) {
     return { href: "/play", label: "Another puzzle" };
   }
   const kind = QUICK_PLAY_KINDS.find(({ key }) => key === arrivedThrough);
-  if (kind && kind.typeKeys.some((key) => key === typeKey)) {
-    return { href: `/play/${kind.key}`, label: kind.another };
-  }
+  const own =
+    kind && kind.typeKeys.some((key) => key === typeKey)
+      ? kind
+      : daily
+        ? QUICK_PLAY_KINDS.find((named) => "dailyFirst" in named && named.typeKeys.some((key) => key === typeKey))
+        : undefined;
+  if (own) return { href: `/play/${own.key}`, label: own.another };
   return {
     href: `/play/${typeKey}`,
     label: `Another ${typeKey.replaceAll("-", " ")} puzzle`,

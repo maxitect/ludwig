@@ -12,6 +12,7 @@ const props = {
   puzzleId: "00000000-0000-0000-0000-000000000001",
   title: "Crossing Point",
   typeName: "Anagram",
+  typeKey: "anagram",
   dailyDate: null,
   durationMs: 61_000,
   to: "/puzzles/anagram/crossing-point",

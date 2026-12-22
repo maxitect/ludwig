@@ -22,21 +22,6 @@ const INLINED = [
   "display",
 ] as const;
 
-/** The box and paint of HTML in a `<foreignObject>` (a masked scene engraving), which its classes gave it. */
-const HTML_INLINED = [
-  "display",
-  "position",
-  "top",
-  "left",
-  "width",
-  "height",
-  "color",
-  "background-color",
-  "mask-image",
-  "mask-size",
-  "mask-repeat",
-] as const;
-
 /** Copies the computed paint of every node onto the clone, since an SVG drawn as an image sees no stylesheet. */
 function inlineStyles(source: Element, target: Element, weight: number) {
   const computed = getComputedStyle(source);
@@ -46,10 +31,7 @@ function inlineStyles(source: Element, target: Element, weight: number) {
     const width = parseFloat(raw);
     return Number.isNaN(width) ? raw : `${width * weight}px`;
   };
-  target.setAttribute(
-    "style",
-    (source instanceof HTMLElement ? HTML_INLINED : INLINED).map((name) => `${name}:${value(name)}`).join(";"),
-  );
+  target.setAttribute("style", INLINED.map((name) => `${name}:${value(name)}`).join(";"));
   target.removeAttribute("class");
   Array.from(source.children).forEach((child, index) => {
     const twin = target.children[index];
@@ -68,11 +50,14 @@ function toDataUri(blob: Blob) {
   });
 }
 
-/** A file (a font, an image) as a data URI, fetched once. A failed fetch throws and is not kept, so the next draw retries. */
+/**
+ * A file (a font, an image) as a data URI, fetched once, from the browser's cache where the page has already loaded it, so
+ * no sheet waits on a round trip. A failed fetch throws and is not kept, so the next draw retries.
+ */
 function fileDataUri(url: string) {
   const cached = fileCache.get(url);
   if (cached) return cached;
-  const job = fetch(url)
+  const job = fetch(url, { cache: "force-cache" })
     .then((response) => {
       if (!response.ok) throw new Error(`${url}: ${response.status}`);
       return response.blob();
@@ -85,24 +70,14 @@ function fileDataUri(url: string) {
 
 const URL_IN_CSS = /url\(["']?([^"')]+)["']?\)/;
 
-/**
- * Inlines every file the clone points at (an `<image>`'s href, a mask's CSS `url()`) as a data URI,
- * since an SVG drawn as an image loads nothing outside itself and draws those as blank.
- */
-async function inlineFiles(clone: SVGSVGElement) {
-  const external = (url: string) => !url.startsWith("data:") && !url.startsWith("#");
-  const jobs = Array.from(clone.querySelectorAll("image"), async (image) => {
-    const href = image.getAttribute("href") ?? image.getAttribute("xlink:href");
-    if (!href || !external(href)) return;
-    image.setAttribute("href", await fileDataUri(new URL(href, location.href).href));
-    image.removeAttribute("xlink:href");
-  });
-  const styled = Array.from(clone.querySelectorAll<HTMLElement | SVGElement>("[style]"), async (node) => {
-    const match = URL_IN_CSS.exec(node.style.getPropertyValue("mask-image"));
-    if (!match || !external(match[1])) return;
-    node.style.setProperty("mask-image", `url("${await fileDataUri(new URL(match[1], location.href).href)}")`);
-  });
-  await Promise.all([...jobs, ...styled]);
+/** Inlines the file of every `<image>` as a data URI, since an SVG drawn as an image loads nothing outside itself. */
+async function inlineImages(clone: SVGSVGElement) {
+  await Promise.all(
+    Array.from(clone.querySelectorAll("image"), async (image) => {
+      const href = image.getAttribute("href");
+      if (href && !href.startsWith("data:")) image.setAttribute("href", await fileDataUri(new URL(href, location.href).href));
+    }),
+  );
 }
 
 const NAMED_WEIGHTS: Record<string, number> = { normal: 400, bold: 700 };
@@ -146,7 +121,8 @@ export type RasterTiming = { inline: number; decode: number; draw: number };
 
 /**
  * Rasterises a mounted preview `<svg>` to a canvas of `width x height` with the paper fill behind it. `weight`
- * multiplies every stroke, so a preview drawn small keeps lines that read.
+ * multiplies every stroke, so a preview drawn small keeps lines that read. Plain SVG only: the Desk's previews are never
+ * displayed, so HTML in a `<foreignObject>` has no layout to copy and would draw blank (T298).
  */
 export async function rasterise(
   svg: SVGSVGElement,
@@ -158,7 +134,7 @@ export async function rasterise(
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
-  await inlineFiles(clone);
+  await inlineImages(clone);
   if (embedFonts) {
     const families = new Map<string, FamilyUse>();
     for (const node of Array.from(clone.querySelectorAll<SVGElement>("text, tspan"))) {

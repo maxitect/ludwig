@@ -37,6 +37,7 @@ export function PuzzleCard({
   note,
   solved,
   reason,
+  large,
   className,
 }: {
   href: string;
@@ -48,6 +49,7 @@ export function PuzzleCard({
   note?: string;
   solved?: ReactNode;
   reason?: string;
+  large?: boolean;
   className?: string;
 }) {
   return (
@@ -58,6 +60,7 @@ export function PuzzleCard({
         <PuzzleThumbnail
           typeKey={typeKey}
           puzzleId={puzzleId}
+          large={large}
           className="w-full sm:w-full"
         />
       </CardContent>

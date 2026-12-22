@@ -60,7 +60,7 @@ export function verifyChanges(
   }
 }
 
-/** The scene is registered, the regions are separate and inside it, the images differ exactly there, and the shelf has its thumbnail. */
+/** The scene is registered, the regions are separate and inside it, the images differ exactly there, and the preview has its pictures. */
 export async function verifyScene(
   { sceneKey, differences }: Content,
   assetRoot: string,
@@ -87,9 +87,11 @@ export async function verifyScene(
     );
   }
   verifyChanges(original, altered, differences);
-  await access(path.join(assetRoot, sceneKey, "thumb.webp")).catch(() => {
-    throw new Error(`scene "${sceneKey}" has no thumb.webp`);
-  });
+  for (const file of ["thumb.webp", "sheet.png"]) {
+    await access(path.join(assetRoot, sceneKey, file)).catch(() => {
+      throw new Error(`scene "${sceneKey}" has no ${file}`);
+    });
+  }
 }
 
 export const verifySpotDifference = (content: Content) =>

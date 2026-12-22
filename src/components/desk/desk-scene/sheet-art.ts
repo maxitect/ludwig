@@ -13,6 +13,12 @@ export const TITLE = { desk: 23, held: 18 } as const;
 const BORDER = 1.25;
 const DIFFICULTY_CELLS = 5;
 
+/** Where a sheet's preview is drawn, in CSS pixels at 1x, under a title of `titleSize`. */
+export function artBox(titleSize: number) {
+  const top = CSS.pad + titleSize + CSS.art.gap;
+  return { x: CSS.pad, y: top, width: CSS.width - 2 * CSS.pad, height: CSS.art.bottom - top };
+}
+
 export type Faces = { display: string; sans: string };
 
 /** The page's display and body faces, as the browser resolved their `next/font` families. */
@@ -107,11 +113,9 @@ export async function drawSheet(sheet: Sheet, palette: Palette, faces: Faces, { 
 
   const svg = await previewOf(sheet.id);
   if (svg) {
-    const width = s(CSS.width - 2 * CSS.pad);
-    const top = CSS.pad + titleSize + CSS.art.gap;
-    const height = s(CSS.art.bottom - top);
-    const { canvas: art } = await rasterise(svg, { width, height, embedFonts: true, paper, weight });
-    c.drawImage(art, s(CSS.pad), s(top));
+    const box = artBox(titleSize);
+    const { canvas: art } = await rasterise(svg, { width: s(box.width), height: s(box.height), embedFonts: true, paper, weight });
+    c.drawImage(art, s(box.x), s(box.y));
   }
 
   c.fillStyle = ink;

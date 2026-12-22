@@ -50,11 +50,14 @@ function toDataUri(blob: Blob) {
   });
 }
 
-/** A file (a font, an image) as a data URI, fetched once. A failed fetch throws and is not kept, so the next draw retries. */
+/**
+ * A file (a font, an image) as a data URI, fetched once, from the browser's cache where the page has already loaded it, so
+ * no sheet waits on a round trip. A failed fetch throws and is not kept, so the next draw retries.
+ */
 function fileDataUri(url: string) {
   const cached = fileCache.get(url);
   if (cached) return cached;
-  const job = fetch(url)
+  const job = fetch(url, { cache: "force-cache" })
     .then((response) => {
       if (!response.ok) throw new Error(`${url}: ${response.status}`);
       return response.blob();

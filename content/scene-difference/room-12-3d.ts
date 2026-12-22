@@ -4,7 +4,7 @@ import type { Content } from "../../src/puzzles/scene-difference/schema";
 
 export const meta = {
   slug: "room-12-3d",
-  title: "Room 12 in 3D",
+  title: "Room 12",
   difficulty: 2,
   publishedAt: stepPublishedAt(3),
   volume: "the-snowed-in-case",

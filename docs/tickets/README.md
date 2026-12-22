@@ -186,7 +186,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T258](./done/T258-click-listener-and-sign-in-flake.md) | The bullet-hole click listener forces a layout on every click, and the phone sign-in spec times out under load (**low priority**) | — | | | done |
 | [T280](./done/T280-tests-that-fail-without-a-bug.md) | Tests that keep failing: audit the specs that failed gates and `main` in sessions fifty and fifty-one (trail playthrough first, before 20 December), then fix the app, fix the test or delete it | — | | | done |
 | [T286](./done/T286-pictogram-cipher-one-reading-only.md) | Pictogram cipher: one reading only. Chalk Marks also reads "buried" for "burned" (player report); give the n glyph, and make `puzzles:verify` check every word against the dictionary for another reading | — | | | done |
-| [T292](./T292-rules-a-first-timer-can-follow.md) | Rules a first-timer can follow: the nonogram says what its numbers mean, the gears say what the player is meant to do, and every type explains itself, well-known games included (player report) | — |  |  | review |
+| [T292](./done/T292-rules-a-first-timer-can-follow.md) | Rules a first-timer can follow: the nonogram says what its numbers mean, the gears say what the player is meant to do, and every type explains itself, well-known games included (player report) | — |  |  | done |
 | [T293](./T293-what-an-observer-can-see.md) | Sightlines and the CCTV maze say what "seen" means, and show it: one stated rule for when a pillar blocks a cell, and the lines drawn on the board | — |  |  | todo |
 
 ## M6: Radio Times set

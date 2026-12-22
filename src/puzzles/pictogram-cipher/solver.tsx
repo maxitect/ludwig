@@ -6,9 +6,7 @@ import {
   isComplete,
   type Guesses,
 } from "../_shared/cipher-key/cipher-key";
-import { cn } from "@/utils/cn";
-import { usePadWanted, useTouch } from "../_shared/puzzle-keyboard";
-import { PanelCell, SolveLayout } from "../_shared/solve-layout";
+import { SolveLayout } from "../_shared/solve-layout";
 import { CipherKeyPanel } from "../_shared/cipher-key/cipher-key-panel";
 import type { SolverProps } from "../solver-types";
 import { glyphCipher, symbolName } from "./derive";
@@ -41,9 +39,6 @@ export function Solver({
   onStateChange,
   registerCheck,
 }: SolverProps<typeof schema>) {
-  const touch = useTouch();
-  const padWanted = usePadWanted();
-  const keyboardOff = touch && !padWanted;
   const { letterOf, assetKeyOf, ciphertext } = useMemo(
     () => glyphCipher(payload),
     [payload],
@@ -101,12 +96,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head">
-      <p className={cn("text-lg touch:sr-only", keyboardOff && "touch:not-sr-only")}>
-        Every stick figure stands for one letter, always the same one. A few are
-        already filled in. Work out the rest from the words they make.
-      </p>
-      </PanelCell>
       <CipherKeyPanel
         ciphertext={ciphertext}
         guesses={guesses}

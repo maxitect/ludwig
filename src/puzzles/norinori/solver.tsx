@@ -89,13 +89,6 @@ export function Solver({
 
   return (
     <SolveLayout className="flex flex-col gap-4">
-      <PanelCell part="head">
-      <p>
-        Shade two cells in every thick-bordered region. Each shaded cell must
-        join exactly one other shaded cell to make a domino, and no two
-        dominoes may touch along an edge.
-      </p>
-      </PanelCell>
       <BoardCell>
       <RegionMarkGrid
         label="Norinori grid"

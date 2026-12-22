@@ -290,6 +290,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T244](./done/T244-case-file-fixes.md) | Case file fixes: the cord unties like a real bow, a held card's pin is not cut off, and a step's back link returns to the case file (art review) | — | | | done |
 | [T303](./done/T303-rename-the-engraved-room-12.md) | The engraved "Room 12" gets its own name, so only the 3D room is Room 12 (slug renamed in place) | — | ✔ |  | done |
 | [T304](./done/T304-trail-landing-starts-the-case.md) | The trail's landing starts the case: on a phone the first screen says what this is and offers the first clue, and the cookie notice covers neither (**urgent: merge by 24 December**) | — |  |  | done |
+| [T312](./T312-trail-button-plays-the-next-clue.md) | The trail's button plays the next clue: "Play the third clue" goes straight to the puzzle, and nothing on `/snowed-in` repeats "Go to the steps" | — |  |  | todo |
 
 ## M10: Quick play
 

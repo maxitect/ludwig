@@ -113,6 +113,12 @@ function anchorsOf(cards: number[], held: number | null, groups: Map<number, Gro
   ].join(" ");
 }
 
+/** The middle of the board's top edge on screen (`board-top:x,y`), read only once the scene is still. */
+function boardTop(camera: PerspectiveCamera) {
+  onBoard(0, EASEL.board.height / 2, EASEL.board.thickness / 2, 0, edge, edgeTurn);
+  return `board-top:${fractionOf(projected.copy(edge).project(camera))}`;
+}
+
 /** One card: paper with its printed face and an ink border. */
 function Card({ palette, texture }: { palette: Palette; texture?: CanvasTexture }) {
   return (
@@ -576,7 +582,7 @@ function Scene({
   const read = useCallback(
     (camera: PerspectiveCamera) => {
       const casebook = book ? ` ${CASEBOOK}:${fractionOf(restMiddle(BOOK_REST, projected).project(camera))}` : "";
-      return [boardAnchors.current, chestAnchors(drawers, items.current, found, hand.current, camera)].join(" ") + casebook;
+      return [boardTop(camera), boardAnchors.current, chestAnchors(drawers, items.current, found, hand.current, camera)].join(" ") + casebook;
     },
     [drawers, found, book],
   );

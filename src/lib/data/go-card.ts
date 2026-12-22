@@ -41,7 +41,7 @@ async function typeCard(type: string) {
 async function snowedInCard() {
   const alt = await readFile(path.join(process.cwd(), "src/app/(app)/snowed-in/opengraph-image.alt.txt"), "utf8");
   return {
-    title: SNOWED_IN_TITLE,
+    title: { absolute: SNOWED_IN_TITLE },
     description: SNOWED_IN_DESCRIPTION,
     image: imageOf("/(app)/snowed-in", {}, "opengraph-image.png"),
     alt: alt.trim(),

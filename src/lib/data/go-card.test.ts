@@ -98,7 +98,7 @@ describe("the card of a /go link", () => {
   it("names the trail's landing and card for both trail links", async () => {
     for (const url of [buildTrailShare({ solved: 7, total: 7 }, ORIGIN).url, `${ORIGIN}${goPath("bsky-trail", "/snowed-in")}`]) {
       const metadata = await metadataFor(url);
-      expect(metadata?.title).toBe("The Snowed-In Case");
+      expect(metadata?.title).toEqual({ absolute: "The Snowed-In Case" });
       expect(imageUrl(metadata)).toMatch(/^\/snowed-in\/opengraph-image-[0-9a-z]+\.png$/);
     }
   });

@@ -139,7 +139,7 @@ export default async function ThisWeekPage() {
           </Link>
         </Section>
       )}
-      {pack.length > 0 && (
+      {pack.puzzles.length > 0 && (
         <Section id="print" title="The print pack">
           <p>Rather solve on paper? This week&apos;s pack is free to print.</p>
           <Link

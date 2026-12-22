@@ -40,7 +40,7 @@ if (typeof window !== "undefined") {
 
 function isStandalone() {
   return (
-    window.matchMedia("(display-mode: standalone)").matches ||
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
 }

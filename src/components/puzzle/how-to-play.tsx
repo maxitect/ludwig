@@ -25,7 +25,7 @@ export function HowToPlay({
   return (
     <div data-print-hide className={cn("text-sm panel:text-[0.8125rem] panel:leading-snug", className)}>
       <details data-how-to-play open={open} suppressHydrationWarning>
-        <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 font-display font-bold tracking-[0.08em] uppercase select-none [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-8 cursor-pointer touch:min-h-6 list-none items-center gap-2 font-display font-bold tracking-[0.08em] uppercase select-none [&::-webkit-details-marker]:hidden">
           <span aria-hidden="true" className="panel-caret" />
           How to play
         </summary>

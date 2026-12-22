@@ -52,7 +52,7 @@ async function openMenu(page: Page) {
 }
 
 /** Headless browsers never fire the event, so the spec does, with a `prompt()` that counts its calls. */
-async function offerPrompt(page: Page, outcome: "accepted" | "pending") {
+async function offerPrompt(page: Page, outcome: "accepted" | "dismissed" | "pending") {
   await page.evaluate((result) => {
     const event = new Event("beforeinstallprompt", { cancelable: true });
     Object.assign(window, { promptCalls: 0, offered: event });
@@ -60,7 +60,7 @@ async function offerPrompt(page: Page, outcome: "accepted" | "pending") {
       prompt: async () => {
         (window as Window & { promptCalls?: number }).promptCalls! += 1;
       },
-      userChoice: result === "accepted" ? Promise.resolve({ outcome: "accepted" }) : new Promise(() => {}),
+      userChoice: result === "pending" ? new Promise(() => {}) : Promise.resolve({ outcome: result }),
     });
     window.dispatchEvent(event);
   }, outcome);
@@ -98,6 +98,35 @@ test.describe("a browser with its own prompt", () => {
     await expect(button).toBeHidden();
   });
 
+  test("an event before hydration is held for the footer's button", async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener("readystatechange", () => {
+        if (document.readyState !== "interactive") return;
+        const event = new Event("beforeinstallprompt", { cancelable: true });
+        Object.assign(event, { prompt: async () => {}, userChoice: new Promise(() => {}) });
+        window.dispatchEvent(event);
+        Object.assign(window, { offered: event });
+      });
+    });
+    await page.setViewportSize(DESKTOP);
+    await page.goto("/puzzles");
+    await expect(siteFooter(page).getByRole("button", { name: installAction })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { offered: Event }).offered.defaultPrevented)).toBe(true);
+  });
+
+  test("a dismissed prompt ends the offer until the browser makes another", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto("/puzzles");
+    await page.waitForLoadState("networkidle");
+    const button = siteFooter(page).getByRole("button", { name: installAction });
+    await offerPrompt(page, "dismissed");
+    await button.click();
+    await expect(button).toBeHidden();
+    expect(await promptCalls(page)).toBe(1);
+    await offerPrompt(page, "dismissed");
+    await expect(button).toBeVisible();
+  });
+
   test("the menu's button calls the prompt, and an accepted prompt ends the offer", async ({ page }) => {
     const menu = await openMenu(page);
     await offerPrompt(page, "accepted");
@@ -112,7 +141,7 @@ test.describe("a browser with its own prompt", () => {
     await offerPrompt(page, "pending");
     await expect(line(page)).toBeHidden();
     await checkSolved(page);
-    await line(page).getByRole("button", { name: "Install", exact: true }).click();
+    await line(page).getByRole("button", { name: /Install$/ }).click();
     await expect.poll(() => promptCalls(page)).toBe(1);
     await appInstalled(page);
     await expect(line(page)).toBeHidden();
@@ -122,8 +151,8 @@ test.describe("a browser with its own prompt", () => {
 });
 
 for (const [name, userAgent, steps] of [
-  ["iPhone Safari", IPHONE, /Tap Share\s*, then Add to Home Screen\./],
-  ["Safari on a Mac", MAC, /Choose File, then Add to Dock\./],
+  ["iPhone Safari", IPHONE, /tap Share\s*, then Add to Home Screen\./i],
+  ["Safari on a Mac", MAC, /File, then Add to Dock\./],
 ] as const) {
   test.describe(name, () => {
     test.use({ userAgent });
@@ -169,6 +198,25 @@ for (const [name, userAgent, installed] of [
   });
 }
 
+test.describe("a browser that blocks storage", () => {
+  test.use({ userAgent: IPHONE });
+
+  test("keeps the footer's item and never shows the line", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get: () => {
+          throw new DOMException("denied", "SecurityError");
+        },
+      });
+    });
+    await page.setViewportSize(DESKTOP);
+    await solveAnagram(page);
+    await expect(line(page)).toBeHidden();
+    await page.goto("/puzzles");
+    await expect(siteFooter(page).getByText("Install the app")).toBeVisible();
+  });
+});
+
 type Shifts = { value: number };
 
 test.describe("the solved footer's line", () => {
@@ -207,14 +255,24 @@ test.describe("the solved footer's line", () => {
     await expect(line(page)).toBeHidden();
   });
 
-  test("makes the footer no taller and keeps its links", async ({ page }) => {
+  test("leaves the next puzzle a button and the footer no taller", async ({ page, hasTouch }) => {
+    if (hasTouch) await page.setViewportSize({ width: 360, height: 640 });
     await solveAnagram(page);
     const footer = page.getByTestId("solved-footer");
-    await expect(footer.getByRole("link", { name: "Another anagram puzzle" })).toBeVisible();
+    const another = footer.getByRole("link", { name: "Another anagram puzzle" });
+    const dismiss = line(page).getByRole("button", { name: "Dismiss the install offer" });
+    await expect(another).toHaveAttribute("data-slot", "button");
+    if (hasTouch) {
+      for (const control of [another, dismiss]) {
+        const box = await control.boundingBox();
+        expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
+      }
+    }
     const height = () => footer.evaluate((element) => element.scrollHeight);
     const withLine = await height();
-    await line(page).getByRole("button", { name: "Dismiss the install offer" }).click();
-    await expect(footer.getByRole("link", { name: "Another anagram puzzle" })).toBeVisible();
+    await dismiss.click();
+    await expect(line(page)).toBeHidden();
+    await expect(another).toBeVisible();
     expect(withLine).toBeLessThanOrEqual((await height()) + 1);
     const width = page.viewportSize()!.width;
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -224,8 +282,11 @@ test.describe("the solved footer's line", () => {
 test("the About page gives everyone the steps", async ({ page }) => {
   await page.goto("/about#install");
   const section = page.locator("section#install");
-  await expect(section.getByRole("heading", { name: "Install" })).toBeInViewport();
-  for (const browser of ["Android", "Chrome, Edge", "iPhone and iPad", "Safari on a Mac", "Firefox"]) {
+  const heading = section.getByRole("heading", { name: "Install" });
+  await expect(heading).toBeInViewport();
+  const header = await page.locator("body header").first().boundingBox();
+  expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+  for (const browser of ["Android", "Chrome, Edge", "iPhone and iPad", "Safari 17 or later on a Mac", "Firefox"]) {
     await expect(section).toContainText(browser);
   }
 });

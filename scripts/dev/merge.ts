@@ -1,7 +1,6 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import {
-  codeUnchangedSince,
   currentBranch,
   die,
   fail,
@@ -10,14 +9,14 @@ import {
   openLog,
   pass,
   prsForTicket,
-  readStamp,
   type Result,
   runSteps,
   sh,
+  stampProblem,
   text,
   worktrees,
 } from "./lib";
-import { allChecksVerdict, e2eStampProblem, type GateVerdict } from "./merge-gate";
+import { allChecksVerdict, type GateVerdict } from "./merge-gate";
 import { sweep } from "./sweep";
 
 const id = normaliseId(process.argv[2]);
@@ -69,10 +68,7 @@ function gatesStamp(): Result {
   if (!tree) {
     return fail(`no worktree for ${branch}, so no gates.ok: CI runs no tests, so add the worktree and run pnpm ticket:gates`);
   }
-  const stamp = readStamp(id, tree);
-  if (!stamp) return fail(`no gates.ok in ${tree}: run pnpm ticket:gates`);
-  if (!codeUnchangedSince(stamp.tree, tree)) return fail(`code changed since gates.ok in ${tree}: rerun pnpm ticket:gates`);
-  const problem = e2eStampProblem(stamp.e2e);
+  const problem = stampProblem(id, tree);
   return problem ? fail(problem) : pass;
 }
 
@@ -146,7 +142,7 @@ function checksGreen(): Result {
   for (;;) {
     const sha = text(`gh pr view ${pr!.number} --json headRefOid --jq .headRefOid`);
     const runs = sh(
-      `gh api "repos/{owner}/{repo}/commits/${sha}/check-runs?filter=latest&per_page=100" --jq '[.check_runs[] | {name, status, conclusion}]'`,
+      `gh api "repos/{owner}/{repo}/commits/${sha}/check-runs?filter=latest&per_page=100" --jq '[.check_runs[] | select(.app.slug == "github-actions") | {name, status, conclusion}]'`,
     );
     const verdict: GateVerdict = runs.ok
       ? allChecksVerdict(JSON.parse(runs.out))

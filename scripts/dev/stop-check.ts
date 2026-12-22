@@ -1,16 +1,14 @@
 import { readFileSync } from "node:fs";
 import {
-  codeUnchangedSince,
   currentBranch,
   idFromBranch,
   readIfExists,
-  readStamp,
   reportPath,
   sh,
+  stampProblem,
   text,
   topLevel,
 } from "./lib";
-import { e2eStampProblem } from "./merge-gate";
 
 type HookInput = { cwd?: string; stop_hook_active?: boolean };
 
@@ -39,11 +37,7 @@ if (untrackedReport || text("git status --porcelain --untracked-files=no", cwd))
   block("commit your changes, including the report.");
 }
 
-const stamp = readStamp(id, root);
-if (!stamp || !codeUnchangedSince(stamp.tree, cwd)) {
-  block("code changed since the last green `pnpm ticket:gates`. Run it again.");
-}
-const problem = e2eStampProblem(stamp.e2e);
+const problem = stampProblem(id, root);
 if (problem) block(problem);
 
 const prs = sh(`gh pr list --head "${branch}" --state open --json number`, cwd);

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import {
+  codeUnchangedSince,
   currentBranch,
   die,
   fail,
@@ -16,7 +17,7 @@ import {
   text,
   worktrees,
 } from "./lib";
-import { allChecksVerdict, type GateVerdict } from "./merge-gate";
+import { allChecksVerdict, e2eStampProblem, type GateVerdict } from "./merge-gate";
 import { sweep } from "./sweep";
 
 const id = normaliseId(process.argv[2]);
@@ -65,10 +66,20 @@ function reviewVerdict(): Result {
 
 function gatesStamp(): Result {
   const tree = worktrees(root).find((w) => w.branch === branch)?.path;
-  if (!tree) return pass;
+  if (!tree) {
+    return fail(`no worktree for ${branch}, so no gates.ok: CI runs no tests, so add the worktree and run pnpm ticket:gates`);
+  }
   const stamp = readStamp(id, tree);
   if (!stamp) return fail(`no gates.ok in ${tree}: run pnpm ticket:gates`);
-  return stamp.e2e ? pass : fail("gates.ok predates the e2e step: rerun pnpm ticket:gates");
+  if (!codeUnchangedSince(stamp.tree, tree)) return fail(`code changed since gates.ok in ${tree}: rerun pnpm ticket:gates`);
+  const problem = e2eStampProblem(stamp.e2e);
+  return problem ? fail(problem) : pass;
+}
+
+function readyForReview(): Result {
+  return text(`gh pr view ${pr!.number} --json isDraft --jq .isDraft`) === "false"
+    ? pass
+    : fail(`#${pr!.number} is a draft, so CI has not run: gh pr ready ${pr!.number}`);
 }
 
 function noAttribution(): Result {
@@ -214,6 +225,7 @@ runSteps(
   "MERGE",
   [
     { name: "review verdict", run: reviewVerdict },
+    { name: "ready for review", run: readyForReview },
     { name: "gates stamp", run: gatesStamp },
     { name: "no AI attribution", run: noAttribution },
     { name: "no unpushed code", run: unpushedDocsOnly },

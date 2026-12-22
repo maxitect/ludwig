@@ -1,7 +1,7 @@
 import type { Scene } from "./schema";
 
 /**
- * One entry per scene key. The prepared images are `original.webp`, `altered.webp` and the shelf's `thumb.webp`
+ * One entry per scene key. The prepared images are `original.webp`, `altered.webp` and the preview's `thumb.png`
  * in `public/spot-difference/<key>/` (`scripts/dev/prepare-scene.ts`); `width` and `height` are the size in pixels
  * of the first two.
  */
@@ -90,4 +90,4 @@ export const getScene = (key: string) =>
 export const sceneImage = (
   key: string,
   version: "original" | "altered" | "thumb",
-) => `/spot-difference/${key}/${version}.webp`;
+) => `/spot-difference/${key}/${version}.${version === "thumb" ? "png" : "webp"}`;

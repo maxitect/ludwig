@@ -10,11 +10,12 @@ import {
   Serwist,
   type SerwistPlugin,
 } from "serwist";
+import { NOTICE_VERSION } from "../config/analytics";
 import {
-  BUILD_HEADER,
   isCacheablePublicPath,
   isGuestResponseBody,
   isSolvePath,
+  NOTICE_HEADER,
   OLD_STATIC_CACHE,
   PICTURES_CACHE,
   SAVED_CACHE,
@@ -48,7 +49,7 @@ const readOnly: SerwistPlugin = { cacheWillUpdate: async () => null };
 
 const hideOldNotice: SerwistPlugin = {
   cachedResponseWillBeUsed: async ({ cachedResponse }) => {
-    if (!cachedResponse || cachedResponse.headers.get(BUILD_HEADER) === build) return cachedResponse;
+    if (!cachedResponse || cachedResponse.headers.get(NOTICE_HEADER) === String(NOTICE_VERSION)) return cachedResponse;
     return new Response(withoutNotice(await cachedResponse.text()), { headers: cachedResponse.headers });
   },
 };

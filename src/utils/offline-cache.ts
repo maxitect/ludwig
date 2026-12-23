@@ -25,6 +25,8 @@ export const PICTURES_CACHE = "puzzle-pictures";
 export const OLD_STATIC_CACHE = "previous-static";
 export const SAVED_LIMIT = 40;
 export const BUILD_HEADER = "x-saved-build";
+/** The cookie notice version whose question a copy asks. */
+export const NOTICE_HEADER = "x-saved-notice";
 export const PICTURES_HEADER = "x-saved-pictures";
 /** When a copy was last fetched or last opened, in milliseconds; on an old script, when it was last in the precache. */
 export const FETCHED_HEADER = "x-saved-at";
@@ -49,8 +51,8 @@ export function isSolvePath(pathname: string): boolean {
 export const asSavedCopy = (body: string) => body.replace("<html", "<html data-saved-copy");
 
 /**
- * A copy an earlier build made runs that build's scripts, which read a choice made under a newer cookie notice as none and
- * would ask that build's question again. Offline nothing can be sent, so its banner is not shown.
+ * A copy made under an older cookie notice runs that build's scripts, which read a choice made under a newer one as none and
+ * would ask the old question again. Offline nothing can be sent, so its banner is not shown.
  */
 export const withoutNotice = (body: string) =>
   body.replace("</head>", '<style>[data-testid="consent-banner"]{display:none!important}</style></head>');

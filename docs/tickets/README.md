@@ -227,6 +227,7 @@ Not on the launch path (PLAN §3 M6).
 | [T149](./done/T149-more-daily-types.md) | Generate daily puzzles for more grid types | T111 | | | done |
 | [T150](./done/T150-retune-handwritten-difficulty.md) | Make hand-written puzzles agree with the difficulty grader | T100 | | | done |
 | [T155](./done/T155-retire-daily-crons.md) | Retire the daily crons: top up dailies in the build, release by date | T149, T139 | | | done |
+| [T321](./T321-region-lines-show-through-shading.md) | Norinori: the region lines stay visible when squares are shaded, so a player can see which groups are done (player report) | — |  |  | todo |
 
 ## M7: Offline PWA (native deferred)
 
@@ -239,7 +240,7 @@ After launch (PLAN §3 M7). Native apps are not ticketed; the open options are i
 | [T308](./done/T308-an-install-offer-people-can-find.md) | An install offer people can find: an Install button wherever the browser allows one, steps where it does not, and a place for it outside the phone menu | — |  |  | done |
 | [T309](./done/T309-count-the-installed-app.md) | Count the installed app: offers, installs, launches, and what is played from the home screen rather than a browser tab, in `/admin` | T308 | ✔ | ✔ | done |
 | [T310](./done/T310-play-without-a-connection.md) | Play without a connection: puzzles you have opened, and this week's set, kept on the device and solvable offline, checked when the connection returns | — |  |  | done |
-| [T320](./T320-first-letters-lost-on-a-solve-page.md) | The first letters typed on a solve page are kept: nothing swaps the board under a player who has started (**live bug, high priority**) | T310 |  |  | in-progress |
+| [T320](./T320-first-letters-lost-on-a-solve-page.md) | The first letters typed on a solve page are kept: nothing swaps the board under a player who has started (**live bug, high priority**) | T310 |  |  | review |
 
 ## M8: Post-launch (the Desk and favourites)
 

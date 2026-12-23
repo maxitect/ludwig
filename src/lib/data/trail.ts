@@ -95,17 +95,6 @@ export async function getTrailSteps(today: string) {
   );
 }
 
-/**
- * London's date for a prerendered shell. The shell can outlive midnight (Vercel serves an expired page once more
- * while it rebuilds), so whatever depends on the day is rendered again at request time with the clock's date.
- */
-export async function getTrailToday() {
-  "use cache";
-  cacheTag("puzzles");
-  cacheLife(untilLondonMidnight(new Date()));
-  return londonDate(new Date());
-}
-
 /** The only columns the facts read selects: the sentence and the step it belongs to. Never an elimination. */
 export const TRAIL_FACT_COLUMNS = {
   sourcePuzzleId: true,

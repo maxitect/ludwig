@@ -9,7 +9,7 @@ import { registry } from "@/puzzles/registry";
 import { seed } from "../../../scripts/seed";
 import { generateDailies } from "./daily-puzzles";
 import { generateDailies as generateGearDailies } from "./gear-dailies";
-import { getPuzzleStaticParams, getTypeCatalogue } from "./catalogue";
+import { getCatalogue, getPuzzleStaticParams, getTypeCatalogue } from "./catalogue";
 
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 
@@ -34,7 +34,7 @@ afterAll(async () => {
 
 describe("getTypeCatalogue", () => {
   it("shelves the 14 newest dailies first and keeps every published id", async () => {
-    const catalogue = await getTypeCatalogue("sudoku");
+    const catalogue = await getTypeCatalogue("sudoku", "2001-01-15");
     const dailies = catalogue!.puzzles.filter(({ style }) => style === "Daily");
     expect(dailies).toHaveLength(14);
     expect(catalogue!.puzzles.slice(0, 14)).toEqual(dailies);
@@ -48,6 +48,25 @@ describe("getTypeCatalogue", () => {
     });
     expect(dailies.map(({ id }) => id)).not.toContain(oldest!.id);
     expect(catalogue!.puzzleIds).toContain(oldest!.id);
+  });
+});
+
+describe("a catalogue read for a London day", () => {
+  const listedOn = async (day: string) => {
+    const [type, all] = await Promise.all([getTypeCatalogue("sudoku", day), getCatalogue(day)]);
+    const summary = all.flatMap(({ types }) => types).find(({ key }) => key === "sudoku")!;
+    expect(summary.puzzleIds.toSorted()).toEqual(type!.puzzleIds.toSorted());
+    return type!.puzzles.flatMap(({ slug }) => (slug.startsWith("daily-sudoku-2001-") ? [slug] : []));
+  };
+
+  it("lists the dailies up to that day and none after it, whatever the clock says", async () => {
+    expect((await listedOn("2001-01-03")).toSorted()).toEqual([
+      "daily-sudoku-2001-01-01",
+      "daily-sudoku-2001-01-02",
+      "daily-sudoku-2001-01-03",
+    ]);
+    expect(await listedOn("2001-01-04")).toContain("daily-sudoku-2001-01-04");
+    expect(await listedOn("2000-12-31")).toEqual([]);
   });
 });
 

@@ -207,6 +207,31 @@ select count(*) as signed_up,
 
 Never select the `email` column for reporting.
 
+### Prompts and the morning email (T306)
+
+Run a fortnight after release, for the fortnight. A line's `followed` over `shown` says whether it is wanted; `signed_up`
+says whether it ends in an account. `daily_email` followed counts opened fields, not addresses given.
+
+```sql
+select substring(kind_key from '^prompt_(.*)_(?:shown|followed|signed_up)$') as line,
+       count(*) filter (where kind_key like '%\_shown') as shown,
+       count(*) filter (where kind_key like '%\_followed') as followed,
+       count(*) filter (where kind_key like '%\_signed\_up') as signed_up
+  from events
+ where kind_key like 'prompt\_%'
+   and occurred_at >= now() - interval '14 days'
+ group by 1 order by 1;
+
+select count(*) as ticked_at_sign_up from events
+ where kind_key = 'signup_email_ticked' and occurred_at >= now() - interval '14 days';
+
+select count(*) as asked, count(confirmed_at) as confirmed
+  from daily_subscribers
+ where created_at >= now() - interval '14 days';
+```
+
+The list holds only addresses still on it: one that unsubscribed, or moved to an account, has no row.
+
 ## Baseline
 
 The baseline week is 7 to 13 December. Run the queries once it has passed. This repository is public: never commit the figures, in this file, a ticket report or anywhere else. Keep them in a private report outside the repo.

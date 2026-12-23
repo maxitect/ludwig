@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/admin-parts";
 import { BarList } from "@/components/admin/bar-list";
 import { InstalledApp } from "@/components/admin/installed-app";
+import { ReasonsToReturn } from "@/components/admin/reasons-to-return";
 import { TimeChart } from "@/components/admin/time-chart";
 import type { AdminRange } from "@/config/admin";
 import { getAdminTiles } from "@/lib/data/admin";
@@ -87,6 +88,7 @@ export async function Overview({ range }: { range: AdminRange }) {
         )}
       </Read>
       <InstalledApp range={range} now={now} />
+      <ReasonsToReturn range={range} now={now} />
       <Read read={trail}>{(value) => <TrailBars trail={value} />}</Read>
       <Read read={emails}>{(value) => <EmailBars emails={value} />}</Read>
     </div>

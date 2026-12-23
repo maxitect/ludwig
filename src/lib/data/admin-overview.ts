@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { TRAIL_VOLUME } from "@/config/trail";
 import type { AdminRange } from "@/config/admin";
+import { PROMPTS } from "@/config/prompts";
 import { db } from "@/db";
 import {
   bucketOf,
@@ -138,6 +139,38 @@ export async function getAdminAccountTotals(client: Client = db) {
       from "user"
   `);
   return rows[0];
+}
+
+/**
+ * Each prompt's lines shown, followed and turned into accounts in the range, the morning email ticked on the sign-up
+ * form, and the addresses on the list without an account now. No address is read.
+ */
+export async function getAdminPrompts(range: AdminRange, now = new Date(), client: Client = db) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{ kind: string; events: number }>(sql`
+    with ${countsCte(window)}
+    select kind_key as "kind", sum(events)::integer as "events"
+      from counts
+     where kind_key like 'prompt_%' or kind_key = 'signup_email_ticked'
+     group by 1
+  `);
+  const subscribers = await client.execute<{ confirmed: number; pending: number }>(sql`
+    select count(confirmed_at)::integer as "confirmed",
+           (count(*) - count(confirmed_at))::integer as "pending"
+      from daily_subscribers
+  `);
+  const count = (kind: string) => rows.find((row) => row.kind === kind)?.events ?? 0;
+  return {
+    prompts: PROMPTS.map(({ id, signUp }) => ({
+      id,
+      shown: count(`prompt_${id}_shown`),
+      followed: count(`prompt_${id}_followed`),
+      signedUp: signUp ? count(`prompt_${id}_signed_up`) : null,
+    })),
+    ticked: count("signup_email_ticked"),
+    subscribers: subscribers.rows[0],
+  };
 }
 
 /** The install offer's funnel, and starts and solves by where they were played (T309). */

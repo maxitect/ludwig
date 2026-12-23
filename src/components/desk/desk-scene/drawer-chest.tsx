@@ -127,9 +127,9 @@ function CardHolder({ drawer, open }: { drawer: Drawer; open: boolean }) {
   );
 }
 
-/** How far a jammed front gives after each pull, and where it springs back to and stays. Further every time. */
-const CATCH_FAR = [0, 9, 13, 17];
-const CATCH_REST = [0, 2, 4, 7];
+/** How far a jammed front gives on each pull, and where it springs back to and stays. Further every time. */
+const CATCH_FAR = [0, 13, 19, 25];
+const CATCH_REST = [0, 4, 8, 12];
 
 const catchStyle = (pulls: number) =>
   ({
@@ -139,35 +139,67 @@ const catchStyle = (pulls: number) =>
   }) as CSSProperties;
 
 /**
- * A torn corner of card hanging out of the gap over a jammed front, more of it with each pull. Its top
- * edge is not inked, so it comes from inside the desk rather than lying on it.
+ * A torn corner of card hanging out of the gap over a jammed front, more of it with each pull. It is cut off level with
+ * the top of the opening, so it comes from inside the desk rather than lying on it.
  */
 function Caught({ pulls }: { pulls: number }) {
-  const edges = "M3 0 L8 20 L13 22 L15 26 L20 27 L24 33 L28 32 L33 37 L35 34 L41 36 L38 0";
+  const edges = "M2 -12 L4 19 L9 22 L11 21 L15 27 L22 26 L24 31 L27 30 L33 38 L40 36 L38 -12";
   return (
-    <svg
-      data-caught={pulls}
-      viewBox="0 0 44 42"
-      preserveAspectRatio="none"
-      className={cn(
-        "absolute top-0 right-[-2px] z-20 w-7 rotate-[6deg] overflow-visible sm:right-[6%]",
-        ["h-6 sm:h-13 sm:w-14", "h-7 sm:h-15 sm:w-16", "h-8 sm:h-17 sm:w-18"][pulls],
-      )}
-    >
-      <path d={edges} fill="var(--color-ink-soft)" transform="translate(2 4)" />
-      <path d={edges} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-      <path d="M3 0 H38 L38.5 6 H4.5 Z" fill="var(--color-paper-shade)" />
-      <path d="M10 13 L36 10.5 M13 19 L37 16.5 M18 25 L31 23.5" stroke="var(--color-ink)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-    </svg>
+    <span className="absolute inset-0 z-20 [clip-path:inset(2px_-1rem_-2rem_0)]">
+      <svg
+        data-caught={pulls}
+        viewBox="0 0 44 42"
+        preserveAspectRatio="none"
+        className={cn(
+          "absolute top-0 right-0 rotate-[5deg] overflow-visible sm:right-[5%]",
+          ["h-6 w-5 sm:h-10 sm:w-[16%]", "h-7 w-5 sm:h-13 sm:w-[19%]", "h-8 w-5 sm:h-16 sm:w-[22%]"][pulls],
+        )}
+      >
+        <path d={edges} fill="var(--color-ink-soft)" transform="translate(3 4)" />
+        <path d={edges} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d="M10 13 L34 12 M12 18.5 L34 17.5 M20 24 L34 23" stroke="var(--color-ink)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </span>
   );
 }
 
-function DrawerFront({ drawer, open, tried, rattle, pulls, grain, index }: { drawer: Drawer; open: boolean; tried: boolean; rattle: number; pulls: number; grain: string; index: number }) {
-  const shut = shutBy(drawer);
-  const jammed = shut === "jam";
+/**
+ * A jammed drawer's front, held at its left end and hanging out at its right: the plank's top edge shows wider towards
+ * the loose end, over the dark of the opening. A pull swings the loose end out, catches, and lets it part of the way back.
+ */
+function JammedFront({ drawer, tried, rattle, pulls, grain, index }: { drawer: ShutDrawer; tried: boolean; rattle: number; pulls: number; grain: string; index: number }) {
   return (
     <span aria-hidden="true" className="absolute inset-0">
-      <span className={cn("absolute inset-0 bg-ink", !open && !jammed && "invisible")}>
+      <span className="absolute inset-0 bg-ink" />
+      <span
+        key={rattle}
+        style={catchStyle(pulls)}
+        className={cn(
+          "absolute inset-0 z-10 origin-left translate-y-1.5 rotate-(--jam-tilt) [--jam-tilt:3.5deg] sm:[--jam-tilt:2deg]",
+          "motion-safe:translate-y-[calc(0.375rem+var(--jam-rest))]",
+          tried && "motion-safe:[animation:drawer-catch_620ms_ease-out]",
+        )}
+      >
+        <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="absolute inset-x-0 bottom-[calc(100%-1px)] h-2 w-full overflow-visible">
+          <path d="M0 8 L98 0 L100 8 Z" fill="var(--color-paper-shade)" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <span className={cn(wood, "absolute inset-0 flex items-center justify-center overflow-hidden px-1 text-ink shadow-[0_5px_0_var(--color-ink)]")}>
+          <Grain pattern={grain} shift={index + 1} />
+          <span className="relative flex w-full flex-col items-center gap-1.5">
+            <CardHolder drawer={drawer} open={false} />
+            <Pull />
+          </span>
+        </span>
+      </span>
+      {pulls < PULLS_TO_FREE && <Caught pulls={pulls} />}
+    </span>
+  );
+}
+
+function DrawerFront({ drawer, open, tried, rattle, grain, index }: { drawer: Drawer; open: boolean; tried: boolean; rattle: number; grain: string; index: number }) {
+  return (
+    <span aria-hidden="true" className="absolute inset-0">
+      <span className={cn("absolute inset-0 bg-ink", !open && "invisible")}>
         {contentsOf(drawer) > 0 && (
           <>
             <span className="absolute top-0.5 left-[18%] h-2 w-[30%] border-2 border-b-0 border-ink bg-paper" />
@@ -177,22 +209,18 @@ function DrawerFront({ drawer, open, tried, rattle, pulls, grain, index }: { dra
       </span>
       <span
         key={drawer.locked ? rattle : undefined}
-        style={jammed ? catchStyle(pulls) : undefined}
         className={cn(
           wood,
           "absolute inset-0 flex items-center justify-center gap-2 overflow-hidden px-1 text-ink",
           "motion-safe:transition-[translate,scale,box-shadow] motion-safe:duration-150 motion-safe:ease-out",
           open && "z-10 translate-y-2 scale-x-[1.03] shadow-[0_4px_0_var(--color-ink)]",
-          jammed && "z-10 top-2.5 rotate-[4deg] shadow-[0_5px_0_var(--color-ink)] motion-safe:translate-y-(--jam-rest) sm:top-3 sm:rotate-[2.5deg]",
-          tried && (jammed ? "motion-safe:[animation:drawer-catch_560ms_ease-out]" : "motion-safe:[animation:drawer-rattle_240ms_linear]"),
+          tried && "motion-safe:[animation:drawer-rattle_240ms_linear]",
         )}
       >
         <Grain pattern={grain} shift={index + 1} />
-        <span className={cn("relative flex w-full flex-col items-center gap-1.5", jammed && "max-sm:self-end max-sm:pb-0.5")}>
-          <span className={cn("flex", jammed && "rotate-[1.5deg]")}>
-            <CardHolder drawer={drawer} open={open} />
-          </span>
-          {shut === "lock" ? (
+        <span className="relative flex w-full flex-col items-center gap-1.5">
+          <CardHolder drawer={drawer} open={open} />
+          {shutBy(drawer) === "lock" ? (
             <span className="flex w-full items-center justify-center gap-2">
               <Pull />
               <Keyhole />
@@ -202,14 +230,16 @@ function DrawerFront({ drawer, open, tried, rattle, pulls, grain, index }: { dra
           )}
         </span>
       </span>
-      {jammed && pulls < PULLS_TO_FREE && <Caught pulls={pulls} />}
     </span>
   );
 }
 
+/** The label's cord: through the eyelet, looped back on itself, one end cut short. */
+const CORD = "M32 32 C20 20 12 24 6 30 C0 36 -6 38 -8 31 C-9 24 0 24 4 31 C8 39 0 46 -7 50";
+
 /** The exhibit label that came away from behind a jammed drawer, lying under the desk: an eyelet, a string, a torn end. */
 function TornLabel({ scrap }: { scrap: Sheet }) {
-  const outline = "0,28 7,0 100,0 96,13 99,27 94,41 100,55 95,70 98,84 93,100 7,100 0,72";
+  const outline = "0,28 7,0 98,0 97,11 94.5,16 95.5,29 93,37 95.8,44 95,58 91.5,66 92.5,79 89,85 90.5,100 7,100 0,72";
   return (
     <Link
       href={scrap.href}
@@ -219,14 +249,19 @@ function TornLabel({ scrap }: { scrap: Sheet }) {
         focusRingClass,
       )}
     >
+      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full translate-x-1 translate-y-1">
+        <polygon points={outline} fill="var(--cast)" />
+      </svg>
       <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
-        <polygon points={outline} fill="var(--cast)" className="translate-x-1 translate-y-1" />
         <polygon points={outline} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
       <svg aria-hidden="true" viewBox="0 0 64 64" className="absolute top-1/2 -left-2 size-14 -translate-y-1/2 overflow-visible sm:left-0 sm:size-16">
-        <path d="M32 32 C22 16 8 44 -6 30 L-12 26 M-6 30 L-11 36" fill="none" stroke="var(--color-ink)" strokeWidth="2" />
         <circle cx="32" cy="32" r="9" fill="var(--color-paper-deep)" stroke="var(--color-ink)" strokeWidth="2" />
-        <circle cx="32" cy="32" r="3.5" fill="var(--color-ink)" />
+        <circle cx="32" cy="32" r="4" fill="var(--color-ink)" />
+        <g fill="none">
+          <path d={CORD} stroke="var(--color-ink)" strokeWidth="6" />
+          <path d={CORD} stroke="var(--color-paper-shade)" strokeWidth="2.5" />
+        </g>
       </svg>
       <span className="relative font-display text-[0.7rem] font-bold tracking-[0.08em] uppercase">Torn from behind the drawer</span>
       <span className="relative border-b-2 border-ink pb-1 font-display text-2xl leading-tight font-bold tracking-[0.04em] uppercase">
@@ -391,6 +426,8 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
   const tried = drawers.find((drawer): drawer is ShutDrawer => drawer.locked && state.tried === drawer.place);
   const open = drawers.find((drawer): drawer is OpenDrawer => !drawer.locked && state.open === drawer.place);
   const scraps = drawers.flatMap((drawer) => freedScrap(drawer, state.pulls[drawer.place]) ?? []);
+  /** Only a desk with a jam, or one just freed, has anything to say; the region is there before it speaks. */
+  const speaks = drawers.some((drawer) => (drawer.locked ? drawer.fastening === "jam" : drawer.freed));
   /** A jam's pulls and its freeing are heard; a lock's words are its button's description, as before. */
   const said =
     tried?.fastening === "jam"
@@ -461,16 +498,17 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
               </span>
               {pad ? (
                 <Pad drawer={drawer} open={isOpen} grain={grain} />
-              ) : (
-                <DrawerFront
+              ) : drawer.locked && drawer.fastening === "jam" ? (
+                <JammedFront
                   drawer={drawer}
-                  open={isOpen}
                   tried={tried?.place === drawer.place}
                   rattle={state.rattle}
                   pulls={state.pulls[drawer.place] ?? 0}
                   grain={grain}
                   index={index}
                 />
+              ) : (
+                <DrawerFront drawer={drawer} open={isOpen} tried={tried?.place === drawer.place} rattle={state.rattle} grain={grain} index={index} />
               )}
             </button>
           );
@@ -492,9 +530,11 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
           </p>
         ) : null,
       )}
-      <p role="status" data-chest-status className="sr-only">
-        {said}
-      </p>
+      {speaks && (
+        <p role="status" data-chest-status className="sr-only">
+          {said}
+        </p>
+      )}
       {open && <Tray key={open.place} drawer={open} grain={grain} onRead={(slug) => dispatch({ type: "read", slug })} />}
       {scraps.map((scrap) => (
         <TornLabel key={scrap.id} scrap={scrap} />

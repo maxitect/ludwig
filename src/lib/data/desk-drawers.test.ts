@@ -376,13 +376,18 @@ describe("a jammed drawer", () => {
   it("opens once its key is solved, and is not a key held in the account export", async () => {
     await db.insert(attempts).values({ userId: player, puzzleId: ids["jam-key"], completedAt: new Date(), durationMs: 1000 });
     const drawer = await jammed(player);
-    expect(drawer).toMatchObject({ locked: false, keyed: false });
+    expect(drawer).toMatchObject({ locked: false, keyed: false, freed: "Reach behind and lift out the winding key." });
     if (drawer.locked) return;
     expect(drawer.sheets.map(({ id }) => id).sort()).toEqual([ids["jam-key"], ids["jam-loose"]].sort());
     expect(drawer.caseFiles).toMatchObject([{ title: "The Jammed Case", sheets: [{ id: ids["jam-filed"] }] }]);
     expect(await hasUnlocked(player, (await getPuzzleLock("troix", `${prefix}jam-filed`))!)).toBe(true);
     vi.mocked(requireUser).mockResolvedValue({ id: player, email: "jam@test.local" } as Awaited<ReturnType<typeof requireUser>>);
     expect((await exportAccountData()).deskUnlocked).not.toContain("right-bottom");
+  });
+
+  it("drops the freed line once a puzzle of the case is solved", async () => {
+    await db.insert(attempts).values({ userId: player, puzzleId: ids["jam-filed"], completedAt: new Date(), durationMs: 1000 });
+    expect(await jammed(player)).not.toHaveProperty("freed");
   });
 
   it("is a drawer's: any drawer jams, the calendar pad does not", async () => {

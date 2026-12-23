@@ -1,38 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AuthForm } from "@/components/auth/auth-form";
 import { Wordmark } from "@/components/brand";
 import { Card, CardContent } from "@/components/ui/card";
-import { signUp } from "@/lib/actions/auth";
+import { SignUpForm } from "@/components/auth/sign-up-form";
+import { FROM_DAILY_EMAIL } from "@/config/prompts";
 import { safeRedirectPath } from "@/utils/safe-redirect-path";
 
 export const metadata: Metadata = { title: "Create an account" };
 
-function SignUpFields({ next }: { next: string }) {
+async function SignUpFromSearch({ searchParams }: Pick<PageProps<"/sign-up">, "searchParams">) {
+  const { next, from } = await searchParams;
+  const source = Array.isArray(from) ? from[0] : from;
   return (
-    <AuthForm
-      action={signUp}
-      sentKind="verify"
-      next={next}
-      submitLabel="Create account"
-      fields={[
-        { name: "name", label: "Name", type: "text", autoComplete: "name" },
-        { name: "email", label: "Email", type: "email", autoComplete: "email" },
-        {
-          name: "password",
-          label: "Password",
-          type: "password",
-          autoComplete: "new-password",
-        },
-      ]}
-      links={[{ href: "/sign-in", label: "Already registered? Sign in" }]}
+    <SignUpForm
+      next={safeRedirectPath(Array.isArray(next) ? next[0] : next)}
+      from={source}
+      // Someone arriving from the morning email has already chosen it; anyone else starts with the box empty.
+      emailChosen={source === FROM_DAILY_EMAIL}
     />
   );
-}
-
-async function SignUpForm({ searchParams }: Pick<PageProps<"/sign-up">, "searchParams">) {
-  const { next } = await searchParams;
-  return <SignUpFields next={safeRedirectPath(Array.isArray(next) ? next[0] : next)} />;
 }
 
 export default function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
@@ -48,11 +34,11 @@ export default function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
           <Suspense
             fallback={
               <div className="invisible">
-                <SignUpFields next={safeRedirectPath(undefined)} />
+                <SignUpForm next={safeRedirectPath(undefined)} />
               </div>
             }
           >
-            <SignUpForm searchParams={searchParams} />
+            <SignUpFromSearch searchParams={searchParams} />
           </Suspense>
         </CardContent>
       </Card>

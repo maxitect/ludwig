@@ -6,11 +6,13 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { auth, authBaseURL } from "@/lib/auth";
+import { chooseDigestAtSignUp } from "@/lib/data/daily-subscribers";
+import { recordSignUp } from "@/lib/sign-up-events";
 import {
   forgotPasswordSchema,
   resetPasswordSchema,
   signInSchema,
-  signUpSchema,
+  signUpFormSchema,
 } from "@/lib/forms/auth";
 import { safeRedirectPath } from "@/utils/safe-redirect-path";
 
@@ -20,13 +22,14 @@ export type AuthFormState = {
   >;
   formError?: string;
   sentTo?: string;
-  values: { name?: string; email?: string };
+  values: { name?: string; email?: string; notifyDigest?: boolean };
 };
 
 function echoValues(formData: FormData): AuthFormState["values"] {
   return {
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
+    notifyDigest: formData.has("notifyDigest"),
   };
 }
 
@@ -34,7 +37,7 @@ export async function signUp(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
+  const parsed = signUpFormSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return {
       fieldErrors: z.flattenError(parsed.error).fieldErrors,
@@ -42,11 +45,12 @@ export async function signUp(
     };
   }
 
+  const { notifyDigest, ...account } = parsed.data;
   let created;
   try {
     created = await auth.api.signUpEmail({
       body: {
-        ...parsed.data,
+        ...account,
         callbackURL: verifiedCallback(formData.get("next")),
       },
     });
@@ -58,14 +62,16 @@ export async function signUp(
       values: echoValues(formData),
     };
   }
+  if (notifyDigest) await chooseDigestAtSignUp(created.user.id);
+  await recordSignUp(formData, notifyDigest);
   // Only e2e accounts outside production are created verified (databaseHooks in lib/auth.ts)
   if (created.user.emailVerified) {
     await auth.api.signInEmail({
-      body: { email: parsed.data.email, password: parsed.data.password },
+      body: { email: account.email, password: account.password },
     });
     redirect(safeRedirectPath(formData.get("next")));
   }
-  return { fieldErrors: {}, values: {}, sentTo: parsed.data.email };
+  return { fieldErrors: {}, values: {}, sentTo: account.email };
 }
 
 function verifiedCallback(next: FormDataEntryValue | null) {

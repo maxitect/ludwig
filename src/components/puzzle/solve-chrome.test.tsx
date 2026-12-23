@@ -517,6 +517,24 @@ describe("SolveChrome signed out", () => {
     expect(localStorage.getItem(progressKey)).toBeNull();
   });
 
+  it("puts the empty board back, unsolved, when a finished entry fails its schema", async () => {
+    localStorage.setItem(progressKey, JSON.stringify({ typeKey: "anagram", state: { answer: 5 }, startedAt: 1, completedAt: 2, durationMs: 3 }));
+    renderChrome(false);
+    expect(screen.getByLabelText("Restored").textContent).toBe('{"answer":5}');
+    await waitFor(() => expect(screen.getByLabelText("Restored").textContent).toBe("null"));
+    expect(screen.queryByText(/Solved in/)).toBeNull();
+    expect(localStorage.getItem(progressKey)).toBeNull();
+    expect(actions.revealEpilogue).not.toHaveBeenCalled();
+  });
+
+  it("keeps a move made on an entry that fails its schema, once the move has made it whole", async () => {
+    localStorage.setItem(progressKey, JSON.stringify({ typeKey: "anagram", state: { answer: 5 }, startedAt: 1 }));
+    renderChrome(false);
+    screen.getByRole("button", { name: "Place" }).click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(JSON.parse(localStorage.getItem(progressKey) ?? "").state).toEqual({ answer: "abc" });
+  });
+
   it("still works when localStorage throws", async () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("denied");
@@ -547,6 +565,46 @@ describe("SolveChrome signed in with a local entry awaiting merge", () => {
         '{"answer":"abc"}',
       ),
     );
+  });
+
+  it("never sends the account a move made on a copy that fails its schema", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem(progressKey, JSON.stringify({ typeKey: "anagram", state: { answer: 5 }, startedAt: 1, base: SAVED_AT }));
+    renderChrome(true, { answer: "srv" });
+    expect(screen.getByLabelText("Restored").textContent).toBe('{"answer":5}');
+    screen.getByRole("button", { name: "Place" }).click();
+    await waitFor(() => expect(screen.getByLabelText("Restored").textContent).toBe('{"answer":"srv"}'));
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(actions.saveState).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  describe("that the solver cannot draw", () => {
+    function Fussy(props: SolverProps) {
+      if ((props.initialState as { answer: string } | null)?.answer === "abc") throw new Error("cannot draw");
+      return Solver(props);
+    }
+    beforeEach(() => {
+      solverStub.current = Fussy;
+      vi.spyOn(console, "error").mockImplementation(() => {});
+    });
+    afterEach(() => {
+      solverStub.current = Solver;
+      vi.restoreAllMocks();
+    });
+
+    it.each([true, false])("shows what the page came with, and keeps the entry (signed in: %s)", async (signedIn) => {
+      localStorage.setItem(progressKey, localEntry);
+      renderChrome(signedIn);
+      expect(screen.getByLabelText("Restored").textContent).toBe("null");
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(screen.getByLabelText("Restored").textContent).toBe("null");
+      expect(localStorage.getItem(progressKey)).toBe(localEntry);
+    });
+
+    it("still breaks when the state the page came with is the one at fault", () => {
+      expect(() => renderChrome(true, { answer: "abc" })).toThrow("cannot draw");
+    });
   });
 
   it("keeps the server state when there is one", async () => {

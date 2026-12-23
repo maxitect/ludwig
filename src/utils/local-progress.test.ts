@@ -4,6 +4,8 @@ import {
   clearProgress,
   readAllProgress,
   readPendingTaps,
+  readTakenOver,
+  recordTakenOver,
   writePendingTaps,
   writeProgress,
 } from "./local-progress";
@@ -29,14 +31,17 @@ describe("readAllProgress", () => {
 });
 
 describe("work kept on the device", () => {
-
-  it("is sent as an age, and stays marked as carried on from the account", async () => {
-    writeProgress(puzzleId, "anagram", { answer: "ab" }, { continued: true });
+  it("remembers what it was carried on from when a saved copy adds to it", async () => {
+    writeProgress(puzzleId, "anagram", { answer: "ab" }, { base: 5, sent: [{ answer: "a" }] });
     writeProgress(puzzleId, "anagram", { answer: "abc" });
-    const [item] = await readAllProgress();
-    expect(item.continued).toBe(true);
-    expect(item.savedAgoMs).toBeGreaterThanOrEqual(0);
-    expect(item).not.toHaveProperty("savedAt");
+    expect(await readAllProgress()).toMatchObject([{ base: 5, sent: [{ answer: "a" }], state: { answer: "abc" } }]);
+  });
+
+  it("is found by a page rendered from the save it replaced, and by no other", () => {
+    recordTakenOver(puzzleId, { base: 5, savedAt: 9, state: { answer: "ab" } });
+    expect(readTakenOver(puzzleId, 5)?.savedAt).toBe(9);
+    expect(readTakenOver(puzzleId, 9)).toBeNull();
+    expect(readTakenOver(puzzleId, null)).toBeNull();
   });
 
   it("holds spots tapped offline until there are none", () => {

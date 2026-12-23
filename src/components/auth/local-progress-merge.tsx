@@ -2,10 +2,9 @@
 
 import { useEffect } from "react";
 import { mergeLocalProgress } from "@/lib/actions/merge";
-import { clearProgress, readAllProgress } from "@/utils/local-progress";
-import { MERGED_EVENT, type MergedDetail } from "@/utils/merged-event";
+import { clearProgress, readAllProgress, recordTakenOver } from "@/utils/local-progress";
 
-/** Moves progress kept on the device into the account once a session exists, and again on reconnecting, then clears it from the store. Its validation code loads only when a saved entry exists. */
+/** Moves progress kept on the device into the account once a session exists, then clears it from the store. Its validation code loads only when a saved entry exists. */
 export function LocalProgressMerge() {
   useEffect(() => {
     async function merge() {
@@ -17,16 +16,13 @@ export function LocalProgressMerge() {
         const result = await mergeLocalProgress(batch);
         if (!result.ok) return;
         for (const { puzzleId, state } of batch) {
-          if (!result.replaced?.includes(puzzleId)) continue;
-          window.dispatchEvent(new CustomEvent<MergedDetail>(MERGED_EVENT, { detail: { puzzleId, state } }));
+          const taken = result.taken.find((entry) => entry.puzzleId === puzzleId);
+          if (taken) recordTakenOver(puzzleId, { base: taken.base, savedAt: taken.savedAt, state });
         }
         for (const { puzzleId } of batch) clearProgress(puzzleId);
       }
     }
-    const run = () => void merge().catch(() => undefined);
-    run();
-    window.addEventListener("online", run);
-    return () => window.removeEventListener("online", run);
+    merge().catch(() => undefined);
   }, []);
 
   return null;

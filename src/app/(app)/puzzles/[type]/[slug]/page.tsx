@@ -16,6 +16,7 @@ import {
 import {
   getAttemptState,
   getCompletion,
+  getLastSavedAt,
   getSolvedEpilogue,
 } from "@/lib/data/attempts";
 import { TERM_PAGES } from "@/config/search-terms";
@@ -114,6 +115,8 @@ async function Solve({
     getTypeNames(),
   ]);
   if (!play) notFound();
+  // Read before the state: a save landing between the two then makes offline work step aside, never overwrite it.
+  const savedAt = user ? await getLastSavedAt(user.id, play.puzzle.id) : null;
   const [initialState, chessNotation, completion, epilogue, rating] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
@@ -155,6 +158,7 @@ async function Solve({
         difficulty={summary.difficulty}
         payload={play.payload}
         initialState={initialState}
+        savedAt={initialState === null ? null : savedAt}
         completion={completion}
         epilogue={epilogue}
         signedIn={user !== null}

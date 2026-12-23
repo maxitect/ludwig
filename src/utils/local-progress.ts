@@ -1,7 +1,9 @@
-import type { LocalProgress, MergeEntry } from "@/lib/forms/local-progress";
+import type { CarriedFrom, LocalProgress, MergeEntry } from "@/lib/forms/local-progress";
 
 const PREFIX = "ludwig:progress:";
 const TAPS_PREFIX = "ludwig:taps:";
+/** How many unanswered saves are remembered, the earliest ones: once one has not come back, later ones rarely arrive. */
+export const MAX_SENT_SAVES = 5;
 
 /** Runs a storage access, returning `fallback` when storage is unavailable. */
 function guarded<T>(access: () => T, fallback: T): T {
@@ -68,12 +70,12 @@ export function readProgress(puzzleId: string) {
   return parseEntry(PREFIX + puzzleId);
 }
 
-/** `continued` marks a signed-in player's work carried on from their account's state while offline. */
+/** `from` is given for a signed-in player's work that could not reach their account. */
 export function writeProgress(
   puzzleId: string,
   typeKey: string,
   state: unknown,
-  { continued }: { continued?: boolean } = {},
+  from?: CarriedFrom,
 ) {
   const existing = readEntry(PREFIX + puzzleId);
   writeEntry(puzzleId, {
@@ -82,8 +84,8 @@ export function writeProgress(
     startedAt: existing?.startedAt ?? Date.now(),
     completedAt: existing?.completedAt,
     durationMs: existing?.durationMs,
-    savedAt: Date.now(),
-    continued: continued || existing?.continued,
+    base: from ? (from.base ?? undefined) : existing?.base,
+    sent: from ? from.sent : existing?.sent,
   });
 }
 
@@ -96,6 +98,19 @@ export function completeProgress(puzzleId: string, durationMs: number) {
 
 export function clearProgress(puzzleId: string) {
   removeKey(PREFIX + puzzleId);
+}
+
+type TakenOver = { base: number | null; savedAt: number; state: unknown };
+/** Work the account has taken since this document loaded, for a solve page rendered before it was. */
+const takenOver = new Map<string, TakenOver>();
+
+export function recordTakenOver(puzzleId: string, taken: TakenOver) {
+  takenOver.set(puzzleId, taken);
+}
+
+export function readTakenOver(puzzleId: string, base: number | null) {
+  const taken = takenOver.get(puzzleId);
+  return taken && taken.base === base ? taken : null;
 }
 
 /** Spots tapped offline, in scene pixels, waiting for the server to judge them. */
@@ -139,11 +154,7 @@ export async function readAllProgress(): Promise<MergeEntry[]> {
         return [];
       }
       const entry = await parseEntry(key);
-      if (!entry) return [];
-      // Sent as an age, so the server does not have to trust this device's clock.
-      const { savedAt, ...rest } = entry;
-      const savedAgoMs = savedAt === undefined ? undefined : Math.max(0, Date.now() - savedAt);
-      return [{ ...rest, puzzleId, savedAgoMs }];
+      return entry ? [{ ...entry, puzzleId }] : [];
     }),
   );
   return entries.flat();

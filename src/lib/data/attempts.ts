@@ -2,11 +2,12 @@ import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { attemptHints, attempts, userSolves, userStreaks } from "@/db/schema";
-import { getEpilogueFromState, getPublishedTypeKey } from "@/lib/data/puzzles";
+import { getEpilogueFromState, getPublishedTypeKey, isSolvedState } from "@/lib/data/puzzles";
 import { attemptsWithSavedState } from "@/lib/data/saved-state";
 import { getCurrentUser, requireUser } from "@/lib/data/user";
-import type { MergeEntry } from "@/lib/forms/local-progress";
+import type { CarriedFrom, MergeEntry } from "@/lib/forms/local-progress";
 import { getPuzzleModule } from "@/puzzles/registry";
+import { sameState } from "@/utils/same-state";
 
 type HintKind = typeof attemptHints.$inferInsert.kind;
 
@@ -15,7 +16,6 @@ export async function getOrCreateAttempt(userId: string, puzzleId: string) {
     id: attempts.id,
     completedAt: attempts.completedAt,
     durationMs: attempts.durationMs,
-    lastSavedAt: attempts.lastSavedAt,
   };
   const [created] = await db
     .insert(attempts)
@@ -30,22 +30,54 @@ export async function getOrCreateAttempt(userId: string, puzzleId: string) {
   return existing;
 }
 
-export async function replaceAttemptState(attemptId: string, state: unknown) {
-  await db.transaction(async (tx) => {
+/** Returns when it was saved. Given `base`, writes nothing and returns null unless that is still the attempt's last save. */
+export async function replaceAttemptState(attemptId: string, state: unknown, base?: number) {
+  return db.transaction(async (tx) => {
     const [attempt] = await tx
-      .select({ typeKey: attempts.typeKey })
+      .select({ typeKey: attempts.typeKey, lastSavedAt: attempts.lastSavedAt })
       .from(attempts)
-      .where(eq(attempts.id, attemptId));
+      .where(eq(attempts.id, attemptId))
+      .for("update");
+    if (base !== undefined && attempt.lastSavedAt.getTime() !== base) return null;
     await getPuzzleModule(attempt.typeKey).replaceAttemptState(
       tx,
       attemptId,
       state,
     );
-    await tx
+    const [saved] = await tx
       .update(attempts)
-      .set({ lastSavedAt: sql`now()` })
-      .where(eq(attempts.id, attemptId));
+      .set({ lastSavedAt: sql`clock_timestamp()` })
+      .where(eq(attempts.id, attemptId))
+      .returning({ at: attempts.lastSavedAt });
+    return saved.at.getTime();
   });
+}
+
+/**
+ * Writes work a signed-in player did offline, and returns when it was saved and the save it replaced; null when the account has moved on
+ * since the state it was carried on from (saved or reset elsewhere), which is then kept.
+ */
+export async function replaceCarriedState(
+  attemptId: string,
+  typeKey: string,
+  state: unknown,
+  { base, sent = [] }: CarriedFrom,
+) {
+  const puzzleModule = getPuzzleModule(typeKey);
+  const [{ lastSavedAt }] = await db
+    .select({ lastSavedAt: attempts.lastSavedAt })
+    .from(attempts)
+    .where(eq(attempts.id, attemptId));
+  const held = await puzzleModule.loadAttemptState(attemptId);
+  // A save whose answer was lost may be the one that moved the account on.
+  const ours = held === null
+    ? base === null
+    : lastSavedAt.getTime() === base || sent.some((value) => {
+        const parsed = puzzleModule.schema.attemptSchema.safeParse(value);
+        return parsed.success && sameState(parsed.data, held);
+      });
+  const savedAt = ours ? await replaceAttemptState(attemptId, state, lastSavedAt.getTime()) : null;
+  return savedAt === null ? null : { savedAt, base: held === null ? null : lastSavedAt.getTime() };
 }
 
 async function findAttempt(userId: string, puzzleId: string) {
@@ -87,6 +119,15 @@ export async function getAttemptState(userId: string, puzzleId: string) {
   const attempt = await findAttempt(userId, puzzleId);
   if (!attempt) return null;
   return getPuzzleModule(attempt.typeKey).loadAttemptState(attempt.id);
+}
+
+/** When the user's state for a puzzle was last saved, or null with no attempt. */
+export async function getLastSavedAt(userId: string, puzzleId: string) {
+  const attempt = await db.query.attempts.findFirst({
+    where: { userId, puzzleId },
+    columns: { lastSavedAt: true },
+  });
+  return attempt?.lastSavedAt.getTime() ?? null;
 }
 
 /** The epilogue of a puzzle the user has solved, from the state saved with the solve; null while it is unsolved. */
@@ -164,31 +205,16 @@ export async function getStartedPuzzleIds(puzzleIds: string[]) {
 }
 
 /**
- * Whether device work replaces state the account already holds: only work carried on from that state while
- * offline, saved after the account's last save, and never a solved attempt's unless the device solved it too.
- */
-function replacesSavedState(
-  entry: MergeEntry,
-  attempt: { lastSavedAt: Date; completedAt: Date | null },
-) {
-  return (
-    entry.continued === true &&
-    entry.savedAgoMs !== undefined &&
-    Date.now() - entry.savedAgoMs > attempt.lastSavedAt.getTime() &&
-    (attempt.completedAt === null || entry.completedAt !== undefined)
-  );
-}
-
-/**
  * Merges signed-out progress into the user's attempts. The server wins on conflict:
- * local state is written only when the server has none or `replacesSavedState`, and local completion is carried
+ * local state is written only when the server has none, when it was carried on from the server's own state
+ * (`replaceCarriedState`), or when it is the correct grid of a solve the server holds no correct grid for. Local completion is carried
  * over only when the server attempt is not complete, with the duration clamped to the local
- * start-to-completion window. Entries that don't validate are skipped. Returns the ids of the puzzles whose
- * account state the offline work replaced.
+ * start-to-completion window. Entries that don't validate are skipped. Returns the puzzles whose
+ * local state was written, with when it was saved and the save it replaced.
  */
 export async function mergeLocalProgress(entries: MergeEntry[]) {
   const { id: userId } = await requireUser();
-  const replaced: string[] = [];
+  const taken: { puzzleId: string; savedAt: number; base: number | null }[] = [];
   for (const entry of entries) {
     const typeKey = await getPublishedTypeKey(entry.puzzleId);
     if (typeKey === null || typeKey !== entry.typeKey) continue;
@@ -198,11 +224,19 @@ export async function mergeLocalProgress(entries: MergeEntry[]) {
 
     const attempt = await getOrCreateAttempt(userId, entry.puzzleId);
     const held = await puzzleModule.loadAttemptState(attempt.id);
-    if (held === null) {
-      await replaceAttemptState(attempt.id, state.data);
-    } else if (replacesSavedState(entry, attempt)) {
-      await replaceAttemptState(attempt.id, state.data);
-      replaced.push(entry.puzzleId);
+    const correctGridMissing = async () =>
+      entry.completedAt !== undefined &&
+      !(await isSolvedState(entry.typeKey, entry.puzzleId, held)) &&
+      (await isSolvedState(entry.typeKey, entry.puzzleId, state.data));
+    if (attempt.completedAt === null && (entry.base !== undefined || entry.sent)) {
+      const saved = await replaceCarriedState(attempt.id, entry.typeKey, state.data, {
+        base: entry.base ?? null,
+        sent: entry.sent,
+      });
+      if (saved) taken.push({ puzzleId: entry.puzzleId, ...saved });
+    } else if (held === null || (await correctGridMissing())) {
+      const savedAt = await replaceAttemptState(attempt.id, state.data);
+      if (savedAt !== null && held === null) taken.push({ puzzleId: entry.puzzleId, savedAt, base: null });
     }
     if (entry.completedAt !== undefined && attempt.completedAt === null) {
       const completedAt = Math.min(entry.completedAt, Date.now());
@@ -222,5 +256,5 @@ export async function mergeLocalProgress(entries: MergeEntry[]) {
         );
     }
   }
-  return replaced;
+  return taken;
 }

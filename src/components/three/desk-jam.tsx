@@ -26,9 +26,9 @@ export type Jam = {
 type Pull = { at: number; slide: number; label: number };
 
 /**
- * Sits a drawer crooked and hauls it on each pull. Returns the pose to run in the drawer's own frame callback: it moves
+ * Sits a drawer crooked and hauls it on each pull. Returns `sit`, to run in the drawer's own frame callback: it moves
  * `node` from the drawer's square place `at` and says whether it is still moving. `pull` is when and from where the last
- * pull began, for the label to move with it.
+ * pull began, for the label to move with it, and `pose` how the drawer stands.
  */
 export function useJam(jam: Jam | undefined, at: readonly [number, number, number], width: number) {
   const invalidate = useThree((state) => state.invalidate);
@@ -49,9 +49,9 @@ export function useJam(jam: Jam | undefined, at: readonly [number, number, numbe
     const turn = JAM_SIT.yaw + now.rack;
     node.position.set(at[0], at[1] - (width / 2) * Math.sin(JAM_SIT.roll) + JAM_SIT.clear, at[2] + JAM_SIT.out + now.slide + (width / 2) * (Math.sin(turn) - Math.sin(JAM_SIT.yaw)));
     node.rotation.set(0, turn, JAM_SIT.roll - now.knock);
-    return { moving, slide: now.slide };
+    return moving;
   };
-  return { sit, pull };
+  return { sit, pull, pose };
 }
 
 const COLUMNS = 34;
@@ -143,9 +143,15 @@ function place(parts: SheetParts, i: number, x: number, y: number, z: number, ny
 const SAMPLES = 90;
 const bend = { y: new Float32Array(SAMPLES), z: new Float32Array(SAMPLES), turn: new Float32Array(SAMPLES) };
 
+const sampled = (list: Float32Array, at: number) => {
+  const low = Math.floor(at);
+  return list[low] + (list[low + 1] - list[low]) * (at - low);
+};
+
 /** Bends the profile over the drawer's top edge to `sag` radians, its free end curling back up by `curl`. */
 function bendTo(sag: number, curl: number) {
-  let [y, z] = [LABEL.thickness + 0.0004, EDGE.from];
+  let y = LABEL.thickness + 0.0004;
+  let z: number = EDGE.from;
   for (let i = 0; i < SAMPLES; i++) {
     const past = i * STEP;
     const u = Math.min(1, past / EDGE.over);
@@ -167,7 +173,8 @@ const skewOf = (out: number) => (13 - 16 * ((out - LABEL_OUT[0]) / (FREE - LABEL
 function hang(parts: SheetParts, out: number, swing: number) {
   bendTo(sagOf(out) - swing, 16 * RAD);
   const skew = skewOf(out);
-  const [cos, sin] = [Math.cos(skew), Math.sin(skew)];
+  const cos = Math.cos(skew);
+  const sin = Math.sin(skew);
   for (let i = 0; i < parts.count; i++) {
     const across = parts.on[i * 2];
     const past = out - parts.on[i * 2 + 1];
@@ -178,10 +185,8 @@ function hang(parts: SheetParts, out: number, swing: number) {
       continue;
     }
     const at = Math.min(SAMPLES - 1.001, along);
-    const [low, part] = [Math.floor(at), at % 1];
-    const mix = (list: Float32Array) => list[low] + (list[low + 1] - list[low]) * part;
-    const turn = mix(bend.turn);
-    place(parts, i, x, mix(bend.y), mix(bend.z), Math.cos(turn), Math.sin(turn));
+    const turn = sampled(bend.turn, at);
+    place(parts, i, x, sampled(bend.y, at), sampled(bend.z, at), Math.cos(turn), Math.sin(turn));
   }
   parts.position.needsUpdate = true;
   parts.normal.needsUpdate = true;
@@ -205,7 +210,8 @@ function castParts(parts: SheetParts) {
  * Throws the sheet's hard shadow onto the drawer's front (z = 0, `face` tall) along the key light: a point `z` out falls `z`
  * times the light's slope below itself. Drawn as a shape, as the key's is: the shadow map is too coarse for the tear.
  */
-function shade({ count, position }: SheetParts, cast: BufferGeometry, face: number) {
+function shade(parts: SheetParts, cast: BufferGeometry, face: number) {
+  const { count, position } = parts;
   const onto = cast.getAttribute("position") as BufferAttribute;
   for (let i = 0; i < count; i++) {
     const fallen = position.getY(i) - Math.max(0, position.getZ(i)) * SLOPE;

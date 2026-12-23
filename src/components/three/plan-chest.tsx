@@ -153,7 +153,7 @@ export function ChestDrawer({
   const box = useRef<Group>(null);
   const moved = useShadowDirty();
   const rattled = useRef({ count: rattle, at: -Infinity });
-  const { sit, pull } = useJam(jam, at, FRONT_W);
+  const { sit, pull, pose } = useJam(jam, at, FRONT_W);
   useEffect(() => invalidate(), [target, invalidate]);
   useEffect(() => {
     if (rattle === rattled.current.count) return;
@@ -164,8 +164,8 @@ export function ChestDrawer({
     const node = group.current;
     if (!node) return;
     if (jam) {
-      const { moving, slide } = sit(node);
-      if (box.current) box.current.visible = slide > 0;
+      const moving = sit(node);
+      if (box.current) box.current.visible = pose.current.slide > 0;
       if (moving) {
         moved();
         invalidate();

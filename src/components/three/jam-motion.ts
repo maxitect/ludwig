@@ -46,7 +46,8 @@ export function jamAt(pull: number, t: number, slide: number, label: number, int
     jamRest(pull, into);
     return false;
   }
-  const [reach, rest] = [CATCH[pull - 1], LEFT[pull]];
+  const reach = CATCH[pull - 1];
+  const rest = LEFT[pull];
   const showing = LABEL_OUT[pull];
   const freed = pull === CATCH.length && label < showing;
   if (t < HAUL) {

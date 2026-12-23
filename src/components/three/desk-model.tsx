@@ -323,7 +323,7 @@ function Drawer({
     const node = group.current;
     if (!node) return;
     if (jam) {
-      if (sit(node).moving) invalidate();
+      if (sit(node)) invalidate();
       return;
     }
     const next = shown.current + (target - shown.current) * Math.min(1, Math.min(delta, MAX_STEP) * 9);
@@ -524,15 +524,19 @@ function Pedestal({
         <boxGeometry args={[OPENING.width, OPENING.height, voidDepth]} />
         <meshBasicMaterial color={palette.line} />
       </mesh>
-      {[0, 1, 2].map((row) => (
-        <Drawer
-          key={row}
-          at={drawerAt(side, row)}
-          keyhole={row === 0 ? (-side as 1 | -1) : undefined}
-          open={open === row ? 1 : 0}
-          dressing={dressing?.(side, row)}
-        />
-      ))}
+      {[0, 1, 2].map((row) => {
+        const dressed = dressing?.(side, row);
+        /** Freed, a jammed drawer is mounted anew, so it stands square. */
+        return (
+          <Drawer
+            key={dressed?.jam ? `jam${row}` : row}
+            at={drawerAt(side, row)}
+            keyhole={row === 0 ? (-side as 1 | -1) : undefined}
+            open={open === row ? 1 : 0}
+            dressing={dressed}
+          />
+        );
+      })}
     </group>
   );
 }

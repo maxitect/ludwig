@@ -429,7 +429,7 @@ export function EaselChest({
           const open = state.open === place;
           return (
             <ChestDrawer
-              key={place}
+              key={drawer === jammed ? `jam:${place}` : place}
               at={chestDrawerAt(side, row)}
               index={index}
               open={open}

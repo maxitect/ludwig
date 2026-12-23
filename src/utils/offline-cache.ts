@@ -48,6 +48,13 @@ export function isSolvePath(pathname: string): boolean {
 /** Marks the document as a copy, so the page can say so when it is served offline. */
 export const asSavedCopy = (body: string) => body.replace("<html", "<html data-saved-copy");
 
+/**
+ * A copy an earlier build made runs that build's scripts, which read a choice made under a newer cookie notice as none and
+ * would ask that build's question again. Offline nothing can be sent, so its banner is not shown.
+ */
+export const withoutNotice = (body: string) =>
+  body.replace("</head>", '<style>[data-testid="consent-banner"]{display:none!important}</style></head>');
+
 /** The pictures a solve page names, which are saved with it. */
 export function pictureUrls(body: string): string[] {
   const matches = body.match(/\/(?:spot|scene)-difference\/[\w-]+\/[\w-]+\.(?:webp|png|jpg)/g);

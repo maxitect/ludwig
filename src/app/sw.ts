@@ -11,12 +11,14 @@ import {
   type SerwistPlugin,
 } from "serwist";
 import {
+  BUILD_HEADER,
   isCacheablePublicPath,
   isGuestResponseBody,
   isSolvePath,
   OLD_STATIC_CACHE,
   PICTURES_CACHE,
   SAVED_CACHE,
+  withoutNotice,
   type WorkerMessage,
   type WorkerReply,
 } from "../utils/offline-cache";
@@ -44,6 +46,13 @@ const saved = createSavedPuzzles(build);
 /** Reads a cache without ever writing to it: what is in it is put there by `saved`. */
 const readOnly: SerwistPlugin = { cacheWillUpdate: async () => null };
 
+const hideOldNotice: SerwistPlugin = {
+  cachedResponseWillBeUsed: async ({ cachedResponse }) => {
+    if (!cachedResponse || cachedResponse.headers.get(BUILD_HEADER) === build) return cachedResponse;
+    return new Response(withoutNotice(await cachedResponse.text()), { headers: cachedResponse.headers });
+  },
+};
+
 const requireGuestBody: SerwistPlugin = {
   cacheWillUpdate: async ({ response }) => {
     if (response.status !== 200 || response.type !== "basic") return null;
@@ -70,7 +79,7 @@ const runtimeCaching: RuntimeCaching[] = [
       sameOrigin && request.mode === "navigate" && isSolvePath(url.pathname),
     handler: new NetworkFirst({
       cacheName: SAVED_CACHE,
-      plugins: [readOnly],
+      plugins: [readOnly, hideOldNotice],
       matchOptions: { ignoreVary: true, ignoreSearch: true },
     }),
   },

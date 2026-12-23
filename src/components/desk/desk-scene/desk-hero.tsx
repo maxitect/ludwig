@@ -8,7 +8,7 @@ import { cn } from "@/utils/cn";
 import { useDeskShape } from "@/utils/use-desk-shape";
 import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { CaseFileDialog, caseFileOf, DrawerList, listLinkClass } from "./drawer-list";
+import { CaseFileDialog, caseFileOf, DrawerList, freedScrap, listLinkClass } from "./drawer-list";
 import {
   BLANK,
   CASEBOOK,
@@ -210,7 +210,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
       ? `${PLACE_NAMES[shown.place]} is ${FASTENING_WORDS[shown.fastening].state}. ${shutMessage(shown, drawers.pulls[shown.place])}`
       : shown.caseFiles.length + shown.sheets.length === 0
         ? `${PLACE_NAMES[shown.place]}: nothing here.`
-        : `${PLACE_NAMES[shown.place]}: ${[...shown.caseFiles.map(({ title }) => `case file, ${title}`), ...shown.sheets.map(({ title }) => title)].join("; ")}.`;
+        : `${PLACE_NAMES[shown.place]}: ${[...shown.caseFiles.map(({ title }) => `case file, ${title}`), ...shown.sheets.map(({ title }) => title)].join("; ")}.${shown.freed ? ` ${shown.freed}` : ""}`;
   const status = held
     ? `Holding ${held.label}: ${held.sheets[front].title}, sheet ${front + 1} of ${held.sheets.length}.`
     : placeNote
@@ -446,10 +446,10 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
               {shown && PLACE_NAMES[shown.place]}
             </span>{" "}
             {shown?.locked
-              ? `${FASTENING_WORDS[shown.fastening].caption}. ${shutMessage(shown, drawers.pulls[shown.place])}`
+              ? `${FASTENING_WORDS[shown.fastening].caption}. ${shutMessage(shown, drawers.pulls[shown.place])}${freedScrap(shown, drawers.pulls[shown.place]) ? " Press the label to open it." : ""}`
               : shown && shown.caseFiles.length + shown.sheets.length === 0
                 ? "Nothing here."
-                : "Press what is inside to open it."}
+                : `${shown?.freed ? `${shown.freed} ` : ""}Press what is inside to open it.`}
           </p>
         )}
         {live && !held && (

@@ -12,6 +12,7 @@ const LABEL = { typeKey: "anagram", slug: "exhibit-1", title: "Exhibit 1", lette
 const CASE = { slug: "the-missing-moon", title: "The Missing Moon" };
 const PLACE = "right-bottom";
 const PULLS = ["Something is caught behind it.", "It gave a little.", "The paper comes away."];
+const FREED = "Reach behind and lift out the winding key.";
 const FIND = "find:[0-9a-f-]+";
 
 const desk = (page: Page) => page.locator("[data-desk-scene]");
@@ -104,9 +105,11 @@ test.describe("the jammed drawer in 3D", { tag: "@visual" }, () => {
         const before = await renders(page);
         await page.mouse.click(drawer.x, drawer.y);
         await expect(page.locator("[data-desk-status]")).toContainText(`Right bottom drawer is stuck. ${words}`);
+        await expect(place(page).locator("xpath=..")).toContainText(words);
         await expect.poll(async () => (await renders(page)) - before).toBeGreaterThan(3);
         await expect(scene).not.toHaveAttribute("data-open", /./);
         await expectIdle(page);
+        await expect(labelLink(page)).toHaveCount(words === PULLS[2] ? 1 : 0);
       }
 
       const label = await anchor(scene, FIND);
@@ -120,6 +123,8 @@ test.describe("the jammed drawer in 3D", { tag: "@visual" }, () => {
       const open = await anchor(scene, `drawer-${PLACE}`);
       await page.mouse.click(open.x, open.y);
       await expect(scene).toHaveAttribute("data-open", PLACE);
+      await expect(page.locator("[data-desk-note]")).toContainText(FREED);
+      await expect(page.locator("[data-desk-status]")).toContainText(FREED);
       const file = await anchor(scene, `case:${CASE.slug}`);
       await page.mouse.click(file.x, file.y);
       await expect(report(page)).toBeVisible();
@@ -181,6 +186,7 @@ test.describe("the jammed drawer in 3D", { tag: "@visual" }, () => {
         await expect(caption).toContainText(`Stuck. ${words}`);
         await expect(scene).not.toHaveAttribute("data-open", /./);
         await expectIdle(page);
+        await expect(labelLink(page)).toHaveCount(words === PULLS[2] ? 1 : 0);
       }
 
       await tap(page, FIND);
@@ -198,6 +204,7 @@ test.describe("the jammed drawer in 3D", { tag: "@visual" }, () => {
       await tap(page, "chest");
       await tap(page, `drawer-${PLACE}`);
       await expect(scene).toHaveAttribute("data-open", PLACE);
+      await expect(caption).toContainText(FREED);
       await tap(page, `case:${CASE.slug}`);
       await expect(report(page)).toBeVisible();
     });

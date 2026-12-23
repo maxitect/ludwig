@@ -11,7 +11,7 @@ import { useDeskShape } from "@/utils/use-desk-shape";
 import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
-import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
+import { CaseFileDialog, caseFileOf, DrawerList, findOf, freedScrap } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { hasJamStill, ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
@@ -49,7 +49,7 @@ const SWIPE_PX = 40;
 function placeWords(drawer: Desk["drawers"][number], pulls?: number) {
   if (drawer.locked) return `${FASTENING_WORDS[drawer.fastening].caption}. ${shutMessage(drawer, pulls)}`;
   const things = [...drawer.caseFiles.map(({ title }) => `case file, ${title}`), ...drawer.sheets.map(({ title }) => title)];
-  return things.length === 0 ? "Nothing here." : `${things.join("; ")}. Press one to take it out.`;
+  return things.length === 0 ? "Nothing here." : `${drawer.freed ? `${drawer.freed} Inside: ` : ""}${things.join("; ")}. Press one to take it out.`;
 }
 
 /**
@@ -271,7 +271,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
 
   const place = drawers.tried ?? drawers.open;
   const shown = live && place ? desk.drawers.find((drawer) => drawer.place === place) : undefined;
-  const caption = taken ? `${taken.sheet.title}, ${taken.sheet.typeName}. Press it to open it.` : shown ? placeWords(shown, drawers.pulls[shown.place]) : null;
+  const caption = taken ? `${taken.sheet.title}, ${taken.sheet.typeName}. Press it to open it.` : shown ? `${placeWords(shown, drawers.pulls[shown.place])}${freedScrap(shown, drawers.pulls[shown.place]) ? " Press the label to take it." : ""}` : null;
   const status = taken
     ? `Holding ${taken.sheet.title}.`
     : shown

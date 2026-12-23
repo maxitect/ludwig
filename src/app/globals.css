@@ -650,18 +650,18 @@
 
 @keyframes drawer-catch {
   0% {
-    translate: 0 var(--jam-from);
+    translate: 0 calc(0.375rem + var(--jam-from));
   }
-  35%,
-  55% {
-    translate: 0 var(--jam-far);
-    scale: 1.035;
+  30%,
+  58% {
+    translate: 0 calc(0.375rem + var(--jam-far));
+    rotate: calc(var(--jam-tilt) + 1.25deg);
   }
-  45% {
-    translate: 0 calc(var(--jam-far) - 4px);
-    scale: 1.025;
+  44% {
+    translate: 0 calc(0.375rem + var(--jam-far) - 5px);
+    rotate: calc(var(--jam-tilt) + 0.5deg);
   }
   100% {
-    translate: 0 var(--jam-rest);
+    translate: 0 calc(0.375rem + var(--jam-rest));
   }
 }

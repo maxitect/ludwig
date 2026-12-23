@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import {
   Dialog,
@@ -128,11 +129,20 @@ export function DrawerList({
 
 /** A case file taken out of its drawer: the police report, then the puzzles that cracked it. */
 export function CaseFileDialog({ caseFile, onClose }: { caseFile: CaseFile | null; onClose: () => void }) {
+  /** Opened from state, the dialog has no trigger to give focus back to, so it remembers what had it. */
+  const opener = useRef<Element | null>(null);
   return (
     <Dialog open={caseFile !== null} onOpenChange={(next) => !next && onClose()}>
       {caseFile && (
         <DialogContent
           showCloseButton={false}
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement;
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (opener.current instanceof HTMLElement) opener.current.focus();
+          }}
           className="border-0 bg-transparent p-0 shadow-none sm:max-w-2xl"
         >
           <div className="paper-sheet panel-scroll flex max-h-[calc(100svh-2rem)] flex-col gap-4 p-6 shadow-[14px_14px_0_var(--cast)]">

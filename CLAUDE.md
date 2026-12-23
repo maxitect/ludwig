@@ -33,7 +33,7 @@ pnpm lint             # ESLint
 pnpm typecheck        # tsc --noEmit
 pnpm test             # Vitest: `unit` project in parallel, `db` project serially
 pnpm test --project unit --changed origin/main  # Only tests importing a changed file
-pnpm test:e2e         # Playwright
+pnpm test:e2e         # Playwright (start the server with RESEND_API_KEY= or it refuses to run)
 pnpm test:e2e:visual  # @visual specs (local only, never in CI)
 
 docker compose up -d  # Local Postgres 17

@@ -17,8 +17,10 @@ vi.mock("@/puzzles/registry", async (importOriginal) => {
   return {
     ...original,
     registry: fixtureRegistry,
-    getPuzzleModule: (key: string) =>
-      original.getPuzzleModule(key, fixtureRegistry),
+    getPuzzleModule: (key: string) => ({
+      ...original.getPuzzleModule(key, fixtureRegistry),
+      answerFromAttempt: ({ rows }: { rows: { value: string }[] }) => ({ label: rows[0].value }),
+    }),
   };
 });
 
@@ -43,7 +45,7 @@ vi.mock("@/lib/auth", async (importOriginal) => {
 });
 
 const { mergeLocalProgress } = await import("@/lib/actions/merge");
-const { getAttemptState, getOrCreateAttempt } = await import(
+const { clearAttemptState, getAttemptState, getOrCreateAttempt } = await import(
   "@/lib/data/attempts"
 );
 const { replaceAttemptState } = await import("@/lib/data/attempts");
@@ -117,7 +119,7 @@ beforeEach(async () => {
 
 describe("mergeLocalProgress", () => {
   it("creates the attempt and writes the local state when the server has none", async () => {
-    expect(await mergeLocalProgress([entry()])).toEqual({ ok: true });
+    expect(await mergeLocalProgress([entry()])).toMatchObject({ ok: true, taken: [{ puzzleId, base: null }] });
     expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("local"));
     expect((await attemptRow()).completedAt).toBeNull();
   });
@@ -125,8 +127,71 @@ describe("mergeLocalProgress", () => {
   it("keeps the server state when both sides have one", async () => {
     const { id } = await getOrCreateAttempt(userId, puzzleId);
     await replaceAttemptState(id, stateOf("server"));
-    expect(await mergeLocalProgress([entry()])).toEqual({ ok: true });
+    expect(await mergeLocalProgress([entry()])).toEqual({ ok: true, taken: [] });
     expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("server"));
+  });
+
+  describe("work carried on offline from the account's state", () => {
+    const save = async (value: string) => {
+      const { id } = await getOrCreateAttempt(userId, puzzleId);
+      return { id, savedAt: (await replaceAttemptState(id, stateOf(value)))! };
+    };
+
+    it("replaces the state it was carried on from, and says when", async () => {
+      const { savedAt: base } = await save("server");
+      const result = await mergeLocalProgress([entry({ base })]);
+      const savedAt = (await attemptRow()).lastSavedAt.getTime();
+      expect(result).toEqual({ ok: true, taken: [{ puzzleId, base, savedAt }] });
+      expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("local"));
+    });
+
+    it("keeps what another device has saved since, whatever this device's clock says", async () => {
+      const { savedAt: base } = await save("server");
+      await save("elsewhere");
+      expect(await mergeLocalProgress([entry({ base, startedAt: Date.now() + 6 * 3_600_000 })])).toEqual({ ok: true, taken: [] });
+      expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("elsewhere"));
+    });
+
+    it("takes it when the account moved on only by a save whose answer was lost", async () => {
+      const { savedAt: base } = await save("server");
+      const { savedAt: landed } = await save("sent");
+      const result = await mergeLocalProgress([entry({ base, sent: [stateOf("sent")] })]);
+      expect(result).toMatchObject({ taken: [{ puzzleId, base: landed }] });
+      expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("local"));
+    });
+
+    it("does not bring back an attempt reset elsewhere", async () => {
+      const { savedAt: base } = await save("server");
+      await clearAttemptState(userId, puzzleId);
+      await mergeLocalProgress([entry({ base })]);
+      expect(await getAttemptState(userId, puzzleId)).toBeNull();
+    });
+
+    it("is not given to another account", async () => {
+      const { savedAt: base } = await save("server");
+      session.userId = await createTestUser("t310-other");
+      await mergeLocalProgress([entry({ base })]);
+      expect(await getAttemptState(session.userId, puzzleId)).toBeNull();
+      await db.delete(attempts).where(eq(attempts.userId, session.userId));
+    });
+
+    it("keeps a solved attempt against unfinished work", async () => {
+      const { id, savedAt: base } = await save("server");
+      await db.update(attempts).set({ completedAt: new Date() }).where(eq(attempts.id, id));
+      await mergeLocalProgress([entry({ base })]);
+      expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("server"));
+      expect((await attemptRow()).completedAt).not.toBeNull();
+    });
+  });
+
+  it("gives a solve the account knows of its grid, when only the device has a correct one", async () => {
+    const { id } = await getOrCreateAttempt(userId, puzzleId);
+    await replaceAttemptState(id, stateOf("half"));
+    await db.update(attempts).set({ completedAt: new Date() }).where(eq(attempts.id, id));
+    await mergeLocalProgress([entry({ completedAt: Date.now() })]);
+    expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("half"));
+    await mergeLocalProgress([entry({ completedAt: Date.now(), state: stateOf("alpha") })]);
+    expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("alpha"));
   });
 
   it("carries completion and duration over when the server attempt is not complete", async () => {
@@ -180,7 +245,7 @@ describe("mergeLocalProgress", () => {
         entry({ state: { rows: [{ position: "x" }] } }),
         entry({ typeKey: "anagram" }),
       ]),
-    ).toEqual({ ok: true });
+    ).toEqual({ ok: true, taken: [] });
     expect(await count()).toBe(0);
   });
 

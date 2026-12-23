@@ -6,6 +6,8 @@ import { TermNote } from "@/components/puzzle/term-note";
 import { TrailLeadIn } from "@/components/trail/trail-lead-in";
 import { SolveChrome } from "@/components/puzzle/solve-chrome";
 import { SolvePageMark } from "@/components/puzzle/solve-page-mark";
+import { SavePuzzle } from "@/components/shell/save-puzzle";
+import { offlinePictures } from "@/puzzles/offline-pictures";
 import {
   getPuzzleStaticParams,
   getPuzzleSummary,
@@ -14,6 +16,7 @@ import {
 import {
   getAttemptState,
   getCompletion,
+  getLastSavedAt,
   getSolvedEpilogue,
 } from "@/lib/data/attempts";
 import { TERM_PAGES } from "@/config/search-terms";
@@ -68,6 +71,8 @@ export default async function SolvePage({
       className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 ${solveLayoutOf(type) === "stage" ? "desk:max-w-none desk:flex-1" : "desk:max-w-7xl"} desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] desk:has-data-term-note:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
     >
       <SolvePageMark />
+      {/* A clue's next step opens at midnight, so its saved copy is fetched again on a later day's visit. */}
+      <SavePuzzle path={`/puzzles/${type}/${slug}`} daily={summary.volumeSlug === TRAIL_VOLUME} />
       {solveLayoutOf(type) !== "stage" && <TrailLeadIn slug={slug} />}
       <TermNote page={`${type}/${slug}`} />
       <Suspense
@@ -110,6 +115,8 @@ async function Solve({
     getTypeNames(),
   ]);
   if (!play) notFound();
+  // Read before the state: a save landing between the two then makes offline work step aside, never overwrite it.
+  const savedAt = user ? await getLastSavedAt(user.id, play.puzzle.id) : null;
   const [initialState, chessNotation, completion, epilogue, rating] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
@@ -131,37 +138,47 @@ async function Solve({
       ? "Next clue"
       : "Make the accusation";
 
+  const pictures = offlinePictures(typeKey, play.payload);
   return (
-    <SolveChrome
-      puzzleId={play.puzzle.id}
-      typeKey={typeKey}
-      slug={slug}
-      typeName={summary.typeName}
-      typeNames={typeNames}
-      category={summary.categoryName}
-      title={summary.title}
-      difficulty={summary.difficulty}
-      payload={play.payload}
-      initialState={initialState}
-      completion={completion}
-      epilogue={epilogue}
-      signedIn={user !== null}
-      rating={rating}
-      chessNotation={chessNotation}
-      trail={isTrailStep(slug)}
-      leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
-      termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
-      caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
-      signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
-      nextHref={
-        next ? `/puzzles/${next.typeKey}/${next.slug}` : null
-      }
-      nextLabel={nextLabel}
-      share={{
-        to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
-        dailyDate: summary.dailyDate,
-      }}
-    />
+    <>
+      {/* A saved copy is listed by this name, and kept with these pictures. */}
+      <span
+        hidden
+        data-offline-name={`${summary.title} · ${summary.typeName}`}
+        data-offline-pictures={pictures.join(" ") || undefined}
+      />
+      <SolveChrome
+        puzzleId={play.puzzle.id}
+        typeKey={typeKey}
+        slug={slug}
+        typeName={summary.typeName}
+        typeNames={typeNames}
+        category={summary.categoryName}
+        title={summary.title}
+        difficulty={summary.difficulty}
+        payload={play.payload}
+        initialState={initialState}
+        savedAt={initialState === null ? null : savedAt}
+        completion={completion}
+        epilogue={epilogue}
+        signedIn={user !== null}
+        rating={rating}
+        chessNotation={chessNotation}
+        trail={isTrailStep(slug)}
+        leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
+        termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
+        caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
+        signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
+        nextHref={
+          next ? `/puzzles/${next.typeKey}/${next.slug}` : null
+        }
+        nextLabel={nextLabel}
+        share={{
+          to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
+          dailyDate: summary.dailyDate,
+        }}
+        />
+    </>
   );
 }
 
@@ -171,7 +188,7 @@ const linkClass =
 /** A puzzle kept in a locked drawer: nothing of it is sent until the player has opened the drawer on their desk. */
 function LockedDrawer({ signedIn, next }: { signedIn: boolean; next: string }) {
   return (
-    <section aria-labelledby="locked-drawer" className="paper-sheet flex flex-col gap-3 p-6">
+    <section data-offline-name="A locked drawer" aria-labelledby="locked-drawer" className="paper-sheet flex flex-col gap-3 p-6">
       <h1 id="locked-drawer" className="font-display text-2xl font-bold tracking-[0.04em] uppercase">
         A locked drawer
       </h1>

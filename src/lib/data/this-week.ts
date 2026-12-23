@@ -11,6 +11,7 @@ import {
   untilLondonMidnight,
 } from "@/utils/london-time";
 import { isListed } from "./puzzles";
+import { getWeeklySchedule } from "./weekly";
 
 /**
  * What has been released since Monday (London), up to now: the dailies by day, newest first; the puzzles
@@ -85,4 +86,15 @@ export async function getWeekReleases() {
     : [];
 
   return { today, weekStart, days, added, trail };
+}
+
+/** The solve paths of today's dailies and the week's pair, each once. */
+export async function getWeekSetPaths() {
+  const { today, weekStart, days } = await getWeekReleases();
+  const weeks = await getWeeklySchedule(weekStart);
+  const puzzles = [
+    ...(days.find(({ date }) => date === today)?.puzzles ?? []),
+    ...(weeks.find((week) => week.weekStart === weekStart)?.puzzles ?? []),
+  ];
+  return [...new Set(puzzles.map(({ typeKey, slug }) => `/puzzles/${typeKey}/${slug}`))];
 }

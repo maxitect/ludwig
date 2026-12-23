@@ -89,15 +89,15 @@ export function InstallLine({ offer, onDismiss }: { offer: Offer; onDismiss: () 
           onClick={promptInstall}
           className={cn("min-w-0 cursor-pointer text-left touch:min-h-11", focusRing)}
         >
-          Full screen, as an app. <span className="font-bold underline underline-offset-4">Install</span>
+          Full screen, and plays offline. <span className="font-bold underline underline-offset-4">Install</span>
         </button>
       ) : (
         <p className="m-0 min-w-0">
           {offer === "mac" ? (
-            "As an app: File, then Add to Dock."
+            "To play offline: File, then Add to Dock."
           ) : (
             <>
-              Full screen: tap <ShareStep />
+              To play offline: tap <ShareStep />
             </>
           )}
         </p>

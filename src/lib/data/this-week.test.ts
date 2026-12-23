@@ -5,14 +5,21 @@ import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { stepPublishedAt, TRAIL_STEPS, TRAIL_VOLUME } from "@/config/trail";
 import { db } from "@/db";
-import { dailyPuzzles, gearDaily, puzzleCategories, puzzleTypes, puzzles } from "@/db/schema";
+import {
+  dailyPuzzles,
+  gearDaily,
+  puzzleCategories,
+  puzzleTypes,
+  puzzles,
+  weeklyPuzzles,
+} from "@/db/schema";
 import { registry } from "@/puzzles/__fixture/registry";
 import { difficulties } from "@/puzzles/gears/presets";
 import { registry as allTypes } from "@/puzzles/registry";
 import { londonMidnight } from "@/utils/london-time";
 import { seed } from "../../../scripts/seed";
 import { generateDailies } from "./gear-dailies";
-import { getWeekReleases } from "./this-week";
+import { getWeekReleases, getWeekSetPaths } from "./this-week";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
@@ -163,5 +170,25 @@ describe("getWeekReleases", () => {
 
   it("drops the trail once the Desk's file has gone", async () => {
     expect((await releasesAt("2001-04-02T12:00:00Z")).trail).toEqual([]);
+  });
+});
+
+describe("getWeekSetPaths", () => {
+  it("is today's dailies and the week's pair, each once, and nothing from an earlier day", async () => {
+    const rows = await db.query.puzzles.findMany({
+      where: { typeKey: "__fixture", slug: { in: ["new-tuesday", "daily-wednesday"] } },
+      columns: { id: true },
+      orderBy: { slug: "asc" },
+    });
+    await db
+      .insert(weeklyPuzzles)
+      .values(rows.map(({ id }, slot) => ({ weekStart: "2001-03-05", slot: (["first", "second"] as const)[slot], puzzleId: id })));
+    vi.stubEnv("TRAIL_AIR_DATE", AIR_DATE);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2001-03-07T12:00:00Z") });
+    const paths = await getWeekSetPaths();
+    expect(paths.filter((path) => path.includes("__fixture"))).toEqual([
+      "/puzzles/__fixture/daily-wednesday",
+      "/puzzles/__fixture/new-tuesday",
+    ]);
   });
 });

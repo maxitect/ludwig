@@ -94,7 +94,7 @@ describe("checkAnswer for gears", () => {
   it("solves on the stored solution and keeps the accused gear", async () => {
     const accusedGearId = await gearId(puzzleId, killerLabel);
     const answer = { crank, convergence, accusedGearId, swaps: [] };
-    expect(await saveState(puzzleId, answer)).toEqual({ ok: true });
+    expect(await saveState(puzzleId, answer)).toMatchObject({ ok: true });
     expect(await checkAnswer(puzzleId, answer, full)).toEqual({
       ok: true,
       result: { correct: true },

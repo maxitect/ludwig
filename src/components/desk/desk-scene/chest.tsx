@@ -11,13 +11,15 @@ import { CHEST, CHEST_FRONT, ChestCarcass, ChestDrawer, chestDrawerAt } from "@/
 import { paperRamp } from "@/components/three/props";
 import { textureOf } from "@/components/three/rasterise";
 import { useShadowDirty } from "@/components/three/shadow-gate";
+import { FlatLabel } from "@/components/three/desk-jam";
+import { LABEL } from "@/components/three/torn-label";
 import { Block } from "@/components/three/solid";
 import { CalendarPad, CaseFolder, FOLDER, FoundNote, NOTE, TRAIL_FILE } from "./desk-props";
 import { atChest } from "./board-model";
 import { caseKey, findKey } from "./drawer-list";
 import { castOffset, ease, HAND, heldPose, newPose } from "./hand";
 import { type DeskPlace, DRAWER_OF, type Drawer, type Drawers, type OpenDrawer, SHEET, type Sheet, shutBy } from "./model";
-import { drawFolder, drawLabel, drawNote, drawPad, drawSheet, type Faces, TITLE } from "./sheet-art";
+import { drawFolder, drawLabel, drawNote, drawPad, drawSheet, drawTornLabel, type Faces, TITLE } from "./sheet-art";
 import type { Fastening } from "@/config/desk-fastening";
 
 const { card: C } = EASEL;
@@ -106,7 +108,10 @@ export function useChestArt(drawers: Drawer[], streak: number | null, palette: P
       const drawings: [string, Promise<HTMLCanvasElement>][] = [];
       let number = 0;
       for (const drawer of drawers) {
-        if (drawer.locked) continue;
+        if (drawer.locked) {
+          if (drawer.fastening === "jam") drawings.push([findKey(drawer.scrap.id), drawTornLabel(drawer.scrap, palette, faces)]);
+          continue;
+        }
         for (const caseFile of drawer.caseFiles) {
           number += 1;
           drawings.push([caseKey(caseFile.slug), drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })]);
@@ -154,6 +159,7 @@ function FlatCard({ palette, texture }: { palette: Palette; texture?: CanvasText
   );
 }
 
+type JammedDrawer = Extract<Drawer, { fastening: "jam" }>;
 type Items = RefObject<Map<string, Group>>;
 
 const register = (items: Items, key: string) => (node: Group | null) => {
@@ -240,7 +246,7 @@ const noHit = () => null;
  * A find taken from a drawer or from under the pad, as a board card is taken (T218's held card): it rises from where
  * it lay to the camera, square to it, in 260 ms after a 60 ms lead, and hides where it lay. A press on it opens it.
  */
-function Held({ handRef, held, items, textures, palette, onOpen }: { handRef: RefObject<Group | null>; held: string | null; items: Items; textures: Map<string, CanvasTexture>; palette: Palette; onOpen: (key: string) => void }) {
+function Held({ handRef, held, scrap, items, textures, palette, onOpen }: { handRef: RefObject<Group | null>; held: string | null; /** The jam's torn label, by its key: held as it is torn, not as a square card. */ scrap: string | null; items: Items; textures: Map<string, CanvasTexture>; palette: Palette; onOpen: (key: string) => void }) {
   const gl = useThree((state) => state.gl);
   /** Every find's and label's art is uploaded as it arrives, so neither opening a drawer nor taking a find waits on an upload. */
   useEffect(() => textures.forEach((texture) => gl.initTexture(texture)), [textures, gl]);
@@ -296,6 +302,7 @@ function Held({ handRef, held, items, textures, palette, onOpen }: { handRef: Re
   });
   const texture = held ? (textures.get(`held:${held}`) ?? textures.get(held)) : undefined;
   const height = C.width * aspect;
+  const torn = held !== null && held === scrap;
   return (
     <group
       ref={handRef}
@@ -308,13 +315,21 @@ function Held({ handRef, held, items, textures, palette, onOpen }: { handRef: Re
       }}
     >
       <group ref={cast} visible={false}>
-        <mesh raycast={noHit}>
-          <planeGeometry args={[C.width, height]} />
-          <meshBasicMaterial color={palette.cast} transparent opacity={palette.castOpacity} />
-        </mesh>
+        {torn ? (
+          <FlatLabel palette={palette} width={C.width} shadow />
+        ) : (
+          <mesh raycast={noHit}>
+            <planeGeometry args={[C.width, height]} />
+            <meshBasicMaterial color={palette.cast} transparent opacity={palette.castOpacity} />
+          </mesh>
+        )}
       </group>
-      <Block size={[C.width, height, 0.0012]} colour={palette.sheet} line={palette.line} receive={false} />
-      {texture && (
+      {torn ? (
+        <FlatLabel palette={palette} texture={texture} width={C.width} />
+      ) : (
+        <Block size={[C.width, height, 0.0012]} colour={palette.sheet} line={palette.line} receive={false} />
+      )}
+      {texture && !torn && (
         <mesh position={[0, 0, 0.0007]}>
           <planeGeometry args={[C.width, height]} />
           <meshBasicMaterial map={texture} />
@@ -354,9 +369,9 @@ export function chestAnchors(drawers: Drawers, items: Map<string, Group>, held: 
     }),
   ];
   items.forEach((group, key) => {
-    if (key === held || group.userData.place !== drawers.open) return;
+    if (key === held || (group.userData.place !== drawers.open && !group.userData.freed)) return;
     group.updateWorldMatrix(true, false);
-    list.push(at(key, group.localToWorld(projected.set(0, 0.004, -0.05))));
+    list.push(at(key, group.localToWorld(projected.set(0, 0.004, group.userData.freed ? 0 : -0.05))));
   });
   if (held && hand) {
     hand.updateWorldMatrix(true, false);
@@ -396,6 +411,8 @@ export function EaselChest({
   const atEasel = !atChest(state);
   const note = places.find((place): place is OpenDrawer => place.place === "under-pad" && !place.locked);
   const noteSheet: Sheet | undefined = note?.sheets[0];
+  const jammed = places.find((place): place is JammedDrawer => place.locked && place.fastening === "jam");
+  const scrap = jammed ? findKey(jammed.scrap.id) : null;
   return (
     <Kit value={kit}>
       <group
@@ -417,6 +434,20 @@ export function EaselChest({
               index={index}
               open={open}
               lock={drawer.locked ? (drawer.fastening === "lock" ? "locked" : undefined) : drawer.keyed ? "keyed" : undefined}
+              jam={
+                scrap && drawer === jammed
+                  ? {
+                      pulls: state.pulls[place] ?? 0,
+                      presses: state.tried === place ? state.rattle : 0,
+                      label: textures.get(scrap),
+                      labelRef: (node) => {
+                        if (node) Object.assign(node.userData, { width: LABEL.width, depth: LABEL.length, freed: true });
+                        register(items, scrap)(node);
+                      },
+                      onTake: atEasel ? undefined : () => handlers.onTakeFind(scrap),
+                    }
+                  : undefined
+              }
               rattle={state.tried === place ? state.rattle : 0}
               palette={palette}
               label={textures.get(`label:${place}`)}
@@ -449,7 +480,7 @@ export function EaselChest({
         )}
         <SlidingPad palette={palette} page={textures.get("pad")} open={state.open === "under-pad"} onPress={() => handlers.onPress("under-pad", null)} />
       </group>
-      <Held handRef={handRef} held={held} items={items} textures={textures} palette={palette} onOpen={handlers.onOpenFind} />
+      <Held handRef={handRef} held={held} scrap={scrap} items={items} textures={textures} palette={palette} onOpen={handlers.onOpenFind} />
     </Kit>
   );
 }

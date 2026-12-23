@@ -18,6 +18,7 @@ import {
   ShapeGeometry,
   Vector3,
 } from "three";
+import { type Jam, JamLabel, useJam } from "./desk-jam";
 import { Merged } from "./merged";
 import { copyOf, edgesOf, roundedBox } from "./shapes";
 import type { Palette } from "./palette";
@@ -86,10 +87,12 @@ export const DRAWER_INSIDE = {
 
 /**
  * What one drawer carries beyond its wood: a lock on a top drawer (`locked` leaves its keyhole empty, `keyed` leaves the
- * key in it), a counter that rattles it once per change, a press handler and the things lying inside it.
+ * key in it), a jam that sits it crooked and gives on each pull, a counter that rattles it once per change, a press
+ * handler and the things lying inside it.
  */
 export type DrawerDressing = {
   lock?: "locked" | "keyed";
+  jam?: Jam;
   rattle?: number;
   onPress?: (event: ThreeEvent<MouseEvent>) => void;
   onHover?: (on: boolean) => void;
@@ -274,6 +277,9 @@ export const LIVE = { live: true };
 
 export const RATTLE = { seconds: 0.4, travel: 0.006, shakes: 3 } as const;
 
+/** Where the torn label shows over a jammed front, from its middle: over the end that hangs low, clear of the pull. */
+const LABEL_X = -0.124;
+
 /** A drawer: front, pull, escutcheon (`keyhole` gives its side), and a box behind with sides, back and bottom. */
 function Drawer({
   at,
@@ -287,6 +293,7 @@ function Drawer({
   dressing?: DrawerDressing;
 }) {
   const { palette } = useKit();
+  const { width: w, height: h } = FRONT;
   const group = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
   const [x, y, z] = at;
@@ -298,13 +305,14 @@ function Drawer({
   useDispose(pullFloor);
   useDispose(plate);
   useDispose(key);
-  const { width: w, height: h } = FRONT;
   const boxH = h - 0.016;
   const boxY = -h / 2 + 0.006 + boxH / 2;
   const target = open * D.open;
   const shown = useRef(target);
   const rattle = dressing?.rattle ?? 0;
   const rattled = useRef({ count: rattle, at: -Infinity });
+  const jam = dressing?.jam;
+  const { sit, pull } = useJam(jam, at, w);
   useEffect(() => invalidate(), [target, invalidate]);
   useEffect(() => {
     if (rattle === rattled.current.count) return;
@@ -314,6 +322,10 @@ function Drawer({
   useFrame((_, delta) => {
     const node = group.current;
     if (!node) return;
+    if (jam) {
+      if (sit(node).moving) invalidate();
+      return;
+    }
     const next = shown.current + (target - shown.current) * Math.min(1, Math.min(delta, MAX_STEP) * 9);
     shown.current = Math.abs(target - next) < 0.0005 ? target : next;
     const t = (performance.now() - rattled.current.at) / 1000 / RATTLE.seconds;
@@ -337,6 +349,7 @@ function Drawer({
       >
         <Part geometry={front} />
         <Part geometry={pullFloor} hull={false} />
+        {jam && <JamLabel jam={jam} pull={pull} palette={palette} at={[LABEL_X, h / 2, 0]} face={h} />}
       </group>
       <Merged>
         <Board size={[D.side, boxH, D.length]} at={side(-w / 2 + 0.012 + D.side / 2)} grain="z" crease={false} />

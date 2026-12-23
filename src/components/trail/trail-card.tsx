@@ -8,9 +8,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getShellDay } from "@/lib/data/london-day";
 import {
   getTrailSteps,
-  getTrailToday,
   isTrailCardOver,
   isTrailTeaserOpen,
 } from "@/lib/data/trail";
@@ -27,7 +27,7 @@ export async function TrailCard({ className }: { className?: string }) {
   if (!(await isTrailTeaserOpen()) || (await isTrailCardOver())) return null;
   return (
     <Suspense
-      fallback={<CardOn today={await getTrailToday()} className={className} />}
+      fallback={<CardOn today={await getShellDay()} className={className} />}
     >
       <CardNow className={className} />
     </Suspense>

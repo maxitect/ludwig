@@ -6,10 +6,13 @@ export async function readSavedPuzzles() {
   const entries = await Promise.all(
     (await cache.keys()).map(async (request) => {
       const body = await (await cache.match(request))?.text();
-      const tag = body?.match(/<title>[\s\S]*?<\/title>/)?.[0] ?? "";
-      const title = new DOMParser().parseFromString(tag, "text/html").title;
+      const attribute = body?.match(/data-offline-name="[^"]*"/)?.[0] ?? "";
+      const name = new DOMParser()
+        .parseFromString(`<i ${attribute}></i>`, "text/html")
+        .querySelector("i")
+        ?.getAttribute("data-offline-name");
       const path = new URL(request.url).pathname;
-      return { path, title: title.replace(/ \| Ludwig$/, "") || path };
+      return { path, title: name || path };
     }),
   );
   return entries.reverse();

@@ -138,8 +138,12 @@ async function Solve({
   const pictures = offlinePictures(typeKey, play.payload);
   return (
     <>
-      {/* The worker reads these off the page and keeps them with it. */}
-      {pictures.length > 0 && <span hidden data-offline-pictures={pictures.join(" ")} />}
+      {/* A saved copy is listed by this name, and kept with these pictures. */}
+      <span
+        hidden
+        data-offline-name={`${summary.title} · ${summary.typeName}`}
+        data-offline-pictures={pictures.join(" ") || undefined}
+      />
       <SolveChrome
         puzzleId={play.puzzle.id}
         typeKey={typeKey}
@@ -180,7 +184,7 @@ const linkClass =
 /** A puzzle kept in a locked drawer: nothing of it is sent until the player has opened the drawer on their desk. */
 function LockedDrawer({ signedIn, next }: { signedIn: boolean; next: string }) {
   return (
-    <section aria-labelledby="locked-drawer" className="paper-sheet flex flex-col gap-3 p-6">
+    <section data-offline-name="A locked drawer" aria-labelledby="locked-drawer" className="paper-sheet flex flex-col gap-3 p-6">
       <h1 id="locked-drawer" className="font-display text-2xl font-bold tracking-[0.04em] uppercase">
         A locked drawer
       </h1>

@@ -376,8 +376,8 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T298](./done/T298-picture-previews-reach-every-card.md) | Picture previews reach every card: spot the difference is still blank on the 3D Desk's sheets, and has no art on its share card (T287 did not fix it; three.js) | — |  |  | done |
 | [T299](./done/T299-cards-for-the-3d-room-and-the-detective-scene.md) | Cards worth opening for the 3D room and the detective scene: the room's own render in black and white with its red kept, and a detective card drawn from the real scene (art review) | T298 |  |  | done |
 | [T301](./done/T301-new-year-case-file-design.md) | Design: a new-year case file in a jammed drawer. The plot, its puzzles, and how the drawer comes free (design and plan; three.js to follow) | — |  | ✔ | done |
-| [T314](./T314-jammed-drawer-mechanism.md) | A jammed drawer: the fastening column, the jam and release rules, and the words for it (**stacked behind T309 and T306**) | T301 | ✔ |  | review |
-| [T315](./T315-the-missing-moon-content.md) | The Missing Moon: five puzzles and the case file, held until a date is set | T314 |  |  | review |
+| [T314](./done/T314-jammed-drawer-mechanism.md) | A jammed drawer: the fastening column, the jam and release rules, and the words for it (**stacked behind T309 and T306**) | T301 | ✔ |  | done |
+| [T315](./done/T315-the-missing-moon-content.md) | The Missing Moon: five puzzles and the case file, held until a date is set | T314 |  |  | done |
 | [T316](./T316-jammed-drawer-plain-view.md) | The jammed drawer in the plain view and the link lists (art review) | T315 |  |  | review |
 | [T317](./T317-jammed-drawer-in-3d.md) | The jammed drawer in 3D, on the desk and the plan chest (three.js, Opus implementer, art review) | T315 |  |  | in-progress |
 | [T318](./T318-the-missing-moon-ending-and-date.md) | The Missing Moon: the closing paragraphs and the date (**the user runs this, the evening before release**) | T316, T317 |  | ✔ | todo |

@@ -120,7 +120,7 @@ export default function AboutPage() {
           </p>
           <p>
             Puzzles you have opened can be solved without a connection, installed
-            or not, and the installed app also keeps this week&apos;s. A check
+            or not, and the installed app also fetches this week&apos;s. A check
             waits until you are back online.
           </p>
           <ul className="flex flex-col gap-2">

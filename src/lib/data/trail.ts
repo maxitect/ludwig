@@ -37,7 +37,7 @@ export async function isTrailTeaserPublished() {
 
 /**
  * Whether the home and Desk cards have gone. Once over it stays over, so that answer takes the `max` profile;
- * until then it lasts until London midnight, like the steps the card counts.
+ * until then it lasts until London midnight.
  */
 export async function isTrailCardOver() {
   "use cache";
@@ -60,15 +60,15 @@ export const TRAIL_STEP_COLUMNS = {
 } as const;
 
 /**
- * The trail's steps in order, released or not, with each one's London release day. Cached for
- * everyone until London midnight, when the next step opens. A prerender that holds this answer can
- * outlive that midnight, so read it at request time or through `getTrailLanding`.
+ * The trail's steps in order, released or not, as they stand on the London day `today`. The day is part of the
+ * cache key, so a caller that takes it from the clock at request time never gets yesterday's answer, and on the
+ * day a prerendered shell holds, it gets the shell's without a query.
  * The caller must not show an unreleased step's title.
  */
-export async function getTrailSteps() {
+export async function getTrailSteps(today: string) {
   "use cache";
   cacheTag("puzzles");
-  cacheLife(untilLondonMidnight(new Date()));
+  cacheLife("days");
   const volume = await db.query.volumes.findFirst({
     where: { slug: TRAIL_VOLUME },
     columns: { id: true },
@@ -79,44 +79,31 @@ export async function getTrailSteps() {
       },
     },
   });
-  const now = new Date();
   return (volume?.puzzles ?? []).flatMap(
-    ({ volumePosition, publishedAt, ...step }) =>
-      volumePosition === null
-        ? []
-        : [
-            {
-              ...step,
-              position: volumePosition,
-              opens: publishedAt ? londonDate(publishedAt) : null,
-              released: publishedAt !== null && publishedAt <= now,
-            },
-          ],
+    ({ volumePosition, publishedAt, ...step }) => {
+      if (volumePosition === null) return [];
+      const opens = publishedAt ? londonDate(publishedAt) : null;
+      return [
+        {
+          ...step,
+          position: volumePosition,
+          opens,
+          released: opens !== null && opens <= today,
+        },
+      ];
+    },
   );
 }
 
-/** London's date, cached on the steps' tag and profile so the two refresh together. */
+/**
+ * London's date for a prerendered shell. The shell can outlive midnight (Vercel serves an expired page once more
+ * while it rebuilds), so whatever depends on the day is rendered again at request time with the clock's date.
+ */
 export async function getTrailToday() {
   "use cache";
   cacheTag("puzzles");
   cacheLife(untilLondonMidnight(new Date()));
   return londonDate(new Date());
-}
-
-/**
- * Everything the landing shows, as an entry no other surface creates. The landing is prerendered, and a
- * page rebuilt from an older entry would keep that entry's full life and run past London midnight.
- */
-export async function getTrailLanding() {
-  "use cache";
-  cacheTag("puzzles");
-  cacheLife(untilLondonMidnight(new Date()));
-  const [steps, today, facts] = await Promise.all([
-    getTrailSteps(),
-    getTrailToday(),
-    getTrailFacts(),
-  ]);
-  return { steps, today, facts };
 }
 
 /** The only columns the facts read selects: the sentence and the step it belongs to. Never an elimination. */
@@ -128,12 +115,12 @@ export const TRAIL_FACT_COLUMNS = {
 /**
  * The fact sentence of every step of the trail that has one, by the step's puzzle id. The lock is soft and
  * signed-out progress is local, so any visitor may read these; callers pass on only the facts of steps they
- * show. Never selects what a fact eliminates.
+ * show. Never selects what a fact eliminates. Cached for a day, so it does not make the landing rebuild hourly.
  */
 export async function getTrailFacts() {
   "use cache";
   cacheTag("puzzles");
-  cacheLife("hours");
+  cacheLife("days");
   const facts = await db.query.accusationFacts.findMany({
     columns: TRAIL_FACT_COLUMNS,
     where: { source: { volume: { slug: TRAIL_VOLUME } } },

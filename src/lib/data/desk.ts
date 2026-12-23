@@ -24,7 +24,7 @@ const CONTINUE_LIMIT = 8;
  */
 export async function getDeskTrail() {
   if (!(await isTrailTeaserOpen()) || (await isTrailCardOver())) return null;
-  const steps = await getTrailSteps();
+  const steps = await getTrailSteps(londonDate(new Date()));
   const solved = await getSolvedPuzzleIds(steps.map(({ id }) => id));
   return {
     released: steps.filter(({ released }) => released).length,

@@ -40,8 +40,8 @@ export function isTrailPostsDryRun(source: {
 }
 
 /**
- * `released` is cached until London midnight, so a step counts as open from its London release date:
- * a trail step is published at London midnight (`stepPublishedAt`), so that date has begun only once it is out.
+ * A step counts as open from its London release date: a trail step is published at London midnight
+ * (`stepPublishedAt`), so that date has begun only once it is out.
  */
 async function postDue(
   posts: ReturnType<typeof dueTrailPosts>,
@@ -49,7 +49,7 @@ async function postDue(
   dryRun: boolean,
   summary: TrailPostsSummary,
 ) {
-  const steps = await getTrailSteps();
+  const steps = await getTrailSteps(today);
   const titled = posts.flatMap((post) => {
     const step = steps.find(({ position }) => position === post.step);
     if (!step?.opens || step.opens > today) {

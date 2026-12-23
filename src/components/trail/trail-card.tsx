@@ -10,26 +10,43 @@ import {
 } from "@/components/ui/card";
 import {
   getTrailSteps,
+  getTrailToday,
   isTrailCardOver,
   isTrailTeaserOpen,
 } from "@/lib/data/trail";
 import { cn } from "@/utils/cn";
+import { londonDate } from "@/utils/london-time";
 import { trailCardState } from "./trail-card-state";
 
-/** Links to the trail while it is public: a teaser before step 1, the open count after, gone 14 days past the air date. Identical for every visitor, so it adds no cache variant. */
-export function TrailCard({ className }: { className?: string }) {
+/**
+ * Links to the trail while it is public: a teaser before step 1, the open count after, gone 14 days past the air date.
+ * Identical for every visitor, so it adds no cache variant. The count is taken again at request time, because the
+ * prerendered page can outlive London midnight; the prerendered card holds its place.
+ */
+export async function TrailCard({ className }: { className?: string }) {
+  if (!(await isTrailTeaserOpen()) || (await isTrailCardOver())) return null;
   return (
-    <Suspense>
-      <TrailCardAtRequest className={className} />
+    <Suspense
+      fallback={<CardOn today={await getTrailToday()} className={className} />}
+    >
+      <CardNow className={className} />
     </Suspense>
   );
 }
 
-/** Rendered per request: a prerendered card can outlive London midnight and count yesterday's steps. */
-async function TrailCardAtRequest({ className }: { className?: string }) {
+async function CardNow({ className }: { className?: string }) {
   await connection();
-  if (!(await isTrailTeaserOpen()) || (await isTrailCardOver())) return null;
-  const steps = await getTrailSteps();
+  return <CardOn today={londonDate(new Date())} className={className} />;
+}
+
+async function CardOn({
+  today,
+  className,
+}: {
+  today: string;
+  className?: string;
+}) {
+  const steps = await getTrailSteps(today);
   const state = trailCardState(steps.filter((step) => step.released).length);
   return (
     <Card className={cn("max-w-2xl", className)}>

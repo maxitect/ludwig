@@ -27,6 +27,7 @@ import { getPuzzleForPlay } from "@/lib/data/puzzles";
 import { getPuzzleLock, hasUnlocked } from "@/lib/data/desk-drawers";
 import Link from "next/link";
 import { getCurrentUser, getUserChessNotation } from "@/lib/data/user";
+import { londonDate } from "@/utils/london-time";
 
 export const generateStaticParams = getPuzzleStaticParams;
 
@@ -118,8 +119,12 @@ async function Solve({
         getPuzzleRating(user.id, play.puzzle.id),
       ])
     : [null, undefined, null, null, null];
-  // Read after the session, so never prerendered: `summary.next` comes with the shell and can predate a midnight.
-  const next = inTrail ? nextTrailStep(await getTrailSteps(), slug) : summary.next;
+  // `summary` comes with the prerendered shell, so its missing next step may have opened at midnight since.
+  const next =
+    summary.next ??
+    (inTrail
+      ? nextTrailStep(await getTrailSteps(londonDate(new Date())), slug)
+      : null);
   const nextLabel = !inTrail
     ? undefined
     : next && isTrailStep(next.slug)

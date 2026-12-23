@@ -227,7 +227,7 @@ Not on the launch path (PLAN §3 M6).
 | [T149](./done/T149-more-daily-types.md) | Generate daily puzzles for more grid types | T111 | | | done |
 | [T150](./done/T150-retune-handwritten-difficulty.md) | Make hand-written puzzles agree with the difficulty grader | T100 | | | done |
 | [T155](./done/T155-retire-daily-crons.md) | Retire the daily crons: top up dailies in the build, release by date | T149, T139 | | | done |
-| [T321](./T321-region-lines-show-through-shading.md) | Norinori: the region lines stay visible when squares are shaded, so a player can see which groups are done (player report) | — |  |  | review |
+| [T321](./done/T321-region-lines-show-through-shading.md) | Norinori: the region lines stay visible when squares are shaded, so a player can see which groups are done (player report) | — |  |  | done |
 
 ## M7: Offline PWA (native deferred)
 

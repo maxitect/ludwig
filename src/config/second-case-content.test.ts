@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { content as maze } from "../../content/cctv-maze/after-hours";
 import { desk } from "../../content/desk";
+import { content as gears, meta as orrery } from "../../content/gears/the-orrery";
 import { deriveSeen } from "../puzzles/cctv-maze/derive";
 import { shortestUnseenPaths } from "../puzzles/cctv-maze/engine";
+import { isWheelTrain } from "../puzzles/gears/wording";
 import { SECOND_CASE_DATE } from "./second-case";
 
 const STAND_IN = "The rest of this report has not been written up.";
@@ -25,6 +27,11 @@ describe("the second case", () => {
     for (const cell of path!.slice(1, -1)) {
       expect(shortestUnseenPaths(maze, [...seen, cell]).count).toBe(0);
     }
+  });
+
+  it("words its gear puzzle for a train of wheels, which has no swaps to explain", () => {
+    expect(isWheelTrain(orrery.slug)).toBe(true);
+    expect(gears.maxAdjustments).toBe(0);
   });
 
   it("is not dated while its closing paragraph is the stand-in", () => {

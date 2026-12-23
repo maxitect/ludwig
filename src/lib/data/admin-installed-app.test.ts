@@ -164,6 +164,9 @@ async function setUpVisitors(tx: Tx) {
     // First opened before the range.
     event("app_opened", OLD_OPENER, "2026-01-05T12:00:00Z"),
     event("puzzle_solved", OLD_OPENER, "2026-03-10T11:00:00Z"),
+    // Either side of the midnight the 7 days start at.
+    event("puzzle_solved", OLD_OPENER, "2026-03-03T23:59:59Z"),
+    event("puzzle_solved", OLD_OPENER, "2026-03-04T00:00:00Z"),
     event("puzzle_solved", TAB_ONLY, "2026-03-10T11:00:00Z"),
     event("puzzle_solved", TAB_ONLY, "2026-03-08T11:00:00Z"),
     event("app_opened", OUT_OF_RANGE, "2026-01-05T12:00:00Z"),
@@ -186,7 +189,7 @@ describe("people who install against everyone else", () => {
       since: "2026-01-02",
       openers: 2,
       firstOpened: 1,
-      openerSolves: 3,
+      openerSolves: 4,
       others: 1,
       otherSolves: 1,
     });

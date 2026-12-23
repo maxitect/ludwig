@@ -124,7 +124,7 @@ function Visitors({ visitors }: { visitors: Awaited<ReturnType<typeof getAdminAp
         detail: `${formatCount(count)} visitors · ${perVisitor(solves, count)} solves each`,
         bars: [{ name: "Solves a visitor", value: count === 0 ? 0 : solves / count, tone: "foreground" }],
       }))}
-      note={`${counted} ${formatCount(openers)} of ${formatCount(seen)} visitors seen in this range have opened the app, ${formatCount(visitors.firstOpened)} for the first time in it. A group under ${SMALL_GROUP} visitors is a small number: too few to compare. On iPhone and iPad the app can keep its own storage, so it is a new visitor there until it accepts. Not a cause: people who play more may be the ones who install.`}
+      note={`${counted} Only people who chose to accept the cookie are compared, and they may not play like everyone else. ${formatCount(openers)} of ${formatCount(seen)} visitors seen in this range have opened the app, ${formatCount(visitors.firstOpened)} for the first time in it. A group under ${SMALL_GROUP} visitors is a small number: too few to compare. On iPhone and iPad the app can keep its own storage, so it is a new visitor there until it accepts. Not a cause: people who play more may be the ones who install.`}
       table={{
         caption: "Consenting visitors by whether they have opened the installed app",
         head: ["Visitors", "Count", "Solves", "Solves each"],

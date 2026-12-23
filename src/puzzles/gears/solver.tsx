@@ -33,6 +33,7 @@ import {
 } from "./state-table";
 import { SwapPanel } from "./swap-panel";
 import { pickGear, undoSwapOf } from "./swaps";
+import { wordingFor } from "./wording";
 
 /** The crank, the dance scrubber and the accuse flow are live. */
 export function Solver({
@@ -42,7 +43,9 @@ export function Solver({
   registerCheck,
   requestCheck,
   solved,
+  slug,
 }: SolverProps<typeof schema>) {
+  const wording = wordingFor(slug);
   const cranks = lcmTeeth(payload.gears);
   const driver = payload.gears.find((gear) => gear.isDriver);
   if (!driver) throw new Error("gear puzzle has no driver");
@@ -136,6 +139,7 @@ export function Solver({
       diagram={diagram}
       crank={crank}
       convergence={convergence}
+      wording={wording}
     />
   );
   return (
@@ -176,7 +180,7 @@ export function Solver({
       </BoardCell>
       {panel && stateTable && <BoardCell>{stateTable}</BoardCell>}
       <PanelCell keepSolved className="flex flex-col gap-4 panel:gap-3 panel:flex panel:h-full panel:flex-col">
-      <Scrubber position={position} onSettle={settle} />
+      <Scrubber position={position} onSettle={settle} wording={wording} />
       <p
         aria-live="polite"
         data-testid="convergence-status"
@@ -188,7 +192,7 @@ export function Solver({
             <output data-testid="seeing-count" className="font-bold">
               {seeing}
             </output>{" "}
-            {seeing === 1 ? "dancer sees" : "dancers see"} the victim
+            {wording.seeing(seeing)}
           </span>
         ) : null}
       </p>
@@ -249,19 +253,18 @@ export function Solver({
               disabled={solved || !atConvergence}
               aria-describedby={offConvergence ? accuseHint : undefined}
             >
-              Accuse
+              {wording.name}
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Accuse a gear</AlertDialogTitle>
+              <AlertDialogTitle>{wording.nameTitle}</AlertDialogTitle>
               <AlertDialogDescription>
-                Crank {crank}, convergence {convergence}. Which gear is the
-                killer?
+                Crank {crank}, convergence {convergence}. {wording.nameQuestion}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <fieldset className="flex flex-col gap-2">
-              <legend className="sr-only">Killer gear</legend>
+              <legend className="sr-only">{wording.nameLegend}</legend>
               {payload.gears.map((gear) => (
                 <label
                   key={gear.id}
@@ -275,7 +278,7 @@ export function Solver({
                     onChange={() => setPicked(gear.id)}
                     className="size-4 shrink-0 appearance-none border-2 border-border checked:border-primary checked:bg-primary"
                   />
-                  Gear {gear.label}, {gear.teeth} teeth
+                  {wording.gear} {gear.label}, {gear.teeth} teeth
                 </label>
               ))}
             </fieldset>
@@ -288,14 +291,14 @@ export function Solver({
                   setAccusations((n) => n + 1);
                 }}
               >
-                Accuse
+                {wording.name}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
         {offConvergence && (
           <p id={accuseHint} className="text-sm">
-            Move the scrubber onto a convergence marker to accuse.
+            Move the scrubber onto a convergence marker {wording.toName}.
           </p>
         )}
       </div>

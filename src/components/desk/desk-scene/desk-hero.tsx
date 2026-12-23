@@ -20,6 +20,7 @@ import {
   initialDrawers,
   initialHold,
   PLACE_NAMES,
+  shutMessage,
   sizesOf,
   TRAIL,
   trailLine,
@@ -29,6 +30,7 @@ import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
+import { FASTENING_WORDS, type Fastening } from "@/config/desk-fastening";
 
 type CanvasProps = React.ComponentProps<
   typeof import("./desk-canvas").default
@@ -100,9 +102,9 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
     dispatch({ type: "putDown" });
     act({ type: "look", view });
   }, []);
-  const press = useCallback((place: DeskPlace, locked: boolean) => {
+  const press = useCallback((place: DeskPlace, shut: Fastening | null) => {
     dispatch({ type: "putDown" });
-    act({ type: "press", place, locked });
+    act({ type: "press", place, shut });
   }, []);
   const read = useCallback((slug: string) => act({ type: "read", slug }), []);
   const back = useCallback(() => act({ type: "back" }), []);
@@ -205,7 +207,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const placeNote = !shown
     ? null
     : shown.locked
-      ? `${PLACE_NAMES[shown.place]} is locked. ${shown.message}`
+      ? `${PLACE_NAMES[shown.place]} is ${FASTENING_WORDS[shown.fastening].state}. ${shutMessage(shown, drawers.pulls[shown.place])}`
       : shown.caseFiles.length + shown.sheets.length === 0
         ? `${PLACE_NAMES[shown.place]}: nothing here.`
         : `${PLACE_NAMES[shown.place]}: ${[...shown.caseFiles.map(({ title }) => `case file, ${title}`), ...shown.sheets.map(({ title }) => title)].join("; ")}.`;
@@ -444,7 +446,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
               {shown && PLACE_NAMES[shown.place]}
             </span>{" "}
             {shown?.locked
-              ? `Locked. ${shown.message}`
+              ? `${FASTENING_WORDS[shown.fastening].caption}. ${shutMessage(shown, drawers.pulls[shown.place])}`
               : shown && shown.caseFiles.length + shown.sheets.length === 0
                 ? "Nothing here."
                 : "Press what is inside to open it."}

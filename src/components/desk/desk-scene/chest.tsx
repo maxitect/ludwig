@@ -16,8 +16,9 @@ import { CalendarPad, CaseFolder, FOLDER, FoundNote, NOTE, TRAIL_FILE } from "./
 import { atChest } from "./board-model";
 import { caseKey, findKey } from "./drawer-list";
 import { castOffset, ease, HAND, heldPose, newPose } from "./hand";
-import { type DeskPlace, DRAWER_OF, type Drawer, type Drawers, type OpenDrawer, SHEET, type Sheet } from "./model";
+import { type DeskPlace, DRAWER_OF, type Drawer, type Drawers, type OpenDrawer, SHEET, type Sheet, shutBy } from "./model";
 import { drawFolder, drawLabel, drawNote, drawPad, drawSheet, type Faces, TITLE } from "./sheet-art";
+import type { Fastening } from "@/config/desk-fastening";
 
 const { card: C } = EASEL;
 
@@ -326,7 +327,7 @@ function Held({ handRef, held, items, textures, palette, onOpen }: { handRef: Re
 export type ChestHandlers = {
   /** A press on the chest from the easel: the camera lowers to it. */
   onLook: () => void;
-  onPress: (place: DeskPlace, locked: boolean) => void;
+  onPress: (place: DeskPlace, shut: Fastening | null) => void;
   onRead: (slug: string) => void;
   onTakeFind: (key: string) => void;
   onOpenFind: (key: string) => void;
@@ -415,14 +416,14 @@ export function EaselChest({
               at={chestDrawerAt(side, row)}
               index={index}
               open={open}
-              lock={drawer.locked ? "locked" : drawer.keyed ? "keyed" : undefined}
+              lock={drawer.locked ? (drawer.fastening === "lock" ? "locked" : undefined) : drawer.keyed ? "keyed" : undefined}
               rattle={state.tried === place ? state.rattle : 0}
               palette={palette}
               label={textures.get(`label:${place}`)}
               onPress={(event) => {
                 if (atEasel || event.delta > 6) return;
                 event.stopPropagation();
-                handlers.onPress(place, drawer.locked);
+                handlers.onPress(place, shutBy(drawer));
               }}
             >
               {!drawer.locked && (
@@ -446,7 +447,7 @@ export function EaselChest({
             <FoundNote palette={palette} face={textures.get(findKey(noteSheet.id))} position={[0, 0, 0]} />
           </group>
         )}
-        <SlidingPad palette={palette} page={textures.get("pad")} open={state.open === "under-pad"} onPress={() => handlers.onPress("under-pad", false)} />
+        <SlidingPad palette={palette} page={textures.get("pad")} open={state.open === "under-pad"} onPress={() => handlers.onPress("under-pad", null)} />
       </group>
       <Held handRef={handRef} held={held} items={items} textures={textures} palette={palette} onOpen={handlers.onOpenFind} />
     </Kit>

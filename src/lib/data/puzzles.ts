@@ -16,18 +16,19 @@ export const isListed = (table: typeof puzzles) =>
   sql`${isPublished(table)} and not exists (select 1 from ${hiddenPuzzles} where ${hiddenPuzzles.puzzleId} = ${table.id})`;
 
 /**
- * What is listed on the London day `day`, which the caller takes from the clock: everything due by the day's first
+ * What is out on the London day `day`, which the caller takes from the clock: everything due by the day's first
  * instant, and anything else published so far on that day. The day's own releases go by `day`, not `now()`, so a read
  * at midnight keeps them even while the database's clock is a moment behind, and nothing dated after `day` is in it.
  */
-export const isListedOn = (day: string) => (table: typeof puzzles) =>
-  and(
-    or(
-      lte(table.publishedAt, londonMidnight(day)),
-      and(isPublished(table), lt(table.publishedAt, londonMidnight(addDays(day, 1)))),
-    ),
-    sql`not exists (select 1 from ${hiddenPuzzles} where ${hiddenPuzzles.puzzleId} = ${table.id})`,
+export const isDueOn = (day: string) => (table: typeof puzzles) =>
+  or(
+    lte(table.publishedAt, londonMidnight(day)),
+    and(isPublished(table), lt(table.publishedAt, londonMidnight(addDays(day, 1)))),
   )!;
+
+/** `isDueOn` and not hidden. */
+export const isListedOn = (day: string) => (table: typeof puzzles) =>
+  and(isDueOn(day)(table), sql`not exists (select 1 from ${hiddenPuzzles} where ${hiddenPuzzles.puzzleId} = ${table.id})`)!;
 
 /** The same test in raw SQL, for a query that names the puzzle table `p`. */
 export const notHidden = () =>

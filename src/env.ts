@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { deskSeasonSchema } from "@/config/season";
+import { secondCaseDateSchema } from "@/config/second-case";
 import { airDateSchema } from "@/config/trail";
 
 export const serviceAccountKeySchema = z.object({
@@ -32,6 +33,11 @@ const envSchema = z
       .optional()
       .transform((value) => value || undefined)
       .pipe(airDateSchema.optional()),
+    SECOND_CASE_DATE: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined)
+      .pipe(secondCaseDateSchema.optional()),
     DESK_SEASON: z
       .string()
       .optional()

@@ -91,4 +91,21 @@ describe("gear state table", () => {
     await user.click(toggle);
     expect(screen.queryByRole("table")).toBeNull();
   });
+
+  it("speaks of wheels, not dancers, on a clockwork train", async () => {
+    render(
+      <Solver
+        payload={{ ...payload, maxAdjustments: 0 }}
+        initialState={null}
+        onStateChange={vi.fn()}
+        registerCheck={vi.fn()}
+        requestCheck={vi.fn()}
+        slug="the-orrery"
+      />,
+    );
+    await userEvent.setup().click(screen.getByRole("button", { name: "Show as table" }));
+    expect(screen.getByRole("columnheader", { name: "Points at dot" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Name the wheel" })).toBeTruthy();
+    expect(document.body.innerHTML).not.toMatch(/dancer|killer|accuse|dance scrubber/i);
+  });
 });

@@ -3,6 +3,7 @@ import { type DeskLock, type DeskProgress, isUnlocked, lockMessage } from "./des
 
 const lock = (overrides: Partial<DeskLock> = {}): DeskLock => ({
   place: "right-top",
+  fastening: "lock",
   hint: null,
   solveThreshold: null,
   puzzles: [],
@@ -63,5 +64,13 @@ describe("lockMessage", () => {
         progress([]),
       ),
     ).toBe("Opens with solving Lamp Oil and Bar Tab, every Sudoku puzzle solved and a key hidden on the desk.");
+  });
+});
+
+describe("lockMessage", () => {
+  it("says a jam is caught when its content gives no hint, and never names a key", () => {
+    const jam = lock({ place: "right-bottom", fastening: "jam", keys: [{ id: "k", title: "K" }] });
+    expect(lockMessage(jam, progress([]))).toBe("Something is caught behind it.");
+    expect(lockMessage({ ...jam, hint: "It catches." }, progress([]))).toBe("It catches.");
   });
 });

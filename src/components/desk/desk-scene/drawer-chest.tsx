@@ -13,7 +13,10 @@ import {
   drawersReducer,
   initialDrawers,
   PLACE_NAMES,
+  shutBy,
+  shutMessage,
 } from "./model";
+import { FASTENING_WORDS } from "@/config/desk-fastening";
 
 /** Where each place stands on the desk's front: two banks of three drawers either side of the kneehole, the pad on the top. */
 const CELL: Record<DeskPlace, string> = {
@@ -44,7 +47,7 @@ const wood = "border-2 border-ink bg-paper-shade";
 const contentsOf = (drawer: Drawer) => (drawer.locked ? 0 : drawer.caseFiles.length + drawer.sheets.length);
 
 function status(drawer: Drawer, open: boolean) {
-  if (drawer.locked) return "Locked";
+  if (drawer.locked) return FASTENING_WORDS[drawer.fastening].caption;
   const count = contentsOf(drawer);
   if (open) return drawer.place === "under-pad" ? "Lifted" : "Open";
   if (count === 0) return "Empty";
@@ -146,7 +149,7 @@ function DrawerFront({ drawer, open, tried, rattle, grain, index }: { drawer: Dr
         <Grain pattern={grain} shift={index + 1} />
         <span className="relative flex w-full flex-col items-center gap-1.5">
           <CardHolder drawer={drawer} open={open} />
-          {drawer.locked ? (
+          {shutBy(drawer) === "lock" ? (
             <span className="flex w-full items-center justify-center gap-2">
               <Pull />
               <Keyhole />
@@ -303,8 +306,8 @@ function Tray({ drawer, grain, onRead }: { drawer: OpenDrawer; grain: string; on
 /**
  * The Desk's drawers where the 3D desk does not show: the desk's front drawn in ink on paper, its top with the calendar
  * pad on it, a bank of three drawers either side of the kneehole. They are the same disclosure buttons as `DrawerList`;
- * an open drawer is drawn pulled out and what it holds is laid out under the desk. A locked drawer shows its message when
- * pressed, and the server sent nothing else of it.
+ * an open drawer is drawn pulled out and what it holds is laid out under the desk. A shut drawer shows its message when
+ * pressed, and the server sent nothing of what is in it.
  */
 export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
   const [state, dispatch] = useReducer(drawersReducer, initialDrawers);
@@ -359,7 +362,7 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
               aria-expanded={drawer.locked ? undefined : isOpen}
               aria-controls={isOpen ? id : undefined}
               aria-describedby={drawer.locked ? `${id}-message` : undefined}
-              onClick={() => dispatch({ type: "press", place: drawer.place, locked: drawer.locked })}
+              onClick={() => dispatch({ type: "press", place: drawer.place, shut: shutBy(drawer) })}
               className={cn(
                 "relative min-h-11",
                 pad ? "z-10 ml-[6%] w-[min(8.5rem,72%)] self-stretch sm:ml-[10%] sm:w-40" : "m-1.5 sm:m-2",
@@ -370,7 +373,7 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
             >
               <span className="sr-only">
                 {PLACE_NAMES[drawer.place]}
-                {drawer.locked && ", locked"}
+                {drawer.locked && `, ${FASTENING_WORDS[drawer.fastening].state}`}
               </span>
               {pad ? (
                 <Pad drawer={drawer} open={isOpen} grain={grain} />
@@ -392,8 +395,8 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
                 : "sr-only",
             )}
           >
-            {tried?.place === drawer.place && <Keyhole />}
-            <span>{drawer.message}</span>
+            {tried?.place === drawer.place && drawer.fastening === "lock" && <Keyhole />}
+            <span>{shutMessage(drawer, state.pulls[drawer.place])}</span>
           </p>
         ) : null,
       )}

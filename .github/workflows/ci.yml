@@ -170,8 +170,9 @@ jobs:
     # Runs the app as a preview, so sign-ups on the E2E email domain skip verification.
     env:
       VERCEL_ENV: preview
-      # The trail target seeds, builds and runs with every step released.
+      # The trail target seeds, builds and runs with every step and the second case released.
       TRAIL_AIR_DATE: ${{ matrix.target == 'trail' && '2020-01-07' || '' }}
+      SECOND_CASE_DATE: ${{ matrix.target == 'trail' && '2020-01-07' || '' }}
     services:
       postgres: *postgres
     steps:

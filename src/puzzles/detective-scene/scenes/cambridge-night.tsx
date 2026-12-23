@@ -881,8 +881,8 @@ function PavementLife() {
             x={452}
             y={505}
             lines={[
-              ["THE BILL", 8],
-              ["14.50", 8],
+              ["THE BILL", 7],
+              ["14.50", 7],
               ["THANKS", 6],
             ]}
             font="mono"

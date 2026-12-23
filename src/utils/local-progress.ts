@@ -66,6 +66,11 @@ function writeEntry(puzzleId: string, entry: LocalProgress) {
   );
 }
 
+/** The stored entry as it stands, its state not yet validated: what `readProgress` is about to check. */
+export function peekProgress(puzzleId: string) {
+  return readEntry(PREFIX + puzzleId);
+}
+
 export function readProgress(puzzleId: string) {
   return parseEntry(PREFIX + puzzleId);
 }

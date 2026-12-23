@@ -79,6 +79,7 @@ import {
   clearProgress,
   completeProgress,
   MAX_SENT_SAVES,
+  peekProgress,
   readProgress,
   readTakenOver,
   writePendingTaps,
@@ -304,6 +305,8 @@ function SolveBoard({
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [localState, setLocalState] = useState<unknown>(undefined);
   const localRead = useRef(false);
+  /** A saved copy that differs from the board is being checked, and will replace it. */
+  const [picking, setPicking] = useState(false);
   /** The guest page kept for offline play: it cannot tell a signed-in player from a guest. */
   const onSavedCopy = useRef(false);
   const [tracker] = useState(() =>
@@ -328,21 +331,31 @@ function SolveBoard({
   useEffect(() => {
     if (inTrail) markCaseOpen();
   }, [inTrail]);
+  const edits = useRef(0);
   useEffect(() => {
     let current = true;
     const savedCopy = claimSavedCopy();
     if (savedCopy) onSavedCopy.current = true;
-    readProgress(puzzleId).then((entry) => {
-      if (!current) return;
-      localRead.current = true;
-      if (entry) tracker.resume();
+    /** The state to put on the board in place of the one it was rendered with, if any. */
+    const copyFor = (entry: ReturnType<typeof peekProgress>) => {
       // Work carried on offline from the very state this page was rendered with is ahead of it.
       const carriedOn =
         !signedIn ||
         (entry?.base ?? null) === savedAt ||
         entry?.sent?.some((state) => sameState(state, initialState));
       const ahead = (carriedOn && entry) || readTakenOver(puzzleId, savedAt);
-      setLocalState(ahead?.state ?? null);
+      return ahead && !sameState(ahead.state, initialState) ? ahead.state : null;
+    };
+    // Said before the copy is validated, which loads code: a board about to be replaced takes no moves.
+    setPicking(edits.current === 0 && copyFor(peekProgress(puzzleId)) !== null);
+    readProgress(puzzleId).then((entry) => {
+      if (!current) return;
+      localRead.current = true;
+      if (entry) tracker.resume();
+      const copy = copyFor(entry);
+      // This runs again when the page is rendered afresh: a board the player has moved on is never replaced.
+      setLocalState((held: unknown) => (edits.current === 0 ? copy : (held ?? null)));
+      setPicking(false);
       if (savedCopy && !entry) setNotice("offline-copy");
       if (entry?.completedAt !== undefined) {
         setSolvedMs((current) => current ?? entry.durationMs ?? 0);
@@ -373,7 +386,6 @@ function SolveBoard({
     Parameters<SolverProps["onStateChange"]>[0] | null
   >(null);
   const latestCheck = useRef<() => void>(undefined);
-  const edits = useRef(0);
   /** A Check pressed offline, to run once on reconnecting. */
   const queuedCheck = useRef<{ edit: number; durationMs: number } | null>(null);
   /** Whether a signed-in player's work has gone to the device because it could not reach the account. */
@@ -847,7 +859,7 @@ function SolveBoard({
               )}
             />
           )}
-          <div className="contents" inert={solved && !stage} data-testid="solver">
+          <div className="contents" inert={picking || (solved && !stage)} data-testid="solver">
             <Solver
               key={printing ? "print" : resumeLocal ? "local" : "initial"}
               payload={payload}
@@ -862,7 +874,7 @@ function SolveBoard({
                         : initialState
                       : null
               }
-              onStateChange={printing ? noop : onStateChange}
+              onStateChange={printing || picking ? noop : onStateChange}
               registerCheck={registerCheck}
               requestCheck={requestCheck}
               requestReset={reset}
@@ -1099,7 +1111,7 @@ function SolveBoard({
           ref={setSlot}
           data-testid="solve-slot"
           data-solve-slot
-          inert={solved}
+          inert={solved || picking}
           style={
             {
               marginBottom: keyboardInset,

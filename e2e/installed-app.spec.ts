@@ -16,7 +16,7 @@ async function events(page: Page) {
     navigator.sendBeacon = () => false;
   });
   const posts = await analyticsOn(page);
-  return () => posts.map((post) => JSON.parse(post) as { kind: string; standalone?: boolean });
+  return () => posts.map((post) => JSON.parse(post) as { kind: string; standalone?: boolean; visitorId?: string });
 }
 
 const count = (sent: Awaited<ReturnType<typeof events>>, kind: string) =>
@@ -164,6 +164,25 @@ test.describe("a visitor who has not accepted", () => {
       "ludwig:install-line",
     ]);
     expect(added(after.session, before.session)).toEqual([]);
+  });
+});
+
+test.describe("a visitor who has accepted", () => {
+  test.use({ userAgent: CHROME, storageState: { cookies: [], origins: [] } });
+
+  test("has their ID on play events and never on the app's own", async ({ page }) => {
+    await standalone(page);
+    const sent = await events(page);
+    await page.goto("/about");
+    await page.getByRole("button", { name: "Accept" }).click();
+    await page.goto("/puzzles");
+    await expect.poll(() => count(sent, "app_opened")).toBe(2);
+    await appInstalled(page);
+    await expect.poll(() => count(sent, "installed")).toBe(1);
+    await typeAnagramAnswer(page);
+    await expect.poll(() => count(sent, "puzzle_started")).toBe(1);
+    expect(sent().find(({ kind }) => kind === "puzzle_started")?.visitorId).toBeTruthy();
+    expect(sent().filter(({ kind, visitorId }) => APP_KINDS.includes(kind) && visitorId)).toEqual([]);
   });
 });
 

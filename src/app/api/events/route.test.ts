@@ -106,10 +106,13 @@ describe("POST /api/events, the installed app (T309)", () => {
     expect(recordEvent.mock.calls.map(([event]) => event.standalone)).toEqual([true, false]);
   });
 
-  it("takes the four app kinds with no puzzle, dropping one that is sent", async () => {
+  it("takes the four app kinds with no puzzle and no visitor, dropping either when it is sent", async () => {
+    const visitorId = "0b0f1f4e-9d0f-4c52-8a6f-6c2f1e0b7a11";
     for (const kind of ["install_offered", "install_prompted", "installed", "app_opened"]) {
-      expect((await call({ kind, puzzleId })).status).toBe(204);
-      expect(recordEvent).toHaveBeenLastCalledWith(expect.objectContaining({ kindKey: kind, puzzleId: null }));
+      expect((await call({ kind, puzzleId, visitorId })).status).toBe(204);
+      expect(recordEvent).toHaveBeenLastCalledWith(
+        expect.objectContaining({ kindKey: kind, puzzleId: null, visitorId: null }),
+      );
     }
   });
 

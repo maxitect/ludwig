@@ -163,8 +163,8 @@ export function trackEvent(event: TrackedEvent) {
     }
     return void send(event);
   }
-  // The app's own events leave a held landing waiting for the banner's answer: no player did anything with a puzzle.
-  if (!("puzzleId" in event)) return void send(event);
+  // Never with the visitor ID: the cookie notice does not name installs. They leave a held landing waiting too.
+  if (!("puzzleId" in event)) return void post(EVENTS_PATH, event);
   flushPendingLanding();
   flushJourney();
   send(event);

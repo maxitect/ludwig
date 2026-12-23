@@ -26,7 +26,7 @@ const puzzleKinds = EVENT_KINDS.flatMap((kind) =>
   kind.takesPuzzle ? [kind.key] : [],
 ) as [PuzzleKind, ...PuzzleKind[]];
 
-/** The kinds that take nothing but the context columns: the installed app's (T309). */
+/** The kinds that take nothing but the context columns: the installed app's (T309). A visitor id sent with one is dropped, as the cookie notice does not name installs. */
 type ContextKind = Extract<(typeof EVENT_KINDS)[number], { takesPuzzle: false; takesUtm: false; takesPath: false }>["key"];
 const contextKinds = EVENT_KINDS.flatMap((kind) =>
   kind.takesPuzzle || kind.takesUtm || kind.takesPath ? [] : [kind.key],
@@ -47,7 +47,7 @@ export const eventSchema = z.discriminatedUnion("kind", [
     utmMedium: tag.optional(),
     utmCampaign: tag.optional(),
   }),
-  base.extend({ kind: z.enum(contextKinds) }),
+  base.omit({ visitorId: true }).extend({ kind: z.enum(contextKinds) }),
   base.extend({
     kind: z.enum(puzzleKinds),
     puzzleId: z.uuid(),

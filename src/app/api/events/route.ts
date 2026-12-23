@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     ...context,
     kindKey: data.kind,
     puzzleId: "puzzleId" in data ? data.puzzleId : null,
-    visitorId: data.visitorId ?? null,
+    visitorId: ("visitorId" in data && data.visitorId) || null,
     utmSource: landing?.utmSource ?? null,
     utmMedium: landing?.utmMedium ?? null,
     utmCampaign: landing?.utmCampaign ?? null,

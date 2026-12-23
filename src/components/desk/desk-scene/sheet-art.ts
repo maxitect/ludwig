@@ -14,6 +14,8 @@ const BORDER = 1.25;
 const DIFFICULTY_CELLS = 5;
 /** The right margin of the title line on a card for the easel, in CSS pixels: the pin's head, its outline and a gap. */
 const PIN_MARGIN = 33;
+/** The gap a pinned card's tick keeps from the pin's outline, in CSS pixels, so the two reds stay apart. */
+const PIN_GAP = 4;
 /** How small a title may shrink, as a share of its size, before it is cut short. */
 const SMALLEST = 0.6;
 
@@ -116,14 +118,15 @@ export async function drawSheet(
 
   const tickSize = 16;
   const right = CSS.width - (pinned ? PIN_MARGIN : CSS.pad);
-  const taken = CSS.pad + (sheet.solved ? tickSize + 6 : 0);
+  const tickGap = pinned ? PIN_GAP : 0;
+  const taken = CSS.pad + (sheet.solved ? tickSize + tickGap + 6 : 0);
   const titleWidth = right - taken;
   const smallest = (SMALLEST * titleWidth) / (CSS.width - CSS.pad - taken);
   c.fillStyle = ink;
   c.textBaseline = "top";
   const title = fit(c, sheet.title.toUpperCase(), (size) => `700 ${s(size)}px ${faces.display}`, titleSize, s(titleWidth), smallest);
   c.fillText(title, s(CSS.pad), s(CSS.pad + 1));
-  if (sheet.solved) tick(c, s(right - tickSize), s(CSS.pad - 1), s(tickSize), red);
+  if (sheet.solved) tick(c, s(right - tickGap - tickSize), s(CSS.pad - 1), s(tickSize), red);
 
   const svg = await previewOf(sheet.id);
   if (svg) {

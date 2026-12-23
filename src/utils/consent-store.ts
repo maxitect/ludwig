@@ -7,9 +7,14 @@ function emit() {
   listeners.forEach((listener) => listener());
 }
 
+/** Also hears the page come back into view: the choice may have been made in another tab. */
 export function subscribeConsent(listener: () => void) {
   listeners.add(listener);
-  return () => void listeners.delete(listener);
+  document.addEventListener("visibilitychange", listener);
+  return () => {
+    listeners.delete(listener);
+    document.removeEventListener("visibilitychange", listener);
+  };
 }
 
 export function setCookieSettingsOpen(open: boolean) {

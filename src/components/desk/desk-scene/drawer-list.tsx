@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import {
   Dialog,
@@ -19,7 +20,7 @@ import {
   shutBy,
   shutMessage,
 } from "./model";
-import { FASTENING_WORDS, type Fastening } from "@/config/desk-fastening";
+import { FASTENING_WORDS, PULLS_TO_FREE, type Fastening } from "@/config/desk-fastening";
 
 export const focusRingClass =
   "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -30,9 +31,14 @@ export const drawerKey = (place: DeskPlace) => `drawer:${place}`;
 export const caseKey = (slug: string) => `case:${slug}`;
 export const findKey = (id: string) => `find:${id}`;
 
+/** The card a jam has given up: its key puzzle, once the drawer has had enough pulls. */
+export const freedScrap = (drawer: Drawer, pulls = 0) =>
+  drawer.locked && drawer.fastening === "jam" && pulls >= PULLS_TO_FREE ? drawer.scrap : null;
+
 /**
  * The Desk's places as real buttons and links: each drawer (and the calendar pad) is a disclosure that shows what lies
  * there once opened. A shut drawer says why it is shut and shows nothing of its contents; the server never sent them.
+ * A jammed one adds the link to its torn label after the last pull.
  */
 export function DrawerList({
   drawers,
@@ -56,6 +62,7 @@ export function DrawerList({
       {drawers.map((drawer) => {
         const open = !drawer.locked && state.open === drawer.place;
         const id = `desk-place-${drawer.place}`;
+        const scrap = freedScrap(drawer, state.pulls[drawer.place]);
         return (
           <li key={drawer.place}>
             <button
@@ -71,8 +78,19 @@ export function DrawerList({
               {drawer.locked ? `, ${FASTENING_WORDS[drawer.fastening].state}` : open ? ", open" : ""}
             </button>
             {drawer.locked && <p className="pb-1 text-sm text-pretty">{shutMessage(drawer, state.pulls[drawer.place])}</p>}
+            {scrap && (
+              <Link
+                href={scrap.href}
+                prefetch={false}
+                className={cn(listLinkClass, "pb-1")}
+                ref={(node) => register?.(findKey(scrap.id), node)}
+              >
+                Torn label: <span className="font-semibold">{scrap.title}</span>, {scrap.typeName}
+              </Link>
+            )}
             {open && (
               <ul id={id} className="pb-1 pl-3">
+                {drawer.freed && <li className="text-sm text-pretty">{drawer.freed}</li>}
                 {drawer.caseFiles.length + drawer.sheets.length === 0 && <li className="text-sm">Empty.</li>}
                 {drawer.caseFiles.map((caseFile) => (
                   <li key={caseFile.slug}>
@@ -111,11 +129,20 @@ export function DrawerList({
 
 /** A case file taken out of its drawer: the police report, then the puzzles that cracked it. */
 export function CaseFileDialog({ caseFile, onClose }: { caseFile: CaseFile | null; onClose: () => void }) {
+  /** Opened from state, the dialog has no trigger to give focus back to, so it remembers what had it. */
+  const opener = useRef<Element | null>(null);
   return (
     <Dialog open={caseFile !== null} onOpenChange={(next) => !next && onClose()}>
       {caseFile && (
         <DialogContent
           showCloseButton={false}
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement;
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (opener.current instanceof HTMLElement) opener.current.focus();
+          }}
           className="border-0 bg-transparent p-0 shadow-none sm:max-w-2xl"
         >
           <div className="paper-sheet panel-scroll flex max-h-[calc(100svh-2rem)] flex-col gap-4 p-6 shadow-[14px_14px_0_var(--cast)]">

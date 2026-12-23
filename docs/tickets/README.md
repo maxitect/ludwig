@@ -291,7 +291,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T303](./done/T303-rename-the-engraved-room-12.md) | The engraved "Room 12" gets its own name, so only the 3D room is Room 12 (slug renamed in place) | — | ✔ |  | done |
 | [T304](./done/T304-trail-landing-starts-the-case.md) | The trail's landing starts the case: on a phone the first screen says what this is and offers the first clue, and the cookie notice covers neither (**urgent: merge by 24 December**) | — |  |  | done |
 | [T312](./done/T312-trail-button-plays-the-next-clue.md) | The trail's button plays the next clue: "Play the third clue" goes straight to the puzzle, and nothing on `/snowed-in` repeats "Go to the steps" | — |  |  | done |
-| [T313](./T313-the-trail-opens-at-midnight.md) | The trail opens at midnight: `/snowed-in` shows a new clue from 00:00 London on its day, not up to an hour or more later (**merge before midnight on 23 December**) | T312 |  |  | review |
+| [T313](./done/T313-the-trail-opens-at-midnight.md) | The trail opens at midnight: `/snowed-in` shows a new clue from 00:00 London on its day, not up to an hour or more later (**merge before midnight on 23 December**) | T312 |  |  | done |
 
 ## M10: Quick play
 
@@ -323,6 +323,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T221](./done/T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | done |
 | [T224](./done/T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | done |
 | [T300](./done/T300-daily-ciphers.md) | A daily cipher: a short coded line every day for a year, on a weekly rotation of Caesar, keyword and pictogram | — |  |  | done |
+| [T319](./T319-new-dailies-listed-from-midnight.md) | New dailies are listed from midnight: `/puzzles`, the type pages and `/gears` show the day's list to the first visitor after 00:00 London | T313 |  |  | in-progress |
 
 ## M12: Desk restyle
 
@@ -372,7 +373,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T296](./done/T296-collection-cards-fit-a-phone.md) | Collection cards fit a phone: the New, Complete and count badges never push `/puzzles` wider than the screen | — |  |  | done |
 | [T298](./done/T298-picture-previews-reach-every-card.md) | Picture previews reach every card: spot the difference is still blank on the 3D Desk's sheets, and has no art on its share card (T287 did not fix it; three.js) | — |  |  | done |
 | [T299](./done/T299-cards-for-the-3d-room-and-the-detective-scene.md) | Cards worth opening for the 3D room and the detective scene: the room's own render in black and white with its red kept, and a detective card drawn from the real scene (art review) | T298 |  |  | done |
-| [T301](./T301-new-year-case-file-design.md) | Design: a new-year case file in a jammed drawer. The plot, its puzzles, and how the drawer comes free (design and plan; three.js to follow) | — |  | ✔ | in-progress |
+| [T301](./T301-new-year-case-file-design.md) | Design: a new-year case file in a jammed drawer. The plot, its puzzles, and how the drawer comes free (design and plan; three.js to follow) | — |  | ✔ | review |
 | [T302](./done/T302-board-count-off-the-easel.md) | The "Board 1 of 2" label never covers the easel: try the positions on real phone sizes and keep the one that fits | — |  |  | done |
 
 ## M13: Visibility

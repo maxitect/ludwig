@@ -19,7 +19,7 @@ import {
   shutBy,
   shutMessage,
 } from "./model";
-import { FASTENING_WORDS, type Fastening, PULLS_TO_FREE } from "@/config/desk-fastening";
+import { FASTENING_WORDS, PULLS_TO_FREE, type Fastening } from "@/config/desk-fastening";
 
 export const focusRingClass =
   "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -30,9 +30,14 @@ export const drawerKey = (place: DeskPlace) => `drawer:${place}`;
 export const caseKey = (slug: string) => `case:${slug}`;
 export const findKey = (id: string) => `find:${id}`;
 
+/** The card a jam has given up: its key puzzle, once the drawer has had enough pulls. */
+export const freedScrap = (drawer: Drawer, pulls = 0) =>
+  drawer.locked && drawer.fastening === "jam" && pulls >= PULLS_TO_FREE ? drawer.scrap : null;
+
 /**
  * The Desk's places as real buttons and links: each drawer (and the calendar pad) is a disclosure that shows what lies
  * there once opened. A shut drawer says why it is shut and shows nothing of its contents; the server never sent them.
+ * A jammed one adds the link to its torn label after the last pull.
  */
 export function DrawerList({
   drawers,
@@ -56,6 +61,7 @@ export function DrawerList({
       {drawers.map((drawer) => {
         const open = !drawer.locked && state.open === drawer.place;
         const id = `desk-place-${drawer.place}`;
+        const scrap = freedScrap(drawer, state.pulls[drawer.place]);
         return (
           <li key={drawer.place}>
             <button
@@ -71,14 +77,14 @@ export function DrawerList({
               {drawer.locked ? `, ${FASTENING_WORDS[drawer.fastening].state}` : open ? ", open" : ""}
             </button>
             {drawer.locked && <p className="pb-1 text-sm text-pretty">{shutMessage(drawer, state.pulls[drawer.place])}</p>}
-            {drawer.locked && drawer.fastening === "jam" && (state.pulls[drawer.place] ?? 0) >= PULLS_TO_FREE && (
+            {scrap && (
               <Link
-                href={drawer.scrap.href}
+                href={scrap.href}
                 prefetch={false}
-                className={cn(listLinkClass, "pl-3")}
-                ref={(node) => register?.(findKey(drawer.scrap.id), node)}
+                className={cn(listLinkClass, "pb-1")}
+                ref={(node) => register?.(findKey(scrap.id), node)}
               >
-                <span className="font-semibold">{drawer.scrap.title}</span>, {drawer.scrap.typeName}
+                Torn label: <span className="font-semibold">{scrap.title}</span>, {scrap.typeName}
               </Link>
             )}
             {open && (

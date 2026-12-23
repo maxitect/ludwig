@@ -17,7 +17,9 @@ function guarded<T>(access: () => T, fallback: T): T {
 const removeKey = (key: string) =>
   guarded(() => localStorage.removeItem(key), undefined);
 
-/** Reads the stored entry with a cheap shape check. Zod loads on demand in `parseEntry`, so saving progress never pulls it into the solve page. */
+const optionalNumber = (value: unknown) => value === undefined || typeof value === "number";
+
+/** Reads the stored entry with a cheap shape check. Zod loads on demand in `checkEntry`, so saving progress never pulls it into the solve page. */
 function readEntry(key: string): LocalProgress | null {
   const raw = guarded(() => localStorage.getItem(key), null);
   if (raw === null) return null;
@@ -31,7 +33,10 @@ function readEntry(key: string): LocalProgress | null {
       "startedAt" in entry &&
       typeof entry.startedAt === "number"
     ) {
-      return entry as LocalProgress;
+      const { base, sent, completedAt, durationMs } = entry as Partial<LocalProgress>;
+      if ([base, completedAt, durationMs].every(optionalNumber) && (sent === undefined || Array.isArray(sent))) {
+        return entry as LocalProgress;
+      }
     }
   } catch {
     // falls through to discard the unreadable entry
@@ -40,23 +45,38 @@ function readEntry(key: string): LocalProgress | null {
   return null;
 }
 
+type CheckedEntry =
+  | { status: "valid"; entry: LocalProgress }
+  /** It failed its schema, and has been removed. */
+  | { status: "invalid" }
+  /** The schemas could not be loaded, so nothing is known about it and it stays stored. */
+  | { status: "unchecked" }
+  | { status: "missing" };
+
 /** Validates the stored entry and its state, loading the schemas on demand so the table definitions and zod stay out of the shared bundle. */
-async function parseEntry(key: string): Promise<LocalProgress | null> {
+async function checkEntry(key: string): Promise<CheckedEntry> {
+  if (readEntry(key) === null) return { status: "missing" };
+  const schemas = await Promise.all([
+    import("@/lib/forms/local-progress"),
+    import("@/puzzles/attempt-schemas"),
+  ]).catch(() => null);
+  if (schemas === null) return { status: "unchecked" };
+  const [{ localProgressSchema }, { getAttemptSchema }] = schemas;
+  // Read again now: a move made while the schemas loaded has replaced the entry, and only what is judged may be removed.
   const entry = readEntry(key);
-  if (entry === null) return null;
-  try {
-    const [{ localProgressSchema }, { getAttemptSchema }] = await Promise.all([
-      import("@/lib/forms/local-progress"),
-      import("@/puzzles/attempt-schemas"),
-    ]);
-    const valid = localProgressSchema.parse(entry);
-    const attemptSchema = getAttemptSchema(valid.typeKey);
-    if (!attemptSchema) throw new Error("No attempt schema for the type");
-    return { ...valid, state: attemptSchema.parse(valid.state) };
-  } catch {
-    removeKey(key);
-    return null;
+  if (entry === null) return { status: "missing" };
+  const valid = localProgressSchema.safeParse(entry);
+  const state = getAttemptSchema(entry.typeKey)?.safeParse(entry.state);
+  if (valid.success && state?.success) {
+    return { status: "valid", entry: { ...valid.data, state: state.data } };
   }
+  removeKey(key);
+  return { status: "invalid" };
+}
+
+async function parseEntry(key: string) {
+  const checked = await checkEntry(key);
+  return checked.status === "valid" ? checked.entry : null;
 }
 
 function writeEntry(puzzleId: string, entry: LocalProgress) {
@@ -69,6 +89,10 @@ function writeEntry(puzzleId: string, entry: LocalProgress) {
 /** The stored entry at once, its state not yet validated, for a board that must have it before it takes a move. */
 export function peekProgress(puzzleId: string) {
   return readEntry(PREFIX + puzzleId);
+}
+
+export function checkProgress(puzzleId: string) {
+  return checkEntry(PREFIX + puzzleId);
 }
 
 export function readProgress(puzzleId: string) {

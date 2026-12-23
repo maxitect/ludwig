@@ -27,7 +27,7 @@ import {
   trailWords,
 } from "./model";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
-import { ScenePoster } from "./scene-poster";
+import { hasJamStill, ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
 import { FASTENING_WORDS, type Fastening } from "@/config/desk-fastening";
@@ -266,7 +266,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
           if (Math.abs(dx) > SWIPE_PX) sift(dx < 0 ? 1 : -1);
         }}
       >
-        <ScenePoster scene="desk" route={casebook ? "casebook" : "desk"} gone={showScene && ready} />
+        <ScenePoster scene="desk" route={casebook ? "casebook" : "desk"} gone={showScene && ready} jammed={hasJamStill(desk.drawers)} />
         <div
           ref={lists}
           className={cn(

@@ -13,7 +13,7 @@ import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
 import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
-import { ScenePoster } from "./scene-poster";
+import { hasJamStill, ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
 import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, shutMessage, sizesOf, TRAIL, trailLine, trailWords } from "./model";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
@@ -331,7 +331,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
           if (Math.abs(dx) > SWIPE_PX) browse(dx < 0 ? 1 : -1);
         }}
       >
-        <ScenePoster scene="easel" route={casebook ? "casebook" : "desk"} gone={showScene && ready} clear={clear} />
+        <ScenePoster scene="easel" route={casebook ? "casebook" : "desk"} gone={showScene && ready} clear={clear} jammed={hasJamStill(desk.drawers)} />
         <div
           ref={lists}
           className={cn(

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { BookStageProvider } from "@/components/casebook/book-stage-context";
 import { initialBoard } from "@/components/desk/desk-scene/board-model";
+import { JAM_STILL_PLACE } from "@/components/desk/desk-scene/scene-poster";
 import { type Desk, type DeskPlace, DRAWER_OF, initialDrawers, initialHold } from "@/components/desk/desk-scene/model";
 
 const DeskCanvas = dynamic(() => import("@/components/desk/desk-scene/desk-canvas"), { ssr: false });
@@ -22,9 +23,25 @@ const EMPTY: Desk = {
   trail: null,
 };
 
+/** The same desk with its jammed drawer, before any pull. Its label is unprinted: the print is the scene's to add. */
+const JAMMED: Desk = {
+  ...EMPTY,
+  drawers: EMPTY.drawers.map((drawer) =>
+    drawer.place === JAM_STILL_PLACE
+      ? {
+          place: drawer.place,
+          locked: true,
+          fastening: "jam",
+          message: "",
+          scrap: { id: "still", typeKey: "anagram", href: "", title: "", typeName: "", difficulty: 1, solved: false },
+        }
+      : drawer,
+  ),
+};
+
 const noop = () => {};
 
-type Shot = { scene: "desk" | "easel"; route: "desk" | "casebook"; book: boolean; width: number; height: number; clear: number };
+type Shot = { scene: "desk" | "easel"; route: "desk" | "casebook"; book: boolean; jam: boolean; width: number; height: number; clear: number };
 
 /**
  * Reads the shot from the query once mounted, and marks the frame `data-poster-ready` once the scene has drawn. On the
@@ -42,12 +59,14 @@ export function PosterStage() {
       scene: query.get("scene") === "easel" ? "easel" : "desk",
       route: query.get("route") === "casebook" ? "casebook" : "desk",
       book: query.get("book") === "1",
+      jam: query.get("jam") === "1",
       width: Number(query.get("width") ?? 1500),
       height: Number(query.get("height") ?? 500),
       clear: Number(query.get("clear") ?? 0),
     });
   }, []);
   if (!shot) return null;
+  const desk = shot.jam ? JAMMED : EMPTY;
   return (
     <BookStageProvider route={shot.route}>
       <div
@@ -56,7 +75,7 @@ export function PosterStage() {
       >
         {shot.scene === "desk" ? (
           <DeskCanvas
-            desk={EMPTY}
+            desk={desk}
             season={null}
             hold={initialHold(EMPTY)}
             drawers={initialDrawers}
@@ -79,7 +98,7 @@ export function PosterStage() {
           />
         ) : (
           <BoardCanvas
-            desk={EMPTY}
+            desk={desk}
             season={null}
             board={initialBoard(EMPTY)}
             drawers={initialDrawers}

@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { isOffline } from "@/utils/connection";
-import { isStandalone } from "@/utils/install-store";
+import { isStandalone } from "@/utils/install-platform";
 import { readSavedPuzzles } from "@/utils/saved-puzzles";
 import { askWorker, hasWorkerSupport, savesData } from "@/utils/worker-client";
 

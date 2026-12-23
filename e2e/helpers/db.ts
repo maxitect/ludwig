@@ -914,3 +914,20 @@ export async function saveSudokuAttemptsFor(email: string) {
     await pool.end();
   }
 }
+
+/** A visitor's puzzle events by kind: a start and a quick solve can reach the server in either order. */
+export async function eventRowsFor(visitorId: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ kind: string; standalone: boolean }>(
+      `select kind_key as kind, standalone from events
+        where visitor_id = $1 and kind_key like 'puzzle\\_%' order by kind_key`,
+      [visitorId],
+    );
+    return rows;
+  } finally {
+    await pool.end();
+  }
+}

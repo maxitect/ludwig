@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { isStandalone } from "@/utils/install-store";
+import { isStandalone } from "@/utils/install-platform";
 import { isOffline } from "@/utils/connection";
 import { londonDate } from "@/utils/london-time";
 import { askWorker, hasWorkerSupport, savesData } from "@/utils/worker-client";

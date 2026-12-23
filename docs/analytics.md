@@ -32,7 +32,7 @@ Ids: Vercel team `team_711GDPInJ7HPDPbaBtUXNPZh`, project `prj_LjiTaW3OEqx9y01sC
 
 ## Own events (T255)
 
-Hobby's Web Analytics answers 402 for custom events and UTM, so play events go to our own Postgres (`events`, `daily_event_counts`; SPEC §7.7). Events are recorded on production only. Raw `events` rows are kept (T264), so any period can be answered; `daily_event_counts` keeps the rollup (by London day, kind, type, tag, country, consent and signed-in) as the quick path for whole days. The 08:00 cron rolls up each complete London day; until it has run, yesterday is only in `events`. So take a day from `daily_event_counts` when it has rows there and from `events` otherwise (today always), never from both. Read-only, on production `main` through the Neon MCP `run_sql`; never print a visitor id. Results go in `.private/`, never in this repository.
+Hobby's Web Analytics answers 402 for custom events and UTM, so play events go to our own Postgres (`events`, `daily_event_counts`; SPEC §7.7). Events are recorded on production only. Raw `events` rows are kept (T264), so any period can be answered; `daily_event_counts` keeps the rollup (by London day, kind, type, tag, country, consent, signed-in and whether the installed app sent it) as the quick path for whole days. The 08:00 cron rolls up each complete London day; until it has run, yesterday is only in `events`. So take a day from `daily_event_counts` when it has rows there and from `events` otherwise (today always), never from both. Read-only, on production `main` through the Neon MCP `run_sql`; never print a visitor id. Results go in `.private/`, never in this repository.
 
 An event carries a `visitor_id` only when the visitor accepted the cookie. A landing's tag (`utm_source`; a `/go/<tag>` link is source `<tag>`, medium `go`) can only be tied to later starts and solves through that id, so the two funnel queries cover consenting visitors only.
 
@@ -113,6 +113,49 @@ select decision, count(*) from consent_records group by 1;
 ```
 
 Retention and erasure are in SPEC §7.7. The owner reads the same figures on `/admin` (T262, T264; SPEC §7.7), signed in with an account that has an `admins` row. Requests that arrive by email (access, deletion) follow a runbook the owner keeps outside the repository (T266; SPEC §7.3). Forget me deletes a visitor's events and consent records; withdrawing keeps the `granted` and `withdrawn` records for 13 months as proof.
+
+## The installed app (T309)
+
+Every event carries `standalone`: whether the page was running as an installed app (`display-mode: standalone`, or `navigator.standalone` on iOS) when the event was sent. `daily_event_counts` groups by it. Rows from before 23 December 2026 are `false`: that is right for nearly all of them, and which of them came from an installed app cannot be known.
+
+| Kind | Sent when | Not sent |
+|---|---|---|
+| `install_offered` | the solved footer's install line is shown, once a device | for the menu item, the footer link or the About page, which are always there |
+| `install_prompted` | the browser's prompt opens after a press of Install (Chromium), or a player opens the steps in the menu or footer (iOS, Safari on a Mac), once a page load | for the steps written in the solved footer's line or on About, which nobody opens |
+| `installed` | `appinstalled` fires (Chromium, whichever way the install was started) | on iOS and Safari, which report nothing |
+| `app_opened` | a document load in the installed app that is a fresh navigation from outside the site, once a launch | in a browser tab, on a reload, a step back or a move within the app |
+
+None takes a puzzle, a tag, a path or a referrer. Nothing is stored in the browser to send them. They are sent on production only, like every event.
+
+- **No visitor id.** None of the four ever carries one, even for a visitor who accepted: the cookie notice they answered names the link, the pages and the puzzles, not installs. So these events cannot be counted by person.
+- **Installs** are exact on Chromium only. iPhone, iPad and Safari report none, and launches are the only sign: they show the app is used there, not how many people installed it. An estimate from first launches by visitor would need the id.
+- **Launches** are document loads. Coming back to an app the system kept open is not one. A link from outside that opens in the app is one, also when the app was already open.
+- **Rates.** Prompts also come from the menu and footer, which count no offer, so prompts over offers can pass 100%. Opened steps count as prompts and can never become an install, so installs over prompts reads low. An install started from the browser's own menu counts with no prompt.
+
+The first two questions, read-only on production `main` (results to `.private/`):
+
+```sql
+-- How many are offered the install, and how many take it? Whole days; add today from `events`.
+select sum(events) filter (where kind_key = 'install_offered') as offered,
+       sum(events) filter (where kind_key = 'install_prompted') as prompted,
+       sum(events) filter (where kind_key = 'installed') as installed_chromium
+  from daily_event_counts
+ where day >= current_date - 30;
+
+-- How much is the installed app used?
+select day,
+       sum(events) filter (where kind_key = 'app_opened') as launches,
+       sum(events) filter (where standalone and kind_key = 'puzzle_solved') as app_solves,
+       sum(events) filter (where not standalone and kind_key = 'puzzle_solved') as browser_solves
+  from daily_event_counts
+ where day >= current_date - 30
+ group by 1
+ order by 1;
+```
+
+`/admin` shows the same, under "Installed app" on the Overview.
+
+**Do people who install play more?** Not answered per person: it needs the visitor id on `app_opened`, so a cookie notice that says so and everyone asked again (`NOTICE_VERSION`), which is the owner's decision. The app's share of starts and solves above is the nearest answer.
 
 ## The Snowed-In Case
 
@@ -205,6 +248,7 @@ select p.type_key,
 | `/go/<tag>` link visits | `web_daily_paths` where `path like '/go/%'` | `/admin/traffic` |
 | Starts, solves, hints, shares, from everyone | `daily_event_counts` for whole days, `events` for today, an un-rolled day and the per-puzzle, per-device and funnel reads | `/admin`, `/admin/play`, `/admin/puzzles` |
 | Consent share | the same counts, `consented` | `/admin` |
+| Install offers, prompts and installs, app launches, play from the installed app | the same counts by kind and `standalone` | `/admin` |
 | Starts and solves by accounts, solve times, hints, checks and reveals | `attempts`, `attempt_hints` | `/admin/puzzles/<type>/<slug>`, `/admin/accounts/<id>` |
 | New and active accounts | `user.created_at`; an account is active when it started or solved in the period | `/admin` |
 | Accounts, last session, favourites, streak, email preferences | `user`, `session`, `user_favourite_types`, `user_streaks`, `user_settings` | `/admin/accounts` |

@@ -139,3 +139,54 @@ export async function getAdminAccountTotals(client: Client = db) {
   `);
   return rows[0];
 }
+
+/** The install offer's funnel, and starts and solves by where they were played (T309). */
+export async function getAdminAppTotals(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{
+    offered: number;
+    prompted: number;
+    installed: number;
+    appStarts: number;
+    appSolves: number;
+    browserStarts: number;
+    browserSolves: number;
+  }>(sql`
+    with ${countsCte(window)}
+    select
+      coalesce(sum(events) filter (where kind_key = 'install_offered'), 0)::integer as "offered",
+      coalesce(sum(events) filter (where kind_key = 'install_prompted'), 0)::integer as "prompted",
+      coalesce(sum(events) filter (where kind_key = 'installed'), 0)::integer as "installed",
+      coalesce(sum(events) filter (where standalone and kind_key = 'puzzle_started'), 0)::integer as "appStarts",
+      coalesce(sum(events) filter (where standalone and kind_key = 'puzzle_solved'), 0)::integer as "appSolves",
+      coalesce(sum(events) filter (where not standalone and kind_key = 'puzzle_started'), 0)::integer as "browserStarts",
+      coalesce(sum(events) filter (where not standalone and kind_key = 'puzzle_solved'), 0)::integer as "browserSolves"
+    from counts
+  `);
+  return rows[0];
+}
+
+export async function getAdminAppLaunches(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{ day: string; launches: number }>(sql`
+    with ${countsCte(window)}
+    select ${bucketOf(sql`day`, window.bucket)}::text as "day", sum(events)::integer as "launches"
+      from counts
+     where kind_key = 'app_opened'
+     group by 1
+  `);
+  return {
+    bucket: window.bucket,
+    points: fillBuckets(window, rows, (day) => ({ day, launches: 0 })),
+  };
+}

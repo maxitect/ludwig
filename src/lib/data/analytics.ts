@@ -33,6 +33,7 @@ export type NewEvent = Pick<
   | "utmSource"
   | "utmMedium"
   | "utmCampaign"
+  | "standalone"
 >;
 
 export async function upsertEventKinds(client: Client = db) {
@@ -84,7 +85,7 @@ export async function recordEvent(event: NewEvent, client: Client = db) {
 export async function recordJourney(
   visitorId: string,
   rows: JourneyRow[],
-  context: Pick<NewEvent, "signedIn" | "country" | "deviceType">,
+  context: Pick<NewEvent, "signedIn" | "country" | "deviceType" | "standalone">,
   client: Client = db,
 ) {
   if (rows.length === 0) return true;
@@ -159,15 +160,15 @@ export async function rollUpDay(
   await client.transaction(async (tx) => {
     await tx.delete(dailyEventCounts).where(eq(dailyEventCounts.day, sql`${day}::date`));
     await tx.execute(sql`
-      insert into daily_event_counts (day, kind_key, type_key, utm_source, country, consented, signed_in, events)
+      insert into daily_event_counts (day, kind_key, type_key, utm_source, country, consented, signed_in, standalone, events)
       select ${day}::date, e.kind_key, p.type_key, e.utm_source,
-             e.country, e.visitor_id is not null, e.signed_in, count(*)::integer
+             e.country, e.visitor_id is not null, e.signed_in, e.standalone, count(*)::integer
         from events e
         join event_kinds k on k.key = e.kind_key and not k.takes_path
         left join puzzles p on p.id = e.puzzle_id
        where e.occurred_at >= (${day}::date::timestamp at time zone 'Europe/London')
          and e.occurred_at < ((${day}::date + 1)::timestamp at time zone 'Europe/London')
-       group by 1, 2, 3, 4, 5, 6, 7
+       group by 1, 2, 3, 4, 5, 6, 7, 8
     `);
   });
 }

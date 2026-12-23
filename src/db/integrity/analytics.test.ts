@@ -236,3 +236,36 @@ describe("events.visitor_id", () => {
     expect(result).toEqual([{ visitorId: null }]);
   });
 });
+
+describe("the installed app's kinds (T309)", () => {
+  const kinds = ["install_offered", "install_prompted", "installed", "app_opened"] as const;
+
+  it.each(kinds)("stores %s with no column of its own, in either display mode", async (kindKey) => {
+    expect(
+      await pgErrorCode(async (tx) => {
+        await setUp(tx);
+        await tx.insert(events).values([
+          { ...base, kindKey },
+          { ...base, kindKey, standalone: true },
+        ]);
+      }),
+    ).toBeUndefined();
+  });
+
+  it.each(kinds)("rejects %s with a puzzle, a tag, a path or a referrer", async (kindKey) => {
+    for (const [extra, message] of [
+      [{ puzzle: true }, /takes no puzzle_id/],
+      [{ utmSource: "a" }, /takes no utm fields/],
+      [{ path: "/about" }, /takes no path/],
+      [{ referrerHost: "example.org" }, /takes no referrer_host/],
+    ] as const) {
+      const error = await pgError(async (tx) => {
+        const puzzleId = await setUp(tx);
+        const column = "puzzle" in extra ? { puzzleId } : extra;
+        await tx.insert(events).values({ ...base, kindKey, ...column });
+      });
+      expect(error?.code).toBe(INTEGRITY_VIOLATION);
+      expect(error?.message).toMatch(message);
+    }
+  });
+});

@@ -2,7 +2,7 @@
 
 import { ShareIcon, XIcon } from "lucide-react";
 import { cn } from "@/utils/cn";
-import { promptInstall, useInstallOffer } from "@/utils/install-store";
+import { installStepsOpened, promptInstall, useInstallOffer } from "@/utils/install-store";
 
 type Offer = NonNullable<ReturnType<typeof useInstallOffer>>;
 
@@ -42,7 +42,7 @@ export function InstallItem({
     );
   }
   return (
-    <details>
+    <details onToggle={(event) => event.currentTarget.open && installStepsOpened()}>
       <summary className={cn("cursor-pointer list-none [&::-webkit-details-marker]:hidden", className)}>
         Install the app
       </summary>

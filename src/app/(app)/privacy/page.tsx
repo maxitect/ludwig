@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const LAST_UPDATED = "18 December 2026";
+const LAST_UPDATED = "23 December 2026";
 
 const mail = (
   <a href={`mailto:${CONTACT_EMAIL}`} className={proseLink}>
@@ -93,23 +93,30 @@ export default function PrivacyPage() {
         <p>
           <strong>Play events.</strong> When a puzzle is started, solved,
           helped by a hint, shared or printed, and when a visit arrives through a tagged
-          link, the site records a small event. It holds the kind of event, the
-          puzzle, the time, your country, whether you are on a phone, tablet or
-          computer, whether you were signed in, and the tag of the link. It
-          holds no IP address, no browser details and no account. Unless you
-          accepted the cookie below, nothing ties one event to another or to
-          you.
+          link, the site records a small event. It also records one when it
+          offers, after a solve, to install itself as an app, when you open the
+          install prompt or the install steps, when your browser reports that the
+          site was installed, and when the installed app is opened. An event
+          holds the kind of event, the puzzle if there is one, the time, your
+          country, whether you are on a phone, tablet or computer, whether you
+          were signed in, whether the site was running as an installed app, and
+          the tag of the link if it came from one. It holds no IP address, no
+          browser details and no account. Unless you accepted the cookie below,
+          nothing ties one event to another or to you. The events about
+          installing and opening the app are never tied to you, even if you
+          accepted it.
         </p>
         <Basis>
           legitimate interests, for page views and play events. We want to know
           which puzzles get played and finished, so we know what to make more
-          of.
+          of, and whether the installed app gets used.
         </Basis>
         <p>
           <strong>The visitor cookie, only if you accept it.</strong> If you
           press Accept on the cookie notice, the site sets a cookie holding a
           random ID. Play events then carry that ID, so we can tell that a visit
-          from a certain link led to puzzles being started and solved.
+          from a certain link led to puzzles being started and solved. The
+          events about installing and opening the app do not carry it.
         </p>
         <p>
           <strong>Which pages you visit, only if you accept the cookie.</strong>{" "}

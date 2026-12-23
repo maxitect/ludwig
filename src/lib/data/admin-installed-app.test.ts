@@ -1,11 +1,11 @@
 import { sql } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { createFixtureSubtype, rolledBack, type Tx } from "@/db/integrity/harness";
-import { events, puzzles } from "@/db/schema";
+import { consentRecords, events, puzzles, visitors } from "@/db/schema";
 import { rollUpDay, upsertEventKinds } from "./analytics";
 
 vi.mock("./user", () => ({ requireAdmin: async () => ({ id: "admin" }) }));
-const { getAdminAppLaunches, getAdminAppTotals } = await import("./admin-overview");
+const { getAdminAppLaunches, getAdminAppTotals, getAdminAppVisitors } = await import("./admin-overview");
 
 /** 12:00 on 10 March 2026 in London. */
 const NOW = new Date("2026-03-10T12:00:00Z");
@@ -115,5 +115,89 @@ describe("the installed app's figures", () => {
       { day: "2026-06-09", launches: 2 },
       { day: "2026-06-10", launches: 1 },
     ]);
+  });
+});
+
+const visitor = (n: number) => `${String(n).repeat(8)}-1111-4111-8111-111111111111`;
+const OPENER = visitor(1);
+const OLD_OPENER = visitor(2);
+const TAB_ONLY = visitor(3);
+const OUT_OF_RANGE = visitor(4);
+const OLD_NOTICE = visitor(5);
+
+async function setUpVisitors(tx: Tx) {
+  await setUp(tx);
+  await tx.execute(sql`delete from events`);
+  await tx.execute(sql`delete from daily_event_counts`);
+  await tx.execute(sql`delete from consent_records`);
+  const ids = [OPENER, OLD_OPENER, TAB_ONLY, OUT_OF_RANGE, OLD_NOTICE];
+  await tx.insert(visitors).values(ids.map((id) => ({ id })));
+  const record = (visitorId: string, noticeVersion: number, at: string) => ({
+    visitorId,
+    noticeVersion,
+    decision: "granted" as const,
+    recordedAt: new Date(at),
+  });
+  await tx.insert(consentRecords).values([
+    record(OPENER, 3, "2026-03-05T12:00:00Z"),
+    record(OLD_OPENER, 2, "2026-01-01T12:00:00Z"),
+    record(OLD_OPENER, 3, "2026-01-02T12:00:00Z"),
+    record(TAB_ONLY, 3, "2026-03-09T12:00:00Z"),
+    record(OUT_OF_RANGE, 3, "2026-01-03T12:00:00Z"),
+    record(OLD_NOTICE, 2, "2026-01-01T12:00:00Z"),
+  ]);
+  const [{ id: puzzleId }] = (await tx.execute<{ id: string }>(sql`select id from puzzles where slug = 'one' and type_key = 'fx'`)).rows;
+  const event = (kindKey: Kind, visitorId: string, at: string) => ({
+    kindKey,
+    visitorId,
+    occurredAt: new Date(at),
+    puzzleId: kindKey.startsWith("puzzle") ? puzzleId : null,
+    signedIn: false,
+    deviceType: "mobile" as const,
+  });
+  await tx.insert(events).values([
+    event("app_opened", OPENER, "2026-03-08T12:00:00Z"),
+    event("puzzle_solved", OPENER, "2026-03-08T12:00:00Z"),
+    event("puzzle_solved", OPENER, "2026-03-10T11:00:00Z"),
+    // Under the notice it accepted then: before the visitor's own consent to installs, so not counted.
+    event("puzzle_solved", OPENER, "2026-03-04T12:00:00Z"),
+    // First opened before the range.
+    event("app_opened", OLD_OPENER, "2026-01-05T12:00:00Z"),
+    event("puzzle_solved", OLD_OPENER, "2026-03-10T11:00:00Z"),
+    event("puzzle_solved", TAB_ONLY, "2026-03-10T11:00:00Z"),
+    event("puzzle_solved", TAB_ONLY, "2026-03-08T11:00:00Z"),
+    event("app_opened", OUT_OF_RANGE, "2026-01-05T12:00:00Z"),
+    event("app_opened", OLD_NOTICE, "2026-03-08T12:00:00Z"),
+    event("puzzle_solved", OLD_NOTICE, "2026-03-08T12:00:00Z"),
+  ]);
+  // A rolled-up day still gives its raw rows to the comparison.
+  await rollUpDay("2026-03-08", tx);
+}
+
+describe("people who install against everyone else", () => {
+  const read = (range: "7" | "30" | "all") =>
+    rolledBack(async (tx) => {
+      await setUpVisitors(tx);
+      return getAdminAppVisitors(range, NOW, tx);
+    });
+
+  it("counts visitors who accepted the notice naming installs, and nothing before each one did", async () => {
+    expect(await read("7")).toEqual({
+      since: "2026-01-02",
+      openers: 2,
+      firstOpened: 1,
+      openerSolves: 3,
+      others: 1,
+      otherSolves: 1,
+    });
+  });
+
+  it("has nobody and no day to count from until someone accepts", async () => {
+    const result = await rolledBack(async (tx) => {
+      await setUpVisitors(tx);
+      await tx.execute(sql`delete from consent_records where notice_version >= 3`);
+      return getAdminAppVisitors("7", NOW, tx);
+    });
+    expect(result).toEqual({ since: null, openers: 0, firstOpened: 0, openerSolves: 0, others: 0, otherSolves: 0 });
   });
 });

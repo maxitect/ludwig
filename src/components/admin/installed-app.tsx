@@ -2,13 +2,19 @@ import { Count, Tile } from "@/components/casebook/stat-tiles";
 import { Read, formatCount, percent, settle } from "@/components/admin/admin-parts";
 import { BarList } from "@/components/admin/bar-list";
 import { TimeChart } from "@/components/admin/time-chart";
-import type { AdminRange } from "@/config/admin";
-import { getAdminAppLaunches, getAdminAppTotals } from "@/lib/data/admin-overview";
+import { SMALL_GROUP, type AdminRange } from "@/config/admin";
+import { getAdminAppLaunches, getAdminAppTotals, getAdminAppVisitors } from "@/lib/data/admin-overview";
+
+const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+const perVisitor = (solves: number, visitors: number) =>
+  visitors === 0 ? "–" : (solves / visitors).toFixed(1);
 
 export async function InstalledApp({ range, now }: { range: AdminRange; now: Date }) {
-  const [totals, launches] = await Promise.all([
+  const [totals, launches, visitors] = await Promise.all([
     settle("The installed app", getAdminAppTotals(range, now)),
     settle("App launches", getAdminAppLaunches(range, now)),
+    settle("Visitors who opened the app", getAdminAppVisitors(range, now)),
   ]);
 
   return (
@@ -38,6 +44,7 @@ export async function InstalledApp({ range, now }: { range: AdminRange; now: Dat
           />
         )}
       </Read>
+      <Read read={visitors}>{(value) => <Visitors visitors={value} />}</Read>
     </section>
   );
 }
@@ -93,6 +100,40 @@ function Split({ totals }: { totals: Totals }) {
         caption: "Starts and solves from the installed app and the browser",
         head: ["Play", "Installed app", "Browser", "App share"],
         rows: rows.map(({ label, app, browser }) => [label, app, browser, percent(app, app + browser)]),
+      }}
+    />
+  );
+}
+
+function Visitors({ visitors }: { visitors: Awaited<ReturnType<typeof getAdminAppVisitors>> }) {
+  const { since, openers, others } = visitors;
+  const seen = openers + others;
+  const groups = [
+    { label: "Opened the app", count: openers, solves: visitors.openerSolves },
+    { label: "Never opened it", count: others, solves: visitors.otherSolves },
+  ].map((group) => ({ ...group, small: group.count < SMALL_GROUP }));
+  const counted = since
+    ? `Counted from ${dayFormat.format(new Date(`${since}T00:00:00Z`))}, when the cookie notice began to name installs: nothing earlier is in it.`
+    : "Nothing to count yet: nobody has accepted the cookie notice that names installs.";
+  return (
+    <BarList
+      id="chart-admin-app-visitors"
+      question="Do people who install play more?"
+      rows={groups.map(({ label, count, solves, small }) => ({
+        label: small ? `${label} (small number)` : label,
+        detail: `${formatCount(count)} visitors · ${perVisitor(solves, count)} solves each`,
+        bars: [{ name: "Solves a visitor", value: count === 0 ? 0 : solves / count, tone: "foreground" }],
+      }))}
+      note={`${counted} ${formatCount(openers)} of ${formatCount(seen)} visitors seen in this range have opened the app, ${formatCount(visitors.firstOpened)} for the first time in it. A group under ${SMALL_GROUP} visitors is a small number: too few to compare. On iPhone and iPad the app can keep its own storage, so it is a new visitor there until it accepts. Not a cause: people who play more may be the ones who install.`}
+      table={{
+        caption: "Consenting visitors by whether they have opened the installed app",
+        head: ["Visitors", "Count", "Solves", "Solves each"],
+        rows: groups.map(({ label, count, solves, small }) => [
+          label,
+          small ? `${count} (small number)` : count,
+          solves,
+          perVisitor(solves, count),
+        ]),
       }}
     />
   );

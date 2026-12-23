@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { TRAIL_VOLUME } from "@/config/trail";
 import type { AdminRange } from "@/config/admin";
 import { PROMPTS } from "@/config/prompts";
+import { INSTALL_NOTICE_VERSION } from "@/config/analytics";
 import { db } from "@/db";
 import {
   bucketOf,
@@ -13,6 +14,7 @@ import {
   type Client,
 } from "@/lib/data/admin-window";
 import { requireAdmin } from "@/lib/data/user";
+import { addDays } from "@/utils/london-time";
 
 const londonDay = (column: string) =>
   sql.raw(`(${column} at time zone 'UTC' at time zone 'Europe/London')::date`);
@@ -222,4 +224,56 @@ export async function getAdminAppLaunches(
     bucket: window.bucket,
     points: fillBuckets(window, rows, (day) => ({ day, launches: 0 })),
   };
+}
+
+/**
+ * The visitors seen in the range who have accepted a notice that names installs, split by whether they have ever opened
+ * the installed app, with each group's solves in the range. Nothing before a visitor's own consent to that notice counts,
+ * and `since` is the London day of the first one. `firstOpened` are those whose first opening falls in the range.
+ */
+export async function getAdminAppVisitors(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const { start, today } = await resolveWindow(range, now, client);
+  const end = windowStart(addDays(today, 1));
+  const { rows } = await client.execute<{
+    since: string | null;
+    openers: number;
+    firstOpened: number;
+    openerSolves: number;
+    others: number;
+    otherSolves: number;
+  }>(sql`
+    with accepted as (
+      select visitor_id, min(recorded_at) as since
+        from consent_records
+       where decision = 'granted' and notice_version >= ${INSTALL_NOTICE_VERSION}
+       group by 1
+    ), seen as (
+      select e.visitor_id, count(*) filter (where e.kind_key = 'puzzle_solved') as solves
+        from events e
+        join accepted a on a.visitor_id = e.visitor_id and e.occurred_at >= a.since
+       where e.occurred_at >= ${windowStart(start)} and e.occurred_at < ${end}
+       group by 1
+    ), opened as (
+      select e.visitor_id, min(e.occurred_at) as first_opened
+        from events e
+        join seen s on s.visitor_id = e.visitor_id
+        join accepted a on a.visitor_id = e.visitor_id and e.occurred_at >= a.since
+       where e.kind_key = 'app_opened' and e.occurred_at < ${end}
+       group by 1
+    )
+    select (select (min(since) at time zone 'Europe/London')::date::text from accepted) as "since",
+           count(o.visitor_id)::integer as "openers",
+           count(*) filter (where o.first_opened >= ${windowStart(start)})::integer as "firstOpened",
+           coalesce(sum(s.solves) filter (where o.visitor_id is not null), 0)::integer as "openerSolves",
+           count(*) filter (where o.visitor_id is null)::integer as "others",
+           coalesce(sum(s.solves) filter (where o.visitor_id is null), 0)::integer as "otherSolves"
+      from seen s
+      left join opened o on o.visitor_id = s.visitor_id
+  `);
+  return rows[0];
 }

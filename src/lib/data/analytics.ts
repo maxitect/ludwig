@@ -1,9 +1,10 @@
 import "server-only";
-import { and, eq, like, lt, lte, sql } from "drizzle-orm";
+import { and, eq, gte, like, lt, lte, sql } from "drizzle-orm";
 import type { JourneyRow } from "@/utils/journey";
 import {
   EVENT_KINDS,
   EVENTS_LIMIT_PREFIX,
+  NOTICE_VERSION,
   VISITOR_RETENTION_MONTHS,
 } from "@/config/analytics";
 import { db } from "@/db";
@@ -55,8 +56,19 @@ export async function upsertEventKinds(client: Client = db) {
     });
 }
 
+/** The visitor's row, only where it has accepted the current notice: an ID under an older one is not used. */
+const consented = (visitorId: string) =>
+  and(
+    eq(visitors.id, visitorId),
+    sql`exists (select 1 from ${consentRecords} where ${and(
+      eq(consentRecords.visitorId, visitors.id),
+      eq(consentRecords.decision, "granted"),
+      gte(consentRecords.noticeVersion, NOTICE_VERSION),
+    )})`,
+  );
+
 /**
- * Stores one event. A visitor id that no longer has a row is stored as null rather than failing, and an event
+ * Stores one event. A visitor id without consent to the current notice is stored as null rather than failing, and an event
  * for a puzzle that is not published stores nothing. Returns whether a row was written.
  */
 export async function recordEvent(event: NewEvent, client: Client = db) {
@@ -72,7 +84,7 @@ export async function recordEvent(event: NewEvent, client: Client = db) {
     ...rest,
     puzzleId,
     visitorId: visitorId
-      ? sql`(select ${visitors.id} from ${visitors} where ${visitors.id} = ${visitorId})`
+      ? sql`(select ${visitors.id} from ${visitors} where ${consented(visitorId)})`
       : null,
   });
   return true;
@@ -80,7 +92,7 @@ export async function recordEvent(event: NewEvent, client: Client = db) {
 
 /**
  * Stores a visit's entry and page steps in one insert, with the times the client recorded. Nothing is stored for a
- * visitor with no row (they withdrew, or the grant never arrived). Returns whether anything was written.
+ * visitor without consent to the current notice (they withdrew, have not answered it, or the grant never arrived). Returns whether anything was written.
  */
 export async function recordJourney(
   visitorId: string,
@@ -93,7 +105,7 @@ export async function recordJourney(
     const [visitor] = await tx
       .select({ id: visitors.id })
       .from(visitors)
-      .where(eq(visitors.id, visitorId))
+      .where(consented(visitorId))
       .for("key share");
     if (!visitor) return false;
     await tx

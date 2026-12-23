@@ -38,7 +38,7 @@ export type RegionMarkGridProps<M extends string> = {
   wrong: ReadonlySet<number>;
   solved?: boolean;
   onMark: (row: number, col: number, mark: M | undefined) => void;
-  renderMark: (mark: M, wrong: boolean) => ReactNode;
+  renderMark: (mark: M, wrong: boolean, index: number) => ReactNode;
   /** Printed in a cell under its mark, such as a given number. */
   cellContent?: (index: number) => ReactNode;
   /** Read after the cell's position and region, such as a given number. */
@@ -155,7 +155,7 @@ export function RegionMarkGrid<M extends string>({
                   aria-disabled={solved}
                   data-mark={mark ?? "empty"}
                   className={cn(
-                    "relative aspect-square cursor-pointer bg-paper outline-0",
+                    "group relative aspect-square cursor-pointer bg-paper outline-0",
                     borders(row, col),
                     "focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                   )}
@@ -172,7 +172,7 @@ export function RegionMarkGrid<M extends string>({
                   {isWrong && (
                     <span
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 z-10 border-4 border-dashed border-ludwig-red"
+                      className="pointer-events-none absolute inset-0 z-10 border-4 border-dashed border-ludwig-red group-focus-visible:outline-2 group-focus-visible:-outline-offset-6 group-focus-visible:outline-ring"
                     />
                   )}
                   {cellContent?.(index)}
@@ -180,9 +180,9 @@ export function RegionMarkGrid<M extends string>({
                     <svg
                       aria-hidden
                       viewBox="0 0 10 10"
-                      className="absolute inset-0 size-full"
+                      className="absolute inset-0 size-full overflow-visible"
                     >
-                      {renderMark(mark, isWrong)}
+                      {renderMark(mark, isWrong, index)}
                     </svg>
                   )}
                 </div>

@@ -227,7 +227,7 @@ Not on the launch path (PLAN §3 M6).
 | [T149](./done/T149-more-daily-types.md) | Generate daily puzzles for more grid types | T111 | | | done |
 | [T150](./done/T150-retune-handwritten-difficulty.md) | Make hand-written puzzles agree with the difficulty grader | T100 | | | done |
 | [T155](./done/T155-retire-daily-crons.md) | Retire the daily crons: top up dailies in the build, release by date | T149, T139 | | | done |
-| [T321](./T321-region-lines-show-through-shading.md) | Norinori: the region lines stay visible when squares are shaded, so a player can see which groups are done (player report) | — |  |  | in-progress |
+| [T321](./done/T321-region-lines-show-through-shading.md) | Norinori: the region lines stay visible when squares are shaded, so a player can see which groups are done (player report) | — |  |  | done |
 
 ## M7: Offline PWA (native deferred)
 
@@ -378,8 +378,8 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T301](./done/T301-new-year-case-file-design.md) | Design: a new-year case file in a jammed drawer. The plot, its puzzles, and how the drawer comes free (design and plan; three.js to follow) | — |  | ✔ | done |
 | [T314](./done/T314-jammed-drawer-mechanism.md) | A jammed drawer: the fastening column, the jam and release rules, and the words for it (**stacked behind T309 and T306**) | T301 | ✔ |  | done |
 | [T315](./done/T315-the-missing-moon-content.md) | The Missing Moon: five puzzles and the case file, held until a date is set | T314 |  |  | done |
-| [T316](./T316-jammed-drawer-plain-view.md) | The jammed drawer in the plain view and the link lists (art review) | T315 |  |  | review |
-| [T317](./T317-jammed-drawer-in-3d.md) | The jammed drawer in 3D, on the desk and the plan chest (three.js, Opus implementer, art review) | T315 |  |  | in-progress |
+| [T316](./done/T316-jammed-drawer-plain-view.md) | The jammed drawer in the plain view and the link lists (art review) | T315 |  |  | done |
+| [T317](./T317-jammed-drawer-in-3d.md) | The jammed drawer in 3D, on the desk and the plan chest (three.js, Opus implementer, art review) | T315 |  |  | review |
 | [T318](./T318-the-missing-moon-ending-and-date.md) | The Missing Moon: the closing paragraphs and the date (**the user runs this, the evening before release**) | T316, T317 |  | ✔ | todo |
 | [T302](./done/T302-board-count-off-the-easel.md) | The "Board 1 of 2" label never covers the easel: try the positions on real phone sizes and keep the one that fits | — |  |  | done |
 
@@ -418,4 +418,4 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T305](./done/T305-search-answers-what-people-ask.md) | Search answers what people ask: a page for "what is a Ludwig puzzle", a trail snippet that gets the click, and puzzle pages that say they are puzzles | — |  |  | done |
 | [T306](./done/T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | done |
 | [T307](./done/T307-sentrys-second-week.md) | Sentry's second week: a dropped database connection that crashes the server, a card with no sheet on the landing's board, and a removeChild on a gears daily | — |  |  | done |
-| [T322](./T322-ask-consent-again-for-installs.md) | Ask for cookie consent again, so that installs can be compared by visitor: a new banner sentence, the visitor ID on install events, and the comparison in `/admin` (user, 2026-12-23) | T309 |  |  | in-progress |
+| [T322](./T322-ask-consent-again-for-installs.md) | Ask for cookie consent again, so that installs can be compared by visitor: a new banner sentence, the visitor ID on install events, and the comparison in `/admin` (user, 2026-12-23) | T309 |  |  | review |

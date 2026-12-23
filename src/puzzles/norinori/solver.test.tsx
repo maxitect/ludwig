@@ -52,6 +52,32 @@ describe("norinori solver", () => {
     expect(cell(4, 0).className).not.toMatch(/border-b-2/);
   });
 
+  it("joins shaded cells of one region and keeps clear of a region line", () => {
+    renderSolver({
+      marks: [
+        { row: 0, col: 1, mark: "shade" },
+        { row: 0, col: 2, mark: "shade" },
+        { row: 2, col: 0, mark: "shade" },
+        { row: 3, col: 0, mark: "shade" },
+      ],
+    });
+    const shade = (row: number, col: number) => {
+      const rect = cell(row, col).querySelector("rect")!;
+      const read = (name: string) => Number(rect.getAttribute(name));
+      return {
+        right: read("x") + read("width"),
+        bottom: read("y") + read("height"),
+        left: read("x"),
+        top: read("y"),
+      };
+    };
+    expect(shade(0, 1).right).toBeGreaterThan(10);
+    expect(shade(0, 2).left).toBeLessThan(0);
+    expect(shade(0, 1).left).toBeGreaterThan(0);
+    expect(shade(2, 0).bottom).toBeLessThan(10);
+    expect(shade(3, 0).top).toBeGreaterThan(0);
+  });
+
   it("cycles a cell through shade, dot and empty on tap", async () => {
     const user = userEvent.setup();
     const { onStateChange } = renderSolver();

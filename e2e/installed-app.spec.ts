@@ -170,7 +170,7 @@ test.describe("a visitor who has not accepted", () => {
 test.describe("a visitor who has accepted", () => {
   test.use({ userAgent: CHROME, storageState: { cookies: [], origins: [] } });
 
-  test("has their ID on play events and never on the app's own", async ({ page }) => {
+  test("has their ID on play events and on the app's own", async ({ page }) => {
     await standalone(page);
     const sent = await events(page);
     await page.goto("/about");
@@ -182,7 +182,10 @@ test.describe("a visitor who has accepted", () => {
     await typeAnagramAnswer(page);
     await expect.poll(() => count(sent, "puzzle_started")).toBe(1);
     expect(sent().find(({ kind }) => kind === "puzzle_started")?.visitorId).toBeTruthy();
-    expect(sent().filter(({ kind, visitorId }) => APP_KINDS.includes(kind) && visitorId)).toEqual([]);
+    const id = (await page.context().cookies()).find((cookie) => cookie.name === "ludwig_vid")!.value;
+    // The first launch was sent before the answer, so it is anonymous; the one after it carries the ID.
+    expect(sent().filter(({ kind }) => kind === "app_opened").map(({ visitorId }) => visitorId).slice(0, 2)).toEqual([undefined, id]);
+    expect(sent().find(({ kind }) => kind === "installed")?.visitorId).toBe(id);
   });
 });
 

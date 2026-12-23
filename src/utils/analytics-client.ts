@@ -2,6 +2,7 @@ import {
   CONSENT_PATH,
   type EVENT_KINDS,
   EVENTS_PATH,
+  INSTALL_KINDS,
   JOURNEY_MAX_STEPS,
   JOURNEY_STORAGE_KEY,
   NOTICE_VERSION,
@@ -10,6 +11,7 @@ import {
 import {
   clearVisitorId,
   readConsent,
+  readUnsentGrant,
   readVisitorId,
   writeConsent,
   writeVisitorId,
@@ -67,11 +69,21 @@ function post(path: string, body: object) {
 }
 
 let pendingLanding: Landing | null = null;
-/** The last consent write, and whether it reached the server: events wait for it, so a visitor row exists before an event names it. */
-let consentRecorded: Promise<boolean> = Promise.resolve(true);
+/** The last consent write, and whether it reached the server: events wait for it, so a visitor row exists before an event names it. Null until something asks. */
+let consentRecorded: Promise<boolean> | null = null;
+
+/** Sends the grant again, once a page load, when an earlier page's never reached the server (offline or rate limited). */
+export function settleConsent() {
+  if (consentRecorded) return consentRecorded;
+  consentRecorded = Promise.resolve(true);
+  const at = readUnsentGrant();
+  const visitorId = readVisitorId();
+  if (at && visitorId && analyticsOn()) recordGrant(visitorId, at);
+  return consentRecorded;
+}
 
 function send(event: TrackedEvent) {
-  return consentRecorded.then(() => {
+  return settleConsent().then(() => {
     const visitorId = readConsent() === "granted" ? readVisitorId() : null;
     return post(EVENTS_PATH, visitorId ? { ...event, visitorId } : event);
   });
@@ -137,7 +149,7 @@ export function flushJourney() {
   const { batch, state } = takeBatch(loadJourney());
   if (!batch) return;
   journey = state;
-  void consentRecorded.then((recorded) => {
+  void settleConsent().then((recorded) => {
     if (!recorded) return;
     saveJourney(loadJourney());
     const visitorId = readConsent() === "granted" ? readVisitorId() : null;
@@ -168,8 +180,11 @@ export function trackEvent(event: TrackedEvent) {
     }
     return void send(event);
   }
-  // Never with the visitor ID: the cookie notice does not name installs or prompts. They leave a held landing waiting too.
-  if (!("puzzleId" in event)) return void post(EVENTS_PATH, event);
+  // The installed app's and the prompts' events leave a held landing waiting. Only the app's carry the ID: the cookie notice does not name prompts.
+  if (!("puzzleId" in event)) {
+    if (INSTALL_KINDS.some((kind) => kind === event.kind)) return void send(event);
+    return void post(EVENTS_PATH, event);
+  }
   flushPendingLanding();
   flushJourney();
   send(event);
@@ -256,12 +271,21 @@ function recordConsent(action: "grant" | "withdraw" | "forget", visitorId: strin
   );
 }
 
+/** Records a grant, and drops the cookie's mark that it is unsent once the server has it, unless the choice has changed since. */
+function recordGrant(visitorId: string, at: number) {
+  recordConsent("grant", visitorId);
+  void consentRecorded?.then((recorded) => {
+    if (recorded && readUnsentGrant() === at) writeConsent("granted", at);
+  });
+}
+
 /** Sets the visitor cookie and records the consent before any held landing or later event goes out, so they are tied to the visitor. */
 export function acceptCookies() {
   const visitorId = readVisitorId() ?? crypto.randomUUID();
   writeVisitorId(visitorId);
-  writeConsent("granted");
-  recordConsent("grant", visitorId);
+  const at = Date.now();
+  writeConsent("granted", at, analyticsOn());
+  recordGrant(visitorId, at);
   saveJourney(loadJourney());
   flushPendingLanding();
 }

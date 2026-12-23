@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { preload } from "react-dom";
+import { readPendingTaps, writePendingTaps } from "@/utils/local-progress";
 import { loadFoundRegions, tapScene } from "@/lib/actions/spot-difference";
+import { isNetworkError, isOffline, OFFLINE_ACTION } from "@/utils/connection";
 import { regionCentre } from "../_shared/regions";
 import { SceneArt } from "./scene-art";
 import { getScene, sceneImage } from "./scenes";
 import type { SolverProps } from "../solver-types";
 import type * as schema from "./schema";
 
+const OFFLINE_TAP = "Offline. This spot is checked when you reconnect.";
+const PENDING_LIMIT = 20;
 const COLUMNS = 40;
 const GUIDE_EVERY = 5;
 
@@ -24,6 +28,7 @@ function SceneView({
   rows,
   sector,
   found,
+  pending,
   cursor,
   onTap,
 }: {
@@ -33,6 +38,7 @@ function SceneView({
   rows: number;
   sector: Sector;
   found: ReadonlyMap<number, schema.Region>;
+  pending: readonly Point[];
   cursor: Cursor | null;
   onTap(point: Point): void;
 }) {
@@ -80,6 +86,20 @@ function SceneView({
               />
             );
           })}
+          {pending.map(({ x, y }) => (
+            <circle
+              key={`${x},${y}`}
+              data-testid="pending-mark"
+              cx={x}
+              cy={y}
+              r={width * 0.02}
+              fill="none"
+              stroke="var(--color-grid-blue)"
+              strokeWidth={2}
+              strokeDasharray="4 4"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
           {cursor && (
             <g stroke="var(--color-grid-blue)" fill="none">
               {Array.from({ length: COLUMNS / GUIDE_EVERY - 1 }, (_, i) => (
@@ -154,6 +174,16 @@ export function Solver({
   const [focused, setFocused] = useState(false);
   const completedByTap = useRef(false);
   const complete = found.size === differenceCount;
+  const [pending, setPending] = useState<Point[]>([]);
+  const pendingRef = useRef(pending);
+  const replaying = useRef(false);
+  const [reconnects, setReconnects] = useState(0);
+
+  useEffect(() => {
+    const again = () => setReconnects((count) => count + 1);
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, []);
 
   useEffect(() => {
     const saved = initialState?.found ?? [];
@@ -168,11 +198,13 @@ export function Solver({
         ]);
         setFound(foundRef.current);
       })
-      .catch(() => setStatus("Your saved finds could not be loaded."));
+      .catch((error) =>
+        setStatus(isNetworkError(error) ? OFFLINE_ACTION : "Your saved finds could not be loaded."),
+      );
     return () => {
       cancelled = true;
     };
-  }, [initialState, puzzleId]);
+  }, [initialState, puzzleId, reconnects]);
 
   useEffect(() => {
     registerCheck(() =>
@@ -187,24 +219,68 @@ export function Solver({
     }
   }, [complete, requestCheck]);
 
+  function holdPending(taps: Point[]) {
+    pendingRef.current = taps;
+    setPending(taps);
+    writePendingTaps(puzzleId, taps);
+  }
+
+  /** The server's verdict on one spot, recorded; throws when it cannot be reached. */
+  async function judge(point: Point) {
+    const result = await tapScene(puzzleId, point.x, point.y);
+    if (!result.ok) return setStatus("That tap could not be checked.");
+    if (!result.found) return setStatus("Nothing there.");
+    const { index, region } = result.found;
+    if (foundRef.current.has(index) || initialState?.found.includes(index)) {
+      return setStatus("Already circled.");
+    }
+    const next = new Map(foundRef.current).set(index, region);
+    foundRef.current = next;
+    setFound(next);
+    // Saved finds may still be on their way, so they are counted from the saved state.
+    const all = [...new Set([...(initialState?.found ?? []), ...next.keys()])].sort((a, b) => a - b);
+    completedByTap.current = all.length === differenceCount;
+    onStateChange({ found: all });
+    setStatus(`Difference found. ${all.length} of ${differenceCount}.`);
+  }
+
   async function tap(point: Point) {
     if (complete) return;
+    const holdTap = () => {
+      holdPending([...pendingRef.current, point].slice(-PENDING_LIMIT));
+      setStatus(OFFLINE_TAP);
+    };
+    if (isOffline()) return holdTap();
     try {
-      const result = await tapScene(puzzleId, point.x, point.y);
-      if (!result.ok) return setStatus("That tap could not be checked.");
-      if (!result.found) return setStatus("Nothing there.");
-      const { index, region } = result.found;
-      if (foundRef.current.has(index)) return setStatus("Already circled.");
-      const next = new Map(foundRef.current).set(index, region);
-      foundRef.current = next;
-      setFound(next);
-      completedByTap.current = next.size === differenceCount;
-      onStateChange({ found: [...next.keys()].sort((a, b) => a - b) });
-      setStatus(`Difference found. ${next.size} of ${differenceCount}.`);
-    } catch {
+      await judge(point);
+    } catch (error) {
+      if (isNetworkError(error)) return holdTap();
       setStatus("That tap could not be checked.");
     }
   }
+
+  /** Spots tapped offline are judged in turn, on arrival and on reconnecting. */
+  const replay = useEffectEvent(async () => {
+    if (replaying.current) return;
+    replaying.current = true;
+    try {
+      while (!isOffline() && pendingRef.current.length > 0) {
+        const [first] = pendingRef.current;
+        await judge(first);
+        holdPending(pendingRef.current.slice(1));
+      }
+    } catch {
+      // Still out of reach: they stay for the next reconnection.
+    } finally {
+      replaying.current = false;
+    }
+  });
+
+  useEffect(() => {
+    pendingRef.current = readPendingTaps(puzzleId);
+    setPending(pendingRef.current);
+    void replay();
+  }, [puzzleId, reconnects]);
 
   function onKeyDown(event: React.KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -265,6 +341,7 @@ export function Solver({
           rows={rows}
           sector={sector}
           found={found}
+          pending={pending}
           cursor={activeCursor}
           onTap={tap}
         />
@@ -275,6 +352,7 @@ export function Solver({
           rows={rows}
           sector={sector}
           found={found}
+          pending={pending}
           cursor={activeCursor}
           onTap={tap}
         />

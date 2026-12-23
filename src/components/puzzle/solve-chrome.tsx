@@ -74,8 +74,11 @@ import {
   clearProgress,
   completeProgress,
   readProgress,
+  writePendingTaps,
   writeProgress,
 } from "@/utils/local-progress";
+import { isNetworkError, isOffline, OFFLINE_ACTION, OFFLINE_CHECK } from "@/utils/connection";
+import { MERGED_EVENT, type MergedDetail } from "@/utils/merged-event";
 import { Deferred } from "@/components/after-hydration";
 import { PuzzleMenuButton } from "./puzzle-menu-button";
 import { ShareResult } from "./share-button";
@@ -121,13 +124,15 @@ const SolvedStamp = dynamic(() =>
 
 type ReadAnswer = Parameters<SolverProps["registerCheck"]>[0];
 
-type Notice = "wrong" | "incomplete" | "cell-sign-in" | "error" | "not-saved";
+type Notice = "wrong" | "incomplete" | "cell-sign-in" | "error" | "not-saved" | "offline" | "offline-action";
 
 const noticeText: Record<Exclude<Notice, "cell-sign-in">, string> = {
   wrong: "Not quite. Keep going.",
   incomplete: "Finish the puzzle before checking it.",
   error: "The check could not be completed. Try again.",
   "not-saved": "Your progress could not be saved.",
+  offline: OFFLINE_CHECK,
+  "offline-action": OFFLINE_ACTION,
 };
 
 type SolveChromeProps = {
@@ -339,6 +344,10 @@ function SolveBoard({
   >(null);
   const latestCheck = useRef<() => void>(undefined);
   const edits = useRef(0);
+  /** A Check pressed offline, to run once on reconnecting. */
+  const queuedCheck = useRef<{ edit: number; durationMs: number } | null>(null);
+  /** Whether a signed-in player's work has gone to the device because it could not reach the account. */
+  const keptOnDevice = useRef(false);
   const solvedFooter = useRef<HTMLElement>(null);
   const focusSolvedFooter = useRef(false);
   const solved = solvedMs !== null;
@@ -380,18 +389,32 @@ function SolveBoard({
     readAnswer.current = read;
   }, []);
 
+  const keepOnDevice = useCallback(
+    (state: unknown) => {
+      writeProgress(puzzleId, typeKey, state, { continued: true });
+      keptOnDevice.current = true;
+    },
+    [puzzleId, typeKey],
+  );
+
   const flushSave = useCallback(async () => {
     clearTimeout(saveTimeout.current);
     const state = pendingState.current;
     if (state === null) return;
+    // Kept pending, so it is saved to the account on reconnecting.
+    if (isOffline()) return keepOnDevice(state);
     pendingState.current = null;
     try {
       const result = await saveState(puzzleId, state);
-      if (!result.ok) setNotice("not-saved");
-    } catch {
-      setNotice("not-saved");
+      if (!result.ok) return setNotice("not-saved");
+      if (keptOnDevice.current) clearProgress(puzzleId);
+      keptOnDevice.current = false;
+    } catch (error) {
+      if (!isNetworkError(error)) return setNotice("not-saved");
+      pendingState.current ??= state;
+      keepOnDevice(state);
     }
-  }, [puzzleId, setNotice]);
+  }, [puzzleId, setNotice, keepOnDevice]);
 
   useEffect(() => {
     const flushWhenHidden = () => {
@@ -409,6 +432,33 @@ function SolveBoard({
   useEffect(() => {
     latestCheck.current = check;
   });
+
+  // On reconnecting: the save that could not be sent, then the Check pressed while offline.
+  useEffect(() => {
+    const resume = () => {
+      if (isOffline() || document.visibilityState === "hidden") return;
+      flushSave();
+      if (queuedCheck.current) latestCheck.current?.();
+    };
+    window.addEventListener("online", resume);
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      window.removeEventListener("online", resume);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [flushSave]);
+
+  // The account took offline work over the state this page was rendered with.
+  useEffect(() => {
+    const show = (event: Event) => {
+      const { detail } = event as CustomEvent<MergedDetail>;
+      if (detail.puzzleId !== puzzleId || pendingState.current !== null) return;
+      setResumeFrom(detail.state as SolverProps["initialState"]);
+      setAttempt((value) => value + 1);
+    };
+    window.addEventListener(MERGED_EVENT, show);
+    return () => window.removeEventListener(MERGED_EVENT, show);
+  }, [puzzleId]);
 
   const requestCheck = useCallback(() => latestCheck.current?.(), []);
 
@@ -429,17 +479,30 @@ function SolveBoard({
       fire(tracker.edit());
       clearTimeout(saveTimeout.current);
       pendingState.current = state;
+      // Written at once: a reload would not wait for the save to fail.
+      if (isOffline()) keepOnDevice(state);
       saveTimeout.current = setTimeout(flushSave, SAVE_DEBOUNCE_MS);
     },
-    [puzzleId, typeKey, signedIn, solved, flushSave, fire, tracker],
+    [puzzleId, typeKey, signedIn, solved, flushSave, fire, tracker, keepOnDevice],
   );
 
   function check() {
     if (pending || solved) return;
     const answer = readAnswer.current?.();
     if (answer === null || answer === undefined) return setNotice("incomplete");
-    const durationMs = timer.read();
     const checkedEdit = edits.current;
+    // A Check queued offline keeps the time it was pressed at, unless the answer has moved on since.
+    const queued = queuedCheck.current;
+    const durationMs = queued?.edit === checkedEdit ? queued.durationMs : timer.read();
+    const queue = () => {
+      queuedCheck.current = { edit: checkedEdit, durationMs };
+      setNotice("offline");
+    };
+    queuedCheck.current = null;
+    if (isOffline()) {
+      queuedCheck.current = { edit: checkedEdit, durationMs };
+      return setNotice("offline");
+    }
     startTransition(async () => {
       await flushSave();
       try {
@@ -464,7 +527,8 @@ function SolveBoard({
           setWrongParts(response.result.wrongParts);
           setNotice("wrong");
         }
-      } catch {
+      } catch (error) {
+        if (isNetworkError(error)) return queue();
         setNotice("error");
       }
     });
@@ -472,6 +536,10 @@ function SolveBoard({
 
   const checkCell = useCallback<NonNullable<SolverProps["checkCell"]>>(
     async (row, col, value) => {
+      if (isOffline()) {
+        setNotice("offline-action");
+        return null;
+      }
       if (!signedIn) {
         setNotice("cell-sign-in");
         return null;
@@ -481,12 +549,12 @@ function SolveBoard({
         row,
         col,
         value,
-      }).catch(() => null);
-      if (response?.ok) {
+      }).catch((error) => (isNetworkError(error) ? ("offline" as const) : null));
+      if (response !== "offline" && response?.ok) {
         trackEvent({ kind: "hint_used", puzzleId });
         return response.result.correct;
       }
-      setNotice("error");
+      setNotice(response === "offline" ? "offline-action" : "error");
       return null;
     },
     [puzzleId, signedIn, setNotice],
@@ -494,16 +562,22 @@ function SolveBoard({
 
   const revealCellValue = useCallback<NonNullable<SolverProps["revealCell"]>>(
     async (row, col) => {
+      if (isOffline()) {
+        setNotice("offline-action");
+        return null;
+      }
       if (!signedIn) {
         setNotice("cell-sign-in");
         return null;
       }
-      const response = await revealCell(puzzleId, row, col).catch(() => null);
-      if (response?.ok) {
+      const response = await revealCell(puzzleId, row, col).catch((error) =>
+        isNetworkError(error) ? ("offline" as const) : null,
+      );
+      if (response !== "offline" && response?.ok) {
         trackEvent({ kind: "hint_used", puzzleId });
         return response.value;
       }
-      setNotice("error");
+      setNotice(response === "offline" ? "offline-action" : "error");
       return null;
     },
     [puzzleId, signedIn, setNotice],
@@ -537,6 +611,8 @@ function SolveBoard({
     clearTimeout(saveTimeout.current);
     pendingState.current = null;
     readAnswer.current = null;
+    queuedCheck.current = null;
+    writePendingTaps(puzzleId, []);
     setNotice(null);
     setSolvedMs(null);
     setEpilogue(null);
@@ -822,7 +898,7 @@ function SolveBoard({
                 </p>
               ) : (
                 notice && (
-                  <p className="touch:truncate">
+                  <p className={notice.kind.startsWith("offline") ? undefined : "touch:truncate"}>
                     {`${(notice.kind === "wrong" && rules?.wrong) || notice.text}${
                       notice.kind === "wrong" && wrongParts?.length
                         ? ` ${wrongParts.length} ${wrongParts.length === 1 ? "part is" : "parts are"} marked wrong.`

@@ -1,6 +1,7 @@
 import type { LocalProgress, MergeEntry } from "@/lib/forms/local-progress";
 
 const PREFIX = "ludwig:progress:";
+const TAPS_PREFIX = "ludwig:taps:";
 
 /** Runs a storage access, returning `fallback` when storage is unavailable. */
 function guarded<T>(access: () => T, fallback: T): T {
@@ -67,10 +68,12 @@ export function readProgress(puzzleId: string) {
   return parseEntry(PREFIX + puzzleId);
 }
 
+/** `continued` marks a signed-in player's work carried on from their account's state while offline. */
 export function writeProgress(
   puzzleId: string,
   typeKey: string,
   state: unknown,
+  { continued }: { continued?: boolean } = {},
 ) {
   const existing = readEntry(PREFIX + puzzleId);
   writeEntry(puzzleId, {
@@ -79,6 +82,8 @@ export function writeProgress(
     startedAt: existing?.startedAt ?? Date.now(),
     completedAt: existing?.completedAt,
     durationMs: existing?.durationMs,
+    savedAt: Date.now(),
+    continued: continued || existing?.continued,
   });
 }
 
@@ -93,13 +98,29 @@ export function clearProgress(puzzleId: string) {
   removeKey(PREFIX + puzzleId);
 }
 
+/** Spots tapped offline, in scene pixels, waiting for the server to judge them. */
+export function readPendingTaps(puzzleId: string): { x: number; y: number }[] {
+  return guarded(() => {
+    const taps: unknown = JSON.parse(localStorage.getItem(TAPS_PREFIX + puzzleId) ?? "[]");
+    return Array.isArray(taps) ? (taps as { x: number; y: number }[]) : [];
+  }, []);
+}
+
+export function writePendingTaps(puzzleId: string, taps: { x: number; y: number }[]) {
+  if (taps.length === 0) return removeKey(TAPS_PREFIX + puzzleId);
+  guarded(() => localStorage.setItem(TAPS_PREFIX + puzzleId, JSON.stringify(taps)), undefined);
+}
+
 /** Removes every signed-out progress entry on this device, and returns how many there were. */
 export function clearAllProgress() {
   const keys = guarded(
     () => Object.keys(localStorage).filter((key) => key.startsWith(PREFIX)),
     [],
   );
-  for (const key of keys) removeKey(key);
+  for (const key of keys) {
+    removeKey(key);
+    removeKey(TAPS_PREFIX + key.slice(PREFIX.length));
+  }
   return keys.length;
 }
 
@@ -118,7 +139,11 @@ export async function readAllProgress(): Promise<MergeEntry[]> {
         return [];
       }
       const entry = await parseEntry(key);
-      return entry ? [{ ...entry, puzzleId }] : [];
+      if (!entry) return [];
+      // Sent as an age, so the server does not have to trust this device's clock.
+      const { savedAt, ...rest } = entry;
+      const savedAgoMs = savedAt === undefined ? undefined : Math.max(0, Date.now() - savedAt);
+      return [{ ...rest, puzzleId, savedAgoMs }];
     }),
   );
   return entries.flat();

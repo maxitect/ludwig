@@ -7,6 +7,7 @@ import { SceneBoundary, useLazyScene } from "@/components/desk/desk-scene/lazy-s
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { loadFound, tapRay } from "@/lib/actions/scene-difference";
+import { isNetworkError, isOffline, OFFLINE_ACTION } from "@/utils/connection";
 import { cn } from "@/utils/cn";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import type { SolverProps } from "../solver-types";
@@ -338,6 +339,7 @@ export function Solver({
 
   async function tap(point: PanePoint) {
     if (complete || solved) return;
+    if (isOffline()) return say(OFFLINE_ACTION);
     try {
       const result = await tapRay(puzzleId, rayThrough(scene!, pose, point));
       if (!result.ok) return say("That tap could not be checked.");
@@ -351,8 +353,8 @@ export function Solver({
       completedByTap.current = next.size === differenceCount;
       onStateChange({ found: [...next.keys()].sort((a, b) => a - b) });
       setStatus({ lead: `Difference found. ${next.size} of ${differenceCount}. `, text: note });
-    } catch {
-      say("That tap could not be checked.");
+    } catch (error) {
+      say(isNetworkError(error) ? OFFLINE_ACTION : "That tap could not be checked.");
     }
   }
 

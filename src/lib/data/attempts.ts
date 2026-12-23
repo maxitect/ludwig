@@ -15,6 +15,7 @@ export async function getOrCreateAttempt(userId: string, puzzleId: string) {
     id: attempts.id,
     completedAt: attempts.completedAt,
     durationMs: attempts.durationMs,
+    lastSavedAt: attempts.lastSavedAt,
   };
   const [created] = await db
     .insert(attempts)
@@ -163,13 +164,31 @@ export async function getStartedPuzzleIds(puzzleIds: string[]) {
 }
 
 /**
+ * Whether device work replaces state the account already holds: only work carried on from that state while
+ * offline, saved after the account's last save, and never a solved attempt's unless the device solved it too.
+ */
+function replacesSavedState(
+  entry: MergeEntry,
+  attempt: { lastSavedAt: Date; completedAt: Date | null },
+) {
+  return (
+    entry.continued === true &&
+    entry.savedAgoMs !== undefined &&
+    Date.now() - entry.savedAgoMs > attempt.lastSavedAt.getTime() &&
+    (attempt.completedAt === null || entry.completedAt !== undefined)
+  );
+}
+
+/**
  * Merges signed-out progress into the user's attempts. The server wins on conflict:
- * local state is written only when the server has none, and local completion is carried
+ * local state is written only when the server has none or `replacesSavedState`, and local completion is carried
  * over only when the server attempt is not complete, with the duration clamped to the local
- * start-to-completion window. Entries that don't validate are skipped.
+ * start-to-completion window. Entries that don't validate are skipped. Returns the ids of the puzzles whose
+ * account state the offline work replaced.
  */
 export async function mergeLocalProgress(entries: MergeEntry[]) {
   const { id: userId } = await requireUser();
+  const replaced: string[] = [];
   for (const entry of entries) {
     const typeKey = await getPublishedTypeKey(entry.puzzleId);
     if (typeKey === null || typeKey !== entry.typeKey) continue;
@@ -178,8 +197,12 @@ export async function mergeLocalProgress(entries: MergeEntry[]) {
     if (!state.success) continue;
 
     const attempt = await getOrCreateAttempt(userId, entry.puzzleId);
-    if ((await puzzleModule.loadAttemptState(attempt.id)) === null) {
+    const held = await puzzleModule.loadAttemptState(attempt.id);
+    if (held === null) {
       await replaceAttemptState(attempt.id, state.data);
+    } else if (replacesSavedState(entry, attempt)) {
+      await replaceAttemptState(attempt.id, state.data);
+      replaced.push(entry.puzzleId);
     }
     if (entry.completedAt !== undefined && attempt.completedAt === null) {
       const completedAt = Math.min(entry.completedAt, Date.now());
@@ -199,4 +222,5 @@ export async function mergeLocalProgress(entries: MergeEntry[]) {
         );
     }
   }
+  return replaced;
 }

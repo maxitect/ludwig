@@ -9,10 +9,13 @@ export const localProgressSchema = z.object({
   startedAt: z.number().int().nonnegative(),
   completedAt: z.number().int().nonnegative().optional(),
   durationMs: z.number().int().nonnegative().max(MAX_DURATION_MS).optional(),
+  savedAt: z.number().int().nonnegative().optional(),
+  continued: z.boolean().optional(),
 });
 
-export const mergeEntrySchema = localProgressSchema.extend({
+export const mergeEntrySchema = localProgressSchema.omit({ savedAt: true }).extend({
   puzzleId: z.uuid(),
+  savedAgoMs: z.number().int().nonnegative().optional(),
 });
 
 export const mergeEntriesSchema = z

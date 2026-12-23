@@ -129,6 +129,42 @@ describe("mergeLocalProgress", () => {
     expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("server"));
   });
 
+  describe("work carried on offline from the account's state", () => {
+    const serverState = async () => {
+      const { id } = await getOrCreateAttempt(userId, puzzleId);
+      await replaceAttemptState(id, stateOf("server"));
+      return id;
+    };
+
+    it("keeps the server state when the local entry is older than its last save", async () => {
+      await serverState();
+      const result = await mergeLocalProgress([entry({ continued: true, savedAgoMs: 60_000 })]);
+      expect(result).toEqual({ ok: true });
+      expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("server"));
+    });
+
+    it("replaces the server state when the local entry is newer, and says so", async () => {
+      const id = await serverState();
+      await db
+        .update(attempts)
+        .set({ lastSavedAt: new Date(Date.now() - 60_000) })
+        .where(eq(attempts.id, id));
+      const result = await mergeLocalProgress([entry({ continued: true, savedAgoMs: 1_000 })]);
+      expect(result).toEqual({ ok: true, replaced: [puzzleId] });
+      expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("local"));
+    });
+
+    it("keeps a solved attempt's state against unfinished local work", async () => {
+      const id = await serverState();
+      await db
+        .update(attempts)
+        .set({ completedAt: new Date(), lastSavedAt: new Date(Date.now() - 60_000) })
+        .where(eq(attempts.id, id));
+      await mergeLocalProgress([entry({ continued: true, savedAgoMs: 1_000 })]);
+      expect(await getAttemptState(userId, puzzleId)).toEqual(stateOf("server"));
+    });
+  });
+
   it("carries completion and duration over when the server attempt is not complete", async () => {
     const startedAt = Date.now() - 120_000;
     const completedAt = Date.now() - 60_000;

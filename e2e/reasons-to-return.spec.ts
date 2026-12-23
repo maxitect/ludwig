@@ -1,0 +1,264 @@
+import { expect, type Page, test } from "@playwright/test";
+import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
+import { analyticsOn } from "./helpers/analytics";
+import { curatedAnagrams } from "./helpers/content";
+import { attemptsFor, dailyAnagram, databaseAvailable, emailToken, query } from "./helpers/db";
+import { checkSolved, hydrated, openPuzzle, typeAnagram } from "./helpers/solve";
+
+/** The lines of T306 (SPEC section 4.5): sign-up lines, the morning email and the streak. */
+
+type Puzzle = { typeKey: string; slug: string; letters: string };
+
+const DAY = 86_400_000;
+const lines = (page: Page) => page.locator('[data-testid^="prompt-"], [data-testid="local-streak"]');
+const line = (page: Page, id: string) => page.getByTestId(`prompt-${id}`);
+
+test.skip(!databaseAvailable, "needs the local database");
+
+/** Each client its own documentation-range address, so the form's and the events' limiters are never shared. */
+test.beforeEach(async ({ context }) => {
+  await context.setExtraHTTPHeaders({ "x-forwarded-for": `2001:db8::${crypto.randomUUID().slice(0, 4)}` });
+});
+
+/** Saved solves of other puzzles, as this browser would hold them, each `ago` days back. */
+async function seedSolves(page: Page, ago: number[]) {
+  await page.goto("/about");
+  await page.evaluate(
+    (times) => {
+      for (const time of times) {
+        localStorage.setItem(
+          `ludwig:progress:${crypto.randomUUID()}`,
+          JSON.stringify({ typeKey: "anagram", state: {}, startedAt: time, completedAt: time }),
+        );
+      }
+    },
+    ago.map((days) => Date.now() - days * DAY),
+  );
+}
+
+async function type(page: Page, puzzle: Puzzle) {
+  await openPuzzle(page, puzzle);
+  await hydrated(page.getByRole("group", { name: "Anagram", exact: true }));
+  await typeAnagram(page, puzzle.letters);
+}
+
+async function solve(page: Page, puzzle: Puzzle) {
+  await type(page, puzzle);
+  await checkSolved(page);
+}
+
+/** Forgets this puzzle's saved solve, so it can be solved again. */
+async function forgetProgress(page: Page) {
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith("ludwig:progress:")) localStorage.removeItem(key);
+    }
+  });
+}
+
+const curated = async () => (await curatedAnagrams(1))[0];
+
+test("the third solve asks, not before and not during it, and a closed line stays closed", async ({ page }) => {
+  const puzzle = await curated();
+  await seedSolves(page, [0]);
+  await solve(page, puzzle);
+  await expect(lines(page)).toHaveCount(0);
+
+  await forgetProgress(page);
+  await seedSolves(page, [0, 0]);
+  await type(page, puzzle);
+  await expect(lines(page)).toHaveCount(0);
+  await checkSolved(page);
+  await expect(line(page, "solves")).toBeVisible();
+  await expect(lines(page)).toHaveCount(1);
+  await expect(line(page, "solves").getByRole("link")).toHaveAttribute("href", /\/sign-up\?from=solves&next=/);
+
+  await line(page, "solves").getByRole("button", { name: "Do not show this again" }).click();
+  await expect(line(page, "solves")).toHaveCount(0);
+  await forgetProgress(page);
+  await seedSolves(page, [0, 0]);
+  await solve(page, puzzle);
+  await expect(page.getByTestId("solved-footer")).toBeVisible();
+  await expect(lines(page)).toHaveCount(0);
+});
+
+test("a second new line waits for another day", async ({ page }) => {
+  const puzzle = await curated();
+  await seedSolves(page, [0, 0]);
+  await page.evaluate(() => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+    localStorage.setItem("ludwig:prompts", JSON.stringify({ seen: { daily_email: today }, closed: [] }));
+  });
+  await solve(page, puzzle);
+  await expect(page.getByTestId("solved-footer")).toBeVisible();
+  await expect(lines(page)).toHaveCount(0);
+});
+
+test("two days running asks on a daily, and the count stays once the ask is closed", async ({ page }) => {
+  const daily = await dailyAnagram();
+  await seedSolves(page, [1]);
+  await solve(page, daily);
+  await expect(line(page, "streak")).toContainText("2 days running.");
+  await expect(lines(page)).toHaveCount(1);
+
+  await line(page, "streak").getByRole("button", { name: "Do not show this again" }).click();
+  await forgetProgress(page);
+  await seedSolves(page, [1]);
+  await solve(page, daily);
+  await expect(page.getByTestId("local-streak")).toHaveText("2 days running.");
+  await expect(lines(page)).toHaveCount(1);
+});
+
+test("a puzzle begun days ago asks once it is solved", async ({ page }) => {
+  const puzzle = await curated();
+  await type(page, puzzle);
+  await expect(lines(page)).toHaveCount(0);
+  await page.evaluate((begun) => {
+    const key = Object.keys(localStorage).find((name) => name.startsWith("ludwig:progress:"))!;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), startedAt: begun }));
+  }, Date.now() - 3 * DAY);
+  await checkSolved(page);
+  await expect(line(page, "resume")).toBeVisible();
+});
+
+test("tomorrow's dailies: asked, confirmed and unsubscribed", async ({ page }) => {
+  const posts = await analyticsOn(page);
+  const daily = await dailyAnagram();
+  const email = uniqueEmail("morning");
+  const rows = () =>
+    query<{ id: string; confirmed: boolean }>(
+      "select id, confirmed_at is not null as confirmed from daily_subscribers where email = $1",
+      [email],
+    );
+
+  await solve(page, await curated());
+  await expect(line(page, "daily_email")).toHaveCount(0);
+
+  await solve(page, daily);
+  await line(page, "daily_email").getByRole("button", { name: /Send me tomorrow's/ }).click();
+  const form = page.getByTestId("daily-email-form");
+  await form.getByLabel("Your email address").fill("not-an-address");
+  await form.getByRole("button", { name: "Send" }).click();
+  await expect(form.getByRole("alert")).toContainText("valid email");
+  await form.getByLabel("Your email address").fill(email);
+  await form.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByTestId("daily-email-sent")).toContainText("Check your email");
+  expect((await rows()).map(({ confirmed }) => confirmed)).toEqual([false]);
+  await expect.poll(() => posts.join()).toContain("prompt_daily_email_followed");
+  expect(posts.join()).toContain("prompt_daily_email_shown");
+  expect(posts.join()).not.toContain("visitorId");
+
+  const [{ id }] = await rows();
+  await page.goto(`/daily-email/confirm?token=${emailToken("daily-confirm", id)}`);
+  expect((await rows())[0].confirmed).toBe(false);
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText("Confirmed.")).toBeVisible();
+  expect((await rows())[0].confirmed).toBe(true);
+
+  await page.goto(`/unsubscribe?token=${emailToken("unsubscribe", `${id}.daily`)}`);
+  await page.getByRole("button", { name: "Unsubscribe" }).click();
+  await expect(page).toHaveURL(/\/unsubscribed$/);
+  expect(await rows()).toEqual([]);
+});
+
+test("signed out, the Casebook's sign-in page says what an account is for", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(lines(page)).toHaveCount(0);
+
+  await page.goto("/casebook");
+  await expect(line(page, "casebook")).toBeVisible();
+  await line(page, "casebook").getByRole("button", { name: "Do not show this again" }).click();
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(lines(page)).toHaveCount(0);
+});
+
+test("signed in, no sign-up line shows, only the morning email while it is off", async ({ page }) => {
+  const daily = await dailyAnagram();
+  await seedSolves(page, [1, 1]);
+  await signUp(page, uniqueEmail("signed-in-lines"));
+  await solve(page, daily);
+  await expect(line(page, "account_email")).toBeVisible();
+  await expect(lines(page)).toHaveCount(1);
+  await expect(line(page, "account_email").getByRole("link")).toHaveAttribute("href", "/settings");
+
+  await page.goto("/");
+  await expect(line(page, "account_email")).toBeVisible();
+  await line(page, "account_email").getByRole("button", { name: "Do not show this again" }).click();
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(lines(page)).toHaveCount(0);
+});
+
+const digestChoice = async (email: string) => {
+  const [row] = await query<{ notify: boolean | null }>(
+    `select s.notify_digest as notify from "user" u
+       left join user_settings s on s.user_id = u.id where u.email = $1`,
+    [email],
+  );
+  return row.notify ?? false;
+};
+
+for (const ticked of [true, false]) {
+  test(`the sign-up form's morning email, ${ticked ? "ticked" : "left empty"}`, async ({ page }) => {
+    const email = uniqueEmail(`box-${ticked}`);
+    await page.goto("/sign-up");
+    const box = page.getByRole("checkbox", { name: /Email me the day's puzzles/ });
+    await expect(box).not.toBeChecked();
+    await page.getByLabel("Name").fill("Box Tester");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByLabel("Password").fill(PASSWORD);
+    if (ticked) await box.check();
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.waitForURL((url) => !url.pathname.startsWith("/sign-up"));
+    expect(await digestChoice(email)).toBe(ticked);
+    expect(await query("select 1 from daily_subscribers where email = $1", [email])).toEqual([]);
+  });
+}
+
+test("from the morning email the box starts ticked", async ({ page }) => {
+  await page.goto("/sign-up?from=daily_email");
+  await expect(page.getByRole("checkbox", { name: /Email me the day's puzzles/ })).toBeChecked();
+});
+
+test("signing up from the third solve keeps the three and takes over the emailed address", async ({ page }) => {
+  const posts = await analyticsOn(page);
+  const email = uniqueEmail("from-prompt");
+  await query("insert into daily_subscribers (email, confirmed_at) values ($1, now())", [email]);
+  const puzzles = await curatedAnagrams(3);
+  for (const puzzle of puzzles) await solve(page, puzzle);
+  await line(page, "solves").getByRole("link").click();
+  await expect(page).toHaveURL(/\/sign-up\?from=solves/);
+  await expect.poll(() => posts.join()).toContain("prompt_solves_followed");
+
+  await page.getByLabel("Name").fill("From Prompt");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  const signedUp = () => query("select 1 from events where kind_key = 'prompt_solves_signed_up'");
+  const before = (await signedUp()).length;
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/sign-up"));
+
+  await expect.poll(async () => (await attemptsFor(email)).filter(({ completed }) => completed).length).toBe(3);
+  expect(await query("select 1 from daily_subscribers where email = $1", [email])).toEqual([]);
+  expect(await digestChoice(email)).toBe(true);
+  expect((await signedUp()).length).toBeGreaterThan(before);
+  await page.goto("/casebook");
+  await expect(page.getByRole("heading", { name: /Casebook/ })).toBeVisible();
+});
+
+test("the line takes no room of its own in the solved footer", async ({ page }) => {
+  const daily = await dailyAnagram();
+  await solve(page, daily);
+  const footer = page.getByTestId("solved-footer");
+  await expect(line(page, "daily_email")).toBeVisible();
+  await page.waitForTimeout(1000);
+  const withLine = await footer.boundingBox();
+  const board = await page.getByTestId("solver").locator("> *").first().boundingBox();
+  await line(page, "daily_email").getByRole("button", { name: "Do not show this again" }).click();
+  await expect(line(page, "daily_email")).toHaveCount(0);
+  const without = await footer.boundingBox();
+  expect(withLine!.height).toBeLessThanOrEqual(without!.height + 1);
+  expect(await page.getByTestId("solver").locator("> *").first().boundingBox()).toEqual(board);
+});

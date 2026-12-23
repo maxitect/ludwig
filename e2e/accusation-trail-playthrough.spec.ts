@@ -43,6 +43,8 @@ test("the whole trail, played through the page's links, signed out", async ({
   await page.keyboard.press("Enter");
   await solved(page);
   await expect(page.getByTestId("trail-fact").filter({ visible: true })).toContainText("Ines Bell went on leave");
+  // A trail step carries the case-file line and nothing that asks (T306).
+  await expect(page.locator('[data-testid^="prompt-"], [data-testid="local-streak"]')).toHaveCount(0);
 
   // 2 caesar
   await next(page, "Next clue", "/puzzles/caesar/the-note-under-the-door");

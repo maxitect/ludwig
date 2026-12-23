@@ -267,3 +267,15 @@ export async function logicGridPuzzle(variant: boolean) {
     liar: content.clues.find(({ isFalse }) => isFalse)?.speaker,
   };
 }
+
+/** The first `count` published anagrams from the content files, none of them a daily, so only a solve count can follow. */
+export async function curatedAnagrams(count: number) {
+  const files = (await loadPublished<AnagramContent>("anagram")).filter(({ meta }) => !meta.daily);
+  if (files.length < count) throw new Error(`content/anagram holds fewer than ${count} published anagrams`);
+  return files.slice(0, count).map((file) => ({
+    typeKey: "anagram",
+    slug: file.meta.slug,
+    title: file.meta.title,
+    letters: file.content.answer.replace(/[^a-z]/gi, "").toLowerCase(),
+  }));
+}

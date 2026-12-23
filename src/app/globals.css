@@ -284,6 +284,12 @@
 
   html {
     overflow-y: scroll;
+    scroll-padding-bottom: var(--notice-height, 0px);
+
+    /* On html, not body: body is at least a screen high, and padding inside it would move the footer. */
+    @media screen {
+      padding-bottom: var(--notice-height, 0px);
+    }
   }
 
   /* Radix's scroll lock puts overflow: hidden on body. With overflow on html, that makes body the sticky header's

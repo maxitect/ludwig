@@ -57,6 +57,12 @@ async function heightsChangedWithoutComplete(page: Page) {
   });
 }
 
+/** The day's counts stream into each card; until a boundary is revealed a `<template>` stands before the prerendered one. */
+async function openCollection(page: Page) {
+  await page.goto("/puzzles");
+  await expect(page.locator("main li template")).toHaveCount(0);
+}
+
 async function cardProblems(page: Page) {
   return page.evaluate(() => {
     const overlaps = (a: DOMRect, b: DOMRect) =>
@@ -91,7 +97,7 @@ async function cardProblems(page: Page) {
 test("the Collection fits a phone signed out", async ({ page }) => {
   for (const width of STACKED_WIDTHS) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/puzzles");
+    await openCollection(page);
     await ensureNewBadges(page);
     await expectFits(page);
     expect(await cardProblems(page)).toEqual([]);
@@ -120,7 +126,7 @@ test("the Collection fits a phone with all three badges, and Complete shifts not
 
   for (const width of STACKED_WIDTHS) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/puzzles");
+    await openCollection(page);
     for (const key of COMPLETED) {
       await expect(
         page.locator(`main a[href="/puzzles/${key}"]`).getByText("Complete", { exact: true }),

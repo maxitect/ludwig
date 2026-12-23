@@ -41,7 +41,7 @@ if (typeof window !== "undefined") {
   });
 }
 
-function isStandalone() {
+export function isStandalone() {
   return (
     (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true

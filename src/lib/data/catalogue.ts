@@ -2,8 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isNewlyPublished } from "@/config/new-puzzles";
 import { db } from "@/db";
-import { isListed, isPublished } from "./puzzles";
-import { untilLondonMidnight } from "@/utils/london-time";
+import { isListed, isListedOn, isPublished } from "./puzzles";
 
 /** Volume order, then position, then slug, so the choice is stable. Puzzles outside a volume come last. */
 function firstInVolumeOrder<
@@ -29,9 +28,10 @@ function newest<T extends { date: string }>(dailies: T[], count: number) {
   return dailies.toSorted((a, b) => b.date.localeCompare(a.date)).slice(0, count);
 }
 
-export async function getCatalogue() {
+/** Every type as it stands on the London day `day`, which is part of the cache key: read once per server and day. */
+export async function getCatalogue(day: string) {
   "use cache";
-  cacheLife(untilLondonMidnight(new Date()));
+  cacheLife("days");
   cacheTag("puzzles");
   const categories = await db.query.puzzleCategories.findMany({
     columns: { key: true, name: true },
@@ -48,7 +48,7 @@ export async function getCatalogue() {
               volumePosition: true,
               publishedAt: true,
             },
-            where: { RAW: isListed },
+            where: { RAW: isListedOn(day) },
             with: {
               volume: { columns: { sort: true } },
               daily: { columns: { date: true } },
@@ -74,9 +74,10 @@ export async function getCatalogue() {
   }));
 }
 
-export async function getTypeCatalogue(typeKey: string) {
+/** One type's page as it stands on the London day `day`. */
+export async function getTypeCatalogue(typeKey: string, day: string) {
   "use cache";
-  cacheLife(untilLondonMidnight(new Date()));
+  cacheLife("days");
   cacheTag("puzzles");
   const type = await db.query.puzzleTypes.findFirst({
     where: { key: typeKey },
@@ -91,7 +92,7 @@ export async function getTypeCatalogue(typeKey: string) {
           difficulty: true,
           publishedAt: true,
         },
-        where: { RAW: isListed },
+        where: { RAW: isListedOn(day) },
         orderBy: { title: "asc" },
         with: {
           volume: { columns: { id: true, title: true, sort: true } },

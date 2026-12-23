@@ -19,6 +19,7 @@ import {
 import { createTestUser, deleteTestUsers, pgErrorCode } from "@/db/integrity/harness";
 import { registry } from "@/puzzles/registry";
 import { seed } from "../../../scripts/seed";
+import { londonDate } from "@/utils/london-time";
 import { getCatalogue, getTypeCatalogue } from "./catalogue";
 import { getDeskDrawers, getPuzzleLock, hasUnlocked } from "./desk-drawers";
 import { getQuickPlayCandidates } from "./quick-play";
@@ -174,8 +175,8 @@ describe("desk content constraints", () => {
 describe("hidden puzzles are never listed", () => {
   it("leaves them out of the Collection, the type page and quick play, but keeps a listed one", async () => {
     const hidden = [ids.key, ids.loose, ids["case-1"], ids["case-2"]];
-    const collection = (await getCatalogue()).flatMap(({ types }) => types.flatMap(({ puzzleIds }) => puzzleIds));
-    const typePage = (await getTypeCatalogue("troix"))!.puzzleIds;
+    const collection = (await getCatalogue(londonDate(new Date()))).flatMap(({ types }) => types.flatMap(({ puzzleIds }) => puzzleIds));
+    const typePage = (await getTypeCatalogue("troix", londonDate(new Date())))!.puzzleIds;
     const quick = (await getQuickPlayCandidates()).map(({ id }) => id);
     for (const listing of [collection, typePage, quick]) {
       expect(listing).toContain(ids.listed);

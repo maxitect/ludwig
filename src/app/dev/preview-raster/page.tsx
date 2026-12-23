@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { env } from "@/env";
 import { getCatalogue } from "@/lib/data/catalogue";
+import { getShellDay } from "@/lib/data/london-day";
 import { previews } from "@/puzzles/previews";
 import { getPuzzleModule, registry, type PuzzleTypeKey } from "@/puzzles/registry";
 import { samplePayloads } from "@/puzzles/sample-payloads";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
  */
 export default async function PreviewRasterPage() {
   if (env.VERCEL_ENV === "production") notFound();
-  const types = (await getCatalogue()).flatMap(({ types }) => types);
+  const types = (await getCatalogue(await getShellDay())).flatMap(({ types }) => types);
   const rows = (Object.keys(registry) as PuzzleTypeKey[]).map((key) => {
     const puzzleId = types.find((type) => type.key === key)?.representativeId ?? null;
     return { key, puzzleId, id: puzzleId ?? `sample-${key}` };

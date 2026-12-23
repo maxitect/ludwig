@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Suspense } from "react";
+import { connection } from "next/server";
+import { cache, Suspense } from "react";
 import { z } from "zod";
 import { Credit, Walker } from "@/components/brand";
 import { BackLink } from "@/components/shell/back-link";
@@ -11,7 +12,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   CompleteBadge,
   SolvedBadge,
-  type SolvedIds,
 } from "@/components/puzzle/solved-badge";
 import { cardCastClass } from "@/components/puzzle/puzzle-card";
 import { FEEDBACK_PATH } from "@/config/feedback";
@@ -24,6 +24,8 @@ import { VisitSlot } from "@/components/puzzle/visit-slot";
 import { getFavouriteTypeKeys } from "@/lib/data/favourites";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
 import { getTypeCatalogue, getTypeStaticParams } from "@/lib/data/catalogue";
+import { getShellDay } from "@/lib/data/london-day";
+import { londonDate } from "@/utils/london-time";
 
 const DIFFICULTIES = [1, 2, 3, 4, 5];
 
@@ -42,6 +44,19 @@ const difficultySchema = z.coerce
   .optional()
   .catch(undefined);
 
+type TypeCatalogue = NonNullable<Awaited<ReturnType<typeof getTypeCatalogue>>>;
+
+/**
+ * The type's catalogue by the clock, for what changes with the day, as the prerendered page can outlive London
+ * midnight. On the page's own day this is the read it was built from, without a query.
+ */
+const getTypeCatalogueNow = cache(async (typeKey: string) => {
+  await connection();
+  const catalogue = await getTypeCatalogue(typeKey, londonDate(new Date()));
+  if (!catalogue) notFound();
+  return { ...catalogue, solved: getSolvedPuzzleIds(catalogue.puzzleIds) };
+});
+
 export const generateStaticParams = getTypeStaticParams;
 
 /** Unknown params must 404 with a real status, so the page resolves them before streaming. */
@@ -50,7 +65,7 @@ export const instant = false;
 export async function generateMetadata({
   params,
 }: PageProps<"/puzzles/[type]">): Promise<Metadata> {
-  const catalogue = await getTypeCatalogue((await params).type);
+  const catalogue = await getTypeCatalogue((await params).type, await getShellDay());
   if (!catalogue) return {};
   return {
     ...typeSnippet(
@@ -67,10 +82,9 @@ export default async function TypePage({
   searchParams,
 }: PageProps<"/puzzles/[type]">) {
   const { type: typeKey } = await params;
-  const catalogue = await getTypeCatalogue(typeKey);
+  const catalogue = await getTypeCatalogue(typeKey, await getShellDay());
   if (!catalogue) notFound();
-  const { type, volumes, puzzleIds } = catalogue;
-  const solved = getSolvedPuzzleIds(puzzleIds);
+  const { type, volumes } = catalogue;
   const favourites = getFavouriteTypeKeys();
 
   return (
@@ -84,11 +98,7 @@ export default async function TypePage({
           className="max-sm:[&>span:last-child]:text-[min(3rem,12.4vw)]"
         />
         <Suspense fallback={null}>
-          <CompleteBadge
-            puzzleIds={puzzleIds}
-            solved={solved}
-            className="self-start"
-          />
+          <TypeComplete typeKey={type.key} />
         </Suspense>
         <div className="flex flex-wrap items-center gap-3">
           <Suspense fallback={null}>
@@ -115,31 +125,9 @@ export default async function TypePage({
           </figure>
         )}
       </header>
-      {volumes.length > 0 && (
-        <section aria-labelledby="volumes" className="flex flex-col gap-4">
-          <h2
-            id="volumes"
-            className="border-b-2 border-border pb-1 font-display text-2xl font-bold tracking-[0.04em] uppercase"
-          >
-            Volumes
-          </h2>
-          <ul className="grid gap-4 sm:grid-cols-3">
-            {volumes.map((volume) => (
-              <li key={volume.id}>
-                <Card className={cn("h-full", cardCastClass)}>
-                  <CardHeader>
-                    <CardTitle>{volume.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {volume.puzzleCount}{" "}
-                    {volume.puzzleCount === 1 ? "puzzle" : "puzzles"}
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Suspense fallback={<Volumes volumes={volumes} />}>
+        <VolumesNow typeKey={type.key} />
+      </Suspense>
       <Suspense
         fallback={
           <div className="min-h-[70dvh]">
@@ -147,12 +135,7 @@ export default async function TypePage({
           </div>
         }
       >
-        <PuzzleList
-          typeKey={type.key}
-          puzzles={catalogue.puzzles}
-          solved={solved}
-          searchParams={searchParams}
-        />
+        <PuzzleList typeKey={type.key} searchParams={searchParams} />
       </Suspense>
       <p>
         <Link
@@ -167,20 +150,56 @@ export default async function TypePage({
   );
 }
 
+async function TypeComplete({ typeKey }: { typeKey: string }) {
+  const { puzzleIds, solved } = await getTypeCatalogueNow(typeKey);
+  return <CompleteBadge puzzleIds={puzzleIds} solved={solved} className="self-start" />;
+}
+
+async function VolumesNow({ typeKey }: { typeKey: string }) {
+  const { volumes } = await getTypeCatalogueNow(typeKey);
+  return <Volumes volumes={volumes} />;
+}
+
+function Volumes({ volumes }: { volumes: TypeCatalogue["volumes"] }) {
+  if (volumes.length === 0) return null;
+  return (
+    <section aria-labelledby="volumes" className="flex flex-col gap-4">
+      <h2
+        id="volumes"
+        className="border-b-2 border-border pb-1 font-display text-2xl font-bold tracking-[0.04em] uppercase"
+      >
+        Volumes
+      </h2>
+      <ul className="grid gap-4 sm:grid-cols-3">
+        {volumes.map((volume) => (
+          <li key={volume.id}>
+            <Card className={cn("h-full", cardCastClass)}>
+              <CardHeader>
+                <CardTitle>{volume.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {volume.puzzleCount}{" "}
+                {volume.puzzleCount === 1 ? "puzzle" : "puzzles"}
+              </CardContent>
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const SHELF_ORDER = ["mini", "quick", "cryptic"];
 
 async function PuzzleList({
   typeKey,
-  puzzles,
-  solved,
   searchParams,
 }: {
   typeKey: string;
-  puzzles: NonNullable<Awaited<ReturnType<typeof getTypeCatalogue>>>["puzzles"];
-  solved: SolvedIds;
   searchParams: PageProps<"/puzzles/[type]">["searchParams"];
 }) {
   const { difficulty: rawDifficulty } = await searchParams;
+  const { puzzles, solved } = await getTypeCatalogueNow(typeKey);
   const difficulty = difficultySchema.parse(
     Array.isArray(rawDifficulty) ? rawDifficulty[0] : rawDifficulty,
   );

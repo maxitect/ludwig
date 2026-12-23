@@ -88,6 +88,7 @@ export const events = pgTable(
     utmCampaign: text("utm_campaign"),
     path: text("path"),
     referrerHost: text("referrer_host"),
+    standalone: boolean("standalone").notNull().default(false),
   },
   (table) => [
     check("events_country_check", sql`${table.country} ~ '^[A-Z]{2}$'`),
@@ -102,7 +103,7 @@ export const events = pgTable(
   ],
 );
 
-/** One day's events by kind, type, tag, country and consent. Raw rows are kept too; this is the quick path for whole days. */
+/** One day's events by kind, type, tag, country, consent, sign-in and display mode. Raw rows are kept too; this is the quick path for whole days. */
 export const dailyEventCounts = pgTable(
   "daily_event_counts",
   {
@@ -115,6 +116,7 @@ export const dailyEventCounts = pgTable(
     country: text("country"),
     consented: boolean("consented").notNull(),
     signedIn: boolean("signed_in").notNull(),
+    standalone: boolean("standalone").notNull().default(false),
     events: integer("events").notNull(),
   },
   (table) => [
@@ -127,6 +129,7 @@ export const dailyEventCounts = pgTable(
         table.country,
         table.consented,
         table.signedIn,
+        table.standalone,
       )
       .nullsNotDistinct(),
     check("daily_event_counts_events_check", sql`${table.events} > 0`),

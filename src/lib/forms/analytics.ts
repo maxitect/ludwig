@@ -18,13 +18,19 @@ const tag = z
   .regex(/^[a-z0-9][a-z0-9._~-]*$/);
 
 const base = createInsertSchema(events)
-  .pick({ visitorId: true })
+  .pick({ visitorId: true, standalone: true })
   .extend({ visitorId: z.uuid().optional() });
 
 type PuzzleKind = Extract<(typeof EVENT_KINDS)[number], { takesPuzzle: true }>["key"];
 const puzzleKinds = EVENT_KINDS.flatMap((kind) =>
   kind.takesPuzzle ? [kind.key] : [],
 ) as [PuzzleKind, ...PuzzleKind[]];
+
+/** The kinds that take nothing but the context columns: the installed app's (T309). A visitor id sent with one is dropped, as the cookie notice does not name installs. */
+type ContextKind = Extract<(typeof EVENT_KINDS)[number], { takesPuzzle: false; takesUtm: false; takesPath: false }>["key"];
+const contextKinds = EVENT_KINDS.flatMap((kind) =>
+  kind.takesPuzzle || kind.takesUtm || kind.takesPath ? [] : [kind.key],
+) as [ContextKind, ...ContextKind[]];
 
 /** A pathname: it starts with a slash and holds no query or fragment, as the `events_path_check` constraint says. */
 const path = z.string().max(JOURNEY_PATH_MAX_LENGTH).regex(/^\/[^?#]*$/);
@@ -41,6 +47,7 @@ export const eventSchema = z.discriminatedUnion("kind", [
     utmMedium: tag.optional(),
     utmCampaign: tag.optional(),
   }),
+  base.omit({ visitorId: true }).extend({ kind: z.enum(contextKinds) }),
   base.extend({
     kind: z.enum(puzzleKinds),
     puzzleId: z.uuid(),

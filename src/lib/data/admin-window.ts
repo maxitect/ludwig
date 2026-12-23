@@ -96,18 +96,18 @@ export function fillBuckets<T extends { day: string }>(
 }
 
 /**
- * One row per day, kind, type, country, signed-in and consent group. A day comes from `daily_event_counts` when it
+ * One row per day, kind, type, country, signed-in, consent and display-mode group. A day comes from `daily_event_counts` when it
  * has rows there and from `events` otherwise; today is always from `events`, so no event is counted twice. The raw
  * rows are read one London day at a time through the `occurred_at` index, so the days already rolled up cost nothing.
  */
 export function countsCte({ start, today }: Pick<AdminWindow, "start" | "today">) {
   return sql`
     counts as (
-      select day, kind_key, type_key, country, signed_in, consented, events
+      select day, kind_key, type_key, country, signed_in, consented, standalone, events
         from daily_event_counts
        where day >= ${start}::date and day < ${today}::date
       union all
-      select u.day, e.kind_key, p.type_key, e.country, e.signed_in, e.visitor_id is not null, 1
+      select u.day, e.kind_key, p.type_key, e.country, e.signed_in, e.visitor_id is not null, e.standalone, 1
         from (
           select g.d::date as day
             from generate_series(${start}::date, ${today}::date, interval '1 day') as g(d)
@@ -118,7 +118,7 @@ export function countsCte({ start, today }: Pick<AdminWindow, "start" | "today">
            where r.day is null
         ) u
         cross join lateral (
-          select kind_key, country, signed_in, visitor_id, puzzle_id
+          select kind_key, country, signed_in, visitor_id, standalone, puzzle_id
             from events
            where occurred_at >= (u.day::timestamp at time zone 'Europe/London')
              and occurred_at < ((u.day + 1)::timestamp at time zone 'Europe/London')

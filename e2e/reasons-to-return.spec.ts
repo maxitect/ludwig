@@ -133,6 +133,8 @@ test("tomorrow's dailies: asked, confirmed and unsubscribed", async ({ page }) =
   const posts = await events(page);
   const daily = await dailyAnagram();
   const email = uniqueEmail("morning");
+  // Every run's requests count towards the form's daily total.
+  await query("delete from rate_limit where key = 'daily-email:all'");
   const rows = () =>
     query<{ id: string; confirmed: boolean }>(
       "select id, confirmed_at is not null as confirmed from daily_subscribers where email = $1",
@@ -227,9 +229,43 @@ for (const ticked of [true, false]) {
   });
 }
 
-test("from the morning email the box starts ticked", async ({ page }) => {
+test("from the morning email the box starts ticked, until the email is stopped, and emptying it stops it", async ({ page }) => {
+  const email = uniqueEmail("from-email");
+  const [{ id }] = await query<{ id: string }>(
+    "insert into daily_subscribers (email, confirmed_at) values ($1, now()) returning id",
+    [email],
+  );
+  const link = `/sign-up?from=daily_email&token=${emailToken("daily-confirm", id)}`;
+  const box = page.getByRole("checkbox", { name: /Email me the day's puzzles/ });
   await page.goto("/sign-up?from=daily_email");
-  await expect(page.getByRole("checkbox", { name: /Email me the day's puzzles/ })).toBeChecked();
+  await expect(box).not.toBeChecked();
+  await page.goto(link);
+  await expect(box).toBeChecked();
+  await page.getByLabel("Name").fill("Box Emptier");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await box.uncheck();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/sign-up"));
+  expect(await digestChoice(email)).toBe(false);
+  expect(await query("select 1 from daily_subscribers where email = $1", [email])).toEqual([]);
+
+  await page.context().clearCookies();
+  await page.goto(link);
+  await expect(box).not.toBeChecked();
+});
+
+test("with storage that cannot be written, nothing is asked", async ({ page }) => {
+  await page.addInitScript(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key === "ludwig:prompts" || key === "ludwig:install-line") throw new DOMException("full", "QuotaExceededError");
+      write.call(this, key, value);
+    };
+  });
+  await solve(page, await dailyAnagram());
+  await expect(page.getByTestId("solved-footer")).toBeVisible();
+  await expect(lines(page)).toHaveCount(0);
 });
 
 test("signing up from the third solve keeps the three and takes over the emailed address", async ({ page }) => {

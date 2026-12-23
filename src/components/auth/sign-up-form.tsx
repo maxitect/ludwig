@@ -7,10 +7,13 @@ import { SignUpExtras } from "./sign-up-extras";
 export function SignUpForm({
   next,
   from,
+  token,
   emailChosen = false,
 }: {
   next: string;
   from?: string;
+  /** From a morning email: whose choice the box shows. */
+  token?: string;
   emailChosen?: boolean;
 }) {
   return (
@@ -18,7 +21,7 @@ export function SignUpForm({
       action={signUp}
       sentKind="verify"
       next={next}
-      hidden={from ? { from } : undefined}
+      hidden={{ ...(from && { from }), ...(token && { token }) }}
       submitLabel="Create account"
       fields={[
         { name: "name", label: "Name", type: "text", autoComplete: "name" },

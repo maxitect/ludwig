@@ -3,20 +3,24 @@ import { Suspense } from "react";
 import { Wordmark } from "@/components/brand";
 import { Card, CardContent } from "@/components/ui/card";
 import { SignUpForm } from "@/components/auth/sign-up-form";
-import { FROM_DAILY_EMAIL } from "@/config/prompts";
+import { isConfirmedSubscriber } from "@/lib/data/daily-subscribers";
+import { readDailyConfirmToken } from "@/lib/email/daily-confirm";
 import { safeRedirectPath } from "@/utils/safe-redirect-path";
 
 export const metadata: Metadata = { title: "Create an account" };
 
 async function SignUpFromSearch({ searchParams }: Pick<PageProps<"/sign-up">, "searchParams">) {
-  const { next, from } = await searchParams;
+  const { next, from, token } = await searchParams;
   const source = Array.isArray(from) ? from[0] : from;
+  const signed = Array.isArray(token) ? token[0] : token;
+  const subscriberId = signed ? readDailyConfirmToken(signed) : null;
   return (
     <SignUpForm
       next={safeRedirectPath(Array.isArray(next) ? next[0] : next)}
       from={source}
-      // Someone arriving from the morning email has already chosen it; anyone else starts with the box empty.
-      emailChosen={source === FROM_DAILY_EMAIL}
+      token={subscriberId ? signed : undefined}
+      // Someone who gets the morning email has already chosen it; anyone else, one who stopped it too, starts with the box empty.
+      emailChosen={subscriberId !== null && (await isConfirmedSubscriber(subscriberId))}
     />
   );
 }

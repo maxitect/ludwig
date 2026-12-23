@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * One published puzzle of every registered type: its thumbnail as the app shows it, beside the art of the held sheet the
+ * One published puzzle of every registered type: its large thumbnail as the app shows it (a small one may be a closer crop), beside the art of the held sheet the
  * 3D Desk draws of it, for `e2e/preview-raster-mobile.spec.ts` to compare. As on the Desk, the sheets are drawn from
  * thumbnails in a `hidden` container, which come first in the document so that `drawSheet` finds those. A type with
  * nothing listed draws its sample payload, and its row says so. Never in production.
@@ -40,7 +40,7 @@ export default async function PreviewRasterPage() {
       {rows.map((row) => (
         <section key={row.key} data-raster-type={row.key} data-raster-sample={row.puzzleId === null || undefined} className="flex flex-col gap-1">
           <div data-raster-page>
-            <Thumbnail typeKey={row.key} puzzleId={row.puzzleId} id={row.id} />
+            <Thumbnail typeKey={row.key} puzzleId={row.puzzleId} id={row.id} large />
           </div>
           <div data-raster-out />
         </section>

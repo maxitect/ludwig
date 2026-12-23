@@ -59,3 +59,5 @@ Two puzzle cards let their puzzles down.
   - _Verify (browser):_ The reviewer's verdict in the report, with the screenshots judged.
 - [ ] **AC5**: Gates and the PLAN §5.3 definition of done pass.
   - _Verify (cli):_ `pnpm ticket:gates` passes with the preview and desk specs it selects.
+- [ ] **AC6** (added by the orchestrator, 2026-12-22): On the easel no card's title runs under its pin, pinned or held, and on the Desk's piles no title is changed or covered. Any title that fits today still fits, and short titles keep their size.
+  - _Verify (browser):_ Screenshots of the easel (390px) and the Desk (1280px), pinned or piled and held, in both themes, with "Daily cipher, 26 September", "Berkeley Square" and a title too long for one line.

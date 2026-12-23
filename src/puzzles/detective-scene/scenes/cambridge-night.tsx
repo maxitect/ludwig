@@ -5,6 +5,10 @@ export const CAMBRIDGE_NIGHT_SIZE = { width: 1200, height: 800 } as const;
 const GROUND = 540;
 const KERB = 610;
 const CARD = "var(--card)";
+/** A light left on: bare paper by day, and the one bright thing on the street on Ink. */
+const LIT = "fill-card ink:fill-card-foreground";
+/** Someone or something standing against that light. */
+const AGAINST_LIGHT = "fill-card-foreground ink:fill-card";
 const NIGHT = "url(#cn-night)";
 const DARK = "url(#cn-dark)";
 const BRICK = "url(#cn-brick)";
@@ -19,7 +23,13 @@ const FONTS = {
 
 type Line = readonly [text: string, size: number];
 
-/** Stacked lines of signwriting; `y` is the first baseline. */
+/** JetBrains Mono's advance, in ems. */
+const MONO_ADVANCE = 0.6;
+
+/**
+ * Stacked lines of signwriting; `y` is the first baseline. A typed line is held to its own face's width, since that face
+ * is `display: optional` and the wider fallback of a first visit would run off its paper.
+ */
 function Lettering({
   x,
   y,
@@ -47,6 +57,8 @@ function Lettering({
         fill={fill}
         stroke="none"
         fontSize={size}
+        textLength={font === "mono" ? text.length * size * MONO_ADVANCE : undefined}
+        lengthAdjust="spacingAndGlyphs"
         className={FONTS[font]}
       >
         {text}
@@ -117,10 +129,11 @@ function Sash({
 }) {
   return (
     <>
-      <rect x={x} y={y} width={w} height={h} fill={lit ? CARD : DARK} strokeWidth={2} />
+      <rect x={x} y={y} width={w} height={h} fill={lit ? undefined : DARK} className={lit ? LIT : undefined} strokeWidth={2} />
       <path
         d={`M${x} ${y + h / 2}h${w}M${x + w / 2} ${y}v${h}`}
-        strokeWidth={1.2}
+        className={lit ? "ink:stroke-card" : undefined}
+        strokeWidth={1.8}
       />
       <path d={`M${x - 3} ${y + h + 2}h${w + 6}`} strokeWidth={3} />
     </>
@@ -147,16 +160,17 @@ function Sky() {
     <g>
       <rect width={1200} height={GROUND} fill={NIGHT} stroke="none" />
       <circle cx={92} cy={74} r={36} fill={CARD} />
-      <path d="M76 42a36 36 0 0 1 0 64a44 44 0 0 0 0-64z" fill={DARK} strokeWidth={1.2} />
+      <circle cx={92} cy={74} r={36} fill={DARK} />
+      <path d="M99 39a36 36 0 1 0 21 57a31 31 0 0 1 -21 -57z" className={LIT} />
       {STARS.map(([x, y]) => (
         <g key={x}>
-          <circle cx={x} cy={y} r={5} fill={CARD} stroke="none" />
-          <path d={`M${x - 4} ${y}h8M${x} ${y - 4}v8`} strokeWidth={1.2} />
+          <circle cx={x} cy={y} r={9} fill={CARD} stroke="none" />
+          <path d={`M${x} ${y - 7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z`} fill="currentColor" stroke="none" />
         </g>
       ))}
       <path d="M520 76q12-12 28-6q16-12 30 0h24" strokeWidth={1.5} />
       <path d="M1118 192v-70l12-78 12 78v70z" fill={DARK} strokeWidth={1.5} />
-      <path d="M1130 44v-14M1124 34h12" strokeWidth={1.5} />
+      <path d="M1130 44v-14M1124 34h12" strokeWidth={2} />
     </g>
   );
 }
@@ -173,7 +187,7 @@ function Plane() {
           ["FLY NOW", 7],
         ]}
       />
-      <path d="M960 52l32-3" strokeWidth={1} />
+      <path d="M960 52l32-3" strokeWidth={1.5} />
       <path
         d="M992 46q18-6 44-4l14-10v14l6 2-8 6q-30 8-52 2z"
         fill={CARD}
@@ -199,8 +213,8 @@ function Chapel() {
       {PIERS.map((x) => (
         <g key={x}>
           <path d={`M${x} 100v-14l3-10 3 10v14`} fill={CARD} />
-          <path d={`M${x + 9} 170v-44q8-14 16 0v44z`} fill={CARD} strokeWidth={1} />
-          <path d={`M${x + 17} 170v-54`} strokeWidth={0.8} />
+          <path d={`M${x + 9} 170v-44q8-14 16 0v44z`} fill={CARD} strokeWidth={1.5} />
+          <path d={`M${x + 17} 170v-54`} strokeWidth={1.5} />
         </g>
       ))}
     </g>
@@ -218,7 +232,7 @@ function Gatehouse() {
       ))}
       <path d="M26 212v-30q6-12 12 0v30zM132 212v-30q6-12 12 0v30z" fill={DARK} strokeWidth={1.5} />
       <path d="M85 208l-20-8v-20h40v20z" fill={CARD} strokeWidth={1.5} />
-      <path d="M85 180v28M65 192h40" strokeWidth={1} />
+      <path d="M85 180v28M65 192h40" strokeWidth={1.5} />
 
       <rect x={10} y={224} width={150} height={134} fill={DARK} strokeWidth={2.5} />
       <path d="M4 224h162" strokeWidth={4} />
@@ -275,7 +289,7 @@ function Gatehouse() {
 
       <path d="M60 540V432a34 34 0 0 1 68 0v108z" fill={DARK} strokeWidth={3} />
       <path d="M94 398v142M60 470h68" strokeWidth={1.5} />
-      <path d="M72 500h6v10h-6zM110 500h6v10h-6z" strokeWidth={1.2} />
+      <path d="M72 500h6v10h-6zM110 500h6v10h-6z" strokeWidth={1.5} />
       <Panel x={66} y={436} w={56} h={26}>
         <Lettering
           x={94}
@@ -316,13 +330,13 @@ function Pub() {
       <Wall x={170} y={190} w={180} h={GROUND - 190} />
       <Sash x={186} y={208} w={46} h={56} lit />
       <Sash x={290} y={208} w={46} h={56} />
-      <path d="M198 236q4-14 12 0v18h-12z" fill="currentColor" stroke="none" />
+      <path d="M194 263v-15q0-6 6-7a7 7 0 1 1 9 0q6 1 6 7v15z" className={AGAINST_LIGHT} stroke="none" />
 
       <path d="M214 268h92" strokeWidth={4} />
       <path d="M226 268v8M294 268v8" strokeWidth={1.5} />
       <Panel x={220} y={276} w={80} h={66} strokeWidth={2}>
         <path d="M226 312q18-22 34-6q16-18 34 6" strokeWidth={1.5} />
-        <circle cx={260} cy={288} r={5} strokeWidth={1.2} />
+        <circle cx={260} cy={288} r={5} strokeWidth={1.5} />
         <Lettering
           x={260}
           y={324}
@@ -338,7 +352,7 @@ function Pub() {
 
       <rect x={180} y={386} width={54} height={90} fill={CARD} strokeWidth={2} />
       <rect x={290} y={386} width={54} height={90} fill={CARD} strokeWidth={2} />
-      <path d="M180 432h54M207 386v90M290 432h54M317 386v90" strokeWidth={1.2} />
+      <path d="M180 432h54M207 386v90M290 432h54M317 386v90" strokeWidth={1.5} />
       <Lettering x={207} y={426} lines={[["PUBLIC", 7]]} font="band" />
       <Lettering x={317} y={426} lines={[["SNUG", 7]]} font="band" />
       <rect x={238} y={386} width={46} height={154} fill={DARK} strokeWidth={2.5} />
@@ -358,7 +372,7 @@ function Bookshop() {
       <Lettering x={431} y={312} lines={[["OPTICIAN", 9]]} font="band" />
       <circle cx={386} cy={272} r={9} strokeWidth={1.5} />
       <circle cx={386} cy={272} r={3.5} fill="currentColor" stroke="none" />
-      <path d="M377 272l-5-4M395 272l5-4" strokeWidth={1.2} />
+      <path d="M377 272l-5-4M395 272l5-4" strokeWidth={1.5} />
       <Panel x={402} y={198} w={62} h={96} strokeWidth={2}>
         <Lettering
           x={433}
@@ -415,7 +429,7 @@ function Bookshop() {
           ]}
           font="band"
         />
-        <path d="M470 446q12-8 26 0" strokeWidth={1.2} />
+        <path d="M470 446q12-8 26 0" strokeWidth={1.5} />
       </Panel>
       <g strokeWidth={1.5}>
         <rect x={366} y={484} width={120} height={8} fill={CARD} />
@@ -452,14 +466,15 @@ function Theatre() {
         <path
           key={x}
           d={`M${x} 262v-84a16 16 0 0 1 32 0v84z`}
-          fill={i === 1 ? CARD : DARK}
+          fill={i === 1 ? undefined : DARK}
+          className={i === 1 ? LIT : undefined}
           strokeWidth={2}
         />
       ))}
       <path d="M516 130v410M714 130v410M516 278h198" strokeWidth={2} />
 
       <path d="M508 290h214l-10 66H518z" fill={CARD} strokeWidth={3} />
-      <path d="M522 300h186" strokeWidth={1.2} strokeDasharray="2 7" />
+      <path d="M522 300h186" strokeWidth={1.5} strokeDasharray="2 7" />
       <Lettering
         x={615}
         y={318}
@@ -471,11 +486,12 @@ function Theatre() {
       />
 
       <rect x={578} y={372} width={74} height={168} fill={DARK} strokeWidth={2.5} />
-      <path d="M615 372v168M590 450h14M626 450h14" strokeWidth={2} />
+      <path d="M615 372v168" strokeWidth={2} />
+      <path d="M602 446v18M628 446v18" strokeWidth={5} />
 
       <Panel x={520} y={366} w={54} h={80} strokeWidth={2.5}>
-        <circle cx={547} cy={380} r={6} strokeWidth={1.2} />
-        <path d="M547 386v18M535 398l12-8 12 8M547 404l-7 8M547 404l7 8" strokeWidth={1.2} />
+        <circle cx={547} cy={380} r={6} strokeWidth={1.5} />
+        <path d="M547 386v18M535 398l12-8 12 8M547 404l-7 8M547 404l7 8" strokeWidth={1.5} />
         <Lettering
           x={547}
           y={424}
@@ -529,7 +545,7 @@ function Barber() {
       <path d="M720 200v-8h110v8" strokeWidth={3} />
       <Wall x={720} y={200} w={110} h={GROUND - 200} />
       <rect x={736} y={216} width={78} height={68} fill={CARD} strokeWidth={2.5} />
-      <path d="M775 216v10M736 276h78" strokeWidth={1.2} />
+      <path d="M775 216v10M736 276h78" strokeWidth={1.5} />
       <Lettering
         x={775}
         y={246}
@@ -564,7 +580,7 @@ function Barber() {
       <path d="M730 470h82" strokeWidth={2} />
       <circle cx={771} cy={392} r={14} fill={DARK} strokeWidth={1.5} />
       <rect x={736} y={424} width={70} height={44} fill={CARD} strokeWidth={2} />
-      <path d="M736 432h70" strokeWidth={1} />
+      <path d="M736 432h70" strokeWidth={1.5} />
       <Lettering
         x={771}
         y={446}
@@ -573,7 +589,7 @@ function Barber() {
           ["MOUSTACHE WAX", 6.5],
         ]}
       />
-      <path d="M746 480h8v14h-8zM762 476h6v18h-6zM782 482h20v12h-20z" strokeWidth={1.2} />
+      <path d="M746 480h8v14h-8zM762 476h6v18h-6zM782 482h20v12h-20z" strokeWidth={1.5} />
       <rect x={820} y={374} width={9} height={60} fill={CARD} strokeWidth={1.5} />
       <path d="M820 386l9-8M820 400l9-8M820 414l9-8M820 428l9-8" strokeWidth={2} />
     </g>
@@ -605,7 +621,7 @@ function Cleaners() {
         fill={CARD}
         strokeWidth={1.5}
       />
-      <path d="M866 356l10 14 10-14M876 370v76M854 398h44" strokeWidth={1.2} />
+      <path d="M866 356l10 14 10-14M876 370v76M854 398h44" strokeWidth={1.5} />
       <Panel x={882} y={434} w={52} h={40} tilt={-4}>
         <Lettering
           x={908}
@@ -630,7 +646,7 @@ function Bakery() {
       <rect x={965} y={246} width={82} height={72} fill={CARD} strokeWidth={2.5} />
       <path
         d="M965 256q5 7 10 0t10 0t10 0t10 0t10 0t10 0t10 0t12 0"
-        strokeWidth={1.2}
+        strokeWidth={1.5}
       />
       <Lettering
         x={1006}
@@ -667,7 +683,7 @@ function Bakery() {
 function Washing() {
   return (
     <g>
-      <path d="M916 180Q1000 196 1078 172" strokeWidth={1.2} />
+      <path d="M916 180Q1000 196 1078 172" strokeWidth={1.5} />
       <path
         d="M972 184l14 2 12 6 12-6 16-2 16 16-8 12-8-6v30h-52v-30l-8 6-8-12z"
         fill={CARD}
@@ -713,7 +729,7 @@ function Fishmonger() {
           ["RADIO REPAIRS", 7],
         ]}
       />
-      <path d="M1112 312v-14h46v14zM1118 305h12M1146 305h6" strokeWidth={1.2} />
+      <path d="M1112 312v-14h46v14zM1118 305h12M1146 305h6" strokeWidth={1.5} />
       <rect x={1070} y={330} width={126} height={36} fill={CARD} strokeWidth={2.5} />
       <Lettering
         x={1133}
@@ -730,14 +746,14 @@ function Fishmonger() {
           key={x}
           d={`M${x - 12} 464q12-11 24 0q-12 11-24 0zM${x + 12} 464l6-5v10z`}
           fill={CARD}
-          strokeWidth={1.2}
+          strokeWidth={1.5}
         />
       ))}
       <Panel x={1104} y={394} w={58} h={24} tilt={2}>
         <Lettering x={1133} y={410} lines={[["COD 90P", 10]]} font="hand" />
       </Panel>
       <Lettering x={1132} y={526} lines={[["LUTHER WOZ ERE", 15]]} font="hand" />
-      <path d="M1088 528v8M1120 529v5M1166 528v9" strokeWidth={1.2} />
+      <path d="M1088 528v8M1120 529v5M1166 528v9" strokeWidth={1.5} />
     </g>
   );
 }
@@ -749,7 +765,7 @@ function Pavement() {
       <path d={`M0 ${GROUND}h1200M0 ${KERB}h1200M0 ${KERB + 6}h1200`} />
       <path
         d="M60 540l-14 70M180 540l-10 70M300 540l-6 70M420 540l-3 70M540 540v70M660 540l3 70M780 540l6 70M900 540l10 70M1020 540l14 70M1140 540l18 70"
-        strokeWidth={0.8}
+        strokeWidth={1.5}
       />
     </g>
   );
@@ -760,10 +776,11 @@ function Lamp({ x }: { x: number }) {
     <g>
       <path d={`M${x} 380v226`} strokeWidth={4} />
       <path d={`M${x - 8} 606h16`} strokeWidth={3} />
-      <path d={`M${x - 10} 380h20l-5-16h-10z`} fill={CARD} strokeWidth={2} />
+      <path d={`M${x - 8} 380h16l4-20h-24z`} className={LIT} strokeWidth={2} />
+      <path d={`M${x - 14} 360l14-9 14 9z`} fill="currentColor" strokeWidth={2} />
       <path
         d={`M${x - 26} 400q26 16 52 0M${x - 38} 414q38 22 76 0`}
-        strokeWidth={1.2}
+        strokeWidth={1.5}
         strokeDasharray="3 5"
       />
     </g>
@@ -806,7 +823,7 @@ function PavementLife() {
       <g>
         <path d="M200 572l6-74h40l6 74M206 572l-4 34M246 572l4 34" strokeWidth={2} />
         <rect x={203} y={504} width={46} height={62} fill={DARK} strokeWidth={2} />
-        <Panel x={205} y={506} w={42} h={58} strokeWidth={0.8}>
+        <Panel x={205} y={506} w={42} h={58} strokeWidth={1.5}>
           <Lettering
             x={226}
             y={521}
@@ -846,26 +863,26 @@ function PavementLife() {
           strokeWidth={1.5}
         />
         <rect x={352} y={566} width={68} height={40} fill={CARD} strokeWidth={2} />
-        <path d="M352 576h68M352 596h68" strokeWidth={1} />
+        <path d="M352 576h68M352 596h68" strokeWidth={1.5} />
         <Lettering x={386} y={590} lines={[["BERGERAC", 11]]} font="band" />
       </g>
 
       <g>
         <path d="M432 550h40l-4 56h-32z" fill={CARD} strokeWidth={2} />
         <path d="M428 550h48" strokeWidth={3.5} />
-        <path d="M444 562v34M452 562v34M460 562v34" strokeWidth={1} />
+        <path d="M444 562v34M452 562v34M460 562v34" strokeWidth={1.5} />
         <g transform="rotate(7 452 520)">
           <path
             d="M432 548v-56h40v56l-7-4-6 4-6-4-7 4-7-4z"
             fill={CARD}
-            strokeWidth={1.2}
+            strokeWidth={1.5}
           />
           <Lettering
             x={452}
             y={505}
             lines={[
-              ["THE BILL", 8],
-              ["14.50", 8],
+              ["THE BILL", 7],
+              ["14.50", 7],
               ["THANKS", 6],
             ]}
             font="mono"
@@ -901,7 +918,7 @@ function PavementLife() {
           fill={CARD}
           strokeWidth={1.5}
         />
-        <path d="M730 554q5-16 12-8q6-12 14 0q8-10 14 0q8-8 12 0q8-10 14 0q6-8 10 0q6-6 10 8z" fill={CARD} strokeWidth={1.2} />
+        <path d="M730 554q5-16 12-8q6-12 14 0q8-10 14 0q8-8 12 0q8-10 14 0q6-8 10 0q6-6 10 8z" fill={CARD} strokeWidth={1.5} />
         <rect x={722} y={554} width={108} height={50} fill={CARD} strokeWidth={2} />
         <Lettering
           x={776}
@@ -933,18 +950,19 @@ function PavementLife() {
         <path d="M924 590h14" strokeWidth={3} />
       </g>
 
-      <g transform="translate(-14 0)">
+      <g>
         <path
-          d="M966 606q-12-26 6-34q-2-12 4-14l6 6h6l6-6q6 4 2 16q14 10 6 32z"
-          fill={DARK}
+          d="M953 606q-5-20 7-31q-5-7-2-15l1-9 7 6h7l7-6 1 9q2 7-2 13q15 11 11 33z"
+          fill="currentColor"
           strokeWidth={1.8}
         />
-        <path d="M1000 604q14 0 10-16" strokeWidth={1.8} />
+        <path d="M964 565h2M973 565h2" stroke={CARD} strokeWidth={2.5} />
+        <path d="M988 604q10 1 9-9q-1-7 4-8" strokeWidth={3} />
       </g>
 
       <g>
         <circle cx={1021} cy={577} r={29} fill={CARD} strokeWidth={2.5} />
-        <circle cx={1021} cy={577} r={24} strokeWidth={0.8} strokeDasharray="1 3" />
+        <circle cx={1021} cy={577} r={24} strokeWidth={1.5} strokeDasharray="1 3" />
         <Lettering
           x={1021}
           y={575}
@@ -1018,7 +1036,7 @@ function Bus() {
       <rect x={360} y={625} width={420} height={140} fill={CARD} />
       <path d="M360 662h420" />
       {BUS_WINDOWS.map((x) => (
-        <rect key={x} x={x} y={668} width={44} height={36} fill={x % 2 ? DARK : CARD} strokeWidth={2} />
+        <rect key={x} x={x} y={668} width={44} height={36} fill={x % 2 ? DARK : undefined} className={x % 2 ? undefined : LIT} strokeWidth={2} />
       ))}
       <path d="M778 640v80M762 640h18" />
       <rect x={386} y={631} width={170} height={28} fill="currentColor" />
@@ -1105,17 +1123,18 @@ export function CambridgeNight(props: ComponentProps<"svg">) {
       {...props}
     >
       <defs>
-        <pattern id="cn-night" width={7} height={7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <path d="M0 3.5h7" strokeWidth={0.7} opacity={0.4} />
+        <pattern id="cn-night" width={10} height={10} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 5h10" strokeWidth={1.1} className="opacity-50 ink:opacity-30" />
         </pattern>
-        <pattern id="cn-dark" width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <path d="M0 2h4" strokeWidth={1.1} opacity={0.8} />
+        <pattern id="cn-dark" width={5} height={5} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect x={-1} y={-1} width={7} height={7} fill={CARD} stroke="none" />
+          <path d="M0 2.5h5" strokeWidth={1.9} className="ink:opacity-45" />
         </pattern>
-        <pattern id="cn-brick" width={20} height={12} patternUnits="userSpaceOnUse">
-          <path d="M0 6h20M0 12h20M6 0v6M16 6v6" strokeWidth={0.5} opacity={0.4} />
+        <pattern id="cn-brick" width={76} height={64} patternUnits="userSpaceOnUse">
+          <path d="M6 10h14M24 10h14M14 18h14M46 42h14M64 42h10M54 50h14" strokeWidth={1.3} className="opacity-60 ink:opacity-45" />
         </pattern>
-        <pattern id="cn-stone" width={36} height={18} patternUnits="userSpaceOnUse">
-          <path d="M0 9h36M0 18h36M12 0v9M30 9v9" strokeWidth={0.6} opacity={0.35} />
+        <pattern id="cn-stone" width={92} height={76} patternUnits="userSpaceOnUse">
+          <path d="M4 14h22v11M4 14v11h22M50 52h26v11M50 52v11h26" strokeWidth={1.5} className="opacity-55 ink:opacity-40" />
         </pattern>
       </defs>
       <Sky />

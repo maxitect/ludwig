@@ -1,14 +1,14 @@
 {
   "desk": {
-    "left": 1209,
-    "top": 456,
-    "width": 249,
-    "height": 116
+    "left": 1206,
+    "top": 453,
+    "width": 256,
+    "height": 124
   },
   "easel": {
-    "left": 381,
-    "top": 635,
-    "width": 89,
-    "height": 42
+    "left": 378,
+    "top": 632,
+    "width": 95,
+    "height": 48
   }
 }

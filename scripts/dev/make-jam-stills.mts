@@ -7,7 +7,7 @@ import { POSTER } from "../../src/config/scene-poster";
 /**
  * Cuts the jammed drawer's stills, which the hero lays over its holding poster while a drawer is jammed, so the scene's
  * first frame finds the drawer already crooked. Each scene is drawn on `/dev/scene-poster` with and without the jam (its
- * label unprinted) at the poster's own size; the pixels that differ are kept, each row from its first to its last, cropped
+ * label unprinted) at the poster's own size; the pixels that differ are kept, each row from its first to its last with a margin, cropped
  * and written to `public/desk/`, and the crops to `src/config/jam-still.json`. Run it with `make-scene-posters.mts`
  * whenever the desk's or the easel's look changes: `pnpm tsx scripts/dev/make-jam-stills.mts [baseUrl]`.
  */
@@ -28,6 +28,8 @@ async function shoot(scene: "desk" | "easel", theme: "paper" | "ink", jam: boole
   return pixels;
 }
 
+/** Pixels kept round what changed, so an edge the hero scales the still by never lets the square drawer's still through. */
+const MARGIN = 3;
 const crops: Record<string, { left: number; top: number; width: number; height: number }> = {};
 for (const scene of ["desk", "easel"] as const) {
   const { width, height } = POSTER[scene];
@@ -37,14 +39,22 @@ for (const scene of ["desk", "easel"] as const) {
     const jammed = await shoot(scene, theme, true);
     const square = await shoot(scene, theme, false);
     const layer = Buffer.alloc(jammed.length);
-    for (let y = 0; y < height; y++) {
-      const changed: number[] = [];
+    const spans = Array.from({ length: height }, (_, y) => {
+      let first: number = width;
+      let last = -1;
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4;
-        if (Math.abs(jammed[i] - square[i]) + Math.abs(jammed[i + 1] - square[i + 1]) + Math.abs(jammed[i + 2] - square[i + 2]) > 6) changed.push(x);
+        if (Math.abs(jammed[i] - square[i]) + Math.abs(jammed[i + 1] - square[i + 1]) + Math.abs(jammed[i + 2] - square[i + 2]) <= 6) continue;
+        first = Math.min(first, x);
+        last = x;
       }
-      if (changed.length === 0) continue;
-      const [first, last] = [changed[0], changed[changed.length - 1]];
+      return { first, last };
+    });
+    for (let y = 0; y < height; y++) {
+      const near = spans.slice(Math.max(0, y - MARGIN), y + MARGIN + 1).filter(({ last }) => last >= 0);
+      if (near.length === 0) continue;
+      const first = Math.max(0, Math.min(...near.map((span) => span.first)) - MARGIN);
+      const last = Math.min(width - 1, Math.max(...near.map((span) => span.last)) + MARGIN);
       const from = (y * width + first) * 4;
       jammed.copy(layer, from, from, (y * width + last + 1) * 4);
       box.left = Math.min(box.left, first);

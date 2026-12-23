@@ -42,7 +42,8 @@ async function getDeskLocks() {
 
 /**
  * Everything tucked away on the Desk that is out on the London day `today`, the same for every player. Never sent as it
- * is. A case file with nothing out is left out, and so is a jam whose key is not out: its drawer is an ordinary one.
+ * is. A case file with nothing out is left out. A jam whose key is not out is left out with everything in its drawer, which
+ * is then an ordinary empty one: nothing could free it, and `getPuzzleLock` keeps its puzzles' pages shut.
  */
 async function getDeskContent(today: string) {
   "use cache";
@@ -70,10 +71,13 @@ async function getDeskContent(today: string) {
     getDeskLocks(),
   ]);
   const out = new Set(hidden.map(({ puzzle }) => puzzle.id));
+  const held = new Set<DeskPlace | null>(
+    locks.filter(({ fastening, keys }) => fastening === "jam" && !keys.some(({ id }) => out.has(id))).map(({ place }) => place),
+  );
   return {
-    hidden,
-    caseFiles: caseFiles.filter(({ puzzles }) => puzzles.length > 0),
-    locks: locks.filter((lock) => lock.fastening !== "jam" || lock.keys.some(({ id }) => out.has(id))),
+    hidden: hidden.filter(({ place }) => !held.has(place)),
+    caseFiles: caseFiles.filter(({ place, puzzles }) => puzzles.length > 0 && !held.has(place)),
+    locks: locks.filter(({ place }) => !held.has(place)),
   };
 }
 

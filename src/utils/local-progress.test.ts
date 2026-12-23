@@ -29,11 +29,10 @@ describe("readAllProgress", () => {
 });
 
 describe("work kept on the device", () => {
-  beforeEach(() => localStorage.clear());
 
   it("is sent as an age, and stays marked as carried on from the account", async () => {
-    writeProgress(puzzleId, "sudoku", { cells: [] }, { continued: true });
-    writeProgress(puzzleId, "sudoku", { cells: [] });
+    writeProgress(puzzleId, "anagram", { answer: "ab" }, { continued: true });
+    writeProgress(puzzleId, "anagram", { answer: "abc" });
     const [item] = await readAllProgress();
     expect(item.continued).toBe(true);
     expect(item.savedAgoMs).toBeGreaterThanOrEqual(0);

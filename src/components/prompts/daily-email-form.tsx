@@ -24,7 +24,7 @@ export function DailyEmailForm({ onSent, onClose }: { onSent: () => void; onClos
       action={formAction}
       noValidate
       data-testid="daily-email-form"
-      className="flex w-full min-w-0 basis-full flex-col gap-1"
+      className="flex w-full max-w-md min-w-0 basis-full flex-col gap-1"
     >
       <p id="daily-email-note" className="m-0 text-xs">
         Every morning until you stop it.{" "}

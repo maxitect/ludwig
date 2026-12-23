@@ -11,7 +11,7 @@ import { getFavouriteShelf } from "@/lib/data/favourites";
 import { isPublished } from "@/lib/data/puzzles";
 import { getRecommendations } from "@/lib/data/recommendations";
 import { getTrailSteps, isTrailCardOver, isTrailTeaserOpen } from "@/lib/data/trail";
-import { getUserNotifyDigest, requireUser } from "@/lib/data/user";
+import { requireUser } from "@/lib/data/user";
 import { getWeeklySchedule } from "@/lib/data/weekly";
 import { londonDate, londonWeekStart } from "@/utils/london-time";
 
@@ -44,7 +44,7 @@ export const getDesk = cache(async () => {
   const today = londonDate(now);
   const weekStart = londonWeekStart(now);
 
-  const [continuing, favourites, todays, weeks, totals, streaks, recommended, drawers, trail, notifyDigest] = await Promise.all([
+  const [continuing, favourites, todays, weeks, totals, streaks, recommended, drawers, trail, settings] = await Promise.all([
     db.query.attempts.findMany({
       where: {
         userId,
@@ -93,7 +93,7 @@ export const getDesk = cache(async () => {
     getRecommendations(),
     getDeskDrawers(userId),
     getDeskTrail(),
-    getUserNotifyDigest(userId),
+    db.query.userSettings.findFirst({ where: { userId }, columns: { notifyDigest: true } }),
   ]);
 
   const pair =
@@ -120,6 +120,6 @@ export const getDesk = cache(async () => {
     recommended,
     drawers,
     trail,
-    notifyDigest,
+    notifyDigest: settings?.notifyDigest ?? false,
   };
 });

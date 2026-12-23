@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
 import { analyticsOn } from "./helpers/analytics";
-import { curatedAnagrams } from "./helpers/content";
+import { curatedAnagrams, sudokuPuzzle } from "./helpers/content";
 import { attemptsFor, dailyAnagram, databaseAvailable, emailToken, query } from "./helpers/db";
 import { checkSolved, hydrated, openPuzzle, typeAnagram } from "./helpers/solve";
 
@@ -19,6 +19,14 @@ test.skip(!databaseAvailable, "needs the local database");
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders({ "x-forwarded-for": `2001:db8::${crypto.randomUUID().slice(0, 4)}` });
 });
+
+/** The events sent, with beacons turned into fetches so that their bodies can be read. */
+async function events(page: Page) {
+  await page.addInitScript(() => {
+    navigator.sendBeacon = () => false;
+  });
+  return analyticsOn(page);
+}
 
 /** Saved solves of other puzzles, as this browser would hold them, each `ago` days back. */
 async function seedSolves(page: Page, ago: number[]) {
@@ -122,7 +130,7 @@ test("a puzzle begun days ago asks once it is solved", async ({ page }) => {
 });
 
 test("tomorrow's dailies: asked, confirmed and unsubscribed", async ({ page }) => {
-  const posts = await analyticsOn(page);
+  const posts = await events(page);
   const daily = await dailyAnagram();
   const email = uniqueEmail("morning");
   const rows = () =>
@@ -138,10 +146,10 @@ test("tomorrow's dailies: asked, confirmed and unsubscribed", async ({ page }) =
   await line(page, "daily_email").getByRole("button", { name: /Send me tomorrow's/ }).click();
   const form = page.getByTestId("daily-email-form");
   await form.getByLabel("Your email address").fill("not-an-address");
-  await form.getByRole("button", { name: "Send" }).click();
+  await form.getByRole("button", { name: "Send", exact: true }).click();
   await expect(form.getByRole("alert")).toContainText("valid email");
   await form.getByLabel("Your email address").fill(email);
-  await form.getByRole("button", { name: "Send" }).click();
+  await form.getByRole("button", { name: "Send", exact: true }).click();
   await expect(page.getByTestId("daily-email-sent")).toContainText("Check your email");
   expect((await rows()).map(({ confirmed }) => confirmed)).toEqual([false]);
   await expect.poll(() => posts.join()).toContain("prompt_daily_email_followed");
@@ -175,6 +183,8 @@ test("signed out, the Casebook's sign-in page says what an account is for", asyn
 });
 
 test("signed in, no sign-up line shows, only the morning email while it is off", async ({ page }) => {
+  // A sign-up, a solve and the Desk with its scene.
+  test.slow();
   const daily = await dailyAnagram();
   await seedSolves(page, [1, 1]);
   await signUp(page, uniqueEmail("signed-in-lines"));
@@ -223,7 +233,7 @@ test("from the morning email the box starts ticked", async ({ page }) => {
 });
 
 test("signing up from the third solve keeps the three and takes over the emailed address", async ({ page }) => {
-  const posts = await analyticsOn(page);
+  const posts = await events(page);
   const email = uniqueEmail("from-prompt");
   await query("insert into daily_subscribers (email, confirmed_at) values ($1, now())", [email]);
   const puzzles = await curatedAnagrams(3);
@@ -248,17 +258,35 @@ test("signing up from the third solve keeps the three and takes over the emailed
   await expect(page.getByRole("heading", { name: /Casebook/ })).toBeVisible();
 });
 
-test("the line takes no room of its own in the solved footer", async ({ page }) => {
-  const daily = await dailyAnagram();
-  await solve(page, daily);
+/** The footer and the board with the line, against the same page once it is closed. */
+async function expectNoRoomTaken(page: Page, id: string) {
   const footer = page.getByTestId("solved-footer");
-  await expect(line(page, "daily_email")).toBeVisible();
+  const board = page.getByTestId("solver").locator("> *").first();
+  await expect(line(page, id)).toBeVisible();
   await page.waitForTimeout(1000);
-  const withLine = await footer.boundingBox();
-  const board = await page.getByTestId("solver").locator("> *").first().boundingBox();
-  await line(page, "daily_email").getByRole("button", { name: "Do not show this again" }).click();
-  await expect(line(page, "daily_email")).toHaveCount(0);
-  const without = await footer.boundingBox();
-  expect(withLine!.height).toBeLessThanOrEqual(without!.height + 1);
-  expect(await page.getByTestId("solver").locator("> *").first().boundingBox()).toEqual(board);
+  const [withLine, boardWithLine] = [await footer.boundingBox(), await board.boundingBox()];
+  await line(page, id).getByRole("button", { name: "Do not show this again" }).click();
+  await expect(line(page, id)).toHaveCount(0);
+  expect(withLine!.height).toBeLessThanOrEqual((await footer.boundingBox())!.height + 1);
+  expect(await board.boundingBox()).toEqual(boardWithLine);
+}
+
+test("the line takes no room of its own in the solved footer", async ({ page }) => {
+  await solve(page, await dailyAnagram());
+  await expectNoRoomTaken(page, "daily_email");
+});
+
+test("nor in the panel layout", async ({ page }) => {
+  // A whole sudoku is typed in.
+  test.slow();
+  const sudoku = await sudokuPuzzle();
+  await seedSolves(page, [0, 0]);
+  await openPuzzle(page, sudoku);
+  await hydrated(page.getByRole("grid", { name: "Sudoku" }));
+  for (const { row, col, digit } of sudoku.solution) {
+    if (sudoku.givens.some((given) => given.row === row && given.col === col)) continue;
+    await page.locator(`[role="gridcell"][aria-label^="Row ${row + 1}, column ${col + 1},"]`).click();
+    await page.keyboard.press(String(digit));
+  }
+  await expectNoRoomTaken(page, "solves");
 });

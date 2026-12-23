@@ -9,7 +9,7 @@ test("signs in with an existing account", async ({ page, request, baseURL }) => 
 
   // The default landing, the Desk, streams its whole 3D scene into the sign-in's response; Settings is light and protected.
   await page.goto("/sign-in?next=/settings");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).tap();
   await page.waitForURL((url) => url.pathname === "/settings");

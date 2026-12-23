@@ -104,19 +104,23 @@ export function Solver({
         wrong={wrong}
         solved={solved}
         onMark={set}
-        renderMark={(mark, isWrong) =>
-          mark === "shade" ? (
+        renderMark={(mark, isWrong) => {
+          if (mark === "dot") {
+            return <circle cx={5} cy={5} r={0.9} className="fill-ink-soft" />;
+          }
+          // The shade is inset so a region line keeps paper either side of it
+          // between two shaded cells; a wrong cell fills to the edge in red.
+          const inset = isWrong ? 0 : 1;
+          return (
             <rect
-              x={0}
-              y={0}
-              width={10}
-              height={10}
+              x={inset}
+              y={inset}
+              width={10 - 2 * inset}
+              height={10 - 2 * inset}
               className={isWrong ? "fill-ludwig-red" : "fill-ink"}
             />
-          ) : (
-            <circle cx={5} cy={5} r={0.9} className="fill-ink-soft" />
-          )
-        }
+          );
+        }}
       />
       </BoardCell>
       <PanelCell>

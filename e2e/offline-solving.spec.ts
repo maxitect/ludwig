@@ -46,6 +46,8 @@ async function load(page: Page, path: string) {
   await page.goto(path);
   await expect(page.getByTestId("solver")).toBeAttached();
   await hydrated(page.getByRole("button", { name: "Report a problem" }).first());
+  // The solver is a chunk of its own, and hydrates after the chrome.
+  await hydrated(page.getByTestId("solver").locator("> *").first());
 }
 
 type Move = { path: string; make(page: Page): Promise<void>; find(page: Page): Promise<void> };
@@ -300,6 +302,112 @@ test("work carried on offline from the account's own state replaces it on reconn
   await load(second, sudoku.path);
   await sudoku.find(second);
   await other.close();
+});
+
+test("offline work never replaces what another device saved meanwhile, and the player is told", async ({ page, context, browser, isMobile }) => {
+  test.skip(isMobile, "types by hardware keys");
+  test.slow();
+  const email = uniqueEmail("offline-two");
+  const [crossword] = await moves();
+  const letters = page.locator('[role="gridcell"][aria-label^="Row "]');
+  await signUp(page, email);
+  await load(page, crossword.path);
+  const first = page.waitForResponse((response) => response.request().method() === "POST" && response.url().includes("/puzzles/crossword/"));
+  await crossword.make(page);
+  await first;
+
+  const other = await newDevice(browser);
+  const second = await signInElsewhere(other, email);
+  await load(second, crossword.path);
+  await crossword.find(second);
+
+  await context.setOffline(true);
+  await letters.nth(3).click();
+  await page.keyboard.type("Z");
+
+  const saved = second.waitForResponse((response) => response.request().method() === "POST" && response.url().includes("/puzzles/crossword/"));
+  await second.locator('[role="gridcell"][aria-label^="Row "]').nth(5).click();
+  await second.keyboard.type("X");
+  await saved;
+
+  await context.setOffline(false);
+  await expect(page.getByRole("status").filter({ hasText: "You carried on with this puzzle elsewhere." })).toBeVisible();
+  await load(page, crossword.path);
+  await expect(letters.nth(5)).toHaveAttribute("aria-label", /, X$/);
+  await expect(letters.nth(3)).not.toHaveAttribute("aria-label", /, Z$/);
+  await other.close();
+});
+
+test("a saved copy tells a signed-in player their earlier progress is not in it, and carries on what was done offline", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "types by hardware keys");
+  test.slow();
+  const note = page.getByRole("status").filter({ hasText: "Offline copy. If you are signed in" });
+  const [crossword] = await moves();
+  await waitForControl(page);
+  await signUp(page, uniqueEmail("offline-copy"));
+  await open(page, crossword.path);
+  await load(page, crossword.path);
+  await expect(note).toHaveCount(0);
+
+  await context.setOffline(true);
+  await load(page, crossword.path);
+  await expect(note).toBeVisible();
+  await crossword.make(page);
+  await load(page, crossword.path);
+  await crossword.find(page);
+  await expect(note).toHaveCount(0);
+
+  await context.setOffline(false);
+  await load(page, crossword.path);
+  await crossword.find(page);
+  await expect(note).toHaveCount(0);
+});
+
+test("a deploy has no more than ten copies fetched again, and none twice in a day", async ({ page, isMobile }) => {
+  test.skip(isMobile, "one project counts it");
+  test.slow();
+  await waitForControl(page);
+  const sitemap = await (await page.request.get("/sitemap.xml")).text();
+  const paths = [...sitemap.matchAll(/<loc>[^<]*?(\/puzzles\/[^/<]+\/[^/<]+)<\/loc>/g)].map(([, path]) => path).slice(0, 14);
+  const ask = (message: object) =>
+    page.evaluate(async (body) => {
+      const { active } = await navigator.serviceWorker.ready;
+      return new Promise<void>((resolve) => {
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = () => resolve();
+        active!.postMessage(body, [port2]);
+      });
+    }, message);
+  /** Every copy as an earlier build left it, `hours` ago. */
+  const age = (hours: number) =>
+    page.evaluate(async (fetched) => {
+      const cache = await caches.open("puzzles");
+      for (const request of await cache.keys()) {
+        const copy = (await cache.match(request))!;
+        const headers = new Headers(copy.headers);
+        headers.set("x-saved-build", "earlier");
+        headers.set("x-saved-at", String(fetched));
+        await cache.put(request, new Response(copy.body, { headers }));
+      }
+      await caches.open("previous-static");
+    }, Date.now() - hours * 3_600_000);
+  const stale = () =>
+    page.evaluate(async () => {
+      const cache = await caches.open("puzzles");
+      const builds = await Promise.all((await cache.keys()).map(async (key) => (await cache.match(key))!.headers.get("x-saved-build")));
+      return [builds.filter((build) => build === "earlier").length, await caches.has("previous-static")];
+    });
+
+  await ask({ type: "save", paths });
+  await age(1);
+  await ask({ type: "refresh" });
+  expect(await stale()).toEqual([14, true]);
+
+  await age(25);
+  await ask({ type: "refresh" });
+  expect(await stale()).toEqual([4, true]);
+  await ask({ type: "refresh" });
+  expect(await stale()).toEqual([4, true]);
 });
 
 test("/offline lists what can be played, and an unsaved puzzle still lands there", async ({ page, context }) => {

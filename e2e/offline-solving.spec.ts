@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { regionCentre } from "../src/puzzles/_shared/regions";
 import { scenes } from "../src/puzzles/spot-difference/scenes";
 import { content as spotContent, meta as spotMeta } from "../content/spot-difference/fixture-clandon";
@@ -104,6 +104,11 @@ async function moves(): Promise<Move[]> {
           await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 10 });
           await page.mouse.up();
           await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled({ timeout: 1000 });
+        }).toPass({ timeout: 15_000 });
+        const uncaptured = page.getByRole("radio", { name: `${chess.sideToMove} ${chess.uncapture}` });
+        await expect(async () => {
+          await uncaptured.click();
+          await expect(uncaptured).toBeChecked({ timeout: 1000 });
         }).toPass({ timeout: 15_000 });
       },
       async find(page) {
@@ -236,6 +241,12 @@ test("a request that never arrives counts as offline, and the next one that does
   await expect(page.getByTestId("solved-stamp")).toContainText("Solved.");
 });
 
+/** A context with an address of its own, so sign-in's rate limit counts each run apart. */
+const newDevice = (browser: Browser) =>
+  browser.newContext({
+    extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 254) + 1}` },
+  });
+
 async function signInElsewhere(context: BrowserContext, email: string) {
   const page = await context.newPage();
   await page.goto("/sign-in");
@@ -264,7 +275,7 @@ test("a signed-in player's offline work reaches their account", async ({ page, c
     .poll(() => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("ludwig:progress:")).length))
     .toBe(0);
 
-  const other = await browser.newContext();
+  const other = await newDevice(browser);
   const second = await signInElsewhere(other, email);
   await load(second, sudoku.path);
   await sudoku.find(second);
@@ -284,7 +295,7 @@ test("work carried on offline from the account's own state replaces it on reconn
   await context.setOffline(false);
   await saved;
 
-  const other = await browser.newContext();
+  const other = await newDevice(browser);
   const second = await signInElsewhere(other, email);
   await load(second, sudoku.path);
   await sudoku.find(second);
@@ -380,7 +391,7 @@ test.describe("this week's set", () => {
     expect(requests).toHaveLength(0);
     expect(await savedPaths(page)).toEqual([]);
 
-    await page.getByRole("button", { name: "Keep this week’s puzzles for offline" }).click();
+    await page.getByRole("button", { name: "Keep this week's puzzles for offline" }).click();
     await expect(page.getByRole("status").filter({ hasText: /^Kept \d+ for offline/ })).toBeVisible({ timeout: 30_000 });
     expect(requests).toHaveLength(1);
     expect(await savedPaths(page)).toEqual(expect.arrayContaining(await weekSet(page)));

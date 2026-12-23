@@ -4,14 +4,19 @@ import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { isOffline } from "@/utils/connection";
 import { isStandalone } from "@/utils/install-platform";
+import { useHydrated } from "@/utils/use-hydrated";
 import { readSavedPuzzles } from "@/utils/saved-puzzles";
 import { askWorker, hasWorkerSupport, savesData } from "@/utils/worker-client";
 
 const never = () => () => {};
 
-/** A browser tab keeps this week's set only when asked; the installed app keeps it unasked. */
+/**
+ * A browser tab keeps this week's set only when asked; the installed app keeps it unasked. The button comes with the page,
+ * so nothing below it moves, and CSS hides it in the app from the start.
+ */
 export function KeepWeek() {
-  const offered = useSyncExternalStore(never, () => hasWorkerSupport() && !isStandalone(), () => false);
+  const offered = useSyncExternalStore(never, () => hasWorkerSupport() && !isStandalone(), () => true);
+  const hydrated = useHydrated();
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
 
@@ -39,8 +44,8 @@ export function KeepWeek() {
 
   if (!offered) return null;
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Button variant="secondary" className="h-auto min-h-11 py-2 whitespace-normal" onClick={keep} disabled={busy}>
+    <div className="flex flex-col items-start gap-2 [@media(display-mode:standalone)]:hidden">
+      <Button variant="secondary" className="h-auto min-h-11 py-2 whitespace-normal" onClick={keep} disabled={busy || !hydrated}>
         Keep this week&apos;s puzzles for offline
       </Button>
       <p role="status" className="text-sm">

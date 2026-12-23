@@ -266,7 +266,8 @@ export default function PrivacyPage() {
           morning, and every one has a link that stops them and deletes the
           address. If you later make an account with the same address and
           verify it, the choice moves to the account&apos;s daily digest and
-          this separate record is deleted. The address is never added to any
+          this separate record is deleted, all but its random ID, which the
+          account keeps so that the link in an older email still stops them. The address is never added to any
           other list.
         </p>
         <Basis>consent.</Basis>

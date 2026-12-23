@@ -12,6 +12,20 @@ import { ACCOUNT_LIMIT_PREFIX } from "@/config/account";
 
 type Erased = Pick<typeof userTable.$inferSelect, "id" | "email">;
 
+/** Deletes what is kept for an address rather than an account: the trail reminder and the morning email. */
+export async function deleteAddressRows(email: string, client: Pick<typeof db, "delete"> = db) {
+  const address = email.toLowerCase();
+  const reminders = await client
+    .delete(trailReminders)
+    .where(eq(trailReminders.email, address))
+    .returning({ id: trailReminders.id });
+  const morning = await client
+    .delete(dailySubscribers)
+    .where(eq(dailySubscribers.email, address))
+    .returning({ id: dailySubscribers.id });
+  return reminders.length + morning.length;
+}
+
 /**
  * Erases an account in one transaction. Every table that references `user` cascades from the user row, so deleting it
  * removes the sessions, credentials, settings, attempts (and their hints and saved state), favourites, visits and admin
@@ -21,12 +35,7 @@ type Erased = Pick<typeof userTable.$inferSelect, "id" | "email">;
  */
 export async function deleteAccountData({ id, email }: Erased) {
   await db.transaction(async (tx) => {
-    await tx
-      .delete(trailReminders)
-      .where(eq(trailReminders.email, email.toLowerCase()));
-    await tx
-      .delete(dailySubscribers)
-      .where(eq(dailySubscribers.email, email.toLowerCase()));
+    await deleteAddressRows(email, tx);
     await tx
       .delete(verification)
       .where(or(eq(verification.value, id), eq(verification.identifier, email)));

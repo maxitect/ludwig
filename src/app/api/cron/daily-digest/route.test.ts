@@ -4,6 +4,8 @@ import { SITE_URL } from "@/config/site";
 vi.mock("server-only", () => ({}));
 const runDailyDigest = vi.hoisted(() => vi.fn());
 const runTrailReminders = vi.hoisted(() => vi.fn());
+const runDailySubscribers = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/email/daily-subscribers", () => ({ runDailySubscribers }));
 vi.mock("@/lib/email/dispatch", () => ({ runDailyDigest }));
 vi.mock("@/lib/email/trail-reminder", () => ({ runTrailReminders }));
 const runAnalyticsRetention = vi.hoisted(() => vi.fn());
@@ -43,6 +45,7 @@ beforeEach(() => {
   env.VERCEL_ENV = undefined;
   runDailyDigest.mockReset();
   runTrailReminders.mockReset();
+  runDailySubscribers.mockReset();
   runTrailPosts.mockReset();
   runAnalyticsRetention.mockReset();
   runAccountRetention.mockReset();
@@ -66,6 +69,7 @@ describe("daily-digest cron route", () => {
     await call("Bearer ok");
     expect(runDailyDigest).toHaveBeenCalledWith(SITE_URL);
     expect(runTrailReminders).toHaveBeenCalledWith(SITE_URL);
+    expect(runDailySubscribers).toHaveBeenCalledWith(SITE_URL);
   });
 
   it("refuses a request without the bearer and runs nothing", async () => {
@@ -128,6 +132,15 @@ describe("daily-digest cron route", () => {
     runTrailPosts.mockResolvedValue({ posted: 1 });
     await expect(call("Bearer ok")).rejects.toThrow("boom");
     expect(runTrailPosts).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports the morning email without an account, and a failed one blocks nothing", async () => {
+    runDailyDigest.mockResolvedValue({ eligible: 1, sent: 1, failed: 0 });
+    runDailySubscribers.mockResolvedValue({ sent: 2 });
+    expect(await (await call("Bearer ok")).json()).toMatchObject({ sent: 1, dailyEmail: { sent: 2 } });
+    runDailySubscribers.mockRejectedValue(new Error("boom"));
+    expect(await (await call("Bearer ok")).json()).toMatchObject({ sent: 1, dailyEmail: { error: "failed" } });
+    expect(runTrailReminders).toHaveBeenCalledTimes(2);
   });
 
   it("runs the analytics retention and reports it", async () => {

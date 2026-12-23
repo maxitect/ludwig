@@ -56,7 +56,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     name: "ludwig_consent",
     store: "cookie",
     group: "necessary",
-    does: "Remembers whether you pressed Accept or Reject, and for which version of the notice, so you are not asked on every page.",
+    does: "Remembers whether you pressed Accept or Reject, and for which version of the notice, so you are not asked on every page. After Accept it also holds the time you pressed it, until the site has recorded your answer.",
     lifetime: "1 year",
     setWhen: "When you press Accept or Reject",
     sources: ["src/utils/consent.ts"],

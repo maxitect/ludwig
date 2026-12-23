@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NOTICE_VERSION } from "@/config/analytics";
-import { parseConsent, parseVisitorId } from "./consent";
+import { parseConsent, parseUnsentGrant, parseVisitorId } from "./consent";
 
 describe("parseConsent", () => {
   it("is undecided without the cookie", () => {
@@ -19,6 +19,24 @@ describe("parseConsent", () => {
   it("ignores a malformed value", () => {
     expect(parseConsent("ludwig_consent=maybe.1")).toBe("undecided");
     expect(parseConsent("ludwig_consent=granted")).toBe("undecided");
+  });
+});
+
+describe("parseUnsentGrant", () => {
+  it("gives the time of a grant the server has not confirmed, which still counts as granted", () => {
+    const cookies = `ludwig_consent=granted.${NOTICE_VERSION}.1766480000000`;
+    expect(parseUnsentGrant(cookies)).toBe(1766480000000);
+    expect(parseConsent(cookies)).toBe("granted");
+  });
+
+  it.each([
+    "",
+    `granted.${NOTICE_VERSION}`,
+    `granted.${NOTICE_VERSION}.later`,
+    `granted.${NOTICE_VERSION - 1}.1766480000000`,
+    `rejected.${NOTICE_VERSION}.1766480000000`,
+  ])("is null for %j", (value) => {
+    expect(parseUnsentGrant(`ludwig_consent=${value}`)).toBeNull();
   });
 });
 

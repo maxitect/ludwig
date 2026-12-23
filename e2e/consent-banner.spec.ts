@@ -21,9 +21,16 @@ test.describe("cookie notice", () => {
     await expect(banner.getByRole("link", { name: "Cookies" })).toHaveAttribute("href", "/cookies");
     expect(await cookieNames(page)).not.toContain("ludwig_vid");
 
-    const heightWithBanner = await page.evaluate(() => document.documentElement.scrollHeight);
+    const layout = () =>
+      page.evaluate(() => ({
+        footer: document.querySelector("footer")!.getBoundingClientRect().top + window.scrollY,
+        height: document.documentElement.scrollHeight,
+      }));
+    const asked = await layout();
+    const notice = await banner.evaluate((element: HTMLElement) => element.offsetHeight);
     await rejectNotice(page);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(heightWithBanner);
+    // The room the notice takes is under the page, and goes with it.
+    expect(await layout()).toEqual({ footer: asked.footer, height: asked.height - notice });
   });
 
   test("Reject is remembered and sets no visitor cookie", async ({ page }) => {

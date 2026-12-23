@@ -116,3 +116,6 @@ export const ACCOUNT_SORTS = [
   "solved",
 ] as const;
 export type AccountSort = (typeof ACCOUNT_SORTS)[number];
+
+/** A group of fewer visitors than this is marked as too small to compare. */
+export const SMALL_GROUP = 20;

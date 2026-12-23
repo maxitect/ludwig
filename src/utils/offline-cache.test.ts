@@ -6,6 +6,7 @@ import {
   isGuestResponseBody,
   isSolvePath,
   pictureUrls,
+  withoutNotice,
 } from "./offline-cache";
 
 describe("isCacheablePublicPath", () => {
@@ -92,5 +93,13 @@ describe("pictureUrls", () => {
 
   it("takes no page path for a picture", () => {
     expect(pictureUrls('<a href="/puzzles/spot-difference/room">')).toEqual([]);
+  });
+});
+
+describe("withoutNotice", () => {
+  it("hides the cookie notice a copy's older scripts would draw", () => {
+    expect(withoutNotice("<html><head><title>x</title></head><body></body></html>")).toContain(
+      '<style>[data-testid="consent-banner"]{display:none!important}</style></head>',
+    );
   });
 });

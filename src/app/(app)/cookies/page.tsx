@@ -104,7 +104,9 @@ export default function CookiesPage() {
         <p>
           Press Reject and neither is set. Rejecting later deletes the cookie
           at once, and the tab marks go when you close the tab. The site works
-          the same either way.
+          the same either way. A cookie set under an earlier version of the
+          notice stays unused until you answer the new one: Accept keeps it,
+          Reject deletes it.
         </p>
         <p>
           With the visitor cookie, the site also records which of its pages
@@ -156,10 +158,11 @@ export default function CookiesPage() {
           <li>
             Play events sent without the visitor cookie store nothing in your
             browser. Nor do the ones for an offer to install the site, an
-            opened install prompt or steps, a reported install, an opening of
-            the installed app, and the lines suggesting an account or the
-            morning email, none of which carries the cookie&apos;s ID. Each event
-            also notes whether the site was running as an installed app.
+            opened install prompt or steps, a reported install and an opening of
+            the installed app, which carry the cookie&apos;s ID only if you
+            accepted it, or the ones for the lines suggesting an account or the
+            morning email, which never carry it. Each event also notes whether
+            the site was running as an installed app.
           </li>
           <li>Fonts are served by the site itself, not fetched from Google or anyone else.</li>
           <li>There are no advertising cookies and no social media buttons that track you.</li>

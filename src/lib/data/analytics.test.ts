@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { NOTICE_VERSION } from "@/config/analytics";
 import {
   consentRecords,
   dailyEventCounts,
@@ -74,6 +75,30 @@ describe("recordEvent", () => {
     });
     expect(rows).toEqual([{ visitorId: null }]);
   });
+
+  it("stores an id without consent to the current notice as null, and keeps it with", async () => {
+    const result = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      const [bare, older, current] = [0, 1, 2].map(() => crypto.randomUUID());
+      await tx.insert(visitors).values({ id: bare });
+      await grantConsent(older, NOTICE_VERSION - 1, tx);
+      await grantConsent(current, NOTICE_VERSION, tx);
+      for (const visitorId of [bare, older, current]) {
+        await recordEvent({ ...base, kindKey: "app_opened", puzzleId: null, visitorId }, tx);
+        await recordEvent({ ...base, kindKey: "puzzle_solved", puzzleId, visitorId }, tx);
+      }
+      const stored = await tx.select({ visitorId: events.visitorId }).from(events);
+      const journey = [{ kindKey: "entry" as const, path: "/", referrerHost: null, occurredAt: new Date() }];
+      return {
+        current,
+        ids: stored.map(({ visitorId }) => visitorId),
+        olderJourney: await recordJourney(older, journey, base, tx),
+      };
+    });
+    expect(result.ids.filter((id) => id !== null)).toEqual([result.current, result.current]);
+    expect(result.ids).toHaveLength(6);
+    expect(result.olderJourney).toBe(false);
+  });
 });
 
 describe("consent", () => {
@@ -81,12 +106,12 @@ describe("consent", () => {
     const result = await rolledBack(async (tx) => {
       const puzzleId = await setUp(tx);
       const visitorId = crypto.randomUUID();
-      await grantConsent(visitorId, 1, tx);
+      await grantConsent(visitorId, NOTICE_VERSION, tx);
       await recordEvent(
         { ...base, kindKey: "puzzle_solved", puzzleId, visitorId },
         tx,
       );
-      await withdrawConsent(visitorId, 1, tx);
+      await withdrawConsent(visitorId, NOTICE_VERSION, tx);
       return {
         visitors: await tx.select().from(visitors),
         events: await tx.select({ visitorId: events.visitorId }).from(events),
@@ -112,7 +137,7 @@ describe("consent", () => {
         id: visitorId,
         consentedAt: sql`now() - interval '13 months 1 day'`,
       });
-      await grantConsent(visitorId, 2, tx);
+      await grantConsent(visitorId, NOTICE_VERSION, tx);
       await runAnalyticsRetention(tx);
       return tx.select({ id: visitors.id }).from(visitors);
     });
@@ -125,7 +150,7 @@ describe("consent", () => {
       const mine = crypto.randomUUID();
       const other = crypto.randomUUID();
       for (const visitorId of [mine, other]) {
-        await grantConsent(visitorId, 1, tx);
+        await grantConsent(visitorId, NOTICE_VERSION, tx);
         await recordEvent(
           { ...base, kindKey: "puzzle_solved", puzzleId, visitorId },
           tx,
@@ -305,13 +330,14 @@ describe("journey rows and the visitor's rights", () => {
       await upsertEventKinds(tx);
       const [withdrawn, forgotten, expired, kept] = [0, 1, 2, 3].map(() => crypto.randomUUID());
       for (const id of [withdrawn, forgotten, kept]) {
-        await grantConsent(id, 2, tx);
+        await grantConsent(id, NOTICE_VERSION, tx);
       }
       await tx.insert(visitors).values({ id: expired, consentedAt: sql`now() - interval '13 months 1 day'` });
+      await tx.insert(consentRecords).values({ visitorId: expired, noticeVersion: NOTICE_VERSION, decision: "granted" });
       for (const id of [withdrawn, forgotten, expired, kept]) {
         expect(await recordJourney(id, journey(5000), base, tx)).toBe(true);
       }
-      await withdrawConsent(withdrawn, 2, tx);
+      await withdrawConsent(withdrawn, NOTICE_VERSION, tx);
       await forgetVisitor(forgotten, tx);
       await runAnalyticsRetention(tx);
       return {
@@ -330,7 +356,7 @@ describe("journey rows and the visitor's rights", () => {
       await upsertEventKinds(tx);
       await tx.execute(sql`delete from daily_event_counts`);
       const id = crypto.randomUUID();
-      await grantConsent(id, 2, tx);
+      await grantConsent(id, NOTICE_VERSION, tx);
       await tx.insert(events).values(
         journey(0).map((row) => ({ ...row, ...base, visitorId: id, occurredAt: sql`now() - interval '2 days'` })),
       );

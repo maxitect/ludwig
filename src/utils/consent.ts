@@ -23,6 +23,12 @@ export function parseConsent(cookies: string, version = NOTICE_VERSION): Consent
   return decision === "granted" || decision === "rejected" ? decision : "undecided";
 }
 
+/** When Accept was pressed, in milliseconds, while the server has not confirmed it. Null once it has, and for any other choice. */
+export function parseUnsentGrant(cookies: string) {
+  const at = Number((cookieValue(cookies, CONSENT_COOKIE) ?? "").split(".")[2]);
+  return at > 0 && parseConsent(cookies) === "granted" ? at : null;
+}
+
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -38,10 +44,13 @@ function attributes(expires: Date) {
 
 export const readConsent = () => parseConsent(document.cookie);
 export const readVisitorId = () => parseVisitorId(document.cookie);
+export const readUnsentGrant = () => parseUnsentGrant(document.cookie);
 
-export function writeConsent(decision: "granted" | "rejected") {
-  const expires = new Date(Date.now() + CONSENT_COOKIE_DAYS * 86_400_000);
-  document.cookie = `${CONSENT_COOKIE}=${decision}.${NOTICE_VERSION}${attributes(expires)}`;
+/** `at` is when the choice was made, which its year runs from. A grant still `unsent` holds it. */
+export function writeConsent(decision: "granted" | "rejected", at = Date.now(), unsent = false) {
+  const expires = new Date(at + CONSENT_COOKIE_DAYS * 86_400_000);
+  const value = `${decision}.${NOTICE_VERSION}${unsent ? `.${at}` : ""}`;
+  document.cookie = `${CONSENT_COOKIE}=${value}${attributes(expires)}`;
 }
 
 export function writeVisitorId(id: string) {

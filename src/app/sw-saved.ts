@@ -6,6 +6,7 @@ import {
   FETCHED_HEADER,
   isGuestResponseBody,
   isSolvePath,
+  NOTICE_HEADER,
   OLD_STATIC_CACHE,
   OPENED_HEADER,
   PICTURES_CACHE,
@@ -16,6 +17,7 @@ import {
   SAVED_LIMIT,
   WEEK_SET_PATH,
 } from "../utils/offline-cache";
+import { NOTICE_VERSION } from "../config/analytics";
 import { londonDate } from "../utils/london-time";
 
 const DAY_MS = 86_400_000;
@@ -99,6 +101,7 @@ export function createSavedPuzzles(build: string) {
       const headers = new Headers({
         "content-type": response.headers.get("content-type") ?? "text/html; charset=utf-8",
         [BUILD_HEADER]: build,
+        [NOTICE_HEADER]: String(NOTICE_VERSION),
         [PICTURES_HEADER]: pictures.join(" "),
         [FETCHED_HEADER]: String(Date.now()),
         [OPENED_HEADER]: String(openedAt),

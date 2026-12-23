@@ -247,7 +247,8 @@ export function Solver({
   async function tap(point: Point) {
     if (complete) return;
     const holdTap = () => {
-      holdPending([...pendingRef.current, point].slice(-PENDING_LIMIT));
+      const others = pendingRef.current.filter(({ x, y }) => x !== point.x || y !== point.y);
+      holdPending([...others, point].slice(-PENDING_LIMIT));
       setStatus(OFFLINE_TAP);
     };
     if (isOffline()) return holdTap();

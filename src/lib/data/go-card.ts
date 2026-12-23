@@ -9,6 +9,7 @@ import { db } from "@/db";
 import { getTypeCatalogue } from "@/lib/data/catalogue";
 import { isListed } from "@/lib/data/puzzles";
 import { puzzleCardAlt, typeCardAlt } from "@/utils/card-alt";
+import { londonDate } from "@/utils/london-time";
 
 const imageOf = (route: string, params: Record<string, string>, file = "opengraph-image") =>
   fillMetadataSegment(route, params, file, false);
@@ -29,7 +30,7 @@ async function puzzleCard(type: string, slug: string) {
 }
 
 async function typeCard(type: string) {
-  const catalogue = await getTypeCatalogue(type);
+  const catalogue = await getTypeCatalogue(type, londonDate(new Date()));
   if (!catalogue) return null;
   return {
     ...typeSnippet(catalogue.type.name, catalogue.type.description),

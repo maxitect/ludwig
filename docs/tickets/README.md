@@ -323,7 +323,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T221](./done/T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | done |
 | [T224](./done/T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | done |
 | [T300](./done/T300-daily-ciphers.md) | A daily cipher: a short coded line every day for a year, on a weekly rotation of Caesar, keyword and pictogram | — |  |  | done |
-| [T319](./T319-new-dailies-listed-from-midnight.md) | New dailies are listed from midnight: `/puzzles`, the type pages and `/gears` show the day's list to the first visitor after 00:00 London | T313 |  |  | review |
+| [T319](./done/T319-new-dailies-listed-from-midnight.md) | New dailies are listed from midnight: `/puzzles`, the type pages and `/gears` show the day's list to the first visitor after 00:00 London | T313 |  |  | done |
 
 ## M12: Desk restyle
 
@@ -409,5 +409,5 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T295](./done/T295-shared-links-show-the-puzzles-card.md) | A shared link shows the puzzle's own card: `/go/<tag>` links carry the card of the page they lead to (art review) | — |  |  | done |
 | [T297](./done/T297-this-week-shows-the-weeks-releases.md) | This Week shows everything that came out this week: the pair, the dailies, new puzzles in the Collection, the trail and the print pack | — |  |  | done |
 | [T305](./done/T305-search-answers-what-people-ask.md) | Search answers what people ask: a page for "what is a Ludwig puzzle", a trail snippet that gets the click, and puzzle pages that say they are puzzles | — |  |  | done |
-| [T306](./T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | in-progress |
+| [T306](./T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | review |
 | [T307](./done/T307-sentrys-second-week.md) | Sentry's second week: a dropped database connection that crashes the server, a card with no sheet on the landing's board, and a removeChild on a gears daily | — |  |  | done |

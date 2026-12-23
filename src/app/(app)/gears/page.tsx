@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { fanSiteDescription } from "@/config/site";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { Credit, Walker } from "@/components/brand";
 import { SolvedBadge, type SolvedIds } from "@/components/puzzle/solved-badge";
@@ -16,6 +16,7 @@ import {
   getGearsCatalogue,
   getGearTrainCatalogue,
 } from "@/lib/data/gears";
+import { getShellDay } from "@/lib/data/london-day";
 import { londonDate } from "@/utils/london-time";
 import { rulesFor } from "@/puzzles/rules";
 import { DecorativeGears } from "./decorative-gears";
@@ -59,9 +60,10 @@ const TRAIN_HOW_IT_WORKS = [
 ];
 
 export default async function GearsPage() {
+  const shellDay = await getShellDay();
   const [{ diagrams, fixes }, trains] = await Promise.all([
     getGearsCatalogue(),
-    getGearTrainCatalogue(),
+    getGearTrainCatalogue(shellDay),
   ]);
   const solved = getSolvedPuzzleIds(
     [...diagrams, ...fixes, ...trains].map(({ id }) => id),
@@ -130,7 +132,7 @@ export default async function GearsPage() {
         </Suspense>
       </section>
       <DiagramSections diagrams={diagrams} fixes={fixes} solved={solved} />
-      <TrainSection trains={trains} solved={solved} />
+      <TrainSection trains={trains} solved={solved} shellDay={shellDay} />
     </main>
   );
 }
@@ -215,12 +217,40 @@ function DiagramSections({
   );
 }
 
+/**
+ * The trains released since the prerendered page's day, for a page that has outlived London midnight. Only those are
+ * streamed, after the list, so no train is sent twice.
+ */
+async function NewTrains({ shellDay }: { shellDay: string }) {
+  await connection();
+  const today = londonDate(new Date());
+  if (today === shellDay) return null;
+  const [shell, now] = await Promise.all([
+    getGearTrainCatalogue(shellDay),
+    getGearTrainCatalogue(today),
+  ]);
+  const listed = new Set(shell.map(({ id }) => id));
+  const added = now.filter(({ id }) => !listed.has(id));
+  const solved = getSolvedPuzzleIds(added.map(({ id }) => id));
+  return added.map((puzzle) => (
+    <EntryItem
+      key={puzzle.id}
+      puzzle={puzzle}
+      solved={solved}
+      href={trainHref}
+      typeKey="gear-train"
+    />
+  ));
+}
+
 function TrainSection({
   trains,
   solved,
+  shellDay,
 }: {
   trains: Entry[];
   solved: SolvedIds;
+  shellDay: string;
 }) {
   return (
     <section aria-labelledby="train" className="relative flex flex-col gap-4">
@@ -246,53 +276,67 @@ function TrainSection({
         </span>
         <ArrowRight aria-hidden="true" />
       </Link>
-      {trains.length > 0 && (
-        <EntryList
-          entries={trains}
-          solved={solved}
-          href={trainHref}
-          typeKey="gear-train"
-        />
-      )}
+      <EntryList
+        entries={trains}
+        solved={solved}
+        href={trainHref}
+        typeKey="gear-train"
+      >
+        <Suspense fallback={null}>
+          <NewTrains shellDay={shellDay} />
+        </Suspense>
+      </EntryList>
     </section>
   );
 }
 
-function EntryList({
-  entries,
-  solved,
-  href = gearHref,
-  typeKey = "gears",
-  showDifficulty = true,
-}: {
-  entries: Entry[];
+type EntryProps = {
   solved: SolvedIds;
   href?: (slug: string) => string;
   typeKey?: string;
   showDifficulty?: boolean;
-}) {
+};
+
+function EntryList({
+  entries,
+  children,
+  ...item
+}: EntryProps & { entries: Entry[]; children?: ReactNode }) {
   return (
     <ul className="flex flex-col">
       {entries.map((puzzle) => (
-        <li key={puzzle.id} className="border-b-2 border-border">
-          <Link href={href(puzzle.slug)} prefetch={false} className={linkClass}>
-            <PuzzleThumbnail typeKey={typeKey} puzzleId={puzzle.id} />
-            <span className="flex min-w-0 flex-1 flex-col gap-1 sm:contents">
-              <span className="mr-auto font-display text-lg font-semibold tracking-[0.04em] uppercase">
-                {puzzle.title}
-              </span>
-              <span className="flex min-h-6 flex-wrap items-center gap-1 sm:min-h-0 sm:flex-nowrap sm:gap-3">
-                <Suspense fallback={null}>
-                  <SolvedBadge puzzleId={puzzle.id} solved={solved} />
-                </Suspense>
-                {showDifficulty && (
-                  <Badge variant="difficulty" level={puzzle.difficulty} />
-                )}
-              </span>
-            </span>
-          </Link>
-        </li>
+        <EntryItem key={puzzle.id} puzzle={puzzle} {...item} />
       ))}
+      {children}
     </ul>
+  );
+}
+
+function EntryItem({
+  puzzle,
+  solved,
+  href = gearHref,
+  typeKey = "gears",
+  showDifficulty = true,
+}: EntryProps & { puzzle: Entry }) {
+  return (
+    <li className="border-b-2 border-border">
+      <Link href={href(puzzle.slug)} prefetch={false} className={linkClass}>
+        <PuzzleThumbnail typeKey={typeKey} puzzleId={puzzle.id} />
+        <span className="flex min-w-0 flex-1 flex-col gap-1 sm:contents">
+          <span className="mr-auto font-display text-lg font-semibold tracking-[0.04em] uppercase">
+            {puzzle.title}
+          </span>
+          <span className="flex min-h-6 flex-wrap items-center gap-1 sm:min-h-0 sm:flex-nowrap sm:gap-3">
+            <Suspense fallback={null}>
+              <SolvedBadge puzzleId={puzzle.id} solved={solved} />
+            </Suspense>
+            {showDifficulty && (
+              <Badge variant="difficulty" level={puzzle.difficulty} />
+            )}
+          </span>
+        </span>
+      </Link>
+    </li>
   );
 }

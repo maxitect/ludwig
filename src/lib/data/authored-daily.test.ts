@@ -79,7 +79,7 @@ describe("authored dailies", () => {
   });
 
   it("orders the type page's Daily shelf by date, newest first, 14 at most", async () => {
-    const catalogue = await getTypeCatalogue("crossword");
+    const catalogue = await getTypeCatalogue("crossword", today);
     const dailies = catalogue!.puzzles.filter(({ style }) => style === "Daily");
     expect(dailies).toHaveLength(14);
     expect(catalogue!.puzzles.slice(0, 14)).toEqual(dailies);
@@ -102,11 +102,11 @@ describe("authored dailies", () => {
   });
 
   it("gives no New marker, in the catalogue or on the shelf", async () => {
-    const crossword = (await getCatalogue())
+    const crossword = (await getCatalogue(today))
       .flatMap(({ types }) => types)
       .find(({ key }) => key === "crossword");
     expect(crossword).toMatchObject({ published: PAST + 1, newCount: 0 });
-    const type = await getTypeCatalogue("crossword");
+    const type = await getTypeCatalogue("crossword", today);
     expect(type!.puzzles.filter(({ isNew }) => isNew)).toEqual([]);
   });
 

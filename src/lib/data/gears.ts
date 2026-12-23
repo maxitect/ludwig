@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { isListed } from "./puzzles";
+import { isListed, isListedOn } from "./puzzles";
 import { untilLondonMidnight } from "@/utils/london-time";
 
 const puzzleColumns = {
@@ -40,27 +40,28 @@ export async function getGearsCatalogue() {
 
 /**
  * The published daily for a London calendar date, or null when none exists. `date` is a cache key,
- * so the caller reads the clock outside the cache.
+ * so the caller reads the clock outside the cache. A missing daily is asked for again within the hour.
  */
 export async function getDailyDiagram(date: string) {
   "use cache";
-  cacheLife("hours");
   cacheTag("puzzles");
   const daily = await db.query.gearDaily.findFirst({
     where: { date },
     columns: {},
-    with: { puzzle: { columns: puzzleColumns, where: { RAW: isListed } } },
+    with: { puzzle: { columns: puzzleColumns, where: { RAW: isListedOn(date) } } },
   });
+  if (daily?.puzzle) cacheLife("days");
+  else cacheLife("hours");
   return daily?.puzzle ?? null;
 }
 
-/** Published classic gear trains (Mode B), easiest first. Includes the generated dailies. */
-export async function getGearTrainCatalogue() {
+/** The classic gear trains (Mode B) listed on the London day `day`, easiest first. Includes the generated dailies. */
+export async function getGearTrainCatalogue(day: string) {
   "use cache";
-  cacheLife(untilLondonMidnight(new Date()));
+  cacheLife("days");
   cacheTag("puzzles");
   return db.query.puzzles.findMany({
-    where: { typeKey: "gear-train", RAW: isListed },
+    where: { typeKey: "gear-train", RAW: isListedOn(day) },
     columns: puzzleColumns,
     orderBy: { difficulty: "asc", title: "asc" },
   });

@@ -8,6 +8,7 @@ import { previews } from "@/puzzles/previews";
 import { getPuzzleModule, type PuzzleTypeKey } from "@/puzzles/registry";
 import { samplePayloads } from "@/puzzles/sample-payloads";
 import { typeCardAlt } from "@/utils/card-alt";
+import { londonDate } from "@/utils/london-time";
 
 export const alt = typeCardAlt;
 export const size = ogSize;
@@ -20,7 +21,7 @@ async function typePng(typeKey: string) {
   "use cache";
   cacheLife("days");
   cacheTag("puzzles");
-  const type = (await getCatalogue())
+  const type = (await getCatalogue(londonDate(new Date())))
     .flatMap(({ name: category, types }) => types.map((entry) => ({ ...entry, category })))
     .find(({ key }) => key === typeKey);
   if (!type) return null;

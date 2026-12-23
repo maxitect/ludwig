@@ -1,16 +1,16 @@
 # The Missing Moon: design for a second case file (T301)
 
-Status: design, 2026-12-23. The user delegated approval to the orchestrator and wants the build to start on it; anything here can still be changed.
+Status: approved 2026-12-23 by the orchestrator, delegated by the user. The user can still amend anything here.
 
 Ludwig is an unofficial fan site, and this is an original story. Nothing in it comes from the programme. John "Ludwig" Taylor is the only character from the show.
 
-The ending is not in this file, or anywhere in the repository. The solution, the exact answers and the closing paragraphs are in `.private/new-year-case-ending.md` in the main checkout (git-ignored), so read that alongside this.
+The solution is not in this file, or anywhere in the repository. The full report, the answers each puzzle must give, how they settle the case and the closing paragraphs are in `.private/new-year-case-ending.md` in the main checkout (git-ignored). Read that alongside this to build the case.
 
-## Questions for you
+## Decisions
 
-1. **Is the story right?** A museum's silver moon goes missing, four people could have taken it, and four puzzles settle it. Recommendation: yes, build it as written. The ending is the part to check, in the private file.
-2. **Is Tuesday 19 January 2027 the day?** Recommendation: yes. It is ten days after the Snowed-In file leaves the Desk.
-3. **When will you run the last ticket (T318)?** It puts in the closing paragraph and sets the date. Recommendation: Monday 18 January, in the evening. If it is not run, nothing is released; the case waits.
+1. **The story** is approved as described here and in the private file.
+2. **The day is Tuesday 19 January 2027**, ten days after the Snowed-In file leaves the Desk.
+3. **The last ticket (T318) is the user's.** It puts in the closing paragraphs and sets the date. Proposed: Monday 18 January, in the evening. If it is not run, nothing is released; the case waits.
 
 ## The case
 
@@ -24,7 +24,7 @@ The ending is not in this file, or anywhere in the repository. The solution, the
 
 | Name | Who they are |
 |---|---|
-| Miss Honor Vesey | Curator. Sets her notes to colleagues in cipher |
+| Miss Honor Vesey | Curator |
 | Mr Gilbert Ashdown | Volunteer who looks after the orrery |
 | Dr Anil Sethi | Chairman of the trustees |
 | Mrs Lorna Pike | Cleaner |
@@ -33,34 +33,29 @@ The ending is not in this file, or anywhere in the repository. The solution, the
 
 ### The opening report
 
-Shown as soon as the folder opens. Drafts for T316, which may tighten them:
+Five paragraphs, shown as soon as the folder opens. The first three:
 
 1. "Cambridge City Police. Report of theft, the Lanyon Room, Tuesday 12 January. Reporting officer: Sgt. D. Okafor."
-2. "At 9.00 on Monday evening a photograph for the members' newsletter showed the Moon on its wire. At 9.30 the street door was locked and the alarm set. At 7.00 this morning the alarm was as it had been left, and the Moon was not."
-3. "Four people had the run of the building that evening: Miss Vesey, curator; Mr Ashdown, who looks after the orrery; Dr Sethi, chairman of the trustees; and Mrs Pike, who cleans. When each of them left is not agreed."
-4. "The camera in the case room recorded nobody between 9.00 and 9.30. The workshop behind it has its own door, always locked, with two keys: Miss Vesey holds one and Mr Ashdown the other."
-5. "A search of the building and of every bag found no Moon. The orrery could not be turned: its one winding key is enclosed with this file, for Mr J. Taylor, a puzzle setter assisting the inquiry."
+2. "At 9.00 on Monday evening, with the case room cleared, a photograph for the members' newsletter showed the Moon on its wire. At 9.30 the street door, which is the only way in or out, was locked and the alarm set. At 7.00 this morning the alarm was as it had been left, and the Moon was not."
+3. "Four people had the run of the building that evening: Miss Vesey, curator; Mr Ashdown, who looks after the orrery; Dr Sethi, chairman of the trustees; and Mrs Pike, who cleans. The members were gone by nine. When each of the four left is not agreed. Members and trustees sign a slip at the door as they go; those who work there do not. The counter on the street door, which takes arrivals only, shows none after eight."
 
-Paragraph 5 is the joke of the drawer: the enclosure has slipped out of the file and is what jams it.
+The other two describe the room and the search, and are in the private file with the rest of the report. The last says that something is enclosed for Mr J. Taylor. That is the joke of the drawer: the enclosure has slipped out of the file and is what jams it.
+
+The door slips in the second puzzle are the last four of the evening, so the grid holds members who are not suspects and leaves out the staff who are. Paragraph 3 says who signs one, so the player does not wonder.
 
 ### The puzzles, and how the report unfolds
 
 One puzzle outside the folder frees the drawer. Four inside it close the case. None of them is Caesar, knights and knaves or napkin maths, and none was used in the Snowed-In trail except the anagram of the pad note, which is a Desk habit rather than a case step.
 
-| | Puzzle | Type | What the player learns | Why this type |
+| | Puzzle | Type | What it yields | Why this type |
 |---|---|---|---|---|
 | Scrap | **Exhibit 1** | anagram | What is caught behind the drawer: an object whose name is the answer | Two minutes, and the answer is a thing you can then lift out. Same shape as the note under the pad |
-| 1 | **The Curator's Desk** | keyword cipher | What a note left on Monday evening says, and so where one person was at nine | Ciphers get finished. A note is what a curator would leave, and a keyword alphabet is a step up from the first case's shift |
-| 2 | **The Door Slips** | logic grid, small | Who left when, and carrying what | Four muddled facts per person is what a grid sorts. It is the show's own method from its first episode |
-| 3 | **After Hours** | CCTV maze | Whether the case can be reached unseen, and from which door | The answer is a route on a floor plan, so the player walks the thief's path |
-| 4 | **The Orrery** | gears (flagship) | Which wheel does not belong, and the setting at which the train lines up | The crime is inside a machine, so the last step is to work the machine. The type already asks for the wheel that does not belong |
+| 1 | **The Curator's Desk** | keyword cipher | What a note left on Monday evening says | Ciphers get finished. A note is what a curator would leave, and a keyword alphabet is a step up from the first case's shift |
+| 2 | **The Door Slips** | logic grid, small | The evening's last four slips: whose, when, and carrying what | Muddled facts about four people are what a grid sorts. It is the show's own method from its first episode |
+| 3 | **After Hours** | CCTV maze | How the case can be reached without being seen | The answer is a route on a floor plan, so the player walks it |
+| 4 | **The Orrery** | gears (flagship) | Which wheel does not belong, and the setting at which the train lines up | The museum's prize is a machine, and the player should get to work it. The type already asks for the wheel that does not belong |
 
-After each solve one more paragraph appears, and it states the finding only. The player draws the conclusion.
-
-1. "The note on the curator's desk can now be read, and the station bears it out."
-2. "The door slips are back in order, each with its hour."
-3. "There is a way to the case that no camera sees, and it begins at the workshop door."
-4. "The wheels come to a line at one setting, and one of them is not the maker's."
+After each solve one more paragraph appears. It states the finding only, and the player draws the conclusion. The four are in the private file.
 
 The closing paragraphs are private until release. Until T318 the case carries the stand-in "The rest of this report has not been written up."
 
@@ -68,12 +63,10 @@ The closing paragraphs are private until release. Until T318 the case carries th
 
 ### The solution follows from the clues
 
-Three puzzles each strike off one person and the report's opening paragraphs give the rest. No two strike off the same person, so each is needed. The fourth strikes off nobody: it is needed because the Moon has not been found. The table that shows this is in the private file.
+One person fits the opening report and the four findings, and every puzzle in the folder is needed. The private file shows the working. T315 checks it two ways:
 
-Two things make the deduction checkable rather than asserted, and T316 must build both:
-
-- **The times are bounded in the opening report** (photograph at 9.00, locked at 9.30), so "left before nine" is decisive without any further assumption.
-- **The maze claim is tested.** `puzzles:verify` already proves one shortest unseen path from the start to the exit (`src/puzzles/cctv-maze/verify.ts`). A content test adds that no unseen path reaches the case from the front hall square.
+- **On paper.** A reviewer with the private file works through the report and the answers, and tries to make the case fit anyone else.
+- **By test.** `puzzles:verify` already proves one shortest unseen path from the maze's start to its exit (`src/puzzles/cctv-maze/verify.ts`). A content test adds that no unseen path reaches the exit from the front hall square, because the report says so.
 
 ## The jammed drawer
 
@@ -96,7 +89,7 @@ Two things make the deduction checkable rather than asserted, and T316 must buil
 4. Third pull: the paper comes away. It is a torn exhibit label with its words scrambled: the anagram.
 5. Solving it names the object. "Reach behind and lift out the winding key." The drawer now sits true and opens, and the case file is inside.
 
-The pull count lives only in the browser and resets on reload. Nothing is stored, and unlock state stays derived from solves (SPEC §6.3).
+The pull count lives only in the browser: it lasts while the Desk is open, whichever drawer is looked at next, and resets on reload. Nothing is stored, and unlock state stays derived from solves (SPEC §6.3).
 
 **Jammed against locked.** The site has no sound, so the difference is in the look, the movement and the words.
 
@@ -117,7 +110,7 @@ With reduced motion nothing slides: the words and the paper change.
 | Easel's plan chest | The same on drawer 6, with its label holder crooked with it | `src/components/three/plan-chest.tsx` (`ChestDrawer`), `src/components/desk/desk-scene/chest.tsx` |
 | Plain view's drawn chest | The front drawn askew over a sliver of dark, the paper corner above it, no keyhole, "Stuck" on the card holder; after the third pull the label lies in the tray below | `src/components/desk/desk-scene/drawer-chest.tsx` |
 
-The link lists (`src/components/desk/desk-scene/drawer-list.tsx`) read "Bottom right, stuck", announce each pull in the status line, and after the third carry a link to the label. A keyboard or screen reader user gets the same three steps.
+The link lists (`src/components/desk/desk-scene/drawer-list.tsx`) read "Right bottom drawer, stuck" (`PLACE_NAMES`), announce each pull in the status line, and after the third carry a link to the label. A keyboard or screen reader user gets the same three steps.
 
 The loading stills (`scene-poster.tsx`) show straight drawers. T317 checks whether the crooked one visibly pops in, and re-cuts the stills if so.
 
@@ -148,7 +141,7 @@ The loading stills (`scene-poster.tsx`) show straight drawers. T317 checks wheth
 - `src/components/desk/desk-scene/board-hero.tsx` ("Locked.")
 - `src/app/(marketing)/_components/desk.tsx` ("Some are locked": add "and one is stuck" only while one is)
 
-The solve page's "A locked drawer" (`src/app/(app)/puzzles/[type]/[slug]/page.tsx`) stays: a puzzle inside a shut jam uses it, and "locked" reads well enough there. Change it to "A shut drawer" so it is true of both.
+The solve page (`src/app/(app)/puzzles/[type]/[slug]/page.tsx`) shows "A locked drawer" and "still locked" for a puzzle inside any shut drawer. They become "A shut drawer" and "still shut", which is true of both.
 
 ## Release and holding
 
@@ -156,7 +149,7 @@ The solve page's "A locked drawer" (`src/app/(app)/puzzles/[type]/[slug]/page.ts
 
 **Means: a dated release, read from the puzzles.** A case file is released when its puzzles are published, so it needs no date column of its own (a second date could disagree with the first, and the database keeps no derived values).
 
-- `src/config/second-case.ts`, a new file, holds the opening date, `null` until T318. `SECOND_CASE_DATE` overrides it for tests and reviews, as `TRAIL_AIR_DATE` does for the trail.
+- `src/config/second-case.ts`, a new file, holds the opening date, `null` until T318. `SECOND_CASE_DATE` overrides it when seeding for tests and reviews, as `TRAIL_AIR_DATE` does for the trail.
 - Every file of the case, the label included, takes its `publishedAt` from there. `null` means unpublished, so the work can merge at once and nothing shows.
 
 | Trace | What holds it |
@@ -173,7 +166,8 @@ The repository is public. Puzzle answers in content files are accepted, as for e
 
 | Held back | Lives meanwhile | What the build uses instead |
 |---|---|---|
-| The closing paragraphs | `.private/new-year-case-ending.md` | One closing paragraph: "The rest of this report has not been written up." |
+| The last two opening paragraphs, the four findings and the answers | `.private/new-year-case-ending.md` | T315 publishes them in the content files, as for any puzzle, and points out nothing about them |
+| The closing paragraphs | The same file | One closing paragraph: "The rest of this report has not been written up." |
 | Who did it, why, and where the Moon is | The same file | Nothing. No content note, title, brief, test name, commit or pull request mentions them |
 | The release date in code | This document | `null` in `src/config/second-case.ts` |
 

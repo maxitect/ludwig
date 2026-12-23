@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process";
-import { openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { parseEnv } from "node:util";
+import { parseArgs, parseEnv } from "node:util";
 import { takeE2eLock } from "./e2e-lock";
-import { parseSelection } from "./merge-gate";
+import { type E2eSelection, parseSelection } from "./merge-gate";
 import {
   adminUrl,
   currentBranch,
@@ -26,12 +26,25 @@ const id = idFromBranch(currentBranch()) ?? "local";
 const dir = path.join(root, ".verification", id);
 const devPort = id === "local" ? 3099 : port(id);
 const projects = ["desktop", "mobile", "iphone"];
-/** Half of a ten-core machine: every spec takes about six minutes and already loads all ten (T311). */
-const workers = 5;
+
+const { values, positionals } = parseArgs({ options: { specs: { type: "boolean" } }, allowPositionals: true });
+/** An implementer's run: only the named specs. It leaves `gates.narrow`, which `ticket:merge` never reads. */
+const narrow = values.specs ? positionals.map((name) => `e2e/${path.basename(name, ".spec.ts")}.spec.ts`) : undefined;
+/** Half of a ten-core machine for a full run: every spec takes about six minutes and already loads all ten (T311). */
+const workers = narrow ? 2 : 5;
+if (positionals.length && !narrow) {
+  console.error("GATES FAIL: name the e2e specs after --specs");
+  process.exit(1);
+}
+const unknown = narrow?.filter((spec) => !existsSync(path.join(root, spec)));
+if (unknown?.length) {
+  console.error(`GATES FAIL: no such spec: ${unknown.join(", ")}`);
+  process.exit(1);
+}
 
 openLog(path.join(dir, "gates.log"));
 rmSync(path.join(dir, "e2e-server.log"), { force: true });
-rmSync(path.join(dir, "gates.ok"), { force: true });
+for (const stamp of ["gates.ok", "gates.narrow"]) rmSync(path.join(dir, stamp), { force: true });
 
 let e2eStamp = "e2e: skipped (no app files changed)";
 
@@ -165,7 +178,17 @@ function e2e(): Result {
   }
   const selection = selectionOutput();
   if (!selection.ok) return selection;
-  const { every, specs: selected, visual, trail: trailSpecs } = parseSelection(selection.out);
+  const selected = parseSelection(selection.out);
+  if (!narrow) return runSpecs(selected);
+  return runSpecs({
+    every: undefined,
+    specs: narrow,
+    visual: [],
+    trail: selected.trail.filter((spec) => narrow.includes(spec)),
+  });
+}
+
+function runSpecs({ every, specs: selected, visual, trail: trailSpecs }: E2eSelection): Result {
   const specs = [...new Set([...selected, ...visual])];
   if (!specs.length) {
     e2eStamp = "e2e: skipped (no app files changed)";
@@ -180,7 +203,8 @@ function e2e(): Result {
     : [{ specs, args: "" }];
   if (every) console.log(`e2e: every spec runs here (${every}).`);
   if (visual.length) console.log(`e2e: the change touches what the @visual specs guard, so they run here: ${visual.join(" ")}`);
-  takeE2eLock();
+  // A few named specs on two workers may run beside a full gate; waiting for it would cost more than they do.
+  if (!narrow) takeE2eLock();
   const started = Date.now();
   const main = playwright(runs, "specs", projects);
   if (!main.ok) return main;
@@ -206,7 +230,7 @@ runSteps("GATES", [
   {
     name: "record",
     run: () => {
-      writeFileSync(path.join(dir, "gates.ok"), `${workingTree()}\n${e2eStamp}\n`);
+      writeFileSync(path.join(dir, narrow ? "gates.narrow" : "gates.ok"), `${workingTree()}\n${e2eStamp}\n`);
       return pass;
     },
   },

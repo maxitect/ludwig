@@ -5,7 +5,7 @@ milestone: M13
 epic: E17
 depends_on: []
 migrations: false
-requires_human: true
+requires_human: false
 preview: false
 spec: ["SPEC §6.7"]
 skills: []
@@ -21,7 +21,7 @@ The site has posted to its own Bluesky account since T253, but nothing on the si
 
 **In**
 
-- The account's public profile URL as one constant in `src/config/` (the handle is public; the app password stays in the environment).
+- The account's public profile URL, `https://bsky.app/profile/ludwigpuzzles.com` (handle `@ludwigpuzzles.com`), as one constant in `src/config/`. The app password stays in the environment.
 - A "Bluesky" link in the site footer (`src/components/shell/site-footer.tsx`) and in the mobile nav sheet, beside the other footer items. It opens in a new tab with `rel="me noopener"`.
 - A line on the About page that names the account and says what it posts.
 - `<link rel="me">` for the profile in the root layout's head, and the profile in `sameAs` of the site's structured data if the site has any (add none for this).
@@ -35,7 +35,6 @@ The site has posted to its own Bluesky account since T253, but nothing on the si
 
 ## Notes
 
-- **Human:** the user gives the handle, or confirms that the implementer may read it from the account's public posts. Do not read `BLUESKY_HANDLE` out of Vercel.
 - The footer is hidden on solve pages under `touch`, so the nav sheet is the only place a phone player sees the link while solving. That is enough.
 - The link is plain text like its neighbours. No brand icon or colour (design-system rule).
 

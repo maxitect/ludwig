@@ -40,6 +40,7 @@ import {
   placeOf,
   SHEET,
   sheetJitter,
+  shutBy,
   TRAIL,
   trailLine,
   type Desk,
@@ -48,6 +49,7 @@ import {
 } from "./model";
 import { drawFolder, drawLabel, drawNameplate, drawNote, drawPad, drawPlain, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
+import type { Fastening } from "@/config/desk-fastening";
 
 const HALF = DESK.top.width / 2;
 /** Wall framed above the desk's back edge: the nameplate, and the band the page's heading is set in. */
@@ -193,7 +195,7 @@ type Handlers = {
   onHover: (on: boolean) => void;
   /** Where the piles, the drawers and what is open are on screen (`anchorsOf`), for tests and tooling. */
   onAnchors: (anchors: string) => void;
-  onPress: (place: DeskPlace, locked: boolean) => void;
+  onPress: (place: DeskPlace, shut: Fastening | null) => void;
   onRead: (slug: string) => void;
   onLook: (view: Drawers["view"]) => void;
 };
@@ -696,14 +698,14 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
       const place = placeOf(side, row);
       const drawer = place ? byPlace.get(place) : undefined;
       if (!place) return undefined;
-      const locked = drawer?.locked ?? false;
+      const shut = drawer ? shutBy(drawer) : null;
       return {
-        lock: row === 0 && drawer ? (drawer.locked ? "locked" : drawer.keyed ? "keyed" : undefined) : undefined,
+        lock: row === 0 && drawer ? (drawer.locked ? (drawer.fastening === "lock" ? "locked" : undefined) : drawer.keyed ? "keyed" : undefined) : undefined,
         rattle: drawers.tried === place ? drawers.rattle : 0,
         onHover,
         onPress: (event) => {
           event.stopPropagation();
-          if (event.delta <= 6) onPress(place, locked);
+          if (event.delta <= 6) onPress(place, shut);
         },
         contents:
           drawer && !drawer.locked ? (
@@ -771,7 +773,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
         palette={palette}
         page={textures.get("pad")}
         open={drawers.open === "under-pad"}
-        onPress={() => onPress("under-pad", false)}
+        onPress={() => onPress("under-pad", null)}
         onHover={onHover}
       />
       {underPad && !underPad.locked && underPad.sheets[0] && (
@@ -792,7 +794,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
             event.stopPropagation();
             if (event.delta > 6) return;
             if (drawers.open === "under-pad") handlers.onFollow(findKey(underPad.sheets[0].id));
-            else onPress("under-pad", false);
+            else onPress("under-pad", null);
           }}
         >
           <FoundNote

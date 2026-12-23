@@ -31,6 +31,7 @@ import { getPuzzleLock, hasUnlocked } from "@/lib/data/desk-drawers";
 import Link from "next/link";
 import { getCurrentUser, getUserChessNotation, getUserNotifyDigest } from "@/lib/data/user";
 import { londonDate } from "@/utils/london-time";
+import { FASTENING_WORDS, type Fastening } from "@/config/desk-fastening";
 
 export const generateStaticParams = getPuzzleStaticParams;
 
@@ -46,7 +47,7 @@ export async function generateMetadata({
     getPuzzleLock(type, slug),
   ]);
   if (!summary) return {};
-  if (lock) return { title: "A locked drawer", robots: { index: false } };
+  if (lock) return { title: FASTENING_WORDS[lock.fastening].pageTitle, robots: { index: false } };
   return {
     ...puzzleSnippet(
       summary.title,
@@ -104,7 +105,7 @@ async function Solve({
   if (lock) {
     const reader = await getCurrentUser();
     if (!reader || !(await hasUnlocked(reader.id, lock))) {
-      return <LockedDrawer signedIn={reader !== null} next={`/puzzles/${typeKey}/${slug}`} />;
+      return <ShutDrawer fastening={lock.fastening} signedIn={reader !== null} next={`/puzzles/${typeKey}/${slug}`} />;
     }
   }
   const inTrail = summary.volumeSlug === TRAIL_VOLUME;
@@ -187,14 +188,15 @@ async function Solve({
 const linkClass =
   "font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/** A puzzle kept in a locked drawer: nothing of it is sent until the player has opened the drawer on their desk. */
-function LockedDrawer({ signedIn, next }: { signedIn: boolean; next: string }) {
+/** A puzzle kept in a shut drawer: nothing of it is sent until the player has opened the drawer on their desk. */
+function ShutDrawer({ fastening, signedIn, next }: { fastening: Fastening; signedIn: boolean; next: string }) {
+  const { pageTitle, state } = FASTENING_WORDS[fastening];
   return (
-    <section data-offline-name="A locked drawer" aria-labelledby="locked-drawer" className="paper-sheet flex flex-col gap-3 p-6">
-      <h1 id="locked-drawer" className="font-display text-2xl font-bold tracking-[0.04em] uppercase">
-        A locked drawer
+    <section data-offline-name={pageTitle} aria-labelledby="shut-drawer" className="paper-sheet flex flex-col gap-3 p-6">
+      <h1 id="shut-drawer" className="font-display text-2xl font-bold tracking-[0.04em] uppercase">
+        {pageTitle}
       </h1>
-      <p>This puzzle is kept in a drawer of the Desk that is still locked.</p>
+      <p>This puzzle is kept in a drawer of the Desk that is still {state}.</p>
       <p>
         {signedIn ? (
           <Link href="/" className={linkClass}>

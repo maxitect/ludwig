@@ -336,7 +336,10 @@ function RecommendedShelf({
 function DrawersShelf({ drawers }: { drawers: DeskData["drawers"] }) {
   return (
     <Shelf id="drawers" title="In the drawers" className={pileShelfClass}>
-      <p>Press a drawer to open it. Some are locked, and some hold puzzles that are listed nowhere else.</p>
+      <p>
+        Press a drawer to open it. Some are locked{drawers.some((drawer) => drawer.locked && drawer.fastening === "jam") && " and one is stuck"}, and
+        some hold puzzles that are listed nowhere else.
+      </p>
       <DrawerChest drawers={drawers} />
     </Shelf>
   );

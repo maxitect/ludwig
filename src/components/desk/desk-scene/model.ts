@@ -1,3 +1,4 @@
+import { type Fastening, JAM_PULLS, PULLS_TO_FREE } from "@/config/desk-fastening";
 import { formatDay, stepReleaseDate, TRAIL_STEPS } from "@/config/trail";
 import type { getDesk } from "@/lib/data/desk";
 
@@ -10,11 +11,18 @@ export type DeskInput = Pick<
 /** The Snowed-In Case's file as the Desk draws it: the server's counts, and the day the first clue opens. */
 export type DeskTrail = NonNullable<DeskData["trail"]> & { firstClue: string };
 
-/** One place on the Desk as the server sent it: a locked drawer carries its message and nothing else. */
+/** One place on the Desk as the server sent it: a shut drawer carries its message and, when jammed, the card that frees it. */
 export type Drawer = DeskData["drawers"][number];
 export type DeskPlace = Drawer["place"];
 export type OpenDrawer = Extract<Drawer, { locked: false }>;
 export type CaseFile = OpenDrawer["caseFiles"][number];
+
+/** What holds a drawer shut, or null when it is open. */
+export const shutBy = (drawer: Drawer): Fastening | null => (drawer.locked ? drawer.fastening : null);
+
+/** What a shut drawer says after `pulls` pulls: a jam's words change from the second. */
+export const shutMessage = (drawer: Extract<Drawer, { locked: true }>, pulls = 0) =>
+  drawer.fastening === "jam" && pulls > 1 ? JAM_PULLS[pulls - 1] : drawer.message;
 
 /** The most sheets a pile or the out-tray draws on the desk, however many it holds. */
 export const MAX_SHEETS = 14;
@@ -272,23 +280,26 @@ export const placeOf = (side: 1 | -1, row: number) =>
 
 /**
  * Where the camera looks and what is open: the desk top, or lowered to the drawers; at most one place open (a drawer
- * slid out, or the calendar pad lifted); the locked drawer last tried, rattled once per try; the case file being read.
+ * slid out, or the calendar pad lifted); the shut drawer last tried, rattled once per try; the pulls given to each
+ * jammed drawer, kept in the browser for as long as the Desk is open (`PULLS_TO_FREE` free its scrap); the case file
+ * being read.
  */
 export type Drawers = {
   view: "desk" | "drawers";
   open: DeskPlace | null;
   tried: DeskPlace | null;
   rattle: number;
+  pulls: Partial<Record<DeskPlace, number>>;
   reading: string | null;
 };
 
 export type DrawersAction =
   | { type: "look"; view: Drawers["view"] }
-  | { type: "press"; place: DeskPlace; locked: boolean }
+  | { type: "press"; place: DeskPlace; shut: Fastening | null }
   | { type: "read"; slug: string }
   | { type: "back" };
 
-export const initialDrawers: Drawers = { view: "desk", open: null, tried: null, rattle: 0, reading: null };
+export const initialDrawers: Drawers = { view: "desk", open: null, tried: null, rattle: 0, pulls: {}, reading: null };
 
 export function drawersReducer(state: Drawers, action: DrawersAction): Drawers {
   switch (action.type) {
@@ -300,8 +311,12 @@ export function drawersReducer(state: Drawers, action: DrawersAction): Drawers {
       if (action.place === "under-pad") {
         return { ...state, view: "desk", open: state.open === "under-pad" ? null : "under-pad", tried: null };
       }
-      if (action.locked) {
-        return { ...state, view: "drawers", open: null, tried: action.place, rattle: state.rattle + 1 };
+      if (action.shut) {
+        const pulls =
+          action.shut === "jam"
+            ? { ...state.pulls, [action.place]: Math.min((state.pulls[action.place] ?? 0) + 1, PULLS_TO_FREE) }
+            : state.pulls;
+        return { ...state, view: "drawers", open: null, tried: action.place, rattle: state.rattle + 1, pulls };
       }
       return { ...state, view: "drawers", open: state.open === action.place ? null : action.place, tried: null };
     }

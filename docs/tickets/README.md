@@ -379,7 +379,7 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T314](./done/T314-jammed-drawer-mechanism.md) | A jammed drawer: the fastening column, the jam and release rules, and the words for it (**stacked behind T309 and T306**) | T301 | ✔ |  | done |
 | [T315](./done/T315-the-missing-moon-content.md) | The Missing Moon: five puzzles and the case file, held until a date is set | T314 |  |  | done |
 | [T316](./done/T316-jammed-drawer-plain-view.md) | The jammed drawer in the plain view and the link lists (art review) | T315 |  |  | done |
-| [T317](./T317-jammed-drawer-in-3d.md) | The jammed drawer in 3D, on the desk and the plan chest (three.js, Opus implementer, art review) | T315 |  |  | review |
+| [T317](./done/T317-jammed-drawer-in-3d.md) | The jammed drawer in 3D, on the desk and the plan chest (three.js, Opus implementer, art review) | T315 |  |  | done |
 | [T318](./T318-the-missing-moon-ending-and-date.md) | The Missing Moon: the closing paragraphs and the date (**the user runs this, the evening before release**) | T316, T317 |  | ✔ | todo |
 | [T302](./done/T302-board-count-off-the-easel.md) | The "Board 1 of 2" label never covers the easel: try the positions on real phone sizes and keep the one that fits | — |  |  | done |
 

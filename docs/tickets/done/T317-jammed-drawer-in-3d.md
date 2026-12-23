@@ -15,7 +15,7 @@ skills: []
 
 ## Context
 
-The design is [new-year-case.md](../research/new-year-case.md). See "The three views".
+The design is [new-year-case.md](../../research/new-year-case.md). See "The three views".
 
 ## Scope
 

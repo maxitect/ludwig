@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import {
   currentBranch,
+  handoverProblem,
   idFromBranch,
   readIfExists,
   reportPath,
   sh,
-  stampProblem,
   text,
   topLevel,
 } from "./lib";
@@ -37,7 +37,7 @@ if (untrackedReport || text("git status --porcelain --untracked-files=no", cwd))
   block("commit your changes, including the report.");
 }
 
-const problem = stampProblem(id, root);
+const problem = handoverProblem(id, root);
 if (problem) block(problem);
 
 const prs = sh(`gh pr list --head "${branch}" --state open --json number`, cwd);

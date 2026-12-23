@@ -126,9 +126,9 @@ export function ticketFile(id: string, root = mainCheckout()): string {
 
 export type GatesStamp = { tree: string; e2e: string | undefined };
 
-/** The `gates.ok` stamp: the tree the gates passed on, then the e2e step's outcome. */
-export function readStamp(id: string, root: string): GatesStamp | undefined {
-  const raw = readIfExists(path.join(root, ".verification", id, "gates.ok"));
+/** A gates stamp: the tree the gates passed on, then the e2e step's outcome. `gates.narrow` is an implementer's run of named specs. */
+export function readStamp(id: string, root: string, name: "gates.ok" | "gates.narrow" = "gates.ok"): GatesStamp | undefined {
+  const raw = readIfExists(path.join(root, ".verification", id, name));
   if (raw === undefined) return undefined;
   const [tree = "", ...rest] = raw.trim().split("\n");
   return { tree: tree.trim(), e2e: rest.find((l) => l.startsWith("e2e:")) };
@@ -147,6 +147,14 @@ export function stampProblem(id: string, root: string): string | undefined {
   const selection = selectionOutput(root);
   if (!selection.ok) return `could not read the e2e selection in ${root}: ${selection.out.trim()}`;
   return e2eStampProblem(stamp.e2e, parseSelection(selection.out));
+}
+
+/** Why an implementer cannot hand over yet: neither a full nor a narrow run passed on the checkout's committed code. */
+export function handoverProblem(id: string, root: string): string | undefined {
+  const narrow = readStamp(id, root, "gates.narrow");
+  if (narrow && codeUnchangedSince(narrow.tree, root)) return undefined;
+  const problem = stampProblem(id, root);
+  return problem && `run pnpm ticket:gates --specs <the specs for what you touched> on your final code (${problem})`;
 }
 
 export function ticketBranch(id: string, root = mainCheckout()): string {

@@ -30,16 +30,16 @@ async function cachedUrls(page: Page) {
   });
 }
 
-async function cachedPages(page: Page) {
-  return page.evaluate(async () => {
-    const cache = await caches.open("pages");
+async function cachedPages(page: Page, name = "pages") {
+  return page.evaluate(async (cacheName) => {
+    const cache = await caches.open(cacheName);
     const entries: { url: string; body: string }[] = [];
     for (const request of await cache.keys()) {
       const response = await cache.match(request);
       entries.push({ url: request.url, body: (await response?.text()) ?? "" });
     }
     return entries;
-  });
+  }, name);
 }
 
 test("the service worker controls the page after one reload", async ({
@@ -98,13 +98,14 @@ test("no session-dependent response is cached and sign-out leaves nothing readab
     await visit(page, path);
   }
 
+  await expect.poll(async () => (await cachedPages(page, "puzzles")).length).toBe(1);
   const urls = await cachedUrls(page);
   for (const url of urls) {
     const { pathname } = new URL(url);
     expect(pathname).not.toMatch(/\/casebook|\/settings|\/api\//);
-    expect(pathname).not.toMatch(/^\/puzzles\/[^/]+\/[^/]+/);
   }
-  for (const { body } of await cachedPages(page)) {
+  // A solve page is cached only as a guest copy, so it is held to the same test as the public pages.
+  for (const { body } of [...(await cachedPages(page)), ...(await cachedPages(page, "puzzles"))]) {
     expect(body).toContain("data-guest-menu");
     expect(body).not.toMatch(/E2E Tester|>E2E<|"E2E"/);
   }

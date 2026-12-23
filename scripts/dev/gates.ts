@@ -113,13 +113,13 @@ function playwright(runs: Playwright[], suite: string, onProjects: string[]): Re
 }
 
 /**
- * The trail's specs skip until it is released, so they get a build with a past air date, as CI's `trail` target
+ * The trail's and the second case's specs skip until released, so they get a build with past dates, as CI's `trail` target
  * does. The database is its own, so released dates never reach the worktree's, which the next gate builds from.
  */
 function trail(specs: string[]): Result {
-  console.log(`e2e: the change touches the trail, so its specs also run against a build with it released: ${specs.join(" ")}`);
+  console.log(`e2e: the change touches the trail or the second case, so their specs also run against a build with it released: ${specs.join(" ")}`);
   const local = localEnv();
-  const released: Record<string, string> = { TRAIL_AIR_DATE: "2020-01-07", VERCEL_ENV: "preview" };
+  const released: Record<string, string> = { TRAIL_AIR_DATE: "2020-01-07", SECOND_CASE_DATE: "2020-01-07", VERCEL_ENV: "preview" };
   for (const key of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
     const url = new URL(local[key] ?? "");
     if (url.hostname !== "localhost") return fail(`.env.local: ${key} must point at the local Postgres`);

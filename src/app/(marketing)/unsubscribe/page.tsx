@@ -14,6 +14,7 @@ const kindLabels = {
   digest: "the daily digest of puzzles",
   streak: "reminders before your streak breaks",
   trail: "the reminder for The Snowed-In Case, and delete your address",
+  daily: "the morning email of the day's puzzles, and delete your address",
 } as const;
 
 /** Opening the link only asks: mail scanners prefetch links, so the setting changes on the button's POST. */

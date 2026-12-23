@@ -22,7 +22,7 @@ export async function buildAccountExport(
   { id, email }: { id: string; email: string },
   deskUnlocked: string[] | null = null,
 ) {
-  const [profile, settings, favourites, visits, rows, streaks, reminder, sent, ratings] =
+  const [profile, settings, favourites, visits, rows, streaks, reminder, morning, sent, ratings] =
     await Promise.all([
       db.query.user.findFirst({
         where: { id },
@@ -69,6 +69,10 @@ export async function buildAccountExport(
       db.query.trailReminders.findFirst({
         where: { email: email.toLowerCase() },
         columns: { createdAt: true, confirmedAt: true, remindedAt: true },
+      }),
+      db.query.dailySubscribers.findFirst({
+        where: { email: email.toLowerCase() },
+        columns: { createdAt: true, confirmedAt: true, sentAt: true },
       }),
       db.query.feedback.findMany({
         where: { userId: id },
@@ -144,6 +148,9 @@ export async function buildAccountExport(
     emailPreferences: {
       dailyDigest: settings?.notifyDigest ?? false,
       streakNudge: settings?.notifyStreak ?? false,
+      morningEmailWithoutAccount: morning
+        ? { askedAt: morning.createdAt, confirmedAt: morning.confirmedAt, lastSentAt: morning.sentAt }
+        : null,
       trailReminder: reminder
         ? {
             askedAt: reminder.createdAt,

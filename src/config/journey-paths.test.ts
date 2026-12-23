@@ -27,6 +27,7 @@ const NEVER = [
   /^\/(sign-in|sign-up|forgot-password|reset-password|verified)$/,
   /^\/(settings|account-deleted|unsubscribe|unsubscribed)$/,
   /^\/snowed-in\/confirm$/,
+  /^\/daily-email\/confirm$/,
 ];
 
 const sample = (route: string) => route.replace(/\[\.\.\.\w+\]/g, "x").replace(/\[\w+\]/g, "x");
@@ -53,7 +54,7 @@ describe("the journey allow-list", () => {
   });
 
   it("records no admin, api, go, dev, auth, account, unsubscribe or confirm path", () => {
-    for (const p of ["/admin/accounts/1", "/api/consent", "/go/print", "/dev/x", "/sign-in", "/settings", "/unsubscribe", "/snowed-in/confirm"]) {
+    for (const p of ["/admin/accounts/1", "/api/consent", "/go/print", "/dev/x", "/sign-in", "/settings", "/unsubscribe", "/snowed-in/confirm", "/daily-email/confirm"]) {
       expect(isRecordablePath(p), p).toBe(false);
     }
   });

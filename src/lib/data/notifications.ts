@@ -127,7 +127,7 @@ const notificationColumns = {
 
 export async function clearNotification(
   userId: string,
-  kind: Exclude<UnsubscribeKind, "trail">,
+  kind: Exclude<UnsubscribeKind, "trail" | "daily">,
 ) {
   await db
     .update(userSettings)

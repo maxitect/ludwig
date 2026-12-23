@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
         "/unsubscribe",
         "/unsubscribed",
         "/snowed-in/confirm",
+        "/daily-email/confirm",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

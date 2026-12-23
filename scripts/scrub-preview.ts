@@ -36,8 +36,8 @@ export function scrubGuard({
 
 /**
  * Removes every account except the owner's (a row in `admins`) and the `@e2e.test` test accounts, which takes their
- * sessions, history and settings with it, then the rows no account owns that hold personal data: reminder addresses,
- * visitor ids and consent records, tokens and limiter counters (IP addresses), and feedback from signed-out senders.
+ * sessions, history and settings with it, then the rows no account owns that hold personal data: reminder and morning-email
+ * addresses, visitor ids and consent records, tokens and limiter counters (IP addresses), and feedback from signed-out senders.
  * Events stay; they hold no personal data
  * once their visitor ids go.
  */
@@ -46,6 +46,7 @@ export async function scrubAccounts(client: { execute(query: SQL): Promise<unkno
     sql`delete from feedback where user_id is null`,
     sql`delete from "user" where id not in (select user_id from admins) and email not like ${`%@${E2E_EMAIL_DOMAIN}`}`,
     sql`delete from trail_reminders`,
+    sql`delete from daily_subscribers`,
     sql`delete from visitors`,
     sql`delete from consent_records`,
     sql`delete from verification`,

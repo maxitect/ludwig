@@ -3,7 +3,7 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import type { CanvasTexture, Group } from "three";
-import { type Jam, JamLabel, useJam } from "./desk-jam";
+import { CrookedCast, type Jam, JamLabel, useJam } from "./desk-jam";
 import { Merged } from "./merged";
 import { roundedBox } from "./shapes";
 import { Board, escutcheonGeometry, Key, KEYHOLE_ROUND, keyholeGeometry, LIVE, MAX_STEP, PLATE_FACE, RATTLE } from "./desk-model";
@@ -72,8 +72,8 @@ export function ChestCarcass({ palette }: { palette: Palette }) {
   );
 }
 
-/** The label holder every plan chest drawer carries: a nickel frame with a card in it, and a lip below it to pull by. */
-function LabelHolder({ palette, label }: { palette: Palette; label?: CanvasTexture }) {
+/** The label holder every plan chest drawer carries: a nickel frame with a card in it, and a lip below it to pull by. On a `crooked` front the lip's shadow is drawn. */
+function LabelHolder({ palette, label, crooked = false }: { palette: Palette; label?: CanvasTexture; crooked?: boolean }) {
   const parts = useMemo(
     () => ({
       frame: roundedBox(0.074, 0.032, 0.0016, 1, 0.0006),
@@ -91,7 +91,12 @@ function LabelHolder({ palette, label }: { palette: Palette; label?: CanvasTextu
           <meshToonMaterial map={label} gradientMap={paperRamp()} />
         </mesh>
       )}
-      <Inked geometry={parts.lip} colour={palette.sheetShade} line={palette.line} receive={false} position={[0, -0.0195, 0.006]} />
+      <Inked geometry={parts.lip} colour={palette.sheetShade} line={palette.line} receive={false} cast={!crooked} position={[0, -0.0195, 0.006]} />
+      {crooked && (
+        <group position={[0, 0, -0.0008]}>
+          <CrookedCast palette={palette} width={0.074} top={-0.016} bottom={-0.023} out={0.0138} />
+        </group>
+      )}
     </group>
   );
 }
@@ -192,7 +197,7 @@ export function ChestDrawer({
     <group ref={group} position={[at[0], at[1], at[2]]} userData={LIVE}>
       <group onClick={onPress}>
         <Board size={[FRONT_W, FRONT_H, CHEST.face]} at={[0, 0, -CHEST.face / 2]} grain="x" shift={[index * 0.17, index * 0.11]} r={0.002} />
-        <LabelHolder palette={palette} label={label} />
+        <LabelHolder palette={palette} label={label} crooked={Boolean(jam)} />
         {lock && <Lock palette={palette} keyed={lock === "keyed"} x={Math.sign(at[0]) * 0.098} />}
         {jam && <JamLabel jam={jam} pull={pull} palette={palette} at={[TORN.x, FRONT_H / 2, 0]} face={FRONT_H} scale={TORN.scale} />}
       </group>

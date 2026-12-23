@@ -8,7 +8,7 @@ function play(pull: number) {
   const frames: JamPose[] = [];
   for (let t = 0; t < PULL_SECONDS; t += 0.01) {
     const pose = jamRest(0);
-    expect(jamAt(pull, t, from.slide, from.label, pose)).toBe(true);
+    expect(jamAt(pull, t, from, pose)).toBe(true);
     frames.push(pose);
   }
   return { from, frames, furthest: Math.max(...frames.map(({ slide }) => slide)) };
@@ -45,21 +45,29 @@ describe("a pull on a jammed drawer", () => {
     }
   });
 
+  it.each([0.1, 0.3, 0.6])("picks the next pull up from where the drawer is, %s s into the last", (at) => {
+    const midway = jamRest(0);
+    jamAt(2, at, jamRest(1), midway);
+    const pose = jamRest(0);
+    jamAt(3, 0, midway, pose);
+    expect(pose).toEqual(midway);
+  });
+
   it("frees the label on the last pull, and pulling again leaves it hanging", () => {
     expect(jamRest(PULLS_TO_FREE).label).toBe(LABEL_OUT[PULLS_TO_FREE]);
     const from = jamRest(PULLS_TO_FREE);
     const pose = jamRest(0);
     for (let t = 0; t < PULL_SECONDS; t += 0.01) {
-      jamAt(PULLS_TO_FREE, t, from.slide, from.label, pose);
+      jamAt(PULLS_TO_FREE, t, from, pose);
       expect(pose.label).toBeCloseTo(from.label);
     }
   });
 
   it("is at rest before any pull and once a pull is over", () => {
     const pose = jamRest(2);
-    expect(jamAt(0, 0.1, 0, 0, pose)).toBe(false);
+    expect(jamAt(0, 0.1, jamRest(0), pose)).toBe(false);
     expect(pose).toEqual(jamRest(0));
-    expect(jamAt(1, PULL_SECONDS, 0, 0, pose)).toBe(false);
+    expect(jamAt(1, PULL_SECONDS, jamRest(0), pose)).toBe(false);
     expect(pose).toEqual(jamRest(1));
   });
 });

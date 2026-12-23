@@ -399,11 +399,11 @@ export async function drawTornLabel(sheet: Sheet, palette: Palette, faces: Faces
   c.textBaseline = "alphabetic";
   c.letterSpacing = `${mm(0.4)}px`;
   c.font = `500 ${mm(4.4)}px ${faces.sans}`;
-  c.fillText("CAMBRIDGE CITY POLICE", width / 2, mm(11));
+  c.fillText("CAMBRIDGE CITY POLICE", width / 2, mm(10));
   c.letterSpacing = "0px";
   const title = fit(c, sheet.title.toUpperCase(), (size) => `700 ${size}px ${faces.display}`, mm(16), width - mm(14));
-  c.fillText(title, width / 2, mm(26.5));
-  c.fillRect(mm(7), mm(30), width - mm(14), mm(0.9));
+  c.fillText(title, width / 2, mm(24));
+  c.fillRect(mm(7), mm(26.6), width - mm(14), mm(0.9));
   const preview = await previewOf(sheet.id);
   const tiles = Array.from(preview?.querySelectorAll("text") ?? [], (text) => (text.textContent ?? "").trim().toUpperCase());
   const perRow = tiles.length > 8 ? Math.ceil(tiles.length / 2) : tiles.length;
@@ -414,7 +414,7 @@ export async function drawTornLabel(sheet: Sheet, palette: Palette, faces: Faces
   c.lineWidth = mm(0.5);
   c.font = `700 ${size * 0.78}px ${faces.display}`;
   tiles.forEach((letter, i) => {
-    const [x, y] = [from + (i % perRow) * (size + gap), mm(34.5) + Math.floor(i / perRow) * (size + gap)];
+    const [x, y] = [from + (i % perRow) * (size + gap), mm(29.8) + Math.floor(i / perRow) * (size + gap)];
     c.fillStyle = palette.sheet.getStyle();
     c.fillRect(x, y, size, size);
     c.strokeRect(x, y, size, size);

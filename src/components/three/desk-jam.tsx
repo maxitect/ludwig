@@ -23,7 +23,7 @@ export type Jam = {
   onTake?: () => void;
 };
 
-type Pull = { at: number; slide: number; label: number };
+type Pull = { at: number; from: JamPose };
 
 /**
  * Sits a drawer crooked and hauls it on each pull. Returns `sit`, to run in the drawer's own frame callback: it moves
@@ -32,7 +32,7 @@ type Pull = { at: number; slide: number; label: number };
  */
 export function useJam(jam: Jam | undefined, at: readonly [number, number, number], width: number) {
   const invalidate = useThree((state) => state.invalidate);
-  const pull = useRef<Pull>({ at: -Infinity, slide: 0, label: 0 });
+  const pull = useRef<Pull>({ at: -Infinity, from: jamRest(0) });
   const pose = useRef<JamPose>(jamRest(jam?.pulls ?? 0));
   const seen = useRef(jam?.presses ?? 0);
   const [pulls, presses] = [jam?.pulls ?? 0, jam?.presses ?? 0];
@@ -40,12 +40,12 @@ export function useJam(jam: Jam | undefined, at: readonly [number, number, numbe
     if (presses === seen.current) return;
     seen.current = presses;
     if (presses === 0) return;
-    pull.current = { at: performance.now(), slide: pose.current.slide, label: pose.current.label };
+    pull.current = { at: performance.now(), from: { ...pose.current } };
     invalidate();
   }, [presses, invalidate]);
   const sit = (node: Group) => {
     const now = pose.current;
-    const moving = seen.current === presses && jamAt(pulls, (performance.now() - pull.current.at) / 1000, pull.current.slide, pull.current.label, now);
+    const moving = seen.current === presses && jamAt(pulls, (performance.now() - pull.current.at) / 1000, pull.current.from, now);
     const turn = JAM_SIT.yaw + now.rack;
     node.position.set(at[0], at[1] - (width / 2) * Math.sin(JAM_SIT.roll) + JAM_SIT.clear, at[2] + JAM_SIT.out + now.slide + (width / 2) * (Math.sin(turn) - Math.sin(JAM_SIT.yaw)));
     node.rotation.set(0, turn, JAM_SIT.roll - now.knock);
@@ -197,6 +197,17 @@ const CAST = 0.42;
 const SLOPE = KEY_LIGHT[1] / KEY_LIGHT[2];
 const noHit = () => null;
 
+/** The hard shadow on a crooked front of something `width` wide standing `out` from it between `top` and `bottom`, drawn as a shape: askew, the shadow map's rows break its edge into steps. */
+export function CrookedCast({ palette, width, top, bottom, out }: { palette: Palette; width: number; top: number; bottom: number; out: number }) {
+  const foot = bottom - out * SLOPE;
+  return (
+    <mesh position={[0, (top + foot) / 2, 0.0002]} renderOrder={1} raycast={noHit}>
+      <planeGeometry args={[width, top - foot]} />
+      <meshBasicMaterial color={palette.line} transparent opacity={CAST} depthFunc={LessDepth} />
+    </mesh>
+  );
+}
+
 /** The printed side's triangles again, for the shadow they throw. */
 function castParts(parts: SheetParts) {
   const geometry = new BufferGeometry();
@@ -257,8 +268,8 @@ export function JamLabel({ jam, pull, palette, at, face, scale = 1 }: { jam: Jam
   const free = jam.pulls >= PULLS_TO_FREE;
   const { pulls, onTake } = jam;
   useFrame(() => {
-    const { at: began, slide, label } = pull.current;
-    const moving = jamAt(pulls, (performance.now() - began) / 1000, slide, label, pose);
+    const { at: began, from } = pull.current;
+    const moving = jamAt(pulls, (performance.now() - began) / 1000, from, pose);
     if (!moving && shown.current === pose.label) return;
     hang(parts, pose.label, pose.swing);
     shade(parts, cast, face / scale);

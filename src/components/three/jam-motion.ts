@@ -3,16 +3,21 @@ const degrees = (value: number) => (value * Math.PI) / 180;
 /**
  * How a jammed drawer sits, from square and shut: rolled so its inner end hangs low, turned so that end stands
  * proudest (its middle `out` from the case), and dropped until its high corner is `clear` of where it would sit shut. The
- * low end is proud by more than the front's thickness, so it overhangs the rail below it rather than passing through it.
+ * low end is proud by more than the front's thickness, so it overhangs the rail below it rather than passing through it,
+ * and the high end by enough that the front's shadow covers that rail whole: a shadow edge running so nearly along the
+ * shadow map's rows breaks into steps.
  */
-export const JAM_SIT = { roll: degrees(1.8), yaw: degrees(2.1), out: 0.013, clear: 0.0024 } as const;
+export const JAM_SIT = { roll: degrees(1.8), yaw: degrees(2.1), out: 0.019, clear: 0.0024 } as const;
 
 /** By pull: how far the drawer comes before it catches, and how far out each one leaves it, in metres. */
 const CATCH = [0.03, 0.05, 0.074] as const;
 const LEFT = [0, 0.007, 0.016, 0.027] as const;
 
-/** How much of the label shows, along the paper from the gap, before any pull and after each: the last frees it. */
-export const LABEL_OUT = [0.026, 0.034, 0.043, 0.063] as const;
+/**
+ * How much of the label shows, along the paper from the gap, before any pull and after each: its blank torn foot, a row of
+ * its letters, both, and the last frees it whole.
+ */
+export const LABEL_OUT = [0.022, 0.032, 0.043, 0.063] as const;
 
 /** Seconds: the haul until it catches, and the spring back and swing after it. */
 const HAUL = 0.24;
@@ -37,11 +42,11 @@ export const jamRest = (pulls: number, into: JamPose = { slide: 0, rack: 0, knoc
 };
 
 /**
- * The drawer `t` seconds into pull number `pull` (1 the first), begun with it `slide` out and `label` of the paper
- * showing, written into `into`. It breaks loose slowly, runs, stops dead where it catches with a knock, and springs part
+ * The drawer `t` seconds into pull number `pull` (1 the first), begun with it standing at `from`, at rest or still
+ * moving from the pull before, written into `into`. It breaks loose slowly, runs, stops dead where it catches with a knock, and springs part
  * of the way back; the paper comes with it, and on the last pull slips free and drops. False once at rest.
  */
-export function jamAt(pull: number, t: number, slide: number, label: number, into: JamPose) {
+export function jamAt(pull: number, t: number, from: JamPose, into: JamPose) {
   if (pull < 1 || t >= PULL_SECONDS) {
     jamRest(pull, into);
     return false;
@@ -49,15 +54,16 @@ export function jamAt(pull: number, t: number, slide: number, label: number, int
   const reach = CATCH[pull - 1];
   const rest = LEFT[pull];
   const showing = LABEL_OUT[pull];
+  const { slide, label } = from;
   const freed = pull === CATCH.length && label < showing;
   if (t < HAUL) {
     const u = Math.max(0, t / HAUL);
     const run = u ** 2.4;
     into.slide = slide + (reach - slide) * run;
-    into.rack = RACK * run;
-    into.knock = LIFT * run;
+    into.rack = from.rack + (RACK - from.rack) * run;
+    into.knock = from.knock + (LIFT - from.knock) * run;
     into.label = label + (showing - label) * (freed ? 0.3 : 1) * run;
-    into.swing = 0;
+    into.swing = from.swing * (1 - run);
     return true;
   }
   const since = t - HAUL;

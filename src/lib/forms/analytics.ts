@@ -6,6 +6,7 @@ import {
   JOURNEY_HOST_MAX_LENGTH,
   JOURNEY_MAX_STEPS,
   JOURNEY_PATH_MAX_LENGTH,
+  NOTICE_VERSION,
   UTM_MAX_LENGTH,
 } from "@/config/analytics";
 import { events } from "@/db/schema";
@@ -70,7 +71,7 @@ export type EventBody = z.infer<typeof eventSchema>;
 export const consentSchema = z.object({
   action: z.enum(["grant", "withdraw", "forget"]),
   visitorId: z.uuid(),
-  noticeVersion: z.number().int().positive(),
+  noticeVersion: z.number().int().positive().max(NOTICE_VERSION),
 });
 
 export type ConsentBody = z.infer<typeof consentSchema>;

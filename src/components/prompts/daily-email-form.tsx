@@ -24,6 +24,10 @@ export function DailyEmailForm({ onSent, onClose }: { onSent: () => void; onClos
   const [state, formAction, pending] = useActionState(send, initialState);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => field.current?.focus({ preventScroll: true }), []);
+  // On a small phone the footer scrolls inside itself, with the field or its error under the fold.
+  useEffect(() => {
+    field.current?.form?.scrollIntoView({ block: "nearest" });
+  }, [state]);
   useEffect(() => {
     if (state.status === "sent") onSent();
   }, [state.status, onSent]);

@@ -25,6 +25,9 @@ export const deskPlaceEnum = pgEnum("desk_place", [
   "under-pad",
 ]);
 
+/** What holds a drawer shut: a lock, or a jam that its own drawer's puzzle frees. */
+export const deskFasteningEnum = pgEnum("desk_fastening", ["lock", "jam"]);
+
 /** A short original case kept in a drawer: a police report, and the hidden puzzles that cracked it. */
 export const caseFiles = pgTable("case_files", {
   slug: text("slug").primaryKey(),
@@ -90,18 +93,19 @@ export const caseFileParagraphs = pgTable(
   ],
 );
 
-/** A locked drawer: only the top drawer of a pedestal has a keyhole. With no hint, the Desk says what opens it. */
+/** A shut drawer. Only a pedestal's top drawer has a keyhole, so only it locks; any drawer jams. With no hint, the Desk says what opens it. */
 export const deskLocks = pgTable(
   "desk_locks",
   {
     place: deskPlaceEnum("place").primaryKey(),
     hint: text("hint"),
     solveThreshold: smallint("solve_threshold"),
+    fastening: deskFasteningEnum("fastening").notNull().default("lock"),
   },
   (table) => [
     check(
       "desk_locks_place_check",
-      sql`${table.place} in ('left-top', 'right-top')`,
+      sql`${table.place} <> 'under-pad' and (${table.fastening} = 'jam' or ${table.place} in ('left-top', 'right-top'))`,
     ),
     check("desk_locks_solve_threshold_check", sql`${table.solveThreshold} > 0`),
   ],

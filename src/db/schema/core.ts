@@ -78,6 +78,8 @@ export const userSettings = pgTable("user_settings", {
   notifyStreak: boolean("notify_streak").notNull().default(false),
   favouritesDigestAt: timestamp("favourites_digest_at", { withTimezone: true }),
   digestSentAt: timestamp("digest_sent_at", { withTimezone: true }),
+  // The `daily_subscribers` row the digest was taken over from, now gone: the stop link in its emails still works.
+  dailySubscriberId: uuid("daily_subscriber_id").unique(),
   nudgeSentAt: timestamp("nudge_sent_at", { withTimezone: true }),
 });
 

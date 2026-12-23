@@ -23,6 +23,8 @@ type AuthFormProps = {
   hidden?: Record<string, string>;
   sentKind: "verify" | "reset";
   links: { href: string; label: string }[];
+  /** Fields after the inputs, given the values a failed submit echoes back. */
+  extras?: (values: AuthFormState["values"]) => React.ReactNode;
 };
 
 const initialState: AuthFormState = { fieldErrors: {}, values: {} };
@@ -35,6 +37,7 @@ export function AuthForm({
   hidden,
   sentKind,
   links,
+  extras,
 }: AuthFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
 
@@ -85,6 +88,7 @@ export function AuthForm({
           </div>
         );
       })}
+      {extras?.(state.values)}
       <Button type="submit" disabled={pending}>
         {submitLabel}
       </Button>

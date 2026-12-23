@@ -9,6 +9,7 @@ import { runCronJob } from "@/lib/data/cron-runs";
 import { importSearchConsole } from "@/lib/data/search-console";
 import { importWebAnalytics } from "@/lib/data/web-analytics";
 import { runTrailPosts } from "@/lib/bluesky/trail-posts";
+import { runDailySubscribers } from "@/lib/email/daily-subscribers";
 import { runDailyDigest } from "@/lib/email/dispatch";
 import { runTrailReminders } from "@/lib/email/trail-reminder";
 import { flushErrors, reportJobError } from "@/lib/sentry/report";
@@ -21,7 +22,7 @@ const SEARCH_CUTOFF_MS = 240_000;
 
 const sitemapPaths = async () => (await sitemap()).map(({ url }) => url.slice(SITE_URL.length));
 
-/** Runs the daily digest, then the trail reminder, then the trail's morning posts, then the analytics rollup and retention, then expired sessions and stale counters, then the Web Analytics import, then the Search Console import. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
+/** Runs the daily digest, then the morning email to addresses without an account, then the trail reminder, then the trail's morning posts, then the analytics rollup and retention, then expired sessions and stale counters, then the Web Analytics import, then the Search Console import. Each is isolated from the others: a failure in one is logged and never stops or fails another. */
 export async function GET(request: Request) {
   if (!isCronAuthorised(request)) {
     return new Response("Unauthorized", { status: 401 });
@@ -37,6 +38,13 @@ export async function GET(request: Request) {
   ]);
   if (digest.status === "rejected") {
     reportJobError("daily-digest", digest.reason);
+  }
+  const [dailyEmail] = await Promise.allSettled([
+    runCronJob("daily-email", () => runDailySubscribers(baseUrl)),
+  ]);
+  if (dailyEmail.status === "rejected") {
+    console.error("[email] morning puzzles run failed", dailyEmail.reason);
+    reportJobError("daily-email", dailyEmail.reason);
   }
   const [trailReminder] = await Promise.allSettled([
     runCronJob("trail-reminder", () => runTrailReminders(baseUrl)),
@@ -84,6 +92,8 @@ export async function GET(request: Request) {
   if (digest.status === "rejected") throw digest.reason;
   return Response.json({
     ...digest.value,
+    dailyEmail:
+      dailyEmail.status === "fulfilled" ? dailyEmail.value : { error: "failed" },
     trailReminder:
       trailReminder.status === "fulfilled"
         ? trailReminder.value

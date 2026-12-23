@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/auth-form";
+import { StandingLine } from "@/components/prompts/standing-line";
 import { Wordmark } from "@/components/brand";
 import { Card, CardContent } from "@/components/ui/card";
 import { resendVerification, signIn } from "@/lib/actions/auth";
@@ -62,7 +63,14 @@ async function SignInForm({ searchParams }: Pick<PageProps<"/sign-in">, "searchP
       </div>
     );
   }
-  return <SignInFields next={safeNext} reset={Boolean(reset)} />;
+  // Signed out, the Casebook and the Desk send here: the one place to say what an account is for.
+  const casebook = safeNext === "/casebook" || safeNext === "/desk";
+  return (
+    <>
+      <SignInFields next={safeNext} reset={Boolean(reset)} />
+      {casebook && <StandingLine id="casebook" next={safeNext} />}
+    </>
+  );
 }
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {

@@ -29,7 +29,7 @@ import { getPuzzleRating } from "@/lib/data/feedback";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
 import { getPuzzleLock, hasUnlocked } from "@/lib/data/desk-drawers";
 import Link from "next/link";
-import { getCurrentUser, getUserChessNotation } from "@/lib/data/user";
+import { getCurrentUser, getUserChessNotation, getUserNotifyDigest } from "@/lib/data/user";
 import { londonDate } from "@/utils/london-time";
 
 export const generateStaticParams = getPuzzleStaticParams;
@@ -117,15 +117,16 @@ async function Solve({
   if (!play) notFound();
   // Read before the state: a save landing between the two then makes offline work step aside, never overwrite it.
   const savedAt = user ? await getLastSavedAt(user.id, play.puzzle.id) : null;
-  const [initialState, chessNotation, completion, epilogue, rating] = user
+  const [initialState, chessNotation, completion, epilogue, rating, notifyDigest] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
         getUserChessNotation(user.id),
         getCompletion(user.id, play.puzzle.id),
         getSolvedEpilogue(user.id, play.puzzle.id),
         getPuzzleRating(user.id, play.puzzle.id),
+        getUserNotifyDigest(user.id),
       ])
-    : [null, undefined, null, null, null];
+    : [null, undefined, null, null, null, false];
   // `summary` comes with the prerendered shell, so its missing next step may have opened at midnight since.
   const next =
     summary.next ??
@@ -162,6 +163,7 @@ async function Solve({
         completion={completion}
         epilogue={epilogue}
         signedIn={user !== null}
+        wantsEmail={user !== null && !notifyDigest}
         rating={rating}
         chessNotation={chessNotation}
         trail={isTrailStep(slug)}

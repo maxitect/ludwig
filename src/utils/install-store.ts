@@ -82,6 +82,15 @@ export function installStepsOpened() {
   trackEvent({ kind: "install_prompted" });
 }
 
+/** The London date the line was shown, `undefined` while it never has been, `null` where storage cannot say. */
+export function installLineDate() {
+  try {
+    return localStorage.getItem(LINE_KEY) ?? undefined;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Whether to show the solved footer's install line after this solve. It is shown once on a device, on the first
  * solve where there is something to offer; the stored date is when.

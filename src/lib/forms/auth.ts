@@ -14,6 +14,14 @@ export const signUpSchema = createInsertSchema(user, {
       .max(128, "Use at most 128 characters."),
   });
 
+/** The sign-up form as posted: the morning email's box is a field, not a column, and is unticked unless the player ticks it. */
+export const signUpFormSchema = signUpSchema.extend({
+  notifyDigest: z
+    .literal("on")
+    .optional()
+    .transform((value) => value === "on"),
+});
+
 export const signInSchema = signUpSchema
   .pick({ email: true })
   .extend({ password: z.string().min(1) });

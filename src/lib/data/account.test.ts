@@ -10,6 +10,7 @@ import {
 import {
   attemptHints,
   attempts,
+  dailySubscribers,
   feedback,
   puzzleCategories,
   puzzleRatings,
@@ -62,7 +63,8 @@ vi.mock("next/navigation", () => ({
 
 const { auth, authBaseURL } = await import("@/lib/auth");
 const { deleteAccount } = await import("@/lib/actions/account");
-const { exportAccountData } = await import("./account-export");
+const { exportAccountData, readAddressRows } = await import("./account-export");
+const { deleteAddressRows } = await import("./account-delete");
 const { takeRateLimit } = await import("./rate-limit");
 const { upsertFeedbackReasons } = await import("./feedback");
 const { getAdminAccount, getAdminAccountList } = await import("./admin-accounts");
@@ -139,6 +141,7 @@ async function seedAccount(userId: string, email: string) {
   await db.insert(userFavouriteTypes).values({ userId, typeKey: "__fixture" });
   await db.insert(userTypeVisits).values({ userId, typeKey: "__fixture" });
   await db.insert(trailReminders).values({ email, confirmedAt: new Date() });
+  await db.insert(dailySubscribers).values({ email });
   await db
     .insert(verification)
     .values({
@@ -171,13 +174,16 @@ async function rowsLeft(userId: string, email: string) {
   const [{ n: reminders }] = (
     await db.execute<{ n: number }>(sql`select count(*)::int as n from trail_reminders where email = ${email}`)
   ).rows;
+  const [{ n: morning }] = (
+    await db.execute<{ n: number }>(sql`select count(*)::int as n from daily_subscribers where email = ${email}`)
+  ).rows;
   const [{ n: tokens }] = (
     await db.execute<{ n: number }>(sql`select count(*)::int as n from verification where value = ${userId}`)
   ).rows;
   const [{ n: limiter }] = (
     await db.execute<{ n: number }>(sql`select count(*)::int as n from rate_limit where key like ${`account:%:${userId}`}`)
   ).rows;
-  return { left, users, reminders, tokens, limiter };
+  return { left, users, reminders: reminders + morning, tokens, limiter };
 }
 
 afterAll(async () => {
@@ -197,6 +203,19 @@ describe("every table that references an account", () => {
     `);
     expect(result.rows.length).toBeGreaterThan(40);
     expect(result.rows.filter((row) => row.del !== "c")).toEqual([]);
+  });
+});
+
+describe("an address with no account", () => {
+  it("is exported and deleted by address, whatever its case", async () => {
+    const email = `t266-address-${Date.now()}@test.local`;
+    await db.insert(dailySubscribers).values({ email });
+    await db.insert(trailReminders).values({ email });
+    const kept = await readAddressRows(email.toUpperCase());
+    expect(kept.morningEmailWithoutAccount?.askedAt).toBeInstanceOf(Date);
+    expect(kept.trailReminder?.askedAt).toBeInstanceOf(Date);
+    expect(await deleteAddressRows(email.toUpperCase())).toBe(2);
+    expect(await readAddressRows(email)).toEqual({ morningEmailWithoutAccount: null, trailReminder: null });
   });
 });
 
@@ -272,6 +291,7 @@ describe("deleting an account", () => {
     ]);
     expect(data.ratings).toEqual([expect.objectContaining({ puzzle: "t266-fixture", liked: true })]);
     expect(data.emailPreferences.trailReminder).not.toBeNull();
+    expect(data.emailPreferences.morningEmailWithoutAccount).not.toBeNull();
     expect(JSON.stringify(data)).not.toContain(mine.email);
     expect(JSON.stringify(data)).toContain("mine");
     expect(JSON.stringify(data)).not.toContain("the-secret-note");
@@ -294,7 +314,7 @@ describe("deleting an account", () => {
     const listBefore = await getAdminAccountList({ q: mine.email, sort: "created", descending: true, page: 1 });
     expect(JSON.stringify(listBefore)).toContain(mine.email);
     expect(await getAdminAccount(mine.id)).not.toBeNull();
-    expect(await rowsLeft(mine.id, mine.email)).toMatchObject({ users: 1, reminders: 1, tokens: 1 });
+    expect(await rowsLeft(mine.id, mine.email)).toMatchObject({ users: 1, reminders: 2, tokens: 1 });
     request.cookie = mine.cookie;
     const form = new FormData();
     form.set("password", PASSWORD);
@@ -313,7 +333,7 @@ describe("deleting an account", () => {
     const survivor = await rowsLeft(other.id, other.email);
     expect(survivor.users).toBe(1);
     expect(survivor.left).toBeGreaterThan(0);
-    expect(survivor.reminders).toBe(1);
+    expect(survivor.reminders).toBe(2);
   });
 
   it("makes a deleted session useless", async () => {

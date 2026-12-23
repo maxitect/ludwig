@@ -17,12 +17,29 @@ export async function exportAccountData() {
   );
 }
 
+/** What is kept for an address rather than an account: the morning email and the trail reminder. */
+export async function readAddressRows(email: string) {
+  const where = { email: email.toLowerCase() };
+  const [morning, reminder] = await Promise.all([
+    db.query.dailySubscribers.findFirst({ where, columns: { createdAt: true, confirmedAt: true, sentAt: true } }),
+    db.query.trailReminders.findFirst({ where, columns: { createdAt: true, confirmedAt: true, remindedAt: true } }),
+  ]);
+  return {
+    morningEmailWithoutAccount: morning
+      ? { askedAt: morning.createdAt, confirmedAt: morning.confirmedAt, lastSentAt: morning.sentAt }
+      : null,
+    trailReminder: reminder
+      ? { askedAt: reminder.createdAt, confirmedAt: reminder.confirmedAt, remindedAt: reminder.remindedAt }
+      : null,
+  };
+}
+
 /** The export for one account, by id. Callers have already proved whose account it is: the signed-in player, or the owner's runbook. */
 export async function buildAccountExport(
   { id, email }: { id: string; email: string },
   deskUnlocked: string[] | null = null,
 ) {
-  const [profile, settings, favourites, visits, rows, streaks, reminder, sent, ratings] =
+  const [profile, settings, favourites, visits, rows, streaks, address, sent, ratings] =
     await Promise.all([
       db.query.user.findFirst({
         where: { id },
@@ -66,10 +83,7 @@ export async function buildAccountExport(
         },
       }),
       db.select().from(userStreaks).where(eq(userStreaks.userId, id)),
-      db.query.trailReminders.findFirst({
-        where: { email: email.toLowerCase() },
-        columns: { createdAt: true, confirmedAt: true, remindedAt: true },
-      }),
+      readAddressRows(email),
       db.query.feedback.findMany({
         where: { userId: id },
         orderBy: { createdAt: "asc" },
@@ -144,13 +158,7 @@ export async function buildAccountExport(
     emailPreferences: {
       dailyDigest: settings?.notifyDigest ?? false,
       streakNudge: settings?.notifyStreak ?? false,
-      trailReminder: reminder
-        ? {
-            askedAt: reminder.createdAt,
-            confirmedAt: reminder.confirmedAt,
-            remindedAt: reminder.remindedAt,
-          }
-        : null,
+      ...address,
     },
   };
 }

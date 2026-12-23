@@ -1,5 +1,6 @@
 import {
   CONSENT_PATH,
+  type EVENT_KINDS,
   EVENTS_PATH,
   JOURNEY_MAX_STEPS,
   JOURNEY_STORAGE_KEY,
@@ -34,8 +35,12 @@ type PuzzleEvent = {
   kind: "puzzle_started" | "puzzle_solved" | "hint_used" | "shared" | "printed";
   puzzleId: string;
 };
+/** The kinds that carry only their context: the installed app's and the prompts'. */
 type AppEvent = {
-  kind: "install_offered" | "install_prompted" | "installed" | "app_opened";
+  kind: Extract<
+    (typeof EVENT_KINDS)[number],
+    { takesPuzzle: false; takesUtm: false; takesPath: false }
+  >["key"];
 };
 export type TrackedEvent = Landing | PuzzleEvent | AppEvent;
 
@@ -163,7 +168,7 @@ export function trackEvent(event: TrackedEvent) {
     }
     return void send(event);
   }
-  // Never with the visitor ID: the cookie notice does not name installs. They leave a held landing waiting too.
+  // Never with the visitor ID: the cookie notice does not name installs or prompts. They leave a held landing waiting too.
   if (!("puzzleId" in event)) return void post(EVENTS_PATH, event);
   flushPendingLanding();
   flushJourney();

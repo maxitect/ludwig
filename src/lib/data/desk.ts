@@ -44,7 +44,7 @@ export const getDesk = cache(async () => {
   const today = londonDate(now);
   const weekStart = londonWeekStart(now);
 
-  const [continuing, favourites, todays, weeks, totals, streaks, recommended, drawers, trail] = await Promise.all([
+  const [continuing, favourites, todays, weeks, totals, streaks, recommended, drawers, trail, settings] = await Promise.all([
     db.query.attempts.findMany({
       where: {
         userId,
@@ -93,6 +93,7 @@ export const getDesk = cache(async () => {
     getRecommendations(),
     getDeskDrawers(userId),
     getDeskTrail(),
+    db.query.userSettings.findFirst({ where: { userId }, columns: { notifyDigest: true } }),
   ]);
 
   const pair =
@@ -119,5 +120,6 @@ export const getDesk = cache(async () => {
     recommended,
     drawers,
     trail,
+    notifyDigest: settings?.notifyDigest ?? false,
   };
 });

@@ -10,6 +10,7 @@ export const settingsSchema = createUpdateSchema(userSettings)
     favouritesDigestAt: true,
     digestSentAt: true,
     nudgeSentAt: true,
+    dailySubscriberId: true,
   })
   .required()
   .extend(signUpSchema.pick({ name: true }).shape);

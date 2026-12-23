@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { env } from "@/env";
 
-export const unsubscribeKinds = ["digest", "streak", "trail"] as const;
+export const unsubscribeKinds = ["digest", "streak", "trail", "daily"] as const;
 export type UnsubscribeKind = (typeof unsubscribeKinds)[number];
 
 const sign = (payload: string) =>
@@ -10,7 +10,7 @@ const sign = (payload: string) =>
     .update(`unsubscribe:${payload}`)
     .digest("base64url");
 
-/** A link token that proves the email was sent for this subject and kind, so no session or bare id is needed. The subject is a user id, or for `trail` a reminder id. */
+/** A link token that proves the email was sent for this subject and kind, so no session or bare id is needed. The subject is a user id, for `trail` a reminder id and for `daily` a subscriber id. */
 export function createUnsubscribeToken(userId: string, kind: UnsubscribeKind) {
   const payload = Buffer.from(`${userId}.${kind}`).toString("base64url");
   return `${payload}.${sign(payload)}`;
@@ -40,3 +40,7 @@ export function unsubscribeUrl(
 ) {
   return `${baseUrl}/unsubscribe?token=${createUnsubscribeToken(userId, kind)}`;
 }
+
+/** For the mail client's own unsubscribe button, which posts here (RFC 8058). */
+export const oneClickUrl = (baseUrl: string, userId: string, kind: UnsubscribeKind) =>
+  `${baseUrl}/api/unsubscribe?token=${createUnsubscribeToken(userId, kind)}`;

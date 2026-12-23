@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { TrailCard } from "@/components/trail/trail-card";
+import { StandingLine } from "@/components/prompts/standing-line";
 import {
   compactCardClass,
   linkCardCastClass,
@@ -84,6 +85,7 @@ export async function Desk() {
       <RecommendedShelf recommended={desk.recommended} />
       <DrawersShelf drawers={desk.drawers} />
       <TrailCard />
+      {!desk.notifyDigest && <StandingLine id="account_email" />}
     </>
   );
 }

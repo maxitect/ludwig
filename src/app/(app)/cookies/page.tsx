@@ -156,8 +156,9 @@ export default function CookiesPage() {
           <li>
             Play events sent without the visitor cookie store nothing in your
             browser. Nor do the ones for an offer to install the site, an
-            opened install prompt or steps, a reported install and an opening of
-            the installed app, which never carry the cookie&apos;s ID. Each event
+            opened install prompt or steps, a reported install, an opening of
+            the installed app, and the lines suggesting an account or the
+            morning email, none of which carries the cookie&apos;s ID. Each event
             also notes whether the site was running as an installed app.
           </li>
           <li>Fonts are served by the site itself, not fetched from Google or anyone else.</li>

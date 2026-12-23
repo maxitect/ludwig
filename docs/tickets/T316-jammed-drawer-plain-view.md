@@ -31,7 +31,7 @@ The design is [new-year-case.md](../research/new-year-case.md). See "The three v
 
 ## Notes
 
-- **Art review** (`docs/tickets/ART-REVIEW.md`), as T283 had.
+- **Art review: yes** (`docs/tickets/ART-REVIEW.md`), as T283 had.
 - Design tokens only; the chest keeps its raw-token allowlist. Reduced motion: words and paper change, nothing slides.
 - The repository is public. Nothing from `.private/new-year-case-ending.md` except what this ticket is told to publish goes into a file, commit, pull request or report.
 

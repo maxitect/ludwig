@@ -31,8 +31,8 @@ The design is [new-year-case.md](../research/new-year-case.md). See "The three v
 
 ## Notes
 
-- **Implementer model: Opus.** **Art review:** brutal art-director review; crude rendering is NOT CLEAR.
-- Perf review: the demand frame loop stays idle at rest (T291).
+- **Implementer model: Opus.** **Art review: yes** (`docs/tickets/ART-REVIEW.md`), a brutal one: crude rendering is NOT CLEAR.
+- **Perf review: yes** (`docs/tickets/PERF-REVIEW.md`): the demand frame loop stays idle at rest (T291).
 - Interaction specs are `@visual`.
 - The repository is public. Nothing from `.private/new-year-case-ending.md` except what this ticket is told to publish goes into a file, commit, pull request or report.
 

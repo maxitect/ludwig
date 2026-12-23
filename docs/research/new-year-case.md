@@ -26,7 +26,7 @@ The solution is not in this file, or anywhere in the repository. The full report
 |---|---|
 | Miss Honor Vesey | Curator |
 | Mr Gilbert Ashdown | Volunteer who looks after the orrery |
-| Dr Anil Sethi | Chairman of the trustees |
+| Dr Naresh Sethi | Chairman of the trustees |
 | Mrs Lorna Pike | Cleaner |
 
 **What the player is asked:** who was still there, who could reach the case, and where the Moon is now.

@@ -9,6 +9,7 @@ import {
 } from "@/components/shell/footer-line";
 import type { PromptId } from "@/config/prompts";
 import { trackEvent } from "@/utils/analytics-client";
+import { useOffline } from "@/utils/connection";
 import { closeLine, markSeen } from "@/utils/prompts";
 
 const copy: Record<PromptId, { text: string; action: string }> = {
@@ -43,6 +44,8 @@ export function PromptLine({
     markSeen(id);
     trackEvent({ kind: `prompt_${id}_shown` });
   }, [id]);
+  // Nothing it leads to works offline. It keeps its room, so nothing moves, and comes back with the connection.
+  if (useOffline()) return null;
   const { text, action } = copy[id];
   const follow = () => {
     trackEvent({ kind: `prompt_${id}_followed` });

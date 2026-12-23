@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
+import { asSavedCopy } from "../src/utils/offline-cache";
 import { analyticsOn } from "./helpers/analytics";
 import { curatedAnagrams, sudokuPuzzle } from "./helpers/content";
 import { attemptsFor, dailyAnagram, databaseAvailable, emailToken, query } from "./helpers/db";
@@ -257,6 +258,35 @@ test("from the morning email the box starts ticked, until the email is stopped, 
   await page.context().clearCookies();
   await page.goto(link);
   await expect(box).not.toBeChecked();
+});
+
+test("offline the line is not offered, and it comes back once with the connection", async ({ page }) => {
+  const posts = await events(page);
+  await solve(page, await dailyAnagram());
+  await expect(line(page, "daily_email")).toBeVisible();
+  const footer = page.getByTestId("solved-footer");
+  await page.waitForTimeout(1000);
+  const before = await footer.boundingBox();
+  await page.context().setOffline(true);
+  await expect(lines(page)).toHaveCount(0);
+  expect(await footer.boundingBox()).toEqual(before);
+  await page.context().setOffline(false);
+  await expect(line(page, "daily_email")).toBeVisible();
+  expect(posts.filter((post) => post.includes("prompt_daily_email_shown"))).toHaveLength(1);
+});
+
+test("a saved copy asks nothing, as its player may be signed in", async ({ page }) => {
+  const daily = await dailyAnagram();
+  await seedSolves(page, [1, 1]);
+  // The worker marks the guest page it keeps the same way.
+  await page.route(`**/puzzles/anagram/${daily.slug}`, async (route) => {
+    if (route.request().resourceType() !== "document") return route.continue();
+    const response = await route.fetch();
+    await route.fulfill({ response, body: asSavedCopy(await response.text()) });
+  });
+  await solve(page, daily);
+  await expect(page.getByTestId("solved-footer")).toBeVisible();
+  await expect(lines(page)).toHaveCount(0);
 });
 
 test("with storage that cannot be written, nothing is asked", async ({ page }) => {

@@ -75,7 +75,8 @@ const refKey = ({ type, slug }: { type: string; slug: string }) => `${type}/${sl
 /**
  * The rules a desk must keep that a schema cannot: every case file holds puzzles numbered from 1, every hidden puzzle's
  * case file exists, and every lock names at least one condition, only puzzles and types that exist, and keys that are
- * hidden puzzles tucked somewhere other than the drawer they open.
+ * hidden puzzles tucked somewhere other than the drawer they open. A jam is a drawer's, has one key and no other
+ * condition, and that key is tucked at the jammed drawer itself.
  */
 export function verifyDesk(
   desk: Desk,
@@ -113,7 +114,13 @@ export function verifyDesk(
   }
   for (const lock of desk.locks) {
     const where = `lock ${lock.place}`;
-    if (lock.solveThreshold == null && !lock.puzzles.length && !lock.types.length && !lock.keys.length) {
+    const jam = lock.fastening === "jam";
+    if (jam) {
+      if (lock.place === "under-pad") failures.push(`${where}: only a drawer jams`);
+      if (lock.keys.length !== 1 || lock.solveThreshold != null || lock.puzzles.length || lock.types.length) {
+        failures.push(`${where}: a jam has exactly one condition, one key`);
+      }
+    } else if (lock.solveThreshold == null && !lock.puzzles.length && !lock.types.length && !lock.keys.length) {
       failures.push(`${where}: names no condition (solveThreshold, puzzles, types or keys)`);
     }
     for (const ref of lock.puzzles) {
@@ -126,7 +133,9 @@ export function verifyDesk(
       const file = byRef.get(refKey(ref));
       if (!file) failures.push(`${where}: key ${refKey(ref)} does not exist`);
       else if (!file.meta.hidden) failures.push(`${where}: key ${refKey(ref)} is not a hidden puzzle`);
-      else if (placeOf(file) === lock.place) failures.push(`${where}: key ${refKey(ref)} is inside the drawer it opens`);
+      else if (jam) {
+        if (file.meta.hidden.place !== lock.place) failures.push(`${where}: a jam's key lies at the drawer itself, and ${refKey(ref)} does not`);
+      } else if (placeOf(file) === lock.place) failures.push(`${where}: key ${refKey(ref)} is inside the drawer it opens`);
     }
   }
   for (const week of weekly) {
@@ -196,7 +205,7 @@ export async function seedLocks(db: Db, desk: Desk) {
     }
     await tx.delete(deskLocks);
     if (!desk.locks.length) return;
-    await tx.insert(deskLocks).values(desk.locks.map(({ place, hint, solveThreshold }) => ({ place, hint, solveThreshold })));
+    await tx.insert(deskLocks).values(desk.locks.map(({ place, fastening, hint, solveThreshold }) => ({ place, fastening, hint, solveThreshold })));
     if (lockPuzzles.length) await tx.insert(deskLockPuzzles).values(lockPuzzles);
     if (lockKeys.length) await tx.insert(deskLockKeys).values(lockKeys);
     const types = desk.locks.flatMap(({ place, types }) => types.map((typeKey) => ({ place, typeKey })));

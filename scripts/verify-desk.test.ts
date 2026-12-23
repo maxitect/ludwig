@@ -84,6 +84,35 @@ describe("puzzles:verify on the Desk's content", () => {
     ]);
   });
 
+  it("passes a jam whose one key lies at the drawer itself", async () => {
+    caesar("scrap", { place: "right-bottom" });
+    desk({ caseFiles: [], locks: [{ place: "right-bottom", fastening: "jam", keys: [{ type: "caesar", slug: "scrap" }] }] });
+    expect(await errors()).toEqual([]);
+  });
+
+  it("fails a jam with no key, a second condition, a key elsewhere, or under the pad", async () => {
+    caesar("scrap", { place: "right-bottom" });
+    caesar("other", { place: "left-middle" });
+    caesar("filed", { caseSlug: "the-case", casePosition: 1 });
+    caesar("pad", { place: "under-pad" });
+    desk({
+      caseFiles: [{ slug: "the-case", title: "The Case", place: "left-bottom", report: [{ body: "Done.", closesCase: true }] }],
+      locks: [
+        { place: "right-bottom", fastening: "jam" },
+        { place: "right-middle", fastening: "jam", solveThreshold: 3, keys: [{ type: "caesar", slug: "other" }] },
+        { place: "left-bottom", fastening: "jam", keys: [{ type: "caesar", slug: "filed" }] },
+        { place: "under-pad", fastening: "jam", keys: [{ type: "caesar", slug: "pad" }] },
+      ],
+    });
+    expect(await errors()).toEqual([
+      "desk: lock right-bottom: a jam has exactly one condition, one key",
+      "desk: lock right-middle: a jam has exactly one condition, one key",
+      "desk: lock right-middle: a jam's key lies at the drawer itself, and caesar/other does not",
+      "desk: lock left-bottom: a jam's key lies at the drawer itself, and caesar/filed does not",
+      "desk: lock under-pad: only a drawer jams",
+    ]);
+  });
+
   it("fails a paragraph revealed by a position the case lacks, and a case with no closing paragraph", async () => {
     caesar("filed", { caseSlug: "the-case", casePosition: 1 });
     desk({

@@ -139,7 +139,13 @@ function trail(specs: string[]): Result {
   try {
     const built = seededBuild();
     if (!built.ok) return built;
-    return playwright([{ specs, args: "--grep-invert=@visual" }], "trail", ["desktop", "mobile"]);
+    // The jam's 3D specs are @visual and need it released, so this is the only build that can run them.
+    const jam = specs.filter((spec) => spec.includes("desk-jam"));
+    return playwright(
+      [{ specs, args: "--grep-invert=@visual" }, ...(jam.length ? [{ specs: jam, args: "--grep=@visual" }] : [])],
+      "trail",
+      ["desktop", "mobile"],
+    );
   } finally {
     process.env = before;
     dropBuild();

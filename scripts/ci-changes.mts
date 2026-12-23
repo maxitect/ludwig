@@ -163,15 +163,15 @@ const unitShards = full ? [1, 2, 3] : [1];
 /**
  * Specs that need the trail or the second case released: the shards skip them, and the `trail` target runs them
  * on its own build seeded with past dates. That is one more build, so it runs only for a change to the trail (its
- * files, the accusation type, the epilogue or a step's content file) or to the second case (the jam's specs, its
- * config or a content file dated by it), and on a manual run.
+ * files, the accusation type, the epilogue or a step's content file) or to the second case (the jam's specs, rules,
+ * words and drawn drawers, its config, the Desk's content or a content file dated by it), and on a manual run.
  */
 const trailSpecs = specs.filter((spec) =>
   ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts", "trail-back-link.spec.ts", "trail-landing.spec.ts", "scene-difference-room-12-trail.spec.ts"].includes(spec) || /^desk-jam.*\.spec\.ts$/.test(spec),
 );
 const trailChanged = appFiles.some(
   (file) =>
-    /trail|snowed-in|accusation|epilogue|second-case|desk-jam/.test(file) ||
+    /trail|snowed-in|accusation|epilogue|second-case|desk-(jam|fastening|locks|drawers)|desk-scene\/drawer|^content\/desk\.ts$/.test(file) ||
     (file.startsWith("content/") && existsSync(file) && /stepPublishedAt|secondCasePublishedAt/.test(readFileSync(file, "utf8"))),
 );
 const trailSelected = e2e && (mode === "full" || trailChanged) ? trailSpecs : [];

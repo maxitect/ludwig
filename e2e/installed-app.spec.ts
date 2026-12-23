@@ -183,8 +183,8 @@ test.describe("a stored event", () => {
       await expect
         .poll(() => eventRowsFor(visitorId))
         .toEqual([
-          { kind: "puzzle_started", standalone: installed },
           { kind: "puzzle_solved", standalone: installed },
+          { kind: "puzzle_started", standalone: installed },
         ]);
     });
   }

@@ -20,3 +20,11 @@ export function installSteps(userAgent: string, maxTouchPoints: number) {
   }
   return mac && safari && Number(safari[1]) >= 17 ? "mac" : null;
 }
+
+/** Whether the page is running as an installed app. Browser only. */
+export function isStandalone() {
+  return (
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}

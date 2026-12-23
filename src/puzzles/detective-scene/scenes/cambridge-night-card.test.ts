@@ -8,6 +8,9 @@ import { scenes } from "./index";
 const { Card, cardMarks } = scenes["cambridge-night"];
 const markup = renderToStaticMarkup(createElement(Card));
 
+/** How far a red mark stays from a hidden title, in scene units: more than any notice is tall. */
+const CLEAR = 100;
+
 /** Where each title hides, as `x y width height`: a change to the art must not move one. */
 const REGIONS = {
   "Ludwig": "4 400 52 72",
@@ -63,17 +66,20 @@ describe("Cambridge Night's card", () => {
     expect(markup).not.toMatch(/<text|<tspan|<title|<image/);
   });
 
-  it("keeps every red mark off every hidden title", () => {
+  it("keeps every red mark well clear of every hidden title", () => {
     expect(cardMarks.length).toBeGreaterThan(0);
-    const touched = cardMarks.flatMap((mark) => content.items.filter((item) => regionsOverlap(mark, item)).map(({ title }) => title));
-    expect(touched).toEqual([]);
+    const near = cardMarks.flatMap((mark) => {
+      const around = { x: mark.x - CLEAR, y: mark.y - CLEAR, width: mark.width + 2 * CLEAR, height: mark.height + 2 * CLEAR };
+      return content.items.filter((item) => regionsOverlap(around, item)).map(({ title }) => title);
+    });
+    expect(near).toEqual([]);
   });
 
   it("draws red only inside its declared marks", () => {
     const red = [...markup.matchAll(/<(\w+)([^>]*ludwig-red[^>]*)>/g)].map(([, tag, attributes]) => {
-      expect(tag).toBe("rect");
+      expect(tag).toBe("circle");
       const at = (name: string) => Number(new RegExp(` ${name}="([\\d.]+)"`).exec(attributes)?.[1]);
-      return { x: at("x"), y: at("y"), width: at("width"), height: at("height") };
+      return { x: at("cx") - at("r"), y: at("cy") - at("r"), width: 2 * at("r"), height: 2 * at("r") };
     });
     expect(red).toHaveLength(cardMarks.length);
     red.forEach((rect, i) => {

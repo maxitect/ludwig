@@ -4,8 +4,8 @@ const GROUND = 540;
 /** The line round the print. */
 const FRAME = 7;
 
-/** The card's red, in scene units: the lit window over the pub, with someone standing in it. Decoration, not a find. */
-export const CAMBRIDGE_NIGHT_MARKS = [{ x: 183, y: 205, width: 52, height: 62 }] as const;
+/** The card's red, in scene units: the moon, alone in the sky and far from every hidden title. Decoration, not a find. */
+export const CAMBRIDGE_NIGHT_MARKS = [{ x: 50, y: 40, width: 84, height: 84 }] as const;
 
 const SKY_LINES = Array.from({ length: 22 }, (_, i) => `M0 ${(30 + i * 9 + i * i * 0.34).toFixed(1)}H${VIEW.width}`).join("");
 const STARS = [
@@ -54,7 +54,7 @@ const BOOKS = [
 
 /**
  * The street scene as a lino print, for a card: its own skyline at its own coordinates, cut in solid ink with the lit
- * windows left as paper and one of them red. Every sign, notice and bill of the scene is left out, so it shows no
+ * windows left as paper and the moon in red. Every sign, notice and bill of the scene is left out, so it shows no
  * title and no place where one hides.
  */
 export function CambridgeNightCard() {
@@ -66,8 +66,8 @@ export function CambridgeNightCard() {
     >
       <rect {...VIEW} className="fill-paper-deep" />
       <path d={SKY_LINES} className="fill-none stroke-ink" strokeWidth={3} />
-      <circle cx={92} cy={82} r={42} className="fill-ink" />
-      <path d="M100 41a42 42 0 1 0 25 66a36 36 0 0 1 -25 -66z" className="fill-paper" />
+      <circle cx={92} cy={82} r={42} className="fill-ludwig-red" />
+      <path d="M100 41a42 42 0 0 1 25 66a36 36 0 0 1 -25 -66z" className="fill-ink stroke-ink" strokeWidth={2} />
       <path d={STARS.map(([x, y]) => `M${x} ${y - 9}l3 6 6 3-6 3-3 6-3-6-6-3 6-3z`).join("")} className="fill-paper" />
       {/* Chapel */}
       <path
@@ -94,8 +94,8 @@ export function CambridgeNightCard() {
       <path d="M0 230h170M0 238h170" className="stroke-paper-deep" strokeWidth={3} />
       <path d="M54 540V432a40 40 0 0 1 80 0v108z" className="fill-ink-soft stroke-paper" strokeWidth={4} />
       <path d="M94 394v146M54 470h80M74 402v138M114 402v138" className="fill-none stroke-ink" strokeWidth={3} />
-      {/* Pub: one window lit red, one dark, and the doors */}
-      <rect x={186} y={208} width={46} height={56} className="fill-ludwig-red" />
+      {/* Pub: someone at a lit window, a dark one, and the doors */}
+      <rect x={186} y={208} width={46} height={56} className="fill-paper" />
       <path d="M197 264v-20q0-6 7-8a7.5 7.5 0 1 1 10 0q7 2 7 8v20z" className="fill-ink" />
       <path d="M186 208h46v56h-46zM180 267h58" className="fill-none stroke-paper" strokeWidth={4} />
       <path d="M290 208h46v56h-46zM313 208v56M290 236h46M284 267h58" className="fill-ink-soft stroke-paper" strokeWidth={3} />

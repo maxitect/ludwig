@@ -3,10 +3,10 @@ import { londonMidnight } from "@/utils/london-time";
 import { SECOND_CASE_DATE, secondCasePublishedAt } from "./second-case";
 
 describe("secondCasePublishedAt", () => {
-  it("is unpublished until the date is set", () => {
-    expect(SECOND_CASE_DATE).toBeNull();
-    expect(secondCasePublishedAt({})).toBeNull();
-    expect(secondCasePublishedAt({ SECOND_CASE_DATE: "" })).toBeNull();
+  it("takes the committed date with no override, and is unpublished while that is null", () => {
+    const committed = SECOND_CASE_DATE === null ? null : londonMidnight(SECOND_CASE_DATE);
+    expect(secondCasePublishedAt({})).toEqual(committed);
+    expect(secondCasePublishedAt({ SECOND_CASE_DATE: "" })).toEqual(committed);
   });
 
   it("takes London midnight of the environment's date, and refuses a malformed one", () => {

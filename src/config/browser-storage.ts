@@ -23,7 +23,7 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     name: "ludwig_vid",
     store: "cookie",
     group: "consent",
-    does: "Holds a random ID. It ties together the link or site you arrived by, the pages you visit, the puzzles you start and solve, and whether you install and open the app, so I can see which links bring people who play and whether people who install play more. Never linked to an account, never sent to anyone else.",
+    does: "Holds a random ID. It ties the link or site you arrived by, the pages you visit and the puzzles you start and solve to one visit, so I can see which links bring people who play. Never linked to an account, never sent to anyone else.",
     lifetime: "13 months",
     setWhen: "Only if you press Accept",
     sources: ["src/utils/consent.ts"],

@@ -30,7 +30,7 @@ export const WEEK_SET_PATH = "/api/week-set";
 
 /** Messages a page sends the worker; it answers each with a `WorkerReply` on the port it was given. */
 export type WorkerMessage =
-  | { type: "save"; paths: string[] }
+  | { type: "save"; paths: string[]; renew?: boolean }
   | { type: "save-week" }
   | { type: "refresh" };
 

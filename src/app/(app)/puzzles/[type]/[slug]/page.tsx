@@ -70,7 +70,8 @@ export default async function SolvePage({
       className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 ${solveLayoutOf(type) === "stage" ? "desk:max-w-none desk:flex-1" : "desk:max-w-7xl"} desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] desk:has-data-term-note:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
     >
       <SolvePageMark />
-      <SavePuzzle path={`/puzzles/${type}/${slug}`} />
+      {/* A clue's next step opens at midnight, so its saved copy is fetched again on every visit. */}
+      <SavePuzzle path={`/puzzles/${type}/${slug}`} renew={summary.volumeSlug === TRAIL_VOLUME} />
       {solveLayoutOf(type) !== "stage" && <TrailLeadIn slug={slug} />}
       <TermNote page={`${type}/${slug}`} />
       <Suspense
@@ -140,35 +141,35 @@ async function Solve({
       {/* The worker reads these off the page and keeps them with it. */}
       {pictures.length > 0 && <span hidden data-offline-pictures={pictures.join(" ")} />}
       <SolveChrome
-      puzzleId={play.puzzle.id}
-      typeKey={typeKey}
-      slug={slug}
-      typeName={summary.typeName}
-      typeNames={typeNames}
-      category={summary.categoryName}
-      title={summary.title}
-      difficulty={summary.difficulty}
-      payload={play.payload}
-      initialState={initialState}
-      completion={completion}
-      epilogue={epilogue}
-      signedIn={user !== null}
-      rating={rating}
-      chessNotation={chessNotation}
-      trail={isTrailStep(slug)}
-      leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
-      termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
-      caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
-      signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
-      nextHref={
-        next ? `/puzzles/${next.typeKey}/${next.slug}` : null
-      }
-      nextLabel={nextLabel}
-      share={{
-        to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
-        dailyDate: summary.dailyDate,
-      }}
-      />
+        puzzleId={play.puzzle.id}
+        typeKey={typeKey}
+        slug={slug}
+        typeName={summary.typeName}
+        typeNames={typeNames}
+        category={summary.categoryName}
+        title={summary.title}
+        difficulty={summary.difficulty}
+        payload={play.payload}
+        initialState={initialState}
+        completion={completion}
+        epilogue={epilogue}
+        signedIn={user !== null}
+        rating={rating}
+        chessNotation={chessNotation}
+        trail={isTrailStep(slug)}
+        leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
+        termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
+        caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
+        signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
+        nextHref={
+          next ? `/puzzles/${next.typeKey}/${next.slug}` : null
+        }
+        nextLabel={nextLabel}
+        share={{
+          to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
+          dailyDate: summary.dailyDate,
+        }}
+        />
     </>
   );
 }

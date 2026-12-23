@@ -56,10 +56,10 @@ export function createSavedPuzzles(build: string) {
   }
 
   /** Whether `path` is kept once this returns. A copy already held stays until its replacement has arrived whole. */
-  async function save(path: string) {
+  async function save(path: string, renew = false) {
     const cache = await caches.open(SAVED_CACHE);
     const held = await cache.match(path);
-    if (held?.headers.get(BUILD_HEADER) === build) {
+    if (!renew && held?.headers.get(BUILD_HEADER) === build) {
       // Opened again: it goes to the back of the line.
       await cache.delete(path);
       await cache.put(path, held);
@@ -90,10 +90,10 @@ export function createSavedPuzzles(build: string) {
     }
   }
 
-  async function keep(paths: string[]) {
+  async function keep(paths: string[], renew?: boolean) {
     const kept: string[] = [];
     for (const path of paths.filter(isSolvePath)) {
-      if (await inTurn(() => save(path))) kept.push(path);
+      if (await inTurn(() => save(path, renew))) kept.push(path);
     }
     return kept;
   }

@@ -126,7 +126,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   const message = event.data as WorkerMessage;
   const run = {
-    save: () => saved.keep(message.type === "save" ? message.paths : []),
+    save: () => (message.type === "save" ? saved.keep(message.paths, message.renew) : Promise.resolve([])),
     "save-week": () => saved.keepWeek(),
     refresh: () => saved.refresh().then(() => []),
   }[message?.type];

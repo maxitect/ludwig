@@ -539,11 +539,11 @@ function BlankSheet({ palette, texture, onPress }: { palette: Palette; texture?:
   );
 }
 
-/** One drawer's things lying on its floor, a little offset so each shows an edge to press: case files under sheets. */
+/** One drawer's things lying on its floor, a little offset so each shows an edge to press: case files over sheets. */
 function DrawerContents({ drawer, open, palette, textures, handlers, items }: { drawer: OpenDrawer; open: boolean; palette: Palette; textures: Map<string, CanvasTexture>; handlers: Handlers; items: RefObject<Map<string, Group>> }) {
   const things = [
-    ...drawer.caseFiles.map((caseFile) => ({ key: caseKey(caseFile.slug), press: () => handlers.onRead(caseFile.slug), folder: true })),
     ...drawer.sheets.map((sheet) => ({ key: findKey(sheet.id), press: () => handlers.onFollow(findKey(sheet.id)), folder: false })),
+    ...drawer.caseFiles.map((caseFile) => ({ key: caseKey(caseFile.slug), press: () => handlers.onRead(caseFile.slug), folder: true })),
   ];
   let rise = 0;
   return (

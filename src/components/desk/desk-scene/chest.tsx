@@ -168,13 +168,13 @@ const register = (items: Items, key: string) => (node: Group | null) => {
 };
 
 /**
- * What lies in an open drawer, case files under cards, each a little offset so every one shows an edge to press. Set
+ * What lies in an open drawer, case files over cards, each a little offset so every one shows an edge to press. Set
  * 56 mm back, as the drawer's front hides the near part from the camera's look into it.
  */
 function Contents({ drawer, open, palette, textures, items, onRead, onTake }: { drawer: OpenDrawer; open: boolean; palette: Palette; textures: Map<string, CanvasTexture>; items: Items; onRead: (slug: string) => void; onTake: (key: string) => void }) {
   const things = [
-    ...drawer.caseFiles.map((caseFile) => ({ key: caseKey(caseFile.slug), folder: true, press: () => onRead(caseFile.slug) })),
     ...drawer.sheets.map((sheet) => ({ key: findKey(sheet.id), folder: false, press: () => onTake(findKey(sheet.id)) })),
+    ...drawer.caseFiles.map((caseFile) => ({ key: caseKey(caseFile.slug), folder: true, press: () => onRead(caseFile.slug) })),
   ];
   let rise = 0;
   return (

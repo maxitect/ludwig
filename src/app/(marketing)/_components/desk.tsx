@@ -356,7 +356,7 @@ function ScenePreviews({ desk }: { desk: DeskData }) {
     ...desk.today,
     ...desk.week,
     ...desk.recommended.picks,
-    ...desk.drawers.flatMap((drawer) => (drawer.locked ? [] : drawer.sheets)),
+    ...desk.drawers.flatMap((drawer) => (drawer.locked ? (drawer.fastening === "jam" ? [drawer.scrap] : []) : drawer.sheets)),
   ];
   const unique = [...new Map(sheets.map((sheet) => [sheet.id, sheet])).values()];
   if (unique.length === 0) return null;

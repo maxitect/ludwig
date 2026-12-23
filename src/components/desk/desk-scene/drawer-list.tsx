@@ -19,7 +19,7 @@ import {
   shutBy,
   shutMessage,
 } from "./model";
-import { FASTENING_WORDS, type Fastening } from "@/config/desk-fastening";
+import { FASTENING_WORDS, type Fastening, PULLS_TO_FREE } from "@/config/desk-fastening";
 
 export const focusRingClass =
   "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -71,6 +71,16 @@ export function DrawerList({
               {drawer.locked ? `, ${FASTENING_WORDS[drawer.fastening].state}` : open ? ", open" : ""}
             </button>
             {drawer.locked && <p className="pb-1 text-sm text-pretty">{shutMessage(drawer, state.pulls[drawer.place])}</p>}
+            {drawer.locked && drawer.fastening === "jam" && (state.pulls[drawer.place] ?? 0) >= PULLS_TO_FREE && (
+              <Link
+                href={drawer.scrap.href}
+                prefetch={false}
+                className={cn(listLinkClass, "pl-3")}
+                ref={(node) => register?.(findKey(drawer.scrap.id), node)}
+              >
+                <span className="font-semibold">{drawer.scrap.title}</span>, {drawer.scrap.typeName}
+              </Link>
+            )}
             {open && (
               <ul id={id} className="pb-1 pl-3">
                 {drawer.caseFiles.length + drawer.sheets.length === 0 && <li className="text-sm">Empty.</li>}
@@ -170,7 +180,10 @@ export function CaseFileDialog({ caseFile, onClose }: { caseFile: CaseFile | nul
 export function findOf(drawers: Drawer[], key: string | null) {
   if (!key) return null;
   for (const drawer of drawers) {
-    if (drawer.locked) continue;
+    if (drawer.locked) {
+      if (drawer.fastening === "jam" && findKey(drawer.scrap.id) === key) return { sheet: drawer.scrap, note: true };
+      continue;
+    }
     const sheet = drawer.sheets.find((candidate) => findKey(candidate.id) === key);
     if (sheet) return { sheet, note: drawer.place === "under-pad" };
   }

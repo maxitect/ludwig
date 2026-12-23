@@ -15,7 +15,7 @@ skills: ["zod4"]
 
 ## Context
 
-The second case's content. The design is [new-year-case.md](../research/new-year-case.md). Read `.private/new-year-case-ending.md` in the main checkout first: it holds the report's text and the answers each puzzle must give. If that file is missing, stop and say so.
+The second case's content. The design is [new-year-case.md](../../research/new-year-case.md). Read `.private/new-year-case-ending.md` in the main checkout first: it holds the report's text and the answers each puzzle must give. If that file is missing, stop and say so.
 
 ## Scope
 

@@ -25,9 +25,9 @@ The first build step of the second case file. The design is [new-year-case.md](.
 - `content/desk.ts` schema, `seed-desk.ts` and `verifyDesk`: a jam has exactly one condition, one key, and that key lies at the jammed drawer itself; never `under-pad`.
 - `getDeskDrawers`: a shut jam sends its message and its key puzzle's card, nothing else. A jam whose key is unpublished is ignored. A case file with no published puzzle is not sent. The cached Desk content ends at London midnight (`untilLondonMidnight`).
 - `getPuzzleLock` leaves the jam's own key open; the account export does not list a freed jam as a key held.
-- `drawersReducer`: the pull count (client only, three to free the label), so T316 and T317 share it.
+- `drawersReducer`: the pull count (client only, three to free the label, kept when another drawer is opened), so T316 and T317 share it.
 - The copy changes named in the design, from one map by fastening.
-- `src/config/second-case.ts`: the opening date (`null`), overridden by `SECOND_CASE_DATE`; the gate's released-trail e2e run also sets a past `SECOND_CASE_DATE` (`scripts/ci-changes.mts` and the gate script).
+- `src/config/second-case.ts`: the opening date (`null`), overridden by `SECOND_CASE_DATE` (declared in `src/env.ts` beside `TRAIL_AIR_DATE`). The released-trail e2e run also sets a past `SECOND_CASE_DATE`, in the gate (`scripts/dev/gates.ts`) and in CI (`.github/workflows/ci.yml`), and `scripts/ci-changes.mts` selects that run for the jam's specs.
 - SPEC §6.3 and §7.4 updated.
 
 **Out**

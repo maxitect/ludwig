@@ -15,16 +15,16 @@ skills: ["zod4"]
 
 ## Context
 
-The second case's content. The design is [new-year-case.md](../research/new-year-case.md). Read `.private/new-year-case-ending.md` in the main checkout first: it holds the answers each puzzle must give. If that file is missing, stop and say so.
+The second case's content. The design is [new-year-case.md](../research/new-year-case.md). Read `.private/new-year-case-ending.md` in the main checkout first: it holds the report's text and the answers each puzzle must give. If that file is missing, stop and say so.
 
 ## Scope
 
 **In**
 
 - Hidden puzzles: the label (`anagram`, at `right-bottom`) and the case's four at positions 1 to 4: `keyword`, `logic-grid`, `cctv-maze`, `gears`.
-- `content/desk.ts`: the case file with its opening and revealed paragraphs, the single stand-in closing paragraph, and the jam on `right-bottom` with its message.
-- Every one takes `publishedAt` from `src/config/second-case.ts`, which stays `null`.
-- A test that no unseen path reaches the maze's exit from the front hall square.
+- `content/desk.ts`: the case file with its five opening and four revealed paragraphs, word for word from the private file, the single stand-in closing paragraph, and the jam on `right-bottom` with its message.
+- Every one takes `publishedAt` from `src/config/second-case.ts`, which stays `null` (type `publishedAt` as `Date | null`).
+- A test that no unseen path reaches the maze's exit from the front hall square: `shortestUnseenPaths` with the start moved there gives a count of 0. The test also asserts that the hall square is itself unseen, since the function gives 0 for a start in view and would prove nothing.
 - A test that fails if the committed date is not `null` while the stand-in paragraph is present.
 
 **Out**
@@ -33,8 +33,8 @@ The second case's content. The design is [new-year-case.md](../research/new-year
 
 ## Notes
 
-- Puzzle answers in content files are accepted as public. The culprit, the motive and the hiding place are not: no `sourceNote`, `reviewNote`, `workings`, title, brief, test name, commit or report may state or hint at them.
-- Check the four suspects' and the museum's names against real people and places (as T187 did); change any that match, here and in the private file.
+- Puzzle answers in content files are accepted as public. The culprit, the motive and the hiding place are not: no `sourceNote`, `reviewNote`, `workings`, title, brief, test name, commit or report may state or hint at them. The report's paragraphs are published without comment on what they prove.
+- The museum's and the four suspects' names were checked against real ones in Cambridge by T301. Check only names this ticket adds.
 - Gears: generate with the gear generator at its easy preset. Keep the logic grid at four by three or smaller.
 - The repository is public. Nothing from `.private/new-year-case-ending.md` except what this ticket is told to publish goes into a file, commit, pull request or report.
 
@@ -42,8 +42,8 @@ The second case's content. The design is [new-year-case.md](../research/new-year
 
 - [ ] **AC1**: Every file passes, with one solution each.
   - _Verify (cli):_ `pnpm puzzles:verify` passes for all five and the desk file.
-- [ ] **AC2**: The answers are those the private file asks for, and the three eliminations follow from the report's opening paragraphs and the answers alone.
-  - _Verify (code):_ A reviewer with the private file checks each in turn. The report says PASS or FAIL without quoting it.
+- [ ] **AC2**: The answers are those the private file asks for, and the solution follows from the report and the answers alone, with every puzzle in the folder needed.
+  - _Verify (code):_ A reviewer with the private file checks each in turn, and tries to make the case fit each of the other three. The report says PASS or FAIL without quoting it.
 - [ ] **AC3**: With the date `null` nothing shows: no jam, no folder, no solve page.
   - _Verify (browser):_ Seed, open `/desk`: the bottom right drawer is an ordinary empty drawer; each new solve URL is a 404; the sitemap has none.
 - [ ] **AC4**: With `SECOND_CASE_DATE` in the past the drawer is jammed, frees on the label's solve, and the report unfolds after each solve.

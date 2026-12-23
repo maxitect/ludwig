@@ -106,9 +106,8 @@ export default function PrivacyPage() {
           the tag of the link if it came from one. It holds no IP address, no
           browser details and no account. Unless you accepted the cookie below,
           nothing ties one event to another or to you. The events about
-          installing and opening the app, and about the lines suggesting an
-          account or the morning email, are never tied to you, even if you
-          accepted it.
+          the lines suggesting an account or the morning email are never tied
+          to you, even if you accepted it.
         </p>
         <Basis>
           legitimate interests, for page views and play events. We want to know
@@ -119,10 +118,13 @@ export default function PrivacyPage() {
         <p>
           <strong>The visitor cookie, only if you accept it.</strong> If you
           press Accept on the cookie notice, the site sets a cookie holding a
-          random ID. Play events then carry that ID, so we can tell that a visit
-          from a certain link led to puzzles being started and solved. The
-          events about installing and opening the app, and about the lines
-          suggesting an account or the morning email, do not carry it.
+          random ID. Play events, and the events about installing and opening the
+          app, then carry that ID, so we can tell that a visit from a certain
+          link led to puzzles being started and solved, and whether people who
+          install the app play more. The events about the lines suggesting an
+          account or the morning email do not carry it. If you accepted an
+          earlier version of the notice, the ID is not used again until you
+          answer the new one.
         </p>
         <p>
           <strong>Which pages you visit, only if you accept the cookie.</strong>{" "}

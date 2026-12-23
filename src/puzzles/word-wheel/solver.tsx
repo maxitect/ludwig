@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { submitWheelWord } from "@/lib/actions/word-wheel";
+import { isNetworkError, isOffline, OFFLINE_ACTION } from "@/utils/connection";
 import { cn } from "@/utils/cn";
 import { tileClass, tilt } from "../_shared/letter-tiles/letter-tile";
 import { BoardCell, PanelCell, SolveLayout } from "../_shared/solve-layout";
@@ -53,11 +54,13 @@ export function Solver({
     const failure = fitFailure({ centre, rim }, minLength, word);
     if (failure) return setMessage(MESSAGES[failure](minLength));
     if (found.includes(word)) return setMessage(MESSAGES.duplicate());
+    if (isOffline()) return setMessage(OFFLINE_ACTION);
     const submitted = word;
     startTransition(async () => {
       const response = await submitWheelWord(puzzleId, submitted).catch(
-        () => null,
+        (error) => (isNetworkError(error) ? ("offline" as const) : null),
       );
+      if (response === "offline") return setMessage(OFFLINE_ACTION);
       if (!response?.ok) return setMessage(MESSAGES.error());
       if (response.result !== "accepted") {
         return setMessage(MESSAGES[response.result](minLength));

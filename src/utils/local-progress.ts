@@ -1,6 +1,9 @@
-import type { LocalProgress, MergeEntry } from "@/lib/forms/local-progress";
+import type { CarriedFrom, LocalProgress, MergeEntry } from "@/lib/forms/local-progress";
 
 const PREFIX = "ludwig:progress:";
+const TAPS_PREFIX = "ludwig:taps:";
+/** How many unanswered saves are remembered, the earliest ones: once one has not come back, later ones rarely arrive. */
+export const MAX_SENT_SAVES = 5;
 
 /** Runs a storage access, returning `fallback` when storage is unavailable. */
 function guarded<T>(access: () => T, fallback: T): T {
@@ -67,10 +70,12 @@ export function readProgress(puzzleId: string) {
   return parseEntry(PREFIX + puzzleId);
 }
 
+/** `from` is given for a signed-in player's work that could not reach their account. */
 export function writeProgress(
   puzzleId: string,
   typeKey: string,
   state: unknown,
+  from?: CarriedFrom,
 ) {
   const existing = readEntry(PREFIX + puzzleId);
   writeEntry(puzzleId, {
@@ -79,6 +84,8 @@ export function writeProgress(
     startedAt: existing?.startedAt ?? Date.now(),
     completedAt: existing?.completedAt,
     durationMs: existing?.durationMs,
+    base: from ? (from.base ?? undefined) : existing?.base,
+    sent: from ? from.sent : existing?.sent,
   });
 }
 
@@ -93,13 +100,42 @@ export function clearProgress(puzzleId: string) {
   removeKey(PREFIX + puzzleId);
 }
 
+type TakenOver = { base: number | null; savedAt: number; state: unknown };
+/** Work the account has taken since this document loaded, for a solve page rendered before it was. */
+const takenOver = new Map<string, TakenOver>();
+
+export function recordTakenOver(puzzleId: string, taken: TakenOver) {
+  takenOver.set(puzzleId, taken);
+}
+
+export function readTakenOver(puzzleId: string, base: number | null) {
+  const taken = takenOver.get(puzzleId);
+  return taken && taken.base === base ? taken : null;
+}
+
+/** Spots tapped offline, in scene pixels, waiting for the server to judge them. */
+export function readPendingTaps(puzzleId: string): { x: number; y: number }[] {
+  return guarded(() => {
+    const taps: unknown = JSON.parse(localStorage.getItem(TAPS_PREFIX + puzzleId) ?? "[]");
+    return Array.isArray(taps) ? (taps as { x: number; y: number }[]) : [];
+  }, []);
+}
+
+export function writePendingTaps(puzzleId: string, taps: { x: number; y: number }[]) {
+  if (taps.length === 0) return removeKey(TAPS_PREFIX + puzzleId);
+  guarded(() => localStorage.setItem(TAPS_PREFIX + puzzleId, JSON.stringify(taps)), undefined);
+}
+
 /** Removes every signed-out progress entry on this device, and returns how many there were. */
 export function clearAllProgress() {
   const keys = guarded(
     () => Object.keys(localStorage).filter((key) => key.startsWith(PREFIX)),
     [],
   );
-  for (const key of keys) removeKey(key);
+  for (const key of keys) {
+    removeKey(key);
+    removeKey(TAPS_PREFIX + key.slice(PREFIX.length));
+  }
   return keys.length;
 }
 

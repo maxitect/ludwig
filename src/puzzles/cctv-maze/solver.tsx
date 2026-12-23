@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { revealCameras } from "@/lib/actions/cctv-maze";
+import { isNetworkError, isOffline, OFFLINE_ACTION } from "@/utils/connection";
 import { trackEvent } from "@/utils/analytics-client";
 import { cn } from "@/utils/cn";
 import { BriefSheet } from "../_shared/brief-sheet";
@@ -116,6 +117,8 @@ export function Solver({
   }
 
   async function reveal() {
+    // A hint that cannot be recorded is not given.
+    if (!camerasShown && !revealRecorded.current && isOffline()) return setMessage(OFFLINE_ACTION);
     setCamerasShown((shown) => !shown);
     if (camerasShown || revealRecorded.current) return;
     revealRecorded.current = true;
@@ -123,9 +126,9 @@ export function Solver({
       const result = await revealCameras(puzzleId);
       if (!result.ok) throw new Error(result.error);
       trackEvent({ kind: "hint_used", puzzleId });
-    } catch {
+    } catch (error) {
       revealRecorded.current = false;
-      setMessage("The hint could not be recorded.");
+      setMessage(isNetworkError(error) ? OFFLINE_ACTION : "The hint could not be recorded.");
     }
   }
 

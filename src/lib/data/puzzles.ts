@@ -128,6 +128,17 @@ export async function getEpilogueFromState(
   puzzleId: string,
   state: unknown,
 ) {
+  const result = await checkState(typeKey, puzzleId, state);
+  return result?.correct ? (result.epilogue ?? null) : null;
+}
+
+/** Whether a saved attempt state is a correct answer. */
+export async function isSolvedState(typeKey: string, puzzleId: string, state: unknown) {
+  return (await checkState(typeKey, puzzleId, state))?.correct ?? false;
+}
+
+/** Runs the checker on a saved attempt state; null when it does not make an answer. */
+async function checkState(typeKey: string, puzzleId: string, state: unknown) {
   const puzzleModule = getPuzzleModule(typeKey);
   const attempt = puzzleModule.schema.attemptSchema.safeParse(state);
   if (!attempt.success) return null;
@@ -135,10 +146,5 @@ export async function getEpilogueFromState(
     puzzleModule.answerFromAttempt?.(attempt.data) ?? attempt.data,
   );
   if (!answer.success) return null;
-  const { correct, epilogue } = await checkPuzzleAnswer(
-    typeKey,
-    puzzleId,
-    answer.data,
-  );
-  return correct ? (epilogue ?? null) : null;
+  return checkPuzzleAnswer(typeKey, puzzleId, answer.data);
 }

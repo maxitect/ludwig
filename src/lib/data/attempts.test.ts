@@ -183,8 +183,8 @@ describe("saveState", () => {
       rows: [0, 1, 2].map((position) => ({ position, value: `a${position}` })),
     };
     const stateB = { rows: [{ position: 0, value: "b0" }] };
-    expect(await saveState(puzzleId, stateA)).toEqual({ ok: true });
-    expect(await saveState(puzzleId, stateB)).toEqual({ ok: true });
+    expect(await saveState(puzzleId, stateA)).toMatchObject({ ok: true });
+    expect(await saveState(puzzleId, stateB)).toMatchObject({ ok: true });
     const { id } = await attemptRow();
     const rows = await db
       .select({

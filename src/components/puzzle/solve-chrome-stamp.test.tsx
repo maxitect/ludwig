@@ -50,6 +50,7 @@ describe("SolveChrome solved stamp chunk", () => {
         difficulty={1}
         payload={{}}
         initialState={{ answer: "x" }}
+        savedAt={1}
         completion={{ durationMs: 1000 }}
         signedIn
         signInHref="/sign-in"

@@ -2,9 +2,9 @@
 
 import { useEffect } from "react";
 import { mergeLocalProgress } from "@/lib/actions/merge";
-import { clearProgress, readAllProgress } from "@/utils/local-progress";
+import { clearProgress, readAllProgress, recordTakenOver } from "@/utils/local-progress";
 
-/** Moves signed-out progress into the account once a session exists, then clears it from the store. Its validation code loads only when a saved entry exists. */
+/** Moves progress kept on the device into the account once a session exists, then clears it from the store. Its validation code loads only when a saved entry exists. */
 export function LocalProgressMerge() {
   useEffect(() => {
     async function merge() {
@@ -15,6 +15,10 @@ export function LocalProgressMerge() {
         const batch = entries.slice(i, i + MAX_MERGE_ENTRIES);
         const result = await mergeLocalProgress(batch);
         if (!result.ok) return;
+        for (const { puzzleId, state } of batch) {
+          const taken = result.taken.find((entry) => entry.puzzleId === puzzleId);
+          if (taken) recordTakenOver(puzzleId, { base: taken.base, savedAt: taken.savedAt, state });
+        }
         for (const { puzzleId } of batch) clearProgress(puzzleId);
       }
     }

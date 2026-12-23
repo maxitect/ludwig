@@ -62,7 +62,7 @@ beforeEach(() => {
     result: { correct: true },
   });
   actions.clearState.mockResolvedValue({ ok: true });
-  actions.saveState.mockResolvedValue({ ok: true });
+  actions.saveState.mockResolvedValue({ ok: true, savedAt: 2 });
   actions.revealCell.mockResolvedValue({ ok: true, value: "Q" });
 });
 
@@ -111,6 +111,8 @@ function Solver({
 
 solverStub.current = Solver;
 
+const SAVED_AT = 1;
+
 function renderChrome(
   signedIn = true,
   initialState: SolverProps["initialState"] = null,
@@ -131,6 +133,7 @@ function renderChrome(
       difficulty={1}
       payload={{}}
       initialState={initialState}
+      savedAt={initialState === null ? null : SAVED_AT}
       completion={completion}
       signedIn={signedIn}
       signInHref="/sign-in"
@@ -654,5 +657,70 @@ describe("SolveChrome pending save", () => {
     renderChrome();
     cleanup();
     expect(actions.saveState).not.toHaveBeenCalled();
+  });
+});
+
+describe("SolveChrome offline, signed in", () => {
+  const id = "00000000-0000-0000-0000-000000000001";
+  const key = `ludwig:progress:${id}`;
+  const online = (value: boolean) => vi.spyOn(navigator, "onLine", "get").mockReturnValue(value);
+  const place = () => userEvent.click(screen.getByRole("button", { name: "Place" }));
+  const kept = () => JSON.parse(localStorage.getItem(key) ?? "null");
+
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("holds the work with what it was carried on from, and sends both on reconnecting", async () => {
+    renderChrome(true, { answer: "a" });
+    online(false);
+    await place();
+    expect(kept()).toMatchObject({ state: { answer: "abc" }, base: SAVED_AT });
+    expect(actions.saveState).not.toHaveBeenCalled();
+
+    online(true);
+    window.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(kept()).toBeNull());
+    expect(actions.saveState).toHaveBeenCalledExactlyOnceWith(id, { answer: "abc" }, { base: SAVED_AT, sent: [] });
+  });
+
+  it("says so when the account has moved on, and keeps offering the work as held", async () => {
+    actions.saveState.mockResolvedValue({ ok: false, error: "moved_on" });
+    renderChrome(true, { answer: "a" });
+    online(false);
+    await place();
+    online(true);
+    window.dispatchEvent(new Event("online"));
+    await screen.findByText(/carried on with this puzzle elsewhere/);
+    expect(kept()).toMatchObject({ base: SAVED_AT });
+  });
+
+  it("remembers a save whose answer never came back", async () => {
+    actions.saveState.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    renderChrome(true, { answer: "a" });
+    await place();
+    await vi.waitFor(() => expect(kept()).toMatchObject({ base: SAVED_AT, sent: [{ answer: "abc" }] }), { timeout: 3000 });
+    window.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(kept()).toBeNull());
+    expect(actions.saveState).toHaveBeenLastCalledWith(id, { answer: "abc" }, { base: SAVED_AT, sent: [{ answer: "abc" }] });
+  });
+
+  it("waits for a held save's answer before sending the next, which follows it", async () => {
+    let answer: (result: unknown) => void = () => {};
+    actions.saveState.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    renderChrome(true, { answer: "a" });
+    online(false);
+    await place();
+    online(true);
+    window.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(actions.saveState).toHaveBeenCalledTimes(1));
+    await place();
+    window.dispatchEvent(new Event("pagehide"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(actions.saveState).toHaveBeenCalledTimes(1);
+    answer({ ok: true, savedAt: 7 });
+    await vi.waitFor(() => expect(actions.saveState).toHaveBeenLastCalledWith(id, { answer: "abc" }, { base: 7, sent: [] }));
   });
 });

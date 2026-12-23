@@ -118,6 +118,11 @@ export default function AboutPage() {
             Ludwig can be installed like an app: an icon of its own on your
             phone or computer, and the puzzles without the browser&apos;s bars.
           </p>
+          <p>
+            Puzzles you have opened can be solved without a connection, installed
+            or not, and the installed app also fetches this week&apos;s. A check
+            waits until you are back online.
+          </p>
           <ul className="flex flex-col gap-2">
             <li>
               <strong>Android (Chrome, Edge, Samsung Internet):</strong> press

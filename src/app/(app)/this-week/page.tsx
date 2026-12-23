@@ -11,6 +11,7 @@ import { getThisWeeksPrintPack } from "@/lib/data/print-pack";
 import { getWeekReleases } from "@/lib/data/this-week";
 import { getWeeklySchedule } from "@/lib/data/weekly";
 import { CardGrid, RowList } from "./_components/entries";
+import { KeepWeek } from "./_components/keep-week";
 
 export const metadata: Metadata = {
   title: "This Week",
@@ -67,6 +68,7 @@ export default function ThisWeekPage() {
           What is out since Monday, with a pair of puzzles picked for every
           week.
         </p>
+        <KeepWeek />
       </header>
       <Suspense fallback={<Walker data-footer-pending />}>
         <Releases />

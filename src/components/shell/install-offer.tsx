@@ -79,15 +79,15 @@ export function InstallLine({ offer, onDismiss }: { offer: Offer; onDismiss: () 
     <FooterLine testId="install-line" onDismiss={onDismiss} dismissLabel="Dismiss the install offer">
       {offer === "prompt" ? (
         <button type="button" onClick={promptInstall} className={footerLinePress}>
-          Full screen, as an app. <FooterLineAction>Install</FooterLineAction>
+          Full screen, and plays offline. <FooterLineAction>Install</FooterLineAction>
         </button>
       ) : (
         <p className="m-0 min-w-0">
           {offer === "mac" ? (
-            "As an app: File, then Add to Dock."
+            "To play offline: File, then Add to Dock."
           ) : (
             <>
-              Full screen: tap <ShareStep />
+              To play offline: tap <ShareStep />
             </>
           )}
         </p>

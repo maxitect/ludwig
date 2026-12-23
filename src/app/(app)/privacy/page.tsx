@@ -96,7 +96,10 @@ export default function PrivacyPage() {
           link, the site records a small event. It also records one when it
           offers, after a solve, to install itself as an app, when you open the
           install prompt or the install steps, when your browser reports that the
-          site was installed, and when the installed app is opened. An event
+          site was installed, and when the installed app is opened. And it
+          records when a line suggesting an account or the morning email is
+          shown, when that line is pressed, when an account is made from it,
+          and when the morning email is ticked on the sign-up form. An event
           holds the kind of event, the puzzle if there is one, the time, your
           country, whether you are on a phone, tablet or computer, whether you
           were signed in, whether the site was running as an installed app, and
@@ -136,8 +139,8 @@ export default function PrivacyPage() {
         <Basis>consent. Reject and nothing changes about how the site works.</Basis>
         <p>
           <strong>Turning away floods of requests.</strong> The site counts
-          requests so a script cannot hammer it. For play events and the
-          reminder form, the counter is filed under a keyed hash of your IP
+          requests so a script cannot hammer it. For play events, the
+          reminder form and the morning email form, the counter is filed under a keyed hash of your IP
           address, not the address itself, and the hash cannot be turned back
           into it. Feedback sent signed out is counted the same way. For the sign-in system, the counter is filed under the IP
           address itself.
@@ -242,13 +245,26 @@ export default function PrivacyPage() {
         <p>
           <strong>Two optional emails.</strong> A daily digest of today&apos;s
           puzzles, with a few picked from what you have played and favourited,
-          and a nudge before a streak ends. Both are off until you tick them
-          in{" "}
+          and a nudge before a streak ends. Both are off until you tick them,
+          the digest on the sign-up form or either in{" "}
           <Link href="/settings" className={proseLink}>
             Settings
           </Link>
           . The site records when it last sent you each one, so you never get
           two in a day.
+        </p>
+        <Basis>consent.</Basis>
+        <p>
+          <strong>The morning puzzles, without an account.</strong> If you
+          leave your address after solving a daily puzzle, the site keeps the
+          address, when you asked, when you confirmed and when it last sent you
+          an email. Nothing is sent until you press Confirm, apart from the
+          email asking you to. After that you get the day&apos;s puzzles each
+          morning, and every one has a link that stops them and deletes the
+          address. If you later make an account with the same address and
+          verify it, the choice moves to the account&apos;s daily digest and
+          this separate record is deleted. The address is never added to any
+          other list.
         </p>
         <Basis>consent.</Basis>
         <p>
@@ -350,6 +366,21 @@ export default function PrivacyPage() {
             </td>
           </tr>
           <tr>
+            <th scope="row" className="font-normal">Morning email address without an account, unconfirmed</th>
+            <td>7 days</td>
+          </tr>
+          <tr>
+            <th scope="row" className="font-normal">Morning email address without an account, confirmed</th>
+            <td>
+              Until you use the link in any of the emails, or ask us to delete
+              it, or verify an account with the same address
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" className="font-normal">Request counters, morning email form (hashed IP address and address)</th>
+            <td>A day after the last request</td>
+          </tr>
+          <tr>
             <th scope="row" className="font-normal">Sent emails, at the email provider</th>
             <td>Up to 30 days</td>
           </tr>
@@ -369,8 +400,8 @@ export default function PrivacyPage() {
             <td>
               When we test a change before release, the host makes a private copy
               of the database for it. Every account except the owner&apos;s and
-              test accounts, and every reminder address, visitor record and
-              signed-out message, is
+              test accounts, and every reminder and morning email address,
+              visitor record and signed-out message, is
               removed from the copy before anything runs on it, and the copy is
               deleted when the work is finished
             </td>
@@ -470,8 +501,9 @@ export default function PrivacyPage() {
               &ldquo;Delete account&rdquo;, removes the account and everything
               tied to it, and emails you to confirm. &ldquo;Forget me&rdquo;
               under Cookie settings in the footer deletes the visitor ID, its
-              events, the pages it visited and the record of your choice. The link in a reminder email
-              deletes that address. &ldquo;Clear progress on this device&rdquo;
+              events, the pages it visited and the record of your choice. The link in a reminder
+              email, or in a morning email without an account, deletes that
+              address; or email us and we will. &ldquo;Clear progress on this device&rdquo;
               in Settings empties what is saved in your browser
             </td>
           </tr>

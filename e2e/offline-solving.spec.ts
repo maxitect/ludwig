@@ -2,6 +2,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "@pla
 import { regionCentre } from "../src/puzzles/_shared/regions";
 import { scenes } from "../src/puzzles/spot-difference/scenes";
 import { content as spotContent, meta as spotMeta } from "../content/spot-difference/fixture-clandon";
+import { analyticsOn } from "./helpers/analytics";
 import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, crosswordBySlug, firstPublishedSlug, sudokuPuzzle, uncapturePuzzle } from "./helpers/content";
 import { clickCheck, hydrated, typeAnagram } from "./helpers/solve";
@@ -408,6 +409,36 @@ test("a deploy has no more than ten copies fetched again, and none twice in a da
   expect(await stale()).toEqual([4, true]);
   await ask({ type: "refresh" });
   expect(await stale()).toEqual([4, true]);
+});
+
+test("the worker's own requests count no launch, and one launched offline is counted at most once", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "one project counts it");
+  test.slow();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await context.addInitScript(standalone);
+  await context.addInitScript(() => {
+    navigator.sendBeacon = () => false;
+  });
+  const posts = await analyticsOn(page);
+  const launches = () => posts.filter((post) => JSON.parse(post).kind === "app_opened").length;
+  await waitForControl(page);
+  await expect.poll(launches).toBe(1);
+  // The app fetches the week's set by itself.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("ludwig:week-kept")), { timeout: 30_000 }).not.toBeNull();
+  const [first] = await savedPaths(page);
+  expect(launches()).toBe(1);
+
+  await context.setOffline(true);
+  await page.goto("/offline");
+  await expect.poll(launches).toBe(2);
+  await page.locator(`[data-saved-list] a[href="${first}"]`).click();
+  await expect(page.getByTestId("solver")).toBeAttached();
+  await page.reload();
+  await expect(page.getByTestId("solver")).toBeAttached();
+  await page.waitForTimeout(1000);
+  expect(launches()).toBe(2);
+  expect(errors).toEqual([]);
 });
 
 test("/offline lists what can be played, and an unsaved puzzle still lands there", async ({ page, context }) => {

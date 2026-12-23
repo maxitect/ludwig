@@ -347,7 +347,7 @@ graph LR
 ### 5.3 Definition of done (every ticket)
 
 - Acceptance criteria met on the preview deploy.
-- `pnpm ticket:gates` passed on the final code: it runs the end-to-end specs the change selects. CI itself runs typecheck and lint only, unless the pull request carries `full-ci` (spec section 7.7).
+- `pnpm ticket:gates` passed on the final code (the reviewer's run; an implementer runs it with `--specs`): it runs the end-to-end specs the change selects. CI itself runs typecheck and lint only, unless the pull request carries `full-ci` (spec section 7.7).
 - `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build` are green. `puzzles:verify` is green if content changed.
 - No `any`. Types come from Zod (`z.infer`) or from `drizzle-orm/zod` schemas.
 - Schema changes follow `SPEC.md` section 7.4.1:

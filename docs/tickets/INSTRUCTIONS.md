@@ -24,8 +24,9 @@ Each prints one `PASS` line, or `FAIL: <step>`, the last lines of output and the
 | Script | Who runs it | What it does |
 |---|---|---|
 | `pnpm ticket:setup <id>` | implementer, in its worktree | Names the branch `ticket/<id>-<slug>`, installs, creates `ludwig_<id>`, writes `.env.local`, migrates and seeds. Idempotent |
-| `pnpm ticket:gates` | implementer, reviewer | typecheck, lint, test, build (migrating and seeding first), `puzzles:verify`, then the e2e specs the branch selects; records the tree they passed on, and the specs run, in `.verification/<id>/gates.ok` |
-| `pnpm ticket:stop-check` | implementer's Stop hook | Blocks finishing until the report is committed, the gates passed on the current code and the PR is open and pushed |
+| `pnpm ticket:gates --specs <names>` | implementer, and reviewer between rounds | The same steps with only the named e2e specs; leaves `gates.narrow`, which satisfies the Stop hook and never `ticket:merge` |
+| `pnpm ticket:gates` | reviewer, once on the final code | typecheck, lint, test, build (migrating and seeding first), `puzzles:verify`, then the e2e specs the branch selects; records the tree they passed on, and the specs run, in `.verification/<id>/gates.ok` |
+| `pnpm ticket:stop-check` | implementer's Stop hook | Blocks finishing until the report is committed, a narrow or full gate passed on the current code and the PR is open and pushed |
 | `pnpm ticket:status` | orchestrator | In-flight tickets (PR, report, verdict, worktree) and the tickets whose dependencies are all done |
 | `pnpm ticket:merge <id>` | orchestrator | Verdict, ready-for-review, gate stamp, staleness, mergeability and CI checks, then squash-merge, sync `main` and sweep |
 | `pnpm ticket:archive` | orchestrator | Moves every ticket the README marks `done` into `docs/tickets/done/` (`git mv`) and rewrites links to it. Idempotent; run it with each status update |
@@ -35,7 +36,7 @@ Each prints one `PASS` line, or `FAIL: <step>`, the last lines of output and the
 
 ### 2.1 Gates
 
-`pnpm ticket:gates` must pass before AC verification and before every push. A test that fails is a failed AC.
+**One full run per ticket (user, 2026-12-23).** The implementer runs `pnpm ticket:gates --specs <names>` with the specs for what they touched; the reviewer runs the full `pnpm ticket:gates` once, at the end, on the final code. Reviews nearly always change code, so an implementer's full run was thrown away, and it held up every other gate. A test that fails is a failed AC, in either run.
 
 The last step, `e2e`, is where the end-to-end suite runs: CI runs it only on a pull request labelled `full-ci` (T311). It runs the Playwright specs the branch selects (`scripts/ci-changes.mts`, against the merge base with `origin/main`) on the desktop, mobile and iphone projects (the Firefox `landing-fallback` project is visual-only and Firefox is not installed on the dev machines, so it runs nowhere since T198). It builds nothing: it starts the build the gate just made with `pnpm start` on the ticket's port (`3000 + id`) with `VERCEL_ENV=preview`, and stops the server when it ends. The `build` step migrates and seeds the ticket database first, because the build prerenders from it. It reads the branch's commits, so commit before running the gates. A change to shared code, CI or dependencies selects every spec, and they all run here: allow about 7 minutes on a quiet machine. A change to the trail also gets the trail specs against a second build with `TRAIL_AIR_DATE` in the past, on a database of its own (`ludwig_<id>_trail`, dropped by the sweep, so released dates never reach the ticket database, which every build prerenders from); the step then removes `.next`, so rebuild before the next `pnpm start`. With no app files changed it skips silently. The stamp records which, and `ticket:merge` and the Stop hook refuse one that is for other code, that lacks a spec or trail run the branch selects, or that is the old "skipped (CI runs every spec)". The report's Gates line lists the e2e specs that ran (or says "every spec"), or why the step skipped.
 

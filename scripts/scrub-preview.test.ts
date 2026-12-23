@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { rolledBack } from "@/db/integrity/harness";
-import { admins, events, feedback, trailReminders, user, visitors } from "@/db/schema";
+import { admins, dailySubscribers, events, feedback, trailReminders, user, visitors } from "@/db/schema";
 import { upsertEventKinds } from "@/lib/data/analytics";
 import { upsertFeedbackReasons } from "@/lib/data/feedback";
 import { PRODUCTION_BRANCH_ID, scrubAccounts, scrubGuard } from "./scrub-preview";
@@ -57,6 +57,7 @@ describe("scrubAccounts", () => {
         .returning({ id: user.id });
       await tx.insert(admins).values({ userId: owner.id });
       await tx.insert(trailReminders).values({ email: "t266scrub-p@example.com" });
+      await tx.insert(dailySubscribers).values({ email: "t266scrub-p@example.com", confirmedAt: new Date() });
       const visitorId = crypto.randomUUID();
       await tx.insert(visitors).values({ id: visitorId });
       await upsertEventKinds(tx);
@@ -75,6 +76,7 @@ describe("scrubAccounts", () => {
       return {
         users: (await tx.select({ email: user.email }).from(user).where(sql`${user.email} like 't266scrub-%'`)).map((row) => row.email).sort(),
         reminders: await tx.select().from(trailReminders),
+        morning: await tx.select().from(dailySubscribers),
         reports: (await tx.select({ body: feedback.body }).from(feedback)).map((row) => row.body).filter((body) => body.startsWith("t266scrub-")),
         visitors: await tx.select().from(visitors),
         steps: await tx.select().from(events).where(eq(events.kindKey, "page_step")),
@@ -86,6 +88,7 @@ describe("scrubAccounts", () => {
     expect(result.playerGone).toBe(true);
     expect(result.testerKept).toBe(true);
     expect(result.reminders).toEqual([]);
+    expect(result.morning).toEqual([]);
     expect(result.reports).toEqual(["t266scrub-tester"]);
     expect(result.visitors).toEqual([]);
     expect(result.steps).toEqual([]);

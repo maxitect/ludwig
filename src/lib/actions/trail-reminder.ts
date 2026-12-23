@@ -1,7 +1,5 @@
 "use server";
 
-import { createHmac } from "node:crypto";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
@@ -11,8 +9,8 @@ import {
   TRAIL_LIMIT_PREFIX,
 } from "@/config/trail";
 import { env } from "@/env";
-import { authBaseURL } from "@/lib/auth";
 import { takeRateLimit } from "@/lib/data/rate-limit";
+import { limitKey, requestOrigin } from "@/lib/form-request";
 import {
   confirmTrailReminder,
   ensureTrailReminder,
@@ -33,26 +31,6 @@ export type TrailReminderState = {
   email?: string;
 };
 
-/** Keyed, so a limiter row cannot be matched to an address or a client without the secret. */
-const limitKey = (scope: "ip" | "address", value: string) =>
-  `${TRAIL_LIMIT_PREFIX}${scope}:${createHmac("sha256", env.BETTER_AUTH_SECRET).update(value).digest("base64url")}`;
-
-async function requestOrigin() {
-  const requestHeaders = await headers();
-  const forwarded = requestHeaders
-    .get("x-forwarded-for")
-    ?.split(",")[0]
-    ?.trim();
-  const host = requestHeaders.get("host") ?? "localhost:3000";
-  return {
-    client: forwarded || requestHeaders.get("x-real-ip") || "unknown",
-    origin:
-      authBaseURL ??
-      requestHeaders.get("origin") ??
-      `${requestHeaders.get("x-forwarded-proto") ?? "http"}://${host}`,
-  };
-}
-
 /** Public: no account is needed. Every valid address gets the same reply after the same queries, so neither the reply nor its timing reveals whether the address is new, pending, confirmed or registered. */
 export async function requestTrailReminder(
   _prev: TrailReminderState,
@@ -71,12 +49,12 @@ export async function requestTrailReminder(
   const { email } = parsed.data;
   const { client, origin } = await requestOrigin();
   const baseUrl = emailOrigin(origin, env.VERCEL_ENV);
-  if (!(await takeRateLimit(limitKey("ip", client), TRAIL_IP_LIMIT))) {
+  if (!(await takeRateLimit(limitKey(TRAIL_LIMIT_PREFIX, "ip", client), TRAIL_IP_LIMIT))) {
     return { status: "limited", email };
   }
   const reminder = await ensureTrailReminder(email);
   const withinDay = await takeRateLimit(
-    limitKey("address", email),
+    limitKey(TRAIL_LIMIT_PREFIX, "address", email),
     TRAIL_ADDRESS_LIMIT,
   );
   if (withinDay && !reminder.confirmed) {

@@ -276,6 +276,12 @@
 }
 
 @layer base {
+  /* Offline, a link to a puzzle kept on the device says so. */
+  [data-saved-offline]::before {
+    content: "Saved · ";
+    font-weight: 700;
+  }
+
   html {
     overflow-y: scroll;
   }

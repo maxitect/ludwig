@@ -6,6 +6,8 @@ import { JourneyTracker } from "@/components/shell/journey-tracker";
 import { LandingTracker } from "@/components/shell/landing-tracker";
 import { LaunchOriginTracker } from "@/components/shell/launch-origin-tracker";
 import { InstallWatcher } from "@/components/shell/install-watcher";
+import { OfflineSync } from "@/components/shell/offline-sync";
+import { SavedMarks } from "@/components/shell/saved-marks";
 import { InitScript } from "@/components/shell/init-script";
 import { ServiceWorkerRegistration } from "@/components/shell/service-worker-registration";
 import { fanSiteDescription, SITE_URL } from "@/config/site";
@@ -82,6 +84,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JourneyTracker />
         <ConsentBanner />
         {process.env.NODE_ENV === "production" && <ServiceWorkerRegistration />}
+        <OfflineSync />
+        <SavedMarks />
         {env.VERCEL_ENV === "production" && (
           <>
             <Analytics />

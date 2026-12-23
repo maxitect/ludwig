@@ -83,6 +83,15 @@ export async function getUserChessNotation(userId: string) {
   return settings?.chessNotation ?? "algebraic";
 }
 
+/** Whether the player has the morning email on. */
+export async function getUserNotifyDigest(userId: string) {
+  const settings = await db.query.userSettings.findFirst({
+    where: { userId },
+    columns: { notifyDigest: true },
+  });
+  return settings?.notifyDigest ?? false;
+}
+
 export async function setUserChessNotation(
   userId: string,
   chessNotation: (typeof userSettings.$inferInsert)["chessNotation"],

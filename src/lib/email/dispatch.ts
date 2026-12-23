@@ -15,7 +15,7 @@ import {
 import { dailyDigest } from "@/lib/email/templates/daily-digest";
 import { streakNudge } from "@/lib/email/templates/streak-nudge";
 import { sendEmail } from "@/lib/email/send";
-import { unsubscribeUrl } from "@/lib/email/unsubscribe";
+import { oneClickUrl, unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { reportJobError } from "@/lib/sentry/report";
 import type { Candidate } from "@/lib/recommend";
 import { londonDate } from "@/utils/london-time";
@@ -78,6 +78,7 @@ export async function runDailyDigest(
             url: `${baseUrl}/puzzles`,
             unsubscribeUrl: unsubscribeUrl(baseUrl, user.userId, "digest"),
           }),
+          oneClickUrl: oneClickUrl(baseUrl, user.userId, "digest"),
         });
         summary.sent += 1;
       }

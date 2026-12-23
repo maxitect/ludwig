@@ -17,6 +17,7 @@ import {
   revealScene,
   tryFind,
 } from "@/lib/actions/detective-scene";
+import { isNetworkError, isOffline, OFFLINE_ACTION } from "@/utils/connection";
 import { regionCentre } from "../_shared/regions";
 import { getScene } from "./scenes";
 import {
@@ -240,6 +241,7 @@ export function Solver({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!pin || busy || complete || !typed.trim()) return;
+    if (isOffline()) return setStatus(OFFLINE_ACTION);
     setBusy(true);
     try {
       const result = await tryFind(puzzleId, pin.x, pin.y, typed);
@@ -259,22 +261,23 @@ export function Solver({
       completedByFind.current = next.size === itemCount;
       onStateChange({ found: [...next.keys()].sort((a, b) => a - b) });
       setStatus(`Found ${item.title}. ${next.size} of ${itemCount}.`);
-    } catch {
-      setStatus("That guess could not be checked.");
+    } catch (error) {
+      setStatus(isNetworkError(error) ? OFFLINE_ACTION : "That guess could not be checked.");
     } finally {
       setBusy(false);
     }
   }
 
   async function reveal() {
+    if (isOffline()) return setStatus(OFFLINE_ACTION);
     try {
       const result = await revealScene(puzzleId);
       if (!result.ok) return setStatus("The titles could not be revealed.");
       setRevealed(result.items);
       trackEvent({ kind: "hint_used", puzzleId });
       setStatus("Every title is listed and ringed.");
-    } catch {
-      setStatus("The titles could not be revealed.");
+    } catch (error) {
+      setStatus(isNetworkError(error) ? OFFLINE_ACTION : "The titles could not be revealed.");
     }
   }
 

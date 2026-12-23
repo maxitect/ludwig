@@ -9,11 +9,14 @@ type Email = {
   to: string;
   subject: string;
   react: ReactElement;
+  /** The same key sends once in 24 hours, however often it is asked. */
   idempotencyKey?: string;
+  /** Gives the mail client an unsubscribe button of its own (`oneClickUrl`). */
+  oneClickUrl?: string;
 };
 
 /** Renders the template to HTML and plain text, then sends it through Resend. Only production emails real people (`deliveryFor`): elsewhere an address off the allowlist is logged by domain and skipped, and the caller sees it as sent. */
-export async function sendEmail({ to, subject, react, idempotencyKey }: Email) {
+export async function sendEmail({ to, subject, react, idempotencyKey, oneClickUrl }: Email) {
   const delivery = deliveryFor({
     to,
     isProduction: env.VERCEL_ENV === "production",
@@ -37,7 +40,16 @@ export async function sendEmail({ to, subject, react, idempotencyKey }: Email) {
     return;
   }
   const { error } = await new Resend(env.RESEND_API_KEY).emails.send(
-    { from: env.EMAIL_FROM, to, subject, text, html },
+    {
+      from: env.EMAIL_FROM,
+      to,
+      subject,
+      text,
+      html,
+      headers: oneClickUrl
+        ? { "List-Unsubscribe": `<${oneClickUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
+        : undefined,
+    },
     idempotencyKey ? { idempotencyKey } : undefined,
   );
   if (error) throw new Error(`Email send failed: ${error.message}`);

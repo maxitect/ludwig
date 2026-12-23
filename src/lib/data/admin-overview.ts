@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { TRAIL_VOLUME } from "@/config/trail";
 import type { AdminRange } from "@/config/admin";
+import { PROMPTS } from "@/config/prompts";
 import { db } from "@/db";
 import {
   bucketOf,
@@ -138,4 +139,87 @@ export async function getAdminAccountTotals(client: Client = db) {
       from "user"
   `);
   return rows[0];
+}
+
+/**
+ * Each prompt's lines shown, followed and turned into accounts in the range, the morning email ticked on the sign-up
+ * form, and the addresses on the list without an account now. No address is read.
+ */
+export async function getAdminPrompts(range: AdminRange, now = new Date(), client: Client = db) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{ kind: string; events: number }>(sql`
+    with ${countsCte(window)}
+    select kind_key as "kind", sum(events)::integer as "events"
+      from counts
+     where kind_key like 'prompt_%' or kind_key = 'signup_email_ticked'
+     group by 1
+  `);
+  const subscribers = await client.execute<{ confirmed: number; pending: number }>(sql`
+    select count(confirmed_at)::integer as "confirmed",
+           (count(*) - count(confirmed_at))::integer as "pending"
+      from daily_subscribers
+  `);
+  const count = (kind: string) => rows.find((row) => row.kind === kind)?.events ?? 0;
+  return {
+    prompts: PROMPTS.map(({ id, signUp }) => ({
+      id,
+      shown: count(`prompt_${id}_shown`),
+      followed: count(`prompt_${id}_followed`),
+      signedUp: signUp ? count(`prompt_${id}_signed_up`) : null,
+    })),
+    ticked: count("signup_email_ticked"),
+    subscribers: subscribers.rows[0],
+  };
+}
+
+/** The install offer's funnel, and starts and solves by where they were played (T309). */
+export async function getAdminAppTotals(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{
+    offered: number;
+    prompted: number;
+    installed: number;
+    appStarts: number;
+    appSolves: number;
+    browserStarts: number;
+    browserSolves: number;
+  }>(sql`
+    with ${countsCte(window)}
+    select
+      coalesce(sum(events) filter (where kind_key = 'install_offered'), 0)::integer as "offered",
+      coalesce(sum(events) filter (where kind_key = 'install_prompted'), 0)::integer as "prompted",
+      coalesce(sum(events) filter (where kind_key = 'installed'), 0)::integer as "installed",
+      coalesce(sum(events) filter (where standalone and kind_key = 'puzzle_started'), 0)::integer as "appStarts",
+      coalesce(sum(events) filter (where standalone and kind_key = 'puzzle_solved'), 0)::integer as "appSolves",
+      coalesce(sum(events) filter (where not standalone and kind_key = 'puzzle_started'), 0)::integer as "browserStarts",
+      coalesce(sum(events) filter (where not standalone and kind_key = 'puzzle_solved'), 0)::integer as "browserSolves"
+    from counts
+  `);
+  return rows[0];
+}
+
+export async function getAdminAppLaunches(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const window = await resolveWindow(range, now, client);
+  const { rows } = await client.execute<{ day: string; launches: number }>(sql`
+    with ${countsCte(window)}
+    select ${bucketOf(sql`day`, window.bucket)}::text as "day", sum(events)::integer as "launches"
+      from counts
+     where kind_key = 'app_opened'
+     group by 1
+  `);
+  return {
+    bucket: window.bucket,
+    points: fillBuckets(window, rows, (day) => ({ day, launches: 0 })),
+  };
 }

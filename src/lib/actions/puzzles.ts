@@ -9,6 +9,7 @@ import {
   getShareStats,
   recordHint,
   replaceAttemptState,
+  replaceCarriedState,
 } from "@/lib/data/attempts";
 import {
   checkPuzzleAnswer,
@@ -18,6 +19,7 @@ import {
   revealPuzzleCell,
 } from "@/lib/data/puzzles";
 import { getCurrentUser, requireUser } from "@/lib/data/user";
+import { type CarriedFrom, carriedFromSchema } from "@/lib/forms/local-progress";
 import { getPuzzleModule, type WrongPart } from "@/puzzles/registry";
 import type { RungProblem } from "@/puzzles/word-ladder/schema";
 
@@ -48,20 +50,27 @@ const checkOptionsSchema = z.discriminatedUnion("mode", [
   }),
 ]);
 
+/** Saves progress and returns when. Work held back while offline comes with what it was carried on from, and is refused if the account has moved on since. */
 export async function saveState(
   puzzleId: string,
   state: unknown,
-): Promise<{ ok: true } | ActionError> {
+  carriedFrom?: CarriedFrom,
+): Promise<{ ok: true; savedAt: number } | ActionError | { ok: false; error: "moved_on" }> {
   const user = await requireUser();
   if (!puzzleIdSchema.safeParse(puzzleId).success) return invalid;
   const typeKey = await getPublishedTypeKey(puzzleId);
   if (!typeKey) return notFound;
   const parsed = getPuzzleModule(typeKey).schema.attemptSchema.safeParse(state);
   if (!parsed.success) return invalid;
-  if (await getCompletion(user.id, puzzleId)) return invalid;
+  const from = carriedFromSchema.optional().safeParse(carriedFrom);
+  if (!from.success) return invalid;
+  const movedOn = { ok: false, error: "moved_on" } as const;
+  if (await getCompletion(user.id, puzzleId)) return from.data ? movedOn : invalid;
   const attempt = await getOrCreateAttempt(user.id, puzzleId);
-  await replaceAttemptState(attempt.id, parsed.data);
-  return { ok: true };
+  const savedAt = from.data
+    ? ((await replaceCarriedState(attempt.id, typeKey, parsed.data, from.data))?.savedAt ?? null)
+    : await replaceAttemptState(attempt.id, parsed.data);
+  return savedAt === null ? movedOn : { ok: true, savedAt };
 }
 
 export async function clearState(

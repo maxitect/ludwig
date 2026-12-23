@@ -1,6 +1,7 @@
 /** Every job the two cron routes run, in the order of `cron_jobs.sort`. */
 export const CRON_JOBS = [
   { key: "daily-digest", label: "Daily digest", route: "08:00" },
+  { key: "daily-email", label: "Morning email without an account", route: "08:00" },
   { key: "trail-reminder", label: "Trail reminder", route: "08:00" },
   { key: "trail-posts-morning", label: "Trail posts, morning", route: "08:00" },
   { key: "analytics-retention", label: "Analytics rollup and retention", route: "08:00" },

@@ -914,3 +914,51 @@ export async function saveSudokuAttemptsFor(email: string) {
     await pool.end();
   }
 }
+
+/** A visitor's puzzle events by kind: a start and a quick solve can reach the server in either order. */
+export async function eventRowsFor(visitorId: string) {
+  const pool = new Pool({
+    connectionString: verifyFullSsl(process.env.DATABASE_URL!),
+  });
+  try {
+    const { rows } = await pool.query<{ kind: string; standalone: boolean }>(
+      `select kind_key as kind, standalone from events
+        where visitor_id = $1 and kind_key like 'puzzle\\_%' order by kind_key`,
+      [visitorId],
+    );
+    return rows;
+  } finally {
+    await pool.end();
+  }
+}
+
+export async function query<T extends Record<string, unknown>>(text: string, values: unknown[] = []) {
+  const pool = new Pool({ connectionString: verifyFullSsl(process.env.DATABASE_URL!) });
+  try {
+    return (await pool.query<T>(text, values)).rows;
+  } finally {
+    await pool.end();
+  }
+}
+
+/** A published daily anagram (the earliest, so the same whatever today is) with its answer's letters. */
+export async function dailyAnagram() {
+  const [row] = await query<{ slug: string; answer: string }>(
+    `select p.slug, a.answer from puzzles p
+       join daily_puzzles d on d.puzzle_id = p.id
+       join anagram_puzzles a on a.puzzle_id = p.id
+      where p.type_key = 'anagram' and p.published_at <= now()
+      order by d.date limit 1`,
+  );
+  if (!row) throw new Error("No published daily anagram: run the build's daily top-up");
+  return { typeKey: "anagram", slug: row.slug, letters: row.answer.replace(/[^a-z]/gi, "").toLowerCase() };
+}
+
+/** The link token an email would carry, signed as `src/lib/email` signs it. */
+export function emailToken(scope: "daily-confirm" | "unsubscribe", payload: string) {
+  const encoded = Buffer.from(payload).toString("base64url");
+  const signature = createHmac("sha256", process.env.BETTER_AUTH_SECRET!)
+    .update(`${scope}:${encoded}`)
+    .digest("base64url");
+  return `${encoded}.${signature}`;
+}

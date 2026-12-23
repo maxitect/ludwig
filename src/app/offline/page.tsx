@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Credit, Walker, Wordmark } from "@/components/brand";
+import { SavedList } from "@/components/shell/saved-list";
 
 export const metadata: Metadata = {
   title: "Offline",
@@ -17,9 +18,10 @@ export default function OfflinePage() {
       <Walker aria-label="Waiting for a connection" />
       <p className="max-w-prose text-lg">
         Ludwig cannot reach the network, and this page has not been saved on
-        your device. Pages you have already visited still open. Check your
-        connection and try again.
+        your device. Puzzles you have opened can still be solved, and are
+        checked when you are back online.
       </p>
+      <SavedList />
       <Link
         href="/"
         className="font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"

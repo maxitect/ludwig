@@ -2,6 +2,7 @@
 /// <reference lib="webworker" />
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import {
+  CacheFirst,
   ExpirationPlugin,
   NetworkFirst,
   NetworkOnly,
@@ -12,7 +13,14 @@ import {
 import {
   isCacheablePublicPath,
   isGuestResponseBody,
+  isSolvePath,
+  OLD_STATIC_CACHE,
+  PICTURES_CACHE,
+  SAVED_CACHE,
+  type WorkerMessage,
+  type WorkerReply,
 } from "../utils/offline-cache";
+import { createSavedPuzzles } from "./sw-saved";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -23,6 +31,18 @@ declare global {
 declare const self: ServiceWorkerGlobalScope;
 
 const pagesCache = "pages";
+
+const manifest = self.__SW_MANIFEST;
+/** The `/offline` entry's revision is the build's id. */
+const build =
+  manifest
+    ?.map((entry) => (typeof entry === "string" ? null : entry))
+    .find((entry) => entry?.url === "/offline")?.revision ?? "";
+
+const saved = createSavedPuzzles(build);
+
+/** Reads a cache without ever writing to it: what is in it is put there by `saved`. */
+const readOnly: SerwistPlugin = { cacheWillUpdate: async () => null };
 
 const requireGuestBody: SerwistPlugin = {
   cacheWillUpdate: async ({ response }) => {
@@ -46,13 +66,39 @@ const runtimeCaching: RuntimeCaching[] = [
     }),
   },
   {
+    matcher: ({ request, url, sameOrigin }) =>
+      sameOrigin && request.mode === "navigate" && isSolvePath(url.pathname),
+    handler: new NetworkFirst({
+      cacheName: SAVED_CACHE,
+      plugins: [readOnly],
+      matchOptions: { ignoreVary: true, ignoreSearch: true },
+    }),
+  },
+  {
     matcher: ({ request }) => request.mode === "navigate",
     handler: new NetworkOnly(),
+  },
+  {
+    matcher: ({ url, sameOrigin }) =>
+      sameOrigin && /^\/(spot|scene)-difference\//.test(url.pathname),
+    handler: new NetworkFirst({
+      cacheName: PICTURES_CACHE,
+      plugins: [readOnly],
+      matchOptions: { ignoreVary: true },
+    }),
+  },
+  {
+    matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/_next/static/"),
+    handler: new CacheFirst({
+      cacheName: OLD_STATIC_CACHE,
+      plugins: [readOnly],
+      matchOptions: { ignoreVary: true },
+    }),
   },
 ];
 
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries: manifest,
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: false,
@@ -67,8 +113,28 @@ const serwist = new Serwist({
   },
 });
 
+self.addEventListener("install", (event) => {
+  // Not worth failing the install for, on a full disk say: that would leave the last worker in place.
+  event.waitUntil(saved.keepOldScripts().catch(() => {}));
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.delete(pagesCache));
+  // Not waited for: a controlled page's requests would wait with it.
+  saved.refresh().catch(() => {});
+});
+
+self.addEventListener("message", (event) => {
+  const message = event.data as WorkerMessage;
+  const run = {
+    save: () => (message.type === "save" ? saved.keep(message.paths, message.daily) : Promise.resolve([])),
+    "save-week": () => saved.keepWeek(),
+    refresh: () => saved.refresh().then(() => []),
+  }[message?.type];
+  if (!run) return;
+  event.waitUntil(
+    run().then((kept) => event.ports[0]?.postMessage({ kept } satisfies WorkerReply)),
+  );
 });
 
 serwist.addEventListeners();

@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { installSteps } from "./install-platform";
+import { trackEvent } from "./analytics-client";
+import { installSteps, isStandalone } from "./install-platform";
 import { HELD_PROMPT } from "./install-prompt-init";
 import { londonDate } from "./london-time";
 
@@ -23,6 +24,7 @@ function hold(event: Event) {
   };
   ask = async () => {
     await offered.prompt();
+    trackEvent({ kind: "install_prompted" });
     return (await offered.userChoice).outcome === "accepted";
   };
   installed = false;
@@ -37,15 +39,9 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => {
     ask = null;
     installed = true;
+    trackEvent({ kind: "installed" });
     emit();
   });
-}
-
-function isStandalone() {
-  return (
-    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
 }
 
 /** What this browser can offer now: its own prompt, the steps for iOS or for Safari on a Mac, or nothing. */
@@ -77,6 +73,24 @@ export async function promptInstall() {
   }
 }
 
+let stepsOpened = false;
+
+/** The player opened the steps of a browser that installs by hand. Counted once a page load, however often they fold. */
+export function installStepsOpened() {
+  if (stepsOpened) return;
+  stepsOpened = true;
+  trackEvent({ kind: "install_prompted" });
+}
+
+/** The London date the line was shown, `undefined` while it never has been, `null` where storage cannot say. */
+export function installLineDate() {
+  try {
+    return localStorage.getItem(LINE_KEY) ?? undefined;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Whether to show the solved footer's install line after this solve. It is shown once on a device, on the first
  * solve where there is something to offer; the stored date is when.
@@ -86,6 +100,7 @@ export function claimInstallLine() {
   try {
     if (localStorage.getItem(LINE_KEY)) return false;
     localStorage.setItem(LINE_KEY, londonDate(new Date()));
+    trackEvent({ kind: "install_offered" });
     return true;
   } catch {
     return false;

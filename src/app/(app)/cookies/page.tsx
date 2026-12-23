@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cookies" },
 };
 
-const LAST_UPDATED = "18 December 2026";
+const LAST_UPDATED = "23 December 2026";
 
 function Table({
   caption,
@@ -153,7 +153,14 @@ export default function CookiesPage() {
             Vercel Web Analytics and Speed Insights, which count page views and
             time page loads, store nothing in your browser.
           </li>
-          <li>Play events sent without the visitor cookie store nothing in your browser.</li>
+          <li>
+            Play events sent without the visitor cookie store nothing in your
+            browser. Nor do the ones for an offer to install the site, an
+            opened install prompt or steps, a reported install, an opening of
+            the installed app, and the lines suggesting an account or the
+            morning email, none of which carries the cookie&apos;s ID. Each event
+            also notes whether the site was running as an installed app.
+          </li>
           <li>Fonts are served by the site itself, not fetched from Google or anyone else.</li>
           <li>There are no advertising cookies and no social media buttons that track you.</li>
         </ul>

@@ -1,5 +1,6 @@
 import {
   CONSENT_PATH,
+  type EVENT_KINDS,
   EVENTS_PATH,
   JOURNEY_MAX_STEPS,
   JOURNEY_STORAGE_KEY,
@@ -13,6 +14,7 @@ import {
   writeConsent,
   writeVisitorId,
 } from "./consent";
+import { isStandalone } from "./install-platform";
 import {
   EMPTY_JOURNEY,
   isRecordablePath,
@@ -33,14 +35,22 @@ type PuzzleEvent = {
   kind: "puzzle_started" | "puzzle_solved" | "hint_used" | "shared" | "printed";
   puzzleId: string;
 };
-export type TrackedEvent = Landing | PuzzleEvent;
+/** The kinds that carry only their context: the installed app's and the prompts'. */
+type AppEvent = {
+  kind: Extract<
+    (typeof EVENT_KINDS)[number],
+    { takesPuzzle: false; takesUtm: false; takesPath: false }
+  >["key"];
+};
+export type TrackedEvent = Landing | PuzzleEvent | AppEvent;
 
 /** Set on `<html>` by the root layout: events are sent on production only (the T176 rule). */
 export const analyticsOn = () =>
   document.documentElement.dataset.analytics === "on";
 
+/** Every event says whether it came from the installed app, read as it goes out. */
 function post(path: string, body: object) {
-  const json = JSON.stringify(body);
+  const json = JSON.stringify(path === EVENTS_PATH ? { ...body, standalone: isStandalone() } : body);
   const sent = navigator.sendBeacon?.(
     path,
     new Blob([json], { type: "application/json" }),
@@ -158,6 +168,8 @@ export function trackEvent(event: TrackedEvent) {
     }
     return void send(event);
   }
+  // Never with the visitor ID: the cookie notice does not name installs or prompts. They leave a held landing waiting too.
+  if (!("puzzleId" in event)) return void post(EVENTS_PATH, event);
   flushPendingLanding();
   flushJourney();
   send(event);
@@ -212,6 +224,22 @@ export function trackLanding(landing: Landing) {
   landingsSeen.add(key);
   markLanding(landing);
   trackEvent(landing);
+}
+
+let launchChecked = false;
+
+/**
+ * Records one `app_opened` a launch: the first document of an installed app, reached by a fresh navigation from outside
+ * the site. A reload, a step back and a move within the app are none. It reads only what the page already holds, so a
+ * visitor who has not accepted has nothing stored for it.
+ */
+export function trackAppLaunch() {
+  if (launchChecked) return;
+  launchChecked = true;
+  if (!analyticsOn() || !isStandalone()) return;
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (navigation?.type !== "navigate" || document.referrer.startsWith(`${location.origin}/`)) return;
+  trackEvent({ kind: "app_opened" });
 }
 
 /** Posts the choice and waits for the answer, unlike a beacon, so the events that follow find the visitor row. */

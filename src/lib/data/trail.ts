@@ -8,7 +8,7 @@ import {
 import { db } from "@/db";
 import { env } from "@/env";
 import { checkPuzzleAnswer } from "@/lib/data/puzzles";
-import { londonDate } from "@/utils/london-time";
+import { londonDate, untilLondonMidnight } from "@/utils/london-time";
 
 /**
  * Whether the teaser is public, for the nav, the cards and the sitemap. The answer is the same for every
@@ -36,15 +36,16 @@ export async function isTrailTeaserPublished() {
 }
 
 /**
- * Whether the home and Desk cards have gone. Once over it stays over, so that answer takes the `max` profile
- * and the home page stops regenerating hourly; until then it refreshes with the steps the card counts.
+ * Whether the home and Desk cards have gone. Once over it stays over, so that answer takes the `max` profile;
+ * until then it lasts until London midnight.
  */
 export async function isTrailCardOver() {
   "use cache";
   cacheTag("puzzles");
-  const over = isCardWindowOver(londonDate(new Date()));
+  const now = new Date();
+  const over = isCardWindowOver(londonDate(now));
   if (over) cacheLife("max");
-  else cacheLife("hours");
+  else cacheLife(untilLondonMidnight(now));
   return over;
 }
 
@@ -59,14 +60,15 @@ export const TRAIL_STEP_COLUMNS = {
 } as const;
 
 /**
- * The trail's steps in order, released or not, with each one's London release day. Cached for
- * everyone with the other shared reads, so `released` can lag London midnight by up to an hour.
+ * The trail's steps in order, released or not, as they stand on the London day `today`. The day is part of the
+ * cache key, so a caller that takes it from the clock at request time never gets yesterday's answer, and on the
+ * day a prerendered shell holds, it gets the shell's without a query.
  * The caller must not show an unreleased step's title.
  */
-export async function getTrailSteps() {
+export async function getTrailSteps(today: string) {
   "use cache";
   cacheTag("puzzles");
-  cacheLife("hours");
+  cacheLife("days");
   const volume = await db.query.volumes.findFirst({
     where: { slug: TRAIL_VOLUME },
     columns: { id: true },
@@ -77,28 +79,20 @@ export async function getTrailSteps() {
       },
     },
   });
-  const now = new Date();
   return (volume?.puzzles ?? []).flatMap(
-    ({ volumePosition, publishedAt, ...step }) =>
-      volumePosition === null
-        ? []
-        : [
-            {
-              ...step,
-              position: volumePosition,
-              opens: publishedAt ? londonDate(publishedAt) : null,
-              released: publishedAt !== null && publishedAt <= now,
-            },
-          ],
+    ({ volumePosition, publishedAt, ...step }) => {
+      if (volumePosition === null) return [];
+      const opens = publishedAt ? londonDate(publishedAt) : null;
+      return [
+        {
+          ...step,
+          position: volumePosition,
+          opens,
+          released: opens !== null && opens <= today,
+        },
+      ];
+    },
   );
-}
-
-/** London's date, cached on the steps' tag and profile so the two refresh together and the page can prerender. */
-export async function getTrailToday() {
-  "use cache";
-  cacheTag("puzzles");
-  cacheLife("hours");
-  return londonDate(new Date());
 }
 
 /** The only columns the facts read selects: the sentence and the step it belongs to. Never an elimination. */
@@ -110,12 +104,12 @@ export const TRAIL_FACT_COLUMNS = {
 /**
  * The fact sentence of every step of the trail that has one, by the step's puzzle id. The lock is soft and
  * signed-out progress is local, so any visitor may read these; callers pass on only the facts of steps they
- * show. Never selects what a fact eliminates.
+ * show. Never selects what a fact eliminates. Cached for a day, so it does not make the landing rebuild hourly.
  */
 export async function getTrailFacts() {
   "use cache";
   cacheTag("puzzles");
-  cacheLife("hours");
+  cacheLife("days");
   const facts = await db.query.accusationFacts.findMany({
     columns: TRAIL_FACT_COLUMNS,
     where: { source: { volume: { slug: TRAIL_VOLUME } } },

@@ -154,7 +154,7 @@ test.describe("settings: your data", () => {
     await openSettings(page);
     await expect(page.getByRole("button", { name: "Delete my account" })).toHaveCount(0);
     await page.goto("/sign-in");
-    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Email", { exact: true }).fill(email);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/sign-in/);

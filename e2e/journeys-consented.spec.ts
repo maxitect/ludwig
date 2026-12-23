@@ -1,34 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 import { NOTICE_VERSION } from "../src/config/analytics";
+import { analyticsOn } from "./helpers/analytics";
 import { databaseAvailable, journeyRowsFor } from "./helpers/db";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 test.skip(!databaseAvailable, "reads the rows from the local database");
-
-/** Events are sent on production only, so the page is told it is production before the app starts. */
-async function analyticsOn(page: Page) {
-  await page.addInitScript(() => {
-    const set = () => {
-      document.documentElement.dataset.analytics = "on";
-    };
-    if (document.documentElement) set();
-    else {
-      new MutationObserver((_, observer) => {
-        if (document.documentElement) {
-          set();
-          observer.disconnect();
-        }
-      }).observe(document, { childList: true });
-    }
-  });
-  const posts: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().endsWith("/api/events") && request.method() === "POST") {
-      posts.push(request.postData() ?? "");
-    }
-  });
-  return posts;
-}
 
 /** Follows a header link, through the menu on a phone, where the header's links sit behind it. */
 async function navTo(page: Page, name: string) {

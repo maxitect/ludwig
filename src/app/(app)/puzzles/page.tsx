@@ -4,9 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { cache, type ReactNode, Suspense } from "react";
 import { Credit, Walker } from "@/components/brand";
-import {
-  CompleteBadge,
-} from "@/components/puzzle/solved-badge";
+import { CompleteBadge } from "@/components/puzzle/solved-badge";
 import { TypeThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";

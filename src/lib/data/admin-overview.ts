@@ -12,7 +12,6 @@ import {
   type Client,
 } from "@/lib/data/admin-window";
 import { requireAdmin } from "@/lib/data/user";
-import { addDays } from "@/utils/london-time";
 
 const londonDay = (column: string) =>
   sql.raw(`(${column} at time zone 'UTC' at time zone 'Europe/London')::date`);
@@ -141,7 +140,7 @@ export async function getAdminAccountTotals(client: Client = db) {
   return rows[0];
 }
 
-/** The install offer's funnel, launches of the installed app, and starts and solves by where they were played (T309). */
+/** The install offer's funnel, and starts and solves by where they were played (T309). */
 export async function getAdminAppTotals(
   range: AdminRange,
   now = new Date(),
@@ -153,7 +152,6 @@ export async function getAdminAppTotals(
     offered: number;
     prompted: number;
     installed: number;
-    launches: number;
     appStarts: number;
     appSolves: number;
     browserStarts: number;
@@ -164,7 +162,6 @@ export async function getAdminAppTotals(
       coalesce(sum(events) filter (where kind_key = 'install_offered'), 0)::integer as "offered",
       coalesce(sum(events) filter (where kind_key = 'install_prompted'), 0)::integer as "prompted",
       coalesce(sum(events) filter (where kind_key = 'installed'), 0)::integer as "installed",
-      coalesce(sum(events) filter (where kind_key = 'app_opened'), 0)::integer as "launches",
       coalesce(sum(events) filter (where standalone and kind_key = 'puzzle_started'), 0)::integer as "appStarts",
       coalesce(sum(events) filter (where standalone and kind_key = 'puzzle_solved'), 0)::integer as "appSolves",
       coalesce(sum(events) filter (where not standalone and kind_key = 'puzzle_started'), 0)::integer as "browserStarts",
@@ -192,48 +189,4 @@ export async function getAdminAppLaunches(
     bucket: window.bucket,
     points: fillBuckets(window, rows, (day) => ({ day, launches: 0 })),
   };
-}
-
-/**
- * The consenting visitors seen in the range, split by whether they have ever opened the installed app, with each group's
- * solves in the range. `firstOpened` are those whose first opening falls in the range: the nearest thing to an install
- * where the browser reports none.
- */
-export async function getAdminAppVisitors(
-  range: AdminRange,
-  now = new Date(),
-  client: Client = db,
-) {
-  await requireAdmin();
-  const { start, today } = await resolveWindow(range, now, client);
-  const { rows } = await client.execute<{
-    openers: number;
-    firstOpened: number;
-    openerSolves: number;
-    others: number;
-    otherSolves: number;
-  }>(sql`
-    with seen as (
-      select visitor_id, count(*) filter (where kind_key = 'puzzle_solved') as solves
-        from events
-       where visitor_id is not null
-         and occurred_at >= ${windowStart(start)}
-         and occurred_at < ${windowStart(addDays(today, 1))}
-       group by 1
-    ), opened as (
-      select e.visitor_id, min(e.occurred_at) as first_opened
-        from events e
-        join seen s on s.visitor_id = e.visitor_id
-       where e.kind_key = 'app_opened' and e.occurred_at < ${windowStart(addDays(today, 1))}
-       group by 1
-    )
-    select count(o.visitor_id)::integer as "openers",
-           count(*) filter (where o.first_opened >= ${windowStart(start)})::integer as "firstOpened",
-           coalesce(sum(s.solves) filter (where o.visitor_id is not null), 0)::integer as "openerSolves",
-           count(*) filter (where o.visitor_id is null)::integer as "others",
-           coalesce(sum(s.solves) filter (where o.visitor_id is null), 0)::integer as "otherSolves"
-      from seen s
-      left join opened o on o.visitor_id = s.visitor_id
-  `);
-  return rows[0];
 }

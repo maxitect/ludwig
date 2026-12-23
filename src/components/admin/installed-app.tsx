@@ -3,20 +3,12 @@ import { Read, formatCount, percent, settle } from "@/components/admin/admin-par
 import { BarList } from "@/components/admin/bar-list";
 import { TimeChart } from "@/components/admin/time-chart";
 import type { AdminRange } from "@/config/admin";
-import {
-  getAdminAppLaunches,
-  getAdminAppTotals,
-  getAdminAppVisitors,
-} from "@/lib/data/admin-overview";
-
-const perVisitor = (solves: number, visitors: number) =>
-  visitors === 0 ? "–" : (solves / visitors).toFixed(1);
+import { getAdminAppLaunches, getAdminAppTotals } from "@/lib/data/admin-overview";
 
 export async function InstalledApp({ range, now }: { range: AdminRange; now: Date }) {
-  const [totals, launches, visitors] = await Promise.all([
+  const [totals, launches] = await Promise.all([
     settle("The installed app", getAdminAppTotals(range, now)),
     settle("App launches", getAdminAppLaunches(range, now)),
-    settle("Visitors who opened the app", getAdminAppVisitors(range, now)),
   ]);
 
   return (
@@ -42,11 +34,10 @@ export async function InstalledApp({ range, now }: { range: AdminRange; now: Dat
             series={[{ name: "Launches", tone: "primary" }]}
             points={points.map(({ day, launches: count }) => ({ day, values: [count] }))}
             caption={`Launches of the installed app per London ${bucket}`}
-            note="One a launch: a reload or a move within the app is not counted."
+            note="One each time the app loads from outside the site. A reload, a move within the app or a return to one left open is not counted. On iPhone, iPad and Safari, which report no install, launches are the only sign of one: they show the app is used, not how many people installed it."
           />
         )}
       </Read>
-      <Read read={visitors}>{(value) => <Visitors visitors={value} />}</Read>
     </section>
   );
 }
@@ -102,30 +93,6 @@ function Split({ totals }: { totals: Totals }) {
         caption: "Starts and solves from the installed app and the browser",
         head: ["Play", "Installed app", "Browser", "App share"],
         rows: rows.map(({ label, app, browser }) => [label, app, browser, percent(app, app + browser)]),
-      }}
-    />
-  );
-}
-
-function Visitors({ visitors }: { visitors: Awaited<ReturnType<typeof getAdminAppVisitors>> }) {
-  const groups = [
-    { label: "Opened the app", count: visitors.openers, solves: visitors.openerSolves },
-    { label: "Never opened it", count: visitors.others, solves: visitors.otherSolves },
-  ];
-  return (
-    <BarList
-      id="chart-admin-app-visitors"
-      question="Do people who install play more?"
-      rows={groups.map(({ label, count, solves }) => ({
-        label,
-        detail: `${formatCount(count)} visitors · ${perVisitor(solves, count)} solves each`,
-        bars: [{ name: "Solves a visitor", value: count === 0 ? 0 : solves / count, tone: "foreground" }],
-      }))}
-      note={`Visitors who accepted the cookie and were seen in this range. ${formatCount(visitors.firstOpened)} of them first opened the app in it. On iPhone and iPad that first opening is only an estimate of an install: the app can keep its own storage, and someone who has not accepted there is not counted.`}
-      table={{
-        caption: "Consenting visitors by whether they have opened the installed app",
-        head: ["Visitors", "Count", "Solves", "Solves each"],
-        rows: groups.map(({ label, count, solves }) => [label, count, solves, perVisitor(solves, count)]),
       }}
     />
   );

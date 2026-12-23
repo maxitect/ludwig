@@ -3,6 +3,7 @@ import { rasterise } from "@/components/three/rasterise";
 import type { Sheet } from "./model";
 import { COVER_LABEL } from "@/components/trail/cover";
 import { plateLayout } from "./nameplate";
+import { LABEL, tornAt } from "@/components/three/torn-label";
 import { firstName } from "@/utils/first-name";
 
 /** A sheet's layout in CSS pixels at 1x (the 4:3 of `SHEET`); textures are drawn at a multiple of this. */
@@ -372,6 +373,63 @@ export async function drawNote(palette: Palette, faces: Faces, { title, typeName
   c.fillText(typeName, width / 2, height * 0.72);
   c.fillStyle = palette.red.getStyle();
   c.fillRect(width / 2 - 40, height * 0.82, 80, 6);
+  return canvas;
+}
+
+/** Texture pixels per millimetre of the torn label: 1000 px across, so it stays sharp in the hand. */
+const LABEL_PX = 10;
+
+/**
+ * The exhibit label caught behind the jammed drawer: a manila card with the force's heading, its title and the
+ * scrambled letters of the puzzle's own preview, in two rows when there are many, its foot torn away through the frame along `tornAt`, where the card's pale core shows.
+ */
+export async function drawTornLabel(sheet: Sheet, palette: Palette, faces: Faces) {
+  const mm = (value: number) => value * LABEL_PX;
+  const [width, height] = [mm(LABEL.width * 1000), mm(LABEL.length * 1000)];
+  await Promise.all([loadFace(700, mm(13), faces.display), loadFace(500, mm(4), faces.sans)]);
+  const { canvas, c } = context(width, height);
+  const ink = palette.line.getStyle();
+  c.fillStyle = palette.sheetShade.getStyle();
+  c.fillRect(0, 0, width, height);
+  c.strokeStyle = ink;
+  c.lineWidth = mm(0.7);
+  c.strokeRect(mm(3.5), mm(3.5), width - mm(7), height);
+  c.fillStyle = ink;
+  c.textAlign = "center";
+  c.textBaseline = "alphabetic";
+  c.letterSpacing = `${mm(0.4)}px`;
+  c.font = `500 ${mm(4.4)}px ${faces.sans}`;
+  c.fillText("CAMBRIDGE CITY POLICE", width / 2, mm(10));
+  c.letterSpacing = "0px";
+  const title = fit(c, sheet.title.toUpperCase(), (size) => `700 ${size}px ${faces.display}`, mm(16), width - mm(14));
+  c.fillText(title, width / 2, mm(24));
+  c.fillRect(mm(7), mm(26.6), width - mm(14), mm(0.9));
+  const preview = await previewOf(sheet.id);
+  const tiles = Array.from(preview?.querySelectorAll("text") ?? [], (text) => (text.textContent ?? "").trim().toUpperCase());
+  const perRow = tiles.length > 8 ? Math.ceil(tiles.length / 2) : tiles.length;
+  const gap = mm(1.1);
+  const size = Math.min(mm(9.2), (width - mm(16) + gap) / Math.max(1, perRow) - gap);
+  const from = (width - perRow * (size + gap) + gap) / 2;
+  c.textBaseline = "middle";
+  c.lineWidth = mm(0.5);
+  c.font = `700 ${size * 0.78}px ${faces.display}`;
+  tiles.forEach((letter, i) => {
+    const [x, y] = [from + (i % perRow) * (size + gap), mm(29.8) + Math.floor(i / perRow) * (size + gap)];
+    c.fillStyle = palette.sheet.getStyle();
+    c.fillRect(x, y, size, size);
+    c.strokeRect(x, y, size, size);
+    c.fillStyle = ink;
+    c.fillText(letter, x + size / 2, y + size * 0.56);
+  });
+  c.fillStyle = palette.sheet.getStyle();
+  c.beginPath();
+  c.moveTo(0, height);
+  for (let x = 0; x <= width; x += 5) {
+    const fibre = 1.9 + 0.7 * Math.sin(x * 0.045) + 0.5 * Math.sin(x * 0.13 + 1) + 0.3 * Math.sin(x * 0.31);
+    c.lineTo(x, height - mm(tornAt(x / width) * 1000 + fibre));
+  }
+  c.lineTo(width, height);
+  c.fill();
   return canvas;
 }
 

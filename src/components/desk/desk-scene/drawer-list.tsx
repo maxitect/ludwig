@@ -31,6 +31,9 @@ export const drawerKey = (place: DeskPlace) => `drawer:${place}`;
 export const caseKey = (slug: string) => `case:${slug}`;
 export const findKey = (id: string) => `find:${id}`;
 
+/** What the 3D views' status lines add once the label is free: where it is. */
+export const LABEL_HANGS = "A torn label hangs from the drawer.";
+
 /** The card a jam has given up: its key puzzle, once the drawer has had enough pulls. */
 export const freedScrap = (drawer: Drawer, pulls = 0) =>
   drawer.locked && drawer.fastening === "jam" && pulls >= PULLS_TO_FREE ? drawer.scrap : null;
@@ -197,7 +200,10 @@ export function CaseFileDialog({ caseFile, onClose }: { caseFile: CaseFile | nul
 export function findOf(drawers: Drawer[], key: string | null) {
   if (!key) return null;
   for (const drawer of drawers) {
-    if (drawer.locked) continue;
+    if (drawer.locked) {
+      if (drawer.fastening === "jam" && findKey(drawer.scrap.id) === key) return { sheet: drawer.scrap, note: true };
+      continue;
+    }
     const sheet = drawer.sheets.find((candidate) => findKey(candidate.id) === key);
     if (sheet) return { sheet, note: drawer.place === "under-pad" };
   }

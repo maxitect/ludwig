@@ -1,0 +1,14 @@
+{
+  "desk": {
+    "left": 1206,
+    "top": 453,
+    "width": 256,
+    "height": 124
+  },
+  "easel": {
+    "left": 378,
+    "top": 632,
+    "width": 95,
+    "height": 48
+  }
+}

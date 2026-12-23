@@ -2,8 +2,10 @@
 
 import { type CSSProperties, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import STILL from "@/config/book-still.json";
+import JAM from "@/config/jam-still.json";
 import { BOOK_REFERENCE, POSTER } from "@/config/scene-poster";
 import { cn } from "@/utils/cn";
+import type { DeskPlace, Drawer } from "./model";
 
 /** One class per poster so Tailwind sees each URL whole; only the theme's own image is fetched. */
 const IMAGE = {
@@ -22,6 +24,32 @@ const BOOK_IMAGE = {
   easel: "bg-[url(/desk/book-easel-paper.webp)] ink:bg-[url(/desk/book-easel-ink.webp)]",
   phone: "bg-[url(/desk/book-phone-paper.webp)] ink:bg-[url(/desk/book-phone-ink.webp)]",
 } as const;
+
+const JAM_IMAGE = {
+  desk: "bg-[url(/desk/jam-desk-paper.webp)] ink:bg-[url(/desk/jam-desk-ink.webp)]",
+  easel: "bg-[url(/desk/jam-easel-paper.webp)] ink:bg-[url(/desk/jam-easel-ink.webp)]",
+} as const;
+
+/** The one drawer the jam's stills are cut for (`scripts/dev/make-jam-stills.mts`). */
+export const JAM_STILL_PLACE = "right-bottom" satisfies DeskPlace;
+
+/** Whether `drawers` has the jam the stills are cut for. */
+export const hasJamStill = (drawers: Drawer[]) => drawers.some((drawer) => drawer.place === JAM_STILL_PLACE && drawer.locked && drawer.fastening === "jam");
+
+/** The jammed drawer over its scene's still, where the still draws that drawer shut and square. */
+function JamStill({ scene }: { scene: "desk" | "easel" }) {
+  const { width, height, clear } = POSTER[scene];
+  const { left, top, width: w, height: h } = JAM[scene];
+  const framed = scene === "desk" ? "100cqh" : `(100cqh - 4rem - env(safe-area-inset-bottom))`;
+  const at = (px: number) => `${framed} * ${px / (height - clear)}`;
+  return (
+    <div
+      data-jam-still
+      className={cn("absolute bg-size-[100%_100%] bg-no-repeat", JAM_IMAGE[scene])}
+      style={{ left: `calc(50cqw + ${at(left - width / 2)})`, top: `calc(${at(top)})`, width: `calc(${at(w)})`, height: `calc(${at(h)})` }}
+    />
+  );
+}
 
 /**
  * The open book's still on the desk, by CSS: every desk hero is wider than the book's fit switches (`switch`), so the
@@ -104,18 +132,21 @@ const EASEL_SIZE = `auto calc((100% - 4rem - env(safe-area-inset-bottom)) * ${PO
  * at rest, or on `/casebook` open in hand, a still of its own over the scene's), framed as the scene frames it, so the
  * scene's first frame lands on it in place and fades in over it. Hidden once the scene has faded in. `clear` is the
  * easel's control band, in px. The easel's Casebook still shows only once its book is placed (from hydration) and its
- * image decoded, so the book never lands on a still already shown.
+ * image decoded, so the book never lands on a still already shown. A jammed drawer lies over either as a still of its own.
  */
 export function ScenePoster({
   scene,
   route,
   gone,
   clear = 0,
+  jammed,
 }: {
   scene: "desk" | "easel";
   route: "desk" | "casebook";
   gone: boolean;
   clear?: number;
+  /** Whether the desk's jammed drawer is the one with a still of its own. */
+  jammed: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const placed = scene === "easel" && route === "casebook";
@@ -136,6 +167,7 @@ export function ScenePoster({
       )}
       style={{ backgroundSize: scene === "desk" ? "auto 100%" : EASEL_SIZE }}
     >
+      {jammed && <JamStill scene={scene} />}
       {route === "casebook" && <BookStill scene={scene} easel={easel} />}
     </div>
   );

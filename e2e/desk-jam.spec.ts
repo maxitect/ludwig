@@ -97,11 +97,12 @@ test.describe("the jammed drawer in the hero's lists", { tag: "@visual" }, () =>
     const lists = page.getByRole("navigation", { name: "In the drawers" });
     const drawer = lists.getByRole("button", { name: "Right bottom drawer, stuck" });
     const label = lists.getByRole("link", { name: new RegExp(LABEL.title) });
-    for (const words of PULLS) {
+    for (const [index, words] of PULLS.entries()) {
       await expect(label).toHaveCount(0);
       await drawer.focus();
       await page.keyboard.press("Enter");
-      await expect(page.locator("[data-desk-status]")).toHaveText(`Right bottom drawer is stuck. ${words}`);
+      const tail = index === PULLS.length - 1 ? " A torn label hangs from the drawer." : "";
+      await expect(page.locator("[data-desk-status]")).toHaveText(`Right bottom drawer is stuck. ${words}${tail}`);
     }
     await expect(label).toHaveAttribute("href", LABEL.href);
   });

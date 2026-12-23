@@ -47,7 +47,7 @@ import {
   type Hold,
   type Sheet,
 } from "./model";
-import { drawFolder, drawLabel, drawNameplate, drawNote, drawPad, drawPlain, drawSheet, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
+import { drawFolder, drawLabel, drawNameplate, drawNote, drawPad, drawPlain, drawSheet, drawTornLabel, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
 import type { Fastening } from "@/config/desk-fastening";
 
@@ -417,7 +417,10 @@ function useArt(desk: Desk, palette: Palette, still: boolean) {
       if (desk.trail) drawings.push([TRAIL, drawTrailCover(palette, faces, { ...desk.trail, line: trailLine(desk.trail) })]);
       let number = 0;
       for (const drawer of desk.drawers) {
-        if (drawer.locked) continue;
+        if (drawer.locked) {
+          if (drawer.fastening === "jam") drawings.push([findKey(drawer.scrap.id), drawTornLabel(drawer.scrap, palette, faces)]);
+          continue;
+        }
         for (const caseFile of drawer.caseFiles) {
           number += 1;
           drawings.push([caseKey(caseFile.slug), drawFolder(palette, faces, { title: caseFile.title, number, closed: caseFile.closed })]);
@@ -536,11 +539,11 @@ function BlankSheet({ palette, texture, onPress }: { palette: Palette; texture?:
   );
 }
 
-/** One drawer's things lying on its floor, a little offset so each shows an edge to press: case files under sheets. */
+/** One drawer's things lying on its floor, a little offset so each shows an edge to press: case files over sheets. */
 function DrawerContents({ drawer, open, palette, textures, handlers, items }: { drawer: OpenDrawer; open: boolean; palette: Palette; textures: Map<string, CanvasTexture>; handlers: Handlers; items: RefObject<Map<string, Group>> }) {
   const things = [
-    ...drawer.caseFiles.map((caseFile) => ({ key: caseKey(caseFile.slug), press: () => handlers.onRead(caseFile.slug), folder: true })),
     ...drawer.sheets.map((sheet) => ({ key: findKey(sheet.id), press: () => handlers.onFollow(findKey(sheet.id)), folder: false })),
+    ...drawer.caseFiles.map((caseFile) => ({ key: caseKey(caseFile.slug), press: () => handlers.onRead(caseFile.slug), folder: true })),
   ];
   let rise = 0;
   return (
@@ -699,9 +702,24 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
       const drawer = place ? byPlace.get(place) : undefined;
       if (!place) return undefined;
       const shut = drawer ? shutBy(drawer) : null;
+      const presses = drawers.tried === place ? drawers.rattle : 0;
+      const pulls = drawers.pulls[place] ?? 0;
+      const scrap = drawer?.locked && drawer.fastening === "jam" ? findKey(drawer.scrap.id) : null;
       return {
+        jam: scrap
+          ? {
+              pulls,
+              presses,
+              label: textures.get(scrap),
+              labelRef: (node) => {
+                if (node) items.current.set(scrap, node);
+                else items.current.delete(scrap);
+              },
+              onTake: () => handlers.onFollow(scrap),
+            }
+          : undefined,
         lock: row === 0 && drawer ? (drawer.locked ? (drawer.fastening === "lock" ? "locked" : undefined) : drawer.keyed ? "keyed" : undefined) : undefined,
-        rattle: drawers.tried === place ? drawers.rattle : 0,
+        rattle: presses,
         onHover,
         onPress: (event) => {
           event.stopPropagation();
@@ -713,7 +731,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
           ) : undefined,
       };
     },
-    [byPlace, textures, drawers.tried, drawers.rattle, drawers.open, onHover, onPress, palette, handlers, items],
+    [byPlace, textures, drawers.tried, drawers.rattle, drawers.pulls, drawers.open, onHover, onPress, palette, handlers, items],
   );
 
   const warm = useWarmShaders(done);

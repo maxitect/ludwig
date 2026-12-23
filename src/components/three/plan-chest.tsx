@@ -3,6 +3,7 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import type { CanvasTexture, Group } from "three";
+import { CrookedCast, type Jam, JamLabel, useJam } from "./desk-jam";
 import { Merged } from "./merged";
 import { roundedBox } from "./shapes";
 import { Board, escutcheonGeometry, Key, KEYHOLE_ROUND, keyholeGeometry, LIVE, MAX_STEP, PLATE_FACE, RATTLE } from "./desk-model";
@@ -38,6 +39,8 @@ const BANK = (CHEST.width - 2 * CHEST.end - CHEST.stile) / 2;
 const FRONT_W = BANK - 2 * CHEST.gap;
 /** A drawer front's width and height. */
 export const CHEST_FRONT = { width: FRONT_W, height: FRONT_H } as const;
+/** The torn label over a jammed front: where it shows from the front's middle, clear of the label holder, and its size beside the desk's. */
+const TORN = { x: -0.092, scale: 0.8 } as const;
 const LENGTH = CHEST.depth - CHEST.face - 0.02;
 
 /** Where a drawer's front face is centred: `side` -1 the left bank, `row` 0 the top. */
@@ -69,8 +72,8 @@ export function ChestCarcass({ palette }: { palette: Palette }) {
   );
 }
 
-/** The label holder every plan chest drawer carries: a nickel frame with a card in it, and a lip below it to pull by. */
-function LabelHolder({ palette, label }: { palette: Palette; label?: CanvasTexture }) {
+/** The label holder every plan chest drawer carries: a nickel frame with a card in it, and a lip below it to pull by. On a `crooked` front the lip's shadow is drawn. */
+function LabelHolder({ palette, label, crooked = false }: { palette: Palette; label?: CanvasTexture; crooked?: boolean }) {
   const parts = useMemo(
     () => ({
       frame: roundedBox(0.074, 0.032, 0.0016, 1, 0.0006),
@@ -88,7 +91,12 @@ function LabelHolder({ palette, label }: { palette: Palette; label?: CanvasTextu
           <meshToonMaterial map={label} gradientMap={paperRamp()} />
         </mesh>
       )}
-      <Inked geometry={parts.lip} colour={palette.sheetShade} line={palette.line} receive={false} position={[0, -0.0195, 0.006]} />
+      <Inked geometry={parts.lip} colour={palette.sheetShade} line={palette.line} receive={false} cast={!crooked} position={[0, -0.0195, 0.006]} />
+      {crooked && (
+        <group position={[0, 0, -0.0008]}>
+          <CrookedCast palette={palette} width={0.074} top={-0.016} bottom={-0.023} out={0.0138} />
+        </group>
+      )}
     </group>
   );
 }
@@ -124,6 +132,7 @@ export function ChestDrawer({
   index,
   open,
   lock,
+  jam,
   rattle,
   palette,
   label,
@@ -134,6 +143,8 @@ export function ChestDrawer({
   index: number;
   open: boolean;
   lock?: "locked" | "keyed";
+  /** A jammed drawer sits crooked and gives on each pull, as the desk's does. */
+  jam?: Jam;
   rattle: number;
   palette: Palette;
   label?: CanvasTexture;
@@ -147,6 +158,7 @@ export function ChestDrawer({
   const box = useRef<Group>(null);
   const moved = useShadowDirty();
   const rattled = useRef({ count: rattle, at: -Infinity });
+  const { sit, pull, pose } = useJam(jam, at, FRONT_W);
   useEffect(() => invalidate(), [target, invalidate]);
   useEffect(() => {
     if (rattle === rattled.current.count) return;
@@ -156,6 +168,15 @@ export function ChestDrawer({
   useFrame((_, delta) => {
     const node = group.current;
     if (!node) return;
+    if (jam) {
+      const moving = sit(node);
+      if (box.current) box.current.visible = pose.current.slide > 0;
+      if (moving) {
+        moved();
+        invalidate();
+      }
+      return;
+    }
     const next = shown.current + (target - shown.current) * Math.min(1, Math.min(delta, MAX_STEP) * 9);
     shown.current = Math.abs(target - next) < 0.0005 ? target : next;
     const t = (performance.now() - rattled.current.at) / 1000 / RATTLE.seconds;
@@ -172,12 +193,13 @@ export function ChestDrawer({
   const boxY = -FRONT_H / 2 + 0.004 + boxH / 2;
   const sideX = FRONT_W / 2 - 0.008 - CHEST.side / 2;
   const boxZ = -CHEST.face - LENGTH / 2;
-  return (
+  const drawer = (
     <group ref={group} position={[at[0], at[1], at[2]]} userData={LIVE}>
       <group onClick={onPress}>
         <Board size={[FRONT_W, FRONT_H, CHEST.face]} at={[0, 0, -CHEST.face / 2]} grain="x" shift={[index * 0.17, index * 0.11]} r={0.002} />
-        <LabelHolder palette={palette} label={label} />
+        <LabelHolder palette={palette} label={label} crooked={Boolean(jam)} />
         {lock && <Lock palette={palette} keyed={lock === "keyed"} x={Math.sign(at[0]) * 0.098} />}
+        {jam && <JamLabel jam={jam} pull={pull} palette={palette} at={[TORN.x, FRONT_H / 2, 0]} face={FRONT_H} scale={TORN.scale} />}
       </group>
       <group ref={box}>
         <Merged>
@@ -189,5 +211,16 @@ export function ChestDrawer({
         <group position={[0, boxY - boxH / 2 + 0.005, 0]}>{children}</group>
       </group>
     </group>
+  );
+  if (!jam) return drawer;
+  /** A crooked front leaves a gap to see into: the case's mouth behind it is dark, as the desk's is. */
+  return (
+    <>
+      {drawer}
+      <mesh position={[at[0], at[1], at[2] - CHEST.face - 0.002]}>
+        <planeGeometry args={[FRONT_W + 2 * CHEST.gap, FRONT_H + 2 * CHEST.gap]} />
+        <meshBasicMaterial color={palette.line} />
+      </mesh>
+    </>
   );
 }

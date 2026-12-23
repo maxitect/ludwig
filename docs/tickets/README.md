@@ -228,6 +228,7 @@ Not on the launch path (PLAN §3 M6).
 | [T150](./done/T150-retune-handwritten-difficulty.md) | Make hand-written puzzles agree with the difficulty grader | T100 | | | done |
 | [T155](./done/T155-retire-daily-crons.md) | Retire the daily crons: top up dailies in the build, release by date | T149, T139 | | | done |
 | [T321](./done/T321-region-lines-show-through-shading.md) | Norinori: the region lines stay visible when squares are shaded, so a player can see which groups are done (player report) | — |  |  | done |
+| [T323](./T323-word-wheel-typing-on-a-phone.md) | Word wheel: a player on a phone can enter a word, by the tiles and by the phone's keyboard (user report) | — |  |  | todo |
 
 ## M7: Offline PWA (native deferred)
 
@@ -419,3 +420,4 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T306](./done/T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | done |
 | [T307](./done/T307-sentrys-second-week.md) | Sentry's second week: a dropped database connection that crashes the server, a card with no sheet on the landing's board, and a removeChild on a gears daily | — |  |  | done |
 | [T322](./done/T322-ask-consent-again-for-installs.md) | Ask for cookie consent again, so that installs can be compared by visitor: a new banner sentence, the visitor ID on install events, and the comparison in `/admin` (user, 2026-12-23) | T309 |  |  | done |
+| [T324](./T324-link-the-bluesky-account.md) | Link the site's Bluesky account: a footer and About link, and the account named in the site's metadata (**the user gives the handle**) | — |  | ✔ | todo |

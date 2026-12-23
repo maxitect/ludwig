@@ -70,8 +70,8 @@ export default async function SolvePage({
       className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 ${solveLayoutOf(type) === "stage" ? "desk:max-w-none desk:flex-1" : "desk:max-w-7xl"} desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] desk:has-data-term-note:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
     >
       <SolvePageMark />
-      {/* A clue's next step opens at midnight, so its saved copy is fetched again on every visit. */}
-      <SavePuzzle path={`/puzzles/${type}/${slug}`} renew={summary.volumeSlug === TRAIL_VOLUME} />
+      {/* A clue's next step opens at midnight, so its saved copy is fetched again on a later day's visit. */}
+      <SavePuzzle path={`/puzzles/${type}/${slug}`} daily={summary.volumeSlug === TRAIL_VOLUME} />
       {solveLayoutOf(type) !== "stage" && <TrailLeadIn slug={slug} />}
       <TermNote page={`${type}/${slug}`} />
       <Suspense

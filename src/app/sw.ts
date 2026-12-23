@@ -114,19 +114,20 @@ const serwist = new Serwist({
 });
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(saved.keepOldScripts());
+  // Not worth failing the install for, on a full disk say: that would leave the last worker in place.
+  event.waitUntil(saved.keepOldScripts().catch(() => {}));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.delete(pagesCache));
   // Not waited for: a controlled page's requests would wait with it.
-  void saved.refresh();
+  saved.refresh().catch(() => {});
 });
 
 self.addEventListener("message", (event) => {
   const message = event.data as WorkerMessage;
   const run = {
-    save: () => (message.type === "save" ? saved.keep(message.paths, message.renew) : Promise.resolve([])),
+    save: () => (message.type === "save" ? saved.keep(message.paths, message.daily) : Promise.resolve([])),
     "save-week": () => saved.keepWeek(),
     refresh: () => saved.refresh().then(() => []),
   }[message?.type];

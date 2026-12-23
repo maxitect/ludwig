@@ -30,6 +30,8 @@ export function KeepWeek() {
           ? `Kept ${titles.length} for offline: ${titles.join(", ")}.`
           : "Nothing could be kept. Try again.",
       );
+    } catch {
+      setSaid("Nothing could be kept. Reload the page and try again.");
     } finally {
       setBusy(false);
     }

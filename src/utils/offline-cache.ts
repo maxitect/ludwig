@@ -26,11 +26,16 @@ export const OLD_STATIC_CACHE = "previous-static";
 export const SAVED_LIMIT = 40;
 export const BUILD_HEADER = "x-saved-build";
 export const PICTURES_HEADER = "x-saved-pictures";
+/** When a copy was last fetched or last opened, in milliseconds; on an old script, when it was last in the precache. */
+export const FETCHED_HEADER = "x-saved-at";
+export const OPENED_HEADER = "x-opened-at";
+/** How many copies a day are fetched again after a deploy. */
+export const REFRESH_LIMIT = 10;
 export const WEEK_SET_PATH = "/api/week-set";
 
 /** Messages a page sends the worker; it answers each with a `WorkerReply` on the port it was given. */
 export type WorkerMessage =
-  | { type: "save"; paths: string[]; renew?: boolean }
+  | { type: "save"; paths: string[]; daily?: boolean }
   | { type: "save-week" }
   | { type: "refresh" };
 
@@ -39,6 +44,9 @@ export type WorkerReply = { kept: string[] };
 export function isSolvePath(pathname: string): boolean {
   return /^\/puzzles\/[^/]+\/[^/]+$/.test(pathname);
 }
+
+/** Marks the document as a copy, so the page can say so when it is served offline. */
+export const asSavedCopy = (body: string) => body.replace("<html", "<html data-saved-copy");
 
 /** The pictures a solve page names, which are saved with it. */
 export function pictureUrls(body: string): string[] {

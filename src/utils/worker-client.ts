@@ -1,13 +1,18 @@
 import type { WorkerMessage, WorkerReply } from "./offline-cache";
 
-/** Sends a message to the active service worker and resolves with its answer. Never settles without one, as in dev. */
+const ANSWER_TIMEOUT_MS = 120_000;
+
+/** Sends a message to the active service worker and resolves with its answer. Rejects without one: in dev, or once the worker is gone. */
 export async function askWorker(message: WorkerMessage): Promise<WorkerReply> {
-  const { active } = await navigator.serviceWorker.ready;
-  return new Promise((resolve) => {
+  const timeout = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new Error("No answer from the service worker")), ANSWER_TIMEOUT_MS);
+  });
+  const answer = navigator.serviceWorker.ready.then(({ active }) => new Promise<WorkerReply>((resolve) => {
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = ({ data }) => resolve(data as WorkerReply);
     active?.postMessage(message, [port2]);
-  });
+  }));
+  return Promise.race([answer, timeout]);
 }
 
 export const hasWorkerSupport = () => "serviceWorker" in navigator && "caches" in window;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  asSavedCopy,
   guestMarker,
   isCacheablePublicPath,
   isGuestResponseBody,
@@ -67,6 +68,14 @@ describe("isSolvePath", () => {
       expect(isSolvePath(path)).toBe(false);
     },
   );
+});
+
+describe("asSavedCopy", () => {
+  it("marks the document once and leaves it a guest page", () => {
+    const body = asSavedCopy(`<!DOCTYPE html><html lang="en"><p>&lt;html</p>${guestMarker}></div></html>`);
+    expect(body).toContain('<!DOCTYPE html><html data-saved-copy lang="en"><p>');
+    expect(isGuestResponseBody(body)).toBe(true);
+  });
 });
 
 describe("pictureUrls", () => {

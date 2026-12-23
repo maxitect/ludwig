@@ -151,6 +151,10 @@ test("tomorrow's dailies: asked, confirmed and unsubscribed", async ({ page }) =
   await form.getByRole("button", { name: "Send", exact: true }).click();
   await expect(form.getByRole("alert")).toContainText("valid email");
   await form.getByLabel("Your email address").fill(email);
+  await page.context().setOffline(true);
+  await form.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(form.getByRole("alert")).toContainText("did not send");
+  await page.context().setOffline(false);
   await form.getByRole("button", { name: "Send", exact: true }).click();
   await expect(page.getByTestId("daily-email-sent")).toContainText("Check your email");
   expect((await rows()).map(({ confirmed }) => confirmed)).toEqual([false]);

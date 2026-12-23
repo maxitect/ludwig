@@ -10,9 +10,18 @@ import { requestDailyEmail, type DailyEmailState } from "@/lib/actions/daily-ema
 
 const initialState: DailyEmailState = { status: "idle" };
 
+/** A request that never reaches the site answers in the field, not with the page's error screen. */
+const send: typeof requestDailyEmail = async (previous, formData) => {
+  try {
+    return await requestDailyEmail(previous, formData);
+  } catch {
+    return { status: "invalid", error: "That did not send. Try again.", email: String(formData.get("email") ?? "") };
+  }
+};
+
 /** The address field the morning email's line opens, in the place of the solved footer's buttons. */
 export function DailyEmailForm({ onSent, onClose }: { onSent: () => void; onClose: () => void }) {
-  const [state, formAction, pending] = useActionState(requestDailyEmail, initialState);
+  const [state, formAction, pending] = useActionState(send, initialState);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => field.current?.focus({ preventScroll: true }), []);
   useEffect(() => {

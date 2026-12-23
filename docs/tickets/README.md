@@ -237,8 +237,8 @@ After launch (PLAN §3 M7). Native apps are not ticketed; the open options are i
 | [T118](./done/T118-service-worker-offline.md) | Service worker and offline fallback (Serwist) | T112, T070 | | | done |
 | [T139](./done/T139-daily-gear-tooth-variety.md) | Widen the tooth sizes used by daily gear diagrams | T119, T070 | | | done |
 | [T308](./done/T308-an-install-offer-people-can-find.md) | An install offer people can find: an Install button wherever the browser allows one, steps where it does not, and a place for it outside the phone menu | — |  |  | done |
-| [T309](./T309-count-the-installed-app.md) | Count the installed app: offers, installs, launches, and what is played from the home screen rather than a browser tab, in `/admin` | T308 | ✔ | ✔ | todo |
-| [T310](./T310-play-without-a-connection.md) | Play without a connection: puzzles you have opened, and this week's set, kept on the device and solvable offline, checked when the connection returns | — |  |  | todo |
+| [T309](./T309-count-the-installed-app.md) | Count the installed app: offers, installs, launches, and what is played from the home screen rather than a browser tab, in `/admin` | T308 | ✔ | ✔ | in-progress |
+| [T310](./T310-play-without-a-connection.md) | Play without a connection: puzzles you have opened, and this week's set, kept on the device and solvable offline, checked when the connection returns | — |  |  | in-progress |
 
 ## M8: Post-launch (the Desk and favourites)
 
@@ -291,7 +291,7 @@ A seven-step trail for the Christmas special, decided on 2026-11-30 (PLAN §3 M9
 | [T303](./done/T303-rename-the-engraved-room-12.md) | The engraved "Room 12" gets its own name, so only the 3D room is Room 12 (slug renamed in place) | — | ✔ |  | done |
 | [T304](./done/T304-trail-landing-starts-the-case.md) | The trail's landing starts the case: on a phone the first screen says what this is and offers the first clue, and the cookie notice covers neither (**urgent: merge by 24 December**) | — |  |  | done |
 | [T312](./done/T312-trail-button-plays-the-next-clue.md) | The trail's button plays the next clue: "Play the third clue" goes straight to the puzzle, and nothing on `/snowed-in` repeats "Go to the steps" | — |  |  | done |
-| [T313](./T313-the-trail-opens-at-midnight.md) | The trail opens at midnight: `/snowed-in` shows a new clue from 00:00 London on its day, not up to an hour or more later (**merge before midnight on 23 December**) | T312 |  |  | in-progress |
+| [T313](./T313-the-trail-opens-at-midnight.md) | The trail opens at midnight: `/snowed-in` shows a new clue from 00:00 London on its day, not up to an hour or more later (**merge before midnight on 23 December**) | T312 |  |  | review |
 
 ## M10: Quick play
 
@@ -371,8 +371,8 @@ User request (2026-12-02): the blue puzzle cards and the three.js Desk hero both
 | [T291](./done/T291-ruthless-3d-optimisation.md) | A ruthless optimisation of the 3D Desk and Casebook: much faster to first frame and every frame, no loss of detail (three.js, **perf review** and art review) | T287–T290 | | | done |
 | [T296](./done/T296-collection-cards-fit-a-phone.md) | Collection cards fit a phone: the New, Complete and count badges never push `/puzzles` wider than the screen | — |  |  | done |
 | [T298](./done/T298-picture-previews-reach-every-card.md) | Picture previews reach every card: spot the difference is still blank on the 3D Desk's sheets, and has no art on its share card (T287 did not fix it; three.js) | — |  |  | done |
-| [T299](./T299-cards-for-the-3d-room-and-the-detective-scene.md) | Cards worth opening for the 3D room and the detective scene: the room's own render in black and white with its red kept, and a detective card drawn from the real scene (art review) | T298 |  |  | in-progress |
-| [T301](./T301-new-year-case-file-design.md) | Design: a new-year case file in a jammed drawer. The plot, its puzzles, and how the drawer comes free (design and plan; three.js to follow) | — |  | ✔ | todo |
+| [T299](./done/T299-cards-for-the-3d-room-and-the-detective-scene.md) | Cards worth opening for the 3D room and the detective scene: the room's own render in black and white with its red kept, and a detective card drawn from the real scene (art review) | T298 |  |  | done |
+| [T301](./T301-new-year-case-file-design.md) | Design: a new-year case file in a jammed drawer. The plot, its puzzles, and how the drawer comes free (design and plan; three.js to follow) | — |  | ✔ | in-progress |
 | [T302](./done/T302-board-count-off-the-easel.md) | The "Board 1 of 2" label never covers the easel: try the positions on real phone sizes and keep the one that fits | — |  |  | done |
 
 ## M13: Visibility

@@ -27,8 +27,8 @@ describe("puzzle card", () => {
     expect(a.length).toBeLessThan(300 * 1024);
   });
 
-  it("draws a scene's PNG still beside the title", async () => {
-    const still = `data:image/png;base64,${readFileSync("public/scene-difference/room-12/card-still.png").toString("base64")}`;
+  it("draws a 3D room's still beside the title, within the size limit", async () => {
+    const still = puzzlePreviewPng("scene-difference", { sceneKey: "room-12" });
     const png = await ogPng(createElement(PuzzleCard, { category: "Spot the difference", title: "Room 12", difficulty: 3, preview: still, seed: "scene-difference/room-12-3d" }));
     expect(Buffer.from(png).subarray(1, 4).toString()).toBe("PNG");
     expect(png.length).toBeLessThan(300 * 1024);

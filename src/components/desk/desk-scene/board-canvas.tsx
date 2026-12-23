@@ -332,7 +332,7 @@ function usePinned(sheets: Sheet[], palette: Palette, faces: Faces) {
     const keep = new Set(wantedKey.split(","));
     const wanted = sheets;
     let live = true;
-    const draw = (sheet: Sheet) => drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk });
+    const draw = (sheet: Sheet) => drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk, pinned: true });
     /**
      * Before the first frame every card is drawn at once, so their images decode side by side; after it (a turn of the
      * board) one at a time, so no frame waits on several drawings finishing together. Each is pinned as it is ready.
@@ -381,7 +381,7 @@ function useSharp(sheet: Sheet | null, palette: Palette, faces: Faces) {
   useEffect(() => {
     if (!sheet) return;
     let live = true;
-    drawSheet(sheet, palette, faces, { scale: 4, weight: 1, title: TITLE.held })
+    drawSheet(sheet, palette, faces, { scale: 4, weight: 1, title: TITLE.held, pinned: true })
       .then((canvas) => {
         if (!live) return;
         const texture = textureOf(canvas);

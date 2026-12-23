@@ -12,6 +12,12 @@ export const TITLE = { desk: 23, held: 18 } as const;
 /** The printed border: about 1 px on the desk and 3 px held, either side of the house 2 px. */
 const BORDER = 1.25;
 const DIFFICULTY_CELLS = 5;
+/** The right margin of the title line on a card for the easel, in CSS pixels: the pin's head, its outline and a gap. */
+const PIN_MARGIN = 33;
+/** The gap a pinned card's tick keeps from the pin's outline, in CSS pixels, so the two reds stay apart. */
+const PIN_GAP = 4;
+/** How small a title may shrink, as a share of its size, before it is cut short. */
+const SMALLEST = 0.6;
 
 /** Where a sheet's preview is drawn, in CSS pixels at 1x, under a title of `titleSize`. */
 export function artBox(titleSize: number) {
@@ -57,11 +63,11 @@ function context(width: number, height: number) {
   return { canvas, c };
 }
 
-/** Sets `font` at the largest size up to `size` at which `text` fits `width`. */
-function fit(c: CanvasRenderingContext2D, text: string, font: (size: number) => string, size: number, width: number) {
+/** Sets `font` at the largest size from `size` down to `smallest` of it at which `text` fits `width`. */
+function fit(c: CanvasRenderingContext2D, text: string, font: (size: number) => string, size: number, width: number, smallest = SMALLEST) {
   let at = size;
   c.font = font(at);
-  while (at > size * 0.6 && c.measureText(text).width > width) {
+  while (at > size * smallest && c.measureText(text).width > width) {
     at -= size * 0.05;
     c.font = font(at);
   }
@@ -88,9 +94,16 @@ function tick(c: CanvasRenderingContext2D, x: number, y: number, size: number, c
 /**
  * Draws one puzzle sheet, as T213's card carries it: the title in the display face, the starting state, the type,
  * the difficulty and a red tick when solved. `scale` is texture pixels per CSS pixel; `weight` thickens the preview's
- * strokes for the small desk copy; `title` is its size (`TITLE`).
+ * strokes for the small desk copy; `title` is its size (`TITLE`). `pinned` keeps the title and the tick clear of the pin
+ * in the top right corner, held or not, since a card put back wears its held face; the title may shrink further to
+ * make up for the room, so no title is cut short that was not before.
  */
-export async function drawSheet(sheet: Sheet, palette: Palette, faces: Faces, { scale, weight, title: titleSize }: { scale: number; weight: number; title: number }) {
+export async function drawSheet(
+  sheet: Sheet,
+  palette: Palette,
+  faces: Faces,
+  { scale, weight, title: titleSize, pinned = false }: { scale: number; weight: number; title: number; pinned?: boolean },
+) {
   const paper = palette.sheet.getStyle();
   const ink = palette.line.getStyle();
   const red = palette.red.getStyle();
@@ -104,12 +117,16 @@ export async function drawSheet(sheet: Sheet, palette: Palette, faces: Faces, { 
   c.strokeRect(s(BORDER / 2), s(BORDER / 2), canvas.width - s(BORDER), canvas.height - s(BORDER));
 
   const tickSize = 16;
-  const titleWidth = CSS.width - 2 * CSS.pad - (sheet.solved ? tickSize + 6 : 0);
+  const right = CSS.width - (pinned ? PIN_MARGIN : CSS.pad);
+  const tickGap = pinned ? PIN_GAP : 0;
+  const taken = CSS.pad + (sheet.solved ? tickSize + tickGap + 6 : 0);
+  const titleWidth = right - taken;
+  const smallest = (SMALLEST * titleWidth) / (CSS.width - CSS.pad - taken);
   c.fillStyle = ink;
   c.textBaseline = "top";
-  const title = fit(c, sheet.title.toUpperCase(), (size) => `700 ${s(size)}px ${faces.display}`, titleSize, s(titleWidth));
+  const title = fit(c, sheet.title.toUpperCase(), (size) => `700 ${s(size)}px ${faces.display}`, titleSize, s(titleWidth), smallest);
   c.fillText(title, s(CSS.pad), s(CSS.pad + 1));
-  if (sheet.solved) tick(c, s(CSS.width - CSS.pad - tickSize), s(CSS.pad - 1), s(tickSize), red);
+  if (sheet.solved) tick(c, s(right - tickGap - tickSize), s(CSS.pad - 1), s(tickSize), red);
 
   const svg = await previewOf(sheet.id);
   if (svg) {

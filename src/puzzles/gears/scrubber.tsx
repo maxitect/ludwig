@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Cog } from "@/components/ui/slider";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { convergenceAt, HALF_PHASES, markerOf } from "./dance";
+import type { GearWording } from "./wording";
 
 const SECONDS_PER_HALF_PHASE = 0.9;
 const DWELL_SECONDS = 0.9;
@@ -63,9 +64,11 @@ function keyTarget(key: string, latest: number) {
 export function Scrubber({
   position,
   onSettle,
+  wording,
 }: {
   position: MotionValue<number>;
   onSettle(convergence: number | null): void;
+  wording: GearWording;
 }) {
   const reducedMotion = useReduceMotion();
   const latestOnSettle = useRef(onSettle);
@@ -202,7 +205,7 @@ export function Scrubber({
       <Button
         variant="secondary"
         size="icon"
-        aria-label={playing ? "Pause dance" : "Play dance"}
+        aria-label={playing ? wording.pause : wording.play}
         onClick={() => {
           if (!playing && !reducedMotion) onSettle(null);
           setPlaying((current) => !current);
@@ -214,7 +217,7 @@ export function Scrubber({
         ref={sliderRef}
         role="slider"
         tabIndex={0}
-        aria-label="Dance scrubber"
+        aria-label={wording.scrubber}
         aria-orientation="horizontal"
         aria-valuemin={0}
         aria-valuemax={HALF_PHASES}

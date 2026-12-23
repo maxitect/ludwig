@@ -26,33 +26,33 @@ export const content = {
   ],
   clues: [
     {
-      content: "The slip timed quarter past eight has a cake tin written on it.",
-      rule: { kind: "is", a: "Quarter past eight", b: "Cake tin" },
+      content: "The hat box is on the nine o'clock slip.",
+      rule: { kind: "is", a: "Nine o'clock", b: "Hat box" },
     },
     {
-      content: "I signed out at half past eight or at nine o'clock. Which, I forget.",
-      speaker: "Miss Hale",
-      rule: { kind: "either", a: "Miss Hale", b: "Half past eight", c: "Nine o'clock" },
+      content: "The quarter past eight slip is signed by Dr Sethi or by Mrs Dunn. Their hands are much alike.",
+      rule: { kind: "either", a: "Quarter past eight", b: "Dr Sethi", c: "Mrs Dunn" },
     },
     {
-      content: "The music case went out with Mr Okoye or with Miss Hale.",
-      rule: { kind: "either", a: "Music case", b: "Mr Okoye", c: "Miss Hale" },
+      content: "The half past eight slip has the same trouble: it is Dr Sethi's or Mrs Dunn's.",
+      rule: { kind: "either", a: "Half past eight", b: "Dr Sethi", c: "Mrs Dunn" },
     },
     {
-      content: "The nine o'clock slip does not mention an umbrella.",
-      rule: { kind: "isNot", a: "Nine o'clock", b: "Umbrella" },
+      content: "The hat box went home with Mrs Dunn or with Miss Hale. Nobody else came in a hat.",
+      rule: { kind: "either", a: "Hat box", b: "Mrs Dunn", c: "Miss Hale" },
     },
     {
-      content: "Whatever left at nine o'clock, it was not the music case.",
-      rule: { kind: "isNot", a: "Music case", b: "Nine o'clock" },
+      content: "I saw the umbrella go. It was Dr Sethi's or Miss Hale's.",
+      speaker: "Mr Okoye",
+      rule: { kind: "either", a: "Umbrella", b: "Dr Sethi", c: "Miss Hale" },
     },
     {
-      content: "The umbrella went home with Dr Sethi or with Mr Okoye.",
-      rule: { kind: "either", a: "Umbrella", b: "Dr Sethi", c: "Mr Okoye" },
+      content: "Whoever signed at quarter past eight was carrying a cake tin or a music case.",
+      rule: { kind: "either", a: "Quarter past eight", b: "Cake tin", c: "Music case" },
     },
     {
-      content: "The music case was not signed out at half past eight.",
-      rule: { kind: "isNot", a: "Half past eight", b: "Music case" },
+      content: "The quarter to nine slip does not mention a cake tin.",
+      rule: { kind: "isNot", a: "Quarter to nine", b: "Cake tin" },
     },
   ],
 } satisfies Content;

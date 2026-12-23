@@ -1,7 +1,8 @@
 import { like } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
-import { dailySubscribers } from "@/db/schema";
+import { DAILY_EMAIL_MAX_SENDS } from "@/config/daily-email";
+import { dailySubscribers, user } from "@/db/schema";
 import { londonMidnight } from "@/utils/london-time";
 
 vi.mock("server-only", () => ({}));
@@ -11,6 +12,9 @@ const getDailies = vi.hoisted(() =>
   vi.fn(async (_date: string) => [{ id: "1", typeKey: "caesar", slug: "d", title: "T", typeName: "Caesar shift" }]),
 );
 vi.mock("@/lib/data/notifications", () => ({ getDailies }));
+
+const reportJobError = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/sentry/report", () => ({ reportJobError }));
 
 const { runDailySubscribers } = await import("./daily-subscribers");
 
@@ -23,6 +27,7 @@ const find = (name: string) => db.query.dailySubscribers.findFirst({ where: { em
 const clean = () => db.delete(dailySubscribers).where(like(dailySubscribers.email, "zz-morning-run-%"));
 
 beforeEach(async () => {
+  reportJobError.mockClear();
   sendEmail.mockClear();
   sendEmail.mockImplementation(async () => {});
   await db.delete(dailySubscribers);
@@ -40,6 +45,48 @@ describe("runDailySubscribers", () => {
     expect((await runDailySubscribers(baseUrl, at("2026-11-10", 20))).eligible).toBe(0);
     expect((await runDailySubscribers(baseUrl, at("2026-11-11"))).sent).toBe(1);
     expect((await find("pending"))?.sentAt).toBeNull();
+  });
+
+  it("gives each email its button and one key a day, so a send that was not recorded is not repeated", async () => {
+    await add("keyed", { confirmedAt: at("2026-11-09") });
+    const { id } = (await find("keyed"))!;
+    await runDailySubscribers(baseUrl, at("2026-11-10"));
+    expect(sendEmail.mock.calls[0][0]).toMatchObject({
+      idempotencyKey: `daily-email/${id}/2026-11-10`,
+      oneClickUrl: expect.stringContaining("/api/unsubscribe?token="),
+    });
+  });
+
+  it("stops at the day's limit and starts the next morning with those left out", async () => {
+    for (let i = 0; i < DAILY_EMAIL_MAX_SENDS + 2; i += 1) await add(`many-${i}`, { confirmedAt: at("2026-11-09", i / 60) });
+    const first = await runDailySubscribers(baseUrl, at("2026-11-10"));
+    expect(first).toMatchObject({ eligible: DAILY_EMAIL_MAX_SENDS + 2, sent: DAILY_EMAIL_MAX_SENDS, failed: 0 });
+    expect(reportJobError).toHaveBeenCalledOnce();
+    const recipients = () => sendEmail.mock.calls.map(([email]) => (email as { to: string }).to);
+    const missed = [address(`many-${DAILY_EMAIL_MAX_SENDS}`), address(`many-${DAILY_EMAIL_MAX_SENDS + 1}`)];
+    expect(recipients()).not.toEqual(expect.arrayContaining(missed));
+    sendEmail.mockClear();
+    await runDailySubscribers(baseUrl, at("2026-11-11"));
+    expect(recipients().slice(0, 2)).toEqual(missed);
+  });
+
+  it("sends nothing and says so on a day with no dailies, and tries again later", async () => {
+    await add("empty-day", { confirmedAt: at("2026-11-09") });
+    getDailies.mockResolvedValueOnce([]);
+    expect(await runDailySubscribers(baseUrl, at("2026-11-10"))).toMatchObject({ eligible: 1, sent: 0, failed: 0 });
+    expect(reportJobError).toHaveBeenCalledOnce();
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect((await runDailySubscribers(baseUrl, at("2026-11-10", 9))).sent).toBe(1);
+  });
+
+  it("leaves out an address a verified account holds, should the fold have missed it", async () => {
+    await db.insert(user).values({ id: crypto.randomUUID(), name: "Race", email: address("race"), emailVerified: true });
+    try {
+      await add("race", { confirmedAt: at("2026-11-09") });
+      expect((await runDailySubscribers(baseUrl, at("2026-11-10"))).eligible).toBe(0);
+    } finally {
+      await db.delete(user).where(like(user.email, "zz-morning-run-%"));
+    }
   });
 
   it("deletes an address left unconfirmed for a week", async () => {

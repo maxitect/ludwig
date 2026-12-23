@@ -3,9 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Credit, GridPaper, Walker } from "@/components/brand";
 import { Button } from "@/components/ui/button";
-import { FROM_DAILY_EMAIL } from "@/config/prompts";
 import { confirmDailyEmail } from "@/lib/actions/daily-email";
-import { readDailyConfirmToken } from "@/lib/email/daily-confirm";
+import { dailySignUpPath, readDailyConfirmToken } from "@/lib/email/daily-confirm";
 
 export const metadata: Metadata = {
   title: "Confirm your morning puzzles",
@@ -15,19 +14,20 @@ export const metadata: Metadata = {
 /** Opening the link only asks: mail scanners prefetch links, so the address is confirmed on the button's POST. */
 async function Confirm({ searchParams }: Pick<PageProps<"/daily-email/confirm">, "searchParams">) {
   const { token, done } = await searchParams;
-  if (done === "1") {
+  const value = Array.isArray(token) ? token[0] : token;
+  const id = value ? readDailyConfirmToken(value) : null;
+  if (done === "1" && id) {
     return (
       <p role="status">
         Confirmed. The day&apos;s puzzles will arrive each morning, with a link in every email that stops them.{" "}
-        <Link href={`/sign-up?from=${FROM_DAILY_EMAIL}`} prefetch={false} className="font-semibold underline">
+        <Link href={dailySignUpPath(id)} prefetch={false} className="font-semibold underline">
           Create an account
         </Link>{" "}
         to keep your progress on any device.
       </p>
     );
   }
-  const value = Array.isArray(token) ? token[0] : token;
-  if (!value || !readDailyConfirmToken(value)) {
+  if (!value || !id) {
     return (
       <p role="alert" className="border-2 border-border bg-destructive p-3 text-destructive-foreground">
         This link is not valid.

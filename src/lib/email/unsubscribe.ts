@@ -40,3 +40,7 @@ export function unsubscribeUrl(
 ) {
   return `${baseUrl}/unsubscribe?token=${createUnsubscribeToken(userId, kind)}`;
 }
+
+/** For the mail client's own unsubscribe button, which posts here (RFC 8058). */
+export const oneClickUrl = (baseUrl: string, userId: string, kind: UnsubscribeKind) =>
+  `${baseUrl}/api/unsubscribe?token=${createUnsubscribeToken(userId, kind)}`;

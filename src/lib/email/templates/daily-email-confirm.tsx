@@ -17,8 +17,8 @@ export function DailyEmailConfirm({ url, unsubscribeUrl }: DailyEmailConfirmProp
       </EmailParagraph>
       <EmailButton href={url}>Confirm my address.</EmailButton>
       <EmailParagraph>
-        If it was not you, ignore this email and nothing more will be sent. The
-        address is deleted after 7 days.{" "}
+        If it was not you, ignore this email: no puzzles are sent unless you
+        confirm. The address is deleted after 7 days.{" "}
         <Link href={unsubscribeUrl} style={{ color: EMAIL_COLOURS.crayon }}>
           Delete my address now
         </Link>

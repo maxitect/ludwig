@@ -70,6 +70,20 @@ describe("sendEmail", () => {
     expect(emailsSend).toHaveBeenCalledOnce();
   });
 
+  it("gives the mail client an unsubscribe button when it has a link for one", async () => {
+    env.VERCEL_ENV = "production";
+    await sendEmail({ ...email("someone@example.com"), oneClickUrl: "https://a.b/api/unsubscribe?token=t" });
+    expect(emailsSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        headers: {
+          "List-Unsubscribe": "<https://a.b/api/unsubscribe?token=t>",
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      }),
+      undefined,
+    );
+  });
+
   it("throws in production without a key, and not elsewhere", async () => {
     env.RESEND_API_KEY = undefined;
     env.VERCEL_ENV = "production";

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { dailySubscribers, user, userSettings } from "@/db/schema";
 import { londonMidnight, londonDate } from "@/utils/london-time";
@@ -36,11 +36,42 @@ export async function confirmDailySubscriber(id: string) {
   return updated.length > 0;
 }
 
-export async function deleteDailySubscriber(id: string) {
-  await db.delete(dailySubscribers).where(eq(dailySubscribers.id, id));
+/**
+ * Stops the morning email for a row, and deletes it. An account may have taken the row over since the email was sent;
+ * then it is that account's digest that stops. `email`, when given, must be the row's or the account's.
+ */
+export async function stopDailyEmail(id: string, email?: string) {
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(dailySubscribers)
+      .where(and(eq(dailySubscribers.id, id), email ? eq(dailySubscribers.email, email) : undefined));
+    await tx
+      .update(userSettings)
+      .set({ notifyDigest: false })
+      .where(
+        and(
+          eq(userSettings.dailySubscriberId, id),
+          email
+            ? inArray(userSettings.userId, tx.select({ id: user.id }).from(user).where(eq(user.email, email)))
+            : undefined,
+        ),
+      );
+  });
 }
 
-/** Confirmed addresses not yet sent today's (London). An unconfirmed address is never selected. */
+export async function isConfirmedSubscriber(id: string) {
+  const row = await db.query.dailySubscribers.findFirst({
+    where: { id, confirmedAt: { isNotNull: true } },
+    columns: { id: true },
+  });
+  return row !== undefined;
+}
+
+/**
+ * Confirmed addresses not yet sent today's (London), the longest unsent first. An unconfirmed address is never
+ * selected, nor one a verified account holds: the triggers fold those, but a confirm and a verify at the same moment
+ * can miss each other, and that address must not get two emails.
+ */
 export async function selectDailySubscribersDue(now: Date) {
   return db
     .select({ id: dailySubscribers.id, email: dailySubscribers.email })
@@ -52,8 +83,15 @@ export async function selectDailySubscribersDue(now: Date) {
           isNull(dailySubscribers.sentAt),
           lt(dailySubscribers.sentAt, londonMidnight(londonDate(now))),
         ),
+        notExists(
+          db
+            .select({ id: user.id })
+            .from(user)
+            .where(and(eq(sql`lower(${user.email})`, dailySubscribers.email), user.emailVerified)),
+        ),
       ),
-    );
+    )
+    .orderBy(sql`${dailySubscribers.sentAt} asc nulls first`, dailySubscribers.confirmedAt);
 }
 
 export async function markDailySubscriberSent(id: string, now: Date) {

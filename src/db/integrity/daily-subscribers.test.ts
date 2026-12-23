@@ -1,8 +1,11 @@
 import { eq, like } from "drizzle-orm";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
 import { dailySubscribers, user, userSettings } from "@/db/schema";
 import { createTestUser, deleteTestUsers, pgErrorCode } from "./harness";
+
+vi.mock("server-only", () => ({}));
+const { stopDailyEmail } = await import("@/lib/data/daily-subscribers");
 
 const CHECK_VIOLATION = "23514";
 const UNIQUE_VIOLATION = "23505";
@@ -64,6 +67,28 @@ describe("daily_subscribers", () => {
     await db.update(dailySubscribers).set({ confirmedAt: new Date() }).where(eq(dailySubscribers.id, row.id));
     expect(await wantsDigest(id)).toBe(true);
     expect(await rowsFor(email)).toHaveLength(0);
+  });
+
+  it("hands the account the row's id and last send, so an old email's link stops the digest and the day has one email", async () => {
+    const sentAt = new Date("2026-11-10T08:00:00Z");
+    const { id, email } = await account("origin");
+    const [row] = await db.insert(dailySubscribers).values({ email, confirmedAt: sentAt, sentAt }).returning();
+    await verify(id);
+    const settings = () => db.query.userSettings.findFirst({ where: { userId: id } });
+    expect(await settings()).toMatchObject({ notifyDigest: true, digestSentAt: sentAt, dailySubscriberId: row.id });
+    await stopDailyEmail(row.id, "someone-else@e2e.test");
+    expect((await settings())?.notifyDigest).toBe(true);
+    await stopDailyEmail(row.id);
+    expect((await settings())?.notifyDigest).toBe(false);
+  });
+
+  it("gives one row's id to one account only", async () => {
+    const [first, second] = [await account("one"), await account("two")];
+    const dailySubscriberId = crypto.randomUUID();
+    await db.insert(userSettings).values({ userId: first.id, dailySubscriberId });
+    expect(
+      await pgErrorCode((tx) => tx.insert(userSettings).values({ userId: second.id, dailySubscriberId })),
+    ).toBe(UNIQUE_VIOLATION);
   });
 
   it("leaves an unverified account's address subscribed", async () => {

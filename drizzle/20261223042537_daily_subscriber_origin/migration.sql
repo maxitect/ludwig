@@ -1,0 +1,2 @@
+ALTER TABLE "user_settings" ADD COLUMN "daily_subscriber_id" uuid;--> statement-breakpoint
+ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_daily_subscriber_id_key" UNIQUE("daily_subscriber_id");

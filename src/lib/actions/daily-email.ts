@@ -7,6 +7,7 @@ import {
   DAILY_EMAIL_ADDRESS_LIMIT,
   DAILY_EMAIL_IP_LIMIT,
   DAILY_EMAIL_LIMIT_PREFIX,
+  DAILY_EMAIL_TOTAL_LIMIT,
 } from "@/config/daily-email";
 import { env } from "@/env";
 import { confirmDailySubscriber, ensureDailySubscriber } from "@/lib/data/daily-subscribers";
@@ -15,7 +16,7 @@ import { dailyConfirmUrl, readDailyConfirmToken } from "@/lib/email/daily-confir
 import { emailOrigin } from "@/lib/email/origin";
 import { sendEmail } from "@/lib/email/send";
 import { dailyEmailConfirm } from "@/lib/email/templates/daily-email-confirm";
-import { unsubscribeUrl } from "@/lib/email/unsubscribe";
+import { oneClickUrl, unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { limitKey, requestOrigin } from "@/lib/form-request";
 import { dailyEmailSchema } from "@/lib/forms/daily-email";
 
@@ -48,6 +49,11 @@ export async function requestDailyEmail(
   if (!(await takeRateLimit(limitKey(DAILY_EMAIL_LIMIT_PREFIX, "ip", client), DAILY_EMAIL_IP_LIMIT))) {
     return { status: "limited", email };
   }
+  // Before the address is looked at, so a full day says nothing about it.
+  if (!(await takeRateLimit(`${DAILY_EMAIL_LIMIT_PREFIX}all`, DAILY_EMAIL_TOTAL_LIMIT))) {
+    console.error("[email] the morning email form has reached its limit for the day");
+    return { status: "limited", email };
+  }
   const subscriber = await ensureDailySubscriber(email);
   const withinDay = await takeRateLimit(
     limitKey(DAILY_EMAIL_LIMIT_PREFIX, "address", email),
@@ -62,6 +68,7 @@ export async function requestDailyEmail(
             url: dailyConfirmUrl(baseUrl, subscriber.id),
             unsubscribeUrl: unsubscribeUrl(baseUrl, subscriber.id, "daily"),
           }),
+          oneClickUrl: oneClickUrl(baseUrl, subscriber.id, "daily"),
         });
       } catch {
         console.error("[email] morning email confirmation failed");
@@ -76,7 +83,8 @@ const confirmSchema = z.object({ token: z.string() });
 /** The signed token is the credential, so this works signed out. Only this POST confirms; opening the link does not. */
 export async function confirmDailyEmail(formData: FormData) {
   const parsed = confirmSchema.safeParse(Object.fromEntries(formData));
-  const id = parsed.success ? readDailyConfirmToken(parsed.data.token) : null;
+  const token = parsed.success ? parsed.data.token : "";
+  const id = readDailyConfirmToken(token);
   if (!id || !(await confirmDailySubscriber(id))) redirect("/daily-email/confirm");
-  redirect("/daily-email/confirm?done=1");
+  redirect(`/daily-email/confirm?done=1&token=${encodeURIComponent(token)}`);
 }

@@ -3,7 +3,7 @@ import { check, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /**
  * An address that asked for the morning's dailies without an account. It has no FK to one: a verified account with
- * the same address takes the choice over and the row goes (`trg_fold_daily_subscriber`).
+ * the same address takes the choice over and the row goes (`trg_fold_daily_subscriber_on_user`, `_on_confirm`).
  */
 export const dailySubscribers = pgTable(
   "daily_subscribers",

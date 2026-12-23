@@ -26,7 +26,8 @@ vi.mock("next/navigation", () => ({
 
 const { requestDailyEmail, confirmDailyEmail } = await import("./daily-email");
 const { unsubscribe } = await import("./unsubscribe");
-const { DAILY_EMAIL_IP_LIMIT } = await import("@/config/daily-email");
+const { DAILY_EMAIL_IP_LIMIT, DAILY_EMAIL_TOTAL_LIMIT } = await import("@/config/daily-email");
+const route = await import("@/app/api/unsubscribe/route");
 const { createDailyConfirmToken } = await import("@/lib/email/daily-confirm");
 const { createUnsubscribeToken } = await import("@/lib/email/unsubscribe");
 
@@ -99,6 +100,18 @@ describe("requestDailyEmail", () => {
     expect(await rows()).toHaveLength(DAILY_EMAIL_IP_LIMIT.max);
     expect(sendEmail).toHaveBeenCalledTimes(DAILY_EMAIL_IP_LIMIT.max);
   });
+
+  it("takes so many requests a day from everyone together, so the digest keeps its emails", async () => {
+    for (let i = 0; i < DAILY_EMAIL_TOTAL_LIMIT.max; i += 1) {
+      clientIp = `203.0.113.${i + 20}`;
+      expect((await ask(address(`t${i}`))).status).toBe("sent");
+    }
+    clientIp = "203.0.113.250";
+    // Whatever the address: one already on the list gets the same answer.
+    expect((await ask(address("t0"))).status).toBe("limited");
+    expect((await ask(address("late"))).status).toBe("limited");
+    expect(sendEmail).toHaveBeenCalledTimes(DAILY_EMAIL_TOTAL_LIMIT.max);
+  });
 });
 
 describe("confirm and unsubscribe", () => {
@@ -108,7 +121,9 @@ describe("confirm and unsubscribe", () => {
     const token = createDailyConfirmToken(row.id);
     expect(await redirectedTo(() => confirmDailyEmail(form({ token: `${token}x` })))).toBe("/daily-email/confirm");
     expect((await rows())[0].confirmedAt).toBeNull();
-    expect(await redirectedTo(() => confirmDailyEmail(form({ token })))).toBe("/daily-email/confirm?done=1");
+    expect(await redirectedTo(() => confirmDailyEmail(form({ token })))).toBe(
+      `/daily-email/confirm?done=1&token=${token}`,
+    );
     expect((await rows())[0].confirmedAt).not.toBeNull();
   });
 
@@ -121,5 +136,29 @@ describe("confirm and unsubscribe", () => {
       "/unsubscribed",
     );
     expect(await rows()).toHaveLength(0);
+  });
+});
+
+describe("the mail client's unsubscribe button", () => {
+  const link = (token: string) => new Request(`http://localhost:3000/api/unsubscribe?token=${token}`);
+  const press = (token: string) => route.POST(link(token));
+
+  it("deletes the address on one POST, signed out, and again without complaint", async () => {
+    await ask(address("e"));
+    const [row] = await rows();
+    const token = createUnsubscribeToken(row.id, "daily");
+    expect((await press("bad.token")).status).toBe(400);
+    expect(await rows()).toHaveLength(1);
+    expect((await press(token)).status).toBe(200);
+    expect(await rows()).toHaveLength(0);
+    expect((await press(token)).status).toBe(200);
+  });
+
+  it("changes nothing when the link is only opened", async () => {
+    await ask(address("f"));
+    const [row] = await rows();
+    const token = createUnsubscribeToken(row.id, "daily");
+    expect(await redirectedTo(async () => route.GET(link(token)))).toBe(`/unsubscribe?token=${token}`);
+    expect(await rows()).toHaveLength(1);
   });
 });

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
-import { checkSolved, hydrated, openPuzzle, typeAnagram } from "./helpers/solve";
+import { sudokuPuzzle } from "./helpers/content";
+import { appInstalled, offerPrompt, standalone, typeAnagramAnswer } from "./helpers/install";
+import { checkSolved, hydrated, openPuzzle } from "./helpers/solve";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
@@ -15,13 +16,6 @@ const PHONE = { width: 390, height: 844 };
 const line = (page: Page) => page.getByTestId("install-line");
 const siteFooter = (page: Page) => page.locator("body footer").last();
 const installAction = /^Install the app$/;
-
-async function typeAnagramAnswer(page: Page) {
-  const anagram = await anagramPuzzle();
-  await openPuzzle(page, anagram);
-  await hydrated(page.getByRole("group", { name: "Anagram", exact: true }));
-  await typeAnagram(page, anagram.letters);
-}
 
 async function solveAnagram(page: Page) {
   await typeAnagramAnswer(page);
@@ -51,35 +45,8 @@ async function openMenu(page: Page) {
   return menu;
 }
 
-/** Headless browsers never fire the event, so the spec does, with a `prompt()` that counts its calls. */
-async function offerPrompt(page: Page, outcome: "accepted" | "dismissed" | "pending") {
-  await page.evaluate((result) => {
-    const event = new Event("beforeinstallprompt", { cancelable: true });
-    Object.assign(window, { promptCalls: 0, offered: event });
-    Object.assign(event, {
-      prompt: async () => {
-        (window as Window & { promptCalls?: number }).promptCalls! += 1;
-      },
-      userChoice: result === "pending" ? new Promise(() => {}) : Promise.resolve({ outcome: result }),
-    });
-    window.dispatchEvent(event);
-  }, outcome);
-}
-
 const promptCalls = (page: Page) =>
   page.evaluate(() => (window as Window & { promptCalls?: number }).promptCalls);
-
-const appInstalled = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
-
-async function standalone(page: Page) {
-  await page.addInitScript(() => {
-    const matchMedia = window.matchMedia.bind(window);
-    window.matchMedia = (query) =>
-      query === "(display-mode: standalone)"
-        ? ({ ...matchMedia(query), matches: true } as MediaQueryList)
-        : matchMedia(query);
-  });
-}
 
 test.describe("a browser with its own prompt", () => {
   test.use({ userAgent: CHROME });

@@ -19,6 +19,10 @@ export const EVENT_KINDS = [
   { key: "printed", ...NONE, takesPuzzle: true },
   { key: "entry", ...NONE, takesVisitor: true, takesPath: true, takesReferrer: true },
   { key: "page_step", ...NONE, takesVisitor: true, takesPath: true },
+  { key: "install_offered", ...NONE },
+  { key: "install_prompted", ...NONE },
+  { key: "installed", ...NONE },
+  { key: "app_opened", ...NONE },
 ] as const;
 
 export type EventKindKey = (typeof EVENT_KINDS)[number]["key"];

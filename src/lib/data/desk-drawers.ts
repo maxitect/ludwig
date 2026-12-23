@@ -3,9 +3,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { deskPlaceEnum, userSolves } from "@/db/schema";
-import { isPublished, notHidden } from "@/lib/data/puzzles";
+import { isDueOn, notHidden } from "@/lib/data/puzzles";
 import { openReport } from "@/lib/desk-case";
 import { type DeskLock, type DeskProgress, isUnlocked, lockMessage } from "@/lib/desk-locks";
+import { londonDate, untilLondonMidnight } from "@/utils/london-time";
 
 export type DeskPlace = (typeof deskPlaceEnum.enumValues)[number];
 export const DESK_PLACES = deskPlaceEnum.enumValues;
@@ -13,14 +14,43 @@ export const DESK_PLACES = deskPlaceEnum.enumValues;
 const puzzleColumns = { id: true, typeKey: true, slug: true, title: true, difficulty: true } as const;
 const withType = { type: { columns: { name: true } } } as const;
 
-/** Everything tucked away on the Desk and what opens each lock, the same for every player. Never sent as it is. */
-async function getDeskContent() {
+/** Every lock and jam, with what opens it. */
+async function getDeskLocks() {
   "use cache";
   cacheLife("hours");
   cacheTag("puzzles");
+  const locks = await db.query.deskLocks.findMany({
+    columns: { place: true, fastening: true, hint: true, solveThreshold: true },
+    with: {
+      puzzles: { columns: {}, with: { puzzle: { columns: { id: true, title: true } } } },
+      types: { columns: {}, with: { type: { columns: { key: true, name: true } } } },
+      keys: { columns: {}, with: { hidden: { columns: {}, with: { puzzle: { columns: { id: true, title: true } } } } } },
+    },
+  });
+  return locks.map(
+    (lock): DeskLock => ({
+      place: lock.place,
+      fastening: lock.fastening,
+      hint: lock.hint,
+      solveThreshold: lock.solveThreshold,
+      puzzles: lock.puzzles.map(({ puzzle }) => puzzle),
+      types: lock.types.map(({ type }) => type),
+      keys: lock.keys.map(({ hidden }) => hidden.puzzle),
+    }),
+  );
+}
+
+/**
+ * Everything tucked away on the Desk that is out on the London day `today`, the same for every player. Never sent as it
+ * is. A case file with nothing out is left out, and so is a jam whose key is not out: its drawer is an ordinary one.
+ */
+async function getDeskContent(today: string) {
+  "use cache";
+  cacheLife(untilLondonMidnight(new Date()));
+  cacheTag("puzzles");
   const [hidden, caseFiles, locks] = await Promise.all([
     db.query.hiddenPuzzles.findMany({
-      where: { place: { isNotNull: true }, puzzle: { RAW: isPublished } },
+      where: { place: { isNotNull: true }, puzzle: { RAW: isDueOn(today) } },
       columns: { place: true },
       with: { puzzle: { columns: puzzleColumns, with: withType } },
     }),
@@ -31,34 +61,19 @@ async function getDeskContent() {
         paragraphs: { columns: { body: true, revealPosition: true, closesCase: true }, orderBy: { position: "asc" } },
         puzzles: {
           columns: { puzzleId: true, casePosition: true },
-          where: { puzzle: { RAW: isPublished } },
+          where: { puzzle: { RAW: isDueOn(today) } },
           orderBy: { casePosition: "asc" },
           with: { puzzle: { columns: puzzleColumns, with: withType } },
         },
       },
     }),
-    db.query.deskLocks.findMany({
-      columns: { place: true, hint: true, solveThreshold: true },
-      with: {
-        puzzles: { columns: {}, with: { puzzle: { columns: { id: true, title: true } } } },
-        types: { columns: {}, with: { type: { columns: { key: true, name: true } } } },
-        keys: { columns: {}, with: { hidden: { columns: {}, with: { puzzle: { columns: { id: true, title: true } } } } } },
-      },
-    }),
+    getDeskLocks(),
   ]);
+  const out = new Set(hidden.map(({ puzzle }) => puzzle.id));
   return {
     hidden,
-    caseFiles,
-    locks: locks.map(
-      (lock): DeskLock => ({
-        place: lock.place,
-        hint: lock.hint,
-        solveThreshold: lock.solveThreshold,
-        puzzles: lock.puzzles.map(({ puzzle }) => puzzle),
-        types: lock.types.map(({ type }) => type),
-        keys: lock.keys.map(({ hidden }) => hidden.puzzle),
-      }),
-    ),
+    caseFiles: caseFiles.filter(({ puzzles }) => puzzles.length > 0),
+    locks: locks.filter((lock) => lock.fastening !== "jam" || lock.keys.some(({ id }) => out.has(id))),
   };
 }
 
@@ -94,12 +109,13 @@ async function progressOf(userId: string, locks: DeskLock[]): Promise<DeskProgre
 type Listed = Awaited<ReturnType<typeof getDeskContent>>["hidden"][number]["puzzle"];
 
 /**
- * Every place on the Desk with what the player may see there. A locked drawer whose condition the player has not met
+ * Every place on the Desk with what the player may see there. A shut drawer whose condition the player has not met
  * comes back with its message and no contents, so nothing inside it reaches the client: unlock state is derived here,
- * from the player's solves, each time the Desk is read.
+ * from the player's solves, each time the Desk is read. A shut jam also sends the one card that frees it, its key's.
+ * `today` is London's date from the clock, so the first read after midnight has the day's releases.
  */
-export async function getDeskDrawers(userId: string) {
-  const content = await getDeskContent();
+export async function getDeskDrawers(userId: string, today = londonDate(new Date())) {
+  const content = await getDeskContent(today);
   const progress = await progressOf(userId, content.locks);
   const sheet = (puzzle: Listed) => ({
     id: puzzle.id,
@@ -114,12 +130,15 @@ export async function getDeskDrawers(userId: string) {
   return DESK_PLACES.map((place) => {
     const lock = content.locks.find((candidate) => candidate.place === place);
     if (lock && !isUnlocked(lock, progress)) {
-      return { place, locked: true as const, message: lockMessage(lock, progress) };
+      const shut = { place, locked: true as const, message: lockMessage(lock, progress) };
+      if (lock.fastening === "lock") return { ...shut, fastening: lock.fastening };
+      const key = content.hidden.find(({ puzzle }) => lock.keys.some(({ id }) => id === puzzle.id))!;
+      return { ...shut, fastening: lock.fastening, scrap: sheet(key.puzzle) };
     }
     return {
       place,
       locked: false as const,
-      keyed: lock !== undefined,
+      keyed: lock?.fastening === "lock",
       sheets: content.hidden.filter((hidden) => hidden.place === place).map(({ puzzle }) => sheet(puzzle)),
       caseFiles: content.caseFiles
         .filter((caseFile) => caseFile.place === place)
@@ -134,8 +153,9 @@ export async function getDeskDrawers(userId: string) {
 }
 
 /**
- * Where a hidden puzzle lies when that place is locked, so its solve page can ask whether this player may open it.
- * Null for a listed puzzle, or one tucked somewhere open.
+ * The lock or jam over the place a hidden puzzle lies in, so its solve page can ask whether this player may open it.
+ * Null for a listed puzzle, one tucked somewhere open, or a jam's own key, which is what frees it. Takes no date, so a
+ * jam shuts its puzzles' pages whether or not its key is out yet.
  */
 export async function getPuzzleLock(typeKey: string, slug: string) {
   "use cache";
@@ -143,13 +163,14 @@ export async function getPuzzleLock(typeKey: string, slug: string) {
   cacheTag("puzzles");
   const puzzle = await db.query.puzzles.findFirst({
     where: { typeKey, slug },
-    columns: {},
+    columns: { id: true },
     with: { hidden: { columns: { place: true }, with: { caseFile: { columns: { place: true } } } } },
   });
   const place = puzzle?.hidden?.place ?? puzzle?.hidden?.caseFile?.place ?? null;
-  if (!place) return null;
-  const { locks } = await getDeskContent();
-  return locks.find((lock) => lock.place === place) ?? null;
+  if (!puzzle || !place) return null;
+  const lock = (await getDeskLocks()).find((candidate) => candidate.place === place);
+  if (!lock || (lock.fastening === "jam" && lock.keys.some(({ id }) => id === puzzle.id))) return null;
+  return lock;
 }
 
 /** Whether a player has met a lock's condition, read from their solves now. */

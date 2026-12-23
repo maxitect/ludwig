@@ -1,13 +1,14 @@
 /**
- * Whether a locked drawer opens for a player, and what it says while it is shut. A pure function of the lock's content
+ * Whether a shut drawer opens for a player, and what it says while it is shut. A pure function of the lock's content
  * and the player's solves, so unlock state is derived each time the Desk is read and never stored (SPEC §6.3.1).
  */
 
+import { JAM_PULLS } from "@/config/desk-fastening";
 import type { deskLocks, puzzles, puzzleTypes } from "@/db/schema";
 
 type Named = Pick<typeof puzzles.$inferSelect, "id" | "title">;
 
-export type DeskLock = Pick<typeof deskLocks.$inferSelect, "place" | "hint" | "solveThreshold"> & {
+export type DeskLock = Pick<typeof deskLocks.$inferSelect, "place" | "fastening" | "hint" | "solveThreshold"> & {
   puzzles: Named[];
   types: Pick<typeof puzzleTypes.$inferSelect, "key" | "name">[];
   keys: Named[];
@@ -35,6 +36,7 @@ const list = (items: string[]) =>
 /** What a shut drawer says: the content's hint when it gives one, otherwise what opens it, with the player's count. */
 export function lockMessage(lock: DeskLock, progress: DeskProgress) {
   if (lock.hint) return lock.hint;
+  if (lock.fastening === "jam") return JAM_PULLS[0];
   const parts: string[] = [];
   if (lock.solveThreshold !== null) {
     parts.push(`${lock.solveThreshold} solves (you have ${Math.min(progress.solved.size, lock.solveThreshold)})`);

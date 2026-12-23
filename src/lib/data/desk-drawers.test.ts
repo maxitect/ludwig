@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { like, sql } from "drizzle-orm";
+import { inArray, like, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
 import {
@@ -19,10 +19,12 @@ import {
 import { createTestUser, deleteTestUsers, pgErrorCode } from "@/db/integrity/harness";
 import { registry } from "@/puzzles/registry";
 import { seed } from "../../../scripts/seed";
-import { londonDate } from "@/utils/london-time";
+import { addDays, londonDate, londonMidnight } from "@/utils/london-time";
+import { exportAccountData } from "./account-export";
 import { getCatalogue, getTypeCatalogue } from "./catalogue";
 import { getDeskDrawers, getPuzzleLock, hasUnlocked } from "./desk-drawers";
 import { getQuickPlayCandidates } from "./quick-play";
+import { requireUser } from "./user";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
@@ -188,9 +190,9 @@ describe("hidden puzzles are never listed", () => {
 describe("unlock state is derived from the player's solves", () => {
   it("sends a locked drawer's message and nothing of its contents", async () => {
     const drawer = await place("left-top");
-    expect(drawer).toEqual({ place: "left-top", locked: true, message: "Look under the pad." });
+    expect(drawer).toEqual({ place: "left-top", locked: true, fastening: "lock", message: "Look under the pad." });
     const right = await place("right-top");
-    expect(right).toEqual({ place: "right-top", locked: true, message: "Opens with 2 solves (you have 0) and solving named." });
+    expect(right).toEqual({ place: "right-top", locked: true, fastening: "lock", message: "Opens with 2 solves (you have 0) and solving named." });
     expect(JSON.stringify(await getDeskDrawers(userId))).not.toContain("The Test Case");
   });
 
@@ -272,5 +274,110 @@ describe("unlock state is derived from the player's solves", () => {
     expect(await hasUnlocked(other, lock)).toBe(false);
     expect(await getPuzzleLock("troix", `${prefix}key`)).toBeNull();
     expect(await getPuzzleLock("troix", `${prefix}listed`)).toBeNull();
+  });
+});
+
+describe("a jammed drawer", () => {
+  const jamCase = `${caseSlug}-jam`;
+  const inside = ["jam-filed", "jam-loose"];
+  const contents = ["jam-key", ...inside];
+  const yesterday = () => new Date(Date.now() - 86_400_000);
+  const tomorrow = () => addDays(londonDate(new Date()), 1);
+  const publish = (at: Date, names = contents) =>
+    db.update(puzzles).set({ publishedAt: at }).where(inArray(puzzles.id, names.map((name) => ids[name])));
+  const jammed = async (player: string, today?: string) =>
+    (await getDeskDrawers(player, today)).find((drawer) => drawer.place === "right-bottom")!;
+  /** Nothing of the drawer's other contents: no title, slug or id, of a puzzle or of the case file. */
+  const holdsNothingElse = (sent: unknown) => {
+    const text = JSON.stringify(sent);
+    for (const name of inside) {
+      expect(text).not.toContain(prefix + name);
+      expect(text).not.toContain(ids[name]);
+      expect(text).not.toContain(`"${name}"`);
+    }
+    expect(text).not.toContain("The Jammed Case");
+    expect(text).not.toContain(jamCase);
+  };
+  let player: string;
+
+  beforeAll(async () => {
+    for (const name of contents) await insertPuzzle(name);
+    await db.insert(caseFiles).values({ slug: jamCase, title: "The Jammed Case", place: "right-bottom" });
+    await db.insert(hiddenPuzzles).values([
+      { puzzleId: ids["jam-key"], place: "right-bottom" },
+      { puzzleId: ids["jam-loose"], place: "right-bottom" },
+      { puzzleId: ids["jam-filed"], caseSlug: jamCase, casePosition: 1 },
+    ]);
+    await db.insert(caseFileParagraphs).values({ caseSlug: jamCase, position: 1, body: "Jammed." });
+    await db.insert(deskLocks).values({ place: "right-bottom", fastening: "jam" });
+    await db.insert(deskLockKeys).values({ place: "right-bottom", puzzleId: ids["jam-key"] });
+    player = await createTestUser("desk-drawers-jam");
+  });
+
+  it("sends its message and its key's card only", async () => {
+    const drawer = await jammed(player);
+    expect(drawer).toEqual({
+      place: "right-bottom",
+      locked: true,
+      fastening: "jam",
+      message: "Something is caught behind it.",
+      scrap: expect.objectContaining({ id: ids["jam-key"], href: `/puzzles/troix/${prefix}jam-key`, solved: false }),
+    });
+    holdsNothingElse(await getDeskDrawers(player));
+  });
+
+  it("shuts the solve pages of what is inside, and leaves its own key's open", async () => {
+    for (const name of inside) {
+      const lock = (await getPuzzleLock("troix", prefix + name))!;
+      expect(lock).toMatchObject({ place: "right-bottom", fastening: "jam" });
+      expect(await hasUnlocked(player, lock)).toBe(false);
+    }
+    expect(await getPuzzleLock("troix", `${prefix}jam-key`)).toBeNull();
+  });
+
+  it("is not sent while its key is unpublished, nor its case file, until their day", async () => {
+    await publish(londonMidnight(tomorrow()));
+    const before = await getDeskDrawers(player);
+    expect(before.find((drawer) => drawer.place === "right-bottom")).toEqual({
+      place: "right-bottom",
+      locked: false,
+      keyed: false,
+      sheets: [],
+      caseFiles: [],
+    });
+    holdsNothingElse(before);
+    expect(JSON.stringify(before)).not.toContain(ids["jam-key"]);
+    // The same read on the day itself, as the first one after midnight makes it.
+    expect(await jammed(player, tomorrow())).toMatchObject({ locked: true, scrap: { id: ids["jam-key"] } });
+    await publish(yesterday());
+    expect(await jammed(player)).toMatchObject({ locked: true, scrap: { id: ids["jam-key"] } });
+  });
+
+  it("does not send a case file with no published puzzle, jam or no jam", async () => {
+    await db.insert(caseFiles).values({ slug: `${jamCase}-bare`, title: "A Bare Folder", place: "left-middle" });
+    await insertPuzzle("bare");
+    await publish(londonMidnight(tomorrow()), ["bare"]);
+    await db.insert(hiddenPuzzles).values({ puzzleId: ids.bare, caseSlug: `${jamCase}-bare`, casePosition: 1 });
+    expect(JSON.stringify(await getDeskDrawers(player))).not.toContain("A Bare Folder");
+    await publish(yesterday(), ["bare"]);
+    expect(JSON.stringify(await getDeskDrawers(player))).toContain("A Bare Folder");
+  });
+
+  it("opens once its key is solved, and is not a key held in the account export", async () => {
+    await db.insert(attempts).values({ userId: player, puzzleId: ids["jam-key"], completedAt: new Date(), durationMs: 1000 });
+    const drawer = await jammed(player);
+    expect(drawer).toMatchObject({ locked: false, keyed: false });
+    if (drawer.locked) return;
+    expect(drawer.sheets.map(({ id }) => id).sort()).toEqual([ids["jam-key"], ids["jam-loose"]].sort());
+    expect(drawer.caseFiles).toMatchObject([{ title: "The Jammed Case", sheets: [{ id: ids["jam-filed"] }] }]);
+    expect(await hasUnlocked(player, (await getPuzzleLock("troix", `${prefix}jam-filed`))!)).toBe(true);
+    vi.mocked(requireUser).mockResolvedValue({ id: player, email: "jam@test.local" } as Awaited<ReturnType<typeof requireUser>>);
+    expect((await exportAccountData()).deskUnlocked).not.toContain("right-bottom");
+  });
+
+  it("is a drawer's: any drawer jams, the calendar pad does not", async () => {
+    expect(await pgErrorCode((tx) => tx.insert(deskLocks).values({ place: "left-middle", fastening: "jam" }))).toBeUndefined();
+    expect(await pgErrorCode((tx) => tx.insert(deskLocks).values({ place: "under-pad", fastening: "jam" }))).toBe("23514");
+    expect(await pgErrorCode((tx) => tx.insert(deskLocks).values({ place: "left-bottom", fastening: "lock" }))).toBe("23514");
   });
 });

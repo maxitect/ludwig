@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
-import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
+import { anagramPuzzle, firstPublishedSlug, sudokuPuzzle } from "./helpers/content";
+import { puzzleIdFor } from "./helpers/db";
 import { hydrated, openPuzzle } from "./helpers/solve";
 
 /** How long the code that reads a saved copy is held back: far longer than a player takes to start typing. */
@@ -136,4 +137,74 @@ test("a digit tapped on the pad as soon as it takes a tap is kept, with a device
   expect(pickUp.held).toBeGreaterThan(0);
   await expect(cell(first)).toContainText(String(first.digit));
   await expect(cell(second)).toContainText(String(second.digit));
+});
+
+const NOBODY = "00000000-0000-4000-8000-000000000001";
+/** Copies their solvers cannot read: rows from another shape, and (gears) one its schema takes that names parts the puzzle does not have. */
+const unreadable: [typeKey: string, state: unknown, slug?: string][] = [
+  ["anagram", { answer: ["a", null] }],
+  ["cctv-maze", { path: [null] }],
+  ["chess-problem", { plies: { first: "e2e4" } }],
+  ["crossword", { answers: ["CAT"] }],
+  ["gear-train", { cogs: [null] }],
+  ["gears", { crank: 0, convergence: 1, accusedGearId: null, swaps: [{ gearAId: NOBODY, gearBId: NOBODY }] }, "last-waltz"],
+  ["reverse-chess", "e2e4"],
+  ["spot-difference", { found: { 0: true } }],
+  ["sudoku", { grid: "5".repeat(81) }],
+];
+
+for (const [typeKey, state, adjustable] of unreadable) {
+  test(`${typeKey}: a saved copy it cannot read leaves the puzzle as set, not an error page`, async ({ page }) => {
+    const slug = adjustable ?? (await firstPublishedSlug(typeKey));
+    const id = await puzzleIdFor(typeKey, slug);
+    const path = `/puzzles/${typeKey}/${slug}`;
+    const solver = page.getByTestId("solver");
+    const shape = () => solver.evaluate((node) => node.querySelectorAll("*").length);
+    await page.goto(path);
+    await pickedUp(page);
+    await page.waitForLoadState("networkidle");
+    const asSet = await shape();
+    await page.evaluate(
+      ([key, entry]) => localStorage.setItem(key, entry),
+      [`ludwig:progress:${id}`, JSON.stringify({ typeKey, startedAt: 1, state })],
+    );
+    await page.reload();
+    await pickedUp(page);
+    await expect.poll(shape).toBe(asSet);
+    await expect(page.getByText("Something broke")).toHaveCount(0);
+  });
+}
+
+test("a saved copy outlives a visit where the code that checks it fails to load", async ({ page, isMobile }) => {
+  test.skip(isMobile, "typed on a hardware keyboard");
+  const anagram = await anagramPuzzle();
+  const usual = new Set<string>();
+  let failing = false;
+  let failed = 0;
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    const url = route.request().url();
+    if (!failing) usual.add(url);
+    else if (!usual.has(url)) {
+      failed++;
+      return route.abort();
+    }
+    await route.continue();
+  });
+  await openPuzzle(page, anagram);
+  await takesInput(anagramBoard(page));
+  await page.keyboard.type(anagram.letters.slice(0, 2));
+  await expectPlaced(page, anagram.letters.slice(0, 2));
+
+  failing = true;
+  await page.reload();
+  await takesInput(anagramBoard(page));
+  await expect.poll(() => failed).toBeGreaterThan(0);
+  await expectPlaced(page, anagram.letters.slice(0, 2));
+  await page.keyboard.type(anagram.letters[2]);
+  await expectPlaced(page, anagram.letters.slice(0, 3));
+
+  failing = false;
+  await page.reload();
+  await takesInput(anagramBoard(page));
+  await expectPlaced(page, anagram.letters.slice(0, 3));
 });

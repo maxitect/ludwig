@@ -7,11 +7,11 @@ import { verifyPuzzles } from "./verify-puzzles";
 
 let dir: string;
 
-function caesar(slug: string, hidden?: object) {
+function caesar(slug: string, hidden?: object, publishedAt: string | null = "2026-12-01T00:00:00Z") {
   writeFileSync(
     path.join(dir, "caesar", `${slug}.ts`),
-    `export const meta = ${JSON.stringify({ slug, title: slug, difficulty: 1, publishedAt: "2026-12-01T00:00:00Z", hidden })};
-meta.publishedAt = new Date(meta.publishedAt);
+    `export const meta = ${JSON.stringify({ slug, title: slug, difficulty: 1, publishedAt, hidden })};
+meta.publishedAt = meta.publishedAt && new Date(meta.publishedAt);
 export const content = { plaintext: "the quick brown fox jumps over the lazy dog", shift: 3 };
 `,
   );
@@ -111,6 +111,30 @@ describe("puzzles:verify on the Desk's content", () => {
       "desk: lock left-bottom: a jam's key lies at the drawer itself, and caesar/filed does not",
       "desk: lock under-pad: only a drawer jams",
     ]);
+  });
+
+  it.each([
+    { key: "undated, as is the rest", scrap: null, filed: null, early: false },
+    { key: "undated", scrap: null, filed: "2026-12-01T00:00:00Z", early: true },
+    { key: "a day later", scrap: "2026-12-02T00:00:00Z", filed: "2026-12-01T00:00:00Z", early: true },
+    { key: "a day sooner", scrap: "2026-12-01T00:00:00Z", filed: "2026-12-02T00:00:00Z", early: false },
+  ])("holds a jammed drawer's puzzles until its key is out: key $key", async ({ scrap, filed, early }) => {
+    caesar("scrap", { place: "right-bottom" }, scrap);
+    caesar("filed", { caseSlug: "the-case", casePosition: 1 }, filed);
+    desk({
+      caseFiles: [{ slug: "the-case", title: "The Case", place: "right-bottom", report: [{ body: "Done.", closesCase: true }] }],
+      locks: [{ place: "right-bottom", fastening: "jam", keys: [{ type: "caesar", slug: "scrap" }] }],
+    });
+    expect(await errors()).toEqual(
+      early ? ["desk: lock right-bottom: caesar/filed is published before the key that frees it, caesar/scrap"] : [],
+    );
+  });
+
+  it("fails a case file whose puzzles are not all published together, which would close it on the ones that are", async () => {
+    caesar("first", { caseSlug: "the-case", casePosition: 1 });
+    caesar("second", { caseSlug: "the-case", casePosition: 2 }, null);
+    desk({ caseFiles: [{ slug: "the-case", title: "The Case", place: "left-middle", report: [{ body: "Done.", closesCase: true }] }], locks: [] });
+    expect(await errors()).toEqual(["desk: case file the-case: its puzzles are not all published at the same time"]);
   });
 
   it("fails a paragraph revealed by a position the case lacks, and a case with no closing paragraph", async () => {

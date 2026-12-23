@@ -73,10 +73,10 @@ export async function loadDeskContent(contentDir: string) {
 const refKey = ({ type, slug }: { type: string; slug: string }) => `${type}/${slug}`;
 
 /**
- * The rules a desk must keep that a schema cannot: every case file holds puzzles numbered from 1, every hidden puzzle's
+ * The rules a desk must keep that a schema cannot: every case file holds puzzles numbered from 1 and published together, every hidden puzzle's
  * case file exists, and every lock names at least one condition, only puzzles and types that exist, and keys that are
  * hidden puzzles tucked somewhere other than the drawer they open. A jam is a drawer's, has one key and no other
- * condition, and that key is tucked at the jammed drawer itself.
+ * condition, and that key is tucked at the jammed drawer itself, published no later than anything else in it.
  */
 export function verifyDesk(
   desk: Desk,
@@ -87,6 +87,7 @@ export function verifyDesk(
   const failures: string[] = [];
   const byRef = new Map(files.map((file) => [refKey({ type: file.typeKey, slug: file.slug }), file]));
   const cases = new Map(desk.caseFiles.map((caseFile) => [caseFile.slug, caseFile]));
+  const releaseOf = (file: ContentFile) => file.meta.publishedAt?.getTime() ?? Infinity;
   const placeOf = (file: ContentFile) =>
     file.meta.hidden?.place ?? cases.get(file.meta.hidden?.caseSlug ?? "")?.place ?? null;
 
@@ -97,9 +98,9 @@ export function verifyDesk(
     }
   }
   for (const caseFile of desk.caseFiles) {
-    const positions = files
-      .flatMap(({ meta }) => (meta.hidden?.caseSlug === caseFile.slug ? [meta.hidden.casePosition ?? 0] : []))
-      .sort((a, b) => a - b);
+    const filed = files.filter(({ meta }) => meta.hidden?.caseSlug === caseFile.slug);
+    const positions = filed.map(({ meta }) => meta.hidden?.casePosition ?? 0).sort((a, b) => a - b);
+    if (new Set(filed.map(releaseOf)).size > 1) failures.push(`case file ${caseFile.slug}: its puzzles are not all published at the same time`);
     if (positions.length === 0) failures.push(`case file ${caseFile.slug}: holds no puzzles`);
     else if (positions.some((position, index) => position !== index + 1)) {
       failures.push(`case file ${caseFile.slug}: casePosition must run 1 to ${positions.length}, found ${positions.join(", ")}`);
@@ -135,6 +136,11 @@ export function verifyDesk(
       else if (!file.meta.hidden) failures.push(`${where}: key ${refKey(ref)} is not a hidden puzzle`);
       else if (jam) {
         if (file.meta.hidden.place !== lock.place) failures.push(`${where}: a jam's key lies at the drawer itself, and ${refKey(ref)} does not`);
+        for (const inside of files) {
+          if (placeOf(inside) === lock.place && releaseOf(inside) < releaseOf(file)) {
+            failures.push(`${where}: ${inside.typeKey}/${inside.slug} is published before the key that frees it, ${refKey(ref)}`);
+          }
+        }
       } else if (placeOf(file) === lock.place) failures.push(`${where}: key ${refKey(ref)} is inside the drawer it opens`);
     }
   }

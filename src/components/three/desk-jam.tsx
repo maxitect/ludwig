@@ -2,7 +2,7 @@
 
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { type RefCallback, type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { BufferAttribute, BufferGeometry, type CanvasTexture, DoubleSide, type Group, LessDepth, Sphere, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, type CanvasTexture, type Group, LessDepth, Sphere, Vector3 } from "three";
 import { PULLS_TO_FREE } from "@/config/desk-fastening";
 import { JAM_SIT, jamAt, type JamPose, jamRest, LABEL_OUT } from "./jam-motion";
 import type { Palette } from "./palette";
@@ -291,7 +291,7 @@ export function JamLabel({ jam, pull, palette, at, face, scale = 1 }: { jam: Jam
         <group position={[0, -(y * cos + z * sin), -(z * cos - y * sin)]} rotation={[-rest.turn, 0, 0]}>
           <Sheet parts={parts} palette={palette} texture={jam.label} />
           <mesh geometry={cast} position={[0, 0, 0.0002]} renderOrder={1} raycast={noHit}>
-            <meshBasicMaterial color={palette.line} transparent opacity={CAST} depthFunc={LessDepth} side={DoubleSide} />
+            <meshBasicMaterial color={palette.line} transparent opacity={CAST} depthFunc={LessDepth} />
           </mesh>
         </group>
       </group>

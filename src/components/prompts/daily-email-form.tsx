@@ -27,7 +27,7 @@ export function DailyEmailForm({ onSent, onClose }: { onSent: () => void; onClos
       className="flex w-full max-w-md min-w-0 basis-full flex-col gap-1"
     >
       <p id="daily-email-note" className="m-0 text-xs">
-        Every morning until you stop it.{" "}
+        Your email, for every morning until you stop it.{" "}
         <Link href={PRIVACY_PATH} prefetch={false} className="underline underline-offset-4">
           Privacy
         </Link>

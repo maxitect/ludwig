@@ -19,6 +19,10 @@ import {
 import { BulletHole, Credit } from "@/components/brand";
 import { RatingButtons } from "@/components/feedback/rating-buttons";
 import { BackLink } from "@/components/shell/back-link";
+import { DailyEmailForm } from "@/components/prompts/daily-email-form";
+import { PromptLine } from "@/components/prompts/prompt-line";
+import { useSolvedLine } from "@/components/prompts/use-solved-line";
+import { FooterLine } from "@/components/shell/footer-line";
 import { InstallLine } from "@/components/shell/install-offer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,13 +36,14 @@ import {
   wideSolveTypes,
 } from "@/config/solve-layout";
 import { PRINTABLE_TYPES } from "@/config/printable";
+import { STREAK_BEFORE_PROMPT } from "@/config/prompts";
 import { PrintHeader } from "./print-header";
 import { HowToPlay } from "./how-to-play";
 import { SITE_HOST } from "@/config/site";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
 import { markCaseOpen } from "@/utils/case-file-open";
-import { claimInstallLine, useInstallOffer } from "@/utils/install-store";
+import { useInstallOffer } from "@/utils/install-store";
 import {
   backTarget,
   CASE_FILE_PATH,
@@ -146,6 +151,8 @@ type SolveChromeProps = {
   /** A signed-in player's epilogue for a puzzle they solved earlier; signed out it is fetched from the stored answer. */
   epilogue?: string | string[] | null;
   signedIn: boolean;
+  /** A signed-in player who has not turned the morning email on. */
+  wantsEmail?: boolean;
   /** A signed-in player's rating of a puzzle they have solved: liked, not for them, or none. */
   rating?: boolean | null;
   chessNotation?: SolverProps["chessNotation"];
@@ -229,6 +236,7 @@ function SolveBoard({
   epilogue: solvedEpilogue = null,
   Solver,
   signedIn,
+  wantsEmail = false,
   rating = null,
   chessNotation,
   trail,
@@ -355,8 +363,7 @@ function SolveBoard({
   );
   const another = anotherPuzzleLink(typeKey, arrivedThrough, share.dailyDate !== null);
   const installOffer = useInstallOffer();
-  const [installLine, setInstallLine] = useState(false);
-  const lineOffer = installLine ? installOffer : null;
+  const solvedLine = useSolvedLine();
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
   // until the epilogue is here and can be cut, so it never moves. Solve mode holds it only for a late epilogue.
   const epilogueUncut = Array.isArray(epilogue) && !hydrated;
@@ -457,7 +464,9 @@ function SolveBoard({
           focusSolvedFooter.current = true;
           setArrivedThrough(readQuickPlayKind());
           // A trail step's footer already carries the case-file line.
-          if (!caseFile) setInstallLine(claimInstallLine());
+          if (!caseFile) {
+            solvedLine.choose({ puzzleId, signedIn, daily: share.dailyDate !== null, wantsEmail });
+          }
           setSolvedMs(durationMs);
         } else if (edits.current === checkedEdit) {
           setRungProblems(response.result.rungProblems);
@@ -554,6 +563,30 @@ function SolveBoard({
       }
     });
   }
+
+  const { line, streak } = solvedLine;
+  const footerLine =
+    line === "install" ? (
+      installOffer && <InstallLine offer={installOffer} onDismiss={solvedLine.clear} />
+    ) : line ? (
+      <PromptLine
+        id={line}
+        streak={streak}
+        next={`/puzzles/${typeKey}/${slug}`}
+        onDismiss={solvedLine.clear}
+        onAsk={() => solvedLine.ask(true)}
+      />
+    ) : solvedLine.asked ? (
+      <FooterLine testId="daily-email-sent">
+        <p role="status" className="m-0 min-w-0">
+          Check your email and press Confirm.
+        </p>
+      </FooterLine>
+    ) : streak >= STREAK_BEFORE_PROMPT ? (
+      <FooterLine testId="local-streak">
+        <p className="m-0 min-w-0">{streak} days running.</p>
+      </FooterLine>
+    ) : null;
 
   return (
     <SolveSlotProvider value={slot}>
@@ -918,8 +951,10 @@ function SolveBoard({
                   </Button>
                 )}
               </div>
+            ) : solvedLine.asking ? (
+              <DailyEmailForm onSent={solvedLine.sent} onClose={() => solvedLine.ask(false)} />
             ) : (
-              <div className={cn("flex flex-wrap gap-3", lineOffer && "min-w-0 flex-1 basis-40 items-center touch:min-[46rem]:flex-none touch:min-[46rem]:flex-col touch:min-[46rem]:items-stretch")}>
+              <div className={cn("flex flex-wrap gap-3", footerLine && "min-w-0 flex-1 basis-40 items-center touch:min-[46rem]:flex-none touch:min-[46rem]:flex-col touch:min-[46rem]:items-stretch")}>
                 {nextHref && (
                   <Button asChild variant="secondary">
                     <Link href={nextHref} prefetch={false}>
@@ -928,21 +963,21 @@ function SolveBoard({
                   </Button>
                 )}
                 {/* On a first solve the line takes the room beside the last button, which wraps to make it, so the footer is no taller. */}
-                <div className={lineOffer ? "flex min-w-0 flex-1 basis-64 items-center gap-2 touch:min-[46rem]:basis-auto touch:min-[46rem]:flex-col touch:min-[46rem]:items-stretch" : "contents"}>
+                <div className={footerLine ? "flex min-w-0 flex-1 basis-64 items-center gap-2 touch:min-[46rem]:basis-auto touch:min-[46rem]:flex-col touch:min-[46rem]:items-stretch" : "contents"}>
                   <Button
                     asChild
                     variant="secondary"
                     className={cn(
                       "h-auto min-h-10 max-w-full py-2 text-center whitespace-normal touch:h-auto touch:min-h-11",
-                      lineOffer && "max-w-[57%] shrink px-2 py-1 leading-3.5 touch:min-[46rem]:max-w-full touch:min-[46rem]:px-5",
-                      lineOffer && narrowPanelSolveTypes.has(typeKey) && "panel:text-xs panel:leading-3.5",
+                      footerLine && "max-w-[57%] shrink px-2 py-1 leading-3.5 touch:min-[46rem]:max-w-full touch:min-[46rem]:px-5",
+                      footerLine && narrowPanelSolveTypes.has(typeKey) && "panel:text-xs panel:leading-3.5",
                     )}
                   >
                     <Link href={another.href} prefetch={false}>
                       {another.label}
                     </Link>
                   </Button>
-                  {lineOffer && <InstallLine offer={lineOffer} onDismiss={() => setInstallLine(false)} />}
+                  {footerLine}
                 </div>
               </div>
             )}

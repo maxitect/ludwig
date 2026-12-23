@@ -251,6 +251,17 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     keys: ["LINE_KEY"],
   },
   {
+    name: "ludwig:prompts",
+    store: "local storage",
+    group: "preference",
+    does: "Which lines about an account or the morning email you have been shown, the day you first saw each, and which you have closed, so a closed one stays closed and at most one new one appears a day.",
+    lifetime: "Until you clear it",
+    setWhen: "When one of those lines is first shown",
+    sources: ["src/utils/prompts.ts"],
+    match: "PROMPTS_STORAGE_KEY",
+    keys: ["PROMPTS_STORAGE_KEY"],
+  },
+  {
     name: "ludwig:snowed-in-open",
     store: "session storage",
     group: "preference",

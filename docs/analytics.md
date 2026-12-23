@@ -127,10 +127,12 @@ Every event carries `standalone`: whether the page was running as an installed a
 
 None takes a puzzle, a tag, a path or a referrer. Nothing is stored in the browser to send them. They are sent on production only, like every event.
 
-- **Installs** are exact on Chromium only. On iPhone, iPad and Safari the first `app_opened` from a consenting visitor is the nearest thing, and an estimate: the installed app can keep its own storage, so it is a new visitor there until it accepts, and someone who never accepts is only in the launch count.
+- **No visitor id.** None of the four ever carries one, even for a visitor who accepted: the cookie notice they answered names the link, the pages and the puzzles, not installs. So these events cannot be counted by person.
+- **Installs** are exact on Chromium only. iPhone, iPad and Safari report none, and launches are the only sign: they show the app is used there, not how many people installed it. An estimate from first launches by visitor would need the id.
+- **Launches** are document loads. Coming back to an app the system kept open is not one. A link from outside that opens in the app is one, also when the app was already open.
 - **Rates.** Prompts also come from the menu and footer, which count no offer, so prompts over offers can pass 100%. Opened steps count as prompts and can never become an install, so installs over prompts reads low. An install started from the browser's own menu counts with no prompt.
 
-The three questions, read-only on production `main` (results to `.private/`):
+The first two questions, read-only on production `main` (results to `.private/`):
 
 ```sql
 -- How many are offered the install, and how many take it? Whole days; add today from `events`.
@@ -149,21 +151,11 @@ select day,
  where day >= current_date - 30
  group by 1
  order by 1;
-
--- Do people who install play more? Consenting visitors only.
-with seen as (
-  select visitor_id, count(*) filter (where kind_key = 'puzzle_solved') as solves
-    from events
-   where visitor_id is not null and occurred_at > now() - interval '30 days'
-   group by 1
-)
-select exists (select 1 from events e where e.visitor_id = s.visitor_id and e.kind_key = 'app_opened') as opened_app,
-       count(*) as visitors, round(avg(solves), 2) as solves_each
-  from seen s
- group by 1;
 ```
 
-`/admin` shows the same, under "Installed app" on the Overview. It is a comparison, not a cause: people who play more may be the ones who install.
+`/admin` shows the same, under "Installed app" on the Overview.
+
+**Do people who install play more?** Not answered per person: it needs the visitor id on `app_opened`, so a cookie notice that says so and everyone asked again (`NOTICE_VERSION`), which is the owner's decision. The app's share of starts and solves above is the nearest answer.
 
 ## The Snowed-In Case
 
@@ -256,7 +248,7 @@ select p.type_key,
 | `/go/<tag>` link visits | `web_daily_paths` where `path like '/go/%'` | `/admin/traffic` |
 | Starts, solves, hints, shares, from everyone | `daily_event_counts` for whole days, `events` for today, an un-rolled day and the per-puzzle, per-device and funnel reads | `/admin`, `/admin/play`, `/admin/puzzles` |
 | Consent share | the same counts, `consented` | `/admin` |
-| Install offers, prompts and installs, app launches, play from the installed app | the same counts by kind and `standalone`; consenting visitors from `events` | `/admin` |
+| Install offers, prompts and installs, app launches, play from the installed app | the same counts by kind and `standalone` | `/admin` |
 | Starts and solves by accounts, solve times, hints, checks and reveals | `attempts`, `attempt_hints` | `/admin/puzzles/<type>/<slug>`, `/admin/accounts/<id>` |
 | New and active accounts | `user.created_at`; an account is active when it started or solved in the period | `/admin` |
 | Accounts, last session, favourites, streak, email preferences | `user`, `session`, `user_favourite_types`, `user_streaks`, `user_settings` | `/admin/accounts` |

@@ -37,6 +37,7 @@ const lookups = {
 
 const PAST_ANCHOR = "2001-01-07";
 const FUTURE_ANCHOR = "2098-01-07";
+const TODAY = "2026-12-01";
 const STEPS = [1, 2, 3];
 
 const dirs: string[] = [];
@@ -87,7 +88,7 @@ describe("getTrailSteps", () => {
   });
 
   it("returns the steps in order with their London release day", async () => {
-    const steps = await getTrailSteps();
+    const steps = await getTrailSteps(TODAY);
     expect(steps.map(({ position }) => position)).toEqual(STEPS);
     expect(steps.map(({ opens }) => opens)).toEqual([
       "2001-01-01",
@@ -107,9 +108,9 @@ describe("getTrailSteps", () => {
   });
 
   it("includes steps not yet released, and re-dates them when the anchor moves, keeping their ids", async () => {
-    const before = await getTrailSteps();
+    const before = await getTrailSteps(TODAY);
     await seedAt(FUTURE_ANCHOR);
-    const after = await getTrailSteps();
+    const after = await getTrailSteps(TODAY);
     expect(after.map(({ id }) => id)).toEqual(before.map(({ id }) => id));
     expect(after.map(({ opens }) => opens)).toEqual([
       "2098-01-01",
@@ -120,6 +121,13 @@ describe("getTrailSteps", () => {
     expect(await getPuzzleSummary("__fixture", "step-1")).toBeNull();
     await seedAt(PAST_ANCHOR);
     expect(await getPuzzleSummary("__fixture", "step-1")).not.toBeNull();
+  });
+
+  it("releases each step on its London day, whatever the clock says", async () => {
+    const released = async (today: string) =>
+      (await getTrailSteps(today)).map((step) => step.released);
+    expect(await released("2000-12-31")).toEqual([false, false, false]);
+    expect(await released("2001-01-02")).toEqual([true, true, false]);
   });
 
   it("links 'Next in volume' only to released steps", async () => {

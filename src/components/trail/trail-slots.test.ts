@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type TrailStepRow, trailSlots } from "./trail-slots";
+import { nextTrailStep, type TrailStepRow, trailSlots } from "./trail-slots";
 import { trailStepStates } from "./trail-step-states";
 
 const row = (position: number, released: boolean): TrailStepRow => ({
@@ -101,5 +101,17 @@ describe("trailStepStates", () => {
       "locked",
       "solved",
     ]);
+  });
+});
+
+describe("nextTrailStep", () => {
+  it("is the released step after this one", () => {
+    expect(nextTrailStep(threeReleased, "slug-2")?.position).toBe(3);
+  });
+
+  it("is nothing while the step after is closed, after the last step, or off the trail", () => {
+    expect(nextTrailStep(threeReleased, "slug-3")).toBeNull();
+    expect(nextTrailStep([1, 2, 3, 4, 5, 6, 7].map((n) => row(n, true)), "slug-7")).toBeNull();
+    expect(nextTrailStep(threeReleased, "elsewhere")).toBeNull();
   });
 });

@@ -1,0 +1,3 @@
+CREATE TYPE "desk_fastening" AS ENUM('lock', 'jam');--> statement-breakpoint
+ALTER TABLE "desk_locks" ADD COLUMN "fastening" "desk_fastening" DEFAULT 'lock'::"desk_fastening" NOT NULL;--> statement-breakpoint
+ALTER TABLE "desk_locks" DROP CONSTRAINT "desk_locks_place_check", ADD CONSTRAINT "desk_locks_place_check" CHECK ("place" <> 'under-pad' and ("fastening" = 'jam' or "place" in ('left-top', 'right-top')));

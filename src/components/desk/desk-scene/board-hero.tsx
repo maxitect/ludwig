@@ -15,8 +15,9 @@ import { CaseFileDialog, caseFileOf, DrawerList, findOf } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
-import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, sizesOf, TRAIL, trailLine, trailWords } from "./model";
+import { BLANK, CASEBOOK, type DeskPlace, type Desk, DRAWER_OF, drawersReducer, initialDrawers, PLACE_NAMES, shutMessage, sizesOf, TRAIL, trailLine, trailWords } from "./model";
 import { useStageRouteOf } from "@/components/casebook/book-stage-context";
+import { FASTENING_WORDS, type Fastening } from "@/config/desk-fastening";
 
 type CanvasProps = React.ComponentProps<typeof import("./board-canvas").default>;
 
@@ -44,9 +45,9 @@ function boardSides(anchors: string) {
 /** A sideways drag longer than this browses the held card's group; a left drag is the next card. */
 const SWIPE_PX = 40;
 
-/** What an open place holds, or what opens a locked one, for the caption over the band and the status line. */
-function placeWords(drawer: Desk["drawers"][number]) {
-  if (drawer.locked) return `Locked. ${drawer.message}`;
+/** What an open place holds, or why a shut one is shut, for the caption over the band and the status line. */
+function placeWords(drawer: Desk["drawers"][number], pulls?: number) {
+  if (drawer.locked) return `${FASTENING_WORDS[drawer.fastening].caption}. ${shutMessage(drawer, pulls)}`;
   const things = [...drawer.caseFiles.map(({ title }) => `case file, ${title}`), ...drawer.sheets.map(({ title }) => title)];
   return things.length === 0 ? "Nothing here." : `${things.join("; ")}. Press one to take it out.`;
 }
@@ -165,9 +166,9 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
     act({ type: "look", view: "desk" });
   }, [putBack]);
   const press = useCallback(
-    (place: DeskPlace, locked: boolean) => {
+    (place: DeskPlace, shut: Fastening | null) => {
       putBack();
-      act({ type: "press", place, locked });
+      act({ type: "press", place, shut });
     },
     [putBack],
   );
@@ -270,11 +271,11 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
 
   const place = drawers.tried ?? drawers.open;
   const shown = live && place ? desk.drawers.find((drawer) => drawer.place === place) : undefined;
-  const caption = taken ? `${taken.sheet.title}, ${taken.sheet.typeName}. Press it to open it.` : shown ? placeWords(shown) : null;
+  const caption = taken ? `${taken.sheet.title}, ${taken.sheet.typeName}. Press it to open it.` : shown ? placeWords(shown, drawers.pulls[shown.place]) : null;
   const status = taken
     ? `Holding ${taken.sheet.title}.`
     : shown
-      ? `${PLACE_NAMES[shown.place]}: ${placeWords(shown)}`
+      ? `${PLACE_NAMES[shown.place]}: ${placeWords(shown, drawers.pulls[shown.place])}`
       : held && board.held !== null
         ? `Holding ${held.title}, card ${board.held + 1} of ${group.sheets.length} in ${group.label}.`
         : chest

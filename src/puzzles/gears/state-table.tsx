@@ -3,6 +3,7 @@
 import { useId, useSyncExternalStore } from "react";
 import { Toggle } from "@/components/ui/toggle";
 import { type Diagram, signsOf, stateAt } from "./engine";
+import type { GearWording } from "./wording";
 
 const STORAGE_KEY = "gears-state-table";
 
@@ -73,6 +74,7 @@ type StateTableProps = {
   diagram: Diagram;
   crank: number;
   convergence: number;
+  wording: GearWording;
 };
 
 const degrees = (value: number) => `${Number(value.toFixed(1))}°`;
@@ -83,6 +85,7 @@ export function StateTable({
   diagram,
   crank,
   convergence,
+  wording,
 }: StateTableProps) {
   const signs = signsOf(diagram);
   const states = stateAt(diagram, crank, convergence);
@@ -91,12 +94,12 @@ export function StateTable({
     <div id={id} className="w-0 min-w-full overflow-x-auto bg-background">
       <table className="w-full border-2 border-border text-left">
         <caption className="p-3 panel:py-1 text-left font-display text-sm uppercase">
-          Gear state at crank {crank}, convergence {convergence}
+          {wording.gear} state at crank {crank}, convergence {convergence}
         </caption>
         <thead className="bg-muted">
           <tr className="border-b-2 border-border">
             <th scope="col" className="p-3 panel:py-1">
-              Gear
+              {wording.gear}
             </th>
             <th scope="col" className="p-3 panel:py-1">
               Teeth
@@ -111,7 +114,7 @@ export function StateTable({
               Facing
             </th>
             <th scope="col" className="p-3 panel:py-1">
-              Sees victim
+              {wording.sees}
             </th>
           </tr>
         </thead>

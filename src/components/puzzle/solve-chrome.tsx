@@ -266,7 +266,7 @@ function SolveBoard({
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const stage = stageSolveTypes.has(typeKey);
   // A stage type is one screen with its own brief line, which its rules would push off it.
-  const rules = stage ? null : rulesFor(typeKey, payload, trail);
+  const rules = stage ? null : rulesFor(typeKey, payload, { trail, slug });
   const boardOnly = boardOnlySolveTypes.has(typeKey);
   const panelLayout = panelSolveTypes.has(typeKey);
   const rulesInPanel = rulesInPanelTypes.has(typeKey);
@@ -749,6 +749,7 @@ function SolveBoard({
       solved={solved && !printing}
       chessNotation={chessNotation}
       trail={trail}
+      slug={slug}
       leadIn={leadIn}
       rungProblems={printing ? undefined : rungProblems}
       wrongParts={printing ? undefined : wrongParts}

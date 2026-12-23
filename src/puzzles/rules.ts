@@ -1,4 +1,5 @@
 import type { PayloadOf, PuzzleTypeKey } from "./registry";
+import { isWheelTrain } from "./gears/wording";
 import { wordingFor } from "./rota/wording";
 
 export type Rules = {
@@ -16,12 +17,26 @@ export type Rules = {
   wrong?: string;
 };
 
+/** Where the puzzle is met, for a type whose rules are worded for its story. */
+type Setting = { trail?: boolean; slug?: string };
+
 type Builders = {
-  [K in PuzzleTypeKey]: (payload: PayloadOf<K>, trail?: boolean) => Rules;
+  [K in PuzzleTypeKey]: (payload: PayloadOf<K>, setting: Setting) => Rules;
 };
 
 const cipherTyping =
   "Tap a coded letter and type the real one: every copy of it fills in at once.";
+
+const WHEEL_TRAIN_RULES: Rules = {
+  line: "Find the wheel that does not belong: the one that points at the dot at a moment when no other wheel does.",
+  more: [
+    "Each wheel points the way its red Xs run; when they point at the black dot in the middle, a red line joins the two.",
+    "You change two things: the crank, which turns every wheel before the train runs (meshed neighbours turn opposite ways), and the slider, which picks one of 8 moments of the run, called convergences.",
+    "You are there when the count says that exactly 1 wheel points at the dot. Only one crank number at one moment does it. Then press Name the wheel and pick that one.",
+    "To think it through, stay at one moment and note the crank numbers at which each wheel points at the dot. Each step turns a wheel one tooth, so a wheel with 8 teeth that points there at 3 does so again at 11. You want a number on one wheel's list only; if there is none, try the next moment.",
+  ],
+  play: "First, press + and watch which red lines come and go.",
+};
 
 /**
  * The one source of each type's rules: the solve page and the print header both read it. The nonogram and the
@@ -101,7 +116,7 @@ const RULES: Builders = {
       "Cogs cannot overlap each other, cover a bolt or hang over the edge, a loop with an odd number of cogs jams, and every cog you place must be needed.",
     ],
   }),
-  gears: ({ maxAdjustments }) => ({
+  gears: ({ maxAdjustments }, { slug }) => isWheelTrain(slug) ? WHEEL_TRAIN_RULES : ({
     line: "Find the killer: the one dancer who can see the victim at a moment when no other dancer can.",
     more: [
       "The black dot is the victim. Each gear is a dancer, looking the way its red Xs point; when they point at the dot, a red line, the sightline, joins the two.",
@@ -189,7 +204,7 @@ const RULES: Builders = {
             ...(payload.goalText ? ["The goal says what the position you get back to must look like."] : []),
           ],
         },
-  rota: (_, trail) => ({
+  rota: (_, { trail }) => ({
     line: `The board shows the final rota. Unswap two tokens at a time, until every ${wordingFor(trail).person} is back on the intended rota.`,
     more: [
       "Every swap has to fit the clues, and the answer uses the fewest swaps that do. Then name who insisted on the first swap.",
@@ -261,8 +276,8 @@ const RULES: Builders = {
 };
 
 /** The rules of a type for one puzzle's payload, or null for a type with none (only the test fixture). */
-export function rulesFor(typeKey: string, payload: unknown, trail?: boolean): Rules | null {
+export function rulesFor(typeKey: string, payload: unknown, setting: Setting = {}): Rules | null {
   if (!Object.hasOwn(RULES, typeKey)) return null;
-  const build = RULES[typeKey as PuzzleTypeKey] as (payload: unknown, trail?: boolean) => Rules;
-  return build(payload, trail);
+  const build = RULES[typeKey as PuzzleTypeKey] as (payload: unknown, setting: Setting) => Rules;
+  return build(payload, setting);
 }

@@ -183,6 +183,6 @@ Two bottom or middle drawers remain empty: `left-bottom` and `right-middle`. A c
 |---|---|---|---|
 | [T314](../tickets/done/T314-jammed-drawer-mechanism.md) | Fastening column, jam and release rules, pull state, copy | T301 | Migration. Stacked behind T309 and T306 |
 | [T315](../tickets/done/T315-the-missing-moon-content.md) | Five puzzles and the case file, held by a null date | T314 | Stand-in closing |
-| [T316](../tickets/T316-jammed-drawer-plain-view.md) | Plain view and link lists | T315 | Art review |
+| [T316](../tickets/done/T316-jammed-drawer-plain-view.md) | Plain view and link lists | T315 | Art review |
 | [T317](../tickets/T317-jammed-drawer-in-3d.md) | 3D desk and plan chest | T315 | Opus implementer, art review |
 | [T318](../tickets/T318-the-missing-moon-ending-and-date.md) | Closing paragraphs and the date | T316, T317 | The user's |

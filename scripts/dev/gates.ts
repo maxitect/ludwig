@@ -26,12 +26,12 @@ const id = idFromBranch(currentBranch()) ?? "local";
 const dir = path.join(root, ".verification", id);
 const devPort = id === "local" ? 3099 : port(id);
 const projects = ["desktop", "mobile", "iphone"];
-/** Half of a ten-core machine: every spec takes about six minutes and already loads all ten (T311). */
-const workers = 5;
 
 const { values, positionals } = parseArgs({ options: { specs: { type: "boolean" } }, allowPositionals: true });
 /** An implementer's run: only the named specs. It leaves `gates.narrow`, which `ticket:merge` never reads. */
 const narrow = values.specs ? positionals.map((name) => `e2e/${path.basename(name, ".spec.ts")}.spec.ts`) : undefined;
+/** Half of a ten-core machine for a full run: every spec takes about six minutes and already loads all ten (T311). */
+const workers = narrow ? 2 : 5;
 if (positionals.length && !narrow) {
   console.error("GATES FAIL: name the e2e specs after --specs");
   process.exit(1);
@@ -127,13 +127,13 @@ function playwright(runs: Playwright[], suite: string, onProjects: string[]): Re
 }
 
 /**
- * The trail's specs skip until it is released, so they get a build with a past air date, as CI's `trail` target
+ * The trail's and the second case's specs skip until released, so they get a build with past dates, as CI's `trail` target
  * does. The database is its own, so released dates never reach the worktree's, which the next gate builds from.
  */
 function trail(specs: string[]): Result {
-  console.log(`e2e: the change touches the trail, so its specs also run against a build with it released: ${specs.join(" ")}`);
+  console.log(`e2e: the change touches the trail or the second case, so their specs also run against a build with it released: ${specs.join(" ")}`);
   const local = localEnv();
-  const released: Record<string, string> = { TRAIL_AIR_DATE: "2020-01-07", VERCEL_ENV: "preview" };
+  const released: Record<string, string> = { TRAIL_AIR_DATE: "2020-01-07", SECOND_CASE_DATE: "2020-01-07", VERCEL_ENV: "preview" };
   for (const key of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
     const url = new URL(local[key] ?? "");
     if (url.hostname !== "localhost") return fail(`.env.local: ${key} must point at the local Postgres`);
@@ -153,7 +153,13 @@ function trail(specs: string[]): Result {
   try {
     const built = seededBuild();
     if (!built.ok) return built;
-    return playwright([{ specs, args: "--grep-invert=@visual" }], "trail", ["desktop", "mobile"]);
+    // The jam's 3D specs are @visual and need it released, so this is the only build that can run them.
+    const jam = specs.filter((spec) => spec.includes("desk-jam"));
+    return playwright(
+      [{ specs, args: "--grep-invert=@visual" }, ...(jam.length ? [{ specs: jam, args: "--grep=@visual" }] : [])],
+      "trail",
+      ["desktop", "mobile"],
+    );
   } finally {
     process.env = before;
     dropBuild();
@@ -197,7 +203,8 @@ function runSpecs({ every, specs: selected, visual, trail: trailSpecs }: E2eSele
     : [{ specs, args: "" }];
   if (every) console.log(`e2e: every spec runs here (${every}).`);
   if (visual.length) console.log(`e2e: the change touches what the @visual specs guard, so they run here: ${visual.join(" ")}`);
-  takeE2eLock();
+  // A few named specs on two workers may run beside a full gate; waiting for it would cost more than they do.
+  if (!narrow) takeE2eLock();
   const started = Date.now();
   const main = playwright(runs, "specs", projects);
   if (!main.ok) return main;

@@ -16,7 +16,10 @@ import {
   type Drawer,
   type Drawers,
   PLACE_NAMES,
+  shutBy,
+  shutMessage,
 } from "./model";
+import { FASTENING_WORDS, type Fastening } from "@/config/desk-fastening";
 
 export const focusRingClass =
   "focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -29,7 +32,7 @@ export const findKey = (id: string) => `find:${id}`;
 
 /**
  * The Desk's places as real buttons and links: each drawer (and the calendar pad) is a disclosure that shows what lies
- * there once opened. A locked drawer says what opens it and shows nothing else; the server never sent its contents.
+ * there once opened. A shut drawer says why it is shut and shows nothing of its contents; the server never sent them.
  */
 export function DrawerList({
   drawers,
@@ -42,7 +45,7 @@ export function DrawerList({
 }: {
   drawers: Drawer[];
   state: Drawers;
-  onPress: (place: DeskPlace, locked: boolean) => void;
+  onPress: (place: DeskPlace, shut: Fastening | null) => void;
   onRead: (slug: string) => void;
   register?: (key: string, node: HTMLElement | null) => void;
   onFocusPlace?: (place: DeskPlace) => void;
@@ -62,12 +65,12 @@ export function DrawerList({
               aria-controls={open ? id : undefined}
               ref={(node) => register?.(drawerKey(drawer.place), node)}
               onFocus={() => onFocusPlace?.(drawer.place)}
-              onClick={() => onPress(drawer.place, drawer.locked)}
+              onClick={() => onPress(drawer.place, shutBy(drawer))}
             >
               <span className="font-semibold">{PLACE_NAMES[drawer.place]}</span>
-              {drawer.locked ? ", locked" : open ? ", open" : ""}
+              {drawer.locked ? `, ${FASTENING_WORDS[drawer.fastening].state}` : open ? ", open" : ""}
             </button>
-            {drawer.locked && <p className="pb-1 text-sm text-pretty">{drawer.message}</p>}
+            {drawer.locked && <p className="pb-1 text-sm text-pretty">{shutMessage(drawer, state.pulls[drawer.place])}</p>}
             {open && (
               <ul id={id} className="pb-1 pl-3">
                 {drawer.caseFiles.length + drawer.sheets.length === 0 && <li className="text-sm">Empty.</li>}

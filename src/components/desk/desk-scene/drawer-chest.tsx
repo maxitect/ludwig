@@ -2,21 +2,23 @@
 
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { useId, useReducer } from "react";
+import { type CSSProperties, useId, useReducer } from "react";
 import { cn } from "@/utils/cn";
-import { CaseFileDialog, caseFileOf, focusRingClass } from "./drawer-list";
+import { CaseFileDialog, caseFileOf, focusRingClass, freedScrap } from "./drawer-list";
 import {
   type CaseFile,
   type DeskPlace,
   type Drawer,
   type OpenDrawer,
+  type Sheet,
+  type ShutDrawer,
   drawersReducer,
   initialDrawers,
   PLACE_NAMES,
   shutBy,
   shutMessage,
 } from "./model";
-import { FASTENING_WORDS } from "@/config/desk-fastening";
+import { FASTENING_WORDS, PULLS_TO_FREE } from "@/config/desk-fastening";
 
 /** Where each place stands on the desk's front: two banks of three drawers either side of the kneehole, the pad on the top. */
 const CELL: Record<DeskPlace, string> = {
@@ -125,10 +127,47 @@ function CardHolder({ drawer, open }: { drawer: Drawer; open: boolean }) {
   );
 }
 
-function DrawerFront({ drawer, open, tried, rattle, grain, index }: { drawer: Drawer; open: boolean; tried: boolean; rattle: number; grain: string; index: number }) {
+/** How far a jammed front gives after each pull, and where it springs back to and stays. Further every time. */
+const CATCH_FAR = [0, 9, 13, 17];
+const CATCH_REST = [0, 2, 4, 7];
+
+const catchStyle = (pulls: number) =>
+  ({
+    "--jam-from": `${CATCH_REST[Math.max(pulls - 1, 0)]}px`,
+    "--jam-far": `${CATCH_FAR[pulls]}px`,
+    "--jam-rest": `${CATCH_REST[pulls]}px`,
+  }) as CSSProperties;
+
+/**
+ * A torn corner of card hanging out of the gap over a jammed front, more of it with each pull. Its top
+ * edge is not inked, so it comes from inside the desk rather than lying on it.
+ */
+function Caught({ pulls }: { pulls: number }) {
+  const edges = "M3 0 L8 20 L13 22 L15 26 L20 27 L24 33 L28 32 L33 37 L35 34 L41 36 L38 0";
+  return (
+    <svg
+      data-caught={pulls}
+      viewBox="0 0 44 42"
+      preserveAspectRatio="none"
+      className={cn(
+        "absolute top-0 right-[-2px] z-20 w-7 rotate-[6deg] overflow-visible sm:right-[6%]",
+        ["h-6 sm:h-13 sm:w-14", "h-7 sm:h-15 sm:w-16", "h-8 sm:h-17 sm:w-18"][pulls],
+      )}
+    >
+      <path d={edges} fill="var(--color-ink-soft)" transform="translate(2 4)" />
+      <path d={edges} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <path d="M3 0 H38 L38.5 6 H4.5 Z" fill="var(--color-paper-shade)" />
+      <path d="M10 13 L36 10.5 M13 19 L37 16.5 M18 25 L31 23.5" stroke="var(--color-ink)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function DrawerFront({ drawer, open, tried, rattle, pulls, grain, index }: { drawer: Drawer; open: boolean; tried: boolean; rattle: number; pulls: number; grain: string; index: number }) {
+  const shut = shutBy(drawer);
+  const jammed = shut === "jam";
   return (
     <span aria-hidden="true" className="absolute inset-0">
-      <span className={cn("absolute inset-0 bg-ink", !open && "invisible")}>
+      <span className={cn("absolute inset-0 bg-ink", !open && !jammed && "invisible")}>
         {contentsOf(drawer) > 0 && (
           <>
             <span className="absolute top-0.5 left-[18%] h-2 w-[30%] border-2 border-b-0 border-ink bg-paper" />
@@ -138,18 +177,22 @@ function DrawerFront({ drawer, open, tried, rattle, grain, index }: { drawer: Dr
       </span>
       <span
         key={drawer.locked ? rattle : undefined}
+        style={jammed ? catchStyle(pulls) : undefined}
         className={cn(
           wood,
           "absolute inset-0 flex items-center justify-center gap-2 overflow-hidden px-1 text-ink",
           "motion-safe:transition-[translate,scale,box-shadow] motion-safe:duration-150 motion-safe:ease-out",
           open && "z-10 translate-y-2 scale-x-[1.03] shadow-[0_4px_0_var(--color-ink)]",
-          tried && "motion-safe:[animation:drawer-rattle_240ms_linear]",
+          jammed && "z-10 top-2.5 rotate-[4deg] shadow-[0_5px_0_var(--color-ink)] motion-safe:translate-y-(--jam-rest) sm:top-3 sm:rotate-[2.5deg]",
+          tried && (jammed ? "motion-safe:[animation:drawer-catch_560ms_ease-out]" : "motion-safe:[animation:drawer-rattle_240ms_linear]"),
         )}
       >
         <Grain pattern={grain} shift={index + 1} />
-        <span className="relative flex w-full flex-col items-center gap-1.5">
-          <CardHolder drawer={drawer} open={open} />
-          {shutBy(drawer) === "lock" ? (
+        <span className={cn("relative flex w-full flex-col items-center gap-1.5", jammed && "max-sm:self-end max-sm:pb-0.5")}>
+          <span className={cn("flex", jammed && "rotate-[1.5deg]")}>
+            <CardHolder drawer={drawer} open={open} />
+          </span>
+          {shut === "lock" ? (
             <span className="flex w-full items-center justify-center gap-2">
               <Pull />
               <Keyhole />
@@ -159,7 +202,38 @@ function DrawerFront({ drawer, open, tried, rattle, grain, index }: { drawer: Dr
           )}
         </span>
       </span>
+      {jammed && pulls < PULLS_TO_FREE && <Caught pulls={pulls} />}
     </span>
+  );
+}
+
+/** The exhibit label that came away from behind a jammed drawer, lying under the desk: an eyelet, a string, a torn end. */
+function TornLabel({ scrap }: { scrap: Sheet }) {
+  const outline = "0,28 7,0 100,0 96,13 99,27 94,41 100,55 95,70 98,84 93,100 7,100 0,72";
+  return (
+    <Link
+      href={scrap.href}
+      prefetch={false}
+      className={cn(
+        "relative mx-auto flex min-h-28 w-[calc(100%-1.5rem)] max-w-[24rem] -rotate-2 flex-col justify-center gap-1 py-4 pr-7 pl-14 text-ink sm:pr-8 sm:pl-20 motion-safe:[animation:drawer-slide_150ms_ease-out]",
+        focusRingClass,
+      )}
+    >
+      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+        <polygon points={outline} fill="var(--cast)" className="translate-x-1 translate-y-1" />
+        <polygon points={outline} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <svg aria-hidden="true" viewBox="0 0 64 64" className="absolute top-1/2 -left-2 size-14 -translate-y-1/2 overflow-visible sm:left-0 sm:size-16">
+        <path d="M32 32 C22 16 8 44 -6 30 L-12 26 M-6 30 L-11 36" fill="none" stroke="var(--color-ink)" strokeWidth="2" />
+        <circle cx="32" cy="32" r="9" fill="var(--color-paper-deep)" stroke="var(--color-ink)" strokeWidth="2" />
+        <circle cx="32" cy="32" r="3.5" fill="var(--color-ink)" />
+      </svg>
+      <span className="relative font-display text-[0.7rem] font-bold tracking-[0.08em] uppercase">Torn from behind the drawer</span>
+      <span className="relative border-b-2 border-ink pb-1 font-display text-2xl leading-tight font-bold tracking-[0.04em] uppercase">
+        {scrap.title}
+      </span>
+      <span className="relative text-sm font-semibold">{scrap.typeName}</span>
+    </Link>
   );
 }
 
@@ -292,6 +366,7 @@ function Tray({ drawer, grain, onRead }: { drawer: OpenDrawer; grain: string; on
       <Grain pattern={grain} shift={drawer.place.length} />
       <div className="relative border-2 border-ink bg-paper-deep p-4 shadow-[inset_5px_5px_0_var(--color-ink-soft)] sm:p-5">
         <h3 className="font-display text-sm font-bold tracking-[0.08em] uppercase">{PLACE_NAMES[drawer.place]}</h3>
+        {drawer.freed && <p className="paper-sheet mt-3 w-fit -rotate-1 px-4 py-2 font-semibold text-pretty">{drawer.freed}</p>}
         <Sheets drawer={drawer} onRead={onRead} />
       </div>
       {!pad && (
@@ -307,13 +382,22 @@ function Tray({ drawer, grain, onRead }: { drawer: OpenDrawer; grain: string; on
  * The Desk's drawers where the 3D desk does not show: the desk's front drawn in ink on paper, its top with the calendar
  * pad on it, a bank of three drawers either side of the kneehole. They are the same disclosure buttons as `DrawerList`;
  * an open drawer is drawn pulled out and what it holds is laid out under the desk. A shut drawer shows its message when
- * pressed, and the server sent nothing of what is in it.
+ * pressed, and the server sent nothing of what is in it. A jammed one sits crooked with card caught over it, gives a
+ * little on each press, and after the last its torn label lies under the desk.
  */
 export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
   const [state, dispatch] = useReducer(drawersReducer, initialDrawers);
   const grain = `${useId()}grain`;
-  const tried = drawers.find((drawer) => drawer.locked && state.tried === drawer.place);
+  const tried = drawers.find((drawer): drawer is ShutDrawer => drawer.locked && state.tried === drawer.place);
   const open = drawers.find((drawer): drawer is OpenDrawer => !drawer.locked && state.open === drawer.place);
+  const scraps = drawers.flatMap((drawer) => freedScrap(drawer, state.pulls[drawer.place]) ?? []);
+  /** A jam's pulls and its freeing are heard; a lock's words are its button's description, as before. */
+  const said =
+    tried?.fastening === "jam"
+      ? `${PLACE_NAMES[tried.place]} is ${FASTENING_WORDS.jam.state}. ${shutMessage(tried, state.pulls[tried.place])}${
+          freedScrap(tried, state.pulls[tried.place]) ? " A torn label lies below the desk." : ""
+        }`
+      : (open?.freed ?? "");
   return (
     <div className="flex flex-col gap-6">
       <GrainPattern id={grain} />
@@ -378,7 +462,15 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
               {pad ? (
                 <Pad drawer={drawer} open={isOpen} grain={grain} />
               ) : (
-                <DrawerFront drawer={drawer} open={isOpen} tried={tried?.place === drawer.place} rattle={state.rattle} grain={grain} index={index} />
+                <DrawerFront
+                  drawer={drawer}
+                  open={isOpen}
+                  tried={tried?.place === drawer.place}
+                  rattle={state.rattle}
+                  pulls={state.pulls[drawer.place] ?? 0}
+                  grain={grain}
+                  index={index}
+                />
               )}
             </button>
           );
@@ -400,7 +492,13 @@ export function DrawerChest({ drawers }: { drawers: Drawer[] }) {
           </p>
         ) : null,
       )}
+      <p role="status" data-chest-status className="sr-only">
+        {said}
+      </p>
       {open && <Tray key={open.place} drawer={open} grain={grain} onRead={(slug) => dispatch({ type: "read", slug })} />}
+      {scraps.map((scrap) => (
+        <TornLabel key={scrap.id} scrap={scrap} />
+      ))}
       <CaseFileDialog caseFile={caseFileOf(drawers, state.reading)} onClose={() => dispatch({ type: "back" })} />
     </div>
   );

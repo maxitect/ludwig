@@ -66,7 +66,7 @@ function writeEntry(puzzleId: string, entry: LocalProgress) {
   );
 }
 
-/** The stored entry as it stands, its state not yet validated: what `readProgress` is about to check. */
+/** The stored entry at once, its state not yet validated, for a board that must have it before it takes a move. */
 export function peekProgress(puzzleId: string) {
   return readEntry(PREFIX + puzzleId);
 }

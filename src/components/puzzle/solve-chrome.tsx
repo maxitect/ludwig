@@ -305,8 +305,6 @@ function SolveBoard({
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [localState, setLocalState] = useState<unknown>(undefined);
   const localRead = useRef(false);
-  /** A saved copy that differs from the board is being checked, and will replace it. */
-  const [picking, setPicking] = useState(false);
   /** The guest page kept for offline play: it cannot tell a signed-in player from a guest. */
   const onSavedCopy = useRef(false);
   const [tracker] = useState(() =>
@@ -332,33 +330,33 @@ function SolveBoard({
     if (inTrail) markCaseOpen();
   }, [inTrail]);
   const edits = useRef(0);
-  useEffect(() => {
+  // Before paint, and so before any move the hydrated board can take: a copy put on it later would drop that move.
+  useLayoutEffect(() => {
     let current = true;
     const savedCopy = claimSavedCopy();
     if (savedCopy) onSavedCopy.current = true;
-    /** The state to put on the board in place of the one it was rendered with, if any. */
-    const copyFor = (entry: ReturnType<typeof peekProgress>) => {
+    const resume = (entry: ReturnType<typeof peekProgress>) => {
       // Work carried on offline from the very state this page was rendered with is ahead of it.
       const carriedOn =
         !signedIn ||
         (entry?.base ?? null) === savedAt ||
         entry?.sent?.some((state) => sameState(state, initialState));
       const ahead = (carriedOn && entry) || readTakenOver(puzzleId, savedAt);
-      return ahead && !sameState(ahead.state, initialState) ? ahead.state : null;
-    };
-    // Said before the copy is validated, which loads code: a board about to be replaced takes no moves.
-    setPicking(edits.current === 0 && copyFor(peekProgress(puzzleId)) !== null);
-    readProgress(puzzleId).then((entry) => {
-      if (!current) return;
-      localRead.current = true;
-      if (entry) tracker.resume();
-      const copy = copyFor(entry);
+      const copy = ahead && !sameState(ahead.state, initialState) ? ahead.state : null;
       // This runs again when the page is rendered afresh: a board the player has moved on is never replaced.
       setLocalState((held: unknown) => (edits.current === 0 ? copy : (held ?? null)));
-      setPicking(false);
+      if (entry?.completedAt !== undefined) setSolvedMs((current) => current ?? entry.durationMs ?? 0);
+    };
+    const stored = peekProgress(puzzleId);
+    localRead.current = true;
+    if (stored) tracker.resume();
+    resume(stored);
+    // Checked once shown, which loads code: an unreadable copy is dropped, and the board put back.
+    readProgress(puzzleId).then((entry) => {
+      if (!current) return;
+      resume(entry);
       if (savedCopy && !entry) setNotice("offline-copy");
       if (entry?.completedAt !== undefined) {
-        setSolvedMs((current) => current ?? entry.durationMs ?? 0);
         if (!signedIn && !epilogueSettled.current) {
           epilogueSettled.current = true;
           setAwaitingEpilogue(true);
@@ -859,7 +857,7 @@ function SolveBoard({
               )}
             />
           )}
-          <div className="contents" inert={picking || (solved && !stage)} data-testid="solver">
+          <div className="contents" inert={solved && !stage} data-testid="solver">
             <Solver
               key={printing ? "print" : resumeLocal ? "local" : "initial"}
               payload={payload}
@@ -874,7 +872,7 @@ function SolveBoard({
                         : initialState
                       : null
               }
-              onStateChange={printing || picking ? noop : onStateChange}
+              onStateChange={printing ? noop : onStateChange}
               registerCheck={registerCheck}
               requestCheck={requestCheck}
               requestReset={reset}
@@ -1111,7 +1109,7 @@ function SolveBoard({
           ref={setSlot}
           data-testid="solve-slot"
           data-solve-slot
-          inert={solved || picking}
+          inert={solved}
           style={
             {
               marginBottom: keyboardInset,

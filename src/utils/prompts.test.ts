@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { chooseLine, NO_PROMPTS, solvedTriggers, type PromptState } from "./prompts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { chooseLine, closeLine, markSeen, NO_PROMPTS, readPromptState, solvedTriggers, type PromptState } from "./prompts";
 
 const TODAY = "2026-11-10";
 const now = new Date("2026-11-10T12:00:00Z");
@@ -86,5 +86,38 @@ describe("solvedTriggers", () => {
     expect(triggers({ signedIn: true, daily: true, wantsEmail: true, progress })).toEqual(["account_email"]);
     expect(triggers({ signedIn: true, daily: true, wantsEmail: false, progress })).toEqual([]);
     expect(triggers({ signedIn: true, daily: false, wantsEmail: true, progress })).toEqual([]);
+  });
+});
+
+describe("readPromptState", () => {
+  const storage = (over: Partial<Storage> = {}) => {
+    const values = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => void values.set(key, value),
+      removeItem: (key: string) => void values.delete(key),
+      ...over,
+    });
+    return values;
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("remembers what was seen and closed, and keeps nothing until a line shows", () => {
+    const values = storage();
+    expect(readPromptState()).toEqual(NO_PROMPTS);
+    expect(values.size).toBe(0);
+    markSeen("streak", now);
+    closeLine("solves");
+    expect(readPromptState()).toEqual({ seen: { streak: TODAY }, closed: ["solves"] });
+  });
+
+  it("asks nothing where a no could not be kept: storage that cannot be read, or not written", () => {
+    const refuse = () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+    storage({ getItem: refuse });
+    expect(readPromptState()).toBeNull();
+    storage({ setItem: refuse });
+    expect(readPromptState()).toBeNull();
   });
 });

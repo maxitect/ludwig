@@ -12,10 +12,10 @@ import { trackEvent } from "@/utils/analytics-client";
 import { closeLine, markSeen } from "@/utils/prompts";
 
 const copy: Record<PromptId, { text: string; action: string }> = {
-  streak: { text: "Keep your streak anywhere.", action: "Sign up" },
-  resume: { text: "Still here days later. Keep it safe.", action: "Sign up" },
+  streak: { text: "An account keeps count.", action: "Sign up" },
+  resume: { text: "Begun days ago, and kept only here.", action: "Sign up" },
   daily_email: { text: "Puzzles by email each morning?", action: "Send me tomorrow's" },
-  solves: { text: "Only this browser keeps these.", action: "Sign up" },
+  solves: { text: "Your solves are in this browser only.", action: "Sign up" },
   casebook: { text: "The Casebook and Desk keep solves, times and streaks. They need an account.", action: "Sign up" },
   account_email: { text: "The day's puzzles by email each morning.", action: "Turn on" },
 };

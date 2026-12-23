@@ -74,14 +74,17 @@ export function solvedTriggers({
   return triggers.flatMap(([id, met]) => (met ? [id] : []));
 }
 
-/** Null where storage cannot be read: with nothing to remember a "no", nothing is asked. */
+/**
+ * Null where storage cannot be read or, being full or refused, written: with nothing to remember a "no", nothing is
+ * asked. The write puts back what was there.
+ */
 export function readPromptState(): PromptState | null {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(PROMPTS_STORAGE_KEY) ?? "null");
-    if (stored && typeof stored === "object" && "seen" in stored && "closed" in stored) {
-      return stored as PromptState;
-    }
-    return NO_PROMPTS;
+    const raw = localStorage.getItem(PROMPTS_STORAGE_KEY);
+    localStorage.setItem(PROMPTS_STORAGE_KEY, raw ?? JSON.stringify(NO_PROMPTS));
+    if (raw === null) localStorage.removeItem(PROMPTS_STORAGE_KEY);
+    const stored = JSON.parse(raw ?? "null") as Partial<PromptState> | null;
+    return stored?.seen && Array.isArray(stored.closed) ? { seen: stored.seen, closed: stored.closed } : NO_PROMPTS;
   } catch {
     return null;
   }

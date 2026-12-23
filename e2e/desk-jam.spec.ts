@@ -27,6 +27,7 @@ async function free(page: Page, pull: (drawer: Locator) => Promise<void>) {
     await pull(jam(page));
     const tail = index === PULLS.length - 1 ? " A torn label lies below the desk." : "";
     await expect(said(page)).toHaveText(`Right bottom drawer is stuck. ${words}${tail}`);
+    await expect(jam(page)).toBeFocused();
   }
   await expect(page.locator("[data-caught]")).toHaveCount(0);
   await expect(page.getByText(CASE)).toHaveCount(0);
@@ -42,7 +43,11 @@ async function opened(page: Page, pull: (drawer: Locator) => Promise<void>) {
   await expect(jam(page)).toHaveAttribute("aria-expanded", "true");
   await expect(said(page)).toHaveText(FREED);
   await expect(shelf(page).getByText(FREED).last()).toBeVisible();
-  await expect(shelf(page).getByRole("button", { name: `Case file: ${CASE}, open` })).toBeVisible();
+  const file = shelf(page).getByRole("button", { name: `Case file: ${CASE}, open` });
+  await pull(file);
+  await expect(page.getByRole("dialog", { name: CASE })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(file).toBeFocused();
 }
 
 test.describe("the jammed drawer in the plain view", () => {

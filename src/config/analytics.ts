@@ -51,7 +51,12 @@ export const CONSENT_COOKIE = "ludwig_consent";
 export const VISITOR_COOKIE = "ludwig_vid";
 
 /** Raise it when the wording or the purposes change: every visitor is then asked again. */
-export const NOTICE_VERSION = 2;
+export const NOTICE_VERSION = 3;
+/** The first notice that names installing and opening the app: visitors are compared by it only from their consent to it. */
+export const INSTALL_NOTICE_VERSION = 3;
+
+/** The installed app's kinds: with consent they carry the visitor ID, which the other kinds without a puzzle never do. */
+export const INSTALL_KINDS = ["install_offered", "install_prompted", "installed", "app_opened"] as const;
 
 export const CONSENT_COOKIE_DAYS = 365;
 export const VISITOR_COOKIE_MONTHS = 13;

@@ -2,6 +2,7 @@ import { createInsertSchema } from "drizzle-orm/zod";
 import { z } from "zod";
 import {
   EVENT_KINDS,
+  INSTALL_KINDS,
   JOURNEY_HOST_MAX_LENGTH,
   JOURNEY_MAX_STEPS,
   JOURNEY_PATH_MAX_LENGTH,
@@ -26,11 +27,14 @@ const puzzleKinds = EVENT_KINDS.flatMap((kind) =>
   kind.takesPuzzle ? [kind.key] : [],
 ) as [PuzzleKind, ...PuzzleKind[]];
 
-/** The kinds that take nothing but the context columns: the installed app's (T309) and the prompts' (T306). A visitor id sent with one is dropped, as the cookie notice names neither. */
 type ContextKind = Extract<(typeof EVENT_KINDS)[number], { takesPuzzle: false; takesUtm: false; takesPath: false }>["key"];
-const contextKinds = EVENT_KINDS.flatMap((kind) =>
-  kind.takesPuzzle || kind.takesUtm || kind.takesPath ? [] : [kind.key],
-) as [ContextKind, ...ContextKind[]];
+type PromptKind = Exclude<ContextKind, (typeof INSTALL_KINDS)[number]>;
+/** The prompts' kinds (T306). A visitor id sent with one is dropped, as the cookie notice does not name them. */
+const promptKinds = EVENT_KINDS.flatMap((kind) =>
+  kind.takesPuzzle || kind.takesUtm || kind.takesPath || INSTALL_KINDS.some((key) => key === kind.key)
+    ? []
+    : [kind.key],
+) as [PromptKind, ...PromptKind[]];
 
 /** A pathname: it starts with a slash and holds no query or fragment, as the `events_path_check` constraint says. */
 const path = z.string().max(JOURNEY_PATH_MAX_LENGTH).regex(/^\/[^?#]*$/);
@@ -47,7 +51,8 @@ export const eventSchema = z.discriminatedUnion("kind", [
     utmMedium: tag.optional(),
     utmCampaign: tag.optional(),
   }),
-  base.omit({ visitorId: true }).extend({ kind: z.enum(contextKinds) }),
+  base.extend({ kind: z.enum(INSTALL_KINDS) }),
+  base.omit({ visitorId: true }).extend({ kind: z.enum(promptKinds) }),
   base.extend({
     kind: z.enum(puzzleKinds),
     puzzleId: z.uuid(),

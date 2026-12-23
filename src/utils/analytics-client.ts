@@ -2,6 +2,7 @@ import {
   CONSENT_PATH,
   type EVENT_KINDS,
   EVENTS_PATH,
+  INSTALL_KINDS,
   JOURNEY_MAX_STEPS,
   JOURNEY_STORAGE_KEY,
   NOTICE_VERSION,
@@ -168,8 +169,11 @@ export function trackEvent(event: TrackedEvent) {
     }
     return void send(event);
   }
-  // Never with the visitor ID: the cookie notice does not name installs or prompts. They leave a held landing waiting too.
-  if (!("puzzleId" in event)) return void post(EVENTS_PATH, event);
+  // The installed app's and the prompts' events leave a held landing waiting. Only the app's carry the ID: the cookie notice does not name prompts.
+  if (!("puzzleId" in event)) {
+    if (INSTALL_KINDS.some((kind) => kind === event.kind)) return void send(event);
+    return void post(EVENTS_PATH, event);
+  }
   flushPendingLanding();
   flushJourney();
   send(event);

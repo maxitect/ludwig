@@ -40,14 +40,14 @@ export function ConsentBanner() {
     <aside
       aria-label="Cookies"
       data-testid="consent-banner"
-      className="print:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col gap-3 border-t-2 border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm sm:flex-row sm:items-center sm:gap-6 sm:px-8"
+      className="print:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 border-t-2 border-border bg-background px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-sm leading-snug sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:pt-3 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <p className="max-w-prose flex-1">
         {asking
-          ? "May we set one cookie that connects the link or site you arrived by, the pages you visit and the puzzles you play, so we can see which ones are worth making? It is never shared, and the site works the same without it."
+          ? "May we set one cookie that connects the link or site you arrived by, the pages you visit, the puzzles you play and whether you install and open the app, so we can see which puzzles are worth making and whether people who install play more? It is never shared, and the site works the same without it."
           : consent === "granted"
-            ? "You have accepted the cookie that links your visit to the pages you visit and the puzzles you play. You can change that at any time."
-            : "You have declined the cookie that links your visit to the pages you visit and the puzzles you play. You can change that at any time."}{" "}
+            ? "You have accepted the cookie that links your visit to the pages you visit, the puzzles you play and your use of the app. You can change that at any time."
+            : "You have declined the cookie that links your visit to the pages you visit, the puzzles you play and your use of the app. You can change that at any time."}{" "}
         <Link href={PRIVACY_PATH} prefetch={false} className="underline underline-offset-4">
           Privacy
         </Link>{" "}

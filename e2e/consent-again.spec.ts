@@ -126,6 +126,63 @@ test.describe("once the new notice is accepted", () => {
   });
 });
 
+test.describe("a grant the server never received", () => {
+  const unsent = new RegExp(`^granted\\.${NOTICE_VERSION}\\.\\d+$`);
+  const consentCookie = async (context: BrowserContext) =>
+    (await context.cookies()).find(({ name }) => name === CONSENT_COOKIE)?.value;
+
+  /** Accepts while `/api/consent` refuses, then lets it through. Returns the bodies sent to it since. */
+  async function acceptedUnheard(page: Page, context: BrowserContext) {
+    await analyticsOn(page);
+    await page.route("**/api/consent", (route) => route.fulfill({ status: 429 }));
+    await page.goto("/about");
+    await banner(page).getByRole("button", { name: "Accept" }).click();
+    await expect.poll(() => consentCookie(context)).toMatch(unsent);
+    await page.unroute("**/api/consent");
+    const bodies: { action: string; visitorId: string }[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith("/api/consent")) bodies.push(request.postDataJSON());
+    });
+    return bodies;
+  }
+
+  test("is sent again at the next page load, once, and events then carry the ID", async ({ page, context }) => {
+    test.skip(!databaseAvailable, "reads the rows from the local database");
+    const bodies = await acceptedUnheard(page, context);
+    const id = (await visitorCookie(context))!;
+    await typeAnagramAnswer(page);
+    await checkSolved(page);
+    await expect.poll(async () => (await eventRowsFor(id)).map(({ kind }) => kind)).toEqual(["puzzle_solved", "puzzle_started"]);
+    await expect.poll(() => consentCookie(context)).toBe(`granted.${NOTICE_VERSION}`);
+    await page.goto("/about");
+    await expect(page.getByRole("button", { name: "Cookie settings" })).toBeVisible();
+    expect(bodies).toMatchObject([{ action: "grant", visitorId: id }]);
+    expect(bodies).toHaveLength(1);
+  });
+
+  test("is not sent again once the visitor has rejected", async ({ page, context }) => {
+    const bodies = await acceptedUnheard(page, context);
+    await page.getByRole("button", { name: "Cookie settings" }).click();
+    await banner(page).getByRole("button", { name: "Reject" }).click();
+    await page.goto("/puzzles");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(bodies.map(({ action }) => action)).toEqual(["withdraw"]);
+    expect(await consentCookie(context)).toBe(`rejected.${NOTICE_VERSION}`);
+    expect(await visitorCookie(context)).toBeUndefined();
+  });
+});
+
+test("an answer in one tab closes the notice in another", async ({ page, context }) => {
+  await page.goto("/about");
+  await expect(banner(page)).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/about");
+  await banner(other).getByRole("button", { name: "Reject" }).click();
+  await other.close();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(banner(page)).toHaveCount(0);
+});
+
 test.describe("on a small phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 640 } });
 
@@ -175,6 +232,33 @@ test.describe("on a small phone", () => {
     if (released) await clearsNotice(page, /^Play the first clue$/);
   });
 
+  for (const [name, path] of [
+    ["the home page", "/"],
+    ["/snowed-in", "/snowed-in"],
+    ["a solve page with its pad", null],
+  ] as const) {
+    test(`left unanswered, everything on ${name} scrolls clear of the notice`, async ({ page }) => {
+      await page.goto(path ?? `/puzzles/sudoku/${(await sudokuPuzzle()).slug}`);
+      await expect(banner(page)).toBeVisible();
+      if (!path) await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeVisible();
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            window.scrollTo(0, document.documentElement.scrollHeight);
+            const notice = document.querySelector('[data-testid="consent-banner"]')!;
+            const { top } = notice.getBoundingClientRect();
+            return [...document.querySelectorAll("a, button")]
+              .filter((control) => !notice.contains(control) && control.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+              .map((control) => ({ name: control.textContent, box: control.getBoundingClientRect() }))
+              // Past the screen's edge are a closed case file's contents, and a list that scrolls by itself.
+              .filter(({ box }) => box.bottom > top && box.top < window.innerHeight)
+              .map(({ name }) => name);
+          }),
+        )
+        .toEqual([]);
+    });
+  }
+
   test("on a solve page the notice can be answered, and then leaves Check uncovered", async ({ page }) => {
     const sudoku = await sudokuPuzzle();
     await page.goto(`/puzzles/sudoku/${sudoku.slug}`);
@@ -216,19 +300,39 @@ test.describe("a saved page opened offline", () => {
     await expect(banner(page)).toHaveCount(0);
   });
 
-  test("that an earlier build made shows no notice, whose question would be the old one", async ({ page, context }) => {
+  /** Makes the copy one an earlier build saved, under the notice version given, or none for a build that noted none. */
+  const saveByEarlierBuild = (page: Page, path: string, notice: string | null) =>
+    page.evaluate(
+      async ({ path, notice }) => {
+        const cache = await caches.open("puzzles");
+        const held = (await cache.match(path))!;
+        const headers = new Headers(held.headers);
+        headers.set("x-saved-build", "an-earlier-build");
+        if (notice) headers.set("x-saved-notice", notice);
+        else headers.delete("x-saved-notice");
+        await cache.put(path, new Response(await held.text(), { headers }));
+      },
+      { path, notice },
+    );
+
+  test("made under an older notice does not ask its question, and the next page online asks the new one", async ({ page, context }) => {
     const path = await savedSudoku(page);
-    await page.evaluate(async (url) => {
-      const cache = await caches.open("puzzles");
-      const held = (await cache.match(url))!;
-      const headers = new Headers(held.headers);
-      headers.set("x-saved-build", "an-earlier-build");
-      await cache.put(url, new Response(await held.text(), { headers }));
-    }, path);
+    await saveByEarlierBuild(page, path, null);
     await context.setOffline(true);
     await openedOffline(page, path);
     // Drawn, since this visitor never answered, and hidden.
     await expect(banner(page)).toBeAttached();
     await expect(banner(page)).toBeHidden();
+    await context.setOffline(false);
+    await page.goto("/about");
+    await expect(banner(page)).toBeVisible();
+  });
+
+  test("made by an earlier build under this notice still asks", async ({ page, context }) => {
+    const path = await savedSudoku(page);
+    await saveByEarlierBuild(page, path, String(NOTICE_VERSION));
+    await context.setOffline(true);
+    await openedOffline(page, path);
+    await expect(banner(page)).toBeVisible();
   });
 });

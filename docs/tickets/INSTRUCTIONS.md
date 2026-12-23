@@ -78,7 +78,7 @@ There is one local Postgres container, from `compose.yaml` (created in T001). Ea
 |---|---|
 | Database | `ludwig_<id>`, e.g. `ludwig_t019`, on the shared container `ludwig-db-1`. Dropped by the merge sweep |
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | `postgres://ludwig:ludwig@localhost:5432/ludwig_<id>` in the worktree's `.env.local` |
-| Dev server port | `3000 + <numeric id>`, e.g. T019 uses 3019. Run `pnpm dev --port <port>` in the background, and stop it when you're done |
+| Dev server port | `3000 + <numeric id>`, e.g. T019 uses 3019. Run `RESEND_API_KEY= pnpm dev --port <port>` in the background, and stop it when you're done. The empty key keeps test reports out of the owner's inbox; the e2e suite refuses to run against a local server that would send |
 | `BETTER_AUTH_URL` | `http://localhost:<port>` |
 | Verification artefacts | `.verification/<id>/` inside the worktree, which is git-ignored: screenshots, cookies, logs |
 

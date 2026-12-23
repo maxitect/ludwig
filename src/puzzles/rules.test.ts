@@ -28,6 +28,15 @@ describe("rulesFor", () => {
     expect(text(0)).not.toMatch(/swap/);
   });
 
+  it("words a clockwork train without the dance or the killing, and every other gear puzzle with them", () => {
+    const text = (slug?: string) => JSON.stringify(rulesFor("gears", { maxAdjustments: 0 }, { slug }));
+    const dance = /danc|killer|victim|accuse/i;
+    expect(text("the-orrery")).not.toMatch(dance);
+    expect(text("the-orrery")).toMatch(/Name the wheel/);
+    expect(text("another")).toMatch(dance);
+    expect(text()).toBe(text("another"));
+  });
+
   it("has none for an unknown type", () => {
     expect(rulesFor("nope", {})).toBeNull();
     expect(rulesFor("toString", {})).toBeNull();

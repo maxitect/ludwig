@@ -269,9 +269,6 @@ export function JamLabel({ jam, pull, palette, at, face, scale = 1 }: { jam: Jam
   const [cos, sin] = [Math.cos(rest.turn), Math.sin(rest.turn)];
   return (
     <group position={at as [number, number, number]} scale={scale}>
-      <mesh geometry={cast} position={[0, 0, 0.0002]} renderOrder={1} raycast={noHit}>
-        <meshBasicMaterial color={palette.line} transparent opacity={CAST} depthFunc={LessDepth} side={DoubleSide} />
-      </mesh>
       <group
         ref={free ? jam.labelRef : undefined}
         position={[0, y, z]}
@@ -287,6 +284,9 @@ export function JamLabel({ jam, pull, palette, at, face, scale = 1 }: { jam: Jam
       >
         <group position={[0, -(y * cos + z * sin), -(z * cos - y * sin)]} rotation={[-rest.turn, 0, 0]}>
           <Sheet parts={parts} palette={palette} texture={jam.label} />
+          <mesh geometry={cast} position={[0, 0, 0.0002]} renderOrder={1} raycast={noHit}>
+            <meshBasicMaterial color={palette.line} transparent opacity={CAST} depthFunc={LessDepth} side={DoubleSide} />
+          </mesh>
         </group>
       </group>
     </group>

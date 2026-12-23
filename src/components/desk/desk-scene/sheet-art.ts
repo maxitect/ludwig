@@ -381,7 +381,7 @@ const LABEL_PX = 10;
 
 /**
  * The exhibit label caught behind the jammed drawer: a manila card with the force's heading, its title and the
- * scrambled letters of the puzzle's own preview, set in one row, its foot torn away through the frame along `tornAt`, where the card's pale core shows.
+ * scrambled letters of the puzzle's own preview, in two rows when there are many, its foot torn away through the frame along `tornAt`, where the card's pale core shows.
  */
 export async function drawTornLabel(sheet: Sheet, palette: Palette, faces: Faces) {
   const mm = (value: number) => value * LABEL_PX;
@@ -402,23 +402,24 @@ export async function drawTornLabel(sheet: Sheet, palette: Palette, faces: Faces
   c.fillText("CAMBRIDGE CITY POLICE", width / 2, mm(11));
   c.letterSpacing = "0px";
   const title = fit(c, sheet.title.toUpperCase(), (size) => `700 ${size}px ${faces.display}`, mm(16), width - mm(14));
-  c.fillText(title, width / 2, mm(27));
-  c.fillRect(mm(7), mm(31), width - mm(14), mm(0.9));
+  c.fillText(title, width / 2, mm(26.5));
+  c.fillRect(mm(7), mm(30), width - mm(14), mm(0.9));
   const preview = await previewOf(sheet.id);
   const tiles = Array.from(preview?.querySelectorAll("text") ?? [], (text) => (text.textContent ?? "").trim().toUpperCase());
-  const gap = mm(1);
-  const size = Math.min(mm(11), (width - mm(16) + gap) / Math.max(1, tiles.length) - gap);
-  const from = (width - tiles.length * (size + gap) + gap) / 2;
+  const perRow = tiles.length > 8 ? Math.ceil(tiles.length / 2) : tiles.length;
+  const gap = mm(1.1);
+  const size = Math.min(mm(9.2), (width - mm(16) + gap) / Math.max(1, perRow) - gap);
+  const from = (width - perRow * (size + gap) + gap) / 2;
   c.textBaseline = "middle";
   c.lineWidth = mm(0.5);
   c.font = `700 ${size * 0.78}px ${faces.display}`;
   tiles.forEach((letter, i) => {
-    const x = from + i * (size + gap);
+    const [x, y] = [from + (i % perRow) * (size + gap), mm(34.5) + Math.floor(i / perRow) * (size + gap)];
     c.fillStyle = palette.sheet.getStyle();
-    c.fillRect(x, mm(36), size, size);
-    c.strokeRect(x, mm(36), size, size);
+    c.fillRect(x, y, size, size);
+    c.strokeRect(x, y, size, size);
     c.fillStyle = ink;
-    c.fillText(letter, x + size / 2, mm(36) + size * 0.56);
+    c.fillText(letter, x + size / 2, y + size * 0.56);
   });
   c.fillStyle = palette.sheet.getStyle();
   c.beginPath();

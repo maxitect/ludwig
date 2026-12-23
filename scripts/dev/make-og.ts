@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { themeColors } from "../../src/config/theme-colors";
-import { cardScenes, renderPath, scenes, stillPath } from "../../src/puzzles/scene-difference/scenes";
+import { cardCrop, cardScenes, renderPath, scenes, stillPath } from "../../src/puzzles/scene-difference/scenes";
 
 const OUTPUT = "src/app/(app)/snowed-in/opengraph-image.png";
 const GRAIN = `data:image/png;base64,${readFileSync("public/textures/grain.png").toString("base64")}`;
@@ -47,16 +47,24 @@ function printed(colour: number[]) {
 
 /**
  * A 3D scene's card: its opening view on Paper, in black and white with its red kept. Drawn from the `original` room
- * only; an `altered` render would give answers away. The large one is a PNG, since the card renderer decodes no WebP.
+ * only; an `altered` render would give answers away. The large one is a PNG, since the card renderer decodes no WebP. The
+ * small one closes in, so the room's few reds hold at 96 px, and keeps its colour sharp (`smartSubsample`).
  */
 async function makeStill(key: string) {
   const opening = `public${renderPath(key, scenes[key].viewpoints[0].key, "paper", "original")}`;
   const { data, info } = await sharp(opening).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const pixels = Buffer.alloc(data.length);
   for (let i = 0; i < data.length; i += 3) pixels.set(printed([data[i], data[i + 1], data[i + 2]]), i);
-  const still = (edge: number) => sharp(pixels, { raw: { width: info.width, height: info.height, channels: 3 } }).resize({ width: edge });
-  await still(SHEET_EDGE).png({ palette: true, colours: TONES, dither: 0, effort: 10 }).toFile(`public${stillPath(key, "sheet")}`);
-  await still(THUMB_EDGE).webp({ quality: 80, effort: 6 }).toFile(`public${stillPath(key, "thumb")}`);
+  const still = () => sharp(pixels, { raw: { width: info.width, height: info.height, channels: 3 } });
+  const crop = cardCrop(key);
+  const part = {
+    left: Math.round(crop.left * info.width),
+    top: Math.round(crop.top * info.height),
+    width: Math.round(crop.size * info.width),
+    height: Math.round(crop.size * info.height),
+  };
+  await still().resize({ width: SHEET_EDGE }).png({ palette: true, colours: TONES, dither: 0, effort: 10 }).toFile(`public${stillPath(key, "sheet")}`);
+  await still().extract(part).resize({ width: THUMB_EDGE }).webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(`public${stillPath(key, "thumb")}`);
   console.log(stillPath(key, "sheet"), stillPath(key, "thumb"));
 }
 

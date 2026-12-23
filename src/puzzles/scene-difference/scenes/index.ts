@@ -19,9 +19,18 @@ export type Version = "original" | "altered";
 export const renderPath = (key: string, viewpoint: string, theme: Theme, version: Version) =>
   `/scene-difference/${key}/${viewpoint}-${theme}-${version}.webp`;
 
-/** The scenes with a still for their card: every one a published puzzle uses. `scripts/dev/make-og.ts` makes the stills. */
-export const cardScenes: readonly string[] = ["room-12"];
+/**
+ * The scenes with a still for their card, every one a published puzzle uses, and the part of the opening view its `thumb`
+ * shows, in shares of the render (the same share both ways keeps the aspect). `scripts/dev/make-og.ts` makes the stills.
+ */
+const cardCrops: Readonly<Record<string, { left: number; top: number; size: number }>> = {
+  "room-12": { left: 0.165, top: 0.19, size: 0.68 },
+};
 
-/** A scene's card, in black and white with its red kept: `thumb` for lists, `sheet` for the Desk and share cards. */
+export const cardScenes: readonly string[] = Object.keys(cardCrops);
+
+export const cardCrop = (key: string) => cardCrops[key] ?? { left: 0, top: 0, size: 1 };
+
+/** A scene's card, in black and white with its red kept: `thumb` closes in on part of the view for lists, `sheet` is all of it for the Desk and share cards. */
 export const stillPath = (key: string, size: "thumb" | "sheet") =>
   `/scene-difference/${key}/${size}.${size === "sheet" ? "png" : "webp"}`;

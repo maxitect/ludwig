@@ -3,7 +3,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { content } from "../../../content/scene-difference/room-12-3d";
 import { themeColors } from "@/config/theme-colors";
 import { Preview } from "./preview";
 import { cardScenes, stillPath } from "./scenes";
@@ -18,9 +17,13 @@ const isRed = (colour: number[]) => colour.every((value, i) => Math.abs(value - 
 const isGrey = (colour: number[]) => Math.max(...colour) - Math.min(...colour) <= 14;
 
 describe("a 3D scene's card", () => {
-  it("is a still for every published scene", () => {
-    expect(readdirSync("content/scene-difference").filter((file) => !file.startsWith("fixture-"))).toEqual(["room-12-3d.ts"]);
-    expect(cardScenes).toContain(content.sceneKey);
+  it("is a still for every published scene", async () => {
+    const files = readdirSync("content/scene-difference").filter((file) => !file.startsWith("fixture-"));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const { content } = await import(`../../../content/scene-difference/${file.replace(".ts", "")}.ts`);
+      expect(cardScenes).toContain(content.sceneKey);
+    }
     for (const key of cardScenes) {
       expect(draw(key)).toContain(stillPath(key, "thumb"));
       expect(draw(key, true)).toContain(stillPath(key, "sheet"));

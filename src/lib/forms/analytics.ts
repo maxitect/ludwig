@@ -26,7 +26,7 @@ const puzzleKinds = EVENT_KINDS.flatMap((kind) =>
   kind.takesPuzzle ? [kind.key] : [],
 ) as [PuzzleKind, ...PuzzleKind[]];
 
-/** The kinds that take nothing but the context columns: the installed app's (T309). A visitor id sent with one is dropped, as the cookie notice does not name installs. */
+/** The kinds that take nothing but the context columns: the installed app's (T309) and the prompts' (T306). A visitor id sent with one is dropped, as the cookie notice names neither. */
 type ContextKind = Extract<(typeof EVENT_KINDS)[number], { takesPuzzle: false; takesUtm: false; takesPath: false }>["key"];
 const contextKinds = EVENT_KINDS.flatMap((kind) =>
   kind.takesPuzzle || kind.takesUtm || kind.takesPath ? [] : [kind.key],

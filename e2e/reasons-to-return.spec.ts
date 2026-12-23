@@ -290,3 +290,19 @@ test("nor in the panel layout", async ({ page }) => {
   }
   await expectNoRoomTaken(page, "solves");
 });
+
+test.describe("a visitor who accepted the cookie", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("never has their ID on a line's events", async ({ page }) => {
+    const posts = await events(page);
+    const sent = () => posts.map((post) => JSON.parse(post) as { kind: string; visitorId?: string });
+    await page.goto("/about");
+    await page.getByRole("button", { name: "Accept" }).click();
+    await solve(page, await dailyAnagram());
+    await line(page, "daily_email").getByRole("button", { name: /Send me tomorrow's/ }).click();
+    await expect.poll(() => sent().filter(({ kind }) => kind.startsWith("prompt_")).length).toBeGreaterThan(1);
+    expect(sent().find(({ kind }) => kind === "puzzle_started")?.visitorId).toBeTruthy();
+    expect(sent().filter(({ kind, visitorId }) => kind.startsWith("prompt_") && visitorId)).toEqual([]);
+  });
+});

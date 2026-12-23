@@ -48,6 +48,7 @@ describe("POST /api/events", () => {
       utmSource: null,
       utmMedium: null,
       utmCampaign: null,
+      standalone: false,
     });
     expect(JSON.stringify(recordEvent.mock.calls)).not.toContain("203.0.113.9");
   });
@@ -95,6 +96,45 @@ describe("POST /api/events", () => {
     takeRateLimit.mockResolvedValue(false);
     expect((await call({ kind: "puzzle_started", puzzleId })).status).toBe(429);
     expect(recordEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/events, the installed app (T309)", () => {
+  it("stores whether the event came from the installed app, false when the body does not say", async () => {
+    await call({ kind: "puzzle_started", puzzleId, standalone: true });
+    await call({ kind: "puzzle_started", puzzleId });
+    expect(recordEvent.mock.calls.map(([event]) => event.standalone)).toEqual([true, false]);
+  });
+
+  it("takes the four app kinds with no puzzle, dropping one that is sent", async () => {
+    for (const kind of ["install_offered", "install_prompted", "installed", "app_opened"]) {
+      expect((await call({ kind, puzzleId })).status).toBe(204);
+      expect(recordEvent).toHaveBeenLastCalledWith(expect.objectContaining({ kindKey: kind, puzzleId: null }));
+    }
+  });
+
+  it("fits a start, a solve, an offer, a prompt and an install in the limiter's window", async () => {
+    let taken = 0;
+    takeRateLimit.mockImplementation(async (_, { max }: { max: number }) => ++taken <= max);
+    for (const body of [
+      { kind: "puzzle_started", puzzleId },
+      { kind: "puzzle_solved", puzzleId },
+      { kind: "install_offered" },
+      { kind: "install_prompted" },
+      { kind: "installed" },
+    ]) {
+      expect((await call(body)).status).toBe(204);
+    }
+  });
+
+  it("carries the display mode on a journey's rows", async () => {
+    await call({
+      kind: "journey",
+      visitorId: "0b0f1f4e-9d0f-4c52-8a6f-6c2f1e0b7a11",
+      standalone: true,
+      steps: [{ path: "/about", at: Date.now() }],
+    });
+    expect(recordJourney.mock.calls[0][2]).toMatchObject({ standalone: true });
   });
 });
 

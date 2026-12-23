@@ -44,6 +44,7 @@ export async function POST(request: Request) {
     signedIn: Boolean(getSessionCookie(request)),
     country: country && COUNTRY.test(country) ? country : null,
     deviceType,
+    standalone: data.standalone ?? false,
   };
   if (data.kind === "journey") {
     const stored = await recordJourney(data.visitorId, journeyRows(data), context);

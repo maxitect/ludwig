@@ -151,6 +151,24 @@ describe("consent", () => {
 });
 
 describe("runAnalyticsRetention", () => {
+  it("rolls up the installed app's events apart from the browser's", async () => {
+    const rollup = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      await tx.delete(dailyEventCounts);
+      const event = { ...base, kindKey: "puzzle_solved", puzzleId, occurredAt: daysAgo(1) };
+      await tx.insert(events).values([event, { ...event, standalone: true }, { ...event, standalone: true }]);
+      await runAnalyticsRetention(tx);
+      return tx
+        .select({ standalone: dailyEventCounts.standalone, events: dailyEventCounts.events })
+        .from(dailyEventCounts)
+        .orderBy(dailyEventCounts.standalone);
+    });
+    expect(rollup).toEqual([
+      { standalone: false, events: 1 },
+      { standalone: true, events: 2 },
+    ]);
+  });
+
   it("rolls up yesterday and the never-rolled day it is about to delete, keeps a 400-day-old event, deletes 13-month-old visitors and records and nulls their events, and keeps the rest", async () => {
     const result = await rolledBack(async (tx) => {
       const puzzleId = await setUp(tx);

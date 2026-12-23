@@ -15,7 +15,7 @@ skills: ["db-trigger", "zod4"]
 
 ## Context
 
-The first build step of the second case file. The design is [new-year-case.md](../research/new-year-case.md). The drawer and its schema are under "The jammed drawer" and "What the mechanism needs"; the hold is under "Release and holding".
+The first build step of the second case file. The design is [new-year-case.md](../../research/new-year-case.md). The drawer and its schema are under "The jammed drawer" and "What the mechanism needs"; the hold is under "Release and holding".
 
 ## Scope
 

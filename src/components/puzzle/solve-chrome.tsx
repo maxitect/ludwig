@@ -39,6 +39,7 @@ import { PRINTABLE_TYPES } from "@/config/printable";
 import { STREAK_BEFORE_PROMPT } from "@/config/prompts";
 import { PrintHeader } from "./print-header";
 import { HowToPlay } from "./how-to-play";
+import { CopyBoundary } from "./copy-boundary";
 import { SITE_HOST } from "@/config/site";
 import { anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
@@ -76,10 +77,11 @@ import { createPlayTracker } from "@/utils/play-tracker";
 import { useHydrated } from "@/utils/use-hydrated";
 import { hasSeenRules, markRulesSeen } from "@/utils/rules-seen";
 import {
+  checkProgress,
   clearProgress,
   completeProgress,
   MAX_SENT_SAVES,
-  readProgress,
+  peekProgress,
   readTakenOver,
   writePendingTaps,
   writeProgress,
@@ -328,52 +330,75 @@ function SolveBoard({
   useEffect(() => {
     if (inTrail) markCaseOpen();
   }, [inTrail]);
-  useEffect(() => {
+  const edits = useRef(0);
+  /** Set while the copy on the board is still to be validated. */
+  const checkingCopy = useRef<Promise<void>>(undefined);
+  const saveTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pendingState = useRef<
+    Parameters<SolverProps["onStateChange"]>[0] | null
+  >(null);
+  /** Puts the account's state, or the empty board, back in place of a copy that cannot be used. */
+  const dropCopy = useCallback(() => {
+    setLocalState(null);
+    setResumeFrom(undefined);
+    clearTimeout(saveTimeout.current);
+    pendingState.current = null;
+    liveState.current = undefined;
+    edits.current = 0;
+  }, []);
+  const copyBlamed = useCallback(() => edits.current === 0 || checkingCopy.current !== undefined, []);
+  // Before paint, and so before any move the hydrated board can take: a copy put on it later would drop that move.
+  useLayoutEffect(() => {
     let current = true;
     const savedCopy = claimSavedCopy();
     if (savedCopy) onSavedCopy.current = true;
-    readProgress(puzzleId).then((entry) => {
+    const stored = peekProgress(puzzleId);
+    localRead.current = true;
+    if (stored) tracker.resume();
+    // Work carried on offline from the very state this page was rendered with is ahead of it.
+    const carriedOn =
+      !signedIn ||
+      (stored?.base ?? null) === savedAt ||
+      stored?.sent?.some((state) => sameState(state, initialState));
+    const ahead = (carriedOn && stored) || readTakenOver(puzzleId, savedAt);
+    const copy = ahead && !sameState(ahead.state, initialState) ? (ahead.state ?? null) : null;
+    // This runs again when the page is rendered afresh: a board the player has moved on is never replaced.
+    const untouched = edits.current === 0;
+    setLocalState((held: unknown) => (untouched ? copy : (held ?? null)));
+    if (stored?.completedAt !== undefined) setSolvedMs((shown) => shown ?? stored.durationMs ?? 0);
+
+    // Checked once shown, because the check loads code.
+    const check = checkProgress(puzzleId).then((checked) => {
       if (!current) return;
-      localRead.current = true;
-      if (entry) tracker.resume();
-      // Work carried on offline from the very state this page was rendered with is ahead of it.
-      const carriedOn =
-        !signedIn ||
-        (entry?.base ?? null) === savedAt ||
-        entry?.sent?.some((state) => sameState(state, initialState));
-      const ahead = (carriedOn && entry) || readTakenOver(puzzleId, savedAt);
-      setLocalState(ahead?.state ?? null);
-      if (savedCopy && !entry) setNotice("offline-copy");
-      if (entry?.completedAt !== undefined) {
-        setSolvedMs((current) => current ?? entry.durationMs ?? 0);
-        if (!signedIn && !epilogueSettled.current) {
-          epilogueSettled.current = true;
-          setAwaitingEpilogue(true);
-          revealEpilogue(puzzleId, entry.state)
-            .catch(() => null)
-            .then((lines) => {
-              if (lines) setEpilogue((shown) => shown ?? lines);
-              setAwaitingEpilogue(false);
-            });
-        }
+      checkingCopy.current = undefined;
+      const invalid = checked.status === "invalid";
+      if (invalid && untouched && copy !== null) dropCopy();
+      if (savedCopy && (invalid || !stored)) setNotice("offline-copy");
+      if (stored?.completedAt === undefined) return;
+      if (invalid) return setSolvedMs(completion && (completion.durationMs ?? 0));
+      if (!signedIn && !epilogueSettled.current) {
+        epilogueSettled.current = true;
+        setAwaitingEpilogue(true);
+        revealEpilogue(puzzleId, stored.state)
+          .catch(() => null)
+          .then((lines) => {
+            if (lines) setEpilogue((shown) => shown ?? lines);
+            setAwaitingEpilogue(false);
+          });
       }
     });
+    checkingCopy.current = untouched && copy !== null ? check : undefined;
     return () => {
       current = false;
     };
     // The account's state is read as it was when the page was rendered.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [puzzleId, signedIn, savedAt, tracker, setNotice]);
+  }, [puzzleId, signedIn, savedAt, tracker, setNotice, dropCopy]);
   const resumeLocal = localState != null;
   const [pending, startTransition] = useTransition();
   const timer = usePuzzleTimer(solvedMs === null);
   const readAnswer = useRef<ReadAnswer | null>(null);
-  const saveTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const pendingState = useRef<
-    Parameters<SolverProps["onStateChange"]>[0] | null
-  >(null);
   const latestCheck = useRef<() => void>(undefined);
-  const edits = useRef(0);
   /** A Check pressed offline, to run once on reconnecting. */
   const queuedCheck = useRef<{ edit: number; durationMs: number } | null>(null);
   /** Whether a signed-in player's work has gone to the device because it could not reach the account. */
@@ -521,7 +546,11 @@ function SolveBoard({
       pendingState.current = state;
       // Written at once: a reload would not wait for the save to fail.
       if (isOffline()) keepOnDevice(state);
-      saveTimeout.current = setTimeout(flushSave, SAVE_DEBOUNCE_MS);
+      // Moves on a copy that turns out unreadable are dropped with it, so they wait for the check rather than reach the account.
+      saveTimeout.current = setTimeout(() => {
+        if (checkingCopy.current) checkingCopy.current.then(flushSave);
+        else flushSave();
+      }, SAVE_DEBOUNCE_MS);
     },
     [puzzleId, typeKey, signedIn, solved, flushSave, fire, tracker, keepOnDevice],
   );
@@ -698,6 +727,38 @@ function SolveBoard({
       </FooterLine>
     ) : null;
 
+  const solver = (
+    <Solver
+      key={printing ? "print" : resumeLocal ? "local" : "initial"}
+      payload={payload}
+      initialState={
+        printing
+          ? null
+          : resumeFrom !== undefined
+            ? resumeFrom
+            : attempt === 0
+              ? resumeLocal
+                ? localState
+                : initialState
+              : null
+      }
+      onStateChange={printing ? noop : onStateChange}
+      registerCheck={registerCheck}
+      requestCheck={requestCheck}
+      requestReset={reset}
+      solved={solved && !printing}
+      chessNotation={chessNotation}
+      trail={trail}
+      slug={slug}
+      leadIn={leadIn}
+      rungProblems={printing ? undefined : rungProblems}
+      wrongParts={printing ? undefined : wrongParts}
+      notice={stage ? notice : undefined}
+      checkCell={solved ? undefined : checkCell}
+      revealCell={solved ? undefined : revealCellValue}
+    />
+  );
+
   return (
     <SolveSlotProvider value={slot}>
       <section
@@ -848,35 +909,13 @@ function SolveBoard({
             />
           )}
           <div className="contents" inert={solved && !stage} data-testid="solver">
-            <Solver
-              key={printing ? "print" : resumeLocal ? "local" : "initial"}
-              payload={payload}
-              initialState={
-                printing
-                  ? null
-                  : resumeFrom !== undefined
-                    ? resumeFrom
-                    : attempt === 0
-                      ? resumeLocal
-                        ? localState
-                        : initialState
-                      : null
-              }
-              onStateChange={printing ? noop : onStateChange}
-              registerCheck={registerCheck}
-              requestCheck={requestCheck}
-              requestReset={reset}
-              solved={solved && !printing}
-              chessNotation={chessNotation}
-              trail={trail}
-              slug={slug}
-              leadIn={leadIn}
-              rungProblems={printing ? undefined : rungProblems}
-              wrongParts={printing ? undefined : wrongParts}
-              notice={stage ? notice : undefined}
-              checkCell={solved ? undefined : checkCell}
-              revealCell={solved ? undefined : revealCellValue}
-            />
+            {resumeLocal && !printing ? (
+              <CopyBoundary blamed={copyBlamed} onUnreadable={dropCopy}>
+                {solver}
+              </CopyBoundary>
+            ) : (
+              solver
+            )}
           </div>
           {termNote && (
             <p data-print-hide className="hidden shrink-0 py-3 text-sm touch:block">

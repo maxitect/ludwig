@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  checkProgress,
   clearProgress,
   readAllProgress,
   readPendingTaps,
@@ -27,6 +28,48 @@ describe("readAllProgress", () => {
       puzzleId,
     ]);
     expect(localStorage.getItem("ludwig:progress:not-a-uuid")).toBeNull();
+  });
+});
+
+describe("checkProgress", () => {
+  const key = `ludwig:progress:${puzzleId}`;
+
+  it("removes an entry its type's schema refuses", async () => {
+    localStorage.setItem(key, entry.replace('"abc"', "5"));
+    expect(await checkProgress(puzzleId)).toEqual({ status: "invalid" });
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+
+  it("judges what is stored once the schemas are here, not what they were loaded for", async () => {
+    localStorage.setItem(key, entry.replace('"abc"', "5"));
+    const checked = checkProgress(puzzleId);
+    localStorage.setItem(key, entry);
+    expect(await checked).toMatchObject({ status: "valid", entry: { state: { answer: "abc" } } });
+    expect(localStorage.getItem(key)).toBe(entry);
+  });
+
+  it.each(["@/puzzles/attempt-schemas", "@/lib/forms/local-progress"])("removes nothing when %s fails to load", async (path) => {
+    vi.resetModules();
+    vi.doMock(path, () => {
+      throw new Error("Failed to load chunk");
+    });
+    try {
+      const { checkProgress, readAllProgress, readProgress } = await import("./local-progress");
+      localStorage.setItem(key, entry);
+      expect(await checkProgress(puzzleId)).toEqual({ status: "unchecked" });
+      expect(await readProgress(puzzleId)).toBeNull();
+      expect((await readAllProgress().catch(() => [])).length).toBe(0);
+      expect(localStorage.getItem(key)).toBe(entry);
+    } finally {
+      vi.doUnmock(path);
+      vi.resetModules();
+    }
+  });
+
+  it("refuses an entry whose own fields are the wrong type before anything reads them", async () => {
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(entry), sent: "x" }));
+    expect(await checkProgress(puzzleId)).toEqual({ status: "missing" });
+    expect(localStorage.getItem(key)).toBeNull();
   });
 });
 

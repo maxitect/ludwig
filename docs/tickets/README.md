@@ -236,7 +236,7 @@ After launch (PLAN §3 M7). Native apps are not ticketed; the open options are i
 |---|---|---|---|---|---|
 | [T118](./done/T118-service-worker-offline.md) | Service worker and offline fallback (Serwist) | T112, T070 | | | done |
 | [T139](./done/T139-daily-gear-tooth-variety.md) | Widen the tooth sizes used by daily gear diagrams | T119, T070 | | | done |
-| [T308](./T308-an-install-offer-people-can-find.md) | An install offer people can find: an Install button wherever the browser allows one, steps where it does not, and a place for it outside the phone menu | — |  |  | review |
+| [T308](./done/T308-an-install-offer-people-can-find.md) | An install offer people can find: an Install button wherever the browser allows one, steps where it does not, and a place for it outside the phone menu | — |  |  | done |
 | [T309](./T309-count-the-installed-app.md) | Count the installed app: offers, installs, launches, and what is played from the home screen rather than a browser tab, in `/admin` | T308 | ✔ | ✔ | todo |
 | [T310](./T310-play-without-a-connection.md) | Play without a connection: puzzles you have opened, and this week's set, kept on the device and solvable offline, checked when the connection returns | — |  |  | todo |
 
@@ -322,7 +322,7 @@ User request (2026-12-02): a daily for the popular types, with a year of puzzles
 | [T216](./done/T216-reverse-chess-curated-from-games.md) | Reverse Chess: a curated Mode A set from filtered Lichess games (about 40, no daily) | T212 | | | done |
 | [T221](./done/T221-seed-skip-unchanged-content.md) | Seed skips content files that have not changed since the last seed | — | | | done |
 | [T224](./done/T224-seed-skip-all-types.md) | Seed skips unchanged files for every puzzle type | T221 | | | done |
-| [T300](./T300-daily-ciphers.md) | A daily cipher: a short coded line every day for a year, on a weekly rotation of Caesar, keyword and pictogram | — |  |  | review |
+| [T300](./done/T300-daily-ciphers.md) | A daily cipher: a short coded line every day for a year, on a weekly rotation of Caesar, keyword and pictogram | — |  |  | done |
 
 ## M12: Desk restyle
 

@@ -18,3 +18,30 @@ export function isCacheablePublicPath(pathname: string): boolean {
 export function isGuestResponseBody(body: string): boolean {
   return body.includes(guestMarker);
 }
+
+export const SAVED_CACHE = "puzzles";
+export const PICTURES_CACHE = "puzzle-pictures";
+/** The scripts of earlier builds, kept while a saved page still names them. */
+export const OLD_STATIC_CACHE = "previous-static";
+export const SAVED_LIMIT = 40;
+export const BUILD_HEADER = "x-saved-build";
+export const PICTURES_HEADER = "x-saved-pictures";
+export const WEEK_SET_PATH = "/api/week-set";
+
+/** Messages a page sends the worker; it answers each with a `WorkerReply` on the port it was given. */
+export type WorkerMessage =
+  | { type: "save"; paths: string[] }
+  | { type: "save-week" }
+  | { type: "refresh" };
+
+export type WorkerReply = { kept: string[] };
+
+export function isSolvePath(pathname: string): boolean {
+  return /^\/puzzles\/[^/]+\/[^/]+$/.test(pathname);
+}
+
+/** The pictures a solve page names, which are saved with it. */
+export function pictureUrls(body: string): string[] {
+  const matches = body.match(/\/(?:spot|scene)-difference\/[\w-]+\/[\w-]+\.(?:webp|png|jpg)/g);
+  return [...new Set(matches)];
+}

@@ -6,6 +6,8 @@ import { TermNote } from "@/components/puzzle/term-note";
 import { TrailLeadIn } from "@/components/trail/trail-lead-in";
 import { SolveChrome } from "@/components/puzzle/solve-chrome";
 import { SolvePageMark } from "@/components/puzzle/solve-page-mark";
+import { SavePuzzle } from "@/components/shell/save-puzzle";
+import { offlinePictures } from "@/puzzles/offline-pictures";
 import {
   getPuzzleStaticParams,
   getPuzzleSummary,
@@ -68,6 +70,7 @@ export default async function SolvePage({
       className={`mx-auto flex ${wideSolveTypes.has(type) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-8 px-4 py-12 sm:px-8 ${solveLayoutOf(type) === "stage" ? "desk:max-w-none desk:flex-1" : "desk:max-w-7xl"} desk:py-3 desk:has-data-trail-lead-in:[--lead-in:3.25rem] desk:has-data-term-note:[--lead-in:3.25rem] touch:h-dvh touch:max-w-none touch:gap-0 touch:overflow-hidden touch:p-0`}
     >
       <SolvePageMark />
+      <SavePuzzle path={`/puzzles/${type}/${slug}`} />
       {solveLayoutOf(type) !== "stage" && <TrailLeadIn slug={slug} />}
       <TermNote page={`${type}/${slug}`} />
       <Suspense
@@ -131,8 +134,12 @@ async function Solve({
       ? "Next clue"
       : "Make the accusation";
 
+  const pictures = offlinePictures(typeKey, play.payload);
   return (
-    <SolveChrome
+    <>
+      {/* The worker reads these off the page and keeps them with it. */}
+      {pictures.length > 0 && <span hidden data-offline-pictures={pictures.join(" ")} />}
+      <SolveChrome
       puzzleId={play.puzzle.id}
       typeKey={typeKey}
       slug={slug}
@@ -161,7 +168,8 @@ async function Solve({
         to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
         dailyDate: summary.dailyDate,
       }}
-    />
+      />
+    </>
   );
 }
 

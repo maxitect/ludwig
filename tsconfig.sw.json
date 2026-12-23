@@ -5,6 +5,6 @@
     "plugins": [],
     "incremental": false
   },
-  "include": ["src/app/sw.ts", "src/utils/offline-cache.ts"],
+  "include": ["src/app/sw.ts", "src/app/sw-saved.ts", "src/utils/offline-cache.ts"],
   "exclude": ["node_modules", ".claude/worktrees"]
 }

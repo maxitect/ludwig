@@ -353,6 +353,16 @@ describe("a jammed drawer", () => {
     expect(await jammed(player)).toMatchObject({ locked: true, scrap: { id: ids["jam-key"] } });
   });
 
+  it("is an empty drawer while its key is unpublished, even if what is inside came out early", async () => {
+    await publish(londonMidnight(tomorrow()), ["jam-key"]);
+    const before = await getDeskDrawers(player);
+    expect(before.find((drawer) => drawer.place === "right-bottom")).toMatchObject({ locked: false, sheets: [], caseFiles: [] });
+    holdsNothingElse(before);
+    for (const name of inside) expect(await getPuzzleLock("troix", prefix + name)).toMatchObject({ fastening: "jam" });
+    await publish(yesterday(), ["jam-key"]);
+    expect(await jammed(player)).toMatchObject({ locked: true, scrap: { id: ids["jam-key"] } });
+  });
+
   it("does not send a case file with no published puzzle, jam or no jam", async () => {
     await db.insert(caseFiles).values({ slug: `${jamCase}-bare`, title: "A Bare Folder", place: "left-middle" });
     await insertPuzzle("bare");

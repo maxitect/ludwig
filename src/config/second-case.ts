@@ -11,6 +11,6 @@ export const secondCaseDateSchema = z.iso.date();
  * review; a malformed value throws.
  */
 export function secondCasePublishedAt(source: Record<string, string | undefined> = process.env) {
-  const date = source.SECOND_CASE_DATE ? secondCaseDateSchema.parse(source.SECOND_CASE_DATE) : SECOND_CASE_DATE;
-  return date === null ? null : londonMidnight(date);
+  const date = source.SECOND_CASE_DATE || SECOND_CASE_DATE;
+  return date === null ? null : londonMidnight(secondCaseDateSchema.parse(date));
 }

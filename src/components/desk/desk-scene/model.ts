@@ -15,13 +15,14 @@ export type DeskTrail = NonNullable<DeskData["trail"]> & { firstClue: string };
 export type Drawer = DeskData["drawers"][number];
 export type DeskPlace = Drawer["place"];
 export type OpenDrawer = Extract<Drawer, { locked: false }>;
+export type ShutDrawer = Extract<Drawer, { locked: true }>;
 export type CaseFile = OpenDrawer["caseFiles"][number];
 
 /** What holds a drawer shut, or null when it is open. */
 export const shutBy = (drawer: Drawer): Fastening | null => (drawer.locked ? drawer.fastening : null);
 
 /** What a shut drawer says after `pulls` pulls: a jam's words change from the second. */
-export const shutMessage = (drawer: Extract<Drawer, { locked: true }>, pulls = 0) =>
+export const shutMessage = (drawer: ShutDrawer, pulls = 0) =>
   drawer.fastening === "jam" && pulls > 1 ? JAM_PULLS[pulls - 1] : drawer.message;
 
 /** The most sheets a pile or the out-tray draws on the desk, however many it holds. */

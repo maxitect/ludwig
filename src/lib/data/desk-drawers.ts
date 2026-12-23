@@ -11,6 +11,14 @@ import { londonDate, untilLondonMidnight } from "@/utils/london-time";
 export type DeskPlace = (typeof deskPlaceEnum.enumValues)[number];
 export const DESK_PLACES = deskPlaceEnum.enumValues;
 
+/**
+ * What a jam says when it comes free, by its drawer. Server only: the line names what its key puzzle answers, so it
+ * travels with an open drawer and never in the client's bundle.
+ */
+const JAM_FREED: Partial<Record<DeskPlace, string>> = {
+  "right-bottom": "Reach behind and lift out the winding key.",
+};
+
 const puzzleColumns = { id: true, typeKey: true, slug: true, title: true, difficulty: true } as const;
 const withType = { type: { columns: { name: true } } } as const;
 
@@ -115,7 +123,8 @@ type Listed = Awaited<ReturnType<typeof getDeskContent>>["hidden"][number]["puzz
 /**
  * Every place on the Desk with what the player may see there. A shut drawer whose condition the player has not met
  * comes back with its message and no contents, so nothing inside it reaches the client: unlock state is derived here,
- * from the player's solves, each time the Desk is read. A shut jam also sends the one card that frees it, its key's.
+ * from the player's solves, each time the Desk is read. A shut jam also sends the one card that frees it, its key's, and
+ * a freed one its `freed` line until a puzzle of its case is solved.
  * `today` is London's date from the clock, so the first read after midnight has the day's releases.
  */
 export async function getDeskDrawers(userId: string, today = londonDate(new Date())) {
@@ -139,19 +148,23 @@ export async function getDeskDrawers(userId: string, today = londonDate(new Date
       const key = content.hidden.find(({ puzzle }) => lock.keys.some(({ id }) => id === puzzle.id))!;
       return { ...shut, fastening: lock.fastening, scrap: sheet(key.puzzle) };
     }
+    const caseFiles = content.caseFiles
+      .filter((caseFile) => caseFile.place === place)
+      .map(({ slug, title, paragraphs, puzzles }) => ({
+        slug,
+        title,
+        ...openReport(paragraphs, puzzles, progress.solved),
+        sheets: puzzles.map(({ puzzle }) => sheet(puzzle)),
+      }));
+    const freed = lock?.fastening === "jam" ? JAM_FREED[place] : undefined;
+    const untouched = !caseFiles.some(({ sheets }) => sheets.some(({ solved }) => solved));
     return {
       place,
       locked: false as const,
       keyed: lock?.fastening === "lock",
       sheets: content.hidden.filter((hidden) => hidden.place === place).map(({ puzzle }) => sheet(puzzle)),
-      caseFiles: content.caseFiles
-        .filter((caseFile) => caseFile.place === place)
-        .map(({ slug, title, paragraphs, puzzles }) => ({
-          slug,
-          title,
-          ...openReport(paragraphs, puzzles, progress.solved),
-          sheets: puzzles.map(({ puzzle }) => sheet(puzzle)),
-        })),
+      caseFiles,
+      ...(freed && untouched ? { freed } : {}),
     };
   });
 }

@@ -624,7 +624,8 @@
   margin: 12mm;
 }
 
-/* The plain Desk's drawers (T283): a drawer's contents slide out, and a locked one rattles when tried. */
+/* The plain Desk's drawers (T283): a drawer's contents slide out, a locked one rattles when tried, and a jammed one
+   gives, catches and springs part of the way back. */
 @keyframes drawer-slide {
   from {
     translate: 0 -10px;
@@ -644,5 +645,23 @@
   }
   75% {
     translate: 4px 0;
+  }
+}
+
+@keyframes drawer-catch {
+  0% {
+    translate: 0 var(--jam-from);
+  }
+  35%,
+  55% {
+    translate: 0 var(--jam-far);
+    scale: 1.035;
+  }
+  45% {
+    translate: 0 calc(var(--jam-far) - 4px);
+    scale: 1.025;
+  }
+  100% {
+    translate: 0 var(--jam-rest);
   }
 }

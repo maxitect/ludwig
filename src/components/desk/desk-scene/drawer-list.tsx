@@ -89,6 +89,7 @@ export function DrawerList({
             )}
             {open && (
               <ul id={id} className="pb-1 pl-3">
+                {drawer.freed && <li className="text-sm text-pretty">{drawer.freed}</li>}
                 {drawer.caseFiles.length + drawer.sheets.length === 0 && <li className="text-sm">Empty.</li>}
                 {drawer.caseFiles.map((caseFile) => (
                   <li key={caseFile.slug}>

@@ -38,7 +38,7 @@ export type RegionMarkGridProps<M extends string> = {
   wrong: ReadonlySet<number>;
   solved?: boolean;
   onMark: (row: number, col: number, mark: M | undefined) => void;
-  renderMark: (mark: M, wrong: boolean) => ReactNode;
+  renderMark: (mark: M, wrong: boolean, index: number) => ReactNode;
   /** Printed in a cell under its mark, such as a given number. */
   cellContent?: (index: number) => ReactNode;
   /** Read after the cell's position and region, such as a given number. */
@@ -180,9 +180,9 @@ export function RegionMarkGrid<M extends string>({
                     <svg
                       aria-hidden
                       viewBox="0 0 10 10"
-                      className="absolute inset-0 size-full"
+                      className="absolute inset-0 size-full overflow-visible"
                     >
-                      {renderMark(mark, isWrong)}
+                      {renderMark(mark, isWrong, index)}
                     </svg>
                   )}
                 </div>

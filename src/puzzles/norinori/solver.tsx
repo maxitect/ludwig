@@ -87,6 +87,24 @@ export function Solver({
     });
   }
 
+  /**
+   * The shade stands clear of the cell's edge so region lines show between shaded cells. It runs past the edge,
+   * over the thin rule, only towards a shaded cell of the same region, so that domino reads as one block.
+   */
+  function shadeInsets(index: number) {
+    const joins = (next: number) =>
+      marks.get(next) === "shade" &&
+      !wrong.has(next) &&
+      layout.regionOf[next] === layout.regionOf[index];
+    const col = index % cols;
+    return {
+      top: joins(index - cols) ? -0.5 : 1,
+      right: col < cols - 1 && joins(index + 1) ? -0.5 : 1,
+      bottom: joins(index + cols) ? -0.5 : 1,
+      left: col > 0 && joins(index - 1) ? -0.5 : 1,
+    };
+  }
+
   return (
     <SolveLayout className="flex flex-col gap-4">
       <BoardCell>
@@ -104,20 +122,23 @@ export function Solver({
         wrong={wrong}
         solved={solved}
         onMark={set}
-        renderMark={(mark, isWrong) => {
+        renderMark={(mark, isWrong, index) => {
           if (mark === "dot") {
             return <circle cx={5} cy={5} r={0.9} className="fill-ink-soft" />;
           }
-          // The shade is inset so a region line keeps paper either side of it
-          // between two shaded cells; a wrong cell fills to the edge in red.
-          const inset = isWrong ? 0 : 1;
+          if (isWrong) {
+            return (
+              <rect x={2} y={2} width={6} height={6} className="fill-ludwig-red" />
+            );
+          }
+          const { top, right, bottom, left } = shadeInsets(index);
           return (
             <rect
-              x={inset}
-              y={inset}
-              width={10 - 2 * inset}
-              height={10 - 2 * inset}
-              className={isWrong ? "fill-ludwig-red" : "fill-ink"}
+              x={left}
+              y={top}
+              width={10 - left - right}
+              height={10 - top - bottom}
+              className="fill-ink"
             />
           );
         }}

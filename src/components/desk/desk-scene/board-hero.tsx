@@ -11,7 +11,7 @@ import { useDeskShape } from "@/utils/use-desk-shape";
 import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
 import { atChest, boardReducer, initialBoard, pagesOf } from "./board-model";
-import { CaseFileDialog, caseFileOf, DrawerList, findOf, freedScrap } from "./drawer-list";
+import { CaseFileDialog, caseFileOf, DrawerList, findOf, freedScrap, LABEL_HANGS } from "./drawer-list";
 import { SceneBoundary, useLazyScene } from "./lazy-scene";
 import { hasJamStill, ScenePoster } from "./scene-poster";
 import { WALNUT_URL } from "@/config/wood";
@@ -275,7 +275,7 @@ export function BoardHero({ desk, season }: { desk: Desk; season: DeskSeason }) 
   const status = taken
     ? `Holding ${taken.sheet.title}.`
     : shown
-      ? `${PLACE_NAMES[shown.place]}: ${placeWords(shown, drawers.pulls[shown.place])}`
+      ? `${PLACE_NAMES[shown.place]}: ${placeWords(shown, drawers.pulls[shown.place])}${freedScrap(shown, drawers.pulls[shown.place]) ? ` ${LABEL_HANGS}` : ""}`
       : held && board.held !== null
         ? `Holding ${held.title}, card ${board.held + 1} of ${group.sheets.length} in ${group.label}.`
         : chest

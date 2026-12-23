@@ -12,6 +12,7 @@ const LABEL = { typeKey: "anagram", slug: "exhibit-1", title: "Exhibit 1", lette
 const CASE = { slug: "the-missing-moon", title: "The Missing Moon" };
 const PLACE = "right-bottom";
 const PULLS = ["Something is caught behind it.", "It gave a little.", "The paper comes away."];
+const HANGS = "A torn label hangs from the drawer.";
 const FREED = "Reach behind and lift out the winding key.";
 const FIND = "find:[0-9a-f-]+";
 
@@ -112,6 +113,7 @@ test.describe("the jammed drawer in 3D", { tag: "@visual" }, () => {
         await expectIdle(page);
         await expect(labelLink(page)).toHaveCount(words === PULLS[2] ? 1 : 0);
       }
+      await expect(page.locator("[data-desk-status]")).toContainText(HANGS);
 
       const label = await anchor(scene, FIND);
       await page.mouse.click(label.x, label.y);
@@ -220,6 +222,7 @@ test.describe("the jammed drawer in 3D", { tag: "@visual" }, () => {
         await page.keyboard.press("Enter");
         await expect(page.locator("[data-board-status]")).toContainText(`Right bottom drawer: Stuck. ${words}`);
       }
+      await expect(page.locator("[data-board-status]")).toContainText(HANGS);
       await page.keyboard.press("Tab");
       await expect(labelLink(page)).toBeFocused();
       await expect(easel(page)).toHaveAttribute("data-held", /^find:/);

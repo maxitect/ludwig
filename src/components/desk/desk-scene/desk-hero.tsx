@@ -8,7 +8,7 @@ import { cn } from "@/utils/cn";
 import { useDeskShape } from "@/utils/use-desk-shape";
 import { useFlatDesk } from "@/utils/use-flat-desk";
 import { useReduceMotion } from "@/utils/use-reduce-motion";
-import { CaseFileDialog, caseFileOf, DrawerList, freedScrap, listLinkClass } from "./drawer-list";
+import { CaseFileDialog, caseFileOf, DrawerList, freedScrap, LABEL_HANGS, listLinkClass } from "./drawer-list";
 import {
   BLANK,
   CASEBOOK,
@@ -207,7 +207,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
   const placeNote = !shown
     ? null
     : shown.locked
-      ? `${PLACE_NAMES[shown.place]} is ${FASTENING_WORDS[shown.fastening].state}. ${shutMessage(shown, drawers.pulls[shown.place])}`
+      ? `${PLACE_NAMES[shown.place]} is ${FASTENING_WORDS[shown.fastening].state}. ${shutMessage(shown, drawers.pulls[shown.place])}${freedScrap(shown, drawers.pulls[shown.place]) ? ` ${LABEL_HANGS}` : ""}`
       : shown.caseFiles.length + shown.sheets.length === 0
         ? `${PLACE_NAMES[shown.place]}: nothing here.`
         : `${PLACE_NAMES[shown.place]}: ${[...shown.caseFiles.map(({ title }) => `case file, ${title}`), ...shown.sheets.map(({ title }) => title)].join("; ")}.${shown.freed ? ` ${shown.freed}` : ""}`;

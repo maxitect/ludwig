@@ -155,7 +155,7 @@ export function RegionMarkGrid<M extends string>({
                   aria-disabled={solved}
                   data-mark={mark ?? "empty"}
                   className={cn(
-                    "relative aspect-square cursor-pointer bg-paper outline-0",
+                    "group relative aspect-square cursor-pointer bg-paper outline-0",
                     borders(row, col),
                     "focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                   )}
@@ -172,7 +172,7 @@ export function RegionMarkGrid<M extends string>({
                   {isWrong && (
                     <span
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 z-10 border-4 border-dashed border-ludwig-red"
+                      className="pointer-events-none absolute inset-0 z-10 border-4 border-dashed border-ludwig-red group-focus-visible:outline-2 group-focus-visible:-outline-offset-6 group-focus-visible:outline-ring"
                     />
                   )}
                   {cellContent?.(index)}

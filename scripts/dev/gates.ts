@@ -99,7 +99,8 @@ function playwright(runs: Playwright[], suite: string, onProjects: string[]): Re
   }
   const cleared = sh(`psql "${DATABASE_URL}" -qc "delete from rate_limit"`);
   if (!cleared.ok) return cleared;
-  return withServer({ ...process.env, VERCEL_ENV: "preview" }, (url) => {
+  // No key, so no email leaves: outside production the owner's own address is still allowed.
+  return withServer({ ...process.env, VERCEL_ENV: "preview", RESEND_API_KEY: "" }, (url) => {
     let flaky = 0;
     for (const [index, { specs, args }] of runs.entries()) {
       const run = sh(

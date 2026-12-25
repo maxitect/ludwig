@@ -317,7 +317,7 @@ const flaky = (fails: (path: string) => boolean): Pick<SearchConsole, "inspect">
 const PATHS = Array.from({ length: 40 }, (_, index) => `/p${index}`);
 
 /** One run of the import as the cron makes it, and the row it left. */
-async function cronRun(tx: Tx, api: Partial<SearchConsole> = {}) {
+async function cronRun(tx: Tx, api: Partial<SearchConsole> = {}, paths = PATHS) {
   await upsertCronJobs(tx);
   await tx.execute(sql`delete from cron_runs`);
   const summary = await runCronJob(
@@ -330,7 +330,7 @@ async function cronRun(tx: Tx, api: Partial<SearchConsole> = {}) {
           ...inspector([]),
           ...api,
         },
-        sitemapPaths: async () => PATHS,
+        sitemapPaths: async () => paths,
         now: NOW,
         client: tx,
       }),
@@ -344,12 +344,12 @@ async function cronRun(tx: Tx, api: Partial<SearchConsole> = {}) {
 }
 
 describe("a Search Console run's outcome", () => {
-  const quiet = () => {
+  beforeEach(() => {
     for (const method of ["error", "warn"] as const) vi.spyOn(console, method).mockImplementation(() => {});
-  };
+  });
+  afterEach(() => vi.restoreAllMocks());
 
   it("succeeds with its failed count when a few inspections fail, and reports nothing", async () => {
-    quiet();
     const broken = new Set(["/p3", "/p17", "/p31"]);
     const run = await rolledBack(async (tx) => {
       await clear(tx);
@@ -358,22 +358,27 @@ describe("a Search Console run's outcome", () => {
     expect(run.summary).toMatchObject({ inspected: 37, failed: 3 });
     expect(run.rows).toEqual([{ outcome: "succeeded", failed: 3 }]);
     expect(captureException).not.toHaveBeenCalled();
-    vi.restoreAllMocks();
   });
 
   it("fails and reports once when inspections keep failing", async () => {
-    quiet();
     const run = await rolledBack(async (tx) => {
       await clear(tx);
       return cronRun(tx, flaky(() => true));
     });
     expect(run.rows).toEqual([{ outcome: "failed", failed: 10 }]);
     expect(reports()).toEqual(["SearchConsoleError: Search Console urlInspection.index.inspect failed with status 500"]);
-    vi.restoreAllMocks();
+  });
+
+  it("fails and reports once when no inspection succeeds, though too few ran to hit the limit", async () => {
+    const run = await rolledBack(async (tx) => {
+      await clear(tx);
+      return cronRun(tx, flaky(() => true), PATHS.slice(0, 3));
+    });
+    expect(run.rows).toEqual([{ outcome: "failed", failed: 3 }]);
+    expect(reports()).toEqual(["SearchConsoleError: Search Console urlInspection.index.inspect failed with status 500"]);
   });
 
   it("fails and reports once when the performance import fails", async () => {
-    quiet();
     const run = await rolledBack(async (tx) => {
       await clear(tx);
       return cronRun(tx, {
@@ -384,11 +389,9 @@ describe("a Search Console run's outcome", () => {
     });
     expect(run.rows).toEqual([{ outcome: "failed", failed: 0 }]);
     expect(reports()).toEqual(["SearchConsoleError: Search Console searchanalytics.query failed with status 500"]);
-    vi.restoreAllMocks();
   });
 
   it("names a page left behind for days, once", async () => {
-    quiet();
     const result = await rolledBack(async (tx) => {
       await clear(tx);
       await cronRun(tx);
@@ -412,7 +415,6 @@ describe("a Search Console run's outcome", () => {
     expect(result.crossing.rows).toEqual([{ outcome: "failed", failed: 1 }]);
     expect(result.later.rows).toEqual([{ outcome: "succeeded", failed: 1 }]);
     expect(reports()).toEqual(["Error: search console URL inspection keeps failing for /p3"]);
-    vi.restoreAllMocks();
   });
 });
 
@@ -476,6 +478,10 @@ describe("Search Console API", () => {
   const status = (code: number, headers?: Record<string, string>) => () =>
     new Response("", { status: code, headers });
   const ok = () => Response.json({});
+  const connectTimeout = () => {
+    const cause = Object.assign(new Error("Connect Timeout Error"), { name: "ConnectTimeoutError" });
+    return Promise.reject(new TypeError("fetch failed", { cause }));
+  };
   const timeout = () => Promise.reject(new DOMException("timed out", "TimeoutError"));
 
   /** Runs the waits of a call on fake timers. */
@@ -497,6 +503,7 @@ describe("Search Console API", () => {
     ["a 429 with Retry-After", status(429, { "retry-after": "7" }), 7_000],
     ["a 503 with a Retry-After date", status(503, { "retry-after": "Mon, 14 Dec 2026 08:00:03 GMT" }), 3_000],
     ["a timeout", timeout, 1_000],
+    ["a connection timeout", connectTimeout, 1_000],
   ])("retries %s", async (_, first, wait) => {
     const calls = google(first, ok);
     expect(await settle(() => createSearchConsole(KEY).query(request))).toEqual({ value: [], waited: wait });

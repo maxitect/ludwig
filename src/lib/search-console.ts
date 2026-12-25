@@ -36,10 +36,15 @@ function retryAfterMs(header: string | null) {
   return Number.isNaN(ms) ? undefined : Math.max(ms, 0);
 }
 
+/** A connection that times out rejects before the request's own timeout, as a `TypeError` whose cause is named. */
+const isTimeout = (error: unknown) =>
+  error instanceof Error &&
+  [error, error.cause].some(
+    (reason) => reason instanceof Error && ["TimeoutError", "ConnectTimeoutError"].includes(reason.name),
+  );
+
 const isTransient = (error: unknown) =>
-  error instanceof SearchConsoleError
-    ? error.status === 429 || error.status >= 500
-    : error instanceof Error && error.name === "TimeoutError";
+  error instanceof SearchConsoleError ? error.status === 429 || error.status >= 500 : isTimeout(error);
 
 export const searchRowSchema = z.object({
   keys: z.array(z.string()).optional(),
@@ -125,7 +130,7 @@ export function createSearchConsole(key: ServiceAccountKey, { deadline = Infinit
       } catch (error) {
         const backoff = SEARCH_RETRY_DELAYS_MS[retry];
         if (backoff === undefined || !isTransient(error)) throw error;
-        const wait = (error as { retryAfterMs?: number }).retryAfterMs ?? backoff;
+        const wait = (error instanceof SearchConsoleError ? error.retryAfterMs : undefined) ?? backoff;
         if (Date.now() + wait >= deadline) throw error;
         await new Promise((resolve) => setTimeout(resolve, wait));
       }

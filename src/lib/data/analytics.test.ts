@@ -18,10 +18,12 @@ import {
   grantConsent,
   recordEvent,
   recordJourney,
+  rollUpDay,
   runAnalyticsRetention,
   upsertEventKinds,
   withdrawConsent,
 } from "./analytics";
+import { countsCte } from "./admin-window";
 
 async function setUp(tx: Tx) {
   await upsertEventKinds(tx);
@@ -364,5 +366,41 @@ describe("journey rows and the visitor's rights", () => {
       return tx.select().from(dailyEventCounts);
     });
     expect(result).toEqual([]);
+  });
+});
+
+describe("the rollup against the raw rows", () => {
+  it("counts each event once, on its London day, across a midnight boundary and the clocks going forward", async () => {
+    const counted = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      await tx.delete(dailyEventCounts);
+      const started = (at: string) => ({ ...base, kindKey: "puzzle_started", puzzleId, occurredAt: new Date(at) });
+      // London moves to BST at 01:00 on 29 March 2026, so that day ends at 23:00 UTC.
+      await tx.insert(events).values(
+        [
+          "2026-03-28T23:59:59.999Z",
+          "2026-03-29T00:00:00Z",
+          "2026-03-29T22:59:59.999Z",
+          "2026-03-29T23:00:00Z",
+        ].map(started),
+      );
+      const read = async () => {
+        const { rows } = await tx.execute<{ day: string; events: number }>(sql`
+          with ${countsCte({ start: "2026-03-28", today: "2026-03-30" })}
+          select day::text as "day", sum(events)::integer as "events" from counts group by 1 order by 1
+        `);
+        return rows;
+      };
+      const raw = await read();
+      await rollUpDay("2026-03-28", tx);
+      await rollUpDay("2026-03-29", tx);
+      return { raw, rolled: await read() };
+    });
+    expect(counted.raw).toEqual([
+      { day: "2026-03-28", events: 1 },
+      { day: "2026-03-29", events: 2 },
+      { day: "2026-03-30", events: 1 },
+    ]);
+    expect(counted.rolled).toEqual(counted.raw);
   });
 });

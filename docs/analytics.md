@@ -173,6 +173,54 @@ select exists (select 1 from events e where e.visitor_id = s.visitor_id and e.ki
 
 `/admin` shows the same, under "Installed app" on the Overview. A group under 20 visitors is a small number, too few to compare. It is a comparison, not a cause: people who play more may be the ones who install.
 
+## Checks (T325)
+
+Read-only on production `main`; results to `.private/`. The first two should return no row.
+
+```sql
+-- The rollup equals the raw rows of each day it holds. The consent flag is left out: a visitor who withdraws after
+-- the day was counted loses the id on the raw rows, and the rollup keeps what was true that morning. A visitor who
+-- used Forget me also leaves a day with more in the rollup than in the rows.
+with raw as (
+  select (e.occurred_at at time zone 'Europe/London')::date as day, e.kind_key, p.type_key, e.utm_source,
+         e.country, e.signed_in, e.standalone, count(*)::int as events
+    from events e
+    join event_kinds k on k.key = e.kind_key and not k.takes_path
+    left join puzzles p on p.id = e.puzzle_id
+   group by 1, 2, 3, 4, 5, 6, 7
+), rolled as (
+  select day, kind_key, type_key, utm_source, country, signed_in, standalone, sum(events)::int as events
+    from daily_event_counts group by 1, 2, 3, 4, 5, 6, 7
+)
+(select 'rows' as only_in, * from
+   (select * from raw where day in (select day from daily_event_counts) except select * from rolled) a)
+union all
+(select 'rollup', * from (select * from rolled except select * from raw) b);
+
+-- A puzzle with more solves than starts over all time. Attempts begun before events were recorded (11 December 2026)
+-- and solved after are the known cause; any other is a lost start.
+select p.type_key, p.slug,
+       count(*) filter (where e.kind_key = 'puzzle_started') as starts,
+       count(*) filter (where e.kind_key = 'puzzle_solved') as solves
+  from events e join puzzles p on p.id = e.puzzle_id
+ group by 1, 2
+having count(*) filter (where e.kind_key = 'puzzle_solved') > count(*) filter (where e.kind_key = 'puzzle_started');
+
+-- Accounts' solves against the solve events: a solve with no event near it, signed in or out, was lost on the way.
+-- One merged at sign-up or sign-in has a signed-out event, which this takes.
+select a.completed_at, p.type_key, p.slug
+  from attempts a join puzzles p on p.id = a.puzzle_id
+ where a.completed_at >= (select min(occurred_at) from events)
+   and not exists (
+     select 1 from events e
+      where e.puzzle_id = a.puzzle_id and e.kind_key = 'puzzle_solved'
+        and e.occurred_at between a.completed_at - interval '2 minutes' and a.completed_at + interval '10 minutes')
+ order by 1;
+```
+
+The `db` tests hold the same for the code: `analytics.test.ts` (the rollup against the rows, London days) and
+`admin-pages.test.ts` (a start rate over the days with page views).
+
 ## The Snowed-In Case
 
 ### Page views
@@ -306,6 +354,7 @@ Signed-in play events carry no account id, so they cannot be tied to one account
 - **Path.** Search Console and Web Analytics paths are folded with `regexp_replace(path, '[?#].*$', '')`, so `/puzzles/<type>?difficulty=3` counts under `/puzzles/<type>`. A Search Console page that is a whole URL (another host of the Domain property) is one row, "Other hosts".
 - **Figures.** Impressions and clicks are summed over the range; position is the average of the days' positions weighted by impressions; visitors are the daily figures added up. Rates are computed on read: click-through is clicks over impressions, the start rate is starts over page views (puzzle pages only) and the solve rate is solves over starts.
 - **Starts and solves.** A puzzle path `/puzzles/<type>/<slug>` takes that puzzle's `puzzle_started` and `puzzle_solved` events. A type page `/puzzles/<type>` and the hub of that type (`/gears`, `/reverse-chess`) take the type's totals from the whole-day rule of the other admin reads (`daily_event_counts` for a rolled-up day, `events` otherwise, today always from `events`). Any other path shows a dash.
+- **Start rate.** Only the starts of London days that have a stored page-view row for the page go over its page views, so today and a day when the page was past the top 100 are left out of both sides (T325). Page views past a day's top 100 are stored as one path, `Others`.
 - **Days.** The sources' days differ (Search Console's Pacific, Web Analytics' UTC, events' London) and Search Console is two to three days behind, so the view shows range totals, never a day. Web Analytics keeps a day's top 100 paths, so a quiet page can have clicks and no views.
 - **Seen but not clicked.** Paths with an average position of 10 or better and a click-through below the median click-through of the paths with impressions in the range, most seen first (20 at most).
 

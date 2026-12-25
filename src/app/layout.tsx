@@ -10,6 +10,7 @@ import { OfflineSync } from "@/components/shell/offline-sync";
 import { SavedMarks } from "@/components/shell/saved-marks";
 import { InitScript } from "@/components/shell/init-script";
 import { ServiceWorkerRegistration } from "@/components/shell/service-worker-registration";
+import { BLUESKY_URL } from "@/config/about";
 import { fanSiteDescription, SITE_URL } from "@/config/site";
 import { themeColors } from "@/config/theme-colors";
 import { env } from "@/env";
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
+        <link rel="me" href={BLUESKY_URL} />
         <InitScript html={themeInitScript} />
         <InitScript html={reduceMotionInitScript} />
         <InitScript html={flatDeskInitScript} />

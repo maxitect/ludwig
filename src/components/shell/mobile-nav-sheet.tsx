@@ -12,6 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { BLUESKY_URL } from "@/config/about";
 import type { NavLink } from "@/config/nav";
 import { InstallMenuItem } from "./install-offer";
 import { MenuButton } from "./menu-button";
@@ -20,6 +21,9 @@ export type MobileNavProps = {
   links: readonly NavLink[];
   collectionLink?: typeof bulletHoleLink;
 };
+
+const itemClass =
+  "px-4 py-3 font-display text-lg font-semibold tracking-[0.04em] uppercase hover:bg-foreground hover:text-background focus-visible:outline-3 focus-visible:outline-solid focus-visible:-outline-offset-3 focus-visible:outline-ring";
 
 export function MobileNavSheet({ links, collectionLink }: MobileNavProps) {
   const [open, setOpen] = useState(useOpenRequested());
@@ -47,13 +51,24 @@ export function MobileNavSheet({ links, collectionLink }: MobileNavProps) {
               href={href}
               {...(href === "/puzzles" ? collectionLink : undefined)}
               onClick={() => setOpen(false)}
-              className="px-4 py-3 font-display text-lg font-semibold tracking-[0.04em] uppercase hover:bg-foreground hover:text-background focus-visible:outline-3 focus-visible:outline-solid focus-visible:-outline-offset-3 focus-visible:outline-ring"
+              className={itemClass}
             >
               {label}
             </Link>
           ))}
         </nav>
-        <InstallMenuItem />
+        <div className="flex flex-col pb-4">
+          <a
+            href={BLUESKY_URL}
+            target="_blank"
+            rel="me noopener"
+            onClick={() => setOpen(false)}
+            className={itemClass}
+          >
+            Bluesky
+          </a>
+          <InstallMenuItem />
+        </div>
       </SheetContent>
     </Sheet>
   );

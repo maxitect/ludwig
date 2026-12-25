@@ -1,4 +1,5 @@
 export const BLOG_URL = "https://maxitect.blog";
+export const BLUESKY_URL = "https://bsky.app/profile/ludwigpuzzles.com";
 export const CONTACT_EMAIL = "maxime.downe@gmail.com";
 export const DATA_CONTROLLER = {
   name: "Tandem Creative Dev Limited",

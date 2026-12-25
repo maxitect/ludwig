@@ -3,6 +3,8 @@ import { plural } from "@/components/casebook/chart-model";
 import { Count, Tile } from "@/components/casebook/stat-tiles";
 import {
   Notice,
+  PLAY_COUNTS,
+  PlayNote,
   RangeNav,
   Read,
   adminLink,
@@ -16,6 +18,7 @@ import { InstalledApp } from "@/components/admin/installed-app";
 import { ReasonsToReturn } from "@/components/admin/reasons-to-return";
 import { TimeChart } from "@/components/admin/time-chart";
 import type { AdminRange } from "@/config/admin";
+import { sharePercent } from "@/utils/admin-buckets";
 import { getAdminTiles } from "@/lib/data/admin";
 import {
   getAdminAccountSeries,
@@ -44,6 +47,7 @@ export async function Overview({ range }: { range: AdminRange }) {
         {(value) => (
           <>
             <TileGrid tiles={value} accounts={accounts.failed ? null : accounts.value} />
+            <PlayNote />
             {value.starts + value.solves + value.hints + value.shares === 0 && (
               <Notice title="No events yet">
                 Nothing was played in this range. Events are recorded on production only.
@@ -80,10 +84,10 @@ export async function Overview({ range }: { range: AdminRange }) {
             series={[{ name: "Consenting", tone: "primary" }]}
             points={points.map(({ day, consented, play }) => ({
               day,
-              values: [play === 0 ? 0 : Math.round((consented / play) * 100)],
+              values: [sharePercent(consented, play)],
             }))}
             caption={`Share of starts and solves from consenting visitors per London ${bucket}`}
-            note="A bucket with no plays reads as 0%. Someone who rejects leaves no identifier, so this is read from play events."
+            note="A bucket with no plays is a gap. Someone who rejects leaves no identifier, so this is read from play events. A day keeps the consent its plays had when it was counted, the next morning, even if that is withdrawn later."
           />
         )}
       </Read>
@@ -163,7 +167,7 @@ function TrailBars({ trail }: { trail: Awaited<ReturnType<typeof getAdminTrail>>
           { name: "Solves", value: step.solves, tone: "primary" },
         ],
       }))}
-      note={`The reminder list holds ${plural(reminders.signedUp, "address", "addresses")}: ${reminders.confirmed} confirmed, ${reminders.reminded} reminded. Addresses are never shown.`}
+      note={`${PLAY_COUNTS} The reminder list holds ${plural(reminders.signedUp, "address", "addresses")}: ${reminders.confirmed} confirmed, ${reminders.reminded} reminded. Addresses are never shown.`}
       table={{
         caption: "Starts and solves per trail step",
         head: ["Step", "Starts", "Solves"],

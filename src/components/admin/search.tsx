@@ -292,7 +292,8 @@ export async function Search({ view }: { view: SearchView }) {
       <Read read={series}>{(value) => <Performance {...value} />}</Read>
       <p className="text-xs font-semibold">
         Google leaves anonymised queries out of the query rows, so they add up to less than the
-        totals above. Each table shows the top {SEARCH_ROWS_LIMIT} by the chosen order.
+        totals above. A search that shows two of the site&apos;s pages counts once above and once for each
+        page, so the page rows can add up to more. Each table shows the top {SEARCH_ROWS_LIMIT} by the chosen order.
       </p>
       <div className="flex flex-col gap-3">
         <SortNav view={view} table="queries" label="Sort queries by" />

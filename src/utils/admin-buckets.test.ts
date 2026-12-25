@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bucketStart, bucketStarts, completeBuckets, partialNote } from "./admin-buckets";
+import { bucketStart, bucketStarts, completeBuckets, partialNote, sharePercent } from "./admin-buckets";
 
 describe("bucketStart", () => {
   it("keeps a day, moves to the Monday of its week and to the first of its month", () => {
@@ -42,5 +42,13 @@ describe("completeBuckets", () => {
     expect(completeBuckets(points, "2026-02-28", "month")).toEqual(points);
     expect(completeBuckets(["a"], "2026-03-09", "week")).toEqual(["a"]);
     expect(partialNote(points, "2026-03-09", "day")).toBe("");
+  });
+});
+
+describe("sharePercent", () => {
+  it("is null for an empty bucket, which a chart shows as a gap, not 0%", () => {
+    expect(sharePercent(0, 0)).toBeNull();
+    expect(sharePercent(0, 4)).toBe(0);
+    expect(sharePercent(1, 3)).toBe(33);
   });
 });

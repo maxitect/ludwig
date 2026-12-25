@@ -192,6 +192,8 @@ async function shootThemes(page: Page, name: string) {
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.screenshot({
+      // The buttons' colours fade from the last theme to this one.
+      animations: "disabled",
       path: `${PHONE_SHOTS}/${name}-${scheme}-${width}x${height}.png`,
     });
   }
@@ -390,6 +392,60 @@ test.describe("touch", () => {
     await expect(input(page)).toHaveValue("venue");
     await page.keyboard.press("Enter");
     await expect(found(page)).toContainText("venue", SERVER_ROUND_TRIPS);
+
+    await page.getByRole("button", { name: "Puzzle menu" }).tap();
+    await page
+      .getByRole("menuitemcheckbox", { name: "Use my device's keyboard" })
+      .tap();
+    await expect(pad(page)).toBeVisible();
+  });
+
+  test.describe("on a first visit, with the rules open", () => {
+    test.beforeEach(({ page }) =>
+      page.addInitScript(() => localStorage.removeItem("ludwig:rules-seen")),
+    );
+
+    test("390x664: the rules and the whole solver share the screen, and a tap moves nothing", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 664 });
+      await openWheel(page);
+      await expect(page.locator("details[data-how-to-play]")).toHaveAttribute(
+        "open",
+        "",
+      );
+      await expectOneScreen(page);
+      expect(await areaScroll(page)).toBe(0);
+      const before = await box(wheel(page));
+      await centre(page).tap();
+      await tile(page, "e").tap();
+      await expect(input(page)).toHaveValue("ve");
+      expect(await box(wheel(page))).toEqual(before);
+      await shootThemes(page, "first");
+    });
+
+    test("375x553: the first tap brings the solver into view, and a tap aimed before that is dropped", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 553 });
+      await openWheel(page);
+      await expect(page.locator("details[data-how-to-play]")).toHaveAttribute(
+        "open",
+        "",
+      );
+      const before = await box(wheel(page));
+      // Two presses in one task, so the second is always inside the pause.
+      await centre(page).evaluate((element: HTMLElement) => {
+        element.click();
+        element.click();
+      });
+      await expect(input(page)).toHaveValue("v");
+      expect((await box(wheel(page))).y).toBeLessThan(before.y);
+      await expectOneScreen(page);
+      await page.waitForTimeout(350);
+      await tile(page, "e").tap();
+      await expect(input(page)).toHaveValue("ve");
+    });
   });
 });
 

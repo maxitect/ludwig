@@ -93,6 +93,8 @@ const onTouch = () => touchMedia()?.matches === true;
 
 const padActive = () => padMounts > 0 && padWanted();
 
+const padOff = () => onTouch() && !padWanted();
+
 /** Registers a mounted `PuzzleKeyboard`, so grids only drop the system keyboard when a pad stands in for it. */
 export function registerPad() {
   padMounts += 1;
@@ -116,6 +118,11 @@ export function useTouch() {
 /** Whether the pad would show if it were mounted. */
 export function usePadWanted() {
   return useSyncExternalStore(subscribe, padWanted, () => false);
+}
+
+/** Solve mode with the pad put away, by the device-keyboard setting or a hardware key. */
+export function usePadOff() {
+  return useSyncExternalStore(subscribe, padOff, () => false);
 }
 
 export function useDeviceKeyboard() {

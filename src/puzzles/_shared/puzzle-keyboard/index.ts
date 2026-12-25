@@ -4,6 +4,7 @@ export {
   setDeviceKeyboard,
   showPad,
   useDeviceKeyboard,
+  usePadOff,
   usePadWanted,
   usePuzzleKeyboard,
   useTouch,

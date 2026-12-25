@@ -61,6 +61,30 @@ const cell = (col: number) =>
   screen.getByRole("gridcell", { name: new RegExp(`^Row 1, column ${col}\\b`) });
 
 describe("PuzzleKeyboard", () => {
+  it("disables the keys outside `available`, and no key without it", async () => {
+    stubTouch(true);
+    const onKey = vi.fn();
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <PuzzleKeyboard
+        layout="alpha"
+        available={new Set(["V", "E"])}
+        onKey={onKey}
+        onErase={() => {}}
+      />,
+    );
+    const q = screen.getByRole<HTMLButtonElement>("button", { name: "Q" });
+    expect(q.disabled).toBe(true);
+    await user.click(q);
+    await user.click(screen.getByRole("button", { name: "V" }));
+    expect(onKey.mock.calls).toEqual([["V"]]);
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Delete" }).disabled,
+    ).toBe(false);
+    rerender(<PuzzleKeyboard layout="alpha" onKey={onKey} onErase={() => {}} />);
+    expect(q.disabled).toBe(false);
+  });
+
   it("drives the grid through its handle", async () => {
     stubTouch(true);
     const user = userEvent.setup();

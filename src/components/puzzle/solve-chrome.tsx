@@ -62,6 +62,7 @@ import {
 import {
   useDeviceKeyboard,
   useKeyboardInset,
+  usePadOff,
   useTouch,
 } from "@/puzzles/_shared/puzzle-keyboard";
 import { SolveSlotProvider } from "@/puzzles/_shared/solve-slot";
@@ -69,7 +70,7 @@ import { useWholeRows } from "@/puzzles/_shared/use-whole-rows";
 import type { WrongPart } from "@/puzzles/registry";
 import type { RungProblem } from "@/puzzles/word-ladder/schema";
 import { rulesFor } from "@/puzzles/rules";
-import { getSolver, ownsCheckButton, ownsTouchControls } from "@/puzzles/solvers";
+import { getSolver, ownsCheckButton, ownsSlotControls, ownsTouchControls } from "@/puzzles/solvers";
 import type { SolverProps } from "@/puzzles/solver-types";
 import { formatDuration } from "@/utils/format-duration";
 import { trackEvent } from "@/utils/analytics-client";
@@ -297,6 +298,7 @@ function SolveBoard({
     [],
   );
   const touch = useTouch();
+  const padOff = usePadOff();
   const [attempt, setAttempt] = useState(0);
   const printable = PRINTABLE_TYPES.has(typeKey);
   // A printed page is the puzzle as set: while the browser prints, the solver is remounted empty, then put back as it was.
@@ -410,6 +412,11 @@ function SolveBoard({
   const solvedFooter = useRef<HTMLElement>(null);
   const focusSolvedFooter = useRef(false);
   const solved = solvedMs !== null;
+  const slotControls = ownsSlotControls.has(typeKey) && !solved;
+  /** The solver and its pad are one screen, so nothing of the chrome's may take height from it. */
+  const oneScreen = slotControls && !padOff;
+  // With its pad put away such a type's slot is empty, but the way back to the pad is in the menu.
+  const menuAlways = stage || slotControls;
   const launchOrigin = useSyncExternalStore(
     subscribeLaunchOrigin,
     readLaunchOrigin,
@@ -864,11 +871,11 @@ function SolveBoard({
             load={loadPuzzleMenu}
             props={{
               deviceKeyboard: stage ? undefined : deviceKeyboard,
-              always: stage,
+              always: menuAlways,
               onReport: openReport,
               onPrint: printable ? print : undefined,
             }}
-            fallback={<PuzzleMenuButton always={stage} />}
+            fallback={<PuzzleMenuButton always={menuAlways} />}
           />
         </header>
 
@@ -883,6 +890,7 @@ function SolveBoard({
             // The folded "How to play" line (1.5rem) is not the board's to fill.
             rules && "touch:[--solver-height:calc(100cqh-1.5rem)]",
             stage && "desk:flex desk:flex-1 desk:flex-col",
+            oneScreen && "not-print:touch:flex not-print:touch:flex-col",
             stage && solved ? "touch:shrink-0" : "touch:flex-1 touch:[container-type:size]",
           )}
           onKeyDown={(event) => {
@@ -922,7 +930,7 @@ function SolveBoard({
               {termNote}
             </p>
           )}
-          {!stage && !ownsTouchControls.has(typeKey) && (
+          {!stage && !oneScreen && !ownsTouchControls.has(typeKey) && (
             <div data-print-hide className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden touch:group-has-[[data-how-to-play][open]]/solve:sticky touch:group-has-[[data-how-to-play][open]]/solve:bottom-0 touch:group-has-[[data-how-to-play][open]]/solve:z-20 touch:group-has-[[data-how-to-play][open]]/solve:bg-background">
               {!ownsCheckButton.has(typeKey) && (
                 <Button onClick={check} disabled={!hydrated || pending || solved}>
@@ -938,8 +946,8 @@ function SolveBoard({
               </Button>
             </div>
           )}
-          {/* Solve mode shows no menu without something in the bottom slot, so the link sits under the board. A stage type's header always has the menu, and a link here would overflow its one screen. */}
-          {!stage && (
+          {/* Solve mode shows no menu without something in the bottom slot, so the link sits under the board. Where the header always has the menu, a link here would repeat it, and overflow a one-screen type. */}
+          {!menuAlways && (
           <button
             type="button"
             data-print-hide
@@ -950,7 +958,7 @@ function SolveBoard({
             Report a problem
           </button>
           )}
-          {!stage && printable && (
+          {!menuAlways && printable && (
             <button
               type="button"
               data-print-hide
@@ -973,6 +981,7 @@ function SolveBoard({
                 !narrowPanelSolveTypes.has(typeKey) && "panel:justify-self-start",
                 solved && "panel:hidden",
                 !ownsTouchControls.has(typeKey) &&
+                  !ownsSlotControls.has(typeKey) &&
                   "touch:group-has-[[data-solve-slot]:not(:empty)]/solve:flex touch:mx-auto touch:w-full touch:max-w-xl touch:shrink-0 touch:px-4 touch:py-1",
               )}
             >
@@ -1143,7 +1152,9 @@ function SolveBoard({
           style={
             {
               marginBottom: keyboardInset,
-              "--slot-reserve": solveSlotReserve.get(typeKey),
+              // Held only while a pad is coming: one put away, or a solved puzzle's, leaves the slot empty.
+              "--slot-reserve":
+                padOff || solved ? undefined : solveSlotReserve.get(typeKey),
             } as CSSProperties
           }
           className="hidden shrink-0 touch:empty:min-h-[calc(var(--slot-reserve)+max(0.5rem,env(safe-area-inset-bottom)))] touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"

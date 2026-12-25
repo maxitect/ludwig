@@ -59,9 +59,10 @@ export const rulesInPanelTypes: ReadonlySet<string> = new Set([
   "accusation",
 ]);
 
-/** Types whose touch solve slot holds a tall pad. While the slot is empty (before hydration) it keeps this height plus its own bottom padding, so the page doesn't move up when the slot fills. The book cipher's is its slot content (13.25rem: the reference bar and three rows of keys at 3rem each, three 0.25rem gaps and 0.5rem above) plus the Check and Reset bar that appears with it (3.25rem). `e2e/book-cipher-mobile.spec.ts` fails if it drifts. */
+/** Types whose touch solve slot holds a tall pad. While the slot is empty (before hydration) it keeps this height plus its own bottom padding, so the page doesn't move up when the slot fills. The book cipher's is its slot content (13.25rem: the reference bar and three rows of keys at 3rem each, three 0.25rem gaps and 0.5rem above) plus the Check and Reset bar that appears with it (3.25rem). `e2e/book-cipher-mobile.spec.ts` fails if it drifts. The word wheel's is its pad (the action row at 2.75rem, three rows of keys at 3rem, three 0.25rem gaps and 0.5rem above); `e2e/word-wheel.spec.ts` fails if it drifts. */
 export const solveSlotReserve: ReadonlyMap<string, string> = new Map([
   ["book-cipher", "16.5rem"],
+  ["word-wheel", "13rem"],
 ]);
 
 /** One column under the compact title bar. */

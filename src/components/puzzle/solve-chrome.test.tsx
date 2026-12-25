@@ -40,6 +40,7 @@ vi.mock("next/link", () => ({
 const solverStub = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("@/puzzles/solvers", () => ({
   getSolver: () => solverStub.current,
+  ownsSlotControls: new Set(),
   ownsTouchControls: new Set(),
   ownsCheckButton: new Set(["accusation"]),
 }));

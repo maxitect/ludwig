@@ -1,15 +1,23 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const submitWheelWord = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/actions/word-wheel", () => ({ submitWheelWord }));
 
 import { Solver } from "./solver";
 
+const pointer = { coarse: false };
+
+beforeEach(() => {
+  pointer.coarse = false;
+  vi.stubGlobal("matchMedia", () => ({ matches: pointer.coarse }));
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   submitWheelWord.mockReset();
 });
 
@@ -82,6 +90,18 @@ describe("word wheel solver", () => {
       screen.getByRole("list", { name: "Found words" }).textContent,
     ).toBe("vent");
     expect(requestCheck).not.toHaveBeenCalled();
+  });
+
+  it("focuses the field after a tile for a mouse, never for a finger", async () => {
+    const user = userEvent.setup();
+    renderSolver();
+    const input = screen.getByRole("textbox", { name: "Your word" });
+    const centre = screen.getByRole("button", { name: "Centre letter v" });
+    await user.click(centre);
+    expect(document.activeElement).toBe(input);
+    pointer.coarse = true;
+    await user.click(centre);
+    expect(document.activeElement).toBe(centre);
   });
 
   it("shows the server's rejection of a non-word", async () => {

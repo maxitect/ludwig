@@ -315,7 +315,7 @@ The 08:00 cron fetches each complete day since the last stored one and replaces 
 
 ## The Search Console import (T267)
 
-The 08:00 cron calls Search Console as a read-only service account (`GOOGLE_SEARCH_CONSOLE_KEY`, Production only; without it the import logs and skips). It stores every final day since the last stored one, reads the sitemap's status and inspects the next batch of its pages (SPEC §7.7). Its run is `search-console-import` on `/admin/jobs`. To load history once, run `pnpm search:backfill --database-url <target> --key-file <path to the JSON key>` (the target is always explicit). Search queries are figures too: none goes in this repository.
+The 08:00 cron calls Search Console as a read-only service account (`GOOGLE_SEARCH_CONSOLE_KEY`, Production only; without it the import logs and skips). It stores every final day since the last stored one, reads the sitemap's status and inspects the next batch of its pages (SPEC §7.7). Its run is `search-console-import` on `/admin/jobs`, and it can succeed with some failed inspections, shown in its counts (T326, SPEC §7.7). To load history once, run `pnpm search:backfill --database-url <target> --key-file <path to the JSON key>` (the target is always explicit). Search queries are figures too: none goes in this repository.
 
 
 ## Journeys of visitors who accepted the cookie (T278)

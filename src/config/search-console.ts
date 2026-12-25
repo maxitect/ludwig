@@ -28,3 +28,7 @@ export const INSPECTION_FAILURE_LIMIT = 10;
 /** The longest the import keeps starting new requests. */
 export const SEARCH_IMPORT_BUDGET_MS = 100_000;
 export const SEARCH_REQUEST_TIMEOUT_MS = 20_000;
+/** The waits before each retry of a 5xx, a 429 or a timeout. A `Retry-After` replaces the wait. */
+export const SEARCH_RETRY_DELAYS_MS = [1_000, 4_000];
+/** A page that fails to be inspected is reported once it is this much older than the median page. */
+export const SEARCH_STUCK_PAGE_DAYS = 7;

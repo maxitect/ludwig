@@ -6,6 +6,7 @@ import {
   SEARCH_CONSOLE_SITE,
   SEARCH_CONSOLE_SITEMAP,
   SEARCH_REQUEST_TIMEOUT_MS,
+  SEARCH_RETRY_DELAYS_MS,
 } from "@/config/search-console";
 import type { serviceAccountKeySchema } from "@/env";
 
@@ -18,11 +19,32 @@ export type ServiceAccountKey = z.infer<typeof serviceAccountKeySchema>;
 
 /** Carries only the operation and status: a response body can repeat a query, an address or a key id. */
 export class SearchConsoleError extends Error {
-  constructor(operation: string, status: number) {
+  constructor(
+    operation: string,
+    readonly status: number,
+    readonly retryAfterMs?: number,
+  ) {
     super(`Search Console ${operation} failed with status ${status}`);
     this.name = "SearchConsoleError";
   }
 }
+
+/** `Retry-After` is either a number of seconds or an HTTP date. */
+function retryAfterMs(header: string | null) {
+  if (!header) return undefined;
+  const ms = /^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
+  return Number.isNaN(ms) ? undefined : Math.max(ms, 0);
+}
+
+/** A connection that times out rejects before the request's own timeout, as a `TypeError` whose cause is named. */
+const isTimeout = (error: unknown) =>
+  error instanceof Error &&
+  [error, error.cause].some(
+    (reason) => reason instanceof Error && ["TimeoutError", "ConnectTimeoutError"].includes(reason.name),
+  );
+
+const isTransient = (error: unknown) =>
+  error instanceof SearchConsoleError ? error.status === 429 || error.status >= 500 : isTimeout(error);
 
 export const searchRowSchema = z.object({
   keys: z.array(z.string()).optional(),
@@ -81,18 +103,38 @@ export function serviceAccountAssertion(key: ServiceAccountKey, now: Date) {
   return `${unsigned}.${createSign("RSA-SHA256").update(unsigned).sign(key.private_key, "base64url")}`;
 }
 
-/** The three read-only Search Console calls, sharing one access token. */
-export function createSearchConsole(key: ServiceAccountKey) {
+/**
+ * The three read-only Search Console calls, sharing one access token. A transient failure is retried,
+ * unless the wait would pass `deadline`.
+ */
+export function createSearchConsole(key: ServiceAccountKey, { deadline = Infinity } = {}) {
   let token: Promise<string> | undefined;
 
-  async function send(operation: string, url: string, init: RequestInit) {
+  async function attempt(operation: string, url: string, init: RequestInit) {
     const response = await fetch(url, {
       ...init,
       cache: "no-store",
       signal: AbortSignal.timeout(SEARCH_REQUEST_TIMEOUT_MS),
     });
-    if (!response.ok) throw new SearchConsoleError(operation, response.status);
-    return response.json() as Promise<unknown>;
+    if (!response.ok) {
+      const wait = retryAfterMs(response.headers.get("retry-after"));
+      throw new SearchConsoleError(operation, response.status, wait);
+    }
+    return (await response.json()) as unknown;
+  }
+
+  async function send(operation: string, url: string, init: RequestInit) {
+    for (let retry = 0; ; retry++) {
+      try {
+        return await attempt(operation, url, init);
+      } catch (error) {
+        const backoff = SEARCH_RETRY_DELAYS_MS[retry];
+        if (backoff === undefined || !isTransient(error)) throw error;
+        const wait = (error instanceof SearchConsoleError ? error.retryAfterMs : undefined) ?? backoff;
+        if (Date.now() + wait >= deadline) throw error;
+        await new Promise((resolve) => setTimeout(resolve, wait));
+      }
+    }
   }
 
   const accessToken = async () => {

@@ -41,6 +41,8 @@ const MESSAGES = {
   error: () => "That word could not be checked. Try again.",
 } as const;
 
+const SETTLE_MS = 300;
+
 export function Solver({
   payload: { puzzleId, centre, rim, minLength, thresholds },
   initialState,
@@ -65,6 +67,7 @@ export function Solver({
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
+  const settling = useRef(false);
 
   useEffect(() => {
     const target = found.find((value) => value.length === 9);
@@ -81,9 +84,20 @@ export function Solver({
     if (!window.matchMedia("(pointer: coarse)").matches) input.current?.focus();
   }
 
-  /** Open rules push the solver down: a move brings the whole of it into view. */
+  /** On a short screen open rules push the solver down: a move brings the whole of it into view. */
   function showSolver() {
-    if (touch && oneScreen) root.current?.scrollIntoView({ block: "nearest" });
+    if (!touch || !oneScreen || !root.current) return;
+    const { top } = root.current.getBoundingClientRect();
+    root.current.scrollIntoView({ block: "nearest" });
+    if (root.current.getBoundingClientRect().top !== top) {
+      settling.current = true;
+      setTimeout(() => (settling.current = false), SETTLE_MS);
+    }
+  }
+
+  /** A tap aimed before the wheel moved would land on another tile, so it is dropped. */
+  function tapTile(letter: string) {
+    if (!settling.current) type(letter);
   }
 
   function type(letters: string) {
@@ -140,7 +154,7 @@ export function Solver({
   const hasTarget = found.some((value) => value.length === 9);
   const tileSize =
     oneScreen &&
-    "not-print:touch:size-[clamp(2.75rem,16cqmin,4.5rem)] not-print:touch:text-[length:clamp(1.5rem,9cqmin,2.5rem)]";
+    "not-print:touch:size-[clamp(2.75rem,18cqmin,4.5rem)] not-print:touch:text-[length:clamp(1.5rem,11cqmin,2.5rem)]";
 
   return (
     <SolveLayout
@@ -148,7 +162,7 @@ export function Solver({
       className={cn(
         "flex flex-col gap-6 touch:lg:grid touch:lg:grid-cols-[24rem_minmax(0,1fr)]",
         oneScreen
-          ? "not-print:touch:h-[calc(100%-1.5rem)] not-print:touch:group-has-[[data-how-to-play][open]]/solve:h-full not-print:touch:min-h-[15.5rem] not-print:touch:justify-center not-print:touch:gap-0 touch:lg:grid-rows-[minmax(0,28rem)_auto] touch:lg:content-center touch:lg:gap-x-6"
+          ? "not-print:touch:min-h-[15.5rem] not-print:touch:flex-1 not-print:touch:justify-center not-print:touch:gap-0 not-print:touch:lg:grid-rows-[minmax(0,28rem)_auto] not-print:touch:lg:content-center not-print:touch:lg:gap-x-6 print:touch:lg:grid-rows-[auto_1fr] print:touch:lg:items-start"
           : "touch:lg:grid-rows-[auto_1fr] touch:lg:items-start",
       )}
     >
@@ -181,7 +195,7 @@ export function Solver({
                 type="button"
                 disabled={solved}
                 aria-label={`Letter ${letter}`}
-                onClick={() => type(letter)}
+                onClick={() => tapTile(letter)}
                 style={{ left: `${left}%`, top: `${top}%`, ...tilt(i) }}
                 className={cn(
                   tileClass,
@@ -196,7 +210,7 @@ export function Solver({
               type="button"
               disabled={solved}
               aria-label={`Centre letter ${centre}`}
-              onClick={() => type(centre)}
+              onClick={() => tapTile(centre)}
               className={cn(
                 tileClass,
                 "absolute top-1/2 left-1/2 size-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer border-4 bg-foreground text-4xl text-background sm:size-24",
@@ -214,7 +228,8 @@ export function Solver({
         <div
           className={cn(
             "-mt-2 flex flex-col gap-2 panel:mt-0 print:hidden",
-            oneScreen && "touch:mt-0 touch:shrink-0 touch:gap-0 touch:pt-1",
+            oneScreen &&
+              "touch:mt-0 touch:shrink-0 touch:gap-0 touch:pt-1 touch:md:mx-auto touch:md:w-full touch:md:max-w-xl",
           )}
         >
           <label

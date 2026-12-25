@@ -412,6 +412,11 @@ function SolveBoard({
   const solvedFooter = useRef<HTMLElement>(null);
   const focusSolvedFooter = useRef(false);
   const solved = solvedMs !== null;
+  const slotControls = ownsSlotControls.has(typeKey) && !solved;
+  /** The solver and its pad are one screen, so nothing of the chrome's may take height from it. */
+  const oneScreen = slotControls && !padOff;
+  // With its pad put away such a type's slot is empty, but the way back to the pad is in the menu.
+  const menuAlways = stage || slotControls;
   const launchOrigin = useSyncExternalStore(
     subscribeLaunchOrigin,
     readLaunchOrigin,
@@ -866,11 +871,11 @@ function SolveBoard({
             load={loadPuzzleMenu}
             props={{
               deviceKeyboard: stage ? undefined : deviceKeyboard,
-              always: stage,
+              always: menuAlways,
               onReport: openReport,
               onPrint: printable ? print : undefined,
             }}
-            fallback={<PuzzleMenuButton always={stage} />}
+            fallback={<PuzzleMenuButton always={menuAlways} />}
           />
         </header>
 
@@ -885,6 +890,7 @@ function SolveBoard({
             // The folded "How to play" line (1.5rem) is not the board's to fill.
             rules && "touch:[--solver-height:calc(100cqh-1.5rem)]",
             stage && "desk:flex desk:flex-1 desk:flex-col",
+            oneScreen && "not-print:touch:flex not-print:touch:flex-col",
             stage && solved ? "touch:shrink-0" : "touch:flex-1 touch:[container-type:size]",
           )}
           onKeyDown={(event) => {
@@ -924,7 +930,7 @@ function SolveBoard({
               {termNote}
             </p>
           )}
-          {!stage && !ownsTouchControls.has(typeKey) && (
+          {!stage && !oneScreen && !ownsTouchControls.has(typeKey) && (
             <div data-print-hide className="hidden gap-3 py-4 touch:flex touch:group-has-[[data-solve-slot]:not(:empty)]/solve:hidden touch:group-has-[[data-how-to-play][open]]/solve:sticky touch:group-has-[[data-how-to-play][open]]/solve:bottom-0 touch:group-has-[[data-how-to-play][open]]/solve:z-20 touch:group-has-[[data-how-to-play][open]]/solve:bg-background">
               {!ownsCheckButton.has(typeKey) && (
                 <Button onClick={check} disabled={!hydrated || pending || solved}>
@@ -940,8 +946,8 @@ function SolveBoard({
               </Button>
             </div>
           )}
-          {/* Solve mode shows no menu without something in the bottom slot, so the link sits under the board. A stage type's header always has the menu, and a link here would overflow its one screen. */}
-          {!stage && (
+          {/* Solve mode shows no menu without something in the bottom slot, so the link sits under the board. Where the header always has the menu, a link here would repeat it, and overflow a one-screen type. */}
+          {!menuAlways && (
           <button
             type="button"
             data-print-hide
@@ -952,7 +958,7 @@ function SolveBoard({
             Report a problem
           </button>
           )}
-          {!stage && printable && (
+          {!menuAlways && printable && (
             <button
               type="button"
               data-print-hide

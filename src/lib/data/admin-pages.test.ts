@@ -130,6 +130,21 @@ describe("page funnel reads", () => {
     expect(found.last).toBe("2026-12-11");
   });
 
+  it("leaves out of a start rate the starts of days with no page views stored for the page", async () => {
+    const played = await rolledBack(async (tx) => {
+      await setUp(tx);
+      await tx.execute(sql`
+        insert into events (kind_key, occurred_at, puzzle_id, signed_in, device_type)
+        select 'puzzle_started', at::timestamptz, p.id, false, 'desktop'
+          from puzzles p, (values ('2026-12-12T09:00:00Z'), ('2026-12-14T09:00:00Z')) as later(at)
+         where p.type_key = 'fx' and p.slug = 'made-up'
+      `);
+      return Promise.all([getAdminPagesTraffic("7", NOW, tx), getAdminPagesPlay("7", NOW, tx)]);
+    });
+    const rows = joinPages({ search: null, traffic: played[0], play: played[1] });
+    expect(rows.find(({ path }) => path === PUZZLE)).toMatchObject({ starts: 4, startRate: 2 / 14 });
+  });
+
   it("folds query strings into their path and counts every other host as one row", async () => {
     const { found } = await figures();
     expect([...found.figures.keys()].toSorted()).toEqual(["/about", TYPE, OTHER_HOSTS, PUZZLE].toSorted());

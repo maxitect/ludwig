@@ -62,11 +62,7 @@ export function FoundSheet({
         <SheetFooter className="flex-row">
           {onCheck && <Button onClick={closeThen(onCheck)}>Check</Button>}
           {onReset && (
-            <Button
-              variant="secondary"
-              disabled={!found.words.length}
-              onClick={closeThen(onReset)}
-            >
+            <Button variant="secondary" onClick={closeThen(onReset)}>
               Reset
             </Button>
           )}

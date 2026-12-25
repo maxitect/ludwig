@@ -8,6 +8,7 @@ import {
   SEARCH_CONSOLE_PAGE_SIZE,
   SEARCH_DIMENSIONS,
   SEARCH_IMPORT_BUDGET_MS,
+  SEARCH_STUCK_PAGE_DAYS,
 } from "@/config/search-console";
 import { SITE_URL } from "@/config/site";
 import { db } from "@/db";
@@ -177,24 +178,43 @@ async function syncIndexPaths(paths: string[], client: Client) {
   });
 }
 
-/** Inspects the paths checked longest ago, unchecked ones first, and updates their rows in place. */
+/**
+ * The pages left far behind the rest: checked long before the median page. A page never checked has no date
+ * to compare, so it is not among them.
+ */
+async function stalePaths(client: Client) {
+  const { rows } = await client.execute<{ path: string }>(sql`
+    select path from search_index_pages
+     where checked_at < (select percentile_disc(0.5) within group (order by checked_at) from search_index_pages)
+           - make_interval(days => ${SEARCH_STUCK_PAGE_DAYS})
+     order by path
+  `);
+  return rows.map(({ path }) => path);
+}
+
+/**
+ * Inspects the paths checked longest ago, unchecked ones first, and updates their rows in place.
+ * `stuck` holds the failed paths that this run left stale for the first time, so each is named once.
+ */
 export async function inspectSitemapPages(
   api: Pick<SearchConsole, "inspect">,
   paths: string[],
   { client = db as Client, deadline = Infinity, batch = INSPECTION_BATCH } = {},
 ) {
   await syncIndexPaths(paths, client);
+  const staleBefore = new Set(await stalePaths(client));
   const queue = await client
     .select({ path: searchIndexPages.path })
     .from(searchIndexPages)
     .orderBy(sql`${searchIndexPages.checkedAt} asc nulls first`, asc(searchIndexPages.path))
     .limit(batch);
   let inspected = 0;
-  let failed = 0;
+  const failures = new Set<string>();
   let failedInARow = 0;
+  let limitHit = false;
   let firstError: unknown;
   const worker = async () => {
-    while (failedInARow < INSPECTION_FAILURE_LIMIT && Date.now() < deadline) {
+    while (!limitHit && Date.now() < deadline) {
       const next = queue.shift();
       if (!next) return;
       try {
@@ -213,15 +233,16 @@ export async function inspectSitemapPages(
         failedInARow = 0;
       } catch (error) {
         firstError ??= error;
-        failed++;
-        failedInARow++;
+        failures.add(next.path);
+        if (++failedInARow >= INSPECTION_FAILURE_LIMIT) limitHit = true;
       }
     }
   };
   // A transaction is one connection, which runs one statement at a time.
   const workers = client === db ? INSPECTION_CONCURRENCY : 1;
   await Promise.all(Array.from({ length: workers }, worker));
-  return { inspected, failed, firstError };
+  const stuck = (await stalePaths(client)).filter((path) => failures.has(path) && !staleBefore.has(path));
+  return { inspected, failed: failures.size, limitHit, stuck, firstError };
 }
 
 /**
@@ -235,16 +256,19 @@ export function safeError(part: string, error: unknown) {
   return new Error(`search console ${part} failed: ${name}${typeof code === "string" ? ` ${code}` : ""}`);
 }
 
-const apiFromEnv = () =>
-  env.GOOGLE_SEARCH_CONSOLE_KEY ? createSearchConsole(env.GOOGLE_SEARCH_CONSOLE_KEY) : undefined;
+const apiFromEnv = (deadline: number) =>
+  env.GOOGLE_SEARCH_CONSOLE_KEY
+    ? createSearchConsole(env.GOOGLE_SEARCH_CONSOLE_KEY, { deadline })
+    : undefined;
 
 /**
  * The 08:00 cron's Search Console import: search performance, sitemap status, then index coverage. A part that
- * fails is reported and the others still run. Without `GOOGLE_SEARCH_CONSOLE_KEY` it logs and skips.
+ * fails is reported and the others still run. A few failed inspections are only counted: those pages stay at
+ * the head of the queue. Without `GOOGLE_SEARCH_CONSOLE_KEY` it logs and skips.
  */
 export async function importSearchConsole({
   sitemapPaths,
-  api = apiFromEnv(),
+  api,
   now = new Date(),
   client = db as Client,
   deadline = Infinity,
@@ -255,11 +279,12 @@ export async function importSearchConsole({
   client?: Client;
   deadline?: number;
 }) {
-  if (!api) {
+  const stopAt = Math.min(deadline, Date.now() + SEARCH_IMPORT_BUDGET_MS);
+  const search = api ?? apiFromEnv(stopAt);
+  if (!search) {
     console.log("[search-console] GOOGLE_SEARCH_CONSOLE_KEY is not set: skipped");
     return { skipped: "no key" as const };
   }
-  const stopAt = Math.min(deadline, Date.now() + SEARCH_IMPORT_BUDGET_MS);
   const report = (part: string, error: unknown) => {
     const safe = safeError(part, error);
     console.error("[search-console]", safe.message);
@@ -267,22 +292,32 @@ export async function importSearchConsole({
   };
   const summary = { imported: 0, inspected: 0, failed: 0 };
   try {
-    summary.imported = (await importSearchPerformance(api, { now, client, deadline: stopAt })).length;
+    summary.imported = (await importSearchPerformance(search, { now, client, deadline: stopAt })).length;
   } catch (error) {
     report("performance import", error);
   }
   try {
-    await importSitemapStatus(api, { now, client });
+    await importSitemapStatus(search, { now, client });
   } catch (error) {
     report("sitemap status", error);
   }
   try {
-    const { inspected, failed, firstError } = await inspectSitemapPages(api, await sitemapPaths(), {
-      client,
-      deadline: stopAt,
-    });
+    const { inspected, failed, limitHit, stuck, firstError } = await inspectSitemapPages(
+      search,
+      await sitemapPaths(),
+      { client, deadline: stopAt },
+    );
     Object.assign(summary, { inspected, failed });
-    if (failed > 0) report("URL inspection", firstError);
+    if (limitHit || (failed > 0 && inspected === 0)) {
+      report("URL inspection", firstError);
+    } else if (failed > 0) {
+      console.warn(`[search-console] ${failed} inspections failed: ${safeError("URL inspection", firstError).message}`);
+    }
+    if (stuck.length > 0) {
+      const error = new Error(`search console URL inspection keeps failing for ${stuck.join(", ")}`);
+      console.error("[search-console]", error.message);
+      reportJobError("search-console-import", error);
+    }
   } catch (error) {
     report("index coverage", error);
   }

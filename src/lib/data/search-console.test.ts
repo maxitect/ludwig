@@ -1,10 +1,12 @@
 import { generateKeyPairSync, createVerify } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rolledBack, type Tx } from "@/db/integrity/harness";
 import { parseEnv } from "@/env";
+import { runCronJob, upsertCronJobs } from "@/lib/data/cron-runs";
 import {
   createSearchConsole,
+  SearchConsoleError,
   serviceAccountAssertion,
   type SearchConsole,
   type SearchQuery,
@@ -20,8 +22,11 @@ import {
   safeError,
 } from "./search-console";
 
-vi.mock("@/lib/sentry/report", () => ({ reportJobError: vi.fn() }));
-const { reportJobError } = await import("@/lib/sentry/report");
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+const { captureException } = await import("@sentry/nextjs");
+beforeEach(() => vi.mocked(captureException).mockClear());
+
+const reports = () => vi.mocked(captureException).mock.calls.map(([reason]) => String(reason));
 
 const NOW = new Date("2026-12-14T08:00:00Z");
 
@@ -286,8 +291,7 @@ describe("importSearchConsole", () => {
     });
     expect(result.summary).toEqual({ imported: 0, inspected: 1, failed: 0 });
     expect(result.rows).toEqual([{ path: "/a", checked: true }]);
-    const reported = vi.mocked(reportJobError).mock.calls.map(([, reason]) => String(reason));
-    expect(reported).toEqual([
+    expect(reports()).toEqual([
       "Error: search console performance import failed: DrizzleQueryError 23514",
       "Error: search console sitemap status failed: Error",
     ]);
@@ -297,6 +301,118 @@ describe("importSearchConsole", () => {
 
   it("reduces an unknown error to its class", () => {
     expect(safeError("x", new TypeError("secret")).message).toBe("search console x failed: TypeError");
+  });
+});
+
+const serverError = () => new SearchConsoleError("urlInspection.index.inspect", 500);
+
+/** Fails the paths `fails` picks, as Google does, and passes the rest. */
+const flaky = (fails: (path: string) => boolean): Pick<SearchConsole, "inspect"> => ({
+  inspect: async (url) => {
+    if (fails(new URL(url).pathname)) throw serverError();
+    return { verdict: "PASS", coverageState: "Submitted and indexed" };
+  },
+});
+
+const PATHS = Array.from({ length: 40 }, (_, index) => `/p${index}`);
+
+/** One run of the import as the cron makes it, and the row it left. */
+async function cronRun(tx: Tx, api: Partial<SearchConsole> = {}) {
+  await upsertCronJobs(tx);
+  await tx.execute(sql`delete from cron_runs`);
+  const summary = await runCronJob(
+    "search-console-import",
+    () =>
+      importSearchConsole({
+        api: {
+          ...property(["2026-12-10"]).api,
+          sitemap: async () => ({ isPending: false, errors: 0, warnings: 0, contents: [] }),
+          ...inspector([]),
+          ...api,
+        },
+        sitemapPaths: async () => PATHS,
+        now: NOW,
+        client: tx,
+      }),
+    tx,
+  );
+  const { rows } = await tx.execute<{ outcome: string; failed: number }>(sql`
+    select r.outcome, c.value as failed
+      from cron_runs r join cron_run_counts c on c.run_id = r.id and c.metric = 'failed'
+  `);
+  return { summary, rows };
+}
+
+describe("a Search Console run's outcome", () => {
+  const quiet = () => {
+    for (const method of ["error", "warn"] as const) vi.spyOn(console, method).mockImplementation(() => {});
+  };
+
+  it("succeeds with its failed count when a few inspections fail, and reports nothing", async () => {
+    quiet();
+    const broken = new Set(["/p3", "/p17", "/p31"]);
+    const run = await rolledBack(async (tx) => {
+      await clear(tx);
+      return cronRun(tx, flaky((path) => broken.has(path)));
+    });
+    expect(run.summary).toMatchObject({ inspected: 37, failed: 3 });
+    expect(run.rows).toEqual([{ outcome: "succeeded", failed: 3 }]);
+    expect(captureException).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it("fails and reports once when inspections keep failing", async () => {
+    quiet();
+    const run = await rolledBack(async (tx) => {
+      await clear(tx);
+      return cronRun(tx, flaky(() => true));
+    });
+    expect(run.rows).toEqual([{ outcome: "failed", failed: 10 }]);
+    expect(reports()).toEqual(["SearchConsoleError: Search Console urlInspection.index.inspect failed with status 500"]);
+    vi.restoreAllMocks();
+  });
+
+  it("fails and reports once when the performance import fails", async () => {
+    quiet();
+    const run = await rolledBack(async (tx) => {
+      await clear(tx);
+      return cronRun(tx, {
+        query: async () => {
+          throw new SearchConsoleError("searchanalytics.query", 500);
+        },
+      });
+    });
+    expect(run.rows).toEqual([{ outcome: "failed", failed: 0 }]);
+    expect(reports()).toEqual(["SearchConsoleError: Search Console searchanalytics.query failed with status 500"]);
+    vi.restoreAllMocks();
+  });
+
+  it("names a page left behind for days, once", async () => {
+    quiet();
+    const result = await rolledBack(async (tx) => {
+      await clear(tx);
+      await cronRun(tx);
+      const age = async (stuckDays: number) => {
+        await tx.execute(sql`update search_index_pages set checked_at = now() - interval '2 days'`);
+        await tx.execute(
+          sql`update search_index_pages set checked_at = now() - make_interval(days => ${stuckDays}) where path = '/p3'`,
+        );
+      };
+      const stuck = flaky((path) => path === "/p3");
+      await age(5);
+      const early = await cronRun(tx, stuck);
+      const earlyReports = reports();
+      await age(8);
+      const crossing = await cronRun(tx, stuck);
+      const later = await cronRun(tx, stuck);
+      return { early, earlyReports, crossing, later };
+    });
+    expect(result.early.rows).toEqual([{ outcome: "succeeded", failed: 1 }]);
+    expect(result.earlyReports).toEqual([]);
+    expect(result.crossing.rows).toEqual([{ outcome: "failed", failed: 1 }]);
+    expect(result.later.rows).toEqual([{ outcome: "succeeded", failed: 1 }]);
+    expect(reports()).toEqual(["Error: search console URL inspection keeps failing for /p3"]);
+    vi.restoreAllMocks();
   });
 });
 
@@ -342,6 +458,89 @@ describe("Search Console API", () => {
     expect(JSON.parse(init!.body as string)).toEqual({ ...request, type: "web", dataState: "final" });
     expect(init!.headers).toMatchObject({ authorization: "Bearer made-up" });
     network.mockRestore();
+  });
+
+  const request = { startDate: "2026-12-01", endDate: "2026-12-02", rowLimit: 10, startRow: 0 };
+
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Answers the token call, then gives each Search Console call the next outcome. */
+  function google(...outcomes: (() => Response | Promise<never>)[]) {
+    let calls = 0;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      if (String(url).endsWith("/token")) return Response.json({ access_token: "made-up" });
+      return outcomes[Math.min(calls++, outcomes.length - 1)]();
+    });
+    return () => calls;
+  }
+  const status = (code: number, headers?: Record<string, string>) => () =>
+    new Response("", { status: code, headers });
+  const ok = () => Response.json({});
+  const timeout = () => Promise.reject(new DOMException("timed out", "TimeoutError"));
+
+  /** Runs the waits of a call on fake timers. */
+  async function settle<T>(call: () => Promise<T>) {
+    vi.useFakeTimers({ toFake: ["setTimeout", "Date"], now: NOW });
+    const result = call().then(
+      (value) => ({ value }),
+      (error: Error) => ({ error: error.message }),
+    );
+    await vi.runAllTimersAsync();
+    const waited = Date.now() - NOW.getTime();
+    vi.useRealTimers();
+    const settled = await result;
+    return { ...settled, waited };
+  }
+
+  it.each([
+    ["a 500", status(500), 1_000],
+    ["a 429 with Retry-After", status(429, { "retry-after": "7" }), 7_000],
+    ["a 503 with a Retry-After date", status(503, { "retry-after": "Mon, 14 Dec 2026 08:00:03 GMT" }), 3_000],
+    ["a timeout", timeout, 1_000],
+  ])("retries %s", async (_, first, wait) => {
+    const calls = google(first, ok);
+    expect(await settle(() => createSearchConsole(KEY).query(request))).toEqual({ value: [], waited: wait });
+    expect(calls()).toBe(2);
+  });
+
+  it("does not retry a 403", async () => {
+    const calls = google(status(403), ok);
+    expect(await settle(() => createSearchConsole(KEY).query(request))).toEqual({
+      error: "Search Console searchanalytics.query failed with status 403",
+      waited: 0,
+    });
+    expect(calls()).toBe(1);
+  });
+
+  it("gives up after its retries, and when a wait would pass the deadline", async () => {
+    let calls = google(status(500));
+    expect(await settle(() => createSearchConsole(KEY).query(request))).toMatchObject({ waited: 5_000 });
+    expect(calls()).toBe(3);
+    calls = google(status(500));
+    const deadline = NOW.getTime() + 2_000;
+    expect(await settle(() => createSearchConsole(KEY, { deadline }).query(request))).toMatchObject({ waited: 1_000 });
+    expect(calls()).toBe(2);
+    calls = google(status(429, { "retry-after": "60" }));
+    expect(await settle(() => createSearchConsole(KEY, { deadline }).query(request))).toMatchObject({ waited: 0 });
+    expect(calls()).toBe(1);
+  });
+
+  it("retries the token call, the sitemap and an inspection", async () => {
+    const answered = new Set<string>();
+    const network = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const target = String(url);
+      if (!answered.has(target)) {
+        answered.add(target);
+        return new Response("", { status: 502 });
+      }
+      if (target.endsWith("/token")) return Response.json({ access_token: "made-up" });
+      if (target.includes("/sitemaps/")) return Response.json({});
+      return Response.json({ inspectionResult: { indexStatusResult: {} } });
+    });
+    const api = createSearchConsole(KEY);
+    const result = await settle(async () => [await api.sitemap(), await api.inspect("https://ludwigpuzzles.com/")]);
+    expect("value" in result).toBe(true);
+    expect(network).toHaveBeenCalledTimes(6);
   });
 
   it("validates the key in env without quoting it", () => {

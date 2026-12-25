@@ -228,8 +228,8 @@ Not on the launch path (PLAN §3 M6).
 | [T150](./done/T150-retune-handwritten-difficulty.md) | Make hand-written puzzles agree with the difficulty grader | T100 | | | done |
 | [T155](./done/T155-retire-daily-crons.md) | Retire the daily crons: top up dailies in the build, release by date | T149, T139 | | | done |
 | [T321](./done/T321-region-lines-show-through-shading.md) | Norinori: the region lines stay visible when squares are shaded, so a player can see which groups are done (player report) | — |  |  | done |
-| [T323](./T323-word-wheel-typing-on-a-phone.md) | Word wheel: a player on a phone can enter a word, by the tiles and by the phone's keyboard (user report) | — |  |  | done |
-| [T327](./T327-word-wheel-on-one-phone-screen.md) | Word wheel on one phone screen: our own on-screen keyboard and a layout like the crossword's, so the whole wheel stays in view while typing (user, 2026-12-25) | T323 |  |  | in-progress |
+| [T323](./done/T323-word-wheel-typing-on-a-phone.md) | Word wheel: a player on a phone can enter a word, by the tiles and by the phone's keyboard (user report) | — |  |  | done |
+| [T327](./done/T327-word-wheel-on-one-phone-screen.md) | Word wheel on one phone screen: our own on-screen keyboard and a layout like the crossword's, so the whole wheel stays in view while typing (user, 2026-12-25) | T323 |  |  | done |
 
 ## M7: Offline PWA (native deferred)
 
@@ -421,6 +421,6 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T306](./done/T306-a-reason-to-come-back.md) | A reason to come back: tomorrow's daily for players without an account, the email opt-in on the sign-up form, and a few well-placed prompts to sign up before progress is lost | — | ✔ | ✔ | done |
 | [T307](./done/T307-sentrys-second-week.md) | Sentry's second week: a dropped database connection that crashes the server, a card with no sheet on the landing's board, and a removeChild on a gears daily | — |  |  | done |
 | [T322](./done/T322-ask-consent-again-for-installs.md) | Ask for cookie consent again, so that installs can be compared by visitor: a new banner sentence, the visitor ID on install events, and the comparison in `/admin` (user, 2026-12-23) | T309 |  |  | done |
-| [T324](./T324-link-the-bluesky-account.md) | Link the site's Bluesky account: a footer and About link, and the account named in the site's metadata | — |  |  | done |
-| [T325](./T325-check-every-figure-in-admin.md) | Check every figure in `/admin` against the raw rows: find why a puzzle can show more solves than starts, fix what is wrong, and say on the page what each figure counts (user, 2026-12-25; findings stay in `.private/`) | — |  |  | todo |
-| [T326](./T326-sentrys-third-week.md) | Sentry's third week: a Search Console import that fails the whole job when Google answers a few URL inspections with 500, and the removeChild report to close | — |  |  | todo |
+| [T324](./done/T324-link-the-bluesky-account.md) | Link the site's Bluesky account: a footer and About link, and the account named in the site's metadata | — |  |  | done |
+| [T325](./done/T325-check-every-figure-in-admin.md) | Check every figure in `/admin` against the raw rows: find why a puzzle can show more solves than starts, fix what is wrong, and say on the page what each figure counts (user, 2026-12-25; findings stay in `.private/`) | — |  |  | done |
+| [T326](./done/T326-sentrys-third-week.md) | Sentry's third week: a Search Console import that fails the whole job when Google answers a few URL inspections with 500, and the removeChild report to close | — |  |  | done |

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BLUESKY_URL } from "@/config/about";
 import { COOKIES_PATH, PRIVACY_PATH } from "@/config/analytics";
 import { FEEDBACK_PATH } from "@/config/feedback";
 import { CookieSettingsButton } from "./cookie-settings-button";
@@ -28,6 +29,9 @@ export function SiteFooter() {
         <Link href={FEEDBACK_PATH} prefetch={false} className="underline underline-offset-4">
           Feedback
         </Link>
+        <a href={BLUESKY_URL} target="_blank" rel="me noopener" className="underline underline-offset-4">
+          Bluesky
+        </a>
         <InstallFooterItem />
       </div>
     </footer>

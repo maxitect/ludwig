@@ -8,6 +8,7 @@ import { ProsePage } from "@/components/shell/prose-page";
 import { Button } from "@/components/ui/button";
 import {
   BLOG_URL,
+  BLUESKY_URL,
   CONTACT_EMAIL,
   GITHUB_URL,
   LINKEDIN_URL,
@@ -169,6 +170,14 @@ export default function AboutPage() {
               LinkedIn
             </a>
             .
+          </p>
+          <p>
+            This fan site has its own Bluesky account,{" "}
+            <a href={BLUESKY_URL} target="_blank" rel="me noopener" className={link}>
+              @ludwigpuzzles.com
+            </a>
+            , which posts the clues of a puzzle trail, such as The Snowed-In Case,
+            on the day they open.
           </p>
         </section>
         <section id="privacy" className="flex flex-col gap-3">

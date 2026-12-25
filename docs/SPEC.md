@@ -220,6 +220,8 @@ These types come from the Radio Times special (section 1.2.1) and from KrazyDad'
 
 Navigation is a slim top bar: the wordmark on the left, then Collection, Reverse Chess, Gears, This Week and Casebook (and Snowed In, while the teaser is public), with a "Play" button (to `/play`) and the account menu on the right (the player's first name; theme, Settings, Admin for an admin, Sign out). The Play button sits in the bar itself at every width, never in the sheet, so a phone is one press from a puzzle. Below 1024px the links move into a bottom sheet behind a menu button: with six links the row does not fit a 768px tablet on one line.
 
+The site's own Bluesky account (`BLUESKY_URL`, `src/config/about.ts`) is linked from the footer, the mobile nav sheet and `/about`'s "Get in touch", in a new tab with `rel="me noopener"`, and named by a `<link rel="me">` in the root head (T324).
+
 ---
 
 ## 4. Shared puzzle framework

@@ -58,13 +58,11 @@ export function InstallMenuItem() {
   const offer = useInstallOffer();
   if (!offer) return null;
   return (
-    <div className="flex flex-col pb-4">
-      <InstallItem
-        offer={offer}
-        stepsClassName="px-4"
-        className="block w-full px-4 py-3 font-display text-lg font-semibold tracking-[0.04em] uppercase hover:bg-foreground hover:text-background focus-visible:outline-3 focus-visible:outline-solid focus-visible:-outline-offset-3 focus-visible:outline-ring"
-      />
-    </div>
+    <InstallItem
+      offer={offer}
+      stepsClassName="px-4"
+      className="block w-full px-4 py-3 font-display text-lg font-semibold tracking-[0.04em] uppercase hover:bg-foreground hover:text-background focus-visible:outline-3 focus-visible:outline-solid focus-visible:-outline-offset-3 focus-visible:outline-ring"
+    />
   );
 }
 

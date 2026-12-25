@@ -176,7 +176,8 @@ export default function AboutPage() {
             <a href={BLUESKY_URL} target="_blank" rel="me noopener" className={link}>
               @ludwigpuzzles.com
             </a>
-            , which posts each clue of The Snowed-In Case as it opens.
+            , which posts the clues of a puzzle trail, such as The Snowed-In Case,
+            on the day they open.
           </p>
         </section>
         <section id="privacy" className="flex flex-col gap-3">

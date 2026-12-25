@@ -37,6 +37,8 @@ type Landing = {
 type PuzzleEvent = {
   kind: "puzzle_started" | "puzzle_solved" | "hint_used" | "shared" | "printed";
   puzzleId: string;
+  /** The row's id, given here so that sending the event again cannot store it twice. */
+  id?: string;
 };
 /** The kinds that carry only their context: the installed app's and the prompts'. */
 type AppEvent = {
@@ -228,7 +230,8 @@ export function trackEvent(event: TrackedEvent) {
   flushPendingLanding();
   flushJourney();
   retryUnsent();
-  sendPlay(event);
+  // Absent on a browser too old for `randomUUID`, whose repeats are then not told apart.
+  sendPlay({ ...event, id: crypto.randomUUID?.() });
 }
 
 const tag = (value: string | null) => {

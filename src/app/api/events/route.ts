@@ -53,6 +53,7 @@ export async function POST(request: Request) {
   const landing = "utmSource" in data ? data : null;
   const stored = await recordEvent({
     ...context,
+    id: "id" in data ? data.id : undefined,
     kindKey: data.kind,
     puzzleId: "puzzleId" in data ? data.puzzleId : null,
     visitorId: ("visitorId" in data && data.visitorId) || null,

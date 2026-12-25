@@ -92,6 +92,12 @@ describe("POST /api/events", () => {
     expect((await call({ kind: "puzzle_started", puzzleId })).status).toBe(404);
   });
 
+  it("stores a puzzle event under the id it was sent with", async () => {
+    const id = "1c9a1d57-3b0a-4f43-9d1e-6a2a2c1f9a11";
+    await call({ kind: "puzzle_solved", puzzleId, id });
+    expect(recordEvent).toHaveBeenCalledWith(expect.objectContaining({ id }));
+  });
+
   it("takes a solve behind a burst of revealed cells", async () => {
     let hits = 0;
     takeRateLimit.mockImplementation(async (_: string, { max }: { max: number }) => ++hits <= max);

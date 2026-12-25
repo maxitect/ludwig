@@ -25,6 +25,7 @@ type Client = typeof db | Transaction;
 type EventInsert = typeof events.$inferInsert;
 export type NewEvent = Pick<
   EventInsert,
+  | "id"
   | "kindKey"
   | "puzzleId"
   | "visitorId"
@@ -69,7 +70,8 @@ const consented = (visitorId: string) =>
 
 /**
  * Stores one event. A visitor id without consent to the current notice is stored as null rather than failing, and an event
- * for a puzzle that is not published stores nothing. Returns whether a row was written.
+ * for a puzzle that is not published stores nothing. An id already stored is the same event sent again, and adds nothing.
+ * Returns whether the event is stored.
  */
 export async function recordEvent(event: NewEvent, client: Client = db) {
   const { visitorId, puzzleId, ...rest } = event;
@@ -80,13 +82,16 @@ export async function recordEvent(event: NewEvent, client: Client = db) {
       .where(and(eq(puzzles.id, puzzleId), lte(puzzles.publishedAt, sql`now()`)));
     if (!published) return false;
   }
-  await client.insert(events).values({
-    ...rest,
-    puzzleId,
-    visitorId: visitorId
-      ? sql`(select ${visitors.id} from ${visitors} where ${consented(visitorId)})`
-      : null,
-  });
+  await client
+    .insert(events)
+    .values({
+      ...rest,
+      puzzleId,
+      visitorId: visitorId
+        ? sql`(select ${visitors.id} from ${visitors} where ${consented(visitorId)})`
+        : null,
+    })
+    .onConflictDoNothing({ target: events.id });
   return true;
 }
 

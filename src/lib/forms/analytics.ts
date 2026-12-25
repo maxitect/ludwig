@@ -57,6 +57,7 @@ export const eventSchema = z.discriminatedUnion("kind", [
   base.extend({
     kind: z.enum(puzzleKinds),
     puzzleId: z.uuid(),
+    id: z.uuid().optional(),
   }),
   base.extend({
     kind: z.literal("journey"),

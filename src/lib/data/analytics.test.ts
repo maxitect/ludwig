@@ -61,6 +61,17 @@ describe("recordEvent", () => {
     expect(stored).toBe(false);
   });
 
+  it("stores once an event sent again under the same id", async () => {
+    const rows = await rolledBack(async (tx) => {
+      const puzzleId = await setUp(tx);
+      const event = { ...base, id: crypto.randomUUID(), kindKey: "puzzle_started", puzzleId, visitorId: null };
+      expect(await recordEvent(event, tx)).toBe(true);
+      expect(await recordEvent(event, tx)).toBe(true);
+      return tx.select({ id: events.id }).from(events).where(eq(events.id, event.id));
+    });
+    expect(rows).toHaveLength(1);
+  });
+
   it("stores a visitor id that has no row as null", async () => {
     const rows = await rolledBack(async (tx) => {
       const puzzleId = await setUp(tx);

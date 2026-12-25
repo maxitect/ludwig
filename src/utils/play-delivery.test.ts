@@ -9,15 +9,20 @@ let online: boolean;
 let status: number;
 const listeners = new Map<string, () => void>();
 
+/** Ids already stored: the server adds nothing for one sent again. */
+let stored: Set<string>;
 const take = (json: string) => {
-  if (status === 204) received.push((JSON.parse(json) as { kind: string }).kind);
+  const { kind, id } = JSON.parse(json) as { kind: string; id: string };
+  if (status !== 204 || stored.has(id)) return;
+  stored.add(id);
+  received.push(kind);
 };
 
 /** A browser on the production site. Offline, a beacon still says it was queued, and is dropped. */
 beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers();
-  [received, online, status] = [[], true, 204];
+  [received, stored, online, status] = [[], new Set(), true, 204];
   listeners.clear();
   const sentBlobs = async (blob: Blob) => take(await blob.text());
   vi.stubGlobal("document", {
@@ -79,6 +84,23 @@ describe("a play event the server did not take", () => {
     await vi.advanceTimersByTimeAsync(60_000);
     await fire(tracker.solve());
     expect(received).toEqual(["puzzle_started", "puzzle_solved"]);
+  });
+
+  it("stores once an event whose answer was lost, and sent again under the same id", async () => {
+    const { tracker, fire } = await solvePage();
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", async (_: string, init: RequestInit) => {
+      sent.push((JSON.parse(init.body as string) as { id: string }).id);
+      take(init.body as string);
+      if (sent.length === 1) throw new TypeError("Failed to fetch");
+      return { status };
+    });
+    await fire(tracker.edit());
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(sent).toHaveLength(2);
+    expect(sent[0]).toEqual(expect.any(String));
+    expect(sent[1]).toBe(sent[0]);
+    expect(received).toEqual(["puzzle_started"]);
   });
 
   it("does not send again what the server refused for good", async () => {

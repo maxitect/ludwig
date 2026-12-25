@@ -37,16 +37,27 @@ export function Solver({
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
   const input = useRef<HTMLInputElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const target = found.find((value) => value.length === 9);
     registerCheck(() => (target ? { word: target } : null));
   }, [found, registerCheck]);
 
+  // An open phone keyboard leaves the reply below the visible page.
+  useEffect(() => {
+    if (message) status.current?.scrollIntoView({ block: "nearest" });
+  }, [message]);
+
+  /** A mouse player goes on typing after a button. On touch, focusing the field would raise the keyboard over the wheel. */
+  function refocus() {
+    if (!window.matchMedia("(pointer: coarse)").matches) input.current?.focus();
+  }
+
   function type(letters: string) {
     setMessage("");
     setWord((current) => (current + letters).slice(0, 9));
-    input.current?.focus();
+    refocus();
   }
 
   function submit() {
@@ -136,10 +147,11 @@ export function Solver({
             ref={input}
             id="wheel-word"
             type="text"
-            inputMode="none"
             autoComplete="off"
+            autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
+            enterKeyHint="done"
             disabled={solved}
             value={word}
             maxLength={9}
@@ -170,7 +182,7 @@ export function Solver({
               onClick={() => {
                 setMessage("");
                 setWord((current) => current.slice(0, -1));
-                input.current?.focus();
+                refocus();
               }}
               disabled={solved || !word}
             >
@@ -178,6 +190,7 @@ export function Solver({
             </Button>
           </div>
           <p
+            ref={status}
             id="wheel-message"
             role="status"
             data-testid="wheel-message"

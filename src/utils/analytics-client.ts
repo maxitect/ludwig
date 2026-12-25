@@ -2,6 +2,7 @@ import {
   CONSENT_PATH,
   type EVENT_KINDS,
   EVENTS_PATH,
+  EVENTS_RETRY_MS,
   INSTALL_KINDS,
   JOURNEY_MAX_STEPS,
   JOURNEY_STORAGE_KEY,
@@ -51,19 +52,24 @@ export const analyticsOn = () =>
   document.documentElement.dataset.analytics === "on";
 
 /** Every event says whether it came from the installed app, read as it goes out. */
+const serialise = (path: string, body: object) =>
+  JSON.stringify(path === EVENTS_PATH ? { ...body, standalone: isStandalone() } : body);
+
+const postInit = (json: string): RequestInit => ({
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: json,
+  keepalive: true,
+});
+
 function post(path: string, body: object) {
-  const json = JSON.stringify(path === EVENTS_PATH ? { ...body, standalone: isStandalone() } : body);
+  const json = serialise(path, body);
   const sent = navigator.sendBeacon?.(
     path,
     new Blob([json], { type: "application/json" }),
   );
   if (sent) return Promise.resolve();
-  return fetch(path, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: json,
-    keepalive: true,
-  })
+  return fetch(path, postInit(json))
     .then(() => undefined)
     .catch(() => undefined);
 }
@@ -82,11 +88,45 @@ export function settleConsent() {
   return consentRecorded;
 }
 
+const identified = (event: TrackedEvent) => {
+  const visitorId = readConsent() === "granted" ? readVisitorId() : null;
+  return visitorId ? { ...event, visitorId } : event;
+};
+
 function send(event: TrackedEvent) {
-  return settleConsent().then(() => {
-    const visitorId = readConsent() === "granted" ? readVisitorId() : null;
-    return post(EVENTS_PATH, visitorId ? { ...event, visitorId } : event);
-  });
+  return settleConsent().then(() => post(EVENTS_PATH, identified(event)));
+}
+
+/**
+ * Play events the server did not take. A beacon says nothing about delivery, so these go by `fetch`: a start lost
+ * offline or to the limiter would leave its solve counted alone. Held in memory only, never stored on the device.
+ */
+const unsent = new Set<PuzzleEvent>();
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+function holdUnsent(event: PuzzleEvent) {
+  unsent.add(event);
+  retryTimer ??= setTimeout(retryUnsent, EVENTS_RETRY_MS);
+}
+
+async function sendPlay(event: PuzzleEvent) {
+  await settleConsent();
+  try {
+    const json = serialise(EVENTS_PATH, identified(event));
+    const { status } = await fetch(EVENTS_PATH, postInit(json));
+    if (status === 429 || status >= 500) holdUnsent(event);
+  } catch {
+    holdUnsent(event);
+  }
+}
+
+/** Sends what is held again, oldest first. */
+function retryUnsent() {
+  clearTimeout(retryTimer);
+  retryTimer = undefined;
+  const held = [...unsent];
+  unsent.clear();
+  held.forEach(sendPlay);
 }
 
 /** Sends a landing that was held back while the visitor had not chosen: tied to the visitor if they accepted, anonymous otherwise. */
@@ -187,7 +227,8 @@ export function trackEvent(event: TrackedEvent) {
   }
   flushPendingLanding();
   flushJourney();
-  send(event);
+  retryUnsent();
+  sendPlay(event);
 }
 
 const tag = (value: string | null) => {
@@ -309,19 +350,28 @@ export function forgetMe() {
   if (visitorId) recordConsent("forget", visitorId);
 }
 
-/** Sends a landing still held when the page is left, as an anonymous event, and the visit's entry and page steps. */
+/**
+ * Sends a landing still held when the page is left, as an anonymous event, and the visit's entry and page steps. Play
+ * events the server did not take go again here and on reconnecting.
+ */
 export function flushOnLeave() {
   const flush = () => {
     flushPendingLanding();
     flushJourney();
+    // A beacon sent offline is dropped, so the events stay held for the reconnection.
+    if (navigator.onLine === false) return;
+    unsent.forEach((event) => post(EVENTS_PATH, identified(event)));
+    unsent.clear();
   };
   const hidden = () => {
     if (document.visibilityState === "hidden") flush();
   };
   addEventListener("pagehide", flush);
+  addEventListener("online", retryUnsent);
   document.addEventListener("visibilitychange", hidden);
   return () => {
     removeEventListener("pagehide", flush);
+    removeEventListener("online", retryUnsent);
     document.removeEventListener("visibilitychange", hidden);
   };
 }

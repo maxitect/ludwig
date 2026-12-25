@@ -92,6 +92,15 @@ describe("POST /api/events", () => {
     expect((await call({ kind: "puzzle_started", puzzleId })).status).toBe(404);
   });
 
+  it("takes a solve behind a burst of revealed cells", async () => {
+    let hits = 0;
+    takeRateLimit.mockImplementation(async (_: string, { max }: { max: number }) => ++hits <= max);
+    const burst = [...Array<string>(30).fill("hint_used"), "puzzle_solved"];
+    const statuses = [];
+    for (const kind of burst) statuses.push((await call({ kind, puzzleId })).status);
+    expect(statuses).toEqual(burst.map(() => 204));
+  });
+
   it("answers 429 over the limit and stores nothing", async () => {
     takeRateLimit.mockResolvedValue(false);
     expect((await call({ kind: "puzzle_started", puzzleId })).status).toBe(429);

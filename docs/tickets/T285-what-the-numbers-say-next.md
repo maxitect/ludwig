@@ -3,7 +3,7 @@ id: T285
 title: "What the numbers say to do next: a review of search, traffic, play and feedback data, ending in a ranked plan and its tickets (spike)"
 milestone: M13
 epic: E17
-depends_on: []
+depends_on: [T325]
 migrations: false
 requires_human: true
 preview: false

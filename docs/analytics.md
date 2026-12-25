@@ -175,7 +175,7 @@ select exists (select 1 from events e where e.visitor_id = s.visitor_id and e.ki
 
 ## Checks (T325)
 
-Read-only on production `main`; results to `.private/`. The first two should return no row.
+Read-only on production `main`; results to `.private/`. The first should return no row. The other two should return none that began after T325 was deployed: events lost before it stay lost.
 
 ```sql
 -- The rollup equals the raw rows of each day it holds. The consent flag is left out: a visitor who withdraws after

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EVENTS_MAX_RETRIES, EVENTS_RETRY_MS } from "@/config/analytics";
 import { createPlayTracker } from "./play-tracker";
 
 const puzzleId = "6f1d1b64-4a7c-4a53-9c0e-0d0b6a5a1f10";
@@ -67,13 +68,67 @@ async function solvePage() {
 }
 
 describe("a play event the server did not take", () => {
-  it("sends a start lost offline again ahead of the solve", async () => {
+  it("sends a start lost offline again after the solve goes through", async () => {
     const { tracker, fire } = await solvePage();
     online = false;
     await fire(tracker.edit());
     online = true;
     await fire(tracker.solve());
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
     expect(received.toSorted()).toEqual(["puzzle_solved", "puzzle_started"]);
+  });
+
+  it("stops trying while the server keeps failing, and sends what is held once an event gets through", async () => {
+    const { fire } = await solvePage();
+    const fetching = vi.spyOn(globalThis, "fetch");
+    status = 503;
+    await fire(["puzzle_started"]);
+    await vi.advanceTimersByTimeAsync(24 * 60 * 60 * 1000);
+    expect(fetching).toHaveBeenCalledTimes(1 + EVENTS_MAX_RETRIES);
+    await fire(["puzzle_started"]);
+    expect(fetching).toHaveBeenCalledTimes(2 + EVENTS_MAX_RETRIES);
+    status = 204;
+    await fire(["puzzle_solved"]);
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
+    expect(received).toEqual(["puzzle_solved", "puzzle_started", "puzzle_started"]);
+  });
+
+  it("cuts a long wait short once an event gets through", async () => {
+    const { fire } = await solvePage();
+    status = 503;
+    await fire(["puzzle_started"]);
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS * 7);
+    status = 204;
+    await fire(["puzzle_solved"]);
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
+    expect(received).toEqual(["puzzle_solved", "puzzle_started"]);
+  });
+
+  it("does not send everything held again with each new event", async () => {
+    const { fire } = await solvePage();
+    const fetching = vi.spyOn(globalThis, "fetch");
+    status = 429;
+    for (let i = 0; i < 20; i++) await fire(["puzzle_started"]);
+    expect(fetching).toHaveBeenCalledTimes(20);
+  });
+
+  it.each([
+    ["accepted after it", "undecided", "granted"],
+    ["rejected before it and accepted after", "rejected", "granted"],
+    ["withdrawn after it", "granted", "rejected"],
+  ] as const)("keeps a held event anonymous when the cookie is %s", async (_, before, after) => {
+    const { fire } = await solvePage();
+    const consent = await import("./consent");
+    vi.spyOn(consent, "readVisitorId").mockReturnValue(puzzleId);
+    const choice = vi.spyOn(consent, "readConsent").mockReturnValue(before);
+    const fetching = vi.spyOn(globalThis, "fetch");
+    status = 503;
+    await fire(["puzzle_started"]);
+    choice.mockReturnValue(after);
+    status = 204;
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
+    expect(received).toEqual(["puzzle_started"]);
+    expect(fetching.mock.lastCall![1]!.body).not.toContain("visitorId");
   });
 
   it.each([429, 503])("sends a start answered %i again, once", async (refused) => {
@@ -133,5 +188,17 @@ describe("a play event the server did not take", () => {
     online = true;
     listeners.get("pagehide")!();
     await vi.waitFor(() => expect(received).toEqual(["puzzle_started"]));
+  });
+
+  it("still holds an event whose beacon was refused as the tab was hidden", async () => {
+    const { client, tracker, fire } = await solvePage();
+    client.flushOnLeave();
+    status = 503;
+    await fire(tracker.edit());
+    listeners.get("pagehide")!();
+    await vi.advanceTimersByTimeAsync(0);
+    status = 204;
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
+    expect(received).toEqual(["puzzle_started"]);
   });
 });

@@ -85,8 +85,9 @@ export const EVENTS_LIMIT_PREFIX = "events:";
  * behind it with it, so this stops only a script.
  */
 export const EVENTS_IP_LIMIT = { windowSeconds: 10, max: 60 };
-/** How long a play event the server did not take waits before it is sent again. */
+/** How long a play event the server did not take waits before it is first sent again, and how many rounds follow. */
 export const EVENTS_RETRY_MS = 15_000;
+export const EVENTS_MAX_RETRIES = 6;
 export const CONSENT_IP_LIMIT = { windowSeconds: 60, max: 10 };
 
 export const UTM_MAX_LENGTH = 64;

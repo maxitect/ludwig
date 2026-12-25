@@ -35,7 +35,7 @@ export function MobileNavSheet({ links, collectionLink }: MobileNavProps) {
       </SheetTrigger>
       <SheetContent
         side="bottom"
-        className="pb-[env(safe-area-inset-bottom)]"
+        className="max-h-dvh overflow-y-auto pb-[env(safe-area-inset-bottom)]"
       >
         <SheetHeader>
           <SheetTitle>Menu</SheetTitle>

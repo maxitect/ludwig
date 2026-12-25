@@ -58,5 +58,8 @@ export function getSolver(typeKey: string) {
 /** Types whose solver draws its own touch Check and Reset buttons through `requestCheck` and `requestReset`. */
 export const ownsTouchControls = new Set(["reverse-chess", "chess-problem"]);
 
+/** Types whose pad carries the solver's own buttons, Reset among them, so solve mode shows no Check and Reset row above it. */
+export const ownsSlotControls = new Set(["word-wheel"]);
+
 /** Types whose solver draws its own button to check the answer, so the chrome shows only Reset. */
 export const ownsCheckButton = new Set(["accusation"]);

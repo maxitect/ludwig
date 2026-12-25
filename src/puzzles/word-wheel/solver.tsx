@@ -1,15 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { submitWheelWord } from "@/lib/actions/word-wheel";
 import { isNetworkError, isOffline, OFFLINE_ACTION } from "@/utils/connection";
 import { cn } from "@/utils/cn";
 import { tileClass, tilt } from "../_shared/letter-tiles/letter-tile";
+import {
+  PuzzleKeyboard,
+  showPad,
+  useDeviceKeyboard,
+  usePadOff,
+  useTouch,
+} from "../_shared/puzzle-keyboard";
 import { BoardCell, PanelCell, SolveLayout } from "../_shared/solve-layout";
+import { SolveSlot } from "../_shared/solve-slot";
 import type { SolverProps } from "../solver-types";
-import { fitFailure, ratingFor } from "./engine";
+import { fitFailure } from "./engine";
+import { FoundWords } from "./found-words";
 import type * as schema from "./schema";
+
+const FoundSheet = lazy(() =>
+  import("./found-sheet").then((module) => ({ default: module.FoundSheet })),
+);
 
 const MESSAGES = {
   "too-short": (minLength: number) =>
@@ -21,21 +41,28 @@ const MESSAGES = {
   error: () => "That word could not be checked. Try again.",
 } as const;
 
-const byLengthThenAlpha = (a: string, b: string) =>
-  a.length - b.length || a.localeCompare(b);
-
 export function Solver({
   payload: { puzzleId, centre, rim, minLength, thresholds },
   initialState,
   onStateChange,
   registerCheck,
   requestCheck,
+  requestReset,
   solved,
 }: SolverProps<typeof schema>) {
   const [found, setFound] = useState(initialState?.words ?? []);
   const [word, setWord] = useState("");
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
+  const [foundOpen, setFoundOpen] = useState(false);
+  const [foundEverOpened, setFoundEverOpened] = useState(false);
+  if (foundOpen && !foundEverOpened) setFoundEverOpened(true);
+  const touch = useTouch();
+  const deviceKeyboard = useDeviceKeyboard();
+  const padOff = usePadOff();
+  /** In solve mode with the pad, the wheel, the word and the reply share what the screen has left above it. */
+  const oneScreen = !solved && !padOff;
+  const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
 
@@ -54,9 +81,22 @@ export function Solver({
     if (!window.matchMedia("(pointer: coarse)").matches) input.current?.focus();
   }
 
+  /** Open rules push the solver down: a move brings the whole of it into view. */
+  function showSolver() {
+    if (touch && oneScreen) root.current?.scrollIntoView({ block: "nearest" });
+  }
+
   function type(letters: string) {
+    showSolver();
     setMessage("");
     setWord((current) => (current + letters).slice(0, 9));
+    refocus();
+  }
+
+  function erase() {
+    showSolver();
+    setMessage("");
+    setWord((current) => current.slice(0, -1));
     refocus();
   }
 
@@ -88,7 +128,6 @@ export function Solver({
     });
   }
 
-  const rating = ratingFor(found.length, thresholds);
   const rimTiles = rim.map((letter, i) => {
     const angle = (i / rim.length) * 2 * Math.PI - Math.PI / 2;
     return {
@@ -98,49 +137,93 @@ export function Solver({
     };
   });
 
+  const hasTarget = found.some((value) => value.length === 9);
+  const tileSize =
+    oneScreen &&
+    "not-print:touch:size-[clamp(2.75rem,16cqmin,4.5rem)] not-print:touch:text-[length:clamp(1.5rem,9cqmin,2.5rem)]";
+
   return (
-    <SolveLayout className="flex flex-col gap-6 touch:lg:grid touch:lg:grid-cols-[24rem_minmax(0,1fr)] touch:lg:grid-rows-[auto_1fr] touch:lg:items-start">
-      <div className="flex flex-col gap-4 panel:contents">
+    <SolveLayout
+      ref={root}
+      className={cn(
+        "flex flex-col gap-6 touch:lg:grid touch:lg:grid-cols-[24rem_minmax(0,1fr)]",
+        oneScreen
+          ? "not-print:touch:h-[calc(100%-1.5rem)] not-print:touch:group-has-[[data-how-to-play][open]]/solve:h-full not-print:touch:min-h-[15.5rem] not-print:touch:justify-center not-print:touch:gap-0 touch:lg:grid-rows-[minmax(0,28rem)_auto] touch:lg:content-center touch:lg:gap-x-6"
+          : "touch:lg:grid-rows-[auto_1fr] touch:lg:items-start",
+      )}
+    >
+      <div
+        className={cn(
+          "flex flex-col gap-4 panel:contents",
+          oneScreen &&
+            "not-print:touch:min-h-0 not-print:touch:max-h-96 not-print:touch:flex-1 not-print:touch:md:max-h-112",
+        )}
+      >
         <BoardCell>
         <div
-          role="group"
-          aria-label="Wheel letters"
-          className="relative mx-auto aspect-square w-full max-w-sm panel:max-w-[min(100cqw,var(--board-h))]"
+          className={cn(
+            oneScreen &&
+              "not-print:touch:flex not-print:touch:min-h-[11.25rem] not-print:touch:flex-1 not-print:touch:items-center not-print:touch:justify-center not-print:touch:pt-1 not-print:touch:[container-type:size]",
+          )}
         >
-          {rimTiles.map(({ letter, left, top }, i) => (
-            <button
-              key={i}
-              type="button"
-              disabled={solved}
-              aria-label={`Letter ${letter}`}
-              onClick={() => type(letter)}
-              style={{ left: `${left}%`, top: `${top}%`, ...tilt(i) }}
-              className={cn(
-                tileClass,
-                "absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer",
-              )}
-            >
-              {letter}
-            </button>
-          ))}
-          <button
-            type="button"
-            disabled={solved}
-            aria-label={`Centre letter ${centre}`}
-            onClick={() => type(centre)}
+          <div
+            role="group"
+            aria-label="Wheel letters"
             className={cn(
-              tileClass,
-              "absolute top-1/2 left-1/2 size-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer border-4 bg-foreground text-4xl text-background sm:size-24",
+              "relative mx-auto aspect-square w-full max-w-sm panel:max-w-[min(100cqw,var(--board-h))]",
+              oneScreen &&
+                "not-print:touch:w-[min(100cqw,100cqh)] not-print:touch:shrink-0 not-print:touch:[container-type:size] not-print:touch:md:max-w-md",
             )}
           >
-            {centre}
-          </button>
+            {rimTiles.map(({ letter, left, top }, i) => (
+              <button
+                key={i}
+                type="button"
+                disabled={solved}
+                aria-label={`Letter ${letter}`}
+                onClick={() => type(letter)}
+                style={{ left: `${left}%`, top: `${top}%`, ...tilt(i) }}
+                className={cn(
+                  tileClass,
+                  "absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer",
+                  tileSize,
+                )}
+              >
+                {letter}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={solved}
+              aria-label={`Centre letter ${centre}`}
+              onClick={() => type(centre)}
+              className={cn(
+                tileClass,
+                "absolute top-1/2 left-1/2 size-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer border-4 bg-foreground text-4xl text-background sm:size-24",
+                oneScreen &&
+                  "not-print:touch:size-[clamp(3rem,24cqmin,6.5rem)] not-print:touch:text-[length:clamp(1.875rem,13cqmin,3.5rem)]",
+              )}
+            >
+              {centre}
+            </button>
+          </div>
         </div>
         </BoardCell>
       </div>
       <PanelCell className="panel:flex panel:flex-col panel:gap-4">
-        <div className="-mt-2 flex flex-col gap-2 panel:mt-0 print:hidden">
-          <label htmlFor="wheel-word" className="font-display text-sm uppercase">
+        <div
+          className={cn(
+            "-mt-2 flex flex-col gap-2 panel:mt-0 print:hidden",
+            oneScreen && "touch:mt-0 touch:shrink-0 touch:gap-0 touch:pt-1",
+          )}
+        >
+          <label
+            htmlFor="wheel-word"
+            className={cn(
+              "font-display text-sm uppercase",
+              oneScreen && "touch:sr-only",
+            )}
+          >
             Your word
           </label>
           <input
@@ -152,10 +235,13 @@ export function Solver({
             autoCapitalize="none"
             spellCheck={false}
             enterKeyHint="done"
+            inputMode={touch && !deviceKeyboard ? "none" : undefined}
+            placeholder="Your word"
             disabled={solved}
             value={word}
             maxLength={9}
             aria-describedby="wheel-message"
+            onClick={showPad}
             onChange={(event) => {
               setMessage("");
               setWord(event.target.value.toLowerCase().replace(/[^a-z]/g, ""));
@@ -166,9 +252,13 @@ export function Solver({
                 submit();
               }
             }}
-            className="h-12 border-2 border-border bg-card px-3 font-hand text-3xl text-hand uppercase focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className={cn(
+              "h-12 border-2 border-border bg-card px-3 font-hand text-3xl text-hand uppercase placeholder:text-transparent focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring",
+              oneScreen &&
+                "touch:h-11 touch:w-full touch:min-w-0 touch:text-center touch:placeholder:font-display touch:placeholder:text-base touch:placeholder:text-muted-foreground",
+            )}
           />
-          <div className="flex gap-3">
+          <div className={cn("flex gap-3", oneScreen && "touch:hidden")}>
             <Button
               type="button"
               onClick={submit}
@@ -179,11 +269,7 @@ export function Solver({
             <Button
               type="button"
               variant="secondary"
-              onClick={() => {
-                setMessage("");
-                setWord((current) => current.slice(0, -1));
-                refocus();
-              }}
+              onClick={erase}
               disabled={solved || !word}
             >
               Delete
@@ -194,32 +280,69 @@ export function Solver({
             id="wheel-message"
             role="status"
             data-testid="wheel-message"
-            className="min-h-6"
+            className={cn(
+              "min-h-6",
+              oneScreen &&
+                "touch:min-h-5 touch:text-center touch:text-sm touch:leading-5 touch:max-[380px]:text-xs touch:max-[380px]:leading-5",
+            )}
           >
             {message}
           </p>
         </div>
-      <div className="flex flex-col gap-3 touch:lg:col-start-2 touch:lg:row-span-2 touch:lg:row-start-1 print:hidden">
+      <div
+        className={cn(
+          "flex flex-col gap-3 touch:lg:col-start-2 touch:lg:row-span-2 touch:lg:row-start-1 print:hidden",
+          oneScreen &&
+            "not-print:touch:hidden not-print:touch:lg:flex not-print:touch:lg:min-h-0 not-print:touch:lg:overflow-y-auto",
+        )}
+      >
         <h2 className="font-display text-xl uppercase">
           Found <span className="font-mono tabular-nums">{found.length}</span>
         </h2>
-        <p data-testid="wheel-rating">
-          {rating ? `Rating: ${rating}.` : "No rating yet."} Average at{" "}
-          {thresholds.average} words, Good at {thresholds.good}, Genius at{" "}
-          {thresholds.genius}.
-        </p>
-        <ul
-          aria-label="Found words"
-          className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-lg uppercase"
-        >
-          {found.toSorted(byLengthThenAlpha).map((value) => (
-            <li key={value} className={cn(value.length === 9 && "font-bold")}>
-              {value}
-            </li>
-          ))}
-        </ul>
+        <FoundWords words={found} thresholds={thresholds} />
       </div>
       </PanelCell>
+      {!solved && (
+        <SolveSlot>
+          <PuzzleKeyboard
+            layout="alpha"
+            className="pt-2"
+            available={new Set([centre, ...rim].map((c) => c.toUpperCase()))}
+            onKey={(char) => type(char.toLowerCase())}
+            onErase={erase}
+          >
+            <Button
+              type="button"
+              size="sm"
+              onClick={submit}
+              disabled={pending || !word}
+            >
+              Enter
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setFoundOpen(true)}
+            >
+              Found{" "}
+              <span className="font-mono tabular-nums">{found.length}</span>
+            </Button>
+          </PuzzleKeyboard>
+        </SolveSlot>
+      )}
+      {foundEverOpened && (
+        <Suspense fallback={null}>
+          <FoundSheet
+            open={foundOpen}
+            onOpenChange={setFoundOpen}
+            words={found}
+            thresholds={thresholds}
+            onReset={requestReset}
+            onCheck={hasTarget && !solved ? requestCheck : undefined}
+          />
+        </Suspense>
+      )}
     </SolveLayout>
   );
 }

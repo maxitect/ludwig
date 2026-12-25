@@ -62,6 +62,7 @@ import {
 import {
   useDeviceKeyboard,
   useKeyboardInset,
+  usePadOff,
   useTouch,
 } from "@/puzzles/_shared/puzzle-keyboard";
 import { SolveSlotProvider } from "@/puzzles/_shared/solve-slot";
@@ -69,7 +70,7 @@ import { useWholeRows } from "@/puzzles/_shared/use-whole-rows";
 import type { WrongPart } from "@/puzzles/registry";
 import type { RungProblem } from "@/puzzles/word-ladder/schema";
 import { rulesFor } from "@/puzzles/rules";
-import { getSolver, ownsCheckButton, ownsTouchControls } from "@/puzzles/solvers";
+import { getSolver, ownsCheckButton, ownsSlotControls, ownsTouchControls } from "@/puzzles/solvers";
 import type { SolverProps } from "@/puzzles/solver-types";
 import { formatDuration } from "@/utils/format-duration";
 import { trackEvent } from "@/utils/analytics-client";
@@ -297,6 +298,7 @@ function SolveBoard({
     [],
   );
   const touch = useTouch();
+  const padOff = usePadOff();
   const [attempt, setAttempt] = useState(0);
   const printable = PRINTABLE_TYPES.has(typeKey);
   // A printed page is the puzzle as set: while the browser prints, the solver is remounted empty, then put back as it was.
@@ -973,6 +975,7 @@ function SolveBoard({
                 !narrowPanelSolveTypes.has(typeKey) && "panel:justify-self-start",
                 solved && "panel:hidden",
                 !ownsTouchControls.has(typeKey) &&
+                  !ownsSlotControls.has(typeKey) &&
                   "touch:group-has-[[data-solve-slot]:not(:empty)]/solve:flex touch:mx-auto touch:w-full touch:max-w-xl touch:shrink-0 touch:px-4 touch:py-1",
               )}
             >
@@ -1143,7 +1146,9 @@ function SolveBoard({
           style={
             {
               marginBottom: keyboardInset,
-              "--slot-reserve": solveSlotReserve.get(typeKey),
+              // Held only while a pad is coming: one put away, or a solved puzzle's, leaves the slot empty.
+              "--slot-reserve":
+                padOff || solved ? undefined : solveSlotReserve.get(typeKey),
             } as CSSProperties
           }
           className="hidden shrink-0 touch:empty:min-h-[calc(var(--slot-reserve)+max(0.5rem,env(safe-area-inset-bottom)))] touch:mx-auto touch:block touch:w-full touch:max-w-xl touch:pr-[max(0.5rem,env(safe-area-inset-right))] touch:pb-[max(0.5rem,env(safe-area-inset-bottom))] touch:pl-[max(0.5rem,env(safe-area-inset-left))]"

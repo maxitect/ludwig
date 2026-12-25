@@ -22,6 +22,7 @@ vi.mock("@/puzzles/solvers", () => ({
       registerCheck(() => ({ answer: "x" }));
       return <div role="group" aria-label="Board" />;
     },
+  ownsSlotControls: new Set(),
   ownsTouchControls: new Set(),
   ownsCheckButton: new Set(),
 }));

@@ -94,3 +94,85 @@ test("solve by keyboard alone, keep the words across a reload", async ({
     "venue",
   ]);
 });
+
+const tile = (page: Page, letter: string) =>
+  page.getByRole("button", { name: `Letter ${letter}` }).first();
+const centre = (page: Page) =>
+  page.getByRole("button", { name: /^Centre letter/ });
+const found = (page: Page) => page.getByRole("list", { name: "Found words" });
+
+async function openWheel(page: Page) {
+  await openPuzzle(page, puzzle);
+  await hydrated(input(page));
+}
+
+for (const [device, viewport] of [
+  ["phone", { width: 390, height: 844 }],
+  ["tablet", { width: 810, height: 1080 }],
+] as const) {
+  test(`${device}: tiles build a word without raising the keyboard`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!databaseAvailable, "needs the local database");
+    test.skip(!isMobile, "touch only");
+    await page.setViewportSize(viewport);
+    await openWheel(page);
+
+    await centre(page).tap();
+    for (const letter of ["e", "n", "t", "t"]) await tile(page, letter).tap();
+    await page.getByRole("button", { name: "Delete" }).tap();
+    await expect(input(page)).toHaveValue("vent");
+    await expect(input(page)).not.toBeFocused();
+
+    await page.getByRole("button", { name: "Enter", exact: true }).tap();
+    await expect(found(page)).toContainText("vent", SERVER_ROUND_TRIPS);
+    await expect(input(page)).not.toBeFocused();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(viewport.width);
+  });
+}
+
+test("touch: a tap on the field opens the keyboard and Enter submits", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!databaseAvailable, "needs the local database");
+  test.skip(!isMobile, "touch only");
+  await openWheel(page);
+
+  await input(page).tap();
+  await expect(input(page)).toBeFocused();
+  expect(await input(page).getAttribute("inputmode")).toBeNull();
+  await page.keyboard.type("venue");
+  await expect(input(page)).toHaveValue("venue");
+
+  // The keyboard resizes the page (`interactive-widget=resizes-content`); the word must still be reachable.
+  await page.setViewportSize({ width: 390, height: 500 });
+  await input(page).scrollIntoViewIfNeeded();
+  await expect(input(page)).toBeInViewport({ ratio: 1 });
+
+  await page.keyboard.press("Enter");
+  await expect(found(page)).toContainText("venue", SERVER_ROUND_TRIPS);
+});
+
+test("mouse: focus returns to the field after a tile or Delete", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!databaseAvailable, "needs the local database");
+  test.skip(isMobile, "mouse only");
+  await openWheel(page);
+
+  await centre(page).click();
+  await expect(input(page)).toBeFocused();
+  await page.keyboard.type("en");
+  await tile(page, "t").click();
+  await tile(page, "t").click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect(input(page)).toBeFocused();
+  await expect(input(page)).toHaveValue("vent");
+  await page.keyboard.press("Enter");
+  await expect(found(page)).toContainText("vent", SERVER_ROUND_TRIPS);
+});

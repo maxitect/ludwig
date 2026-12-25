@@ -13,6 +13,7 @@ const pointer = { coarse: false };
 beforeEach(() => {
   pointer.coarse = false;
   vi.stubGlobal("matchMedia", () => ({ matches: pointer.coarse }));
+  Element.prototype.scrollIntoView = vi.fn();
 });
 
 afterEach(() => {

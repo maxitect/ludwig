@@ -145,14 +145,19 @@ test("touch: a tap on the field opens the keyboard and Enter submits", async ({
   await input(page).tap();
   await expect(input(page)).toBeFocused();
   expect(await input(page).getAttribute("inputmode")).toBeNull();
-  await page.keyboard.type("venue");
-  await expect(input(page)).toHaveValue("venue");
+  await expect(input(page)).toHaveAttribute("enterkeyhint", "done");
 
-  // The keyboard resizes the page (`interactive-widget=resizes-content`); the word must still be reachable.
+  // The keyboard resizes the page (`interactive-widget=resizes-content`); the word and the reply to Enter must still be in view.
   await page.setViewportSize({ width: 390, height: 500 });
   await input(page).scrollIntoViewIfNeeded();
+  await play(page, "vet");
+  await expect(message(page)).toContainText("at least 4 letters");
+  await expect(message(page)).toBeInViewport({ ratio: 1 });
   await expect(input(page)).toBeInViewport({ ratio: 1 });
 
+  await input(page).clear();
+  await page.keyboard.type("venue");
+  await expect(input(page)).toHaveValue("venue");
   await page.keyboard.press("Enter");
   await expect(found(page)).toContainText("venue", SERVER_ROUND_TRIPS);
 });

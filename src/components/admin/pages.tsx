@@ -187,9 +187,12 @@ function Caveats({ searchLast, searchFailed }: { searchLast: string | null; sear
       </p>
       <p>
         Web Analytics keeps each day&apos;s top 100 paths and adds up the rest as one row, &ldquo;Others&rdquo;,
-        so a quiet page can show search clicks and no views. A start is the first move or entry, not opening the
-        page, and a range can hold a solve whose start was before it, so a solve rate can pass 100%. Query-string variants are counted under their path, and every other host
-        under &ldquo;Other hosts&rdquo;.
+        so a quiet page can show search clicks and no views. Query-string variants are counted under their path,
+        and every other host under &ldquo;Other hosts&rdquo;.
+      </p>
+      <p>
+        A start is the first move or entry on a puzzle, not opening the page. A puzzle solved in the range may
+        have been started before it, so a solve rate can pass 100%.
       </p>
     </div>
   );

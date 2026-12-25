@@ -186,9 +186,13 @@ function Caveats({ searchLast, searchFailed }: { searchLast: string | null; sear
         range, never a single day. Visitors are counted per day and added up.
       </p>
       <p>
-        Web Analytics keeps each day&apos;s top 100 paths, so a quiet page can show search clicks
-        and no views. Query-string variants are counted under their path, and every other host
-        under &ldquo;Other hosts&rdquo;.
+        Web Analytics keeps each day&apos;s top 100 paths and adds up the rest as one row, &ldquo;Others&rdquo;,
+        so a quiet page can show search clicks and no views. Query-string variants are counted under their path,
+        and every other host under &ldquo;Other hosts&rdquo;.
+      </p>
+      <p>
+        A start is the first move or entry on a puzzle, not opening the page. A puzzle solved in the range may
+        have been started before it, so a solve rate can pass 100%.
       </p>
     </div>
   );
@@ -250,7 +254,8 @@ export async function Pages({ view }: { view: PagesView }) {
         <p className="text-xs font-semibold">
           The first {PAGES_ROWS_LIMIT} rows by the chosen order. Rates are computed on read: click-through is clicks
           over impressions, the start rate is starts over page views (puzzle pages only) and the solve rate
-          is solves over starts. A dash is a figure the page has no source for.
+          is solves over starts. The start rate leaves out the starts of days with no page views stored for the
+          page, today among them. A dash is a figure the page has no source for.
         </p>
       </div>
     </div>
@@ -290,7 +295,8 @@ export async function PageFunnel({ path, range }: { path: string; range: AdminRa
       </dl>
       <p className="text-xs font-semibold">
         Click-through {rate(row?.ctr ?? null)} · start rate {rate(row?.startRate ?? null)} · solve rate{" "}
-        {rate(row?.solveRate ?? null)}. Range totals only: the sources&apos; days differ.{" "}
+        {rate(row?.solveRate ?? null)}. Range totals only: the sources&apos; days differ. The start rate uses only
+        the starts of days with page views stored for this page.{" "}
         <Link href={`/admin/pages?range=${range}`} prefetch={false} className={adminLink}>
           All pages
         </Link>

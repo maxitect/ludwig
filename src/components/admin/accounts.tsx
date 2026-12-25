@@ -39,6 +39,9 @@ const SORT_LABEL: Record<AccountSort, string> = {
   solved: "Solved",
 };
 
+/** Signing out and expiry delete the session row, so none held is not the same as never signed in. */
+const lastSeen = (value: string | null) => (value ? formatStamp(value) : "None held");
+
 const href = ({ q, sort, descending, page }: AccountListQuery) => {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
@@ -120,7 +123,7 @@ export async function AccountList({ query }: { query: AccountListQuery }) {
                     </Link>,
                     formatStamp(row.createdAt),
                     row.emailVerified ? "Yes" : "No",
-                    formatStamp(row.lastSession),
+                    lastSeen(row.lastSession),
                     row.started,
                     row.solved,
                     row.lastPuzzle ? `${row.lastPuzzle} (${row.lastPuzzleType})` : "–",
@@ -188,7 +191,7 @@ export async function AccountView({ id, range }: { id: string; range: AdminRange
             [
               ["Created", formatStamp(account.createdAt)],
               ["Email verified", account.emailVerified ? "Yes" : "No"],
-              ["Last session", formatStamp(account.lastSession)],
+              ["Last session", lastSeen(account.lastSession)],
               ["Favourite types", account.favourites ?? "None"],
               ["Daily digest", account.notifyDigest ? "On" : "Off"],
               ["Streak nudge", account.notifyStreak ? "On" : "Off"],

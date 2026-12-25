@@ -4,6 +4,8 @@ import { formatDuration } from "@/utils/format-duration";
 import { Count, Tile } from "@/components/casebook/stat-tiles";
 import {
   AdminTable,
+  PLAY_COUNTS,
+  PlayNote,
   RangeNav,
   Read,
   adminLink,
@@ -49,7 +51,7 @@ export async function PuzzleTypes({ range }: { range: AdminRange }) {
                 { name: "Solves", value: row.solves, tone: "primary" },
               ],
             }))}
-            note="From play events, everyone. Open a type to rank its puzzles."
+            note={`From play events, everyone. Open a type to rank its puzzles. ${PLAY_COUNTS}`}
             table={{
               caption: "Published puzzles, starts and solves per type",
               head: ["Type", "Puzzles", "Starts", "Solves"],
@@ -93,6 +95,7 @@ export async function TypePuzzles({ typeKey, range }: { typeKey: string; range: 
         {result.failed ? "A type" : result.value.type?.name}, {rangeLabel(range)}
       </h2>
       <RangeNav days={range} path={`/admin/puzzles/${typeKey}`} />
+      <PlayNote />
       <Read read={result}>
         {({ type, puzzles }) => (
           <AdminTable
@@ -188,6 +191,7 @@ export async function PuzzleView({
         </span>
       </h2>
       <RangeNav days={range} path={`/admin/puzzles/${typeKey}/${slug}`} />
+      <PlayNote />
       <PageFunnel path={`/puzzles/${typeKey}/${slug}`} range={range} />
       <Read read={stats}>
         {({ played, solved }) => (

@@ -1,7 +1,9 @@
 import {
   CONSENT_PATH,
   type EVENT_KINDS,
+  EVENTS_MAX_RETRIES,
   EVENTS_PATH,
+  EVENTS_RETRY_MS,
   INSTALL_KINDS,
   JOURNEY_MAX_STEPS,
   JOURNEY_STORAGE_KEY,
@@ -36,6 +38,8 @@ type Landing = {
 type PuzzleEvent = {
   kind: "puzzle_started" | "puzzle_solved" | "hint_used" | "shared" | "printed";
   puzzleId: string;
+  /** The row's id, given here so that sending the event again cannot store it twice. */
+  id?: string;
 };
 /** The kinds that carry only their context: the installed app's and the prompts'. */
 type AppEvent = {
@@ -51,19 +55,24 @@ export const analyticsOn = () =>
   document.documentElement.dataset.analytics === "on";
 
 /** Every event says whether it came from the installed app, read as it goes out. */
+const serialise = (path: string, body: object) =>
+  JSON.stringify(path === EVENTS_PATH ? { ...body, standalone: isStandalone() } : body);
+
+const postInit = (json: string): RequestInit => ({
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: json,
+  keepalive: true,
+});
+
 function post(path: string, body: object) {
-  const json = JSON.stringify(path === EVENTS_PATH ? { ...body, standalone: isStandalone() } : body);
+  const json = serialise(path, body);
   const sent = navigator.sendBeacon?.(
     path,
     new Blob([json], { type: "application/json" }),
   );
   if (sent) return Promise.resolve();
-  return fetch(path, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: json,
-    keepalive: true,
-  })
+  return fetch(path, postInit(json))
     .then(() => undefined)
     .catch(() => undefined);
 }
@@ -82,11 +91,65 @@ export function settleConsent() {
   return consentRecorded;
 }
 
+const identified = (event: TrackedEvent) => {
+  const visitorId = readConsent() === "granted" ? readVisitorId() : null;
+  return visitorId ? { ...event, visitorId } : event;
+};
+
 function send(event: TrackedEvent) {
-  return settleConsent().then(() => {
-    const visitorId = readConsent() === "granted" ? readVisitorId() : null;
-    return post(EVENTS_PATH, visitorId ? { ...event, visitorId } : event);
-  });
+  return settleConsent().then(() => post(EVENTS_PATH, identified(event)));
+}
+
+/** `consented` is the choice when the event happened: one from before Accept stays anonymous however late it goes. */
+type Play = { event: PuzzleEvent; consented: boolean };
+const playBody = ({ event, consented }: Play) => (consented ? identified(event) : event);
+
+/**
+ * Play events the server did not take. A beacon says nothing about delivery, so these go by `fetch`: a start lost
+ * offline or to the limiter would leave its solve counted alone. Held in memory only, never stored on the device.
+ */
+const unsent = new Set<Play>();
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let retries = 0;
+
+/** Each round without a success waits twice as long as the last. After the final one, held events wait for a success or a reconnection. */
+function scheduleRetry() {
+  if (retryTimer || unsent.size === 0 || retries === EVENTS_MAX_RETRIES) return;
+  retryTimer = setTimeout(retryUnsent, EVENTS_RETRY_MS * 2 ** retries++);
+}
+
+/** The server is taking events: a long wait is cut short, and the first, short one is left to run. */
+function resetRetries() {
+  if (retries > 1) {
+    clearTimeout(retryTimer);
+    retryTimer = undefined;
+  }
+  retries = 0;
+}
+
+async function sendPlay(play: Play) {
+  await settleConsent();
+  const status = await fetch(EVENTS_PATH, postInit(serialise(EVENTS_PATH, playBody(play)))).then(
+    (response) => response.status,
+    () => null,
+  );
+  if (status === null || status === 429 || status >= 500) unsent.add(play);
+  else resetRetries();
+  scheduleRetry();
+}
+
+/** Sends what is held again, oldest first. */
+function retryUnsent() {
+  clearTimeout(retryTimer);
+  retryTimer = undefined;
+  const held = [...unsent];
+  unsent.clear();
+  held.forEach(sendPlay);
+}
+
+function reconnected() {
+  retries = 0;
+  retryUnsent();
 }
 
 /** Sends a landing that was held back while the visitor had not chosen: tied to the visitor if they accepted, anonymous otherwise. */
@@ -187,7 +250,9 @@ export function trackEvent(event: TrackedEvent) {
   }
   flushPendingLanding();
   flushJourney();
-  send(event);
+  // Absent on a browser too old for `randomUUID`, whose repeats are then not told apart.
+  const named = { ...event, id: crypto.randomUUID?.() };
+  void sendPlay({ event: named, consented: readConsent() === "granted" });
 }
 
 const tag = (value: string | null) => {
@@ -309,19 +374,25 @@ export function forgetMe() {
   if (visitorId) recordConsent("forget", visitorId);
 }
 
-/** Sends a landing still held when the page is left, as an anonymous event, and the visit's entry and page steps. */
+/**
+ * Sends a landing still held when the page is left, as an anonymous event, and the visit's entry and page steps. Play
+ * events the server did not take go again here, and stay held in case the page comes back: a repeat is stored once.
+ */
 export function flushOnLeave() {
   const flush = () => {
     flushPendingLanding();
     flushJourney();
+    unsent.forEach((play) => post(EVENTS_PATH, playBody(play)));
   };
   const hidden = () => {
     if (document.visibilityState === "hidden") flush();
   };
   addEventListener("pagehide", flush);
+  addEventListener("online", reconnected);
   document.addEventListener("visibilitychange", hidden);
   return () => {
     removeEventListener("pagehide", flush);
+    removeEventListener("online", reconnected);
     document.removeEventListener("visibilitychange", hidden);
   };
 }

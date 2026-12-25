@@ -10,7 +10,8 @@ export const OTHER_HOSTS = "Other hosts";
 
 export type SearchFigures = { clicks: number; impressions: number; position: number | null };
 export type TrafficFigures = { visitors: number; pageViews: number };
-export type PlayFigures = { starts: number; solves: number };
+/** `viewedStarts` are a puzzle's starts on the days that have its page views stored, the only ones a start rate can use. */
+export type PlayFigures = { starts: number; solves: number; viewedStarts?: number };
 
 /** One source's figures per path, or null when the source could not be read. */
 export type PageSources = {
@@ -72,7 +73,7 @@ function rowOf(path: string, { search, traffic, play }: PageSources): PageRow {
     pageViews,
     starts,
     solves,
-    startRate: kind === "puzzle" ? rate(starts, pageViews) : null,
+    startRate: kind === "puzzle" ? rate(play ? (p?.viewedStarts ?? 0) : null, pageViews) : null,
     solveRate: rate(solves, starts),
   };
 }

@@ -138,7 +138,7 @@ export async function Traffic({ range }: { range: AdminRange }) {
               question="Which pages are read most?"
               label="Path"
               rows={rows.map((row) => ({ ...row, label: row.path }))}
-              note="Each day keeps its top 100 paths, the API's cap, so a long tail is not counted."
+              note="Each day keeps its top 100 paths, the API's cap, and adds up the rest as one row, Others. Your own visits, to /admin too, are counted."
             />
           )}
         </Read>

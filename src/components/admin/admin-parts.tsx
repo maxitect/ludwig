@@ -43,6 +43,14 @@ export function Failed({ what }: { what: string }) {
   );
 }
 
+/** What the start and solve figures count: said wherever they are shown. */
+export const PLAY_COUNTS =
+  "A start is the first move or entry on a puzzle, not opening the page: page views are under Pages. A puzzle reset and begun again later counts a second start. A range can show more solves than starts, because a puzzle solved in it may have been started before it.";
+
+export function PlayNote() {
+  return <p className="text-xs font-semibold">{PLAY_COUNTS}</p>;
+}
+
 export function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-2 border-border bg-card p-4">

@@ -87,10 +87,19 @@ export async function getAdminPagesPlay(
   const window = await resolveWindow(range, now, client);
   const [puzzles, types] = await Promise.all([
     client.execute<PlayFigures & { path: string }>(sql`
+      with viewed as (
+        select distinct day, ${foldedPath} as path
+          from web_daily_paths
+         where day >= ${window.start}::date and day <= ${window.today}::date
+      )
       select '/puzzles/' || p.type_key || '/' || p.slug as "path",
              count(*) filter (where e.kind_key = 'puzzle_started')::integer as "starts",
-             count(*) filter (where e.kind_key = 'puzzle_solved')::integer as "solves"
+             count(*) filter (where e.kind_key = 'puzzle_solved')::integer as "solves",
+             count(*) filter (where e.kind_key = 'puzzle_started' and v.day is not null)::integer as "viewedStarts"
         from events e join puzzles p on p.id = e.puzzle_id
+        left join viewed v
+          on v.day = (e.occurred_at at time zone 'Europe/London')::date
+         and v.path = '/puzzles/' || p.type_key || '/' || p.slug
        where e.kind_key in ('puzzle_started', 'puzzle_solved')
          and e.occurred_at >= ${windowStart(window.start)}
          and (${only ?? null}::text is null or '/puzzles/' || p.type_key || '/' || p.slug = ${only ?? null})

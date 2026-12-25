@@ -28,6 +28,10 @@ export function bucketStarts(start: string, end: string, bucket: AdminBucket) {
   return starts;
 }
 
+/** `part` of `whole` as a whole percentage, or null for an empty bucket, which a chart shows as a gap. */
+export const sharePercent = (part: number, whole: number) =>
+  whole === 0 ? null : Math.round((part / whole) * 100);
+
 const isPartial = (end: string, bucket: AdminBucket) =>
   bucketStart(addDays(end, 1), bucket) === bucketStart(end, bucket);
 

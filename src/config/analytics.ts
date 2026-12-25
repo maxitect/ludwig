@@ -80,8 +80,14 @@ export const PRIVACY_PATH = "/privacy";
 export const COOKIES_PATH = "/cookies";
 
 export const EVENTS_LIMIT_PREFIX = "events:";
-/** A real visit sends a landing, a start, a few hints, a solve and a share, spread over minutes: only a burst is turned away. */
-export const EVENTS_IP_LIMIT = { windowSeconds: 10, max: 8 };
+/**
+ * A player revealing cell after cell sends well over one event a second, and whatever is turned away takes the solve
+ * behind it with it, so this stops only a script.
+ */
+export const EVENTS_IP_LIMIT = { windowSeconds: 10, max: 60 };
+/** How long a play event the server did not take waits before it is first sent again, and how many rounds follow. */
+export const EVENTS_RETRY_MS = 15_000;
+export const EVENTS_MAX_RETRIES = 6;
 export const CONSENT_IP_LIMIT = { windowSeconds: 60, max: 10 };
 
 export const UTM_MAX_LENGTH = 64;

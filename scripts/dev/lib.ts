@@ -39,7 +39,9 @@ export function sh(command: string, cwd = process.cwd()): Result {
   });
   const out = `${res.stdout ?? ""}${res.stderr ?? ""}`;
   if (logPath) appendFileSync(logPath, `$ ${command}\n${out}\n`);
-  return { ok: res.status === 0, out };
+  const ok = res.status === 0;
+  // `gh` writes hints to stderr on success, which would corrupt a value that is compared or parsed.
+  return { ok, out: ok ? res.stdout : out };
 }
 
 export function text(command: string, cwd?: string): string {

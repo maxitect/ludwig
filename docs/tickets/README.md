@@ -57,6 +57,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T076](./done/T076-retro-verify-pruning.md) | Prune the Mode B goal-chain search in the verifier | T030 | | | done |
 | [T032](./done/T032-reverse-chess-content-e2e.md) | Reverse Chess content ×10 and end-to-end flow 3 | T027, T030, T031, T073, T076 | | | done |
 | [T081](./done/T081-reverse-chess-proof-game.md) | Reverse Chess: Proof Game (unwind to the starting position) | T032, T076 | ✔ | | done |
+| [T328](./T328-deep-retro-spike.md) | Spike: can the verifier certify deep retrograde analysis positions, and rate them? Sound elimination rules, a certificate per position, and a shelf for players who want a real challenge if the yield allows (user, 2026-12-28) | — | | | todo |
 
 ## M3: The Gear Puzzle
 

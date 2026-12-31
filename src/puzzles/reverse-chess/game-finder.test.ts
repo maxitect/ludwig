@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
+import { certify } from "./deep-retro";
 import { retroKey } from "./engine";
 import { CLASSICS } from "./fixtures/deep-retro-classics";
 import found from "./fixtures/deep-retro-found.json";
@@ -57,9 +58,18 @@ describe("the game finder", () => {
 
 /** Every game reported in `docs/research/deep-retro.md`, "Deep positions, second look". */
 describe("the games found", () => {
-  it.each(found)("$name", ({ name, fen, moves }) => {
-    const { last } = gameEndsAt(moves.split(" "), fen);
-    const classic = CLASSICS.find(({ no }) => name === `classic ${no}`);
-    if (classic) expect(retroKey(last)).toBe(classic.published);
+  it.each(found.filter(({ name }) => name.startsWith("classic")))("$name ends in the published move", ({ name, fen, moves }) => {
+    const classic = CLASSICS.find(({ no }) => name === `classic ${no}`)!;
+    expect(fen).toBe(classic.fen);
+    expect(retroKey(gameEndsAt(moves.split(" "), fen).last)).toBe(classic.published);
+  });
+
+  it.each(found.filter(({ name }) => name.startsWith("original")))("$name has one possible last move, which its game ends in", ({ fen, moves }) => {
+    const { survivors, removed, cutShort } = certify(fen, 2);
+    expect(cutShort).toBe(false);
+    expect(Math.max(...removed.map(({ depth }) => depth))).toBe(2);
+    expect(survivors.map(({ retro }) => retroKey(retro))).toEqual([
+      retroKey(gameEndsAt(moves.split(" "), fen).last),
+    ]);
   });
 });

@@ -29,6 +29,8 @@ import { getTrailFacts, getTrailSteps } from "@/lib/data/trail";
 import { solveLayoutOf, wideSolveTypes } from "@/config/solve-layout";
 import { getPuzzleRating } from "@/lib/data/feedback";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
+import { getHarderPuzzleIds } from "@/lib/data/reverse-chess";
+import { payloadSchema as reverseChessPayload } from "@/puzzles/reverse-chess/schema";
 import { getPuzzleLock, hasUnlocked } from "@/lib/data/desk-drawers";
 import Link from "next/link";
 import { getCurrentUser, getUserChessNotation, getUserNotifyDigest } from "@/lib/data/user";
@@ -144,6 +146,15 @@ async function Solve({
       ? "Next clue"
       : "Make the accusation";
 
+  const harderIds =
+    typeKey === "reverse-chess"
+      ? await getHarderPuzzleIds({
+          payload: reverseChessPayload.parse(play.payload),
+          difficulty: summary.difficulty,
+          trail: inTrail,
+        })
+      : [];
+
   const pictures = offlinePictures(typeKey, play.payload);
   return (
     <SolvedGearsBefore value={solvedTypeBefore}>
@@ -174,6 +185,7 @@ async function Solve({
         trail={isTrailStep(slug)}
         leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
         termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
+        harderIds={harderIds}
         caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
         signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
         nextHref={

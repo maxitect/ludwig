@@ -13,6 +13,7 @@ import {
   reverseChessGoalPieceOnSquare,
   reverseChessGoals,
   reverseChessPieces,
+  reverseChessProofSteps,
   reverseChessPuzzles,
   reverseChessSolutionPlies,
 } from "./tables";
@@ -27,7 +28,7 @@ export const reverseChessModule = {
   loadSolution,
   check,
   verify: verifyReverseChess,
-  async upsertContent(tx, puzzleId, { pieces, solutionPlies, goal, ...puzzle }) {
+  async upsertContent(tx, puzzleId, { pieces, solutionPlies, goal, proofSteps, ...puzzle }) {
     const columns = {
       mode: puzzle.mode,
       sideToMove: puzzle.sideToMove,
@@ -88,9 +89,17 @@ export const reverseChessModule = {
         ply: index + 1,
       })),
     );
+    await tx
+      .delete(reverseChessProofSteps)
+      .where(eq(reverseChessProofSteps.puzzleId, puzzleId));
+    if (proofSteps) {
+      await tx.insert(reverseChessProofSteps).values(
+        proofSteps.map((body, index) => ({ puzzleId, position: index + 1, body })),
+      );
+    }
   },
   async readContent(database) {
-    const [heads, goals, onSquare, castling, counts, pieces, plies] =
+    const [heads, goals, onSquare, castling, counts, pieces, plies, steps] =
       await Promise.all([
         database
           .select({
@@ -162,6 +171,13 @@ export const reverseChessModule = {
           })
           .from(reverseChessSolutionPlies)
           .orderBy(reverseChessSolutionPlies.ply),
+        database
+          .select({
+            puzzleId: reverseChessProofSteps.puzzleId,
+            body: reverseChessProofSteps.body,
+          })
+          .from(reverseChessProofSteps)
+          .orderBy(reverseChessProofSteps.position),
       ]);
     const goalOf = new Map(goals.map((goal) => [goal.puzzleId, goal]));
     const onSquareOf = new Map(onSquare.map(({ puzzleId, ...rest }) => [puzzleId, rest]));
@@ -194,6 +210,11 @@ export const reverseChessModule = {
     };
     const piecesOf = groupBy(pieces, ({ puzzleId }) => puzzleId);
     const pliesOf = groupBy(plies, ({ puzzleId }) => puzzleId);
+    const stepsOf = groupBy(steps, ({ puzzleId }) => puzzleId);
+    const proofProperty = (puzzleId: string) => {
+      const proof = stepsOf.get(puzzleId);
+      return proof && { proofSteps: proof.map(({ body }) => body) };
+    };
     return new Map(
       heads.map(({ slug, puzzleId, ...head }) => {
         return [
@@ -201,6 +222,7 @@ export const reverseChessModule = {
           {
             ...head,
             ...goalProperty(puzzleId),
+            ...proofProperty(puzzleId),
             pieces: (piecesOf.get(puzzleId) ?? []).map(
               ({ file, rank, colour, piece }) => ({ file, rank, colour, piece }),
             ),

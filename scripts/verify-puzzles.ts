@@ -32,9 +32,15 @@ import {
   resolveCliOptions,
 } from "./content-files";
 
-const MANUAL_REVIEW: Readonly<Record<string, string>> = {
-  "reverse-chess":
-    "manual legality review required (reachability from the start position is not computed)",
+const MANUAL_REVIEW: Readonly<
+  Record<string, { reminder: string; settled?(content: unknown): boolean }>
+> = {
+  "reverse-chess": {
+    reminder:
+      "manual legality review required (reachability from the start position is not computed)",
+    // Proof steps pass only with a game replayed from the start position, so there is nothing to review.
+    settled: (content) => typeof content === "object" && content !== null && "proofSteps" in content,
+  },
 };
 
 /** A generated file must equal what its recorded generator, version, seed and difficulty produce now. */
@@ -347,11 +353,11 @@ async function main() {
   }
   const { files } = await loadContentFiles(registry, contentDir);
   const anagrams = verifyAnagrams(files, contentDir);
-  for (const { typeKey, slug } of files) {
-    const reminder = MANUAL_REVIEW[typeKey];
-    if (reminder) {
+  for (const { typeKey, slug, content } of files) {
+    const review = MANUAL_REVIEW[typeKey];
+    if (review && !review.settled?.(content)) {
       const ms = durations.get(`${typeKey}/${slug}`);
-      console.log(`${typeKey}/${slug}: ${reminder}${ms === undefined ? "" : ` (verified in ${ms} ms)`}`);
+      console.log(`${typeKey}/${slug}: ${review.reminder}${ms === undefined ? "" : ` (verified in ${ms} ms)`}`);
     }
   }
   console.log(`puzzles:verify: ${anagrams.secondSolutions.length} anagrams with a second spelling`);

@@ -1,3 +1,5 @@
+import { Chess, type Move } from "chess.js";
+import { certify } from "./deep-retro";
 import {
   isStartingPlacement,
   reproducesFromStart,
@@ -8,6 +10,7 @@ import {
   enumerateRetro,
   enumerateRetroSteps,
   retroKey,
+  retroOf,
   toRetro,
   unwindChain,
   type Retro,
@@ -18,6 +21,8 @@ import type { Content, PositionGoal } from "./schema";
 
 const MAX_REPORTED_CHAINS = 2;
 const MAX_PROOF_POSITIONS = 5_000_000;
+const MAX_LOOK_BACK = 2;
+const MIN_PROOF_STEPS = 2;
 
 function mismatch(
   label: "ply" | "chain",
@@ -30,19 +35,86 @@ function mismatch(
   );
 }
 
-function verifyLastMove(fen: string, authored: Retro) {
-  const survivors = enumerateRetro(fen);
-  if (survivors.length !== 1) {
+const positionKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
+
+/**
+ * The rules show that there is at most one last move. That there is one rests on the position being reachable,
+ * so the authored game is replayed: from the standard start to the position, ending with the answer.
+ */
+export function verifyGame(fen: string, authored: Retro, workings: string | undefined) {
+  const moves = (workings ?? "")
+    .replace(/\d+\.+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!moves.length) {
     throw new Error(
-      `expected exactly 1 surviving retro move, found ${survivors.length}`,
+      "meta.workings must give the game from the starting position that reaches this position",
     );
   }
-  if (retroKey(survivors[0]) !== retroKey(authored)) {
-    throw mismatch("ply", [authored], [survivors[0]]);
+  const chess = new Chess();
+  let last: Move | undefined;
+  for (const [index, move] of moves.entries()) {
+    try {
+      last = chess.move(move);
+    } catch {
+      throw new Error(
+        `the game in meta.workings does not replay: move ${index + 1} (${move}) is not legal`,
+      );
+    }
+  }
+  if (positionKey(chess.fen()) !== positionKey(new Chess(fen).fen())) {
+    throw new Error(
+      `the game in meta.workings does not replay to the position: it ends at ${positionKey(chess.fen())}`,
+    );
+  }
+  if (!last || retroKey(retroOf(last)) !== retroKey(authored)) {
+    throw new Error(
+      `the last move of the game in meta.workings (${last?.san}) is not the answer`,
+    );
   }
 }
 
-const positionKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
+/** The current rules first. Only where they leave more than one move do the whole-history rules of `deep-retro.ts` decide. */
+function verifyLastMove(
+  fen: string,
+  authored: Retro,
+  proofSteps: string[] | undefined,
+  workings: string | undefined,
+) {
+  const local = enumerateRetro(fen);
+  if (local.length === 1) {
+    if (retroKey(local[0]) !== retroKey(authored)) {
+      throw mismatch("ply", [authored], [local[0]]);
+    }
+    if (proofSteps) {
+      throw new Error(
+        "proofSteps are only for a last move that looking one move back cannot settle",
+      );
+    }
+    return;
+  }
+  const found = `expected exactly 1 surviving retro move, found ${local.length}`;
+  if (!local.length) throw new Error(found);
+  const { survivors, cutShort } = certify(fen, MAX_LOOK_BACK);
+  if (cutShort) {
+    throw new Error(`${found}; the whole-history rules ran out of budget`);
+  }
+  if (survivors.length !== 1) {
+    const left = survivors.map(({ retro }) => retroKey(retro)).join(" ");
+    throw new Error(
+      `${found}; the whole-history rules leave ${survivors.length} (${left})`,
+    );
+  }
+  if (retroKey(survivors[0].retro) !== retroKey(authored)) {
+    throw mismatch("ply", [authored], [survivors[0].retro]);
+  }
+  if ((proofSteps?.length ?? 0) < MIN_PROOF_STEPS) {
+    throw new Error(
+      `a last move settled by the whole history needs at least ${MIN_PROOF_STEPS} proofSteps`,
+    );
+  }
+  verifyGame(fen, authored, workings);
+}
 
 /**
  * Every chain of `length` retro moves from `fen` whose last prior position meets `goal`, stopping after `limit`.
@@ -154,13 +226,17 @@ function verifyProofGame(content: Content, fen: string, chain: Retro[]) {
 }
 
 /** Throws unless the puzzle's authored retro moves are its unique solution. */
-export function verifyReverseChess(content: Content) {
+export function verifyReverseChess(
+  content: Content,
+  { workings }: { workings?: string } = {},
+) {
   const fen = toFen({
     ...content,
     enPassantFile: content.enPassantFile ?? null,
   });
   const chain = content.solutionPlies.map(toRetro);
   if (content.mode === "unwind") {
+    if (content.proofSteps) throw new Error("proofSteps are for last_move puzzles");
     if (!content.goal) throw new Error("unwind puzzles need a goal");
     return content.goal.kind === "initial_position"
       ? verifyProofGame(content, fen, chain)
@@ -169,5 +245,5 @@ export function verifyReverseChess(content: Content) {
   if (chain.length !== 1) {
     throw new Error("last_move puzzles need exactly 1 solution ply");
   }
-  return verifyLastMove(fen, chain[0]);
+  return verifyLastMove(fen, chain[0], content.proofSteps, workings);
 }

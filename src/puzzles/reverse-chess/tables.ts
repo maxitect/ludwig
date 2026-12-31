@@ -206,6 +206,32 @@ export const reverseChessSolutionPlies = pgTable(
   ],
 );
 
+/** The written proof of a last move that only the whole history of the game settles, in order. All of it is (S): the text names the answer. */
+export const reverseChessProofSteps = pgTable(
+  "reverse_chess_proof_steps",
+  {
+    puzzleId: uuid("puzzle_id").notNull(),
+    position: smallint("position").notNull(),
+    body: text("body").notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "reverse_chess_proof_steps_puzzle_id_fk",
+      columns: [table.puzzleId],
+      foreignColumns: [reverseChessPuzzles.puzzleId],
+    }).onDelete("cascade"),
+    primaryKey({ columns: [table.puzzleId, table.position] }),
+    check(
+      "reverse_chess_proof_steps_position_check",
+      sql`${table.position} >= 1`,
+    ),
+    check(
+      "reverse_chess_proof_steps_body_check",
+      sql`char_length(${table.body}) between 1 and 400`,
+    ),
+  ],
+);
+
 export const reverseChessAttempts = pgTable(
   "reverse_chess_attempts",
   {

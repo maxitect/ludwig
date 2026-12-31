@@ -16,12 +16,14 @@ const payloads: Record<string, Payload> = {
     ...lastMove,
     enPassantFile: null,
     plyCount: 1,
+    wholeHistory: false,
     goalText: null,
   }),
   unwind: payloadSchema.parse({
     ...unwind,
     enPassantFile: null,
     plyCount: 2,
+    wholeHistory: false,
     goalText: unwind.goal?.displayText,
   }),
 };

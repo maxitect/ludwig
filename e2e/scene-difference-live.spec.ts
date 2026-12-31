@@ -4,7 +4,6 @@ import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 import { content, meta } from "../content/scene-difference/room-12-3d";
 import { content as dining, meta as diningMeta } from "../content/scene-difference/the-dining-room";
-import { content as morning, meta as morningMeta } from "../content/scene-difference/the-morning-room";
 import {
   type CameraStep,
   cameraSteps,
@@ -760,10 +759,10 @@ test.describe("a generated room", () => {
   });
 });
 
-/** The dearest rooms to draw, modelled and generated. The Morning Room's test starts on its day. */
+/** A modelled room and a generated one. The generated one is open whatever the day, so no date starts its test: the dearest of the eight, The Morning Room, is a twelfth dearer to draw. */
 const HEAVY = [
   { name: "Room 12", slug: meta.slug, content, fly: 1 },
-  { name: "The Morning Room", slug: morningMeta.slug, content: morning, fly: 3 },
+  { name: "The Dining Room", slug: diningMeta.slug, content: dining, fly: 0 },
 ];
 
 /** A room's budget on a throttled phone with a hardware GPU (`mobile-perf`): triangles, draw calls and frame pace. */

@@ -24,6 +24,7 @@ The last step, **left for the user**: the orchestrator does not start it. The de
 - Replace the stand-in in `content/desk.ts` with the closing paragraphs from `.private/new-year-case-ending.md`.
 - Set the date in `src/config/second-case.ts`.
 - One commit, merged straight away.
+- **Before the release, check the way in on a phone** (from T285, user, 2026-12-31). At 390px, signed in and signed out, and once inside an app's own browser (open a link from a message): the first screen a player meets offers one clear thing to press, and it leads to the first puzzle. The trail's landing lost many phone visitors before it had such a button (T304, T312). A fault found here goes in its own ticket, before the date is set.
 
 **Out**
 
@@ -41,5 +42,7 @@ The last step, **left for the user**: the orchestrator does not start it. The de
   - _Verify (deploy):_ Desk and sitemap checked the evening before and after London midnight.
 - [ ] **AC3**: Solving all four shows the closing paragraphs.
   - _Verify (browser):_ Walk the case on a local build seeded with the date in the past.
-- [ ] **AC4**: Gates and the PLAN §5.3 definition of done pass.
+- [ ] **AC4**: On a phone, the way from the first screen to the first puzzle is one clear press at a time.
+  - _Verify (browser):_ on a local build with the date in the past, at 390px, signed in and signed out. On the release day, the user opens a link to it from a message on a real phone.
+- [ ] **AC5**: Gates and the PLAN §5.3 definition of done pass.
   - _Verify (cli):_ `pnpm ticket:gates` prints `PASS`.

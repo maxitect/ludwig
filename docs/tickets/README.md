@@ -80,6 +80,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T044](./done/T044-gear-content-e2e-perf.md) | Gear content ×12, end-to-end flow 4, performance budget | T041, T042, T043 | | | done |
 | [T078](./done/T078-daily-gears-production.md) | Keep a year of daily gear diagrams generated in production (Vercel cron) | T036 | | | done |
 | [T119](./done/T119-gear-perf-guard.md) | Guard the gear performance budget in CI and cap generated diagrams to it | T044, T078 | | | done |
+| [T337](./T337-gears-people-finish.md) | Gears people finish: play three as a stranger, find the first thing that stops a first-timer, make one change and measure it (from T285; user, 2026-12-31) | T292 | | | todo |
 
 ## M4: Library breadth
 
@@ -420,7 +421,7 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T277](./done/T277-admin-page-funnel.md) | One funnel per page in the owner dashboard: search impressions and clicks, page views, starts and solves side by side for every path | — | | | done |
 | [T278](./done/T278-consented-visitor-journeys.md) | Journeys for visitors who accepted the cookie: where they came from, the pages they moved through and what they played, in one write per visit | — | ✔ | ✔ | done |
 | [T281](./done/T281-sentry-first-reports.md) | Sentry's first reports: find out what "Connection closed." on `/admin` was, and keep navigation noise out of the owner's inbox | — | | | done |
-| [T285](./T285-what-the-numbers-say-next.md) | What the numbers say to do next: a review of search, traffic, play and feedback data after the trail, ending in a ranked plan and its tickets (spike; findings stay in `.private/`) | T325 | | ✔ | in-progress |
+| [T285](./done/T285-what-the-numbers-say-next.md) | What the numbers say to do next: a review of search, traffic, play and feedback data after the trail, ending in a ranked plan and its tickets (spike; findings stay in `.private/`) | T325 | | ✔ | done |
 | [T294](./done/T294-traffic-chart-ends-at-the-last-stored-day.md) | The traffic chart ends at the last stored day: no false drop to zero for today | — |  |  | done |
 | [T295](./done/T295-shared-links-show-the-puzzles-card.md) | A shared link shows the puzzle's own card: `/go/<tag>` links carry the card of the page they lead to (art review) | — |  |  | done |
 | [T297](./done/T297-this-week-shows-the-weeks-releases.md) | This Week shows everything that came out this week: the pair, the dailies, new puzzles in the Collection, the trail and the print pack | — |  |  | done |
@@ -433,3 +434,5 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T326](./done/T326-sentrys-third-week.md) | Sentry's third week: a Search Console import that fails the whole job when Google answers a few URL inspections with 500, and the removeChild report to close | — |  |  | done |
 | [T330](./done/T330-when-the-database-is-down.md) | When the database is down: pages that need no data keep working, the rest apologise and say we will be back, no progress is lost, and Sentry reports one issue (user, 2026-12-30; **high priority**) | — |  |  | done |
 | [T331](./T331-let-the-database-sleep.md) | Let the database sleep: find what keeps Neon's compute awake, and cut it until a month fits the Free allowance (user, 2026-12-30; measure a January week first, it may already fit) | — |  |  | in-progress |
+| [T338](./T338-another-puzzle-after-a-clue.md) | After a trail clue, offer another puzzle when no next clue is open, and check that The Missing Moon's puzzles lead on (from T285; user, 2026-12-31; low priority) | T204 | | | todo |
+| [T339](./T339-figures-about-players.md) | Figures about players: a switch that leaves the owner's browser out of the counts, and `/admin/traffic` without a country that looks automated (from T285; user, 2026-12-31) | T325 | | | todo |

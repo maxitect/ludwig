@@ -322,7 +322,10 @@ test("moves made during an outage reach the account afterwards", async ({ browse
 
   await page.goto(`/puzzles/sudoku/${sudoku.slug}`);
   await hydrated(page.getByTestId("solver").locator("> *").first());
+  // Its answer in full, not only the row: a database lost while the page is rendered with it puts the notice in the board's place.
+  const answer = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith(sudoku.slug));
   await enter(empty[0]);
+  await (await answer).finished();
   await expect.poll(saved).toBe(1);
 
   await proxy.down();

@@ -487,7 +487,7 @@ function SolveBoard({
       if (!result.ok) return setNotice(result.error === "moved_on" ? "moved-on" : "not-saved");
       base.current = result.savedAt;
       sent.current = [];
-      setNoticeState((shown) => (shown?.kind === "service-save" ? null : shown));
+      setNoticeState((shown) => (shown?.kind === "service-save" || shown?.kind === "not-saved" ? null : shown));
       if (!keptOnDevice.current) return;
       if (pendingState.current !== null) return keepOnDevice(pendingState.current);
       clearProgress(puzzleId);
@@ -495,7 +495,10 @@ function SolveBoard({
     } catch (error) {
       // The server's failure as much as the network's: the work stays here until the account takes it.
       if (!isNetworkError(error)) setNotice(isOutage(error) ? "service-save" : "not-saved");
-      if (sent.current.length < MAX_SENT_SAVES) sent.current = [...sent.current, state];
+      // Once each: a save tried again and again through an outage would leave no room for the ones after it.
+      if (sent.current.length < MAX_SENT_SAVES && !sent.current.some((held) => sameState(held, state))) {
+        sent.current = [...sent.current, state];
+      }
       pendingState.current ??= state;
       keepOnDevice(pendingState.current);
     }
@@ -597,6 +600,8 @@ function SolveBoard({
         if (!response.ok) return setNotice("error");
         if (response.result.correct) {
           if (!signedIn || keptOnDevice.current) completeProgress(puzzleId, durationMs);
+          // A solved puzzle takes no more saves: a grid still held here goes with the next page load's merge.
+          pendingState.current = null;
           fire(tracker.solve());
           setNotice(null);
           epilogueSettled.current = true;
@@ -1023,7 +1028,7 @@ function SolveBoard({
                 </p>
               ) : (
                 notice && (
-                  <p className={/^(offline|moved)/.test(notice.kind) ? "touch:whitespace-normal" : "touch:truncate"}>
+                  <p className={/^(offline|moved|service)/.test(notice.kind) ? "touch:whitespace-normal" : "touch:truncate"}>
                     {`${(notice.kind === "wrong" && rules?.wrong) || notice.text}${
                       notice.kind === "wrong" && wrongParts?.length
                         ? ` ${wrongParts.length} ${wrongParts.length === 1 ? "part is" : "parts are"} marked wrong.`

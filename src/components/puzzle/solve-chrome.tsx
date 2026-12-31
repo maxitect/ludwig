@@ -87,6 +87,8 @@ import {
   writePendingTaps,
   writeProgress,
 } from "@/utils/local-progress";
+import { OUTAGE_ACTION, OUTAGE_CHECK, OUTAGE_SAVE } from "@/config/outage";
+import { isOutage } from "@/utils/outage";
 import { claimSavedCopy, isNetworkError, isOffline, OFFLINE_ACTION, OFFLINE_CHECK, SAVED_COPY } from "@/utils/connection";
 import { sameState } from "@/utils/same-state";
 import { Deferred } from "@/components/after-hydration";
@@ -136,7 +138,11 @@ const SolvedStamp = dynamic(() =>
 
 type ReadAnswer = Parameters<SolverProps["registerCheck"]>[0];
 
-type Notice = "wrong" | "incomplete" | "cell-sign-in" | "error" | "not-saved" | "moved-on" | "offline" | "offline-action" | "offline-copy";
+/** The notice for a request that failed, where it has one of its own. */
+const failedRequest = (error: unknown) =>
+  isNetworkError(error) ? ("offline-action" as const) : isOutage(error) ? ("service-action" as const) : null;
+
+type Notice = "wrong" | "incomplete" | "cell-sign-in" | "error" | "not-saved" | "moved-on" | "service-check" | "service-save" | "service-action" | "offline" | "offline-action" | "offline-copy";
 
 const noticeText: Record<Exclude<Notice, "cell-sign-in">, string> = {
   wrong: "Not quite. Keep going.",
@@ -144,6 +150,9 @@ const noticeText: Record<Exclude<Notice, "cell-sign-in">, string> = {
   error: "The check could not be completed. Try again.",
   "not-saved": "Your progress could not be saved.",
   "moved-on": "You carried on with this puzzle elsewhere. Reload to see it.",
+  "service-check": OUTAGE_CHECK,
+  "service-save": OUTAGE_SAVE,
+  "service-action": OUTAGE_ACTION,
   offline: OFFLINE_CHECK,
   "offline-action": OFFLINE_ACTION,
   "offline-copy": SAVED_COPY,
@@ -478,12 +487,14 @@ function SolveBoard({
       if (!result.ok) return setNotice(result.error === "moved_on" ? "moved-on" : "not-saved");
       base.current = result.savedAt;
       sent.current = [];
+      setNoticeState((shown) => (shown?.kind === "service-save" ? null : shown));
       if (!keptOnDevice.current) return;
       if (pendingState.current !== null) return keepOnDevice(pendingState.current);
       clearProgress(puzzleId);
       keptOnDevice.current = false;
     } catch (error) {
-      if (!isNetworkError(error)) return setNotice("not-saved");
+      // The server's failure as much as the network's: the work stays here until the account takes it.
+      if (!isNetworkError(error)) setNotice(isOutage(error) ? "service-save" : "not-saved");
       if (sent.current.length < MAX_SENT_SAVES) sent.current = [...sent.current, state];
       pendingState.current ??= state;
       keepOnDevice(pendingState.current);
@@ -524,7 +535,7 @@ function SolveBoard({
     };
     window.addEventListener("online", resume);
     document.addEventListener("visibilitychange", resume);
-    const retry = setInterval(() => queuedCheck.current && resume(), RETRY_CHECK_MS);
+    const retry = setInterval(() => (queuedCheck.current || keptOnDevice.current) && resume(), RETRY_CHECK_MS);
     return () => {
       window.removeEventListener("online", resume);
       document.removeEventListener("visibilitychange", resume);
@@ -552,7 +563,7 @@ function SolveBoard({
       clearTimeout(saveTimeout.current);
       pendingState.current = state;
       // Written at once: a reload would not wait for the save to fail.
-      if (isOffline()) keepOnDevice(state);
+      if (isOffline() || keptOnDevice.current) keepOnDevice(state);
       // Moves on a copy that turns out unreadable are dropped with it, so they wait for the check rather than reach the account.
       saveTimeout.current = setTimeout(() => {
         if (checkingCopy.current) checkingCopy.current.then(flushSave);
@@ -604,7 +615,7 @@ function SolveBoard({
         }
       } catch (error) {
         if (isNetworkError(error)) return queue();
-        setNotice("error");
+        setNotice(isOutage(error) ? "service-check" : "error");
       }
     });
   }
@@ -624,12 +635,12 @@ function SolveBoard({
         row,
         col,
         value,
-      }).catch((error) => (isNetworkError(error) ? ("offline" as const) : null));
-      if (response !== "offline" && response?.ok) {
+      }).catch(failedRequest);
+      if (typeof response !== "string" && response?.ok) {
         trackEvent({ kind: "hint_used", puzzleId });
         return response.result.correct;
       }
-      setNotice(response === "offline" ? "offline-action" : "error");
+      setNotice(typeof response === "string" ? response : "error");
       return null;
     },
     [puzzleId, signedIn, setNotice],
@@ -645,14 +656,12 @@ function SolveBoard({
         setNotice("cell-sign-in");
         return null;
       }
-      const response = await revealCell(puzzleId, row, col).catch((error) =>
-        isNetworkError(error) ? ("offline" as const) : null,
-      );
-      if (response !== "offline" && response?.ok) {
+      const response = await revealCell(puzzleId, row, col).catch(failedRequest);
+      if (typeof response !== "string" && response?.ok) {
         trackEvent({ kind: "hint_used", puzzleId });
         return response.value;
       }
-      setNotice(response === "offline" ? "offline-action" : "error");
+      setNotice(typeof response === "string" ? response : "error");
       return null;
     },
     [puzzleId, signedIn, setNotice],

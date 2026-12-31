@@ -1,8 +1,10 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { appendFile, cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { content as fixture } from "../../../content/scene-difference/fixture-box-room";
+import { content as parlour } from "../../../content/scene-difference/parlour-131";
+import { content as room12 } from "../../../content/scene-difference/room-12-3d";
 import { poseOfView, projectBox } from "./derive";
 import type { Box, Content, Scene } from "./schema";
 import { scenes } from "./scenes";
@@ -127,5 +129,18 @@ describe("verifyFresh", () => {
     await writeFile(hashFile(publicRoot, fixture.sceneKey), JSON.stringify({ hash: await sceneHash(sceneRoot, fixture) }));
     const moved = withRegions(fixture.differences.map(({ region }) => ({ ...region, max: { ...region.max, y: region.max.y + 1 } })));
     await expect(verifyFresh(moved, sceneRoot, publicRoot)).rejects.toThrow(/stale: run `pnpm scenes:render`/);
+  });
+
+  it.each([
+    ["a kit file", path.join("kit", "furniture.ts"), [true, true]],
+    ["the derivation of a plan's scene", "plan.ts", [true, false]],
+  ])("goes stale when %s changes, for the rooms drawn from it", async (_, file, [generatedStale, room12Stale]) => {
+    const copy = path.join(publicRoot, "copy", path.basename(file));
+    await cp(path.join(sceneRoot, ".."), copy, { recursive: true });
+    const hashes = () => Promise.all([parlour, room12].map((content) => sceneHash(path.join(copy, "scenes"), content)));
+    const [generated, room] = await hashes();
+    await appendFile(path.join(copy, file), "// changed\n");
+    const [generatedAfter, roomAfter] = await hashes();
+    expect([generatedAfter !== generated, roomAfter !== room]).toEqual([generatedStale, room12Stale]);
   });
 });

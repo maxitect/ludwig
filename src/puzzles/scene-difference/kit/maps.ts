@@ -37,6 +37,9 @@ export function loadMap(name: MapName) {
   return promise;
 }
 
+/** The rugs a room can have, each drawn on the same map. */
+export type RugDesign = "panel" | "lattice";
+
 /** A seeded generator (Park-Miller), so a drawn map is the same on every load. */
 function seeded(seed: number) {
   let state = seed;
@@ -62,8 +65,9 @@ function canvasTexture(width: number, height: number, draw: (c: CanvasRenderingC
  * square in each corner of the border, and in the field a frame of stepped squares round a long central panel. Drawn
  * in the tokens, hard-edged, at the rug's proportions (2,600 by 1,900).
  */
-export function rugPattern(palette: Palette) {
+export function rugPattern(palette: Palette, design: RugDesign = "panel") {
   const [width, height] = [1024, 748];
+  if (design === "lattice") return latticeRug(palette, width, height);
   return canvasTexture(width, height, (c) => {
     const box = (x: number, y: number, w: number, h: number, colour: Color) => {
       c.fillStyle = css(colour);
@@ -101,6 +105,38 @@ export function rugPattern(palette: Palette) {
       box(x, py + ph / 2 - 20, 40, 40, i === 2 ? palette.red : palette.line);
     }
     box(px + 70, py + ph / 2 - 3, pw - 140, 6, palette.line);
+  });
+}
+
+/**
+ * A second rug in the same hand: a brick field crossed by a lattice of ivory squares that swell towards its middle, in
+ * an ivory border ruled in ink with a red square at each corner.
+ */
+function latticeRug(palette: Palette, width: number, height: number) {
+  return canvasTexture(width, height, (c) => {
+    const box = (x: number, y: number, w: number, h: number, colour: Color) => {
+      c.fillStyle = css(colour);
+      c.fillRect(x, y, w, h);
+    };
+    const inset = (by: number, colour: Color) => box(by, by, width - 2 * by, height - 2 * by, colour);
+    inset(0, palette.line);
+    inset(10, palette.ivory);
+    inset(60, palette.line);
+    inset(66, palette.ivory);
+    inset(84, palette.line);
+    inset(90, palette.brick);
+    for (const [x, y] of [[20, 20], [width - 50, 20], [20, height - 50], [width - 50, height - 50]]) box(x, y, 30, 30, palette.red);
+    const [columns, rows] = [11, 7];
+    const [dx, dy] = [(width - 220) / columns, (height - 220) / rows];
+    for (let column = 0; column < columns; column++) {
+      for (let row = 0; row < rows; row++) {
+        const away = Math.abs(column - (columns - 1) / 2) / columns + Math.abs(row - (rows - 1) / 2) / rows;
+        const size = Math.round(46 - away * 44);
+        const [x, y] = [110 + (column + 0.5) * dx, 110 + (row + 0.5) * dy];
+        box(x - size / 2, y - size / 2, size, size, (column + row) % 2 ? palette.sheetShade : palette.ivory);
+        if (size > 30) box(x - size / 5, y - size / 5, (size * 2) / 5, (size * 2) / 5, away === 0 ? palette.red : palette.line);
+      }
+    }
   });
 }
 

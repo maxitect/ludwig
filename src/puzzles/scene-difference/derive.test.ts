@@ -96,7 +96,8 @@ describe("the camera", () => {
     expect(pose.position.z).toBeCloseTo(opening.position.z, 6);
   });
 
-  it("never leaves its limits or the free-air volume, over seeded random moves", () => {
+  it.each(Object.keys(scenes))("never leaves its limits or the free-air volume of %s, over 2,000 seeded random moves", (key) => {
+    const scene = scenes[key];
     const random = mulberry32(236);
     const spread = (size: number) => (random() * 2 - 1) * size;
     let camera: Camera = OPENING;

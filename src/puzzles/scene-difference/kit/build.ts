@@ -6,7 +6,9 @@ import {
   CatmullRomCurve3,
   CylinderGeometry,
   ExtrudeGeometry,
+  LatheGeometry,
   Matrix4,
+  Path,
   Shape,
   ShapeGeometry,
   SphereGeometry,
@@ -22,7 +24,7 @@ export type Span = readonly [number, number, number, number, number, number];
 export type Grain = keyof typeof AXIS;
 
 /**
- * The surfaces of the room, each drawn as one merged mesh. `oak`, `plaster`, `brick`, `soot`, `linen`, `wool` and `rug`
+ * The surfaces of a room, each drawn as one merged mesh. `oak`, `plaster`, `brick`, `soot`, `linen`, `wool` and `rug`
  * take a colour map tinted to the palette (`MAPPED`); `ash` is paper-shade under the deep turned ramp, so a heap seen
  * from above still shows its sides; `glow`, `fire` and `flame` are lit from within (lamp shades, the fire's core, middle and edge); `wash` is the lamps' light thrown on the wall; `snow`, `fell` and `sky` are
  * the moonlit night outside the window, unlit (the near snow, the far snow and the sky); `drift` is the snow banked
@@ -40,6 +42,7 @@ export type Finish =
   | "ivory"
   | "stone"
   | "ash"
+  | "leather"
   | "ink"
   | "red"
   | "glow"
@@ -101,6 +104,39 @@ export function slab(points: readonly (readonly [number, number])[], y: number, 
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, y, 0);
   return { geometry, finish };
+}
+
+/** A turned solid standing on y = 0: its profile's radii and heights from the foot up. */
+export function turned(profile: readonly (readonly [number, number])[], finish: Finish, segments = 28): Piece {
+  return { geometry: new LatheGeometry(profile.map(([radius, y]) => new Vector2(radius, y)), segments), finish, grain: "y" };
+}
+
+/** A ball. */
+export const ball = ({ x, y, z, radius }: { x: number; y: number; z: number; radius: number }, finish: Finish): Piece => ({
+  geometry: new SphereGeometry(radius, 12, 8).translate(x, y, z),
+  finish,
+});
+
+/**
+ * A wall in the x-y plane, `length` by `height`, its face at z = 0 and `thick` behind it, with `holes` (x1, y1, x2, y2)
+ * cut through. One solid, so no seam shows where a window or a door is let into it.
+ */
+export function wall(
+  { length, height, thick, holes }: { length: number; height: number; thick: number; holes: readonly (readonly [number, number, number, number])[] },
+  finish: Finish,
+): Piece {
+  const x = length / 2;
+  // A door's hole runs to the floor, so it is part of the outline: a hole may not touch the edge.
+  const outline: Vector2[] = [new Vector2(-x, 0)];
+  for (const [x1, , x2, y2] of holes.filter(([, y1]) => y1 <= 0).toSorted((a, b) => a[0] - b[0])) {
+    outline.push(new Vector2(x1, 0), new Vector2(x1, y2), new Vector2(x2, y2), new Vector2(x2, 0));
+  }
+  outline.push(new Vector2(x, 0), new Vector2(x, height), new Vector2(-x, height));
+  const shape = new Shape(outline);
+  for (const [x1, y1, x2, y2] of holes) {
+    if (y1 > 0) shape.holes.push(new Path([new Vector2(x1, y1), new Vector2(x1, y2), new Vector2(x2, y2), new Vector2(x2, y1)]));
+  }
+  return { geometry: new ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }).translate(0, 0, -thick), finish };
 }
 
 /** A plane outline in the z-y plane at `x`, facing -x (into the room from the right wall). */
@@ -189,8 +225,15 @@ export function arcBand(
   return { geometry, finish, grain: "y" };
 }
 
-/** Turns and moves pieces as one: a turn of `yaw` degrees about y through the origin, then a move to `at`. */
-export function place(pieces: Piece[], { at, yaw = 0, roll }: { at: readonly [number, number, number]; yaw?: number; roll?: { pivot: readonly [number, number, number]; degrees: number } }) {
+/** Where a kit piece stands: a turn of `yaw` whole degrees about the vertical through its own origin, then a move to `at`. */
+export type Stand = { at: readonly [number, number, number]; yaw?: number; roll?: { pivot: readonly [number, number, number]; degrees: number } };
+
+/** The grain of a board that lay along `grain` once it is turned: a turn nearer a quarter than a half swaps x and z. */
+const turnedGrain = (grain: Grain, yaw: number): Grain =>
+  grain === "y" || Math.abs(Math.sin((yaw * Math.PI) / 180)) < Math.SQRT1_2 ? grain : grain === "x" ? "z" : "x";
+
+/** Turns and moves pieces as one, `roll` first (about z, through its pivot): their grain turns with them. */
+export function place(pieces: Piece[], { at, yaw = 0, roll }: Stand): Piece[] {
   const matrix = new Matrix4();
   if (roll) {
     const [px, py, pz] = roll.pivot;
@@ -200,8 +243,10 @@ export function place(pieces: Piece[], { at, yaw = 0, roll }: { at: readonly [nu
       .multiply(new Matrix4().makeTranslation(-px, -py, -pz));
   }
   matrix.premultiply(new Matrix4().makeRotationY((yaw * Math.PI) / 180)).premultiply(new Matrix4().makeTranslation(...at));
-  for (const piece of pieces) piece.geometry.applyMatrix4(matrix);
-  return pieces;
+  return pieces.map((piece) => {
+    piece.geometry.applyMatrix4(matrix);
+    return piece.grain ? { ...piece, grain: turnedGrain(piece.grain, yaw) } : piece;
+  });
 }
 
 /** Position and normal only, unindexed, so any geometries merge. */

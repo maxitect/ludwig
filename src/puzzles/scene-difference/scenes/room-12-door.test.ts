@@ -1,7 +1,8 @@
 import { Box3 } from "three";
 import { describe, expect, it } from "vitest";
-import type { Piece } from "./room-12/build";
-import { BAND, door, fixedPieces, quietPieces, shellPieces } from "./room-12/model";
+import type { Piece } from "../kit/build";
+import { BAND } from "../kit/shell";
+import { door, fixedPieces, quietPieces, shellPieces } from "./room-12/model";
 
 const boxOf = ({ geometry }: Piece) => {
   geometry.computeBoundingBox();

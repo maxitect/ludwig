@@ -6,12 +6,35 @@ describe("countedPageView", () => {
   const view = (path: string) => ({ type: "pageview", url: `https://example.org${path}` });
   const stored = (since: string | null) => vi.stubGlobal("localStorage", { getItem: () => since });
 
-  it("drops every /admin page and keeps the rest", () => {
+  it.each([
+    "/admin",
+    "/admin/",
+    "/admin?range=7",
+    "/admin#top",
+    "/admin/traffic",
+    "/admin/traffic?without=XA",
+    "/admin/puzzles/anagram/one",
+  ])("drops %s", (path) => {
     stored(null);
-    expect(countedPageView(view("/admin"))).toBeNull();
-    expect(countedPageView(view("/admin/traffic?without=XA"))).toBeNull();
+    expect(countedPageView(view(path))).toBeNull();
+  });
+
+  it.each(["/", "/about", "/administrator", "/admin-notes", "/play/admin", "/about?from=/admin", "/about#/admin/"])(
+    "keeps %s as it is",
+    (path) => {
+      stored(null);
+      expect(countedPageView(view(path))).toEqual(view(path));
+    },
+  );
+
+  it("keeps the view when the browser refuses storage", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("denied");
+      },
+    });
     expect(countedPageView(view("/about"))).toEqual(view("/about"));
-    expect(countedPageView(view("/administrator"))).toEqual(view("/administrator"));
+    expect(countedPageView(view("/admin"))).toBeNull();
   });
 
   it("drops everything from a browser switched off", () => {

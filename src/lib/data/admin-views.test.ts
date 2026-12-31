@@ -131,8 +131,8 @@ describe("traffic", () => {
       const day = (name: string, country: Record<string, string | number>[]) =>
         storeWebDay({ ...webDay(name, { country }), total: { visitors: 50, pageviews: 90 } }, tx);
       await day("2026-03-07", [row({ country: "XA", visitors: 30, pageviews: 31 }), row({ country: "XB" })]);
-      await day("2026-03-08", [row({ country: "XB", visitors: 5, pageviews: 8 })]);
-      await day("2026-03-09", [row({ country: "XA", visitors: 7, pageviews: 9 })]);
+      await day("2026-03-08", [row({ country: "XB", visitors: 5, pageviews: 8 }), row({ country: "", visitors: 4, pageviews: 4 })]);
+      await day("2026-03-09", [row({ country: "XA", visitors: 7, pageviews: 9 }), row({ country: "", visitors: 9, pageviews: 9 })]);
       return {
         all: await getAdminTrafficSeries("7", NOW, tx),
         without: await getAdminTrafficSeries("7", NOW, tx, "XA"),

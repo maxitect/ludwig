@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EVENTS_MAX_RETRIES, EVENTS_RETRY_MS } from "@/config/analytics";
+import { EVENTS_MAX_RETRIES, EVENTS_RETRY_MS, NOT_COUNTED_KEY } from "@/config/analytics";
 import { createPlayTracker } from "./play-tracker";
 
 const puzzleId = "6f1d1b64-4a7c-4a53-9c0e-0d0b6a5a1f10";
@@ -8,7 +8,7 @@ const puzzleId = "6f1d1b64-4a7c-4a53-9c0e-0d0b6a5a1f10";
 let received: string[];
 let online: boolean;
 let status: number;
-const listeners = new Map<string, () => void>();
+const listeners = new Map<string, (event?: Partial<StorageEvent>) => void>();
 
 /** Ids already stored: the server adds nothing for one sent again. */
 let stored: Set<string>;
@@ -56,6 +56,16 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
+
+function stubStorage() {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => kept.set(key, value),
+    removeItem: (key: string) => kept.delete(key),
+  });
+  vi.stubGlobal("sessionStorage", { removeItem: () => {} });
+}
 
 async function solvePage() {
   const client = await import("./analytics-client");
@@ -163,13 +173,7 @@ describe("a play event the server did not take", () => {
     ["and back on before the retry", true],
   ])("drops a held event once the browser is switched off %s", async (_, backOn) => {
     const { client, fire } = await solvePage();
-    const kept = new Map<string, string>();
-    vi.stubGlobal("localStorage", {
-      getItem: (key: string) => kept.get(key) ?? null,
-      setItem: (key: string, value: string) => kept.set(key, value),
-      removeItem: (key: string) => kept.delete(key),
-    });
-    vi.stubGlobal("sessionStorage", { removeItem: () => {} });
+    stubStorage();
     status = 503;
     await fire(["puzzle_started"]);
     client.setBrowserCounted(false);
@@ -178,6 +182,22 @@ describe("a play event the server did not take", () => {
     await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
     await fire(["puzzle_solved"]);
     expect(received).toEqual(backOn ? ["puzzle_solved"] : []);
+  });
+
+  it("does not hold an event that was on its way when the browser was switched off", async () => {
+    const { client, fire } = await solvePage();
+    stubStorage();
+    let fail = () => {};
+    vi.spyOn(globalThis, "fetch").mockImplementationOnce(
+      () => new Promise((_, reject) => (fail = () => reject(new TypeError("Failed to fetch")))),
+    );
+    await fire(["puzzle_started"]);
+    client.setBrowserCounted(false);
+    fail();
+    await vi.advanceTimersByTimeAsync(0);
+    client.setBrowserCounted(true);
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
+    expect(received).toEqual([]);
   });
 
   it("drops a held event when another tab switched the browser off", async () => {
@@ -190,6 +210,19 @@ describe("a play event the server did not take", () => {
     await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
     listeners.get("pagehide")!();
     await vi.advanceTimersByTimeAsync(0);
+    expect(received).toEqual([]);
+  });
+
+  it("drops a held event when another tab switched the browser off and back on", async () => {
+    const { client, fire } = await solvePage();
+    stubStorage();
+    client.flushOnLeave();
+    status = 503;
+    await fire(["puzzle_started"]);
+    listeners.get("storage")!({ key: NOT_COUNTED_KEY, newValue: "2026-03-09T10:00:00.000Z" });
+    listeners.get("storage")!({ key: NOT_COUNTED_KEY, newValue: null });
+    status = 204;
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
     expect(received).toEqual([]);
   });
 

@@ -155,6 +155,7 @@ async function sendPlay(play: Play) {
     (response) => response.status,
     () => null,
   );
+  if (notCountedSince()) return;
   if (status === null || status === 429 || status >= 500) unsent.add(play);
   else resetRetries();
   scheduleRetry();

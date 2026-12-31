@@ -3,6 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 import { content, meta } from "../content/scene-difference/room-12-3d";
+import { content as dining, meta as diningMeta } from "../content/scene-difference/the-dining-room";
+import { content as morning, meta as morningMeta } from "../content/scene-difference/the-morning-room";
 import {
   type CameraStep,
   cameraSteps,
@@ -14,9 +16,12 @@ import {
   poseOfView,
   projectBox,
 } from "../src/puzzles/scene-difference/derive";
+import { tapView } from "../src/puzzles/scene-difference/generate/fairness";
+import type { Box, Viewpoint } from "../src/puzzles/scene-difference/schema";
 import { scenes } from "../src/puzzles/scene-difference/scenes/all";
 import { databaseAvailable, puzzleIsPublished } from "./helpers/db";
 import { hydrated, openPuzzle } from "./helpers/solve";
+import { withoutWebGL } from "./helpers/webgl";
 
 const puzzle = { typeKey: "scene-difference", slug: meta.slug };
 const scene = scenes[content.sceneKey];
@@ -34,14 +39,15 @@ type Position = { x: number; y: number; z: number };
 
 /**
  * The type's live mode, on Room 12 (T245): the greybox room is a draft no player sees. Room 12 opens with step 3, so
- * these run only where the trail is released (seed with `TRAIL_AIR_DATE` in the past).
+ * its tests run only where the trail is released (seed with `TRAIL_AIR_DATE` in the past). The generated rooms below
+ * are not on the trail, and run wherever they are published.
  */
-test.beforeEach(async ({ page }) => {
+async function onlyOnceReleased({ page }: { page: Page }) {
   test.skip(
     (await page.request.get(`/puzzles/${puzzle.typeKey}/${puzzle.slug}`)).status() === 404,
     "step 3 is not released here (seed with TRAIL_AIR_DATE in the past)",
   );
-});
+}
 type Counted = { __webglCanvases?: Set<HTMLCanvasElement> };
 
 function centreOf(index: number) {
@@ -105,6 +111,7 @@ async function expectPose(root: Locator, want: Position) {
 
 /** The scene-interaction specs wait for WebGL to draw, so they are @visual: local only, never in CI (T222). */
 test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
+  test.beforeEach(onlyOnceReleased);
   // Room 12 is trail step 3: until its day the page opens but the server refuses every tap, so the game cannot be played (seed with TRAIL_AIR_DATE in the past to run these early).
   test.beforeEach(async () => {
     test.skip(databaseAvailable && !(await puzzleIsPublished(puzzle.typeKey, puzzle.slug)), "room-12-3d is not published yet (the trail's step 3)");
@@ -685,11 +692,88 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
   });
 });
 
-/** Room 12's budget on a throttled phone with a hardware GPU (`mobile-perf`): triangles, draw calls and frame pace. */
-test.describe("Room 12 on a throttled phone", () => {
-  test("flies to the fire within a phone's frame budget", { tag: "@perf" }, async ({ page, browserName }) => {
+/** A generated room (T334), its plan sent in the payload: played to the end with WebGL and without. */
+test.describe("a generated room", () => {
+  const generated = scenes[dining.sceneKey];
+  const [opening] = generated.viewpoints;
+  const total = dining.differences.length;
+  const room = { typeKey: "scene-difference", slug: diningMeta.slug };
+
+  /** Finds every difference, in both rooms by turns and each from the view `from` gives, and reads each note once it is found and not before. */
+  async function playThrough(page: Page, isMobile: boolean, from: (region: Box) => Promise<Viewpoint> | Viewpoint) {
+    const root = page.locator("[data-scene-mode]");
+    const panes = [page.getByRole("img", { name: "Room one" }), page.getByRole("img", { name: "Room two" })];
+    for (const [i, { region, note }] of dining.differences.entries()) {
+      const rect = projectBox(generated, poseOfView(await from(region)), region)!;
+      await expect(page.getByText(note)).toHaveCount(0);
+      await tapAt(page, panes[i % 2], { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }, isMobile);
+      if (i < total - 1) await expect(page.getByText(`Found ${i + 1} of ${total} differences.`)).toBeVisible();
+      await expect(root.getByRole("status")).toContainText(note);
+    }
+    await expect(page.getByText(/Solved in/)).toBeVisible();
+  }
+
+  test("is solved live, and flies to what was found", { tag: "@visual" }, async ({ page, isMobile }) => {
+    if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+    await openPuzzle(page, room);
+    const root = page.locator("[data-scene-mode]");
+    await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+    await hydrated(page.getByRole("img", { name: "Room one" }));
+    const start = await cameraOf(root);
+    expect(start.x).toBeCloseTo(opening.position.x, -1);
+    const canvas = page.locator("canvas");
+    expect(Number(await canvas.getAttribute("data-triangles"))).toBeLessThanOrEqual(250_000);
+    expect(Number(await canvas.getAttribute("data-calls"))).toBeLessThanOrEqual(600);
+    await playThrough(page, isMobile, () => opening);
+    await page.getByRole("list", { name: "Found differences" }).getByRole("button", { name: "Difference 1:" }).click();
+    await expect.poll(async () => (await cameraOf(root)).z, { timeout: 5000 }).toBeLessThan(start.z - 500);
+    expect(insideBox(generated.freeAir, await cameraOf(root))).toBe(true);
+  });
+
+  test("is solved without WebGL, from its renders", async ({ page, isMobile }) => {
+    await withoutWebGL(page);
+    await openPuzzle(page, room);
+    await hydrated(page.getByRole("img", { name: "Room one" }));
+    await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "static");
+    for (const { key, label } of generated.viewpoints.toReversed()) {
+      await page.getByRole("radio", { name: label }).click();
+      const drawn = page.getByRole("img", { name: "Room one" }).locator(`img[src*="/${dining.sceneKey}/${key}-"]:visible`);
+      await expect(drawn).toHaveCount(1);
+      await expect.poll(() => drawn.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    }
+    // Each from the view that makes it a tap wide, as a player on a phone has to.
+    await playThrough(page, isMobile, async (region) => {
+      const view = tapView(generated, region);
+      await page.getByRole("radio", { name: view.label }).click();
+      return view;
+    });
+  });
+
+  test("shows no region and no note in the page before its difference is found", async ({ page }) => {
+    await openPuzzle(page, room);
+    const html = await page.content();
+    expect(html).toContain("place-setting");
+    for (const { note, region } of dining.differences) {
+      expect(html).not.toContain(note);
+      expect(html).not.toContain(JSON.stringify(region).replaceAll('"', '\\"'));
+    }
+  });
+});
+
+/** The dearest rooms to draw, modelled and generated. The Morning Room's test starts on its day. */
+const HEAVY = [
+  { name: "Room 12", slug: meta.slug, content, fly: 1 },
+  { name: "The Morning Room", slug: morningMeta.slug, content: morning, fly: 3 },
+];
+
+/** A room's budget on a throttled phone with a hardware GPU (`mobile-perf`): triangles, draw calls and frame pace. */
+test.describe("a room on a throttled phone", () => {
+  for (const { name, slug, content, fly } of HEAVY) test(`flies across ${name} within a phone's frame budget`, { tag: "@perf" }, async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "CPU throttling is Chromium's");
     test.setTimeout(120_000);
+    const heavy = scenes[content.sceneKey];
+    const count = content.differences.length;
+    test.skip((await page.request.get(`/puzzles/scene-difference/${slug}`)).status() === 404, `${name} is not published here`);
     await page.goto("/");
     const renderer = await page.evaluate(() => {
       const gl = document.createElement("canvas").getContext("webgl2");
@@ -697,11 +781,13 @@ test.describe("Room 12 on a throttled phone", () => {
       return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "none";
     });
     test.skip(/swiftshader|llvmpipe|software|none/i.test(renderer), `needs a hardware GPU, got ${renderer}`);
-    await openLive(page);
+    await openPuzzle(page, { typeKey: "scene-difference", slug });
+    await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+    await hydrated(page.getByRole("img", { name: "Room one" }));
     const one = page.getByRole("img", { name: "Room one" });
     const box = (await one.boundingBox())!;
-    const fire = centreOf(1);
-    await one.tap({ position: { x: fire.x * box.width, y: fire.y * box.height } });
+    const rect = projectBox(heavy, poseOfView(heavy.viewpoints[0]), content.differences[fly].region)!;
+    await one.tap({ position: { x: (rect.x + rect.width / 2) * box.width, y: (rect.y + rect.height / 2) * box.height } });
     await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
     await page.waitForTimeout(300);
     const canvas = page.locator("canvas");

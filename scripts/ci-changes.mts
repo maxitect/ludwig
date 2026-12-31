@@ -127,7 +127,7 @@ function selectSpecs() {
   const picked = new Set<string>();
   const shared: string[] = [];
   for (const file of changes) {
-    const type = /^(?:src\/puzzles|content)\/([^/]+)\//.exec(file)?.[1];
+    const type = /^(?:src\/puzzles|content|public)\/([^/]+)\//.exec(file)?.[1];
     const spec = /^e2e\/([^/]+\.spec\.ts)$/.exec(file)?.[1];
     const helper = /^e2e\/helpers\/([^/]+)\.ts$/.exec(file)?.[1];
     if (type && types.includes(type)) affected.add(type);
@@ -264,7 +264,7 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
       /^src\/lib\/(actions|data)\/scene-difference\.ts$/,
       /^src\/components\/(three|desk\/desk-scene\/(context-guard|lazy-scene)\.tsx)/,
       /^content\/scene-difference\//,
-      /^public\/textures\//,
+      /^public\/(scene-difference|textures)\//,
     ],
   ],
   [

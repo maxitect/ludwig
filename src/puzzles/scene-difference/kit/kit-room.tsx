@@ -119,6 +119,15 @@ function sharpen(texture: Texture, anisotropy: number) {
 /** Two token colours mixed, `share` of the second. */
 const mix = (a: Color, b: Color, share: number) => a.clone().lerp(b, share);
 
+const rugs = new WeakMap<Palette, Map<RugDesign, Texture>>();
+/** The one drawn rug map a palette and a design need: both rooms of a puzzle lie on the same one. */
+function rugMap(palette: Palette, design: RugDesign) {
+  const drawn = rugs.get(palette) ?? new Map<RugDesign, Texture>();
+  rugs.set(palette, drawn);
+  if (!drawn.has(design)) drawn.set(design, rugPattern(palette, design));
+  return drawn.get(design)!;
+}
+
 /**
  * The room's finishes. Walnut is the shared colour map under the wood ramp; oak, plaster, brick, soot and the fabrics
  * are CC0 maps tinted to the palette; the rug and the frost are drawn; the rest are toon-shaded tokens. The lamp
@@ -134,7 +143,7 @@ function useFinishes(palette: Palette, rug: RugDesign) {
   const fabric = use(loadMap("fabric"));
   const brick = use(loadMap("brick"));
   const end = useMemo(() => endGrain(long), [long]);
-  const drawn = useMemo(() => ({ rug: rugPattern(palette, rug), frost: frostPattern(palette) }), [palette, rug]);
+  const drawn = useMemo(() => ({ rug: rugMap(palette, rug), frost: frostPattern(palette) }), [palette, rug]);
   useEffect(() => {
     const anisotropy = gl.capabilities.getMaxAnisotropy();
     if (long.anisotropy === anisotropy) return;

@@ -45,7 +45,6 @@ import {
   trailLine,
   type Desk,
   type Hold,
-  type Sheet,
 } from "./model";
 import { drawFolder, drawLabel, drawNameplate, drawNote, drawPad, drawPlain, drawSheet, drawTornLabel, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";

@@ -905,18 +905,19 @@ Eight rooms, all six new ones and the spike's two laid out by the one finished g
 | The North Parlour | `parlour-41` | 11 January | 4, 3 | 6 | 4 | lattice, plaster |
 | The Breakfast Room | `dining-room-174` | 18 January | 4, 2 | 6 | 3 | panel, plaster |
 | Room 17 | `hotel-bedroom-119` | 25 January | 4, 3 | 6 | 4 | lattice, narrow brick |
-| The Writing Room | `study-179` | 1 February | 4, 2 | 5 | 3 | panel, plaster |
+| The Writing Room | `study-1950` | 1 February | 4, 3 | 5 | 3 | panel, plaster |
 | The Morning Room | `parlour-131` | 8 February | 4, 4 | 6 | 3 | panel, narrow brick |
 
 Neighbours in the order never share a type, and share at most one of the rug and the breast.
 
 **What the generator gained**
 
-- **Fairness** (`generate/fairness.ts`). A difference's changed pixels are counted on renders shrunk to a 358 px pane, a pixel having changed by more than 24 of 255. It needs 15 from the opening view and in the view that gives it its tap, in both themes: Room 12's candle shows 15 by this count (12 by the art review's). The spike's bookcase gap shows 57 and **0**, and is the test.
+- **Fairness** (`generate/fairness.ts`). A difference's changed pixels are counted on renders shrunk to a 358 px pane, a pixel having changed by more than 24 of 255. It needs 15 from the opening view and in the view that gives it its tap, in both themes: Room 12's candle shows 15 by this count, in both themes. (The spike's art review said 12; no way of shrinking or of counting the committed renders gives less than 13, so 15 is the figure, and the stricter one.) The spike's bookcase gap shows 57 and **0**, and is the test.
 - **Nothing fills a close view.** Rays through the view measure what each foreground thing covers; one that the frame cuts may cover a tenth. The spike's easy chair covers 14 %.
 - **A third close view** where no two give every difference its tap, tried only after 400 sets of differences with two have failed, so a room that passed with two stays as it was.
 - **One hour.** Every clock takes the first one's time, after the layout is drawn, so no seed's furniture moved. `hotel-bedroom-47` came out the same and `parlour-131` the same but for its longcase clock.
 - **A picture hangs clear of the datum band**, crooked too: the tall print's corner ran into the walnut.
+- **No stool under another chair.** Drawn up to the easy chair, the study's footstool often stood exactly where the seat of the desk's chair would be, and the two read as one squat chair. The shelf's art review turned down `study-179` for it, as that chair was also one of its differences. The Library's stands to one side of a chair whose own seat shows, and reads as two things. A study is turned down when the chair stands behind more than 70 % of the stool's width in the opening view.
 - **A dining room**, its table end on to the view so the chairs down both sides never hide what is laid. Something always stands in the corner by the hearth: the chimney breast throws a bare block of shadow there.
 
 **What the kit gained:** a dining table (two lengths) with its runner, a sideboard (two) with a gallery of plates, a place setting, a bowl of fruit, a door numbered 17. A rug's turned corner shows its plain back: the pattern carried on across the fold, and the corner read as a wire triangle. Room 12 keeps its own. What changes is drawn with the same outlines as what does not, as a differently outlined plate among six would be a clue.
@@ -927,12 +928,12 @@ Neighbours in the order never share a type, and share at most one of the rug and
 
 | | Hotel bedroom | Study | Parlour | Dining room |
 |---|---|---|---|---|
-| Layouts the rules keep | 121 (61 %) | 162 (81 %) | 159 (80 %) | 120 (60 %) |
-| Rooms that pass the data proof and the generator's rules on it | 85 (43 %) | 77 (39 %) | 83 (42 %) | 83 (42 %) |
-| Pass the renders on the first set | 9 | 23 | 11 | 14 |
-| **Pass in the end** | **27 (14 %)** | **41 (21 %)** | **27 (14 %)** | **40 (20 %)** |
+| Layouts the rules keep | 121 (61 %) | 135 (68 %) | 159 (80 %) | 120 (60 %) |
+| Rooms that pass the data proof and the generator's rules on it | 85 (43 %) | 65 (33 %) | 83 (42 %) | 83 (42 %) |
+| Pass the renders on the first set | 9 | 16 | 11 | 14 |
+| **Pass in the end** | **27 (14 %)** | **33 (17 %)** | **27 (14 %)** | **40 (20 %)** |
 | Top reason a layout is rejected | fire blocked (39) | crowds the camera (37) | collision (26) | collision (76) |
-| Top reason a render fails | no change shows (216 of 216) | no change shows (93 of 97) | no change shows (214 of 214) | no change shows (147 of 149) |
+| Top reason a render fails | no change shows (216 of 216) | no change shows (84 of 87) | no change shows (214 of 214) | no change shows (147 of 149) |
 
 The spike's yields were 5, 14 and 12 %. The third view more than makes up for the stricter rules. These are counted on the GPU. Of ten rooms that passed there and were then drawn in software, as the committed renders are, one failed (`parlour-21`), so choose a few more than are wanted.
 

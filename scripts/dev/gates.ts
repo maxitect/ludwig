@@ -16,6 +16,7 @@ import {
   port,
   type Result,
   runSteps,
+  type Step,
   selectionOutput,
   sh,
   topLevel,
@@ -250,6 +251,7 @@ async function test(): Promise<Result> {
 /** The gate's time and its ten slowest tests, with a warning when it is over budget. */
 function summary(): Result {
   const seconds = Math.round((Date.now() - gateStarted) / 1000);
+  notes.push(`steps: ${stepTimes.join(", ")}`);
   const budget = BUDGET_SECONDS + (ranVisual ? VISUAL_BUDGET_SECONDS : 0);
   if (timed.length) notes.push(`ten slowest tests:\n${slowest(timed)}`);
   if (seconds > budget) {
@@ -259,35 +261,46 @@ function summary(): Result {
   return pass;
 }
 
+const stepTimes: string[] = [];
+const steps: Step[] = [
+  {
+    name: "typecheck and lint",
+    run: async () => {
+      const results = await Promise.all([run("pnpm typecheck"), run("pnpm lint")]);
+      return results.find((result) => !result.ok) ?? pass;
+    },
+  },
+  {
+    name: "lock",
+    run: async () => {
+      await takeE2eLock();
+      groups.reap();
+      return pass;
+    },
+  },
+  { name: "test", run: test },
+  { name: "build and puzzles:verify", run: () => seededBuild("gate", ["pnpm puzzles:verify"]) },
+  { name: "e2e", run: e2e },
+  {
+    name: "record",
+    run: () => {
+      writeFileSync(path.join(dir, narrow ? "gates.narrow" : "gates.ok"), `${workingTree()}\n${e2eStamp}\n`);
+      return pass;
+    },
+  },
+  { name: "summary", run: summary },
+];
+
 runSteps(
   "GATES",
-  [
-    {
-      name: "typecheck and lint",
-      run: async () => {
-        const results = await Promise.all([run("pnpm typecheck"), run("pnpm lint")]);
-        return results.find((result) => !result.ok) ?? pass;
-      },
+  steps.map(({ name, run: step }) => ({
+    name,
+    run: async () => {
+      const started = Date.now();
+      const result = await step();
+      stepTimes.push(`${name} ${Math.round((Date.now() - started) / 1000)}s`);
+      return result;
     },
-    {
-      name: "lock",
-      run: async () => {
-        await takeE2eLock();
-        groups.reap();
-        return pass;
-      },
-    },
-    { name: "test", run: test },
-    { name: "build and puzzles:verify", run: () => seededBuild("gate", ["pnpm puzzles:verify"]) },
-    { name: "e2e", run: e2e },
-    {
-      name: "record",
-      run: () => {
-        writeFileSync(path.join(dir, narrow ? "gates.narrow" : "gates.ok"), `${workingTree()}\n${e2eStamp}\n`);
-        return pass;
-      },
-    },
-    { name: "summary", run: summary },
-  ],
+  })),
   notes,
 );

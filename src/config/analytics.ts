@@ -47,6 +47,11 @@ export type EventKindKey = (typeof EVENT_KINDS)[number]["key"];
 
 export const DEVICE_TYPES = ["desktop", "mobile", "tablet"] as const;
 
+/** Local storage: when the owner switched this browser off on `/admin`. While it is there, nothing from it is counted. */
+export const NOT_COUNTED_KEY = "ludwig:not-counted";
+/** The day `/admin` page views stopped being sent and the switch could first be turned on. */
+export const OWN_VISITS_FROM = "2026-12-31";
+
 export const CONSENT_COOKIE = "ludwig_consent";
 export const VISITOR_COOKIE = "ludwig_vid";
 

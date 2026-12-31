@@ -1,5 +1,24 @@
-import { describe, expect, it } from "vitest";
-import { landingFromSearch } from "./analytics-client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { countedPageView, landingFromSearch } from "./analytics-client";
+
+describe("countedPageView", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const view = (path: string) => ({ type: "pageview", url: `https://example.org${path}` });
+  const stored = (since: string | null) => vi.stubGlobal("localStorage", { getItem: () => since });
+
+  it("drops every /admin page and keeps the rest", () => {
+    stored(null);
+    expect(countedPageView(view("/admin"))).toBeNull();
+    expect(countedPageView(view("/admin/traffic?without=XA"))).toBeNull();
+    expect(countedPageView(view("/about"))).toEqual(view("/about"));
+    expect(countedPageView(view("/administrator"))).toEqual(view("/administrator"));
+  });
+
+  it("drops everything from a browser switched off", () => {
+    stored("2026-03-09T10:00:00.000Z");
+    expect(countedPageView(view("/about"))).toBeNull();
+  });
+});
 
 describe("landingFromSearch", () => {
   it("reads the source, medium and campaign", () => {

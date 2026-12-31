@@ -1,6 +1,6 @@
 "use client";
 
-import { analyticsOn } from "@/utils/analytics-client";
+import { eventsCounted } from "@/utils/analytics-client";
 import { useHydrated } from "@/utils/use-hydrated";
 
 /** The morning email's box, and whether this page's events are counted. */
@@ -8,7 +8,7 @@ export function SignUpExtras({ defaultChecked }: { defaultChecked: boolean }) {
   const hydrated = useHydrated();
   return (
     <div className="flex flex-col gap-1">
-      {hydrated && analyticsOn() && <input type="hidden" name="counted" value="on" />}
+      {hydrated && eventsCounted() && <input type="hidden" name="counted" value="on" />}
       <label className="flex min-h-11 items-center gap-3">
         <input
           name="notifyDigest"

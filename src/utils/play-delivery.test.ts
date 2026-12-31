@@ -158,6 +158,41 @@ describe("a play event the server did not take", () => {
     expect(received).toEqual(["puzzle_started"]);
   });
 
+  it.each([
+    ["in this tab", false],
+    ["and back on before the retry", true],
+  ])("drops a held event once the browser is switched off %s", async (_, backOn) => {
+    const { client, fire } = await solvePage();
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => kept.set(key, value),
+      removeItem: (key: string) => kept.delete(key),
+    });
+    vi.stubGlobal("sessionStorage", { removeItem: () => {} });
+    status = 503;
+    await fire(["puzzle_started"]);
+    client.setBrowserCounted(false);
+    if (backOn) client.setBrowserCounted(true);
+    status = 204;
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
+    await fire(["puzzle_solved"]);
+    expect(received).toEqual(backOn ? ["puzzle_solved"] : []);
+  });
+
+  it("drops a held event when another tab switched the browser off", async () => {
+    const { client, fire } = await solvePage();
+    client.flushOnLeave();
+    status = 503;
+    await fire(["puzzle_started"]);
+    vi.stubGlobal("localStorage", { getItem: () => "2026-03-09T10:00:00.000Z" });
+    status = 204;
+    await vi.advanceTimersByTimeAsync(EVENTS_RETRY_MS);
+    listeners.get("pagehide")!();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(received).toEqual([]);
+  });
+
   it("does not send again what the server refused for good", async () => {
     const { tracker, fire } = await solvePage();
     status = 404;

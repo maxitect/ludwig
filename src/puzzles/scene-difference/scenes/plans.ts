@@ -6,7 +6,7 @@ import { plan as hotelBedroom119 } from "./hotel-bedroom-119/plan";
 import { plan as hotelBedroom47 } from "./hotel-bedroom-47/plan";
 import { plan as parlour131 } from "./parlour-131/plan";
 import { plan as parlour41 } from "./parlour-41/plan";
-import { plan as study179 } from "./study-179/plan";
+import { plan as study1950 } from "./study-1950/plan";
 import { plan as study32 } from "./study-32/plan";
 
 /** Every generated room's plan by scene key. */
@@ -17,6 +17,6 @@ export const plans: Readonly<Record<string, Plan>> = {
   "hotel-bedroom-47": hotelBedroom47,
   "parlour-131": parlour131,
   "parlour-41": parlour41,
-  "study-179": study179,
+  "study-1950": study1950,
   "study-32": study32,
 };

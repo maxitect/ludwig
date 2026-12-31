@@ -26,7 +26,7 @@ const cardCrops: Readonly<Record<string, { left: number; top: number; size: numb
   "parlour-41": { left: 0.13, top: 0.19, size: 0.72 },
   "dining-room-174": { left: 0.2, top: 0.21, size: 0.7 },
   "hotel-bedroom-119": { left: 0.1, top: 0.18, size: 0.72 },
-  "study-179": { left: 0.16, top: 0.2, size: 0.72 },
+  "study-1950": { left: 0.16, top: 0.2, size: 0.72 },
   "parlour-131": { left: 0.12, top: 0.19, size: 0.72 },
 };
 

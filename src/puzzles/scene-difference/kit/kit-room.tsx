@@ -22,7 +22,7 @@ import { endGrain, loadWood, woodMaterials } from "@/components/three/wood";
 import { RoomShell } from "../scenes/room-shell";
 import type { Box } from "../schema";
 import { type Finish, mergeFinish, mergeWalnut, type Piece, type Span } from "./build";
-import { frostPattern, loadMap, rugPattern } from "./maps";
+import { frostPattern, loadMap, type RugDesign, rugPattern } from "./maps";
 
 /**
  * The key light, straight in front of the room and high. With no sideways lean the shadow map's rows run along the
@@ -41,6 +41,7 @@ const FINISHES: readonly Finish[] = [
   "ivory",
   "stone",
   "ash",
+  "leather",
   "ink",
   "red",
   "glow",
@@ -63,8 +64,8 @@ const OUTLINE = 8;
  */
 const OUTLINED = {
   none: [],
-  fixed: ["walnut", "ivory", "linen", "wool", "glow"],
-  changed: ["walnut", "ivory", "linen", "wool", "stone", "ash", "drift"],
+  fixed: ["walnut", "ivory", "linen", "wool", "leather", "glow"],
+  changed: ["walnut", "ivory", "linen", "wool", "leather", "stone", "ash", "drift"],
 } as const satisfies Record<string, readonly Finish[]>;
 /** The room's cast is a share of the cast colour, as on the Desk. */
 const CAST = 0.45;
@@ -123,7 +124,7 @@ const mix = (a: Color, b: Color, share: number) => a.clone().lerp(b, share);
  * shades and the fire are lit from within, and the night outside is unlit. Every map is awaited (`use`), so a room is
  * never drawn, or rendered for the static mode, without one.
  */
-function useFinishes(palette: Palette) {
+function useFinishes(palette: Palette, rug: RugDesign) {
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const long = use(loadWood("walnut"));
@@ -132,7 +133,7 @@ function useFinishes(palette: Palette) {
   const fabric = use(loadMap("fabric"));
   const brick = use(loadMap("brick"));
   const end = useMemo(() => endGrain(long), [long]);
-  const drawn = useMemo(() => ({ rug: rugPattern(palette), frost: frostPattern(palette) }), [palette]);
+  const drawn = useMemo(() => ({ rug: rugPattern(palette, rug), frost: frostPattern(palette) }), [palette, rug]);
   useEffect(() => {
     const anisotropy = gl.capabilities.getMaxAnisotropy();
     if (long.anisotropy === anisotropy) return;
@@ -156,6 +157,7 @@ function useFinishes(palette: Palette) {
       ivory: toon(palette.ivory, null, paperRamp()),
       stone: toon(palette.sheetShade),
       ash: toon(palette.sheetShade, null, turnedRamp()),
+      leather: toon(mix(palette.brick, palette.line, 0.35)),
       ink: toon(palette.line),
       red: toon(palette.red),
       glow: lit(palette.ivory),
@@ -259,6 +261,7 @@ export type Furnishing = {
   /** Planes that take the key light's shadow on the floor, the walls and the furniture's lit tops and faces. */
   catchers: readonly Span[];
   glows: readonly Glow[];
+  rug?: RugDesign;
 };
 
 /**
@@ -266,7 +269,7 @@ export type Furnishing = {
  * `furnished` is what the key light's shadow has to cover: the less of the room, the finer the shadow's texels.
  */
 export function KitRoom({ bounds, furnished, furnishing, palette }: { bounds: Box; furnished: Box; furnishing: Furnishing; palette: Palette }) {
-  const materials = useFinishes(palette);
+  const materials = useFinishes(palette, furnishing.rug ?? "panel");
   const { quiet, fixed, changed, glows } = furnishing;
   const caught = useMemo(() => catchers(furnishing.catchers), [furnishing.catchers]);
   useEffect(() => () => caught.dispose(), [caught]);

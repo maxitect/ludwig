@@ -1,12 +1,13 @@
-import { block, cushion, cylinder, type Finish, type Piece, place } from "./build";
+import { ball, block, cushion, cylinder, facing, type Finish, type Piece, place, thread, turned } from "./build";
+import { clockFace } from "./furniture";
 
 /** The kit's set dressing: small things that stand on a surface at y = 0, about their own middle unless a comment says otherwise. */
 
 /** Books standing in a row, from their left end at x = 0 with their backs at z = 0: each spine's width, height and finish. */
-export function bookRow(spines: readonly (readonly [number, number, Finish])[]): Piece[] {
+export function bookRow(spines: readonly (readonly [number, number, Finish])[], depth = 180): Piece[] {
   let x = 0;
   return spines.map(([width, height, finish]) => {
-    const piece = block([x, 0, 0, x + width, height, 180], finish);
+    const piece = block([x, 0, 0, x + width, height, depth], finish);
     x += width + 2;
     return piece;
   });
@@ -72,3 +73,172 @@ export const candle = ({ height, burnt = false }: { height: number; burnt?: bool
   ...(burnt ? [cylinder({ x: 0, y: 35, z: 0, radius: 28, length: 6 }, "ivory")] : []),
   cylinder({ x: 0, y: height - 12, z: 0, radius: 2.5, length: 12, segments: 8 }, "ink"),
 ];
+
+/** Books lying in a pile, the largest at the foot, each a little askew: `count` of them. */
+export function bookPile(count = 3): Piece[] {
+  const books: readonly (readonly [number, number, number, number, Finish])[] = [
+    [250, 46, 180, 4, "leather"],
+    [230, 38, 165, -9, "ivory"],
+    [200, 42, 150, 12, "wool"],
+    [180, 30, 130, -4, "red"],
+  ];
+  let y = 0;
+  return books.slice(0, count).flatMap(([width, height, depth, yaw, finish]) => {
+    const book = place(
+      [
+        block([-width / 2, y, -depth / 2, width / 2, y + height, depth / 2], finish),
+        block([-width / 2 + 8, y + 6, depth / 2, width / 2, y + height - 6, depth / 2 + 1], finish === "ivory" ? "stone" : "ivory"),
+      ],
+      { at: [0, 0, 0], yaw },
+    );
+    y += height;
+    return book;
+  });
+}
+
+/** A book lying open, face up. */
+export const openBook = (): Piece[] => [
+  block([-150, 0, -110, 150, 8, 110], "leather"),
+  ...[-1, 1].flatMap((side) => [
+    block([side < 0 ? -140 : 2, 8, -102, side < 0 ? -2 : 140, 26, 102], "ivory"),
+    ...[0, 1, 2, 3, 4].map((line) => block([side < 0 ? -122 : 20, 26, -72 + line * 34, side < 0 ? -20 : 122, 27, -64 + line * 34], "ink")),
+  ]),
+];
+
+/** A stepped walnut clock for a mantel, its hands at `hour` and `minute`, its back to -z. */
+export const mantelClock = ({ hour, minute }: { hour: number; minute: number }): Piece[] => [
+  block([-190, 0, -60, 190, 34, 60], "walnut"),
+  block([-130, 34, -50, 130, 270, 46], "walnut", "y"),
+  block([-160, 270, -58, 160, 296, 56], "walnut"),
+  block([-170, 34, -42, -130, 150, 38], "walnut", "y"),
+  block([130, 34, -42, 170, 150, 38], "walnut", "y"),
+  ...clockFace({ x: 0, y: 152, z: 46, radius: 92 }, hour, minute),
+];
+
+/** A stoneware vase with bare winter branches and red berries, the branches spread across x. */
+export function berryVase(): Piece[] {
+  const branches: readonly (readonly [number, number, number])[][] = [
+    [[0, 200, 0], [-30, 330, 6], [-95, 450, -4], [-130, 590, 8]],
+    [[0, 200, 0], [10, 360, 14], [-10, 520, 4], [30, 690, 10]],
+    [[0, 200, 0], [40, 320, -8], [110, 420, 6], [170, 540, -6]],
+    [[-30, 330, 6], [-60, 430, 26], [-50, 520, 34]],
+    [[40, 320, -8], [70, 440, -24], [66, 560, -20]],
+  ];
+  return [
+    turned([[0, 0], [52, 0], [70, 30], [82, 90], [70, 150], [40, 196], [34, 220], [44, 236], [36, 236], [28, 216]], "ivory"),
+    ...branches.map((points) => thread(points, { from: 5, to: 2 }, "ink")),
+    ...branches.flatMap((points, i) =>
+      points.slice(1).flatMap(([x, y, z], j) => [
+        ball({ x: x + 12, y: y + 8 * (i % 2), z: z + 10, radius: 13 }, "red"),
+        ...(j ? [ball({ x: x - 13, y: y - 26, z: z + 8, radius: 11 }, "red")] : []),
+      ]),
+    ),
+  ];
+}
+
+/** A photograph in a standing walnut frame, propped on its strut; with `down`, it lies on its face. */
+export function photograph(down = false): Piece[] {
+  const frame: Piece[] = [
+    block([-80, 0, 0, 80, 14, 14], "walnut"),
+    block([-80, 196, 0, 80, 210, 14], "walnut"),
+    block([-80, 14, 0, -66, 196, 14], "walnut", "y"),
+    block([66, 14, 0, 80, 196, 14], "walnut", "y"),
+    block([-66, 14, 2, 66, 196, 8], "ivory"),
+    facing([[-46, 34], [46, 34], [46, 176], [-46, 176]], 9, "stone"),
+    facing([[-34, 34], [34, 34], [24, 88], [-24, 88]], 10, "ink"),
+    cylinder({ x: 0, y: 112, z: 10, radius: 21, length: 1, along: "z" }, "ink"),
+  ];
+  if (down) return [block([-80, 0, -100, 80, 14, 110], "walnut", "z"), block([-20, 14, -10, 20, 18, 100], "walnut", "z")];
+  return [...frame, ...place([block([-20, 0, -80, 20, 6, 0], "walnut", "z")], { at: [0, 0, 0] })];
+}
+
+/** A cup on its saucer. */
+export const cup = (): Piece[] => [
+  cylinder({ x: 0, y: 0, z: 0, radius: 64, length: 7 }, "ivory"),
+  turned([[0, 7], [24, 7], [30, 14], [42, 40], [44, 62], [39, 62], [34, 30]], "ivory"),
+  cylinder({ x: 0, y: 52, z: 0, radius: 38, length: 2 }, "ink"),
+  block([42, 24, -5, 60, 30, 5], "ivory"),
+  block([42, 48, -5, 60, 54, 5], "ivory"),
+  block([56, 24, -5, 62, 54, 5], "ivory"),
+];
+
+/** Christmas parcels in ivory paper tied with red ribbon, one on another: `count` of them. */
+export function parcels(count = 2): Piece[] {
+  const boxes = [
+    { size: [320, 170, 240], at: [0, 0, 0], yaw: 8 },
+    { size: [220, 130, 170], at: [-20, 170, 0], yaw: -14 },
+    { size: [150, 90, 120], at: [10, 300, 6], yaw: 22 },
+  ] as const;
+  return boxes.slice(0, count).flatMap(({ size: [w, h, d], at, yaw }, i) =>
+    place(
+      [
+        block([-w / 2, 0, -d / 2, w / 2, h, d / 2], i % 2 ? "stone" : "ivory"),
+        block([-14, 0, -d / 2 - 2, 14, h + 2, d / 2 + 2], "red"),
+        block([-w / 2 - 2, 0, -12, w / 2 + 2, h + 2, 12], "red"),
+        ...(i === count - 1
+          ? [
+              ...place([block([-40, h + 2, -10, 0, h + 34, 10], "red")], { at: [0, 0, 0], yaw: 30 }),
+              ...place([block([0, h + 2, -10, 40, h + 34, 10], "red")], { at: [0, 0, 0], yaw: 30 }),
+            ]
+          : []),
+      ],
+      { at, yaw },
+    ),
+  );
+}
+
+/** A folded newspaper, its masthead and columns in ink. */
+export const newspaper = (): Piece[] => [
+  block([-150, 0, -200, 150, 10, 200], "ivory"),
+  block([-146, 10, -196, 154, 15, 196], "ivory"),
+  block([-126, 15, -176, 126, 16, -140], "ink"),
+  ...[0, 1, 2].flatMap((column) =>
+    [0, 1, 2, 3, 4, 5, 6].map((line) => block([-126 + column * 86, 15, -112 + line * 40, -52 + column * 86, 16, -92 + line * 40], "stone")),
+  ),
+  block([46, 15, -112, 126, 17, -30], "ink"),
+];
+
+/** A soft felt hat, crown up. */
+export const hat = (): Piece[] => [
+  turned([[0, 0], [165, 0], [172, 8], [165, 14], [104, 12], [104, 16]], "ink"),
+  turned([[104, 14], [106, 44], [104, 46]], "red"),
+  turned([[104, 44], [98, 100], [80, 126], [40, 118], [0, 108]], "ink"),
+];
+
+/** A scatter cushion standing on a seat, leaning back a little, with a square woven on it. */
+export const scatter = (): Piece[] => [
+  cushion([-190, 0, -55, 190, 360, 55], "ivory", 50),
+  facing([[-70, 110], [70, 110], [70, 250], [-70, 250]], 57, "ink"),
+  facing([[-44, 136], [44, 136], [44, 224], [-44, 224]], 58, "ivory"),
+  facing([[-20, 160], [20, 160], [20, 200], [-20, 200]], 59, "red"),
+];
+
+/** A pair of slippers, side by side with their toes to +z. */
+export const slippers = (): Piece[] =>
+  [-62, 62].flatMap((x) => [
+    cushion([x - 46, 0, -130, x + 46, 22, 130], "ink", 10),
+    cushion([x - 46, 14, -10, x + 46, 74, 128], "leather", 26),
+    cushion([x - 40, 20, -122, x + 40, 34, -6], "ivory", 6),
+  ]);
+
+/** A chessboard with a game in progress; with `fallen`, a white piece lies on its side at the edge. */
+export function chessboard(fallen = false): Piece[] {
+  const cell = 42;
+  const at = (square: number) => (square - 3.5) * cell;
+  const pieces: Piece[] = [block([-4 * cell - 24, 0, -4 * cell - 24, 4 * cell + 24, 24, 4 * cell + 24], "walnut"), block([-4 * cell, 24, -4 * cell, 4 * cell, 26, 4 * cell], "ivory")];
+  for (let file = 0; file < 8; file++)
+    for (let rank = 0; rank < 8; rank++)
+      if ((file + rank) % 2) pieces.push(block([at(file) - cell / 2, 26, at(rank) - cell / 2, at(file) + cell / 2, 27, at(rank) + cell / 2], "ink"));
+  const man = (height: number): readonly (readonly [number, number])[] => [
+    [0, 0], [15, 0], [15, 6], [8, 12], [6, height * 0.6], [11, height * 0.66], [7, height * 0.72], [10, height * 0.86], [0, height],
+  ];
+  const white: readonly (readonly [number, number, number])[] = [[0, 7, 60], [3, 7, 78], [4, 7, 90], [7, 6, 60], [1, 6, 44], [2, 5, 44], [4, 4, 44], [6, 6, 44], [5, 5, 62]];
+  const black: readonly (readonly [number, number, number])[] = [[0, 0, 60], [4, 0, 90], [5, 1, 44], [6, 1, 44], [3, 2, 44], [2, 3, 44], [1, 1, 44], [7, 0, 60]];
+  for (const [set, finish] of [[white, "ivory"], [black, "ink"]] as const) {
+    for (const [file, rank, height] of set) {
+      if (fallen && finish === "ivory" && height === 78) continue;
+      pieces.push(...place([turned(man(height), finish, 12)], { at: [at(file), 27, at(rank)] }));
+    }
+  }
+  return pieces;
+}

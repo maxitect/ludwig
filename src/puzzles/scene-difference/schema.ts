@@ -1,5 +1,6 @@
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
 import { z } from "zod";
+import { isInKit } from "./kit/sizes";
 import {
   sceneDifferenceAttemptFound,
   sceneDifferenceDifferences,
@@ -97,6 +98,38 @@ export const cameraSchema = z.object({
   pitch: z.number(),
 });
 
+/** One piece of the kit placed in a room: flat, whole numbers and keys only, so it could be a row. */
+export const placementSchema = z
+  .object({
+    piece: z.string(),
+    variant: z.string(),
+    /** `rest`, or a state the piece defines: a candle burnt down, a drawer open. */
+    state: z.string(),
+    ...pointSchema.shape,
+    yaw: z.int().min(-180).max(180),
+  })
+  .refine(({ piece, variant, state }) => isInKit(piece, variant, state), { message: "the kit has no such piece, variant or state" });
+
+/**
+ * A generated room as a plan: its shell, the kit pieces that are the same in both versions, and the changed ones before
+ * and after. Its `Scene` is derived from it (`sceneOf`), and one component draws every plan.
+ */
+export const planSchema = z.object({
+  room: z.enum(["hotel-bedroom", "study", "parlour"]),
+  width: z.int().min(4000).max(7000),
+  depth: z.int().min(5000).max(7000),
+  trim: z.enum(["plain", "dado", "battens"]),
+  pieces: z.array(placementSchema).min(1),
+  changes: z
+    .array(
+      z
+        .object({ before: placementSchema.nullable(), after: placementSchema.nullable() })
+        .refine(({ before, after }) => before !== null || after !== null, { message: "a change places something in at least one room" }),
+    )
+    .min(1)
+    .max(15),
+});
+
 /** What a changed thing occupies in the original room and in the altered one; null where it is absent. */
 export const changeSchema = z
   .object({
@@ -151,3 +184,6 @@ export type View = z.infer<typeof viewSchema>;
 export type Camera = z.infer<typeof cameraSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Viewpoint = Scene["viewpoints"][number];
+export type Placement = z.infer<typeof placementSchema>;
+export type Plan = z.infer<typeof planSchema>;
+export type PlanChange = Plan["changes"][number];

@@ -13,9 +13,11 @@ import {
   getPuzzleSummary,
   getTypeNames,
 } from "@/lib/data/catalogue";
+import { SolvedGearsBefore } from "@/puzzles/gears/solved-before";
 import {
   getAttemptState,
   getCompletion,
+  hasCompletedType,
   getLastSavedAt,
   getSolvedEpilogue,
 } from "@/lib/data/attempts";
@@ -118,7 +120,7 @@ async function Solve({
   if (!play) notFound();
   // Read before the state: a save landing between the two then makes offline work step aside, never overwrite it.
   const savedAt = user ? await getLastSavedAt(user.id, play.puzzle.id) : null;
-  const [initialState, chessNotation, completion, epilogue, rating, notifyDigest] = user
+  const [initialState, chessNotation, completion, epilogue, rating, notifyDigest, solvedTypeBefore] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
         getUserChessNotation(user.id),
@@ -126,8 +128,10 @@ async function Solve({
         getSolvedEpilogue(user.id, play.puzzle.id),
         getPuzzleRating(user.id, play.puzzle.id),
         getUserNotifyDigest(user.id),
+        // Only the gears offer a first step to someone new to them.
+        typeKey === "gears" && hasCompletedType(user.id, typeKey),
       ])
-    : [null, undefined, null, null, null, false];
+    : [null, undefined, null, null, null, false, false];
   // `summary` comes with the prerendered shell, so its missing next step may have opened at midnight since.
   const next =
     summary.next ??
@@ -149,38 +153,40 @@ async function Solve({
         data-offline-name={`${summary.title} · ${summary.typeName}`}
         data-offline-pictures={pictures.join(" ") || undefined}
       />
-      <SolveChrome
-        puzzleId={play.puzzle.id}
-        typeKey={typeKey}
-        slug={slug}
-        typeName={summary.typeName}
-        typeNames={typeNames}
-        category={summary.categoryName}
-        title={summary.title}
-        difficulty={summary.difficulty}
-        payload={play.payload}
-        initialState={initialState}
-        savedAt={initialState === null ? null : savedAt}
-        completion={completion}
-        epilogue={epilogue}
-        signedIn={user !== null}
-        wantsEmail={user !== null && !notifyDigest}
-        rating={rating}
-        chessNotation={chessNotation}
-        trail={isTrailStep(slug)}
-        leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
-        termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
-        caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
-        signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
-        nextHref={
-          next ? `/puzzles/${next.typeKey}/${next.slug}` : null
-        }
-        nextLabel={nextLabel}
-        share={{
-          to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
-          dailyDate: summary.dailyDate,
-        }}
-        />
+      <SolvedGearsBefore value={solvedTypeBefore}>
+        <SolveChrome
+          puzzleId={play.puzzle.id}
+          typeKey={typeKey}
+          slug={slug}
+          typeName={summary.typeName}
+          typeNames={typeNames}
+          category={summary.categoryName}
+          title={summary.title}
+          difficulty={summary.difficulty}
+          payload={play.payload}
+          initialState={initialState}
+          savedAt={initialState === null ? null : savedAt}
+          completion={completion}
+          epilogue={epilogue}
+          signedIn={user !== null}
+          wantsEmail={user !== null && !notifyDigest}
+          rating={rating}
+          chessNotation={chessNotation}
+          trail={isTrailStep(slug)}
+          leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
+          termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
+          caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
+          signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
+          nextHref={
+            next ? `/puzzles/${next.typeKey}/${next.slug}` : null
+          }
+          nextLabel={nextLabel}
+          share={{
+            to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
+            dailyDate: summary.dailyDate,
+          }}
+          />
+      </SolvedGearsBefore>
     </>
   );
 }

@@ -96,6 +96,15 @@ export async function getCompletion(userId: string, puzzleId: string) {
   return completed ?? null;
 }
 
+/** Whether the user has solved any puzzle of the type. */
+export async function hasCompletedType(userId: string, typeKey: string) {
+  const completed = await db.query.attempts.findFirst({
+    where: { userId, typeKey, completedAt: { isNotNull: true } },
+    columns: { id: true },
+  });
+  return completed !== undefined;
+}
+
 /** The hints the user took on a solved puzzle and their current daily streak, for the share text. */
 export async function getShareStats(puzzleId: string) {
   const { id: userId } = await requireUser();

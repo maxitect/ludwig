@@ -99,6 +99,18 @@ export function readProgress(puzzleId: string) {
   return parseEntry(PREFIX + puzzleId);
 }
 
+/** Whether a signed-out solve of any puzzle of this type is kept on this device. */
+export function hasLocalSolve(typeKey: string) {
+  const keys = guarded(
+    () => Object.keys(localStorage).filter((key) => key.startsWith(PREFIX)),
+    [],
+  );
+  return keys.some((key) => {
+    const entry = readEntry(key);
+    return entry?.typeKey === typeKey && entry.completedAt !== undefined;
+  });
+}
+
 /** `from` is given for a signed-in player's work that could not reach their account. */
 export function writeProgress(
   puzzleId: string,

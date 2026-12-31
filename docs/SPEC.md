@@ -578,6 +578,7 @@ Tuning result: gear counts (7, 9, 9, 11), half-widths (45, 45, 30, 30), 12 slots
   - Keys on the scrubber: Left and Right move one half-phase, Home and End jump to markers 1 and 8, Space plays or pauses. Play dwells on each convergence. With reduced motion, Play steps from marker to marker with no interpolation.
 - At each convergence the victim marker shows which gears "see" it: thin red sightlines appear from those gears, and an `aria-live="polite"` line announces the count.
 - **Accuse:** choose the convergence and the killer gear, then submit. The submission contains (c, f, g).
+- **First step:** a player who has solved no gear puzzle (their account, or this device) gets one line under the count: press +, how many crank numbers have been tried at this convergence, and after a full turn, which convergence to try next. It is built only from the positions visited, so it reads the same at a right and a wrong crank number. Not on Fix the Diagram, the trail's step or the clockwork train.
 - Fix the Diagram: tap two gears to swap their starting slots. The swap count is shown as "Adjustments: 1/2".
 
 **Accessibility:** a fully keyboard-operable crank and scrubber, a textual state table ("Gear C: facing 135°, sees victim: no") behind a toggle, and colour that is never the only signal (Xs versus dots).

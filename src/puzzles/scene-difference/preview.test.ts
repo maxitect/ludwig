@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 import sharp from "sharp";
 import { themeColors } from "@/config/theme-colors";
 import { Preview } from "./preview";
-import { cardScenes, stillPath } from "./scenes";
+import { stillPath } from "./scenes";
+import { cardScenes } from "./scenes/all";
+import { plans } from "./scenes/plans";
 
-const payload = (sceneKey: string) => ({ puzzleId: "00000000-0000-4000-8000-000000000000", sceneKey, differenceCount: 5 });
+const payload = (sceneKey: string) => ({ puzzleId: "00000000-0000-4000-8000-000000000000", sceneKey, differenceCount: 5, plan: plans[sceneKey] });
 const draw = (sceneKey: string, large?: boolean) =>
   renderToStaticMarkup(createElement(Preview, { payload: payload(sceneKey), large }));
 

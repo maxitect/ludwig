@@ -1,4 +1,5 @@
-import { getScene, renderPath } from "./scene-difference/scenes";
+import { renderPath } from "./scene-difference/scenes";
+import { getScene } from "./scene-difference/scenes/all";
 import { sceneImage } from "./spot-difference/scenes";
 
 /** Every picture a puzzle may show without a connection, whichever theme or view the player picks. */

@@ -7,7 +7,8 @@ import { regionsOverlap } from "../_shared/regions";
 import { poseOfView, projectBox } from "./derive";
 import { boxContains, boxesOverlap, boxUnion } from "./regions";
 import { type Box, type Content, contentSchema, type Scene } from "./schema";
-import { getScene, renderPath, type Theme } from "./scenes";
+import { renderPath, type Theme } from "./scenes";
+import { getScene } from "./scenes/all";
 
 const SCENE_ROOT = path.join(process.cwd(), "src", "puzzles", "scene-difference", "scenes");
 const PUBLIC_ROOT = path.join(process.cwd(), "public");

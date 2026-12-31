@@ -279,7 +279,8 @@ function hotelBedroom(random: Random): Layout {
   const windowZ = range(random, -1200, -950, 50);
   d.against("window", "pair", s, windowZ, { off: 0 });
   if (chance(random, 0.7)) d.against("window-seat", "short", s, windowZ);
-  d.against("door", "seven", b, range(random, 1900, 2200, 50), { off: 0 });
+  // Two rooms across a corridor from each other, one the other way round, have numbers of their own.
+  d.against("door", b < 0 ? "seven" : "seventeen", b, range(random, 1900, 2200, 50), { off: 0 });
   dressHearth(d, hearth, breast, hung, [CANDLE, CLOCK, CARDS, PHOTOGRAPH, BOOKS]);
   const size = pick(random, ["single", "double"] as const);
   const bedZ = size === "double" ? range(random, -620, -460) : range(random, -820, -560);

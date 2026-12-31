@@ -197,15 +197,16 @@ function clip(outline: Flat, keep: (x: number, z: number) => number): Flat {
  * A rug, its pattern drawn on its map (`rugPattern` in `maps.ts`), centred on the floor. The map is laid in the room's
  * space, so the rug says where its middle stands, `at`. With `turned` set, its front corner at -x is turned over onto
  * itself along a leg of that length: the corner is cut at the fold, its border lies back on the field and the floor shows.
+ * The part turned over shows its `back`, the plain weave; without one it keeps the pattern, as Room 12's does.
  */
-export function rug({ size: [width, depth], at: [cx, cz], turned = 0 }: { size: readonly [number, number]; at: readonly [number, number]; turned?: number }): Piece[] {
+export function rug({ size: [width, depth], at: [cx, cz], turned = 0, back }: { size: readonly [number, number]; at: readonly [number, number]; turned?: number; back?: "linen" }): Piece[] {
   const [x1, z1, x2, z2] = [-width / 2, -depth / 2, width / 2, depth / 2];
   const thick = 12;
   const map: Mapping = { size: [width, depth], origin: [cx + x1, -(cz + z2)] };
   const outline = clip([[x1, z1], [x2, z1], [x2, z2], [x1, z2]], (x, z) => (turned ? x - x1 + (z2 - z) - turned : 1));
   return [
     mapped(slab(outline, 0, thick, "rug"), map),
-    ...(turned ? [mapped(slab([[x1 + turned, z2], [x1, z2 - turned], [x1 + turned, z2 - turned]], thick + 1, 10, "rug"), map)] : []),
+    ...(turned ? [mapped(slab([[x1 + turned, z2], [x1, z2 - turned], [x1 + turned, z2 - turned]], thick + 1, 10, back ?? "rug"), back ? WEAVE : map)] : []),
   ];
 }
 

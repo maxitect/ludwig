@@ -8,8 +8,8 @@ import { ContextGuard } from "@/components/desk/desk-scene/context-guard";
 import type { Palette } from "@/components/three/palette";
 import { usePalette } from "@/components/three/use-palette";
 import { poseOf, type Pose } from "./derive";
-import type { Box, Camera, Scene } from "./schema";
-import { getScene } from "./scenes";
+import type { Box, Camera, Plan, Scene } from "./schema";
+import { PlanRoom } from "./kit/plan-room";
 import { rooms } from "./scenes/rooms";
 
 /** Near and far planes in scene millimetres. */
@@ -55,6 +55,7 @@ function FoundMark({ region, palette }: { region: Box; palette: Palette }) {
 function TwoRooms({
   scene,
   sceneKey,
+  plan,
   camera,
   panes,
   found,
@@ -63,6 +64,7 @@ function TwoRooms({
 }: {
   scene: Scene;
   sceneKey: string;
+  plan?: Plan;
   camera: Camera;
   panes: RefObject<(HTMLElement | null)[]>;
   found: readonly Box[];
@@ -108,7 +110,7 @@ function TwoRooms({
     <Fragment key={i}>
       {createPortal(
         <>
-          <Room altered={i === 1} palette={palette} />
+          {plan ? <PlanRoom plan={plan} altered={i === 1} palette={palette} /> : <Room altered={i === 1} palette={palette} />}
           {found.map((region, j) => (
             <FoundMark key={j} region={region} palette={palette} />
           ))}
@@ -121,14 +123,19 @@ function TwoRooms({
 
 /** The live mode's canvas: one context, both rooms. It loses its context to `onLost`, which brings the static mode. */
 export default function LiveCanvas({
+  scene,
   sceneKey,
+  plan,
   camera,
   panes,
   found,
   onLost,
   onFrame,
 }: {
+  scene: Scene;
   sceneKey: string;
+  /** The room's plan, for a generated one: any other is modelled by hand and drawn by its key. */
+  plan?: Plan;
   camera: Camera;
   panes: RefObject<(HTMLElement | null)[]>;
   found: readonly Box[];
@@ -136,8 +143,7 @@ export default function LiveCanvas({
   onFrame: () => void;
 }) {
   const palette = usePalette();
-  const scene = getScene(sceneKey);
-  if (!palette || !scene || !rooms[sceneKey]) return null;
+  if (!palette || (!plan && !rooms[sceneKey])) return null;
   return (
     <SceneCanvas
       flat
@@ -155,6 +161,7 @@ export default function LiveCanvas({
       <TwoRooms
         scene={scene}
         sceneKey={sceneKey}
+        plan={plan}
         camera={camera}
         panes={panes}
         found={found}

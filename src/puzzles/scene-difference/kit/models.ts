@@ -99,9 +99,9 @@ export const KIT = {
     },
   }),
   door: entry({
-    variants: ["plain", "seven"],
+    variants: ["plain", "seven", "seventeen"],
     states: [],
-    build: (variant) => ({ pieces: door(variant === "seven" ? "7" : ""), opening: { hole: doorHole, skirting: [-520, 520] } }),
+    build: (variant) => ({ pieces: door({ plain: "", seven: "7", seventeen: "17" }[variant]), opening: { hole: doorHole, skirting: [-520, 520] } }),
   }),
   "wall-shelf": entry({
     variants: ["short", "medium"],
@@ -208,7 +208,7 @@ export const KIT = {
     build: (variant, state, { x, z }) => {
       const [width, depth] = RUGS[variant];
       return {
-        pieces: furniture.rug({ size: [width, depth], at: [x, z], turned: state === "corner-turned" ? FOLD.rug : 0 }),
+        pieces: furniture.rug({ size: [width, depth], at: [x, z], turned: state === "corner-turned" ? FOLD.rug : 0, back: "linen" }),
         catchers: [top(-width / 2, -depth / 2, width / 2, depth / 2, 13)],
         rug: variant.endsWith("lattice") ? "lattice" : "panel",
       };

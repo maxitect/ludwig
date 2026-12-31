@@ -26,7 +26,7 @@ import { load } from "./load";
 import { loadSolution } from "./load-solution";
 import { sceneDifferenceModule } from "./module";
 import { payloadSchema, type Content } from "./schema";
-import { scenes } from "./scenes";
+import { scenes } from "./scenes/all";
 
 const differences = Array.from({ length: 5 }, (_, i) => ({
   region: { min: { x: i * 500 - 2400, y: 0, z: -1000 }, max: { x: i * 500 - 2000, y: 400, z: -600 } },

@@ -8,7 +8,7 @@ export type Size = { box: Extent; states?: Readonly<Record<string, Extent>> };
 export const SIZES: Readonly<Record<string, Readonly<Record<string, Size>>>> = {
   "hearth": {"brick":{"box":[-1520,0,0,1520,2700,920]},"brick-narrow":{"box":[-1270,0,0,1270,2700,920]},"plaster":{"box":[-1370,0,0,1370,2700,920]}},
   "window": {"pair":{"box":[-710,760,-35,710,1980,40]},"triple":{"box":[-1010,760,-35,1010,1980,40]}},
-  "door": {"plain":{"box":[-520,0,-110,520,1980,20]},"seven":{"box":[-520,0,-110,520,1980,20]}},
+  "door": {"plain":{"box":[-520,0,-110,520,1980,20]},"seven":{"box":[-520,0,-110,520,1980,20]},"seventeen":{"box":[-520,0,-110,520,1980,20]}},
   "wall-shelf": {"short":{"box":[-450,0,0,450,50,220]},"medium":{"box":[-600,0,0,600,50,220]}},
   "bookcase": {"narrow":{"box":[-400,0,0,400,1980,332],"states":{"gap":[-283,1170,59,-157,1402,252]}},"wide":{"box":[-600,0,0,600,1980,332],"states":{"gap":[-483,1170,59,-357,1402,252]}},"low":{"box":[-666,0,0,666,900,332],"states":{"gap":[-533,500,59,-407,732,252]}}},
   "cabinet": {"two-door":{"box":[-550,0,0,550,750,428]},"three-door":{"box":[-800,0,0,800,750,428]}},

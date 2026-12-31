@@ -14,7 +14,7 @@ import {
   poseOfView,
   projectBox,
 } from "../src/puzzles/scene-difference/derive";
-import { scenes } from "../src/puzzles/scene-difference/scenes";
+import { scenes } from "../src/puzzles/scene-difference/scenes/all";
 import { databaseAvailable, puzzleIsPublished } from "./helpers/db";
 import { hydrated, openPuzzle } from "./helpers/solve";
 

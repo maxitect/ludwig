@@ -57,14 +57,6 @@ export const solutionSchema = z.array(
   differenceSchema.extend({ index: foundSelect.shape.differenceIndex }),
 );
 
-/** Strict, so no region or note can ride along. The count is derived from the rows, never stored. */
-export const payloadSchema = z
-  .object({
-    ...puzzleSelect.pick({ puzzleId: true, sceneKey: true }).shape,
-    differenceCount: z.int().min(1).max(15),
-  })
-  .strict();
-
 export const answerSchema = z.object({
   rays: z.array(raySchema).min(1).max(15),
 });
@@ -100,7 +92,7 @@ export const cameraSchema = z.object({
 
 /** One piece of the kit placed in a room: flat, whole numbers and keys only, so it could be a row. */
 export const placementSchema = z
-  .object({
+  .strictObject({
     piece: z.string(),
     variant: z.string(),
     /** `rest`, or a state the piece defines: a candle burnt down, a drawer open. */
@@ -114,7 +106,7 @@ export const placementSchema = z
  * A generated room as a plan: its shell, the kit pieces that are the same in both versions, and the changed ones before
  * and after. Its `Scene` is derived from it (`sceneOf`), and one component draws every plan.
  */
-export const planSchema = z.object({
+export const planSchema = z.strictObject({
   room: z.enum(["hotel-bedroom", "study", "parlour", "dining-room"]),
   width: z.int().min(4000).max(7000),
   depth: z.int().min(5000).max(7000),
@@ -123,12 +115,24 @@ export const planSchema = z.object({
   changes: z
     .array(
       z
-        .object({ before: placementSchema.nullable(), after: placementSchema.nullable() })
+        .strictObject({ before: placementSchema.nullable(), after: placementSchema.nullable() })
         .refine(({ before, after }) => before !== null || after !== null, { message: "a change places something in at least one room" }),
     )
     .min(1)
     .max(15),
 });
+
+/**
+ * Strict, so no region or note can ride along. The count is derived from the rows, never stored. A generated room brings
+ * its plan, which the page derives its scene from and draws, so no plan is in the page's JavaScript.
+ */
+export const payloadSchema = z
+  .object({
+    ...puzzleSelect.pick({ puzzleId: true, sceneKey: true }).shape,
+    differenceCount: z.int().min(1).max(15),
+    plan: planSchema.optional(),
+  })
+  .strict();
 
 /** What a changed thing occupies in the original room and in the altered one; null where it is absent. */
 export const changeSchema = z

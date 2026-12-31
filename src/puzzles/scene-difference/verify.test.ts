@@ -3,11 +3,11 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { content as fixture } from "../../../content/scene-difference/fixture-box-room";
-import { content as parlour } from "../../../content/scene-difference/parlour-131";
+import { content as parlour } from "../../../content/scene-difference/the-morning-room";
 import { content as room12 } from "../../../content/scene-difference/room-12-3d";
 import { poseOfView, projectBox } from "./derive";
 import type { Box, Content, Scene } from "./schema";
-import { scenes } from "./scenes";
+import { scenes } from "./scenes/all";
 import { hashFile, sceneHash, verifyData, verifyFresh, verifyRenders, verifySceneDifference, type Luminance } from "./verify";
 
 const scene = scenes[fixture.sceneKey];

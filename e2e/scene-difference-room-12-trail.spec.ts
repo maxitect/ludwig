@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { content, meta } from "../content/scene-difference/room-12-3d";
 import { poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
-import { scenes } from "../src/puzzles/scene-difference/scenes";
+import { scenes } from "../src/puzzles/scene-difference/scenes/all";
 import { hydrated, openPuzzle } from "./helpers/solve";
 import { withoutWebGL } from "./helpers/webgl";
 

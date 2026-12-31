@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { themeColors } from "../../src/config/theme-colors";
-import { cardCrop, cardScenes, renderPath, scenes, stillPath } from "../../src/puzzles/scene-difference/scenes";
+import { renderPath, stillPath } from "../../src/puzzles/scene-difference/scenes";
+import { cardCrop, cardScenes, scenes } from "../../src/puzzles/scene-difference/scenes/all";
 
 const OUTPUT = "src/app/(app)/snowed-in/opengraph-image.png";
 const GRAIN = `data:image/png;base64,${readFileSync("public/textures/grain.png").toString("base64")}`;
@@ -63,7 +64,13 @@ async function makeStill(key: string) {
     width: Math.round(crop.size * info.width),
     height: Math.round(crop.size * info.height),
   };
-  await still().resize({ width: SHEET_EDGE }).png({ palette: true, colours: TONES, dither: 0, effort: 10 }).toFile(`public${stillPath(key, "sheet")}`);
+  const palette = { palette: true, colours: TONES, dither: 0, effort: 10 } as const;
+  // A room of many small reds has its one red averaged with their edges, off the house's own: it is put back.
+  const flat = await sharp(await still().resize({ width: SHEET_EDGE }).png(palette).toBuffer()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < flat.data.length; i += 3) {
+    if (flat.data[i] - Math.max(flat.data[i + 1], flat.data[i + 2]) > RED_CHROMA[1]) flat.data.set(RED, i);
+  }
+  await sharp(flat.data, { raw: { width: flat.info.width, height: flat.info.height, channels: 3 } }).png(palette).toFile(`public${stillPath(key, "sheet")}`);
   await still().extract(part).resize({ width: THUMB_EDGE }).webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(`public${stillPath(key, "thumb")}`);
   console.log(stillPath(key, "sheet"), stillPath(key, "thumb"));
 }

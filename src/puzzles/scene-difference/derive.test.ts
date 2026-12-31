@@ -26,7 +26,7 @@ import {
 import { aim } from "./live-canvas";
 import { findDifferenceAlong } from "./regions";
 import type { Camera } from "./schema";
-import { scenes } from "./scenes";
+import { scenes } from "./scenes/all";
 
 const scene = scenes["fixture-box-room"];
 const opening = poseOfView(scene.viewpoints[0]);

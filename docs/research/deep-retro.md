@@ -662,9 +662,9 @@ T328 lacked two things: a game that reaches a composed position, and a rule for 
 **Do not build a deep set yet. No follow-up ticket is drafted.** There is no original deep position with a game, so there is nothing to put on the site.
 
 - **The finder works on some locked boards, and not reliably.** It reached two of the four settled published problems (124 and 133), in games of 114 and 167 plies, and finds 18 of 20 positions from ordinary play in a tenth of a second. It reached none of the other ten published boards, and none of the composed ones.
-- **Composing works, thinly.** Three certified deep positions came out of about 415,000 boards, all with one idea. A and B below are short, clean and worth solving.
+- **Composing works, thinly.** Two certified deep positions came out of about 415,000 boards, both with one idea. B below is short, clean and worth solving.
 - **The cage rule is sound and settles one of the eight** (number 128). It does not change the fifty-move question.
-- **A build could count on no positions today.** A and B would be two, in one idea, if each had a game. Nothing seen on either board rules a game out, but that is not evidence. The cheapest next step is a person writing those two games, or a finder that plans which unit is taken where instead of scoring distance.
+- **A build could count on no positions today.** B and C would be two, in one idea, if each had a game. Neither is known to be reachable: candidate A looked as good until the cage rule showed that no game reaches it. The cheapest next step is a person writing B's game, or a finder that plans which unit is taken where instead of scoring distance.
 
 **Castling rights.** The solve page does not show them (found in T335), so a proof must not rest on them. Every position this section reports has `-` for castling, so its certificate is already the one with all rights removed:
 
@@ -673,7 +673,7 @@ T328 lacked two things: a game that reaches a composed position, and a rule for 
 | Published 124, 130, 133, 135 | none | yes, the published move | no |
 | Published 128 | none | yes, with the cage rule | no |
 | Published 125, 126, 127, 129, 131, 132, 134 | none | no (unsettled for other reasons) | no |
-| Candidates A, B, C | none | yes | no |
+| Candidates B, C | none | yes | no |
 | Original positions | there are none | | |
 
 This check is not part of `puzzles:verify`. **The site need not show rights for deep positions:** keep to positions whose proof does not use them, as the composer already does by writing none. Showing them would matter only for T335's "no move before" idea, and is that idea's decision.
@@ -746,7 +746,7 @@ pnpm tsx scripts/dev/deep-retro-find.ts <number> 20 8 1    # eight seeds of 20 s
 
 ### Composed positions
 
-`pnpm tsx scripts/dev/deep-retro-compose.ts <seed> <seconds> <out.jsonl> [bare|crowded]`. It builds boards in the shape of the four: black pawns mostly on their own rank, both kings on ranks 6 to 8, up to three black and three white men with them, Black to move. `crowded` also keeps most of White's army at home, so that little is missing. A board is kept when the rules, the cage rule included, leave one last move, and a wrong candidate needed two moves of look-ahead or the cage rule (the last column, before the check below).
+`pnpm tsx scripts/dev/deep-retro-compose.ts <seed> <seconds> <out.jsonl> [bare|crowded]`. It builds boards in the shape of the four: black pawns mostly on their own rank, both kings on ranks 6 to 8, up to three black and three white men with them, Black to move. `crowded` also keeps most of White's army at home, so that little is missing. A board is kept when the rules, the cage rule included, leave one last move, and a wrong candidate needed two moves of look-ahead or the cage rule (the last column, before the check of the position itself described below).
 
 | Shape | Seeds, seconds each | Built | Left with one last move | Deep |
 |---|---|---|---|---|
@@ -754,34 +754,41 @@ pnpm tsx scripts/dev/deep-retro-find.ts <number> 20 8 1    # eight seeds of 20 s
 | bare | 4 to 8, 420 | 299,298 | 24 | 4 |
 | crowded | 1 and 2, 420 | 41,306 | 3 | 0 |
 
-**Three certified candidates, and no original position.** A game was found for none. Without one a position may have no last move at all, and no puzzle may rest on it, so these are not original positions of this note. They are listed so that a person, or a better finder, has something to try.
+**Two certified candidates, and no original position.** A game was found for neither. Without one a position may have no last move at all, and no puzzle may rest on it, so these are not original positions of this note. They are listed so that a person, or a better finder, has something to try.
 
 | | Position | Black to move; White just played | Look-ahead | Nearest a search came |
 |---|---|---|---|---|
-| A | `Rkb5/1ppp1p1p/p5pK/8/8/8/8/8 b - -` | Ra7xNa8+ | 2 moves | 8 |
 | B | `2NQk3/pppp1pBp/4pKp1/8/8/8/8/8 b - -` | e7xNd8=Q+ | 2 moves | 4 |
 | C | `2kRKb2/pRpp1pp1/pR2p3/8/8/8/8/8 b - -` | e7xNd8=R+ | 2 moves | 10 |
 
-`certifyWithCages` leaves one last move for each, without running out of budget. **They hold one idea:** after any other take-back, the side that moved before would have had no move. A and B differ in how that is seen. C repeats B.
+`certifyWithCages` leaves one last move for each, without running out of budget, and the cage rule does not reject either position or the one before its last move (100,000 states). **They hold one idea:** after any other take-back, the side that moved before would have had no move.
 
-**Two more were rejected altogether.** `5k2/pp1pRppK/4p3/2p5/8/8/8/8 b - -` and `kR5K/p1ppppp1/BpB4p/8/8/8/8/8 b - -` were kept by the composer, which gives the cage rule 500 states. At 20,000 it removes every candidate, so it says that neither position can be reached. A composing run has to give the rule its full budget, and ask it about the position itself first.
+**Three more that the composer kept can never be reached:**
 
-**A.** Only the rook can have just moved: its check on b8 is new, and a7 is the one square it can have come from. What did it take on a8?
+| | Position | What the cage rule says at full budget |
+|---|---|---|
+| A | `Rkb5/1ppp1p1p/p5pK/8/8/8/8/8 b - -` | the position itself is closed |
+| D | `5k2/pp1pRppK/4p3/2p5/8/8/8/8 b - -` | the position itself is closed |
+| E | `kR5K/p1ppppp1/BpB4p/8/8/8/8/8 b - -` | every candidate is closed |
 
-- Not a bishop: a8's only diagonal neighbour is b7, whose pawn has never moved.
-- Not a queen or a rook. Put it on a8 and the white rook back on a7. Black moved before that, and nothing could have: the piece on a8 and the king are walled in, the bishop on c8 is shut by two unmoved pawns, the a6 pawn would have come from a7, and g7-g6 is impossible because a pawn on g7 would have been giving check to the king on h6 with Black to move.
-- Not nothing. Then Black's move before it could only be Ka8-b8. So the king stood on a8, in check from the rook on a7, and White's move before that gave the check. The rook cannot have: a6 and b7 are occupied and the king is on a8.
+The composer had given the rule 500 states and asked it only about candidates. `deep-retro-compose.ts` now also asks about the position and about the survivor, with the full budget.
 
-So it took a knight.
+**A is the warning.** It has a short and correct proof that only one last move is possible, and the game that would have to end with that move does not exist. Only the rook can have just moved, a7 to a8, since its check on b8 is new.
+
+- It took no bishop: a8's only diagonal neighbour is b7, whose pawn has never moved.
+- It took no queen or rook: Black would have had no move before (the piece on a8 and the king are walled in, the c8 bishop is shut, a pawn cannot come back to a7 past the rook, and g7-g6 is impossible because a pawn on g7 would have been checking the king on h6).
+- It did not take nothing: Black's move before could only be Ka8-b8, and nothing White did before that can have checked a king on a8.
+
+So it took a knight. But then the white rook stood on a7, shut in by the a6 and b7 pawns with the black king on b8 beside it, and nothing can ever have brought it there. The proof that rules out the other moves does not ask that question of the one that is left. A game does.
 
 **B.** The queen cannot have moved to d8, since from e7 it would already have been checking. So the pawn has just promoted, from e7 (d7 is occupied). What did it take on d8?
 
 - Suppose a queen, rook or bishop. Put it on d8 and the pawn on e7, White to move. That piece cannot have just moved: c7, c8, d7, e7 and e8 are all occupied. No black pawn can have, since every square one came from is occupied. So Black's last move was the king, from f8.
 - On f8 the king is in check from the pawn on e7 and from the bishop on g7 at once. White's move can have given only one of them: d6xe7 leaves a bishop that was already checking, and Bh6-g7 leaves a pawn that was already checking.
 
-So it took a knight. This is the neatest thing the composer produced.
+So it took a knight.
 
-**C.** As B, with a king on f8 or a black piece on d8 that has no move before it. It is longer to check and no richer.
+**C** repeats B's idea with more on the board. It is longer to check and no richer.
 
 ### The locked-cage rule
 
@@ -803,7 +810,7 @@ Which units to choose is a free choice, since the argument holds for any. `choic
 **Tests** (`locked-cage.test.ts`), over the 1,000 committed games:
 
 - at **every ply**, the real take-back of one choice of units (taken in turn) is a step of the thinned board, and the walk ends with all of them at home. This is the argument itself, run;
-- `lockedCage` accepts the true position at a sample of plies (every 500th) with 300 states a choice. Running the whole rule at every ply costs too much to commit; `pnpm tsx scripts/dev/deep-retro-cage.ts sound 10 1000 15` ran it on every tenth ply of the 1,000 games (6,716 positions, 1,000 states a choice) with no rejection.
+- `lockedCage` accepts one true position of every fourth game (250 in all, at varied depths) with 300 states a choice. Running the whole rule at every ply costs too much to commit; `pnpm tsx scripts/dev/deep-retro-cage.ts sound 10 1000 15` ran it on every tenth ply of the 1,000 games (6,716 positions, 1,000 states a choice) with no rejection.
 
 **What it settles.** `pnpm tsx scripts/dev/deep-retro-cage.ts 20000`, on what the other rules leave with look-ahead to k = 2 (so a few more candidates than the k = 7 of section 7):
 

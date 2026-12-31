@@ -108,9 +108,9 @@ The set holds five mechanisms, so it is cut and released to keep one idea from s
 
 ## The Whole Story (T335)
 
-Seven last moves that one move of looking back cannot settle. Each position was found by random play and ends the game in `meta.workings`, which `puzzles:verify` replays, so each is reachable by construction.
+Last moves that one move of looking back cannot settle. Each position ends the game in `meta.workings`, which `puzzles:verify` replays, so each is reachable by construction. Seven were found by random play. `visiting-hours` (T343) was composed, and its game written by hand.
 
-**Every one holds without castling rights.** The solve page does not show them, so each certificate was run again with the rights removed and still leaves one move. That rules out the "no move before" idea: all of its positions rest on a rook or king that has never moved.
+**Every one holds without castling rights.** The solve page does not show them, so each certificate was run again with the rights removed and still leaves one move. The "no move before" positions found by random play fail this: they rest on a rook or king that has never moved. `visiting-hours` carries the idea one move further back and uses no rights.
 
 | Slug | Idea | Key fact | Answer | Opens |
 | --- | --- | --- | --- | --- |
@@ -121,6 +121,7 @@ Seven last moves that one move of looking back cannot settle. Each position was 
 | `the-coat-stand` | Never left home | The f8 bishop was taken at home, so no White pawn has captured, yet White has two b-pawns. | pawn e6-e5, nothing | 2027-01-11 |
 | `teatime-caller` | Never left home | The f1 bishop was taken at home, so a bishop on c2 would have been a ninth pawn's promotion. | queen d1-c2, nothing | 2027-01-11 |
 | `last-orders` | Never left home | The h3 bishop must be the f1 one, so g2 was vacated before this move. | pawn g3-g4, nothing | 2027-01-11 |
+| `visiting-hours` | No move before | A queen, rook or bishop on d8 would leave Black only a king move from f8, into a double check that no one move gives. | pawn e7xd8=Q, knight | 2027-01-18 |
 
 ### second-post
 
@@ -187,3 +188,18 @@ Proof game: 1. a4 g5 2. c3 b6 3. g3 d6 4. a5 f6 5. Qa4+ Nc6 6. Qxc6+ Bd7 7. b3 B
 1. Black's king on h5 is in check from the pawn on g4, which has just arrived. White's own men stand on f3 and h3, so it did not capture: it moved up one square from g3, or two from g2.
 2. White's bishop on h3 is on a light square, so it did not begin on c1. White still has all eight pawns, so it is not a promoted one either: it is the bishop that began on f1.
 3. Had the pawn just left g2, neither e2 nor g2 would ever have moved, and the f1 bishop could never have got out. It is out, on h3. So the pawn on g4 came from g3.
+
+### visiting-hours
+
+Position `2NQk3/pppp1pBp/4pKp1/8/8/8/8/8 b - - 0 28`.
+Proof game: 1. Nf3 e6 2. Nd4 Qh4 3. Nb3 Qxh2 4. Nd4 Qxh1 5. Nb3 Qxg2 6. Nd4 Qxf1+ 7. Kxf1 Nc6 8. Kg2 Nxd4 9. Kg3 Nxc2 10. Kg4 Nxa1 11. d4 Nb3 12. d5 Nd4 13. Na3 Nxe2 14. Nc4 Nc3 15. Nb6 Nxa2 16. Nxc8 Nc3 17. Nb6 Nxd1 18. Nxa8 Nxb2 19. Nb6 Nd1 20. Nc8 Nxf2+ 21. Kg5 g6 22. d6 Be7+ 23. dxe7 Nd3 24. Bb2 Nb4 25. Bxh8 Nf6 26. Bg7 Nc6 27. Kxf6 Nd8 28. exd8=Q+.
+
+1. Black's king on e8 is in check from the queen on d8, which is next to it, so White's move gave that check. The queen's only empty neighbour along a line is e7, and from e7 it would already have been checking. So a pawn has just promoted on d8.
+2. d7 and c7 hold Black pawns, so the pawn came from e7 by taking.
+3. Suppose it took a queen, rook or bishop, and set that board with White to move. Every square next to d8 is occupied, so the piece did not just move. No Black pawn did: a7, b7, c7, d7, f7 and h7 are on their first squares, and the squares e6 and g6 could be reached from (d7, e7, f7; f7, g7, h7) are all occupied.
+4. So Black's king moved, from f8. There it was checked by the pawn on e7 and the bishop on g7 at once. Both are next to f8, so neither check is a discovery, and no single White move brings both.
+5. So it took a knight, which can have come from c6.
+
+Candidates: e7xd8 promoting, taking a queen, rook, bishop or knight. The certificate (`certify(fen, 2)`, not cut short) removes the first three by having no history two moves back and leaves the knight. The position has no castling rights, so it is the same with them removed.
+
+**Earlier publication (31 December 2026).** None found. YACPDB was searched by position (the whole board, colours reversed, and smaller cores of it, with shifts and mirrors); the Retrograde Analysis Corner only by web search. The Die Schwalbe PDB was **not** searched: its `robots.txt` bars automated clients, so a person should look there before release.

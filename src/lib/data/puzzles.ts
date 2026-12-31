@@ -58,7 +58,7 @@ export async function getPuzzleForPlay(typeKey: string, slug: string) {
     cacheLife("unpublished");
     return null;
   }
-  cacheLife("hours");
+  cacheLife("max");
   const payload = await getPuzzleModule(typeKey).load(puzzle.id);
   return { puzzle, payload };
 }

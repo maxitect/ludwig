@@ -3,12 +3,14 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool, type PoolClient } from "pg";
 import { env } from "@/env";
 import { verifyFullSsl } from "@/utils/verify-full-ssl";
+import { BoundedClient } from "./bounded-client";
 import { relations } from "./relations";
 import { stampOutageDigest } from "./stamp-outage";
 
 stampOutageDigest();
 
 const pool = new Pool({
+  Client: BoundedClient,
   connectionString: verifyFullSsl(env.DATABASE_URL),
   max: 5,
   idleTimeoutMillis: 5_000,

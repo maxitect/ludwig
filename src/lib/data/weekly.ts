@@ -1,12 +1,13 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
+import { untilLondonMidnight } from "@/utils/london-time";
 import { isListed } from "./puzzles";
 
 /** Weeks up to and including `currentWeekStart`, newest first, with only published puzzles. */
 export async function getWeeklySchedule(currentWeekStart: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   const rows = await db.query.weeklyPuzzles.findMany({
     where: { weekStart: { lte: currentWeekStart } },

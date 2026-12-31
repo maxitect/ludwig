@@ -227,12 +227,12 @@ function freeFiles(board: Board, side: Side) {
   return [0, 1, 2, 3, 4, 5, 6, 7].filter((file) => !home.has(file));
 }
 
-/** Minimum total cost of giving every row its own column (Hungarian algorithm); rows must not exceed columns. */
-function assignmentCost(cost: number[][]) {
+/** Cheapest way to give every row its own column (Hungarian algorithm): the total, and each row's column. */
+function assign(cost: number[][]) {
   const rows = cost.length;
-  if (!rows) return 0;
+  if (!rows) return { total: 0, columns: [] as number[] };
   const columns = cost[0].length;
-  if (rows > columns) return Infinity;
+  if (rows > columns) return { total: Infinity, columns: [] as number[] };
   const u = new Array<number>(rows + 1).fill(0);
   const v = new Array<number>(columns + 1).fill(0);
   const owner = new Array<number>(columns + 1).fill(0);
@@ -273,7 +273,11 @@ function assignmentCost(cost: number[][]) {
       column = previous;
     } while (column);
   }
-  return -v[0];
+  const chosen = new Array<number>(rows).fill(-1);
+  for (let j = 1; j <= columns; j += 1) {
+    if (owner[j]) chosen[owner[j] - 1] = j - 1;
+  }
+  return { total: -v[0], columns: chosen };
 }
 
 /** An impossible pairing costs more than any budget of 16 captures. */
@@ -282,28 +286,6 @@ const NEVER = 1000;
 const enemy = (side: Side): Side => (side === WHITE ? BLACK : WHITE);
 const missing = (board: Board, side: Side) =>
   16 - board.units.filter((unit) => unit.side === side).length;
-
-/**
- * Rule 1. The captures a side's pawns need to stand where they stand, from distinct start files,
- * against the number of enemy units gone.
- */
-export function pawnCapturesAccounted(fen: string) {
-  const board = parseBoard(fen);
-  const blocked = homePawns(board);
-  return ([WHITE, BLACK] as const).every((side) => {
-    const pawns = board.units.filter((u) => u.side === side && u.kind === "p");
-    if (pawns.length > 8) return false;
-    const files = freeFiles(board, side);
-    const costs = files.map((file) => pawnCaptures(side, file, blocked));
-    const away = pawns.filter((p) => rankOf(p.square) !== pawnRank(side));
-    const matrix = away.map((pawn) =>
-      costs.map((cost) =>
-        cost[pawn.square] === FAR ? NEVER : cost[pawn.square],
-      ),
-    );
-    return assignmentCost(matrix) <= missing(board, enemy(side));
-  });
-}
 
 /** What the permanent squares say about a board: who is shut where, and how many captures the pawns cannot have made. */
 function cages(board: Board) {
@@ -383,48 +365,94 @@ function originalsAmong(
   ).length;
 }
 
+const pawnMatrix = (pawns: Unit[], costs: Uint8Array[]) =>
+  pawns.map((pawn) =>
+    costs.map((cost) => (cost[pawn.square] === FAR ? NEVER : cost[pawn.square])),
+  );
+
+const awayFromHome = (pawns: Unit[], side: Side) =>
+  pawns.filter((pawn) => rankOf(pawn.square) !== pawnRank(side));
+
+/**
+ * Rule 1. The captures a side's pawns need to stand where they stand, from distinct start files,
+ * against the number of enemy units gone.
+ */
+export function pawnAccount(fen: string) {
+  const board = parseBoard(fen);
+  const blocked = homePawns(board);
+  return ([WHITE, BLACK] as const).map((side) => {
+    const pawns = board.units.filter((u) => u.side === side && u.kind === "p");
+    const costs = freeFiles(board, side).map((file) =>
+      pawnCaptures(side, file, blocked),
+    );
+    const away = awayFromHome(pawns, side);
+    const { total, columns } = assign(pawnMatrix(away, costs));
+    const files = freeFiles(board, side);
+    return {
+      side,
+      count: pawns.length,
+      pawns: away.map((pawn, i) => ({
+        square: pawn.square,
+        from: files[columns[i]],
+        captures: costs[columns[i]]?.[pawn.square] ?? FAR,
+      })),
+      needed: total,
+      missing: missing(board, enemy(side)),
+    };
+  });
+}
+
+export const pawnCapturesAccounted = (fen: string) =>
+  pawnAccount(fen).every(
+    ({ count, needed, missing: gone }) => count <= 8 && needed <= gone,
+  );
+
 /**
  * Rule 2. A piece shut in at home never left, so another of its kind is promoted, one missing was taken there
  * and a king cannot stand outside the squares it can reach.
  */
-export function cagesRespected(fen: string) {
+export function cageAccount(fen: string) {
   const board = parseBoard(fen);
   const { blocked, sides, budgets } = cages(board);
-  return sides.every(({ side, pawns, officers, homes, kingFree }) => {
-    if (!kingFree) return false;
-    const promoted = officers.length - originalsAmong(officers, homes);
-    if (pawns.length + promoted > 8) return false;
+  return sides.map(({ side, pawns, officers, homes, takenAtHome, kingFree }) => {
     const costs = freeFiles(board, side).map((file) =>
       pawnCaptures(side, file, blocked),
     );
-    const matrix = pawns
-      .filter((p) => rankOf(p.square) !== pawnRank(side))
-      .map((pawn) =>
-        costs.map((cost) =>
-          cost[pawn.square] === FAR ? NEVER : cost[pawn.square],
-        ),
-      );
-    return assignmentCost(matrix) <= budgets[side];
+    return {
+      side,
+      kingFree,
+      count: pawns.length,
+      promoted: officers.length - originalsAmong(officers, homes),
+      needed: assign(pawnMatrix(awayFromHome(pawns, side), costs)).total,
+      budget: budgets[side],
+      missing: missing(board, enemy(side)),
+      /** Squares of this side's own shut-in pieces that can only have been taken where they started. */
+      takenAtHome: takenAtHome.map((home) => home.square),
+      shut: homes.filter((h) => h.reach.size === 1).map((home) => home.square),
+    };
   });
 }
+
+export const cagesRespected = (fen: string) =>
+  cageAccount(fen).every(
+    ({ kingFree, count, promoted, needed, budget: room }) =>
+      kingFree && count + promoted <= 8 && needed <= room,
+  );
 
 /**
  * Rule 3. Every officer is one of the originals, or the pawn of its own start file walked to a promotion square
  * from which the officer can have reached where it stands; those walks and the pawns' own must fit the captures.
  */
-export function promotionsAccounted(fen: string) {
+export function promotionAccount(fen: string) {
   const board = parseBoard(fen);
   const { blocked, sides, budgets } = cages(board);
-  return sides.every(({ side, pawns, officers, homes, kingFree }) => {
-    if (!kingFree) return false;
+  return sides.map(({ side, pawns, officers, homes, kingFree }) => {
     const files = freeFiles(board, side);
     const costs = files.map((file) => pawnCaptures(side, file, blocked));
-    const away = pawns.filter((p) => rankOf(p.square) !== pawnRank(side));
+    const away = awayFromHome(pawns, side);
     const promotionRank = homeRank(enemy(side));
-    const pawnRows = away.map((pawn) => [
-      ...costs.map((cost) =>
-        cost[pawn.square] === FAR ? NEVER : cost[pawn.square],
-      ),
+    const pawnRows = pawnMatrix(away, costs).map((row) => [
+      ...row,
       ...homes.map(() => NEVER),
     ]);
     const officerRows = officers.map((officer) => {
@@ -452,9 +480,34 @@ export function promotionsAccounted(fen: string) {
         ),
       ];
     });
-    return assignmentCost([...pawnRows, ...officerRows]) <= budgets[side];
+    const matrix = [...pawnRows, ...officerRows];
+    const { total, columns } = assign(matrix);
+    return {
+      side,
+      kingFree,
+      needed: total,
+      budget: budgets[side],
+      promoted: officers.flatMap((officer, i) => {
+        const column = columns[away.length + i];
+        return column < files.length
+          ? [
+              {
+                kind: officer.kind,
+                square: officer.square,
+                from: files[column],
+                captures: matrix[away.length + i][column],
+              },
+            ]
+          : [];
+      }),
+    };
   });
 }
+
+export const promotionsAccounted = (fen: string) =>
+  promotionAccount(fen).every(
+    ({ kingFree, needed, budget: room }) => kingFree && needed <= room,
+  );
 
 /** The single-position rules, weakest first. `castling` is rule 4. */
 export const POSITION_RULES = [

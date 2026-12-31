@@ -2,7 +2,7 @@
 
 Research only. Nothing here is registered, seeded, added to `content/` or used by `puzzles:verify`.
 
-**Afterwards (2026-12-31):** the user chose the short set on three or four ideas that section 1 describes. T333 puts the rules in the verifier, and T335 is the set. T336 looks again for truly deep positions, by composing them and finding a game to each: section 11. It found no original one with a game.
+**Afterwards (2026-12-31):** the user chose the short set on three or four ideas that section 1 describes. T333 puts the rules in the verifier, and T335 is the set. T336 looks again for truly deep positions, by composing them and finding a game to each: section 11. It found one original one with a game, and games for all four published problems that the rules settle.
 
 ## 1. Recommendation
 
@@ -596,7 +596,7 @@ The published question also asks who moved. The table gives the side; the last c
 | 134 | Werner Keym | Die Schwalbe 1980 | Ka8xQb8 | 8, 6 | no | 1 survives |
 | 135 | Werner Keym | Die Schwalbe 1990 | Ke8xQf7 | 4, 1 | **yes** | none survive |
 
-**The four with one candidate left** (124, 130, 133, 135) are shown to have at most one last move, and exactly one if they are reachable. Look-ahead finishes all four: 133 at k = 1, the others at k = 2. Without it they keep 5, 3, 11 and 3 candidates. A missing proof game would stop any of them being content, apart from their being published works.
+**The four with one candidate left** (124, 130, 133, 135) are shown to have at most one last move, and exactly one if they are reachable. Look-ahead finishes all four: 133 at k = 1, the others at k = 2. Without it they keep 5, 3, 11 and 3 candidates. A missing proof game would stop any of them being content, apart from their being published works. (Section 11 gives a game for each.)
 
 **The eight that fail.** Raising the lookahead to k = 7, with no budget running out, removed one more candidate (no. 126, at k = 4) and nothing else, so each remaining wrong candidate has a history seven take-backs long. What each needs, going by the book where it says:
 
@@ -659,12 +659,26 @@ T328 lacked two things: a game that reaches a composed position, and a rule for 
 
 ### Recommendation
 
-**Do not build a deep set yet. No follow-up ticket is drafted.** There is no original deep position with a game, so there is nothing to put on the site.
+**Do not build a shelf from what is here: it is one position. Do pay for one short composing ticket, because the obstacle this spike was set up to test is gone.** Games can be found for deep positions. What is still missing is a number of good positions.
 
-- **The finder works on some locked boards, and not reliably.** It reached two of the four settled published problems (124 and 133), in games of 114 and 167 plies, and finds 18 of 20 positions from ordinary play in a tenth of a second. It reached none of the other ten published boards, and none of the composed ones.
-- **Composing works, thinly.** Two certified deep positions came out of about 415,000 boards, both with one idea. B below is short, clean and worth solving.
+*(The first draft of this note said "do not build" because no original position had a game, and none could be found for 130, 135 or B. The review overturned that reason. B, 130 and 135 all have games, given below.)*
+
+What is known:
+
+- **All four settled published problems are reachable**, each by a legal game that ends in the published move: 124 and 133 by the finder, 130 and 135 from a plan written by hand.
+- **There is one original deep position with a game**, B below. The verifier already on the site accepts it with its game and proof, with no change (`verify-whole-history.test.ts`).
 - **The cage rule is sound and settles one of the eight** (number 128). It does not change the fifty-move question.
-- **A build could count on no positions today.** B and C would be two, in one idea, if each had a game. Neither is known to be reachable: candidate A looked as good until the cage rule showed that no game reaches it. The cheapest next step is a person writing B's game, or a finder that plans which unit is taken where instead of scoring distance.
+
+What is not known:
+
+- **How many more there are.** The composer kept five boards in 57 minutes of one worker's time; four are unreachable and one is B. That run dropped every board with more than six candidates, which would have dropped published problems 128 and 133 themselves. A wider run in review kept nothing in 39 minutes. So the count is one in about an hour and a half, and one success is too few to give a rate.
+- **How many ideas they would hold.** One is in hand.
+
+**The next step, if deep positions are wanted:** one ticket, two days at most and about twenty hours of one worker, to compose with the wider filter, find a game for each board (finder first, then a plan by hand) and write the proofs. **Aim for four positions with at least three different ideas, and stop if the two days do not give them.** It may well fail: random boards have given one position so far. Boards built by hand around one named idea at a time (a pocket that shuts behind a king, a check no move could have given) are the better bet, with the composer's `check` as the judge. No engine or verifier work is needed. It is not drafted here, because whether one position and one idea are worth two more days is the user's decision.
+
+**B could also be used on its own, now.** T335 dropped its fourth idea, "no move before", because every example leaned on castling rights that the page does not show. B is that idea taken one move further back, and uses no rights. Adding it to The Whole Story is a content change of an hour or two: a title, a date and the three-step proof below.
+
+**What would change this advice.** Two or three more reachable positions with other ideas would make it a build. Twenty hours of the wider search with nothing new beside B would make it a plain no.
 
 **Castling rights.** The solve page does not show them (found in T335), so a proof must not rest on them. Every position this section reports has `-` for castling, so its certificate is already the one with all rights removed:
 
@@ -673,10 +687,9 @@ T328 lacked two things: a game that reaches a composed position, and a rule for 
 | Published 124, 130, 133, 135 | none | yes, the published move | no |
 | Published 128 | none | yes, with the cage rule | no |
 | Published 125, 126, 127, 129, 131, 132, 134 | none | no (unsettled for other reasons) | no |
-| Candidates B, C | none | yes | no |
-| Original positions | there are none | | |
+| Original position B | none | yes | no |
 
-This check is not part of `puzzles:verify`. **The site need not show rights for deep positions:** keep to positions whose proof does not use them, as the composer already does by writing none. Showing them would matter only for T335's "no move before" idea, and is that idea's decision.
+Repeated in review: in none of the thirteen does a side have its king and a rook both on their starting squares, no candidate was removed by the castling rule, and no candidate is itself a castling move. This check is not part of `puzzles:verify`. **The site need not show rights for deep positions:** keep to positions whose proof does not use them, as the composer already does by writing none. Showing them would matter only for T335's "no move before" idea, and is that idea's decision.
 
 ### The game finder
 
@@ -696,11 +709,15 @@ Every game it gives is replayed by chess.js (`gameEndsAt`), and compared with th
 found 18 of 20, median 96 ms
 ```
 
-So the finder is very good on positions from ordinary play. Its failures below are all on boards with few units left, where a game must restore twenty or more of them in an order the guess knows nothing about.
+That is ordinary play, and says little about crowded camps with few units left. The better test is B, which was then known to be reachable from a game written by hand. `pnpm tsx scripts/dev/deep-retro-find.ts "2NQk3/pppp1pBp/4pKp1/8/8/8/8/8 b - - 0 1" 90 6 1` failed with seeds 1, 2 and 3, at 90 s each, and succeeded with seed 4 in 5 s (153 plies). **So a failure of a few runs is worth very little:** try all six settings before giving up, and then write a plan.
+
+### Plans written by hand
+
+`scripts/dev/deep-retro-plan.ts` fills in a game from a list of steps such as `"g1@h8 | g8"`: bring the knight of g1 to h8, taking what is there, while the knight of g8 fills Black's turns. A breadth-first search finds the moves of each step. A person supplies what the finder's guess lacks, which is the order: who leaves before a door shuts, and which unit is taken where. Number 135 takes 3 s to fill in and number 130 a minute. Working out each plan took under half an hour.
 
 ### The published problems
 
-No one setting does best everywhere, so a run takes a seed, and seed n takes setting (n - 1) modulo six. A lucky order matters as much as time: number 133 fell in under a second to one seed and held out for 90 s against others.
+No one setting does best everywhere, so a run of the finder takes a seed, and seed n takes setting (n - 1) modulo six. A lucky order matters as much as time: number 133 fell in under a second to one seed and held out for 90 s against others.
 
 **The four with a settled last move.** The game must end with the published move.
 
@@ -725,16 +742,38 @@ g5e4 f5d4 e4g5 b3c1 e1f2 c1e2 a2a3 e2g1 a3a4 d4b3 a4a5 b3a5 h3a3 a5b3 h2h3 g1h3 
 b2b4 g5h4 f2e2 h4b4 e2f3 c3f6 f3g3 f8g8 g3f2 b4f4 f2e1 f4d6 f1e2 f6d8 e2f1 e8e7 f1d3 g8f8 d3e2 d6d4 h3f4 f8e8
 f4g6 d4c3 d1c1 c3c2 d2d3 c2d3 g6f8 d3b3 e1f2 b3d1 f2g2 d1d6 g2h3 d6d5 h3h4 d5c6 c1c2 g7g6 c2c5 c6c5 e2b5 c5c4
 h4g5 c4b4 g5h6 b4b5 a1a5 b5a5 h6g7 a5c5 g7h8 c5e5 h8g8 e5h8 g8h8
+$ pnpm tsx scripts/dev/deep-retro-plan.ts 130
+{"number": "130", "plies": 171, "last": "b7:a8:q:u:", "published": "b7:a8:q:u:"}
+moves (UCI):
+g1f3 g8h6 f3e5 h6g8 e5g6 g8h6 g6h8 h6g8 b1a3 g8h6 a3c4 h6g8 c4b6 g8h6 b6c8 h6g8 c8b6 a7b6 h8g6 g8h6 g6f4 h6g8 f4e6
+g8h6 e6c5 b6c5 e2e3 b8c6 d1e2 c6a7 e2d3 a7c8 d3d6 c7d6 a1b1 c8a7 b1a1 a7c6 a1b1 d8a5 b1a1 a5b4 a1b1 b4g4 b1a1 g4h5
+h1g1 a8a6 g1h1 e8d8 h1g1 d8c7 g1h1 c7b6 h1g1 a6a3 g1h1 a3d3 h1g1 b6b5 g1h1 b5c4 h1g1 c4d5 g1h1 d5e6 h1g1 e6f5 g1h1
+d3d4 h1g1 d4h4 g1h1 h4h3 d2d3 h6g8 c1d2 g8h6 d2a5 h6g8 a5b6 g8h6 b6a7 h6g8 e1d2 g8h6 d2c3 h6g8 c3c4 g8h6 c4b5 c6b8
+b5b6 b8c6 b6c7 c6b8 c7d8 b8c6 d8e8 c6b8 a7b6 b8c6 b6c7 c6a7 c7b8 a7c8 b8c7 h5g6 c7b8 g6g3 b8c7 g3h2 c7b8 h2g2 b8c7
+g2f1 c7b8 f1f2 b8c7 f2e3 c7b8 e3d3 b8c7 d3c2 c7b8 c2b2 b8c7 b2a1 c7b8 f5e6 b8c7 e6d5 c7b8 d5c6 h1h2 c6b6 h2h1 a1b2
+h1h2 b2a3 h2h1 a3a8 b8a7 b6c7 h1h2 h3b3 h2h3 b3b6 h3h4 b6c6 h4h5 b7b6 h5h4 a8b8 h4h5 h6g4 h5h4 g4e5 h4a4 e5c4 a4a5
+c4a5 a2a4 a5b7 a4a5 b8a8 a5a6 a8b8 a6b7 b8a8 b7a8q
+$ pnpm tsx scripts/dev/deep-retro-plan.ts 135
+{"number": "135", "plies": 165, "last": "e8:f7:q::", "published": "e8:f7:q::"}
+moves (UCI):
+g1f3 g8h6 f3e5 h6g8 e5c4 g8h6 c4b6 h6g8 b6c8 g8h6 c8b6 h6g8 b6d5 g8h6 d5f4 h6g8 f4e6 g8h6 e6f8 h6g8 f8e6 g8h6 e6d4
+h6g8 d4b3 h7h6 b1a3 g8f6 a3b5 f6d5 b5d6 e8f8 d6c8 f8g8 c8d6 g8h7 d6c8 h7g6 c8d6 g6h5 d6c8 d8g8 c8d6 g8h7 d6c8 h7f5
+c8d6 f5h3 d6c8 h5g6 c8d6 g6h7 d6c8 h7g8 c8d6 g8f8 d6c8 f8e8 c8d6 e8d8 d6e8 d8c8 e8f6 b8a6 f6e8 a8b8 e8f6 a6c5 f6e8
+c5a4 e8f6 a4b6 f6e8 b6a8 b3c5 d5b6 c5a4 b6d5 a4b6 a7b6 e8f6 h3g4 f6h7 g4f5 h7f8 f5f6 f8e6 f6g6 e6d8 g6h7 g2g4 h7g8
+g4g5 d5f6 a1b1 h8h7 g5g6 g8h8 g6h7 h8g8 h7h8r g8h7 h8f8 f6g8 b1a1 f7f6 f2f3 h7h8 e1f2 h8h7 f2g3 h7f5 g3h4 f5a5 h4g4
+a5a6 g4f5 a6a7 f5g6 a7a6 g6f7 a6a7 f7e8 a7a6 d8e6 a6a7 a2a4 a7a6 a4a5 a6b5 a5a6 b5c6 a6a7 c6d6 a7b8b d6e5 b8a7 e5h2
+a7b8 h2h1 b8a7 h1f1 a7b8 f1f3 b8a7 f3e2 a7b8 e2d2 b8a7 d2d1 a7b8 d1c1 b8a7 c1c2 a7b8 c2b2 b8a7 b2a1 e6d4 a1d4 a7b8
+d4d5 b8a7 d5f7 e8f7
 ```
 
-**Two of four succeeded: 124 and 133.** 130 and 135 did not. The diagrams are not the suspect: both satisfy every rule, and the published move survives.
+**Four of four have a game.** The finder reached 124 and 133. It did not reach 130 or 135:
 
-| No. | Searches | Search time | Nearest it came (take-backs still expected) | Why, as far as can be told |
+| No. | Finder runs | Search time | Nearest it came (take-backs still expected) | What the plan had to know |
 |---|---|---|---|---|
-| 130 | 19 runs, 10 to 90 s | 880 s | 6 | White must get 13 men back through a camp of unmoved pawns |
-| 135 | 16 runs, 20 to 90 s | 930 s | 4 | Rooks shut in at home must be taken back exactly where they were taken, by a piece that then has to get out again |
+| 130 | 19, 10 to 90 s | 880 s | 6 | The white king enters by b6 once the pawns of a7 and c7 have left and while b7 is at home; Black's king, rook and queen must be in place before b7-b6 shuts the door; the pawn then reaches b7 by taking there |
+| 135 | 16, 20 to 90 s | 930 s | 4 | The bishop on a7 is a pawn that took on b8, and the rook on f8 a pawn that took on h7. A white knight must stand on d8 to shield the black king until White's own king reaches e8 |
 
-Some of these runs used earlier settings of the guess; none found a game. The nearest positions are a few moves from the start by the guess and not in fact: what is left is pawns that have to swap files through captures, and pieces that must be taken back on particular squares. A search that only scores how far things stand cannot plan that.
+So for these two the cause is known. The positions are reachable, the diagrams are consistent with that, and it was the finder that failed: its guess scores how far things stand from home and cannot plan an order. Some of its runs used earlier settings.
 
 **The other eight, for reachability only** (any last move among those the rules leave):
 
@@ -742,7 +781,7 @@ Some of these runs used earlier settings of the guess; none found a game. The ne
 pnpm tsx scripts/dev/deep-retro-find.ts <number> 20 8 1    # eight seeds of 20 s each, one worker
 ```
 
-**None of the eight was reached** (125, 126, 127, 128, 129, 131, 132 and 134; 160 s each). Nearest: 131 at 2 take-backs, 126 at 6, 125 at 7, 134 at 11, 127 at 14, 132 at 15, 129 at 17, 128 at 20. This says that the finder is weak on such boards, and nothing about the problems.
+**None of the eight was reached** (125, 126, 127, 128, 129, 131, 132 and 134; 160 s each). Nearest: 131 at 2 take-backs, 126 at 6, 125 at 7, 134 at 11, 127 at 14, 132 at 15, 129 at 17, 128 at 20. Whether they are reachable is **not known**: publication suggests it and nothing here tests it. After 130 and 135, the finder's failure is the likelier explanation. No plan by hand was tried for them.
 
 ### Composed positions
 
@@ -754,24 +793,37 @@ pnpm tsx scripts/dev/deep-retro-find.ts <number> 20 8 1    # eight seeds of 20 s
 | bare | 4 to 8, 420 | 299,298 | 24 | 4 |
 | crowded | 1 and 2, 420 | 41,306 | 3 | 0 |
 
-**Two certified candidates, and no original position.** A game was found for neither. Without one a position may have no last move at all, and no puzzle may rest on it, so these are not original positions of this note. They are listed so that a person, or a better finder, has something to try.
+**What this search leaves out.** Fed the published problems directly (`deep-retro-compose.ts check "<FEN>"`), it kept 124, 130, 135 and B, and dropped 128 and 133:
 
-| | Position | Black to move; White just played | Look-ahead | Nearest a search came |
-|---|---|---|---|---|
-| B | `2NQk3/pppp1pBp/4pKp1/8/8/8/8/8 b - -` | e7xNd8=Q+ | 2 moves | 4 |
-| C | `2kRKb2/pRpp1pp1/pR2p3/8/8/8/8/8 b - -` | e7xNd8=R+ | 2 moves | 10 |
+- **Boards with more than six candidates after the cheap rules.** That limit dropped 128 and 133 before any deep rule looked at them. It is now 22, which lets both through. Run again in review with that limit (seed 21 for 540 s, seeds 31 and 32 for 900 s each), it built 56,829 boards and **kept none**: 32,232 broke a rule of section 2, 12,242 had no last move at all, 8,704 had more than 22 candidates left, 3,547 were left with several last moves, 96 had fewer than four candidates, 5 lost every candidate and 3 had one last move that was not deep. The wider search looks at about half as many boards a minute, so 39 minutes with nothing is not yet a finding either way.
+- **Positions settled by looking one move back**, such as 133, even where the proof has three dependent steps. The tool cannot count steps, so it takes only look-ahead of two or the cage rule as "deep".
+- **White to move**, as in 124; pieces outside ranks 6 to 8 in the `bare` shape; and more than three men of either side besides the kings and black pawns.
+- **Boards whose look-ahead ran out** of 1,500 positions, and cages that need more than 500 states to remove a candidate.
 
-`certifyWithCages` leaves one last move for each, without running out of budget, and the cage rule does not reject either position or the one before its last move (100,000 states). **They hold one idea:** after any other take-back, the side that moved before would have had no move.
+So "one in about 416,000 boards" is a fact about this search. It is not evidence that deep positions are that rare.
 
-**Three more that the composer kept can never be reached:**
+**One original position, B:** `2NQk3/pppp1pBp/4pKp1/8/8/8/8/8 b - -`. White just played e7xNd8=Q+. `certify` leaves one last move at two moves of look-ahead, without running out of budget. A game of 55 plies, written by hand (its last ten plies found by a search) and replayed in `game-finder.test.ts`:
 
-| | Position | What the cage rule says at full budget |
+```
+g1f3 e7e6 f3d4 d8h4 d4b3 h4h2 b3d4 h2h1 d4b3 h1g2 b3d4 g2f1 e1f1 b8c6 f1g2 c6d4 g2g3 d4c2 g3g4 c2a1 d2d4 a1b3 d4d5
+b3d4 b1a3 d4e2 a3c4 e2c3 c4b6 c3a2 b6c8 a2c3 c8b6 c3d1 b6a8 d1b2 a8b6 b2d1 b6c8 d1f2 g4g5 g7g6 d5d6 f8e7 d6e7 f2d3
+c1b2 d3b4 b2h8 g8f6 h8g7 b4c6 g5f6 c6d8 e7d8q
+```
+
+It was composed here. Whether someone published it before has not been checked.
+
+**The other four can never be reached:**
+
+| | Position | Why |
 |---|---|---|
-| A | `Rkb5/1ppp1p1p/p5pK/8/8/8/8/8 b - -` | the position itself is closed |
-| D | `5k2/pp1pRppK/4p3/2p5/8/8/8/8 b - -` | the position itself is closed |
-| E | `kR5K/p1ppppp1/BpB4p/8/8/8/8/8 b - -` | every candidate is closed |
+| A | `Rkb5/1ppp1p1p/p5pK/8/8/8/8/8 b - -` | the cage rule: the position itself is closed |
+| C | `2kRKb2/pRpp1pp1/pR2p3/8/8/8/8/8 b - -` | the cage rule, once corrected in review, and by hand below |
+| D | `5k2/pp1pRppK/4p3/2p5/8/8/8/8 b - -` | the cage rule: the position itself is closed |
+| E | `kR5K/p1ppppp1/BpB4p/8/8/8/8/8 b - -` | the cage rule: every candidate is closed |
 
-The composer had given the rule 500 states and asked it only about candidates. `deep-retro-compose.ts` now also asks about the position and about the survivor, with the full budget.
+The composer had given the rule 500 states and asked it only about candidates. It now also asks about the position and about the survivor, with the full budget.
+
+**C by hand.** How did the white king get to e8? It had to cross the sixth rank. The pawns on a7, c7, d7, f7 and g7 have never moved, and between them they guard b6, c6, d6, e6, f6, g6 and h6. That leaves a6. The pawn standing there came from b7, since a7 is still at home. While it was on b7 it guarded a6, and since it left it has stood on a6. So the king never crossed, and C cannot arise. The first draft offered C as a candidate worth trying.
 
 **A is the warning.** It has a short and correct proof that only one last move is possible, and the game that would have to end with that move does not exist. Only the rook can have just moved, a7 to a8, since its check on b8 is new.
 
@@ -781,14 +833,14 @@ The composer had given the rule 500 states and asked it only about candidates. `
 
 So it took a knight. But then the white rook stood on a7, shut in by the a6 and b7 pawns with the black king on b8 beside it, and nothing can ever have brought it there. The proof that rules out the other moves does not ask that question of the one that is left. A game does.
 
-**B.** The queen cannot have moved to d8, since from e7 it would already have been checking. So the pawn has just promoted, from e7 (d7 is occupied). What did it take on d8?
+**The proof of B.** Black is in check from the queen on d8, so White has just given that check. The queen did not move there: only e7 was open to it, and from e7 it would already have been checking. So a pawn has just promoted, from e7 (d7 is occupied). What did it take on d8?
 
 - Suppose a queen, rook or bishop. Put it on d8 and the pawn on e7, White to move. That piece cannot have just moved: c7, c8, d7, e7 and e8 are all occupied. No black pawn can have, since every square one came from is occupied. So Black's last move was the king, from f8.
 - On f8 the king is in check from the pawn on e7 and from the bishop on g7 at once. White's move can have given only one of them: d6xe7 leaves a bishop that was already checking, and Bh6-g7 leaves a pawn that was already checking.
 
 So it took a knight.
 
-**C** repeats B's idea with more on the board. It is longer to check and no richer.
+The proof rests on three steps, each needing the one before: the pawn promoted by taking, a queen, rook or bishop on d8 would have been frozen so the king moved, and a king on f8 would have had two checks that no single move gives. A club player can follow it, and a strong solver should enjoy the last step.
 
 ### The locked-cage rule
 
@@ -799,7 +851,8 @@ So it took a knight.
 - A move of a forgotten unit changes nothing but the side to move: a pass, and the position it led to was legal.
 - A move of a chosen unit is still allowed. Leaving units out only empties squares, so no path or destination is newly blocked.
 - A sliding piece is taken to give check only from the next square, since a forgotten unit may have stood between. Every check the thinned board enforces was enforced by the real one.
-- A king may castle back without its rook if the rook was forgotten.
+- A king may castle back without its rook if the rook was forgotten. The squares the rook left and reached must be free of chosen units, and castling still may not start from, or pass through, a check from the next square, or be played while the other king is in one.
+- A promoted piece on the last rank may go back to being a pawn there. An en passant capture forgets its victim, so nothing obliges the double step to be next; the real game's double step is then a pass.
 - A pawn takes back a capture only while the other side still has a unit off the board to give.
 - At the start every unit stands where one of its kind began, and White moves.
 
@@ -807,10 +860,12 @@ So the real game is a path of the thinned board that ends at home. A position is
 
 Which units to choose is a free choice, since the argument holds for any. `choices` tries the whole board, each end of it, and each of those without one kind of officer.
 
+**A gap found in review.** The castling step did not test whether the other king was in check. That error only made the rule weaker, never unsound: it let a white king stand on f6 beside an unmoved g7 pawn while Black castled back, which is how C escaped. With the test added, C is rejected and the table below is unchanged.
+
 **Tests** (`locked-cage.test.ts`), over the 1,000 committed games:
 
 - at **every ply**, the real take-back of one choice of units (taken in turn) is a step of the thinned board, and the walk ends with all of them at home. This is the argument itself, run;
-- `lockedCage` accepts one true position of every fourth game (250 in all, at varied depths) with 300 states a choice. Running the whole rule at every ply costs too much to commit; `pnpm tsx scripts/dev/deep-retro-cage.ts sound 10 1000 15` ran it on every tenth ply of the 1,000 games (6,716 positions, 1,000 states a choice) with no rejection.
+- `lockedCage` accepts one true position of every fourth game (250 in all, at varied depths) with 300 states a choice. Running the whole rule at every ply costs too much to commit; `pnpm tsx scripts/dev/deep-retro-cage.ts sound 10 1000 15` ran it on every tenth ply of the 1,000 games (6,716 positions, 1,000 states a choice) with no rejection. That is the rule as corrected.
 
 **What it settles.** `pnpm tsx scripts/dev/deep-retro-cage.ts 20000`, on what the other rules leave with look-ahead to k = 2 (so a few more candidates than the k = 7 of section 7):
 
@@ -831,8 +886,8 @@ So one of the eight, number 128, and one candidate of 131. Why not the others: t
 
 1. The bishop on b8 is next to the king on c7 and gives check. It is White's turn, so Black has just moved, and only the bishop can have given that check: it came from a7.
 2. In that position, and in any that comes before it, no pawn can have moved last: every square a pawn could have come from is occupied. Nor can the bishop on a8, shut in by b7.
-3. The white king did not come from d6, where the e7 pawn would have been giving check since the start, nor from b8, where the bishop on a7 would have been giving check that no black move could have caused.
-4. The rook on f7 did not come from f8, where it would have checked the king on e8. A black king on f8 is checked by that rook, which cannot just have moved there, so no earlier position has it there with Black to move next. The rook on d8 did not come from c8, where it would have checked the king on c7.
+3. The white king did not come from d6, where the e7 pawn would have been giving check since the start, nor from b8, where the bishop on a7 would have been giving check that no black move could have caused. When the white rook stands on b8 it could not have come from c8 either: the rook on d8 would have been checking it there, and no black move could have brought that rook to d8.
+4. The rook on f7 did not come from f8, where it would have checked the king on e8. A black king on f8 is checked by that rook, which cannot just have moved there, so no earlier position has it there with Black to move next. The rook on d8 did not come from c8, nor the bishop on a7 from b8, since from there each would already have been checking the king on c7.
 5. That leaves one white move, the other rook between b8 and c8, and a move by some man captured later. Neither changes anything else. So every earlier position has the bishop on a7, the rook on b8 or c8 and the rest as now, with one side or the other to move. The four lead only into each other. None is the start, so the bishop was never there, and the piece taken on b8 was a queen.
 
 The closed set is eleven positions (`lockedCage` reports the count): the one supposed, these four and six dead ends. T328's look-ahead could not see this: the four lead into each other, so a history of any length exists, and only a search that remembers where it has been finds that it goes nowhere.

@@ -32,6 +32,6 @@ export const content = {
     "Suppose it took a queen, rook or bishop. Put that piece back on d8 and the pawn on e7, White to move, and ask what Black did just before. The piece on d8 cannot have just moved: c7, c8, d7, e7 and e8, the squares around it, are all occupied.",
     "Nor did a Black pawn move: those on rank 7 have never left it, and every square that the pawns on e6 and g6 could have come from is occupied. So Black's king moved, and it can only have come from f8.",
     "On f8 the king would have been in check twice, from the pawn on e7 and the bishop on g7. Both stand next to f8, so neither check was uncovered by something moving out of the way. The pawn and the bishop would both have had to arrive in one turn, and only one can. The king was never on f8 like that.",
-    "So the pawn did not take a queen, rook or bishop, and a pawn never stands on rank 8 to be taken. It took a knight: exd8=Q.",
+    "So the pawn did not take a queen, rook or bishop, and a pawn never stands on rank 8 to be taken. It took a knight, which could have jumped in from c6: exd8=Q.",
   ],
 } satisfies ContentFile;

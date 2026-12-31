@@ -323,6 +323,13 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
                     </Link>
                   </li>
                 ))}
+                {pile.more && (
+                  <li>
+                    <Link href={pile.more.href} prefetch={false} className={listLinkClass} onFocus={putDown}>
+                      {pile.more.label}
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           ))}
@@ -421,6 +428,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
                 onAnchors={setAnchors}
                 book={inShape}
                 ready={ready}
+                live={live}
               />
             </SceneBoundary>
           </div>

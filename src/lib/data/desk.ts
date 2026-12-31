@@ -10,10 +10,12 @@ import { attemptsWithSavedState } from "@/lib/data/saved-state";
 import { getFavouriteShelf } from "@/lib/data/favourites";
 import { isPublished } from "@/lib/data/puzzles";
 import { getRecommendations } from "@/lib/data/recommendations";
+import { getWeekReleases } from "@/lib/data/this-week";
 import { getTrailSteps, isTrailCardOver, isTrailTeaserOpen } from "@/lib/data/trail";
 import { requireUser } from "@/lib/data/user";
 import { getWeeklySchedule } from "@/lib/data/weekly";
 import { londonDate, londonWeekStart } from "@/utils/london-time";
+import { weekPile } from "@/utils/week-pile";
 
 const CONTINUE_LIMIT = 8;
 
@@ -44,7 +46,7 @@ export const getDesk = cache(async () => {
   const today = londonDate(now);
   const weekStart = londonWeekStart(now);
 
-  const [continuing, favourites, todays, weeks, totals, streaks, recommended, drawers, trail, settings] = await Promise.all([
+  const [continuing, favourites, todays, weeks, totals, streaks, recommended, drawers, trail, settings, releases] = await Promise.all([
     db.query.attempts.findMany({
       where: {
         userId,
@@ -94,6 +96,7 @@ export const getDesk = cache(async () => {
     getDeskDrawers(userId),
     getDeskTrail(),
     db.query.userSettings.findFirst({ where: { userId }, columns: { notifyDigest: true } }),
+    getWeekReleases(),
   ]);
 
   const pair =
@@ -101,6 +104,8 @@ export const getDesk = cache(async () => {
   const solvedIds = await getSolvedPuzzleIds([
     ...todays.map(({ id }) => id),
     ...pair.map(({ id }) => id),
+    ...releases.added.map(({ id }) => id),
+    ...releases.days.flatMap(({ puzzles }) => puzzles.map(({ id }) => id)),
   ]);
   const withSolved = <T extends { id: string }>(puzzle: T) => ({
     ...puzzle,
@@ -112,7 +117,12 @@ export const getDesk = cache(async () => {
     continuing,
     favourites,
     today: todays.map(withSolved),
-    week: pair.map(withSolved),
+    week: weekPile(pair, releases, {
+      today,
+      weekStart,
+      inToday: new Set(todays.map(({ id }) => id)),
+      solved: solvedIds,
+    }),
     stats: {
       total: totals[0]?.total ?? 0,
       currentStreak: streaks[0]?.current ?? 0,

@@ -18,11 +18,16 @@ import { difficulties } from "@/puzzles/gears/presets";
 import { registry as allTypes } from "@/puzzles/registry";
 import { londonMidnight } from "@/utils/london-time";
 import { seed } from "../../../scripts/seed";
+import { getDesk } from "./desk";
 import { generateDailies } from "./gear-dailies";
 import { getWeekReleases, getWeekSetPaths } from "./this-week";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
+vi.mock("@/lib/data/user", () => ({
+  getCurrentUser: async () => null,
+  requireUser: async () => ({ id: "00000000-0000-4000-8000-000000000332", name: "Test" }),
+}));
 
 const lookups = {
   categories: [{ key: "__fixture", name: "Fixture", sort: 99 }],
@@ -170,6 +175,18 @@ describe("getWeekReleases", () => {
 
   it("drops the trail once the Desk's file has gone", async () => {
     expect((await releasesAt("2001-04-02T12:00:00Z")).trail).toEqual([]);
+  });
+});
+
+describe("the Desk's This week pile", () => {
+  it("holds the new and the earlier dailies, and nothing hidden, dated today or tomorrow", async () => {
+    vi.stubEnv("TRAIL_AIR_DATE", AIR_DATE);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2001-03-07T12:00:00Z") });
+    const { week } = await getDesk();
+    expect(week.filter(({ typeKey }) => typeKey === "__fixture").map(({ slug, day }) => [slug, day])).toEqual([
+      ["new-tuesday", null],
+      ["daily-monday", "Mon 5 Mar"],
+    ]);
   });
 });
 

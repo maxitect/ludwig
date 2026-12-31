@@ -1,4 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { content as note } from "../content/caesar/the-note-by-the-till";
+import { lettersOf } from "../src/puzzles/_shared/cipher-key/cipher-key";
+import { deriveCiphertext } from "../src/puzzles/caesar/derive";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { hiddenPuzzle } from "./helpers/content";
 import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
@@ -177,6 +180,44 @@ test.describe("the drawers where the scene does not show", () => {
     await page.waitForURL(`**/puzzles/${CASE_PUZZLE.typeKey}/${CASE_PUZZLE.slug}`);
     await expect(page.getByRole("heading", { name: "A locked drawer" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Check", exact: true })).toBeVisible();
+  });
+
+  test("a solved case puzzle leads back to its case file, which a shut drawer never gives up", async ({ page }) => {
+    const fileLink = "/#case-left-top";
+    const report = page.getByRole("dialog", { name: CASE.title });
+    await signUp(page, uniqueEmail("drawers-file-link"));
+    await page.goto(fileLink);
+    await expect(shelf(page)).toBeVisible();
+    await expect(report).toHaveCount(0);
+    await openPuzzle(page, KEY);
+    await typeAnagram(page, KEY.letters);
+    await checkSolved(page);
+    await expect(page.getByRole("link", { name: "The case file" })).toHaveCount(0);
+
+    await openPuzzle(page, CASE_PUZZLE);
+    const plain = lettersOf(note.plaintext);
+    const pairs = new Map([...lettersOf(deriveCiphertext(note.plaintext, note.shift))].map((letter, index) => [letter, plain[index]]));
+    await page.getByRole("textbox", { name: /^Cipher letter/ }).first().focus();
+    await page.keyboard.type([...pairs].sort(([x], [y]) => x.localeCompare(y)).map(([, letter]) => letter).join(""));
+    await checkSolved(page);
+    const link = page.getByRole("link", { name: "The case file" });
+    await expect(link).toHaveAttribute("href", fileLink);
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(report).toContainText("written in a simple shift of the alphabet");
+
+    await page.goBack();
+    await page.waitForURL(`**/puzzles/${CASE_PUZZLE.typeKey}/${CASE_PUZZLE.slug}`);
+    await expect(report).toHaveCount(0);
+    await page.goForward();
+    await expect(report).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(report).toHaveCount(0);
+    await page.reload();
+    await expect(shelf(page)).toBeVisible();
+    await expect(report).toHaveCount(0);
+    await page.goto(fileLink);
+    await expect(report).toBeVisible();
   });
 
   test("finding the key before signing up opens the drawer on the new desk", async ({ page }) => {

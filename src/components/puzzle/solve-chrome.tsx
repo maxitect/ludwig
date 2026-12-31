@@ -42,7 +42,7 @@ import { PrintHeader } from "./print-header";
 import { HowToPlay } from "./how-to-play";
 import { CopyBoundary } from "./copy-boundary";
 import { SITE_HOST } from "@/config/site";
-import { anotherPuzzleLink } from "@/config/quick-play";
+import { ANY_KIND, anotherPuzzleLink } from "@/config/quick-play";
 import { cn } from "@/utils/cn";
 import { markCaseOpen } from "@/utils/case-file-open";
 import { useInstallOffer } from "@/utils/install-store";
@@ -193,6 +193,8 @@ type SolveChromeProps = {
   nextLabel?: string;
   /** Harder puzzles not yet solved on the account: the solved footer offers the way to them while one is not solved here either. */
   harderIds?: string[];
+  /** Set on a puzzle of a Desk case file: the solved footer's way back to it. */
+  deskCaseHref?: string | null;
   /** Set on a trail step: the fact it yields, if any, shown on the solved footer beside a link to the case. */
   caseFile?: { fact: string | null } | null;
   /** What the solved footer's Share leads to: the puzzle's path (the trail's landing on a step), and a daily's date. */
@@ -277,6 +279,7 @@ function SolveBoard({
   nextLabel = "Next in volume",
   caseFile,
   harderIds = [],
+  deskCaseHref = null,
   share,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const stage = stageSolveTypes.has(typeKey);
@@ -449,6 +452,8 @@ function SolveBoard({
     typeNames,
   );
   const another = anotherPuzzleLink(typeKey, arrivedThrough, share.dailyDate !== null);
+  /** A trail step leads to the next clue, or, while none is open, to any other puzzle. */
+  const onward = nextHref ? { href: nextHref, label: nextLabel } : anotherPuzzleLink(typeKey, ANY_KIND.key);
   const installOffer = useInstallOffer();
   const solvedLine = useSolvedLine();
   // In the panel the footer's place depends on its epilogue, which script cuts to size: the footer is held back
@@ -620,8 +625,8 @@ function SolveBoard({
           focusSolvedFooter.current = true;
           setArrivedThrough(readQuickPlayKind());
           // A trail step's footer already carries the case-file line, and a saved copy may be a signed-in player's.
-          // The way to the harder puzzles takes the line's room, so no line is picked, or recorded as shown, beside it.
-          if (!caseFile && !offerHarder && !onSavedCopy.current) {
+          // A way to a case file or to the harder puzzles takes the line's room, so no line is picked, or recorded as shown, beside it.
+          if (!caseFile && !deskCaseHref && !offerHarder && !onSavedCopy.current) {
             solvedLine.choose({ puzzleId, signedIn, daily: share.dailyDate !== null, wantsEmail });
           }
           setSolvedMs(durationMs);
@@ -738,7 +743,13 @@ function SolveBoard({
 
   const { line, streak } = solvedLine;
   const footerLine =
-    offerHarder ? (
+    deskCaseHref ? (
+      <FooterLine testId="desk-case-link">
+        <Link href={deskCaseHref} prefetch={false} className={cn(footerLinePress, "touch:flex touch:items-center")}>
+          <FooterLineAction>The case file</FooterLineAction>
+        </Link>
+      </FooterLine>
+    ) : offerHarder ? (
       <FooterLine testId="harder-link">
         <Link href={WHOLE_STORY_PATH} prefetch={false} className={cn(footerLinePress, "touch:flex touch:items-center")}>
           <FooterLineAction>Ready for something harder?</FooterLineAction>
@@ -1128,19 +1139,17 @@ function SolveBoard({
               </p>
             )}
             {caseFile ? (
-              <div className={cn("flex flex-wrap gap-3", stage ? "desk:ml-auto desk:shrink-0 touch-flat:shrink-0 touch-flat:flex-nowrap" : "desk:basis-full")}>
+              <div className={cn("flex flex-wrap gap-3", stage ? "desk:ml-auto desk:shrink-0 touch-flat:shrink-0 touch-flat:flex-nowrap" : "desk:basis-full", !stage && "panel:gap-2 panel:*:px-3")}>
                 <Button asChild variant="secondary">
                   <Link href="/snowed-in" prefetch={false}>
                     The case file
                   </Link>
                 </Button>
-                {nextHref && (
-                  <Button asChild variant="secondary">
-                    <Link href={nextHref} prefetch={false}>
-                      {nextLabel}
-                    </Link>
-                  </Button>
-                )}
+                <Button asChild variant="secondary">
+                  <Link href={onward.href} prefetch={false}>
+                    {onward.label}
+                  </Link>
+                </Button>
               </div>
             ) : solvedLine.asking ? (
               <DailyEmailForm onSent={solvedLine.sent} onClose={() => solvedLine.ask(false)} />

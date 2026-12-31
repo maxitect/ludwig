@@ -21,6 +21,7 @@ import { PuzzleThumbnail, TypeThumbnail } from "@/components/puzzle/puzzle-thumb
 import { DrawerChest } from "@/components/desk/desk-scene/drawer-chest";
 import { BoardHero } from "@/components/desk/desk-scene/board-hero";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
+import { LinkedCaseFile } from "@/components/desk/desk-scene/linked-case-file";
 import { ViewSwitch } from "@/components/desk/view-switch";
 import { PER_BOARD } from "@/components/desk/desk-scene/board-model";
 import { deskLayout } from "@/components/desk/desk-scene/model";
@@ -86,6 +87,7 @@ export async function Desk() {
       <RecommendedShelf recommended={desk.recommended} />
       <DrawersShelf drawers={desk.drawers} />
       <TrailCard />
+      <LinkedCaseFile drawers={desk.drawers} />
       {!desk.notifyDigest && <StandingLine id="account_email" />}
     </>
   );

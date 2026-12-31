@@ -121,6 +121,7 @@ function renderChrome(
   typeKey = "anagram",
   caseFile: { fact: string | null } | null = null,
   next: { nextHref: string; nextLabel?: string } | null = null,
+  deskCaseHref: string | null = null,
 ) {
   render(
     <SolveChrome
@@ -141,6 +142,7 @@ function renderChrome(
       nextHref={next?.nextHref ?? null}
       nextLabel={next?.nextLabel}
       caseFile={caseFile}
+      deskCaseHref={deskCaseHref}
       share={{ to: "/puzzles/anagram/test", dailyDate: null }}
     />,
   );
@@ -188,6 +190,17 @@ describe("SolveChrome trail footer", () => {
     cleanup();
     renderChrome(true, null, null, "anagram", { fact: "A fact." });
     expect(screen.queryByTestId("trail-fact")).toBeNull();
+  });
+});
+
+describe("SolveChrome Desk case file", () => {
+  it("leads back to the file beside the usual link to another puzzle, once solved", () => {
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", null, null, "/#case-right-bottom");
+    expect(screen.getByRole("link", { name: "The case file" }).getAttribute("href")).toBe("/#case-right-bottom");
+    expect(screen.getByRole("link", { name: "Another anagram puzzle" })).toBeTruthy();
+    cleanup();
+    renderChrome(true, null, null, "anagram", null, null, "/#case-right-bottom");
+    expect(screen.queryByRole("link", { name: "The case file" })).toBeNull();
   });
 });
 
@@ -289,7 +302,18 @@ describe("SolveChrome another puzzle", () => {
     expect(screen.getByRole("link", { name: "Another anagram puzzle" })).toBeTruthy();
   });
 
-  it("offers nothing on a trail step", () => {
+  it("offers any other puzzle after the case file while no next clue is open, and on the last step", () => {
+    sessionStorage.setItem("ludwig:quick-play:kind", "word-games");
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", { fact: null });
+    const links = screen.getAllByRole("link").map((l) => l.textContent);
+    expect(links.indexOf("The case file")).toBeLessThan(links.indexOf("Another puzzle"));
+    expect(screen.getByRole("link", { name: "Another puzzle" }).getAttribute("href")).toBe("/play");
+    cleanup();
+    renderChrome(true, null, { durationMs: 1000 }, "accusation", { fact: null });
+    expect(screen.getByRole("link", { name: "Another puzzle" }).getAttribute("href")).toBe("/play");
+  });
+
+  it("offers only the next clue beside the case file while one is open", () => {
     renderChrome(true, null, { durationMs: 1000 }, "anagram", { fact: null }, {
       nextHref: "/puzzles/caesar/next",
       nextLabel: "Next clue",

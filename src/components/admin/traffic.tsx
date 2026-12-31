@@ -9,8 +9,9 @@ import {
 import { BarList } from "@/components/admin/bar-list";
 import { TimeChart } from "@/components/admin/time-chart";
 import { longDay } from "@/components/casebook/chart-model";
+import { Button } from "@/components/ui/button";
 import type { AdminRange } from "@/config/admin";
-import { WEB_DIMENSIONS, type WebDimension } from "@/config/analytics";
+import { OWN_VISITS_FROM, WEB_DIMENSIONS, type WebDimension } from "@/config/analytics";
 import {
   getAdminGoLinks,
   getAdminTopPaths,
@@ -18,8 +19,6 @@ import {
   getAdminTrafficDimensions,
   getAdminTrafficSeries,
 } from "@/lib/data/admin-traffic";
-import { Button } from "@/components/ui/button";
-import { OWN_VISITS_FROM } from "@/config/analytics";
 import { completeBuckets, partialNote } from "@/utils/admin-buckets";
 
 const DIMENSION_TITLES: Record<WebDimension, { question: string; label: string; empty: string }> = {
@@ -130,7 +129,7 @@ export async function Traffic({ range, without }: { range: AdminRange; without?:
         </Notice>
       )}
       <p className="text-xs font-semibold">
-        From {longDay(OWN_VISITS_FROM)}, views of /admin are not sent, and nothing is sent from a
+        From {longDay(OWN_VISITS_FROM)}, views of /admin are not counted, nor is any view from a
         browser switched off on the Overview. What was counted before stays as it was.
       </p>
       <Read read={series}>

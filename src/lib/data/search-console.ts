@@ -31,7 +31,7 @@ import {
 } from "@/lib/search-console";
 import { reportJobError } from "@/lib/sentry/report";
 import { addDays, londonDate } from "@/utils/london-time";
-import { causedByOutage } from "@/utils/outage";
+import { causedByOutage, OUTAGE_DIGEST } from "@/utils/outage";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Client = typeof db | Transaction;
@@ -255,8 +255,8 @@ export function safeError(part: string, error: unknown) {
   const name = error instanceof Error ? error.name : "unknown";
   const code = (error as { cause?: { code?: unknown } } | undefined)?.cause?.code;
   const message = `search console ${part} failed: ${name}${typeof code === "string" ? ` ${code}` : ""}`;
-  // The code alone is carried as the cause, so an outage of the database is still known for one and grouped with the rest.
-  return causedByOutage(error) ? new Error(message, { cause: { code } }) : new Error(message);
+  // Marked, as its cause is left behind: an outage of the database is still known for one and grouped with the rest.
+  return causedByOutage(error) ? Object.assign(new Error(message), { digest: OUTAGE_DIGEST }) : new Error(message);
 }
 
 const apiFromEnv = (deadline: number) =>

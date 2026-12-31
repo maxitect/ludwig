@@ -307,6 +307,7 @@ describe("importSearchConsole", () => {
   it("still tells an outage of the database, and only that", () => {
     const refused = Object.assign(new Error("secret"), { code: "ECONNREFUSED" });
     expect(isOutage(safeError("x", new DrizzleQueryError("select 1", [], refused)))).toBe(true);
+    expect(isOutage(safeError("x", new DrizzleQueryError("select 1", [], new Error("Connection terminated unexpectedly"))))).toBe(true);
     expect(isOutage(safeError("x", new TypeError("fetch failed", { cause: refused })))).toBe(false);
   });
 });

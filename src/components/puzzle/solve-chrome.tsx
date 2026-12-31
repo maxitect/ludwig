@@ -1139,7 +1139,7 @@ function SolveBoard({
               </p>
             )}
             {caseFile ? (
-              <div className={cn("flex flex-wrap gap-3", stage ? "desk:ml-auto desk:shrink-0 touch-flat:shrink-0 touch-flat:flex-nowrap" : "desk:basis-full")}>
+              <div className={cn("flex flex-wrap gap-3", stage ? "desk:ml-auto desk:shrink-0 touch-flat:shrink-0 touch-flat:flex-nowrap" : "desk:basis-full", !stage && "panel:gap-2 panel:*:px-3")}>
                 <Button asChild variant="secondary">
                   <Link href="/snowed-in" prefetch={false}>
                     The case file

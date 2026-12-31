@@ -58,9 +58,9 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T032](./done/T032-reverse-chess-content-e2e.md) | Reverse Chess content ×10 and end-to-end flow 3 | T027, T030, T031, T073, T076 | | | done |
 | [T081](./done/T081-reverse-chess-proof-game.md) | Reverse Chess: Proof Game (unwind to the starting position) | T032, T076 | ✔ | | done |
 | [T328](./done/T328-deep-retro-spike.md) | Spike: can the verifier certify deep retrograde analysis positions, and rate them? Sound elimination rules, a certificate per position, and a shelf for players who want a real challenge if the yield allows (user, 2026-12-28) | — | | | done |
-| [T333](./T333-reverse-chess-whole-history-rules.md) | Reverse Chess: last moves proved from the whole history of the game. The verifier uses T328's rules and replays the game, and the written proof is shown once solved (user, 2026-12-31) | T328 | ✔ | | todo |
-| [T335](./T335-the-whole-story-content.md) | Reverse Chess: a short set of eight to twelve last moves that need the whole history, from four ideas, each with a written proof (user, 2026-12-31) | T333 | | | todo |
-| [T336](./T336-games-for-deep-positions-spike.md) | Spike: truly deep Reverse Chess positions. Find a legal game to a given position, starting with four published problems, compose original ones, and try a rule for cages that can never be opened (user, 2026-12-31) | T328 | | | todo |
+| [T333](./done/T333-reverse-chess-whole-history-rules.md) | Reverse Chess: last moves proved from the whole history of the game. The verifier uses T328's rules and replays the game, and the written proof is shown once solved (user, 2026-12-31) | T328 | ✔ | | done |
+| [T335](./done/T335-the-whole-story-content.md) | Reverse Chess: a short set of eight to twelve last moves that need the whole history, from four ideas, each with a written proof (user, 2026-12-31) | T333 | | | done |
+| [T336](./done/T336-games-for-deep-positions-spike.md) | Spike: truly deep Reverse Chess positions. Find a legal game to a given position, starting with four published problems, compose original ones, and try a rule for cages that can never be opened (user, 2026-12-31) | T328 | | | done |
 
 ## M3: The Gear Puzzle
 
@@ -80,7 +80,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T044](./done/T044-gear-content-e2e-perf.md) | Gear content ×12, end-to-end flow 4, performance budget | T041, T042, T043 | | | done |
 | [T078](./done/T078-daily-gears-production.md) | Keep a year of daily gear diagrams generated in production (Vercel cron) | T036 | | | done |
 | [T119](./done/T119-gear-perf-guard.md) | Guard the gear performance budget in CI and cap generated diagrams to it | T044, T078 | | | done |
-| [T337](./T337-gears-people-finish.md) | Gears people finish: play three as a stranger, find the first thing that stops a first-timer, make one change and measure it (from T285; user, 2026-12-31) | T292 | | | todo |
+| [T337](./done/T337-gears-people-finish.md) | Gears people finish: play three as a stranger, find the first thing that stops a first-timer, make one change and measure it (from T285; user, 2026-12-31) | T292 | | | done |
 
 ## M4: Library breadth
 
@@ -194,6 +194,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T292](./done/T292-rules-a-first-timer-can-follow.md) | Rules a first-timer can follow: the nonogram says what its numbers mean, the gears say what the player is meant to do, and every type explains itself, well-known games included (player report) | — |  |  | done |
 | [T293](./done/T293-what-an-observer-can-see.md) | Sightlines and the CCTV maze say what "seen" means, and show it: one stated rule for when a pillar blocks a cell, and the lines drawn on the board | — |  |  | done |
 | [T311](./done/T311-ci-essentials-and-a-full-ci-label.md) | CI runs typecheck and lint by default, in about two minutes: every test suite runs only on a pull request labelled `full-ci`, a draft runs nothing, and the build cache stops filling the cache limit | — |  |  | done |
+| [T341](./T341-fewer-faster-tests-that-never-flake.md) | Fewer, faster tests that never flake: delete or replace every test that fails without a bug, and cut the full gate to seven minutes (user, 2026-12-31; run it alone) | T280, T311 |  |  | todo |
 
 ## M6: Radio Times set
 
@@ -434,6 +435,6 @@ User request (2026-12-09): help more people find the site, and count what each e
 | [T326](./done/T326-sentrys-third-week.md) | Sentry's third week: a Search Console import that fails the whole job when Google answers a few URL inspections with 500, and the removeChild report to close | — |  |  | done |
 | [T330](./done/T330-when-the-database-is-down.md) | When the database is down: pages that need no data keep working, the rest apologise and say we will be back, no progress is lost, and Sentry reports one issue (user, 2026-12-30; **high priority**) | — |  |  | done |
 | [T331](./T331-let-the-database-sleep.md) | Let the database sleep: find what keeps Neon's compute awake, and cut it until a month fits the Free allowance (user, 2026-12-30; measure a January week first, it may already fit) | — |  |  | in-progress |
-| [T338](./T338-another-puzzle-after-a-clue.md) | After a trail clue, offer another puzzle when no next clue is open, and check that The Missing Moon's puzzles lead on (from T285; user, 2026-12-31; low priority) | T204 | | | todo |
-| [T339](./T339-figures-about-players.md) | Figures about players: a switch that leaves the owner's browser out of the counts, and `/admin/traffic` without a country that looks automated (from T285; user, 2026-12-31) | T325 | | | todo |
+| [T338](./done/T338-another-puzzle-after-a-clue.md) | After a trail clue, offer another puzzle when no next clue is open, and check that The Missing Moon's puzzles lead on (from T285; user, 2026-12-31; low priority) | T204 | | | done |
+| [T339](./done/T339-figures-about-players.md) | Figures about players: a switch that leaves the owner's browser out of the counts, and `/admin/traffic` without a country that looks automated (from T285; user, 2026-12-31) | T325 | | | done |
 | [T340](./T340-ask-google-to-index-the-main-pages.md) | Search Console: ask Google to index the main pages, a batch a day, then check two weeks later (**the user does this by hand; remind them of the next step each session**) | T285 | | ✔ | in-progress |

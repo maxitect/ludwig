@@ -22,7 +22,7 @@ import { seed } from "../../../scripts/seed";
 import { addDays, londonDate, londonMidnight } from "@/utils/london-time";
 import { exportAccountData } from "./account-export";
 import { getCatalogue, getTypeCatalogue } from "./catalogue";
-import { getDeskDrawers, getPuzzleCaseFile, getPuzzleLock, hasUnlocked } from "./desk-drawers";
+import { getCaseFilePlace, getDeskDrawers, getPuzzleLock, hasUnlocked } from "./desk-drawers";
 import { getQuickPlayCandidates } from "./quick-play";
 import { requireUser } from "./user";
 
@@ -396,11 +396,11 @@ describe("a jammed drawer", () => {
     expect(await pgErrorCode((tx) => tx.insert(deskLocks).values({ place: "left-bottom", fastening: "lock" }))).toBe("23514");
   });
 
-  it("leads a solve page back to its case file: from each filed puzzle, and from the key that frees the drawer", async () => {
-    expect(await getPuzzleCaseFile("troix", `${prefix}jam-filed`)).toBe(jamCase);
-    expect(await getPuzzleCaseFile("troix", `${prefix}jam-key`)).toBe(jamCase);
+  it("leads a solve page back to its case file by the drawer it lies in, never its name: from each filed puzzle, and from the key that frees the drawer", async () => {
+    expect(await getCaseFilePlace("troix", `${prefix}jam-filed`)).toBe("right-bottom");
+    expect(await getCaseFilePlace("troix", `${prefix}jam-key`)).toBe("right-bottom");
     for (const name of ["key", "loose", "listed", "no-such-puzzle"]) {
-      expect(await getPuzzleCaseFile("troix", prefix + name)).toBeNull();
+      expect(await getCaseFilePlace("troix", prefix + name)).toBeNull();
     }
   });
 });

@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { caseSlugInHash } from "@/utils/case-file-link";
-import { CaseFileDialog, caseFileOf } from "./drawer-list";
+import { casePlaceInHash } from "@/utils/case-file-link";
+import { CaseFileDialog } from "./drawer-list";
 import type { Drawer } from "./model";
 
 function subscribeHash(onChange: () => void) {
@@ -21,5 +21,8 @@ export function LinkedCaseFile({ drawers }: { drawers: Drawer[] }) {
     window.history.replaceState(null, "", window.location.pathname);
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   };
-  return <CaseFileDialog caseFile={caseFileOf(drawers, caseSlugInHash(hash))} onClose={close} />;
+  const place = casePlaceInHash(hash);
+  const drawer = drawers.find((candidate) => candidate.place === place);
+  const caseFile = drawer && !drawer.locked ? drawer.caseFiles[0] : undefined;
+  return <CaseFileDialog caseFile={caseFile ?? null} onClose={close} />;
 }

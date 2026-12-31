@@ -196,16 +196,17 @@ export async function getPuzzleLock(typeKey: string, slug: string) {
 }
 
 /**
- * The case file a puzzle's solve page leads back to: the one it belongs to, or the one in the drawer whose jam it frees.
- * Null for every other puzzle. Cached as `getPuzzleLock` is.
+ * The place of the case file a puzzle's solve page leads back to: the one it belongs to, or the one in the drawer whose
+ * jam it frees. Null for every other puzzle. The place alone, because the key's page is sent while its drawer is still
+ * jammed and may not name what lies inside. Cached as `getPuzzleLock` is.
  */
-export async function getPuzzleCaseFile(typeKey: string, slug: string) {
+export async function getCaseFilePlace(typeKey: string, slug: string): Promise<DeskPlace | null> {
   "use cache";
   cacheTag("puzzles");
   const puzzle = await db.query.puzzles.findFirst({
     where: { typeKey, slug },
     columns: { id: true },
-    with: { hidden: { columns: {}, with: { caseFile: { columns: { slug: true } } } } },
+    with: { hidden: { columns: {}, with: { caseFile: { columns: { place: true } } } } },
   });
   if (!puzzle) {
     cacheLife("unpublished");
@@ -213,11 +214,11 @@ export async function getPuzzleCaseFile(typeKey: string, slug: string) {
   }
   cacheLife("max");
   if (!puzzle.hidden) return null;
-  if (puzzle.hidden.caseFile) return puzzle.hidden.caseFile.slug;
+  if (puzzle.hidden.caseFile) return puzzle.hidden.caseFile.place;
   const jam = (await getDeskLocks()).find(({ fastening, keys }) => fastening === "jam" && keys.some(({ id }) => id === puzzle.id));
   if (!jam) return null;
-  const caseFile = await db.query.caseFiles.findFirst({ where: { place: jam.place }, columns: { slug: true } });
-  return caseFile?.slug ?? null;
+  const caseFile = await db.query.caseFiles.findFirst({ where: { place: jam.place }, columns: { place: true } });
+  return caseFile?.place ?? null;
 }
 
 /** Whether a player has met a lock's condition, read from their solves now. */

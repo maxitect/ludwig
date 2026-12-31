@@ -195,11 +195,11 @@ describe("SolveChrome trail footer", () => {
 
 describe("SolveChrome Desk case file", () => {
   it("leads back to the file beside the usual link to another puzzle, once solved", () => {
-    renderChrome(true, null, { durationMs: 1000 }, "anagram", null, null, "/#case-a-case");
-    expect(screen.getByRole("link", { name: "The case file" }).getAttribute("href")).toBe("/#case-a-case");
+    renderChrome(true, null, { durationMs: 1000 }, "anagram", null, null, "/#case-right-bottom");
+    expect(screen.getByRole("link", { name: "The case file" }).getAttribute("href")).toBe("/#case-right-bottom");
     expect(screen.getByRole("link", { name: "Another anagram puzzle" })).toBeTruthy();
     cleanup();
-    renderChrome(true, null, null, "anagram", null, null, "/#case-a-case");
+    renderChrome(true, null, null, "anagram", null, null, "/#case-right-bottom");
     expect(screen.queryByRole("link", { name: "The case file" })).toBeNull();
   });
 });

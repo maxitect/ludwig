@@ -5,6 +5,7 @@ import { checkSolved, typeAnagram } from "./helpers/solve";
 /** The second case's jam: a scrap behind the right bottom drawer is its key. Skips until the case is released. */
 const LABEL = { href: "/puzzles/anagram/exhibit-1", title: "Exhibit 1", letters: "windingkey" };
 const CASE = "The Missing Moon";
+const CASE_SLUG = "the-missing-moon";
 const PULLS = ["Something is caught behind it.", "It gave a little.", "The paper comes away."];
 const FREED = "Reach behind and lift out the winding key.";
 
@@ -32,8 +33,21 @@ async function free(page: Page, pull: (drawer: Locator) => Promise<void>) {
   await expect(page.locator("[data-caught]")).toHaveCount(0);
   await expect(page.getByText(CASE)).toHaveCount(0);
   await expect(page.getByText(FREED)).toHaveCount(0);
-  expect(await (await page.request.get("/")).text()).not.toContain(CASE);
+  for (const path of ["/", LABEL.href]) {
+    const html = await (await page.request.get(path)).text();
+    expect(html, path).not.toContain(CASE);
+    expect(html, path).not.toContain(CASE_SLUG);
+  }
   return label;
+}
+
+/** The solved label leads to the case file it freed. */
+async function led(page: Page, pull: (drawer: Locator) => Promise<void>) {
+  await pull(page.getByRole("link", { name: "The case file" }));
+  const report = page.getByRole("dialog", { name: CASE });
+  await expect(report).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(report).toHaveCount(0);
 }
 
 async function opened(page: Page, pull: (drawer: Locator) => Promise<void>) {
@@ -62,6 +76,7 @@ test.describe("the jammed drawer in the plain view", () => {
     await page.waitForLoadState("networkidle");
     await typeAnagram(page, LABEL.letters);
     await checkSolved(page);
+    await led(page, press);
     await opened(page, press);
   });
 
@@ -79,6 +94,7 @@ test.describe("the jammed drawer in the plain view", () => {
     await page.getByRole("button", { name: "Check", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByText(/Solved in/)).toBeVisible();
+    await led(page, press);
     await opened(page, press);
   });
 });

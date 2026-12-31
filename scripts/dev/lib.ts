@@ -11,7 +11,7 @@ import path from "node:path";
 import { e2eStampProblem, parseSelection } from "./merge-gate";
 
 export type Result = { ok: boolean; out: string };
-export type Step = { name: string; run: () => Result };
+export type Step = { name: string; run: () => Result | Promise<Result> };
 
 export const adminUrl = "postgres://ludwig:ludwig@localhost:5432/ludwig";
 export const neonProject = "bold-term-80947033";
@@ -23,6 +23,10 @@ export function fail(message: string): Result {
 }
 
 let logPath: string | undefined;
+
+export function appendLog(entry: string) {
+  if (logPath) appendFileSync(logPath, entry);
+}
 
 export function openLog(file: string) {
   mkdirSync(path.dirname(file), { recursive: true });
@@ -38,7 +42,7 @@ export function sh(command: string, cwd = process.cwd()): Result {
     maxBuffer: 64 * 1024 * 1024,
   });
   const out = `${res.stdout ?? ""}${res.stderr ?? ""}`;
-  if (logPath) appendFileSync(logPath, `$ ${command}\n${out}\n`);
+  appendLog(`$ ${command}\n${out}\n`);
   const ok = res.status === 0;
   // `gh` writes hints to stderr on success, which would corrupt a value that is compared or parsed.
   return { ok, out: ok ? res.stdout : out };
@@ -49,10 +53,10 @@ export function text(command: string, cwd?: string): string {
 }
 
 /** Runs steps in order. Prints one PASS line, or the failing step's tail and exits 1. */
-export function runSteps(label: string, steps: Step[], notes: string[] = []) {
+export async function runSteps(label: string, steps: Step[], notes: string[] = []) {
   const started = Date.now();
   for (const step of steps) {
-    const result = step.run();
+    const result = await step.run();
     if (!result.ok) {
       const tail = result.out.trim().split("\n").slice(-15).join("\n");
       console.log(`${label} FAIL: ${step.name} (full log: ${logPath})\n${tail}`);
@@ -219,7 +223,7 @@ export function prChecks(pr: number, cwd?: string): Check[] {
 }
 
 export function dropDatabases(id: string) {
-  for (const name of [dbName(id), `${dbName(id)}_test`, `${dbName(id)}_trail`]) {
+  for (const name of [dbName(id), ...["test", "test_1", "test_2", "test_3", "test_4", "gate", "trail"].map((suffix) => `${dbName(id)}_${suffix}`)]) {
     sh(`psql "${adminUrl}" -c 'DROP DATABASE IF EXISTS ${name} WITH (FORCE)'`);
   }
 }

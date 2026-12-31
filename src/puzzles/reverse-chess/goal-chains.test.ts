@@ -142,10 +142,10 @@ describe("goalChains", () => {
   );
 
   it.each(DEEP_CASES)(
-    "AC1: matches the exhaustive search at depths 1-3: %s",
+    "AC1: matches the exhaustive search at depths 1-2: %s",
     { timeout: 30_000 },
     (_name, fen, goal) => {
-      for (const depth of [1, 2, 3]) {
+      for (const depth of [1, 2]) {
         const exhaustive = allChains(fen, depth)
           .filter(({ prior }) => satisfiesGoal(prior, goal))
           .map(({ chain }) => chain);

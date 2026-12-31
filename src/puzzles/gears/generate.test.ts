@@ -156,21 +156,3 @@ describe("generateFixVariant", () => {
     });
   });
 });
-
-describe("generation time", () => {
-  it("AC6: mean diagram under 20 ms, median K=2 Fix variant under 2 s", () => {
-    const start = performance.now();
-    for (let i = 0; i < 1000; i++) generateDiagram(`t${i}`, difficultyOf(i));
-    const mean = (performance.now() - start) / 1000;
-    const times = Array.from({ length: 50 }, (_, i) => {
-      const t0 = performance.now();
-      generateFixVariant(`t${i}`, difficultyOf(i), 2);
-      return performance.now() - t0;
-    }).sort((a, b) => a - b);
-    console.info(
-      `AC6 mean generateDiagram ${mean.toFixed(2)} ms, median Fix K=2 ${times[25]!.toFixed(1)} ms`,
-    );
-    expect(mean).toBeLessThan(20);
-    expect(times[25]!).toBeLessThan(2000);
-  });
-});

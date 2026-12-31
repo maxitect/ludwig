@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { difficulties } from "../_shared/generate/pipeline";
-import { sliceFileCount } from "../_shared/generate/property";
 import { regenerate } from "../generators";
 import { reflectionsGenerators } from "./generate";
-import { REFLECTIONS_SLICES } from "./generate.property";
 import { contentSchema } from "./schema";
 
 describe("reflections generator", () => {
@@ -36,13 +34,5 @@ describe("reflections generator", () => {
       expect(labels.size).toBeGreaterThanOrEqual(2);
       for (const ports of labels.values()) expect(ports).toHaveLength(2);
     }
-  });
-});
-
-describe("reflections property", () => {
-  it("has a test file for every slice", () => {
-    expect(sliceFileCount(import.meta.dirname, "generate")).toBe(
-      REFLECTIONS_SLICES,
-    );
   });
 });

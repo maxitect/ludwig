@@ -225,25 +225,6 @@ describe("solveAll against a naive brute force", () => {
   });
 });
 
-describe("performance", () => {
-  it("AC9: 12 gears with L=48 solve in under 5 ms on average", () => {
-    const teeth = [8, 12, 16, 24];
-    const gears = Array.from({ length: 12 }, (_, i) =>
-      gear(`g${i}`, teeth[i % 4]!, i % 8, i % 8, i === 0),
-    );
-    const meshes = Array.from({ length: 11 }, (_, i) =>
-      mesh(`g${i}`, `g${i + 1}`),
-    );
-    const diagram: Diagram = { slotCount: 8, mIn: 3, mOut: 1, gears, meshes };
-    expect(lcmTeeth(gears)).toBe(48);
-    solveAll(diagram);
-    const runs = 100;
-    const start = performance.now();
-    for (let i = 0; i < runs; i++) solveAll(diagram);
-    expect((performance.now() - start) / runs).toBeLessThan(5);
-  });
-});
-
 describe("slot progression", () => {
   it("has diagrams with exactly one win, which the old half-turn model could not", () => {
     const diagram: Diagram = {

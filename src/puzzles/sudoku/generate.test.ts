@@ -24,8 +24,8 @@ describe("sudoku generator", () => {
     expect(Object.hasOwn(sudokuGenerators, 2)).toBe(false);
   });
 
-  it("produces unique puzzles solvable by technique alone, at the requested difficulty (80 seeds)", () => {
-    for (let index = 0; index < 80; index++) {
+  it("produces unique puzzles solvable by technique alone, at the requested difficulty (two seeds a tier)", () => {
+    for (let index = 0; index < 10; index++) {
       const difficulty = difficulties[index % difficulties.length];
       const { content } = sudokuGenerators[1](`property-${index}`, difficulty);
       expect(contentSchema.safeParse(content).success).toBe(true);

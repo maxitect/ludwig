@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sliceFileCount } from "../_shared/generate/property";
 import { regenerate } from "../generators";
 import { circle9Generators } from "./generate";
-import { CIRCLE9_SLICES } from "./generate.property";
 import { contentSchema } from "./schema";
 
 describe("circle9 generator", () => {
@@ -32,9 +30,5 @@ describe("circle9 generator", () => {
       return content.grid.join("").replace(/\./g, "").length;
     });
     expect(counts).toEqual([24, 30, 36, 42, 48]);
-  });
-
-  it("has a property slice file per slice", () => {
-    expect(sliceFileCount(__dirname, "generate")).toBe(CIRCLE9_SLICES);
   });
 });

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { configDefaults, defineConfig } from "vitest/config";
-import { testDatabaseUrl } from "./src/db/integrity/test-database";
+import { DB_WORKERS, testDatabaseUrl } from "./src/db/integrity/test-database";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -58,8 +58,11 @@ export default defineConfig({
         test: {
           name: "db",
           include: dbTests,
-          fileParallelism: false,
+          maxWorkers: DB_WORKERS,
+          // A group of its own, so that the pool ids are 1 to `DB_WORKERS`.
+          sequence: { groupOrder: 1 },
           globalSetup: ["src/db/integrity/global-setup.ts"],
+          setupFiles: ["src/db/integrity/worker-database.ts"],
         },
       },
     ],

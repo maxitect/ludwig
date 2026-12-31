@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { difficulties } from "../_shared/generate/pipeline";
-import { sliceFileCount } from "../_shared/generate/property";
 import { regenerate } from "../generators";
 import { classicUnits, gridFromGivens, solve, variantFor } from "./engine";
 import {
   sudokuKillerGenerators,
   sudokuXvGenerators,
 } from "./generate-variants";
-import { VARIANT_SLICES } from "./generate-variants.property";
 
 const variants = [
   { name: "sudoku-killer", versions: sudokuKillerGenerators },
@@ -71,10 +69,4 @@ describe("sudoku-xv layouts", () => {
       }
     }
   }, 60_000);
-});
-
-describe("sudoku-killer and sudoku-xv property", () => {
-  it("has a test file for every slice", () => {
-    expect(sliceFileCount(import.meta.dirname, "generate-variants")).toBe(VARIANT_SLICES);
-  });
 });

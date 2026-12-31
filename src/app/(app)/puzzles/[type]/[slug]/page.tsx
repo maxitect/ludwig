@@ -31,10 +31,11 @@ import { getPuzzleRating } from "@/lib/data/feedback";
 import { getPuzzleForPlay } from "@/lib/data/puzzles";
 import { getHarderPuzzleIds } from "@/lib/data/reverse-chess";
 import { payloadSchema as reverseChessPayload } from "@/puzzles/reverse-chess/schema";
-import { getPuzzleLock, hasUnlocked } from "@/lib/data/desk-drawers";
+import { getPuzzleCaseFile, getPuzzleLock, hasUnlocked } from "@/lib/data/desk-drawers";
 import Link from "next/link";
 import { getCurrentUser, getUserChessNotation, getUserNotifyDigest } from "@/lib/data/user";
 import { londonDate } from "@/utils/london-time";
+import { caseFileHref } from "@/utils/case-file-link";
 import { FASTENING_WORDS, type Fastening } from "@/config/desk-fastening";
 
 export const generateStaticParams = getPuzzleStaticParams;
@@ -155,6 +156,9 @@ async function Solve({
         })
       : [];
 
+  // The Desk is an account's own, so a guest has no case file to go back to.
+  const deskCase = user ? await getPuzzleCaseFile(typeKey, slug) : null;
+
   const pictures = offlinePictures(typeKey, play.payload);
   return (
     <SolvedGearsBefore value={solvedTypeBefore}>
@@ -186,6 +190,7 @@ async function Solve({
         leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
         termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
         harderIds={harderIds}
+        deskCaseHref={deskCase ? caseFileHref(deskCase) : null}
         caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
         signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
         nextHref={

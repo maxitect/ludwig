@@ -45,5 +45,6 @@ export async function signUpThroughForm(page: Page, email: string, name = "E2E T
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/sign-up"));
+  // The account is made once the form moves on; what the next page draws is for the next step to wait for.
+  await page.waitForURL((url) => !url.pathname.startsWith("/sign-up"), { waitUntil: "commit" });
 }

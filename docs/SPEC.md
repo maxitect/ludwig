@@ -1401,7 +1401,7 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 
 ### 8.2 End-to-end (Playwright)
 
-1. Sign up, solve a quick crossword, and see it in the Casebook.
+1. Sign up, solve a puzzle, and see it in the Casebook.
 2. Play signed out, sign up, and confirm progress is merged.
 3. Solve Reverse Chess Mode A by dragging backwards and choosing an uncapture.
 4. Gears: crank, scrub to the convergence, accuse, and see the success stamp.

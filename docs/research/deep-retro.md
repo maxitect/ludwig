@@ -4,17 +4,18 @@ Research only. Nothing here is registered, seeded, added to `content/` or used b
 
 ## 1. Recommendation
 
-**Do not build the shelf. No follow-up ticket is drafted.** The rules work and are sound on every position tried, but what they certify from games is not deep.
+**Do not build the shelf yet. No follow-up ticket is drafted.** The rules are sound on every position tried and can certify deep positions. What is missing is a supply of *varied* ones that are reachable by construction.
 
-- **Volume is not the problem.** 376 positions from replayed play, real and random, were settled by the new rules where the current verifier leaves two or more last moves.
-- **Depth is.** All 376 were settled by one rule applied to the position one move back: 291 by counting pawn captures, 83 by promotion accounting, 2 by a shut-in piece. **Look-ahead (rule 5) never completed a proof**, in any source, at k = 1, 2 or 3. Castling rights never completed one either.
-- **The typical kept position is a checking pawn and one sentence:** "it cannot have taken anything, because nothing is missing" (section 6, numbers 1 to 9). That is a warm-up, which is the complaint the shelf was meant to answer.
-- **The deep genre is mostly out of reach.** Of twelve published last-move problems the rules settle four (section 7). The other eight rest on arguments about whether a cage can ever be opened. Published problems are not content anyway.
+- **The rules can go deep.** In four of twelve published problems they leave one last move, and look-ahead (rule 5) finishes all four, at k = 1 or 2 (section 7).
+- **Ordinary play almost never reaches such positions.** The first four searches kept 376 positions, all settled one move back: 291 by counting pawn captures, 83 by promotion accounting, 2 by a shut-in piece. Look-ahead finished none of them. That describes those searches and not the rule: they ran it on only 12,748 of 195,371 positions (section 4).
+- **A search aimed at look-ahead finds plenty, all with one idea.** Games in which both sides stay at home gave 64 positions finished by look-ahead at k = 1 in 20 minutes on one core. The proofs chain two deductions. But in every one a pawn has just taken the last knight that could have moved (section 6, "Look-ahead positions"). A player who has solved one can answer the rest from the pawn that left its file.
+- **Wider play did not add variety.** Letting other pieces out gave 3 more in 24 minutes, with the same idea.
+- **The other kept positions are shallower still.** Section 6, numbers 1 to 9, are a checking pawn and one sentence: "it cannot have taken anything, because nothing is missing".
 - **The fifty-move question cannot be verified** (section 9): the rules let an irreversible take-back stand three to five plies back, far short of the published bound, and searching every reversible history instead does not finish.
 
-The one thing that might be worth having is the narrower step: the 83 positions settled by promotion accounting ask the solver to see that an extra queen or rook would need a pawn and a capture. That is real counting, but it is one idea, and it is not the shelf that was asked for. It is not recommended.
+So there is enough for a shelf by count, with about three ideas in it: the capture count, the extra piece that needs a promotion, and the side with no earlier move. This is a judgement about variety and not a limit of the verifier. If a short set on those three ideas is wanted, the rules support it today.
 
-**What would change the answer:** a source of original positions whose proof needs several chained steps. The untested candidate is a constructive generator that places a cage and then finds a proof game to it; the proof-game half is the hard part, since `proofGames` (T077) stops at 16 plies. A second would be a rule for "this cage can never be opened", which is where eight of the classics stop.
+**What would change the answer:** a source of original, reachable positions with the geometry of the published problems (a king deep in a camp whose pawns have hardly moved). Random play aimed at it gave none in 192 positions, although look-ahead removed 527 candidates there. (That trial and the wider play above were one-off variants of `home`, run in review and not kept as scripts.) The untried way is to compose the position first and then find a proof game to it. The proof-game half is the hard part, since Proof Games (T081) are searched only up to 16 plies. A second would be a rule for "this cage can never be opened", which several of the failing problems need.
 
 ## 2. The rules
 
@@ -34,7 +35,7 @@ Limits, stated because each only makes the rules weaker: the enemy pawns that mu
 
 At every ply of a real game, every rule must accept the true prior position. At every few plies the engine must also build that take-back, and at some of them rule 5 must accept it too.
 
-Committed test (`deep-retro-sound.test.ts`): 1,000 games from Lichess October 2026 (the T216 file and time-control filter, every 60th game), moves only, in `fixtures/t216-games.txt` (CC0, 330 KB, no headers or names). It runs in 14 to 30 s depending on load.
+Committed test (`deep-retro-sound.test.ts`): 1,000 games from Lichess October 2026 (the T216 file and time-control filter, every 60th game), moves only, in `fixtures/t216-games.txt` (CC0, 330 KB, no headers or names). It runs in four batches, 14 to 30 s in all on a quiet machine (110 s inside a full unit run at a load of about 60). That is about 1% of the `unit` project's CPU time and well short of its slowest files, so it does not lengthen the run.
 
 Larger runs after the last rule change (`scripts/dev/deep-retro-sound.ts`):
 
@@ -44,7 +45,7 @@ Larger runs after the last rule change (`scripts/dev/deep-retro-sound.ts`):
 | the same, 2nd half | 10,000 | 677,128 | 161,740 | 22,319 | 0 |
 | Random play, 35% of moves drawn from captures and promotions | 1,000 | 177,957 | 42,360 | 6,510 | 0 |
 
-The yield searches also check that the move actually played is never removed: 0 cases in 198,000 positions.
+The yield searches also check that the move actually played is never removed: 0 cases in more than 200,000 positions.
 
 One rule was strengthened during the spike (the king barred from squares that never-moved pawns attack). All soundness and yield numbers here were measured after that change.
 
@@ -56,6 +57,7 @@ pnpm tsx scripts/dev/deep-retro-yield.ts forcing big-games.txt 30 forcing.jsonl
 pnpm tsx scripts/dev/deep-retro-yield.ts lichess big-games.txt 30 quiet.jsonl
 pnpm tsx scripts/dev/deep-retro-yield.ts steered 1 30 steered.jsonl
 pnpm tsx scripts/dev/deep-retro-yield.ts tight 7 20 tight.jsonl
+MAX_FOR_DEPTH=999 pnpm tsx scripts/dev/deep-retro-yield.ts home 1 2 home-1.jsonl      # and seeds 11 and 12, 9 minutes each
 ```
 
 `oct.pgn` is the first 60 MiB (compressed) of `lichess_db_standard_rated_2026-10.pgn.zst`, about 192,000 games. One core each, three at a time, on a shared machine with load above the core count for part of the time, so rates are low estimates.
@@ -66,19 +68,31 @@ pnpm tsx scripts/dev/deep-retro-yield.ts tight 7 20 tight.jsonl
 | lichess | every 4th ply of the rest | 2,439 | 36,052 | 58 | 0 | 0 | 30 |
 | steered | random play with wall pawns frozen and captures preferred: checks, and thin boards | 3,132 | 84,299 | 99 | 22 | 0.7 | 30 |
 | tight | short random games that trade little and check often: checks | 4,798 | 41,209 | 714 | 347 | 17.4 | 20 |
-| composed | section 7 | 12 | 12 | 0 | 4 | | |
+| home | short random games of knight and pawn moves: positions where the side to move has no take-back of its own. Look-ahead has no survivor cap | 3,346 | 6,989 | 9 | 65 | 3.3 | 20 |
+| composed | section 7. Reachability not replayed | 12 | 12 | 0 | 4 | | |
 
-`steered` is what the ticket asked for (few pieces, blocked pawns) and gave only 22: thinning the board loosens the capture count. `tight` is the opposite, and shows why the yield is shallow: it works when nearly nothing has been taken.
+`steered` is what the ticket asked for (few pieces, blocked pawns) and gave only 22: thinning the board loosens the capture count. `tight` is the opposite, and shows why its yield is shallow: it works when nearly nothing has been taken. `home` was added in review, to test whether look-ahead can finish a proof from replayed play. It can: 64 of its 65.
 
-Candidates removed, by the first rule that each breaks, over the four game sources:
+Candidates removed, by the first rule that each breaks, over the first four sources (`home` separately):
 
-| Rule | Candidates removed | Kept positions where it was the deepest rule needed |
+| Rule | Candidates removed | Kept positions where it was the deepest rule needed | `home`: removed | `home`: deepest |
+|---|---|---|---|---|
+| castling | 76,093 | 0 | 5,951 | 0 |
+| pawn-captures | 165,251 | 291 | 10,984 | 1 |
+| cage | 39,529 | 2 | 36 | 0 |
+| promotion | 218,154 | 83 | 22,315 | 0 |
+| no-earlier-move | 379 | 0 | 12,196 | 64 |
+
+**What the searches filter out.** Each of the first four considers only some positions: checks with a capture or promotion (forcing), checks and thin boards (steered), checks (tight), and every fourth ply (lichess). A published last-move problem is usually not a check. Look-ahead was then skipped wherever more than 8 candidates survived the other rules, so it ran on this many:
+
+| Source | Positions with two or more local candidates | Look-ahead ran on |
 |---|---|---|
-| castling | 76,093 | 0 |
-| pawn-captures | 165,251 | 291 |
-| cage | 39,529 | 2 |
-| promotion | 218,154 | 83 |
-| no-earlier-move | 379 | 0 |
+| forcing | 34,682 | 2,255 |
+| lichess | 35,994 | 155 |
+| steered | 84,200 | 1,611 |
+| tight | 40,495 | 8,727 |
+
+So their zero for look-ahead supports "ordinary play with these filters does not produce such positions" and nothing wider. The certified counts are not affected, because a skipped position is never counted as kept, but the yields are lower bounds.
 
 ### Time per position
 
@@ -92,17 +106,21 @@ Milliseconds. "Rules" is the whole certificate without look-ahead: the current v
 | tight | 18 | 7 | 9 | 13 |
 | forcing, no cap (1,736 positions, every one looked back) | 20 | 30 | 103 | 133 |
 
-The first four rows skip look-ahead when more than 8 candidates survive the single-position rules (32,420 of 34,682 forcing positions). The last row is a check on that cap: with no cap, 41 candidates fell to look-ahead and no position was kept by any rule. At the capped yield about 0.4 would be expected in that many positions, so the sample is **too small to show that the cap loses nothing**. Look-ahead is affordable at k = 3. It is not useful: most positions have some history, however odd. The position budget (1,500 per depth in the searches, 20,000 in certificates) was never exhausted.
+The first four rows skip look-ahead when more than 8 candidates survive the single-position rules (32,420 of 34,682 forcing positions). The last row is a check on that cap: with no cap, 41 candidates fell to look-ahead and no position was kept by any rule. At the capped yield about 0.4 would be expected in that many positions, so the sample is **too small to show that the cap loses nothing**. A second uncapped run, of 227 steered positions, also kept none. Look-ahead is affordable at k = 3. In ordinary play it seldom helps, because most positions have some history, however odd. In `home` it is what finishes the proof, always at k = 1; k = 2 and 3 added none there. The position budget (1,500 per depth in the searches, 20,000 in certificates) was never exhausted.
 
 ## 5. "Last N single moves"
 
-A chain of N forced take-backs is N certificates, each on the prior of the one before. Measured with `scripts/dev/deep-retro-chains.ts` over the twenty of section 6 and the twelve of section 7: **24 positions have a forced last move, and none has a forced second one.**
+A chain of N forced take-backs is N certificates, each on the prior of the one before. Measured with `scripts/dev/deep-retro-chains.ts` over the twenty of section 6, the 64 `home` positions and the twelve of section 7: **88 positions have a forced last move, and none has a forced second one.**
 
 Design only. `goalChains` cannot express this as it stands: it needs a goal predicate and counts every chain that reaches it. A kind `forced_retraction` would have no parameters (a `reverse_chess_goals` row, no subtype row, like `initial_position`), `verify` would require at each of the N steps that `certify` leaves one survivor and that it is the authored one, and `check` would compare the chain with the authored one. It should not be built while no position has N above 1.
 
 ## 6. Twenty kept positions, with their proofs
 
 All are from the searches, so each is reachable: `fixtures/deep-retro-kept.json` holds the game that reaches it, and `deep-retro-kept.test.ts` replays it, asserts that the current verifier finds two or more last moves and that the new rules leave exactly the one played. Chosen by `scripts/dev/deep-retro-proofs.ts`, spread over rule and source, one per answer move, ordered by the difficulty score (section 8). The proofs are generated from the certificate.
+
+The twenty come from the first four searches. The `home` positions follow them.
+
+A pawn whose own file is closed must capture to get past. A file is closed by a pawn still on its start square, or by a king or rook that a castling right shows has never moved (e1 in number 12, e8 in number 13). "At best from the e-file, with 1 capture" counts the cheapest way round.
 
 "Before it" means on the board as it stood before the move in question, so with any taken piece put back.
 
@@ -532,13 +550,36 @@ All are from the searches, so each is reachable: `fixtures/deep-retro-kept.json`
 - Not pawn f4 to g3 taking a bishop: before it, White would have 3 bishops, so one is a promoted pawn (at best from the f-file, with 2 captures). White's pawns, promotions included, then need at least 2 captures, but Black has lost nothing they could have taken.
 - Not pawn f4 to g3 taking a knight: before it, White would have 3 knights, so one is a promoted pawn (at best from the f-file, with 2 captures). White's pawns, promotions included, then need at least 2 captures, but Black has lost nothing they could have taken.
 
+### Look-ahead positions
+
+Three of the 64 from `home`, with proofs written by hand. All three were reached by replayed games; the first is tested with its game in `deep-retro.test.ts`. The difficulty score and hand ranking of section 8 cover only the twenty. The formula would give these about 54 to 57, the highest of all, which overrates a repeated idea.
+
+**A. White to move.** `r1bqkb1r/p1pppppp/n7/3p4/8/8/PPPPPPPP/R1BQKB1R w KQkq -`. Black has just played pawn c6 to d5 taking a knight. Candidates: 15 under the current verifier, 5 after rules 1 to 4, 1 after look-ahead at k = 1.
+
+- White's eight pawns, king and rooks have never moved, and the pawns shut in the bishops and queen. Both knights are gone. So nothing now on the board can have made White's previous move, and Black's last move must have taken the piece that did: a knight.
+- Black's d5 pawn began on b7, the only empty start square. Getting to the d-file took two captures, which accounts for both knights. So the last move was a pawn capture, and with c7 and e7 at home it went b7, c6, d5.
+
+**B. White to move.** `rnbqkb1r/1ppppppn/1p4p1/8/8/8/PPPPPPPP/R1BQKB1R w KQkq -`. Black has just played pawn a7 to b6 taking a knight. Candidates: 21, then 5, then 1.
+
+- White is at home without its knights, as in A, so Black's last move took a knight.
+- Two black pawns have left their files: b6 came from a7 and g6 from h7, one capture each, which accounts for both knights. So the last move was one of those two captures.
+- It was not h7xg6. The black knight now stands on h7 and could only have got there after the pawn left, so a move followed that capture.
+
+**C. Black to move.** `r1bqkb1r/pppppppp/8/8/1P5N/N5P1/1PPPPPP1/R1BQKB1R b KQkq -`. White has just played pawn h2 to g3 taking a knight. Candidates: 25, then 8, then 1.
+
+- Black is at home without its knights, so White's last move took a knight.
+- White's b4 pawn came from a2 and its g3 pawn from h2, one capture each, which accounts for both knights. So the last move was one of those two captures.
+- It was not the b-pawn's. If that pawn took on b3, it has moved on to b4 since. If it took on b4, it came from a3, where a white knight now stands, so the knight moved later. That leaves h2xg3.
+
 ## 7. Published problems
 
 Twelve "Which was the last move?" problems, from Werner Keym, *Chess Problems Out of the Box* (e-book, <https://dieschwalbe.de/download/buecher/keym_OotB.pdf>), pages 38 to 40. Composer, source and year are as the book gives them; the original publications were not consulted. The diagrams were read from the rendered pages and are in `fixtures/deep-retro-classics.ts`. In every one, the book's move is among the verifier's survivors, which is evidence that the diagram was read correctly. `pnpm tsx scripts/dev/deep-retro-classics.ts 5 100000`.
 
 The published question also asks who moved. The table gives the side; the last column tries the other side.
 
-| No. | Composer | Source | Published last move | Survivors (current verifier, then new rules) | Passes | Other side to move |
+**What "passes" means here.** A certificate needs two facts: the position is reachable, and every other candidate is eliminated. Only the second was tested. The ticket asked for a proof game for each problem and none was written, so for these twelve reachability rests on publication. "Yes" means that the rules leave the published move as the only candidate. **By the test a shelf position would have to meet, none of the twelve passes.**
+
+| No. | Composer | Source | Published last move | Survivors (current verifier, then new rules) | One candidate left | Other side to move |
 |---|---|---|---|---|---|---|
 | 124 | H. August, V. Onitiu, O. Brennert, N. Høeg, T. R. Dawson | Skakbladet 1924 | Kb4xSa3 | 6, 1 | **yes** | none survive |
 | 125 | Niels Høeg | Skakbladet 1924 | Ba2xSb1 | 15, 7 | no | none survive |
@@ -553,7 +594,7 @@ The published question also asks who moved. The table gives the side; the last c
 | 134 | Werner Keym | Die Schwalbe 1980 | Ka8xQb8 | 8, 6 | no | 1 survives |
 | 135 | Werner Keym | Die Schwalbe 1990 | Ke8xQf7 | 4, 1 | **yes** | none survive |
 
-**The four that pass** are certified to have at most one last move. No proof game was written for any of the twelve, so their legality rests on publication and is not replayed. That would stop any of them being content, apart from their being published works.
+**The four with one candidate left** (124, 130, 133, 135) are shown to have at most one last move, and exactly one if they are reachable. Look-ahead finishes all four: 133 at k = 1, the others at k = 2. Without it they keep 5, 3, 11 and 3 candidates. A missing proof game would stop any of them being content, apart from their being published works.
 
 **The eight that fail.** Raising the lookahead to k = 7, with no budget running out, removed one more candidate (no. 126, at k = 4) and nothing else, so each remaining wrong candidate has a history seven take-backs long. What each needs, going by the book where it says:
 
@@ -586,18 +627,18 @@ pnpm tsx scripts/dev/deep-retro-fifty.ts <sunyer|plaksin|plaksin-free> <max-stat
 
 The examples:
 
-- **Julio Sunyer, 1930**, `8/3p2pK/1p1p2p1/b7/QP1N4/RPP4P/RBpPPP1p/b1Bk4 b - -`. **Unconfirmed.** No published diagram, source or solution for a 1930 Sunyer problem was found (Keym's book, the Retrograde Analysis Corner index, web search; the Schwalbe problem database needs a login). The FEN is as the ticket gives it, read from an image.
+- **Julio Sunyer, 1930**, `8/3p2pK/1p1p2p1/b7/QP1N4/RPP4P/RBpPPP1p/b1Bk4 b - -`. **The FEN is unconfirmed, so every Sunyer result below is about this FEN and may not hold for the published problem.** No published diagram, source or solution for a 1930 Sunyer problem was found (Keym's book, the Retrograde Analysis Corner index, web search; the Schwalbe problem database needs a login). The FEN is as the ticket gives it, read from an image.
 - **Nikita Plaksin, Shakhmaty v SSSR 1980**, special prize (Keym no. 437, page 140): `nB3RbN/1kppppq1/1p4p1/1P3p2/Bp3P1n/4PrbP/2PP1rP1/R3K3 w Q -`. White draws by castling, which proves king and rook never moved, and then the last fifty moves were reversible. The same diagram without the castling right serves as the third example: the bound no longer holds.
 
 | Example | Published bound | First irreversible take-back the rules let stand (the same at k = 0, 4 and 8) | Reversible histories with no irreversible take-back |
 |---|---|---|---|
-| Sunyer, the bishop unpromotes on a1 | at least 50 White moves | 5 plies | over 4,000,000 positions at ply 28, still growing |
+| Sunyer (unconfirmed FEN), the bishop unpromotes on a1 | at least 50 White moves | 5 plies | over 4,000,000 positions at ply 28, still growing |
 | Plaksin, f4 back to f3 | 50 moves counting 0-0-0 | 3 plies | over 4,000,000 positions at ply 21, still growing |
 | Plaksin without the right | fewer than 50 | 3 plies | not run |
 
 **It cannot be verified with these rules.** The search for the first irreversible take-back finishes at once, but at the wrong place: the position it gives is one the rules cannot show to be unreachable. Ruling it out needs the same "this cage can never be opened" argument as section 7, at every node. Searching the whole reversible set instead does not finish: it is past four million positions about a fifth to a quarter of the way to the 99 plies needed.
 
-Sunyer's two halves, as the ticket asks:
+Sunyer's two halves, as the ticket asks, on the unconfirmed FEN:
 
 1. *The last irreversible move was a1=B.* **Not shown.** Rules 1 to 3 account for the captures on the diagram, but they say nothing about the order of events: nothing here proves that every other pawn move, capture and promotion came first. That is a statement about time, and no rule in the list is one.
 2. *White needed at least fifty moves after it.* **Not shown**, for the reason above. The search unpromotes after five plies.
@@ -608,4 +649,4 @@ If it were ever built, the answer would be a number (moves without a capture or 
 
 ## 10. Other question kinds
 
-Not built. The kept positions would suit "which piece is promoted?" (section 6, 12 to 20) and, for positions with a castled or caged king, "can White castle?". "Whose move is it?" suits the published problems, four of which settle it (section 7).
+Not built. The kept positions would suit "which piece is promoted?" (section 6, 12 to 20) and, for positions with a castled or caged king, "can White castle?". "Whose move is it?" suits the published problems, seven of which leave no candidate for the other side (section 7).

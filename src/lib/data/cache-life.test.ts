@@ -68,7 +68,8 @@ describe("cache lives of the shared reads", () => {
   it("asks again within a minute for a puzzle that is not published", async () => {
     await getPuzzleSummary("sudoku", "no-such-puzzle");
     await getPuzzleForPlay("sudoku", "no-such-puzzle");
-    expect(lives()).toEqual(["unpublished", "unpublished"]);
+    await getPuzzleLock("sudoku", "no-such-puzzle");
+    expect(lives()).toEqual(["unpublished", "unpublished", "unpublished"]);
   });
 
   it("ends a list a date can change at London midnight", async () => {

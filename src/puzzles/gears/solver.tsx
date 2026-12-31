@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
+import { hasLocalSolve } from "@/utils/local-progress";
+import { useHydrated } from "@/utils/use-hydrated";
 import type { SolverProps } from "../solver-types";
 import { GearBoard } from "./board";
 import { coachLine, positionKey } from "./coach";
@@ -36,15 +38,13 @@ import {
 import { SwapPanel } from "./swap-panel";
 import { pickGear, undoSwapOf } from "./swaps";
 import { isWheelTrain, wordingFor } from "./wording";
-import { hasLocalSolve } from "@/utils/local-progress";
-import { useHydrated } from "@/utils/use-hydrated";
 
-/** Gone for good once any gear puzzle has been solved on this device. */
+/** Gone for good once any gear puzzle has been solved on this device. Holds room for its longest line, so + stays put. */
 function Coach({ line }: { line: string }) {
   const [solvedHere] = useState(() => hasLocalSolve("gears"));
   if (solvedHere) return null;
   return (
-    <p data-testid="gear-coach" className="max-w-xl border-l-4 border-primary pl-3 text-sm">
+    <p data-testid="gear-coach" className="min-h-15 max-w-xl border-l-4 border-primary pl-3 text-sm">
       {line}
     </p>
   );

@@ -11,7 +11,7 @@ describe("coachLine", () => {
   });
 
   it("counts the crank numbers tried at this convergence", () => {
-    expect(coachLine(new Set(keys(1, [0, 1, 2])), 1, 16)).toContain("Tried 3 of 16 crank numbers at convergence 1");
+    expect(coachLine(new Set(keys(1, [0, 1, 2])), 1, 16)).toContain("then press Accuse. Tried 3 of 16 crank numbers at convergence 1");
   });
 
   it("sends the player to the next untried convergence after a full turn", () => {
@@ -24,5 +24,4 @@ describe("coachLine", () => {
     const all = new Set(upTo(8).flatMap((i) => keys(i + 1, upTo(16))));
     expect(coachLine(all, 4, 16)).toContain("every convergence");
   });
-
 });

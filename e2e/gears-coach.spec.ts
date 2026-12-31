@@ -19,7 +19,7 @@ test.describe("a new player", () => {
     await expect(coach(page)).toContainText("Press + to turn the crank one tooth");
 
     await plus(page).click();
-    await expect(coach(page)).toContainText("Tried 2 of 16 crank numbers at convergence 1");
+    await expect(coach(page)).toContainText("then press Accuse. Tried 2 of 16 crank numbers at convergence 1");
     for (let turn = 0; turn < 14; turn++) await plus(page).click();
     await expect(coach(page)).toContainText("Move the slider to 2");
 
@@ -30,15 +30,17 @@ test.describe("a new player", () => {
     await expect(coach(page)).toContainText("Tried 1 of 16 crank numbers at convergence 2");
   });
 
-  test("sees it in both themes", { tag: "@visual" }, async ({ page }, testInfo) => {
-    if (testInfo.project.name === "desktop") await page.setViewportSize({ width: 1280, height: 720 });
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme });
-      await open(page, "first-rehearsal");
-      for (let turn = 0; turn < 16; turn++) await plus(page).click();
-      await coach(page).scrollIntoViewIfNeeded();
-      await page.screenshot({ path: `.verification/T337/coach-${testInfo.project.name}-${colorScheme}.png` });
+  test("the + button stays under the finger for the whole turn", async ({ page }) => {
+    await open(page, "first-rehearsal");
+    await expect(coach(page)).toBeVisible();
+    // Measured from the line itself: the first press also folds the rules above the board.
+    const drop = async () => (await plus(page).boundingBox())!.y - (await coach(page).boundingBox())!.y;
+    const before = await drop();
+    for (let turn = 0; turn < 16; turn++) {
+      await plus(page).click();
+      expect(await drop(), `after ${turn + 1} presses`).toBeCloseTo(before, 0);
     }
+    await expect(coach(page)).toContainText("All 16 crank numbers tried");
   });
 });
 

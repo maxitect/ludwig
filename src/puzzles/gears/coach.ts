@@ -1,4 +1,6 @@
-const CONVERGENCES = 8;
+import { HALF_PHASES } from "./dance";
+
+const CONVERGENCES = HALF_PHASES / 2;
 
 export const positionKey = (convergence: number, crank: number) =>
   `${convergence}:${crank}`;
@@ -21,13 +23,13 @@ export function coachLine(
     ).length;
   const tried = triedAt(convergence);
   if (tried < cranks) {
-    return `Press + until the count says exactly 1. Tried ${tried} of ${cranks} crank numbers at convergence ${convergence}.`;
+    return `Press + until the count says exactly 1, then press Accuse. Tried ${tried} of ${cranks} crank numbers at convergence ${convergence}.`;
   }
   const next = Array.from(
     { length: CONVERGENCES - 1 },
     (_, i) => ((convergence + i) % CONVERGENCES) + 1,
   ).find((at) => triedAt(at) < cranks);
   return next === undefined
-    ? "You have tried every crank number at every convergence. Go round again and stop where the count says exactly 1."
+    ? "You have tried every crank number at every convergence. Go round again and press Accuse where the count says exactly 1."
     : `All ${cranks} crank numbers tried at convergence ${convergence}. Never saw exactly 1? Move the slider to ${next} and turn the crank all the way round again.`;
 }

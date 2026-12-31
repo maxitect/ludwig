@@ -4,6 +4,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/env", () => ({
   env: { BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-1234" },
 }));
+vi.mock("@/db", () => ({ db: {} }));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), flush: vi.fn() }));
 const recordEvent = vi.hoisted(() => vi.fn());
 const recordJourney = vi.hoisted(() => vi.fn());
 const takeRateLimit = vi.hoisted(() => vi.fn());
@@ -32,6 +34,16 @@ beforeEach(() => {
 });
 
 describe("POST /api/events", () => {
+  it("answers 503 during an outage, so the client keeps the event", async () => {
+    takeRateLimit.mockRejectedValue(Object.assign(new Error("made up"), { code: "53000" }));
+    expect((await call({ kind: "puzzle_solved", puzzleId })).status).toBe(503);
+  });
+
+  it("throws any other failure", async () => {
+    takeRateLimit.mockRejectedValue(new TypeError("made up"));
+    await expect(call({ kind: "puzzle_solved", puzzleId })).rejects.toThrow("made up");
+  });
+
   it("stores a puzzle event with the country, device and no address", async () => {
     const response = await call(
       { kind: "puzzle_solved", puzzleId },

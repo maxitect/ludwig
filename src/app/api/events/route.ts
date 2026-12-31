@@ -7,6 +7,7 @@ import {
 } from "@/config/analytics";
 import { analyticsRequest, readSmallJson } from "@/lib/analytics-request";
 import { recordEvent, recordJourney } from "@/lib/data/analytics";
+import { unlessDatabaseDown } from "@/lib/data/database-down";
 import { takeRateLimit } from "@/lib/data/rate-limit";
 import { eventSchema } from "@/lib/forms/analytics";
 import { journeyRows } from "@/utils/journey";
@@ -22,7 +23,11 @@ const DEFAULT_BODY_BYTES = 2048;
  * optimistic check as `proxy.ts`. A bot gets 204 and nothing is stored; the IP address and user agent are used for the
  * limiter key and the device type only, and never kept.
  */
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return unlessDatabaseDown(() => store(request), new Response(null, { status: 503 }));
+}
+
+async function store(request: Request) {
   const { agent, isBot, limitKey } = analyticsRequest(request, EVENTS_LIMIT_PREFIX);
   if (isBot) return noContent();
   const body = await readSmallJson(request, JOURNEY_BODY_BYTES);

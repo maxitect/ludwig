@@ -21,13 +21,14 @@ import { retroOf } from "../../src/puzzles/reverse-chess/fixtures/replay";
  *   tsx scripts/dev/deep-retro-yield.ts forcing <games.txt> <minutes> <out> [first] [stride]
  *   tsx scripts/dev/deep-retro-yield.ts steered <seed> <minutes> <out>
  *   tsx scripts/dev/deep-retro-yield.ts tight <seed> <minutes> <out>
+ *   tsx scripts/dev/deep-retro-yield.ts home <seed> <minutes> <out>
  */
 const [source, input, minutes, out, first = "0", stride = "1"] =
   process.argv.slice(2);
 if (!out) throw new Error("usage: deep-retro-yield.ts <source> <input> <minutes> <out>");
 
 const MAX_DEPTH = 3;
-/** Looking back is tried only when the single-position rules leave this few: more never came down to one. */
+/** Looking back is tried only when the single-position rules leave this few, to save time. `home` needs it raised. */
 const MAX_FOR_DEPTH = Number(process.env.MAX_FOR_DEPTH ?? 8);
 const DEPTH_BUDGET = 1_500;
 const LEVELS = [...POSITION_RULES.map(([name]) => name), "no-earlier-move"];
@@ -226,7 +227,56 @@ function tight() {
   }
 }
 
-if (source === "steered") steered();
+/** Whether the side to move in `fen` has no move of its own to take back, so the last move must have taken what moved. */
+function retroStuck(fen: string) {
+  const fields = fen.split(" ");
+  fields[1] = fields[1] === "w" ? "b" : "w";
+  fields[3] = "-";
+  const earlier = enumerateRetroSteps(
+    fields.join(" "),
+    (prior) => !brokenRule(prior),
+    true,
+  );
+  return earlier.next().done === true;
+}
+
+/**
+ * Games in which both sides stay at home: knights go out and pawns take them. The side to move then often has no
+ * move of its own to take back, which is what "no earlier move" needs.
+ */
+function home() {
+  const random = mulberry32(Number(input));
+  const pick = <T>(items: T[]) => items[Math.floor(random() * items.length)];
+  while (elapsed() <= Number(minutes)) {
+    stats.games += 1;
+    const chess = new Chess();
+    const moves: string[] = [];
+    while (moves.length < 60 && !chess.isGameOver()) {
+      const all = chess.moves({ verbose: true });
+      const pawnTakes = all.filter((m) => m.piece === "p" && m.captured);
+      const knights = all.filter((m) => m.piece === "n");
+      const pawns = all.filter((m) => m.piece === "p");
+      const roll = random();
+      const move = pick(
+        pawnTakes.length && roll < 0.8
+          ? pawnTakes
+          : knights.length && roll < 0.85
+            ? knights
+            : pawns.length && roll < 0.95
+              ? pawns
+              : all,
+      );
+      chess.move(move);
+      moves.push(move.lan);
+      if (moves.length < 7) continue;
+      const fen = fenAfter(chess);
+      if (retroStuck(fen)) consider(fen, move, moves);
+    }
+  }
+}
+
+if (source === "home") home();
+else if (source === "steered") steered();
 else if (source === "tight") tight();
 else replayGames();
 stats.minutes = Number(elapsed().toFixed(1));

@@ -289,11 +289,14 @@ test("Try again shows the page once the database is back, without a reload", asy
   const page = await context.newPage();
   await page.goto(`/puzzles/sudoku/${(await sudokuPuzzle()).slug}`);
   await expect(notice(page)).toBeVisible();
+  const account = page.locator("[data-site-header]").getByRole("button", { name: "E2E" });
+  await expect(account).toHaveCount(0);
   await page.evaluate(() => Object.assign(window, { sameDocument: true }));
   await proxy.up();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByTestId("solver")).toBeVisible();
   await expect(notice(page)).toHaveCount(0);
+  await expect(account).toBeVisible();
   expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
   await context.close();
 });
@@ -345,6 +348,15 @@ test("moves made during an outage reach the account afterwards", async ({ browse
     await expect(cell(at)).toHaveAttribute("aria-label", new RegExp(`, ${at.digit}\\b`));
   }
   expect(await saved()).toBe(3);
+
+  // And with no reload: the board tries again by itself.
+  await hydrated(page.getByTestId("solver").locator("> *").first());
+  await proxy.down();
+  await enter(empty[3]);
+  await expect(page.getByText("Your progress is kept on this device")).toBeVisible({ timeout: 15_000 });
+  await proxy.up();
+  await expect.poll(saved, { timeout: 45_000 }).toBe(4);
+  await expect(page.getByText("Your progress is kept on this device")).toHaveCount(0);
   await context.close();
 });
 

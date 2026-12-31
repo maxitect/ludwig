@@ -32,8 +32,8 @@ const projects = ["desktop", "mobile", "iphone"];
 const { values, positionals } = parseArgs({ options: { specs: { type: "boolean" } }, allowPositionals: true });
 /** An implementer's run: only the named specs. It leaves `gates.narrow`, which `ticket:merge` never reads. */
 const narrow = values.specs ? positionals.map((name) => `e2e/${path.basename(name, ".spec.ts")}.spec.ts`) : undefined;
-/** Half of a ten-core machine for a full run: it already loads all ten (T311). */
-const workers = narrow ? 2 : 5;
+/** Six for a full run on ten cores: the scenes are drawn on the GPU, and most of a test is waiting (T341). */
+const workers = narrow ? 2 : 6;
 if (positionals.length && !narrow) {
   console.error("GATES FAIL: name the e2e specs after --specs");
   process.exit(1);
@@ -114,15 +114,19 @@ function freshDatabase(suffix: "gate" | "trail"): Result {
   return pass;
 }
 
-/** Seeds before building, because the build prerenders from the database: a stale one would be served to every spec. */
-async function seededBuild(suffix: "gate" | "trail"): Promise<Result> {
+/**
+ * Seeds before building, because the build prerenders from the database: a stale one would be served to every spec.
+ * `alongside` only reads that database, so it runs while the app builds.
+ */
+async function seededBuild(suffix: "gate" | "trail", alongside: string[] = []): Promise<Result> {
   const database = freshDatabase(suffix);
   if (!database.ok) return database;
-  for (const command of ["pnpm db:migrate", "pnpm db:seed", "pnpm build"]) {
+  for (const command of ["pnpm db:migrate", "pnpm db:seed"]) {
     const result = await run(command);
     if (!result.ok) return result;
   }
-  return pass;
+  const results = await Promise.all(["pnpm build", ...alongside].map((command) => run(command)));
+  return results.find((result) => !result.ok) ?? pass;
 }
 
 /** Clears the rate limits and runs each Playwright invocation against the built app. */
@@ -274,8 +278,7 @@ runSteps(
       },
     },
     { name: "test", run: test },
-    { name: "build", run: () => seededBuild("gate") },
-    { name: "puzzles:verify", run: () => run("pnpm puzzles:verify") },
+    { name: "build and puzzles:verify", run: () => seededBuild("gate", ["pnpm puzzles:verify"]) },
     { name: "e2e", run: e2e },
     {
       name: "record",

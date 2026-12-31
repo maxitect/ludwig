@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import { SITE_URL } from "@/config/site";
 import { getSitemapPuzzles } from "@/lib/data/catalogue";
 import { isTrailTeaserOpen } from "@/lib/data/trail";
+import { untilLondonMidnight } from "@/utils/london-time";
 
 const publicRoutes = [
   "/",
@@ -24,7 +25,7 @@ const latest = (dates: (Date | null)[]) =>
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
-  cacheLife("days");
+  cacheLife(untilLondonMidnight(new Date()));
   const [teaserOpen, types] = await Promise.all([isTrailTeaserOpen(), getSitemapPuzzles()]);
   const routes = teaserOpen ? [...publicRoutes, "/snowed-in"] : publicRoutes;
   return [

@@ -8,11 +8,13 @@ import { puzzles, volumes } from "@/db/schema";
 import { registry } from "@/puzzles/registry";
 import { seed } from "../../../scripts/seed";
 import { generateDailies } from "./daily-puzzles";
-import { getPuzzleSummary } from "./catalogue";
+import { getPuzzleSummary, getSitemapPuzzles, getTypeCard } from "./catalogue";
 import { getPuzzleLock } from "./desk-drawers";
 import { getPuzzlePayload } from "./previews";
 import { getThisWeeksPrintPack } from "./print-pack";
 import { getPuzzleForPlay } from "./puzzles";
+import { getQuickPlayCandidates } from "./quick-play";
+import { getPickCatalogue } from "./recommendations";
 import { getReverseChessHub } from "./reverse-chess";
 import { getWeeklySchedule } from "./weekly";
 
@@ -76,6 +78,15 @@ describe("cache lives of the shared reads", () => {
     await getReverseChessHub();
     await getWeeklySchedule("2026-12-28");
     await getThisWeeksPrintPack();
-    expect(lives()).toEqual([untilMidnight, untilMidnight, untilMidnight]);
+    await getSitemapPuzzles();
+    await getQuickPlayCandidates();
+    await getPickCatalogue();
+    expect(lives().filter((life) => life !== "days")).toEqual(Array(6).fill(untilMidnight));
+  });
+
+  it("ends what a type's card shows at London midnight, when a puzzle dated that day may stand for the type", async () => {
+    expect(await getTypeCard("sudoku")).toMatchObject({ name: "Sudoku" });
+    expect(lives()[0]).toEqual(untilMidnight);
+    expect(await getTypeCard("no-such-type")).toBeNull();
   });
 });

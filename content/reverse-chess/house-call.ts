@@ -29,7 +29,7 @@ export const content = {
   proofSteps: [
     "White's king on e1 is in check from the pawn on d2. It cannot have been pushed, with White's bishop on d3, so it has just captured on d2, coming from c3 or e3.",
     "From e3, Black would have had two pawns on the e-file, so one had captured already. Put the man taken on d2 back and White has all sixteen, so nothing had been taken. It came from c3.",
-    "White's pawn on b5 is not the b-pawn, which is still on b2. From a2 it took one man to get there, from d2 it would take two. Black is missing only one, so it is the a-pawn.",
-    "An officer taken on d2 would be one more than White began with, so a promoted d-pawn. Black's pawn on d7 has never moved, and nothing is left to capture to get past it. The pawn took a pawn: cxd2.",
+    "White's pawns on b2 and c2 have never moved. The one on b5 needed one capture to get there from a2, and at least two from any other file. Black is missing only one man, so it is the a-pawn, and no other White pawn has captured.",
+    "A queen, rook, bishop or knight taken on d2 would be one more than White began with, so it would be the missing d-pawn, promoted. Black's pawn on d7 has never moved, and the d-pawn could not get past it without capturing. So the pawn took a pawn: cxd2.",
   ],
 } satisfies ContentFile;

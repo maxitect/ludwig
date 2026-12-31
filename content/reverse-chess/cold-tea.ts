@@ -26,8 +26,8 @@ export const content = {
     },
   ],
   proofSteps: [
-    "White's king on f2 is in check from the bishop on e1, which has just come from d2. Black has all sixteen men, so no White pawn has ever captured: each is still on its own file.",
-    "White has its queen, both rooks, both knights and both bishops. Anything the bishop took on e1 would be one officer more than that, so it would have to be a promoted pawn.",
+    "White's king on f2 is in check from the bishop on e1, which has just come from d2: with all eight Black pawns on the board, it is not a new one. Black has all sixteen men, so no White pawn has ever captured, and each is still on its own file.",
+    "White has its queen, both rooks, both knights and both bishops. Anything the bishop took on e1 would be one piece more than that, so it would have to be a promoted pawn.",
     "Only White's d-pawn is missing, and Black's pawn on d7 has never moved. A pawn that cannot capture can never get past it, so nothing was promoted. The bishop took nothing on e1.",
   ],
 } satisfies ContentFile;

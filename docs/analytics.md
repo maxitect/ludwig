@@ -20,7 +20,7 @@ A missing row means the job never ran (or its row could not be written). Errors 
 
 ## What is not counted (T339)
 
-From 31 December 2026. Stored rows are never rewritten: earlier days stay as they were counted, the owner's own visits and play included.
+From 1 January 2027. Stored rows are never rewritten: earlier days stay as they were counted, the owner's own visits and play included.
 
 - **`/admin` page views** are never sent to Web Analytics (`countedPageView` in `src/utils/analytics-client.ts`, its `beforeSend`). `/admin` paths were never in our own journeys.
 - **A browser switched off.** "Don't count this browser" on `/admin` (Overview) keeps `ludwig:not-counted` in that browser's local storage, holding the time it was turned on. While it is there the browser sends no Web Analytics page view and no play, journey, landing, install or prompt event, and an event still waiting to be sent is dropped. It is per browser: turn it on once in each browser the owner uses, the installed app included where it keeps its own storage, and again after clearing site data. It counts from the moment it is turned on, not from the date above.

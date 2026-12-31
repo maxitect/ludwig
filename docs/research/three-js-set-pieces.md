@@ -791,7 +791,7 @@ Code: `src/puzzles/scene-difference/kit/` (the pieces), `plan.ts` (a plan's scen
 | Parlour | 131 | 6 | [stills](generated-rooms/parlour-131-opening.jpg) | [stills](generated-rooms/parlour-131-close.jpg) |
 | Study | 26 | 5 | [stills](generated-rooms/study-26-opening.jpg) | [stills](generated-rooms/study-26-close.jpg) |
 
-In each pair the original is on the left and the altered room on the right. All three are drafts: no `publishedAt`, so no player sees them. They can be opened at `/dev/scene-difference?scene=<key>&viewpoint=<opening|left|right>&version=<original|altered>`, which is 404 only on production. A draft cannot be opened on a solve page anywhere, because the page reads `isPublished`; the live figures below were taken against a local database with the three published for the length of the run.
+In each pair the original is on the left and the altered room on the right. These are the spike's stills. The first two are published since, by their curated names ("The shelf", below); the study was deleted with its renders. A room can be opened at `/dev/scene-difference?scene=<key>&viewpoint=<opening|left|right>&version=<original|altered>`, which is 404 only on production. A draft could not be opened on a solve page anywhere, because the page reads `isPublished`; the live figures below were taken against a local database with the three published for the length of the run.
 
 **The art director's verdict** (2026-12-31; findings in `docs/tickets/reports/T329.md`): Room 12 rebuilt, **CLEAR**; hotel bedroom 47, **CLEAR**; parlour 131, **CLEAR**, and the best of the three; study 26, **NOT CLEAR**. The study is as well drawn as the others and its opening view is the richest, but one of its five differences cannot fairly be found: the gap in the low bookcase changes 41 pixels of a 358 px pane from the opening view and none in the close view chosen for it, which the case's own side and the back of an armchair fill. It stays an unpublished draft. The builder's own judgement, before that review, was that all three hold beside Room 12.
 
@@ -892,3 +892,48 @@ The user's idea (2026-12-28) was to store a room as rows that name the kit's pie
 - **About 1 MB of renders a room** goes into the repository for good.
 
 **A difference hidden from the opening view** (behind the settee, round the side of the desk) would suit a room one can walk about in, and Tiny Lands is praised for it. `verifyRenders` asks each region to show from the opening view, so none was made. It needs a change to the proof and to the static mode, and is left for a later ticket.
+
+## The shelf (T334)
+
+Eight rooms, all six new ones and the spike's two laid out by the one finished generator (still version 1: nothing had been published).
+
+| Room | Scene | Opens | Difficulty, measured and set | Differences | Views | Rug, breast |
+|---|---|---|---|---|---|---|
+| Room 7 | `hotel-bedroom-47` | 31 December 2026 | 4, 3 | 6 | 3 | panel, plaster |
+| The Dining Room | `dining-room-110` | 31 December 2026 | 4, 4 | 6 | 4 | lattice, narrow brick |
+| The Library | `study-32` | 4 January 2027 | 5, 4 | 5 | 3 | panel, narrow brick |
+| The North Parlour | `parlour-41` | 11 January | 4, 3 | 6 | 4 | lattice, plaster |
+| The Breakfast Room | `dining-room-174` | 18 January | 4, 2 | 6 | 3 | panel, plaster |
+| Room 17 | `hotel-bedroom-119` | 25 January | 4, 3 | 6 | 4 | lattice, narrow brick |
+| The Writing Room | `study-179` | 1 February | 4, 2 | 5 | 3 | panel, plaster |
+| The Morning Room | `parlour-131` | 8 February | 4, 4 | 6 | 3 | panel, narrow brick |
+
+Neighbours in the order never share a type, and share at most one of the rug and the breast.
+
+**What the generator gained**
+
+- **Fairness** (`generate/fairness.ts`). A difference's changed pixels are counted on renders shrunk to a 358 px pane, a pixel having changed by more than 24 of 255. It needs 15 from the opening view and in the view that gives it its tap, in both themes: Room 12's candle shows 15 by this count (12 by the art review's). The spike's bookcase gap shows 57 and **0**, and is the test.
+- **Nothing fills a close view.** Rays through the view measure what each foreground thing covers; one that the frame cuts may cover a tenth. The spike's easy chair covers 14 %.
+- **A third close view** where no two give every difference its tap, tried only after 400 sets of differences with two have failed, so a room that passed with two stays as it was.
+- **One hour.** Every clock takes the first one's time, after the layout is drawn, so no seed's furniture moved. `hotel-bedroom-47` came out the same and `parlour-131` the same but for its longcase clock.
+- **A picture hangs clear of the datum band**, crooked too: the tall print's corner ran into the walnut.
+- **A dining room**, its table end on to the view so the chairs down both sides never hide what is laid. Something always stands in the corner by the hearth: the chimney breast throws a bare block of shadow there.
+
+**What the kit gained:** a dining table (two lengths) with its runner, a sideboard (two) with a gallery of plates, a place setting, a bowl of fruit, a door numbered 17. A rug's turned corner shows its plain back: the pattern carried on across the fold, and the corner read as a wire triangle. Room 12 keeps its own. What changes is drawn with the same outlines as what does not, as a differently outlined plate among six would be a clue.
+
+**Budget.** The first dining rooms were at 95,000 triangles with their shadow pass. Six places of 1,600 triangles, chairs with finely rounded cushions and a vase whose twigs had ten sides were the cause; facets the eye does not miss brought the dearest of the eight to 53,066. Both rooms of a puzzle now share one drawn rug map, which takes 3.9 MB off the page: 20.6 MB of textures for a generated room and 22.7 for Room 12.
+
+**Yield**, seeds 0 to 199 of each type, counted on the final code with `yield-scenes.mts`, six differences (five in the study):
+
+| | Hotel bedroom | Study | Parlour | Dining room |
+|---|---|---|---|---|
+| Layouts the rules keep | 121 (61 %) | 162 (81 %) | 159 (80 %) | 120 (60 %) |
+| Rooms that pass the data proof and the generator's rules on it | 85 (43 %) | 77 (39 %) | 83 (42 %) | 83 (42 %) |
+| Pass the renders on the first set | 9 | 23 | 11 | 14 |
+| **Pass in the end** | **27 (14 %)** | **41 (21 %)** | **27 (14 %)** | **40 (20 %)** |
+| Top reason a layout is rejected | fire blocked (39) | crowds the camera (37) | collision (26) | collision (76) |
+| Top reason a render fails | no change shows (216 of 216) | no change shows (93 of 97) | no change shows (214 of 214) | no change shows (147 of 149) |
+
+The spike's yields were 5, 14 and 12 %. The third view more than makes up for the stricter rules. These are counted on the GPU. Of ten rooms that passed there and were then drawn in software, as the committed renders are, one failed (`parlour-21`), so choose a few more than are wanted.
+
+**Measuring.** `scripts/dev/measure-room.mts` counts a room's triangles and calls at the WebGL calls, shadow pass included.

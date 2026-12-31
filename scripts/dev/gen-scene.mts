@@ -19,7 +19,8 @@ import { openStage } from "./scene-stage";
  *
  * `pnpm tsx scripts/dev/gen-scene.mts <hotel-bedroom|study|parlour|dining-room> --seed <text> --differences <n> [--out <dir>] [--base <url>]`
  * against a running dev server; `--out` defaults to the repository. A curator then rewrites the notes, sets the title and
- * the difficulty, and publishes it.
+ * the difficulty, dates it, and gives it a card (a crop in `scenes/all.ts`, then `make-og.ts <scene key>`). `pnpm scenes:render`
+ * brings the renders' hash up to date with the notes.
  */
 const { positionals, values } = parseArgs({
   allowPositionals: true,

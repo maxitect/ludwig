@@ -61,8 +61,10 @@ Every type in `src/puzzles/<type>/` has the same shape. Use `/new-puzzle-type` t
 
 - **Reverse Chess:**
   - FEN is derived from piece rows for `chess.js`; it is never stored.
-  - The verifier enumerates every retro move and needs exactly one survivor.
-  - Full reachability isn't computed, so each curated position needs a manual legality review.
+  - The verifier enumerates every retro move and needs exactly one survivor. If the one-move rules leave more, it runs `certify` (`deep-retro.ts`) at depth 2 or less, which must leave exactly one, equal to the authored move.
+  - A puzzle that needs `certify` gives a game from the starting position in `meta.workings`, which the verifier replays, and at least two `proofSteps`. Steps are refused on any other puzzle.
+  - Reachability isn't computed for a puzzle that one move back settles, so each of those needs a manual legality review.
+  - The solve page doesn't show castling rights. A whole-history position must stay unique with them removed; `puzzles:verify` doesn't check this.
 - **Gears:**
   - All arithmetic is integer, in teeth and slots.
   - The mesh graph must be bipartite.

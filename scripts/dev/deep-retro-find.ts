@@ -14,12 +14,15 @@ const classic = CLASSICS.find(({ no }) => String(no) === target);
 const fen = classic?.fen ?? target;
 const settled = classic && certify(fen, 2, budget(20_000)).survivors.length === 1;
 
+/** Seed n takes setting (n - 1) modulo their number. No one of them does best on every position. */
 const SETTINGS = [
-  { lengthWeight: 0.02, noise: 2, spread: 1 },
+  { lengthWeight: 0.02, noise: 2, spread: 1, weights: { shut: 0 }, second: 3_000 },
   // Charges for every unit still off the board from the first: better where little needs unlocking.
-  { lengthWeight: 0.1, noise: 1, spread: 0, weights: { missing: 7, inTheWay: 2, wall: 7 } },
-  { lengthWeight: 0.02, noise: 3, spread: 4 },
+  { lengthWeight: 0.1, noise: 1, spread: 0, weights: { missing: 7, crossed: 0, shut: 0 }, second: 3_000 },
+  { lengthWeight: 0.02, noise: 2, spread: 1 },
   { lengthWeight: 0, noise: 8, spread: 1 },
+  { lengthWeight: 0.1, noise: 1, spread: 0, weights: { missing: 7 } },
+  { lengthWeight: 0.02, noise: 3, spread: 4 },
 ];
 
 for (let i = 0; i < Number(tries); i += 1) {

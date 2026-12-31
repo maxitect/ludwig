@@ -1,7 +1,10 @@
 import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
+import { retroKey } from "./engine";
+import { CLASSICS } from "./fixtures/deep-retro-classics";
+import found from "./fixtures/deep-retro-found.json";
 import kept from "./fixtures/deep-retro-kept.json";
-import { gameEndsAt } from "./fixtures/replay";
+import { asRetro, gameEndsAt } from "./fixtures/replay";
 import { distance, findGame, isStart } from "./game-finder";
 import { fromFen } from "./retro-board";
 
@@ -27,13 +30,16 @@ describe("the game finder", () => {
   });
 
   it("ends the game with the move asked for", () => {
-    const { fen, moves } = kept[0];
+    const { fen, survivor } = kept[19];
     const result = findGame(fen, {
       positions: 50_000,
-      last: (move) => move.to === 28 && move.from === 36,
+      seed: 1,
+      lengthWeight: 0,
+      noise: 8,
+      last: (move) => retroKey(asRetro(move)) === survivor,
     });
     expect(result.found).toBe(true);
-    if (result.found) expect(result.moves.at(-1)).toBe(moves.split(" ").at(-1));
+    if (result.found) expect(retroKey(gameEndsAt(result.moves, fen).last)).toBe(survivor);
   });
 
   it("fails, and gives no game, for a position that cannot be reached", () => {
@@ -46,5 +52,14 @@ describe("the game finder", () => {
 
   it("refuses a game that ends somewhere else", () => {
     expect(() => gameEndsAt(["e2e4"], START)).toThrow(/ends at/);
+  });
+});
+
+/** Every game reported in `docs/research/deep-retro.md`, "Deep positions, second look". */
+describe("the games found", () => {
+  it.each(found)("$name", ({ name, fen, moves }) => {
+    const { last } = gameEndsAt(moves.split(" "), fen);
+    const classic = CLASSICS.find(({ no }) => name === `classic ${no}`);
+    if (classic) expect(retroKey(last)).toBe(classic.published);
   });
 });

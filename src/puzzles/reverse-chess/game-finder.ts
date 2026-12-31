@@ -41,8 +41,16 @@ const SLIDES = [false, false, false, true, true, true, false];
  * What the guess charges for a unit not yet put back, for each piece standing in a piece's way and for each pawn
  * there, which must be taken back first.
  */
-export type Weights = { missing: number; inTheWay: number; wall: number };
-const WEIGHTS: Weights = { missing: 7, inTheWay: 2, wall: 7 };
+export type Weights = {
+  missing: number;
+  inTheWay: number;
+  wall: number;
+  /** For each pair of pawns that have passed each other on one file. */
+  crossed: number;
+  /** For each knight's move to a bishop that can only have been taken where it started; 0 to ignore. */
+  shut: number;
+};
+const WEIGHTS: Weights = { missing: 7, inTheWay: 2, wall: 7, crossed: 4, shut: 1 };
 const RAYS = Array.from({ length: 7 }, (_, type) =>
   Array.from({ length: 64 }, (_, square) =>
     (RAY_STEPS[type] ?? []).map(([df, dr]) => {
@@ -103,14 +111,11 @@ function walks(cells: Uint8Array, type: number, home: number, { inTheWay, wall }
 function tablesFor(cells: Uint8Array, weights: Weights = WEIGHTS) {
   const tables: Uint8Array[] = [];
   return {
-    missing: weights.missing,
+    ...weights,
     walk: (type: number, home: number, square: number) =>
       (tables[type * 64 + home] ??= walks(cells, type, home, weights))[square],
   };
 }
-
-/** What two pawns that have passed each other on a file are expected to cost. */
-const CROSSED = 4;
 
 /** Home files of each officer type. */
 const HOME_FILES: number[][] = [[], [], [1, 6], [2, 5], [0, 7], [3], [4]];
@@ -131,7 +136,7 @@ function promotedCost(side: number, square: number, file: number) {
 function sideDistance(
   cells: Uint8Array,
   side: number,
-  { walk, missing }: ReturnType<typeof tablesFor>,
+  { walk, missing, crossed, shut }: ReturnType<typeof tablesFor>,
 ) {
   let total = 0;
   let count = 0;
@@ -186,7 +191,7 @@ function sideDistance(
   if (!side) {
     for (const square of pawns) {
       for (let below = square - 8; below >= 8; below -= 8) {
-        if (cells[below] === BLACK + PAWN) total += CROSSED;
+        if (cells[below] === BLACK + PAWN) total += crossed;
       }
     }
   }
@@ -202,8 +207,39 @@ function sideDistance(
     if (pawnMemo.size > 200_000) pawnMemo.clear();
     pawnMemo.set(key, value);
   }
-  return total + value + missing * (16 - count);
+  return total + value + missing * (16 - count) + (missing ? shut * takenAtHome(cells, side) : 0);
 }
+
+/**
+ * A bishop between two pawns that have not moved never left its square, so if it is not there it was taken there,
+ * and only a knight can get in to be taken back out.
+ */
+function takenAtHome(cells: Uint8Array, side: number) {
+  let total = 0;
+  const rank = side * 56;
+  const pawns = rank + (side ? -8 : 8);
+  for (const file of [2, 5]) {
+    const home = rank + file;
+    const shut = cells[pawns + file - 1] === side * BLACK + PAWN && cells[pawns + file + 1] === side * BLACK + PAWN;
+    if (!shut || cells[home] === side * BLACK + BISHOP) continue;
+    let nearest = NO_KNIGHT;
+    for (let square = 0; square < 64; square += 1) {
+      if (cells[square] !== (side ^ 1) * BLACK + KNIGHT) continue;
+      nearest = Math.min(nearest, knightMoves(square, home));
+    }
+    total += nearest;
+  }
+  return total;
+}
+
+/** What it is expected to cost to bring a knight to a square when none is on the board. */
+const NO_KNIGHT = 8;
+
+const knightMoves = (from: number, to: number) => {
+  const x = Math.abs((from & 7) - (to & 7));
+  const y = Math.abs((from >> 3) - (to >> 3));
+  return Math.max(Math.ceil(Math.max(x, y) / 2), Math.ceil((x + y) / 3));
+};
 
 /** How far a position looks from the start. 1000 and over: its pawns and pieces can never all get home. */
 export const distance = (cells: Uint8Array, tables = tablesFor(cells)) =>
@@ -291,8 +327,8 @@ export type FindOptions = {
   noise?: number;
   /** How much a line is put off for each doubling of positions already tried with its pawns and unit count. */
   spread?: number;
-  /** Weights of the first phase, which brings home what is on the board. */
-  weights?: Weights;
+  /** What the guess charges, where it differs from the usual. The first phase charges nothing for units taken. */
+  weights?: Partial<Weights>;
   /** How near home, by those weights, the units must be before the second phase is tried. */
   handover?: number;
   /** Positions the second phase may expand each time it is tried. */
@@ -350,12 +386,14 @@ export function findGame(fen: string, options: FindOptions): Found {
     lengthWeight = 0.02,
     noise = 2,
     spread = 1,
-    weights = { ...WEIGHTS, missing: 0 },
+    weights: own,
     handover = 6,
-    second = 3_000,
+    second = 20_000,
     rules = true,
     last,
   } = options;
+  const full = { ...WEIGHTS, ...own };
+  const weights = { ...full, missing: own?.missing ?? 0 };
   const started = performance.now();
   const next = random(seed);
   const root = fromFen(fen);
@@ -433,7 +471,7 @@ export function findGame(fen: string, options: FindOptions): Found {
     if (restoring || far > handover || tried.has(shapeOf(child.state.cells))) return null;
     tried.add(shapeOf(child.state.cells));
     restoring = true;
-    const found = search(child, WEIGHTS, second, whole);
+    const found = search(child, { ...full, missing: WEIGHTS.missing }, second, whole);
     restoring = false;
     return typeof found === "string" ? null : found;
   });

@@ -35,7 +35,7 @@ const stoodCatchers = ({ placement, model }: Stood): Span[] =>
   });
 
 const stand = (placements: readonly Placement[]): Stood[] => placements.map((placement) => ({ placement, model: modelOf(placement) }));
-const standing = (stood: readonly Stood[], part: "pieces" | "quiet"): Piece[] =>
+const standing = (stood: readonly Stood[], part: "pieces" | "quiet" | "fine"): Piece[] =>
   stood.flatMap(({ placement, model }) => place(model[part] ?? [], at(placement)));
 
 /** What is the same in both versions of a plan's room. */
@@ -47,6 +47,7 @@ function fixedOf(plan: Plan) {
   return {
     quiet: [...shell.quiet, ...standing(stood, "quiet")],
     fixed: [...shell.front, ...standing(stood, "pieces")],
+    fine: standing(stood, "fine"),
     catchers: [[-x, 1, BACK, x, 1, BACK + plan.depth], [-x, 0, BACK + 2, x, 2700, BACK + 2], ...stood.flatMap(stoodCatchers)] satisfies Span[],
     glows: stood.flatMap(({ placement, model }): Glow[] => (model.glow ? [{ ...model.glow, at: stoodPoint(model.glow.at, placement) }] : [])),
   };
@@ -58,7 +59,7 @@ export function PlanRoom({ plan, altered, palette }: { plan: Plan; altered: bool
   const furnishing = useMemo<Furnishing>(() => {
     const stood = stand(plan.changes.flatMap(({ before, after }) => (altered ? after : before) ?? []));
     const rug = [...plan.pieces, ...plan.changes.flatMap(({ before, after }) => before ?? after ?? [])].find(({ piece }) => piece === "rug");
-    return { ...same, rug: rug && modelOf(rug).rug, changed: standing(stood, "pieces"), catchers: [...same.catchers, ...stood.flatMap(stoodCatchers)] };
+    return { ...same, rug: rug && modelOf(rug).rug, changed: standing(stood, "pieces"), fine: [...same.fine, ...standing(stood, "fine")], catchers: [...same.catchers, ...stood.flatMap(stoodCatchers)] };
   }, [plan, same, altered]);
   const { bounds, furnished } = useMemo(() => {
     const x = plan.width / 2;

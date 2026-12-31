@@ -13,7 +13,10 @@ export type Trait = {
   states?: Readonly<Record<string, string>>;
 };
 
-/** Never changed, so not here: the lamps, the fire, the window, the shell, and the large furniture the room is planned round. */
+/**
+ * Never changed, so not here: the lamps, the fire, the window, the shell, the large furniture the room is planned round,
+ * and the room key, which is too small to show from the opening view.
+ */
 export const TRAITS: Partial<Record<PieceKey, Trait>> = {
   bookcase: { name: "bookcase", states: { gap: "has a gap in it: three of the five matching volumes are gone" } },
   chest: { name: "chest of drawers", states: { "drawer-open": "has a drawer standing open" } },
@@ -30,7 +33,7 @@ export const TRAITS: Partial<Record<PieceKey, Trait>> = {
   picture: { name: "picture", loose: true, states: { crooked: "hangs crooked" } },
   mirror: { name: "mirror", loose: true },
   wreath: { name: "wreath", loose: true },
-  "log-basket": { name: "log basket", loose: true, states: { low: "is down to its last log" } },
+  "log-basket": { name: "log basket", loose: true },
   books: { name: "row of books", loose: true, slides: true, states: { fewer: "is shorter: some of its books are gone" } },
   "book-pile": { name: "pile of books", loose: true, slides: true, turns: true, states: { fewer: "has lost its top two books" } },
   "open-book": { name: "open book", loose: true, slides: true, turns: true },
@@ -39,7 +42,6 @@ export const TRAITS: Partial<Record<PieceKey, Trait>> = {
   wireless: { name: "wireless", loose: true, slides: true, turns: true },
   stationery: { name: "blotter", loose: true, slides: true },
   telephone: { name: "telephone", loose: true, slides: true, turns: true },
-  "room-key": { name: "room key", loose: true, slides: true },
   "tea-tray": { name: "tea tray", loose: true, slides: true, turns: true, states: { "one-cup": "has lost a cup" } },
   cup: { name: "cup and saucer", loose: true, slides: true },
   "mantel-clock": { name: "clock", loose: true, slides: true, turns: true },

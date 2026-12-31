@@ -3,9 +3,13 @@ import type { Plan } from "../../src/puzzles/scene-difference/schema";
 import { RENDER_WIDTH } from "../../src/puzzles/scene-difference/scenes/render-size";
 import type { Theme, Version } from "../../src/puzzles/scene-difference/scenes";
 
-/** Draws rooms from their plans on the dev-only route, one page a theme, without reloading between shots. */
-export async function openStage(base: string, themes: readonly Theme[] = ["paper", "ink"]) {
-  const browser: Browser = await chromium.launch();
+/**
+ * Draws rooms from their plans on the dev-only route, one page a theme, without reloading between shots. Drawn in
+ * software by default, as `pnpm scenes:render` draws, so the same plan gives the same bytes; `gpu` draws on the Mac's
+ * own GPU, ten times faster and a few line pixels different, for counting yields.
+ */
+export async function openStage(base: string, { themes = ["paper", "ink"], gpu = false }: { themes?: readonly Theme[]; gpu?: boolean } = {}) {
+  const browser: Browser = await chromium.launch({ args: gpu ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : [] });
   const pages = new Map<Theme, Page>();
   for (const theme of themes) {
     const page = await browser.newPage({ viewport: { width: RENDER_WIDTH, height: 768 }, deviceScaleFactor: 1 });

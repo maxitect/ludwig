@@ -116,16 +116,14 @@ export function fire(): Piece[] {
   ];
 }
 
-/** A log basket; `logs` is how many of its three are left. */
-export function logBasket(logs = 3): Piece[] {
+/** A log basket with three logs in it. */
+export function logBasket(): Piece[] {
   return [
     arcBand({ inner: 120, outer: 135, from: 0, to: 360, y: 0, height: 220 }, "walnut"),
     cylinder({ x: 0, y: 0, z: 0, radius: 128, length: 14 }, "walnut"),
-    ...[
-      cylinder({ x: -40, y: 250, z: 0, radius: 42, length: 320, along: "z" }, "walnut"),
-      cylinder({ x: 50, y: 248, z: 10, radius: 38, length: 300, along: "z" }, "walnut"),
-      cylinder({ x: 5, y: 300, z: -5, radius: 36, length: 290, along: "z" }, "walnut"),
-    ].slice(0, logs),
+    cylinder({ x: -40, y: 250, z: 0, radius: 42, length: 320, along: "z" }, "walnut"),
+    cylinder({ x: 50, y: 248, z: 10, radius: 38, length: 300, along: "z" }, "walnut"),
+    cylinder({ x: 5, y: 300, z: -5, radius: 36, length: 290, along: "z" }, "walnut"),
   ];
 }
 

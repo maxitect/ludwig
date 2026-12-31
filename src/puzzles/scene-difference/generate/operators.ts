@@ -11,7 +11,7 @@ import { TRAITS } from "./pieces";
 export const OPERATORS = ["remove", "add", "slide", "turn", "tilt", "state", "count"] as const;
 export type Operator = (typeof OPERATORS)[number];
 /** The states that take some things out of several, and so count as a different kind of difference from a state. */
-const COUNTS: ReadonlySet<string> = new Set(["fewer", "gap", "low", "one-cup", "piece-gone"]);
+const COUNTS: ReadonlySet<string> = new Set(["fewer", "gap", "one-cup", "piece-gone"]);
 
 /** A difference that could be made: which placed thing, how, its region and its sentence. */
 export type Candidate = { target: number; operator: Operator; change: PlanChange; region: Box; note: string };
@@ -54,6 +54,9 @@ function candidatesOf(layout: Layout, target: number, random: () => number): Can
     }
   }
   for (const [state, says] of Object.entries(trait.states ?? {})) {
+    // A photograph laid flat needs more depth than one that stands.
+    const flat = boxOf({ ...placement, state });
+    if (slide && (flat.min.z < slide.z1 - 4 || flat.max.z > slide.z2 + 4 || flat.min.x < slide.x1 - 4 || flat.max.x > slide.x2 + 4)) continue;
     const operator = state === "crooked" ? "tilt" : COUNTS.has(state) ? "count" : "state";
     found.push(make(operator, { before: placement, after: { ...placement, state } }, sentence(`the ${trait.name}${placement.piece === "bed" || placement.piece === "rug" ? "" : place} ${says}.`)));
   }
@@ -121,12 +124,15 @@ const within = (a: Box, b: Box) => {
 /** At most this many of each operator in one room, so a room is never five things gone, and at least this many kinds. */
 const MOST: Readonly<Record<Operator, number>> = { remove: 2, add: 2, slide: 2, turn: 2, tilt: 1, state: 2, count: 2 };
 const KINDS = 4;
+/** At most this many on one top, so the mantel does not hold the whole puzzle. */
+const ON_ONE = 2;
 
 /**
  * Picks `count` differences from the candidates in a drawn order: each on its own thing, apart in the room and from the
- * opening view, no operator more than its share, and both halves of the picture holding some. Null when they run out.
+ * opening view, no operator more than its share, no top crowded with them, and both halves of the picture holding some. Null when they run out.
  */
-export function pickDifferences(all: readonly Judged[], count: number, random: () => number, banned: ReadonlySet<string>): Judged[] | null {
+export function pickDifferences(layout: Layout, all: readonly Judged[], count: number, random: () => number, banned: ReadonlySet<string>): Judged[] | null {
+  const top = (target: number) => (layout.sets[target].slide ? `${layout.sets[target].on} ${layout.sets[target].placement.y}` : undefined);
   const kinds = shuffle(random, OPERATORS);
   // Two close views have to give every small region its tap, so the small ones are drawn round two points of the room:
   // of a few pairs of points, the pair with the most different things about it.
@@ -149,6 +155,7 @@ export function pickDifferences(all: readonly Judged[], count: number, random: (
         (candidate) =>
           candidate.operator === operator &&
           !banned.has(keyOf(candidate)) &&
+          picked.filter(({ target }) => top(target) !== undefined && top(target) === top(candidate.target)).length < ON_ONE &&
           picked.every(
             (other) =>
               other.target !== candidate.target &&

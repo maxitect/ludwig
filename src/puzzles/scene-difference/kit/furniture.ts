@@ -329,7 +329,7 @@ function drawer([x1, y1, x2, y2]: readonly [number, number, number, number], z: 
           block([x1 + 14, y1 + 12, z, x1 + 28, y2 - 16, front], "walnut", "z"),
           block([x2 - 28, y1 + 12, z, x2 - 14, y2 - 16, front], "walnut", "z"),
           block([x1 + 28, y1 + 12, z, x2 - 28, y1 + 22, front], "ink"),
-          mapped(cushion([x1 + 50, y1 + 22, z + 20, x2 - 50, y2 - 34, front - 24], "linen", 14), WEAVE),
+          mapped(cushion([x1 + 50, y1 + 22, z + 10, x2 - 40, y2 - 20, front - 16], "linen", 14), WEAVE),
         ]
       : []),
   ];
@@ -343,7 +343,7 @@ export function chest({ open = false }: { open?: boolean } = {}): Piece[] {
     block([-x + 30, 0, 0, x - 30, 80, z - 60], "ink"),
     block([-x, 80, 0, x, top - 30, z - 20], "walnut", "y"),
     block([-x - 20, top - 30, 0, x + 20, top, z + 10], "walnut"),
-    ...rows.flatMap(([y1, y2], i) => drawer([-x + 14, y1, x - 14, y2], z - 20, open && i === 3 ? 190 : 0)),
+    ...rows.flatMap(([y1, y2], i) => drawer([-x + 14, y1, x - 14, y2], z - 20, open && i === 3 ? 240 : 0)),
   ];
 }
 

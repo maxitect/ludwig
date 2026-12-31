@@ -23,7 +23,11 @@ export function RenderStage() {
         altered: query.get("version") === "altered",
       });
     }
-    const next = (event: Event) => setShot((event as CustomEvent<RenderShot>).detail);
+    // Every event brings its plan afresh: the one already drawn is kept, so another view of it rebuilds no geometry.
+    const next = (event: Event) => {
+      const { detail } = event as CustomEvent<RenderShot>;
+      setShot((last) => (last && JSON.stringify(last.scene) === JSON.stringify(detail.scene) ? { ...detail, scene: last.scene } : detail));
+    };
     window.addEventListener("scene-shot", next);
     document.documentElement.dataset.sceneStage = "ready";
     return () => window.removeEventListener("scene-shot", next);

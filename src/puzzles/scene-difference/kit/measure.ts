@@ -22,7 +22,10 @@ export function measureKit() {
   return Object.fromEntries(
     (Object.keys(KIT) as PieceKey[]).map((piece) => {
       const { variants, states, extent } = KIT[piece] as { variants: readonly string[]; states: readonly string[]; extent?: (variant: string) => Span };
-      const pieces = (variant: string, state: string) => modelOf({ piece, variant, state, x: 0, y: 0, z: 0, yaw: 0 } satisfies Placement).pieces;
+      const pieces = (variant: string, state: string) => {
+        const model = modelOf({ piece, variant, state, x: 0, y: 0, z: 0, yaw: 0 } satisfies Placement);
+        return [...model.pieces, ...(model.fine ?? [])];
+      };
       return [
         piece,
         Object.fromEntries(

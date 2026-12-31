@@ -122,13 +122,14 @@ type Dressing = { piece: PieceKey; variants: readonly string[]; most?: number; a
 
 const BOOKS: Dressing = { piece: "books", variants: ["five", "seven"], most: 2, back: true };
 const PILE: Dressing = { piece: "book-pile", variants: ["three", "four"], most: 2, askew: 14 };
-const CANDLE: Dressing = { piece: "candle", variants: ["tall"], most: 2 };
+/** An ivory candle is lost against plaster, so a red one stands there. */
+const CANDLE: Dressing = { piece: "candle", variants: ["red"], most: 2 };
 const CARDS: Dressing = { piece: "cards", variants: ["three", "two"], most: 2 };
 const CLOCK: Dressing = { piece: "mantel-clock", variants: ["ten", "four"], back: true };
 const PHOTOGRAPH: Dressing = { piece: "photograph", variants: ["portrait"], most: 2, askew: 18 };
 const VASE: Dressing = { piece: "vase", variants: ["berries"] };
 const WIRELESS: Dressing = { piece: "wireless", variants: ["walnut"], back: true, askew: 5 };
-const TELEPHONE: Dressing = { piece: "telephone", variants: ["black"], askew: 14 };
+const TELEPHONE: Dressing = { piece: "telephone", variants: ["dial"], askew: 14 };
 const STATIONERY: Dressing = { piece: "stationery", variants: ["blotter"], askew: 6 };
 const TRAY: Dressing = { piece: "tea-tray", variants: ["two-cups"], askew: 8 };
 const CUP: Dressing = { piece: "cup", variants: ["ivory"], most: 2 };
@@ -170,19 +171,19 @@ function hang(d: Drawing, wall: -1 | 0 | 1, along: number, low: number, hung: st
   }
   const tall = low > 1000;
   if (!tall && !d.count("mirror") && chance(d.random, 0.3)) {
-    d.against("mirror", pick(d.random, ["wide", "tall"]), wall, along, { y: 1620, off: d.trim === "battens" ? 17 : 0, where: "on the wall" });
+    d.against("mirror", pick(d.random, ["wide", "tall"]), wall, along, { y: 1620, off: d.trim === "battens" ? 24 : 0, where: "on the wall" });
     return;
   }
   const name = hung.pop();
   if (!name) return;
-  d.against("picture", name, wall, along, { y: tall ? 1690 : 1590, off: d.trim === "battens" ? 17 : 0, where: "on the wall" });
+  d.against("picture", name, wall, along, { y: tall ? 1690 : 1590, off: d.trim === "battens" ? 24 : 0, where: "on the wall" });
 }
 
 /** What the hearth's raised ends and its breast carry. */
 function dressHearth(d: Drawing, on: number, breast: keyof typeof HEARTH, hung: string[], mantel: readonly Dressing[]) {
   const { placement } = d.sets[on];
   const to = turnedTo(placement);
-  d.dress(on, mantel, 0.62);
+  d.dress(on, breast === "plaster" ? mantel : mantel.map((thing) => (thing === CANDLE ? { ...CANDLE, variants: ["ivory"] } : thing)), 0.62);
   const ledge = HEARTH[breast] - 170;
   const near = pick(d.random, [-1, 1] as const);
   const [bx, bz] = to(near * ledge, 240);
@@ -275,16 +276,16 @@ function hotelBedroom(random: Random): Layout {
   d.against("door", "seven", b, range(random, 1900, 2200, 50), { off: 0 });
   dressHearth(d, hearth, breast, hung, [CANDLE, CLOCK, CARDS, PHOTOGRAPH, BOOKS]);
   const size = pick(random, ["single", "double"] as const);
-  const bedZ = range(random, size === "double" ? -520 : -700, -420);
+  const bedZ = size === "double" ? range(random, -620, -460) : range(random, -820, -560);
   const bed = d.against("bed", size, b, bedZ);
   const half = sizeOf(d.sets[bed].placement).box[3];
   if (chance(random, 0.5)) seatDressing(d, bed, range(random, -200, 200), range(random, 1200, 1500), pick(random, ["hat", "newspaper"] as const), "", range(random, -40, 40, 1), 490);
   const table = d.against("night-table", "one-drawer", b, bedZ + half + 260);
   const [night] = topsOf("night-table", "one-drawer");
   d.stand(table, night, { piece: "small-lamp", variant: "by-wall", x: -92, z: 214 });
-  const beside = pick(random, ["telephone", "cup", "candle", "photograph"] as const);
+  const beside = pick(random, ["cup", "candle", "photograph"] as const);
   d.stand(table, night, { piece: beside, variant: "", x: 124, z: 250, yaw: range(random, -6, 6, 1) });
-  if (chance(random, 0.5)) d.put("slippers", "leather", [b * (d.width / 2 - range(random, 950, 1500, 10)), 0, bedZ + half + range(random, 160, 320)], range(random, -20, 20, 1), "by the bed");
+  if (chance(random, 0.5)) d.put("slippers", "leather", [b * (d.width / 2 - range(random, 950, 1500, 10)), 0, bedZ + half + range(random, 150, 240)], range(random, -20, 20, 1), "by the bed");
   const tops = [VASE, WIRELESS, PILE, PHOTOGRAPH, BOOKS, CARDS, STATIONERY, HAT, KEY, TELEPHONE];
   const cases = [["chest", "five-drawer"], ["cabinet", "two-door"], ["bookcase", "narrow"], ["cabinet", "two-door"], ["chest", "five-drawer"]] as const;
   for (const side of shuffle(random, [-1, 1] as const)) alcove(d, side, HEARTH[breast], cases, tops, hung);
@@ -359,7 +360,7 @@ const GRAMMARS: Readonly<Record<RoomType, (random: Random) => Layout>> = { "hote
 
 /** The first variant of a piece whose caller has only one to choose from. */
 const only: Partial<Record<PieceKey, string>> = {
-  hat: "felt", newspaper: "folded", telephone: "black", cup: "ivory", candle: "tall", photograph: "portrait", vase: "berries", "open-book": "leather",
+  hat: "felt", newspaper: "folded", telephone: "dial", cup: "ivory", candle: "ivory", photograph: "portrait", vase: "berries", "open-book": "leather",
 };
 
 /** A layout of a room type drawn from a seeded stream. It may break a rule: `ruleBroken` says. */

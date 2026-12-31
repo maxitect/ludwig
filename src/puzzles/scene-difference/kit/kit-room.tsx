@@ -67,6 +67,7 @@ const OUTLINED = {
   fixed: ["walnut", "ivory", "linen", "wool", "leather", "glow"],
   changed: ["walnut", "ivory", "linen", "wool", "leather", "stone", "ash", "drift"],
 } as const satisfies Record<string, readonly Finish[]>;
+const NOTHING: Piece[] = [];
 /** The room's cast is a share of the cast colour, as on the Desk. */
 const CAST = 0.45;
 
@@ -258,6 +259,8 @@ export type Furnishing = {
   /** What is the same in both versions of the room, and what is changed. */
   fixed: Piece[];
   changed: Piece[];
+  /** What is too fine to cast a shadow, of both kinds: twigs and leaves. */
+  fine?: Piece[];
   /** Planes that take the key light's shadow on the floor, the walls and the furniture's lit tops and faces. */
   catchers: readonly Span[];
   glows: readonly Glow[];
@@ -289,6 +292,7 @@ export function KitRoom({ bounds, furnished, furnishing, palette }: { bounds: Bo
       <Pieces pieces={quiet} materials={materials} palette={palette} quiet />
       <Pieces pieces={fixed} materials={materials} palette={palette} outlined={OUTLINED.fixed} />
       <Pieces pieces={changed} materials={materials} palette={palette} outlined={OUTLINED.changed} />
+      <Pieces pieces={furnishing.fine ?? NOTHING} materials={materials} palette={palette} quiet />
       <mesh geometry={caught} receiveShadow>
         <shadowMaterial color={shade.colour} opacity={shade.opacity * CAST} side={DoubleSide} />
       </mesh>

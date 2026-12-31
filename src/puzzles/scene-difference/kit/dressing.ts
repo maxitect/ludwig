@@ -48,6 +48,20 @@ export const telephone = (): Piece[] => [
   cylinder({ x: 0, y: 88, z: 70, radius: 24, length: 30, along: "z" }, "ink"),
 ];
 
+/** A dial telephone facing +z: a stepped black case, an ivory dial with a red centre, and the receiver lifted on two horns. */
+export const dialTelephone = (): Piece[] => [
+  block([-95, 0, -70, 95, 26, 80], "ink"),
+  block([-78, 26, -62, 78, 74, 54], "ink"),
+  ...place([cylinder({ x: 0, y: 0, z: 0, radius: 40, length: 10, along: "z" }, "ivory"), cylinder({ x: 0, y: 0, z: 6, radius: 13, length: 6, along: "z" }, "red")], { at: [0, 50, 60] }),
+  ...Array.from({ length: 10 }, (_, i) => {
+    const t = ((i * 30 + 60) * Math.PI) / 180;
+    return cylinder({ x: 27 * Math.cos(t), y: 50 + 27 * Math.sin(t), z: 66, radius: 5, length: 2, along: "z", segments: 8 }, "ink");
+  }),
+  ...[-48, 48].map((x) => block([x - 9, 74, -20, x + 9, 104, 14], "stone")),
+  cylinder({ x: 0, y: 116, z: -3, radius: 14, length: 190, along: "x" }, "ink"),
+  ...[-104, 104].map((x) => cylinder({ x, y: 104, z: -3, radius: 30, length: 34, along: "x" }, "ink")),
+];
+
 /** A room key on its red fob, from the fob's corner. */
 export const roomKey = (): Piece[] => [block([0, 0, 0, 60, 9, 60], "red"), block([20, 0, 60, 32, 4, 120], "stone")];
 
@@ -66,11 +80,11 @@ export const teaTray = (cups = 2): Piece[] => [
   cylinder({ x: -170, y: 12, z: 90, radius: 24, length: 64 }, "ivory"),
 ];
 
-/** An ivory candle on a walnut stick, its wick's tip at `height`; `burnt` leaves a little wax run at its foot. */
-export const candle = ({ height, burnt = false }: { height: number; burnt?: boolean }): Piece[] => [
+/** A candle on a walnut stick, its wick's tip at `height`; `burnt` leaves a little wax run at its foot. */
+export const candle = ({ height, burnt = false, wax = "ivory" }: { height: number; burnt?: boolean; wax?: "ivory" | "red" }): Piece[] => [
   cylinder({ x: 0, y: 0, z: 0, radius: 45, length: 35 }, "walnut"),
-  cylinder({ x: 0, y: 35, z: 0, radius: 22, length: height - 47 }, "ivory"),
-  ...(burnt ? [cylinder({ x: 0, y: 35, z: 0, radius: 28, length: 6 }, "ivory")] : []),
+  cylinder({ x: 0, y: 35, z: 0, radius: 22, length: height - 47 }, wax),
+  ...(burnt ? [cylinder({ x: 0, y: 35, z: 0, radius: 28, length: 6 }, wax)] : []),
   cylinder({ x: 0, y: height - 12, z: 0, radius: 2.5, length: 12, segments: 8 }, "ink"),
 ];
 
@@ -115,8 +129,8 @@ export const mantelClock = ({ hour, minute }: { hour: number; minute: number }):
   ...clockFace({ x: 0, y: 152, z: 46, radius: 92 }, hour, minute),
 ];
 
-/** A stoneware vase with bare winter branches and red berries, the branches spread across x. */
-export function berryVase(): Piece[] {
+/** The bare winter branches and red berries that stand in the vase, spread across x. */
+export function berries(): Piece[] {
   const branches: readonly (readonly [number, number, number])[][] = [
     [[0, 200, 0], [-30, 330, 6], [-95, 450, -4], [-130, 590, 8]],
     [[0, 200, 0], [10, 360, 14], [-10, 520, 4], [30, 690, 10]],
@@ -125,7 +139,6 @@ export function berryVase(): Piece[] {
     [[40, 320, -8], [70, 440, -24], [66, 560, -20]],
   ];
   return [
-    turned([[0, 0], [52, 0], [70, 30], [82, 90], [70, 150], [40, 196], [34, 220], [44, 236], [36, 236], [28, 216]], "ivory"),
     ...branches.map((points) => thread(points, { from: 5, to: 2 }, "ink")),
     ...branches.flatMap((points, i) =>
       points.slice(1).flatMap(([x, y, z], j) => [
@@ -135,6 +148,9 @@ export function berryVase(): Piece[] {
     ),
   ];
 }
+
+/** An ivory stoneware vase. */
+export const vase = (): Piece[] => [turned([[0, 0], [52, 0], [70, 30], [82, 90], [70, 150], [40, 196], [34, 220], [44, 236], [36, 236], [28, 216]], "ivory")];
 
 /** A photograph in a standing walnut frame, propped on its strut; with `down`, it lies on its face. */
 export function photograph(down = false): Piece[] {
@@ -207,10 +223,10 @@ export const hat = (): Piece[] => [
 
 /** A scatter cushion standing on a seat, leaning back a little, with a square woven on it. */
 export const scatter = (): Piece[] => [
-  cushion([-190, 0, -55, 190, 360, 55], "ivory", 50),
-  facing([[-70, 110], [70, 110], [70, 250], [-70, 250]], 57, "ink"),
-  facing([[-44, 136], [44, 136], [44, 224], [-44, 224]], 58, "ivory"),
-  facing([[-20, 160], [20, 160], [20, 200], [-20, 200]], 59, "red"),
+  cushion([-190, 0, -46, 190, 360, 46], "ivory", 45),
+  facing([[-70, 110], [70, 110], [70, 250], [-70, 250]], 48, "ink"),
+  facing([[-44, 136], [44, 136], [44, 224], [-44, 224]], 49, "ivory"),
+  facing([[-20, 160], [20, 160], [20, 200], [-20, 200]], 50, "red"),
 ];
 
 /** A pair of slippers, side by side with their toes to +z. */

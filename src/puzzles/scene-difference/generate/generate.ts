@@ -37,14 +37,14 @@ function closeViewsHold(scene: Scene, differences: readonly Judged[]) {
 }
 
 /** How many sets of differences are tried on one layout before it is given up. */
-export const DRAWS = 80;
+export const DRAWS = 400;
 
 export type ChangeDraw = { generated: Generated } | { rejected: string };
 
 /** One draw of differences on a layout, laid out as a plan, its scene and its content, or why the data proof turned it down. */
 export function changeRoom(key: string, room: RoomType, seed: string, { layout, scene }: { layout: Layout; scene: Scene }, count: number, draw: number, banned: ReadonlySet<string> = new Set()): ChangeDraw {
   const random = streamOf(room, seed, `differences-${draw}`);
-  const differences = pickDifferences(candidates(layout, scene, random), count, random, banned);
+  const differences = pickDifferences(layout, candidates(layout, scene, random), count, random, banned);
   if (!differences) return { rejected: "too few differences fit" };
   const plan = planOf(layout, differences);
   const changed = sceneOf(plan);

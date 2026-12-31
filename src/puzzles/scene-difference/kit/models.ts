@@ -13,6 +13,8 @@ export type Model = {
   pieces: Piece[];
   /** What casts no shadow and belongs to no box: a lamp's light on the wall, the night outside a window. */
   quiet?: Piece[];
+  /** What is too fine to cast: the hard shadow map breaks a leaf's or a twig's shadow into specks. */
+  fine?: Piece[];
   /** Its lit tops, and faces turned to +z, that take the key light's shadow. */
   catchers?: Span[];
   glow?: Glow;
@@ -141,7 +143,7 @@ export const KIT = {
       const width = BEDS[variant];
       return {
         pieces: [
-          ...furniture.headboard(width + 380),
+          ...furniture.headboard(width + 80),
           ...furniture.bed({ width, pillows: variant === "single" ? 1 : 2 }),
           ...furniture.coverlet({ width, turned: state === "turned-back" ? FOLD.coverlet : 0 }),
         ],
@@ -216,8 +218,8 @@ export const KIT = {
     },
   }),
   mirror: entry({ variants: ["wide", "tall"], states: [], build: (variant) => ({ pieces: furniture.mirror(variant === "wide" ? { width: 680, height: 480 } : { width: 460, height: 640 }) }) }),
-  wreath: entry({ variants: ["berries"], states: [], build: () => ({ pieces: furniture.wreath() }) }),
-  "log-basket": entry({ variants: ["ash"], states: ["low"], build: (_, state) => ({ pieces: logBasket(state === "low" ? 1 : 3) }) }),
+  wreath: entry({ variants: ["berries"], states: [], build: () => ({ pieces: [], fine: furniture.wreath() }) }),
+  "log-basket": entry({ variants: ["ash"], states: [], build: () => ({ pieces: logBasket() }) }),
   books: entry({
     variants: ["five", "seven"],
     states: ["fewer"],
@@ -231,21 +233,21 @@ export const KIT = {
   "book-pile": entry({ variants: ["three", "four"], states: ["fewer"], build: (variant, state) => ({ pieces: dressing.bookPile((variant === "three" ? 3 : 4) - (state === "fewer" ? 2 : 0)) }) }),
   "open-book": entry({ variants: ["leather"], states: [], build: () => ({ pieces: dressing.openBook() }) }),
   candle: entry({
-    variants: ["tall"],
+    variants: ["ivory", "red"],
     states: ["burnt"],
-    build: (_, state) => ({ pieces: dressing.candle(state === "burnt" ? { height: 175, burnt: true } : { height: 335 }) }),
+    build: (wax, state) => ({ pieces: dressing.candle(state === "burnt" ? { height: 175, burnt: true, wax } : { height: 335, wax }) }),
   }),
   cards: entry({
     variants: ["three", "two"],
     states: ["fewer"],
     build: (variant, state) => {
-      const standing = ([[-120, 10, "ivory"], [10, -14, "red"], [140, 8, "ivory"]] as const).slice(0, variant === "three" ? 3 : 2);
+      const standing = ([[-120, 10, "ivory"], [10, -14, "ivory"], [140, 8, "red"]] as const).slice(variant === "three" ? 0 : 1);
       return { pieces: standing.slice(0, standing.length - (state === "fewer" ? 1 : 0)).flatMap(([x, yaw, finish]) => place(dressing.card(finish), { at: [x, 0, 0], yaw })) };
     },
   }),
   wireless: entry({ variants: ["walnut"], states: [], build: () => ({ pieces: place(dressing.wireless(), { at: [0, 0, -100] }) }) }),
   stationery: entry({ variants: ["blotter"], states: [], build: () => ({ pieces: dressing.stationery() }) }),
-  telephone: entry({ variants: ["black"], states: [], build: () => ({ pieces: dressing.telephone() }) }),
+  telephone: entry({ variants: ["dial"], states: [], build: () => ({ pieces: dressing.dialTelephone() }) }),
   "room-key": entry({ variants: ["red-fob"], states: [], build: () => ({ pieces: place(dressing.roomKey(), { at: [-30, 0, -60] }) }) }),
   "tea-tray": entry({
     variants: ["two-cups"],
@@ -254,7 +256,7 @@ export const KIT = {
   }),
   cup: entry({ variants: ["ivory"], states: [], build: () => ({ pieces: dressing.cup() }) }),
   "mantel-clock": entry({ variants: ["ten", "four"], states: [], build: (variant) => ({ pieces: dressing.mantelClock(variant === "ten" ? { hour: 10, minute: 8 } : { hour: 4, minute: 40 }) }) }),
-  vase: entry({ variants: ["berries"], states: [], build: () => ({ pieces: dressing.berryVase() }) }),
+  vase: entry({ variants: ["berries"], states: [], build: () => ({ pieces: dressing.vase(), fine: dressing.berries() }) }),
   photograph: entry({ variants: ["portrait"], states: ["face-down"], build: (_, state) => ({ pieces: dressing.photograph(state === "face-down") }) }),
   parcels: entry({ variants: ["two", "three"], states: ["fewer"], build: (variant, state) => ({ pieces: dressing.parcels((variant === "two" ? 2 : 3) - (state === "fewer" ? 1 : 0)) }) }),
   newspaper: entry({ variants: ["folded"], states: [], build: () => ({ pieces: dressing.newspaper() }) }),

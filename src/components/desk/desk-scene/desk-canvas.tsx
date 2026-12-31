@@ -458,30 +458,31 @@ function useArt(desk: Desk, palette: Palette, still: boolean) {
 }
 
 /**
- * The sheets under each pile's top one, at desk size, drawn once the scene has shown (`ready`): they are
- * covered until their pile is picked up, and the hand draws its own (`useSharp`), so they never hold up the first
- * frame. Those of the last desk stay until the new ones are drawn.
+ * The sheets under each pile's top one, at desk size, drawn once the scene is `live`: they are covered until their pile
+ * is picked up, and the hand draws its own (`useSharp`), so they never hold up the first frame. Their previews are the
+ * shelves', which `/casebook` does not have. Those of the last desk stay until the new ones are drawn.
  */
-function useUnderSheets(desk: Desk, palette: Palette, faces: Faces | undefined, ready: boolean) {
-  const [under, setUnder] = useState<{ palette: Palette; textures: Map<string, CanvasTexture> } | null>(null);
+function useUnderSheets(desk: Desk, palette: Palette, faces: Faces | undefined, live: boolean) {
+  const [under, setUnder] = useState<{ desk: Desk; palette: Palette; textures: Map<string, CanvasTexture> } | null>(null);
+  const drawn = under?.desk === desk && under.palette === palette;
   useEffect(() => {
-    if (!faces || !ready) return;
-    let live = true;
+    if (!faces || !live || drawn) return;
+    let current = true;
     const made = new Map<string, CanvasTexture>();
     (async () => {
       const tops = new Set(desk.piles.map(({ sheets: [top] }) => top.id));
       const sheets = new Map(desk.piles.flatMap((pile) => pile.sheets.filter(({ id }) => !tops.has(id)).map((sheet) => [sheet.id, sheet])));
       for (const sheet of sheets.values()) {
         const drawing = await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk });
-        if (!live) return;
+        if (!current) return;
         made.set(sheet.id, textureOf(drawing));
       }
-      setUnder({ palette, textures: made });
+      setUnder({ desk, palette, textures: made });
     })().catch(() => {});
     return () => {
-      live = false;
+      current = false;
     };
-  }, [desk, palette, faces, ready]);
+  }, [desk, palette, faces, live, drawn]);
   useEffect(() => () => under?.textures.forEach((texture) => texture.dispose()), [under]);
   return under?.palette === palette ? under.textures : EMPTY;
 }
@@ -710,12 +711,12 @@ function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject
   return null;
 }
 
-function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, ready, still }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; book: boolean; ready: boolean; still: boolean }) {
+function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, ready, live, still }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; book: boolean; ready: boolean; live: boolean; still: boolean }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const art = useArt(desk, palette, still);
   const cover = useCoverLabel(palette, desk.name);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
-  const under = useUnderSheets(desk, palette, art?.faces, ready);
+  const under = useUnderSheets(desk, palette, art?.faces, live);
   const sharp = useSharp(desk, hold, palette, art?.faces);
   const invalidate = useThree((state) => state.invalidate);
   const done = Boolean(wood && art && cover && (season === null || christmas));
@@ -889,11 +890,14 @@ export default function DeskCanvas({
   onFailed,
   book,
   ready,
+  live = false,
   still = false,
   ...handlers
 }: Handlers & {
   /** Whether the hero shows the canvas yet: the book moves, and its pages are laid on it, only once it does. */
   ready: boolean;
+  /** Whether the player is at the desk with the scene showing, not reading the Casebook. */
+  live?: boolean;
   /**
    * The holding poster's render (`scripts/dev/make-scene-posters.mts`): no piles, blank sheet, streak, pencil or chess
    * pieces (which stand elsewhere while the trail's file is out), so what the scene adds appears and nothing moves.
@@ -928,7 +932,7 @@ export default function DeskCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS}>
-        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
+        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} live={live} still={still} />
       </FrontalRig>
     </SceneCanvas>
   );

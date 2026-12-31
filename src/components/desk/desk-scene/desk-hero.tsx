@@ -428,6 +428,7 @@ export function DeskHero({ desk, season }: { desk: Desk; season: DeskSeason }) {
                 onAnchors={setAnchors}
                 book={inShape}
                 ready={ready}
+                live={live}
               />
             </SceneBoundary>
           </div>

@@ -793,7 +793,7 @@ Code: `src/puzzles/scene-difference/kit/` (the pieces), `plan.ts` (a plan's scen
 
 In each pair the original is on the left and the altered room on the right. All three are drafts: no `publishedAt`, so no player sees them. They can be opened at `/dev/scene-difference?scene=<key>&viewpoint=<opening|left|right>&version=<original|altered>`, which is 404 only on production. A draft cannot be opened on a solve page anywhere, because the page reads `isPublished`; the live figures below were taken against a local database with the three published for the length of the run.
 
-**The art director's verdict** on each room is in `docs/tickets/reports/T329.md`, with every round's findings. The builder's own judgement, before that review, was that all three hold beside Room 12.
+**The art director's verdict** (2026-12-31; findings in `docs/tickets/reports/T329.md`): Room 12 rebuilt, **CLEAR**; hotel bedroom 47, **CLEAR**; parlour 131, **CLEAR**, and the best of the three; study 26, **NOT CLEAR**. The study is as well drawn as the others and its opening view is the richest, but one of its five differences cannot fairly be found: the gap in the low bookcase changes 41 pixels of a 358 px pane from the opening view and none in the close view chosen for it, which the case's own side and the back of an armchair fill. It stays an unpublished draft. The builder's own judgement, before that review, was that all three hold beside Room 12.
 
 ## How a room is made
 
@@ -852,9 +852,17 @@ Measured on the live solve page of a production build, both rooms and their shad
 | Largest render | 121 KB | 100 KB | 113 KB | 130 KB | 150 KB |
 | All renders | 1.66 MB (20) | 0.83 MB (12) | 1.02 MB (12) | 1.27 MB (12) | |
 
-With both rooms and shadow passes under 60,000 triangles a room even so, each room is well inside its ceiling. Texture memory is Room 12's (about 23 MB): the maps are the same five and only one rug is drawn a room.
+The ceilings for a room alone are 60,000 triangles and 150 draw calls. Each version alone from the opening view, counted at the WebGL calls on the dev route (the larger of the two versions; the review's figures):
 
-**The live chunk.** All the page's JavaScript is 598.1 KB gzipped without the three plans and 599.6 KB with them: **0.5 KB a room**, under the 3 KB at which the ticket would load a plan by its key. The kit's drawing, Room 12's included, is one chunk of 22.4 KB gzipped.
+| A room alone | Room 12 | Hotel bedroom 47 | Parlour 131 | Study 26 | Ceiling |
+|---|---|---|---|---|---|
+| Triangles, the room | 27,589 | 37,622 | 41,462 | 35,889 | |
+| Triangles, with its shadow pass | 41,884 | 51,828 | 57,788 | 49,464 | 60,000 |
+| Draw calls, with its shadow pass | 93 | 104 | 92 | 92 | 150 |
+
+The parlour is close to the ceiling with its shadow pass counted: a room with more in it than that needs lighter pieces. Texture memory is Room 12's (about 23 MB): the maps are the same five and only one rug is drawn a room.
+
+**The live chunk.** All the page's JavaScript is 598.1 KB gzipped without the three plans and 599.6 KB with them: **0.5 KB a room**, under the 3 KB at which the ticket would load a plan by its key. The kit's drawing, Room 12's included, is one chunk of 22.4 KB gzipped, where production's was 13.0 KB. Against production before this change, Room 12's page loads 9.4 KB more JavaScript in all (605.2 KB against 595.8 KB): the kit's other pieces, their sizes and the three plans.
 
 ## Difficulty
 
@@ -873,7 +881,10 @@ The user's idea (2026-12-28) was to store a room as rows that name the kit's pie
 
 ## Recommendation
 
-**Build it.** The rooms are fit to stand beside Room 12, a room costs a curator minutes and a player half a kilobyte, and the proof that already guards the type rejects what is wrong. The reservations, all in T334:
+**Build it.** Two of the three rooms are fit to stand beside Room 12, a room costs a curator minutes and a player half a kilobyte, and the proof that already guards the type rejects most of what is wrong. The reservations, all in T334:
+
+- **The proof does not ask whether a difference is fair.** It asks for one changed block from the opening view, and for a region a tap wide in some view. The study's bookcase met both and could not be found in the view that gave it its tap. The generator has to be stricter than the proof: a difference shows in the view it is tapped in, and no close view is blocked.
+- **The clocks disagree.** A room's longcase clock and mantel clock are drawn separately, so two rooms of three show two hours, which a player will take for a clue.
 
 - **They look like one house.** Three grammars and one camera height give rooms that are plainly siblings. Eight are a set; thirty would be a rut. New rooms need new pieces and a fourth grammar first.
 - **They are curated, not automatic.** About one seed in ten passes, and of those a curator still has to choose: some of them have a dull corner, a mantel laid out like the last room's, or a note that could mean either of two pictures.

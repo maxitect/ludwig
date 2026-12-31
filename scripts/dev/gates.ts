@@ -59,6 +59,7 @@ const gateStarted = Date.now();
 const notes: string[] = [];
 const timed: Timed[] = [];
 let ranVisual = false;
+let waited = 0;
 
 const groups = processGroups(path.join(dir, "gates.pgids"), root);
 process.on("exit", groups.stopAll);
@@ -250,11 +251,12 @@ async function test(): Promise<Result> {
 
 /** The gate's time and its ten slowest tests, with a warning when it is over budget. */
 function summary(): Result {
-  const seconds = Math.round((Date.now() - gateStarted) / 1000);
+  const seconds = Math.round((Date.now() - gateStarted - waited) / 1000);
   notes.push(`steps: ${stepTimes.join(", ")}`);
   const budget = BUDGET_SECONDS + (ranVisual ? VISUAL_BUDGET_SECONDS : 0);
   if (timed.length) notes.push(`ten slowest tests:\n${slowest(timed)}`);
-  if (seconds > budget) {
+  /** A named run is no measure of the suite, and time spent waiting for another gate is not this one's. */
+  if (!narrow && seconds > budget) {
     notes.push(`WARNING: the gate took ${seconds}s, over its ${budget}s budget (SPEC §8.2), load ${loadavg()[0]!.toFixed(1)}`);
   }
   appendLog(`${notes.join("\n")}\n`);
@@ -273,7 +275,9 @@ const steps: Step[] = [
   {
     name: "lock",
     run: async () => {
+      const asked = Date.now();
       await takeE2eLock();
+      waited = Date.now() - asked;
       groups.reap();
       return pass;
     },

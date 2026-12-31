@@ -41,7 +41,7 @@ The site had no answer to it:
 - **Forms and actions.** Sign-in, sign-up, feedback, the email sign-ups and settings show an error in the form when the database is down, and keep what was typed.
 - **Quiet endpoints.** `/api/events`, `/api/consent` and `/api/week-set` answer 503 during an outage without an unhandled error. A visitor's consent choice still holds in their browser.
 - **One Sentry issue per outage.** Give database-unavailable errors one fixed fingerprint in `beforeSend`. The first is still reported and still emails the owner. Failed queries of any other kind keep their own issues.
-- **An early warning.** Write the owner's steps in SPEC §7.7: a Neon spending limit set to notify only (set on 30 December 2026), and a sensible autoscaling maximum, which is still to be chosen with the user.
+- **An early warning.** Write the owner's steps in SPEC §7.7: a Neon spending limit set to notify only (set on 30 December 2026), and a sensible autoscaling maximum, which is still to be chosen with the user. The plan is to go back to Free in January 2027, and Free has no spending notifications, so also write down how to check the month's compute against the allowance there, and that upgrading again ends a quota outage.
 - **An outage section in SPEC §7.7.** What stays up, what players see, how to tell a quota from an incident, and that **a deploy cannot go out while the database is down**, because the build command migrates and seeds first. Correct the free-tier note there and the Neon row in PLAN's risks.
 - **Close the issues.** Once this is live, resolve the outage's issues in Sentry. LUDWIG-7 is not one of them.
 
@@ -51,7 +51,7 @@ The site had no answer to it:
 - A second database, a read replica or a status page.
 - A manual maintenance switch. It would have to live outside both the database and the build, and the pages above cover the need.
 - Sending the 30 December email late.
-- Reducing what the site and its previews use of Neon. If the cause of the overrun is clear from the console, put it in `.private/` and file a ticket for the fix.
+- Reducing what the site uses of Neon: T331.
 
 ## Notes
 
@@ -87,7 +87,7 @@ The site had no answer to it:
   - _Verify (browser):_ with the worker installed, visit `/puzzles` and a solve page during an outage; neither notice is in Cache Storage.
 - [ ] **AC10**: Pages behave as before when the database is up.
   - _Verify (deploy):_ on the preview, `/`, `/about`, `/puzzles` and a solve page load signed out and signed in, and an unknown puzzle is still a 404.
-- [ ] **AC11**: SPEC §7.7 and PLAN's risks describe the outage behaviour, the owner's steps and the deploy limit, and Neon's spending limit is still notify only.
-  - _Verify (cli):_ read the diff; Neon MCP `get_organization_spending_limit` shows a limit with `spending_limit_enabled: false`.
+- [ ] **AC11**: SPEC §7.7 and PLAN's risks describe the outage behaviour, the owner's steps and the deploy limit, and, while the project is on a paid plan, Neon's spending limit is still notify only.
+  - _Verify (cli):_ read the diff; Neon MCP `get_organization_spending_limit` shows a limit with `spending_limit_enabled: false`, unless the project is back on Free.
 - [ ] **AC12**: Gates and the PLAN §5.3 definition of done pass.
   - _Verify (cli):_ `pnpm ticket:gates` passes.

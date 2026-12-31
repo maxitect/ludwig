@@ -27,8 +27,8 @@ export const content = {
   ],
   proofSteps: [
     "White's king on d4 is in check from the pawn on e5. It was pushed from e6 or from e7, or it has just captured there from d6 or f6.",
-    "On d6 or f6 it would share a file with the pawn on d7 or f5, so a capture had been made already. But put the man taken on e5 back and White has all sixteen, so nothing had been taken before. The pawn on e5 took nothing: it moved straight.",
-    "Had it come from e7, the bishop that began on f8 could never have left, with e7 and g7 unmoved. It is gone, so a White piece took it at home. No White pawn could: taking on f8 means coming from e7 or g7.",
+    "On d6 or f6 it would share a file with the pawn on d7 or f5, so a black pawn had already captured. But put the man taken on e5 back and White has all sixteen, so nothing had been taken before. The pawn on e5 took nothing: it moved straight.",
+    "Had it come from e7, Black's bishop that began on f8 could never have left, with e7 and g7 unmoved. It is gone, so a White piece took it at home. No White pawn could: taking on f8 means coming from e7 or g7.",
     "That bishop is Black's only missing man, so then no White pawn has ever captured. But White has two pawns on the b-file, on b3 and b4. So the pawn on e5 came from e6.",
   ],
 } satisfies ContentFile;

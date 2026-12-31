@@ -166,8 +166,8 @@ Position `rnb1k1nr/1ppp2p1/7p/p3pp2/1P1K1PP1/1P1P4/P3q2P/RNBQ1BNR w kq - 0 12`.
 Proof game: 1. g4 a5 2. b3 h6 3. f4 e6 4. d3 Qh4+ 5. Kd2 Bb4+ 6. c3 Qe1+ 7. Ke3 Qf2+ 8. Ke4 Qg2+ 9. Ke5 Qxe2+ 10. Kd4 f5 11. cxb4 e5+.
 
 1. White's king on d4 is in check from the pawn on e5. It was pushed from e6 or from e7, or it has just captured there from d6 or f6.
-2. On d6 or f6 it would share a file with the pawn on d7 or f5, so a capture had been made already. But put the man taken on e5 back and White has all sixteen, so nothing had been taken before. The pawn on e5 took nothing: it moved straight.
-3. Had it come from e7, the bishop that began on f8 could never have left, with e7 and g7 unmoved. It is gone, so a White piece took it at home. No White pawn could: taking on f8 means coming from e7 or g7.
+2. On d6 or f6 it would share a file with the pawn on d7 or f5, so a black pawn had already captured. But put the man taken on e5 back and White has all sixteen, so nothing had been taken before. The pawn on e5 took nothing: it moved straight.
+3. Had it come from e7, Black's bishop that began on f8 could never have left, with e7 and g7 unmoved. It is gone, so a White piece took it at home. No White pawn could: taking on f8 means coming from e7 or g7.
 4. That bishop is Black's only missing man, so then no White pawn has ever captured. But White has two pawns on the b-file, on b3 and b4. So the pawn on e5 came from e6.
 
 ### teatime-caller
@@ -176,7 +176,7 @@ Position `rnb1kbnr/p2pp1p1/2p5/1p3p1p/5P1P/PQPK4/1PqPP1P1/RNB3NR w kq - 0 10`.
 Proof game: 1. c3 h5 2. a3 c6 3. f3 b5 4. f4 f5 5. Qb3 Qb6 6. h4 Qf2+ 7. Kd1 Qxf1+ 8. Kc2 Qd1+ 9. Kd3 Qc2+.
 
 1. White's king on d3 is in check from the queen on c2, which has just come from d1. What is left to settle is whether it took something on c2.
-2. White has all eight pawns, so none was ever promoted: every White officer is one it began with. No pawn could have stood on c2, nor, with the queen on b3 and both rooks and knights on the board, anything but a bishop.
+2. White has all eight pawns, so none was ever promoted: every White officer is one it began with. It took no pawn there, which would make nine. The queen is on b3 and both rooks and knights are on the board, so only a bishop is left.
 3. The bishop on c1 is shut in behind b2 and d2. The other began on f1, shut in behind e2 and g2, so it never left: it is gone because it was taken there. No bishop was on c2, so the queen took nothing.
 
 ### last-orders
@@ -185,5 +185,5 @@ Position `r6r/6bp/pp1p3n/P1p1pppk/2P3PP/NP3P1B/3PP3/R1B1K1NR b KQ - 0 19`.
 Proof game: 1. a4 g5 2. c3 b6 3. g3 d6 4. a5 f6 5. Qa4+ Nc6 6. Qxc6+ Bd7 7. b3 Bg7 8. Qxd7+ Kf8 9. f3 a6 10. h4 c6 11. Qxd8+ Kf7 12. Bh3 e5 13. Qf8+ Kg6 14. Na3 f5 15. Qf7+ Kh6 16. c4 c5 17. Qf6+ Kh5 18. Qh6+ Nxh6 19. g4+.
 
 1. Black's king on h5 is in check from the pawn on g4, which has just moved up: one square from g3, or two from g2.
-2. White's bishop on h3 is on a light square, so it is not the bishop on c1. White still has all eight pawns, so it is not a promoted one either: it is the bishop that began on f1.
-3. Had the pawn just left g2, neither e2 nor g2 would ever have moved, and the bishop on f1 could never have got out. It is out, on h3. So the pawn on g4 came from g3.
+2. White's bishop on h3 is on a light square, so it did not begin on c1. White still has all eight pawns, so it is not a promoted one either: it is the bishop that began on f1.
+3. Had the pawn just left g2, neither e2 nor g2 would ever have moved, and the f1 bishop could never have got out. It is out, on h3. So the pawn on g4 came from g3.

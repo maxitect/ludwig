@@ -27,7 +27,7 @@ export const content = {
   ],
   proofSteps: [
     "Black's king on h5 is in check from the pawn on g4, which has just moved up: one square from g3, or two from g2.",
-    "White's bishop on h3 is on a light square, so it is not the bishop on c1. White still has all eight pawns, so it is not a promoted one either: it is the bishop that began on f1.",
-    "Had the pawn just left g2, neither e2 nor g2 would ever have moved, and the bishop on f1 could never have got out. It is out, on h3. So the pawn on g4 came from g3.",
+    "White's bishop on h3 is on a light square, so it did not begin on c1. White still has all eight pawns, so it is not a promoted one either: it is the bishop that began on f1.",
+    "Had the pawn just left g2, neither e2 nor g2 would ever have moved, and the f1 bishop could never have got out. It is out, on h3. So the pawn on g4 came from g3.",
   ],
 } satisfies ContentFile;

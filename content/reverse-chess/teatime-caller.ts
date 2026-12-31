@@ -27,7 +27,7 @@ export const content = {
   ],
   proofSteps: [
     "White's king on d3 is in check from the queen on c2, which has just come from d1. What is left to settle is whether it took something on c2.",
-    "White has all eight pawns, so none was ever promoted: every White officer is one it began with. No pawn could have stood on c2, nor, with the queen on b3 and both rooks and knights on the board, anything but a bishop.",
+    "White has all eight pawns, so none was ever promoted: every White officer is one it began with. It took no pawn there, which would make nine. The queen is on b3 and both rooks and knights are on the board, so only a bishop is left.",
     "The bishop on c1 is shut in behind b2 and d2. The other began on f1, shut in behind e2 and g2, so it never left: it is gone because it was taken there. No bishop was on c2, so the queen took nothing.",
   ],
 } satisfies ContentFile;

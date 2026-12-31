@@ -1,11 +1,12 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
+import { untilLondonMidnight } from "@/utils/london-time";
 import { isListed } from "./puzzles";
 
 export async function getReverseChessHub() {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   const rows = await db.query.puzzles.findMany({
     where: { typeKey: "reverse-chess", RAW: isListed },

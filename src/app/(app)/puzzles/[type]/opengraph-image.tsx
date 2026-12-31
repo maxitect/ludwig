@@ -19,7 +19,7 @@ export const generateStaticParams = getTypeStaticParams;
 /** The type's representative puzzle in its starting state, read through `load.ts` only, so it can never show a solution. */
 async function typePng(typeKey: string) {
   "use cache";
-  cacheLife("days");
+  cacheLife("max");
   cacheTag("puzzles");
   const type = (await getCatalogue(londonDate(new Date())))
     .flatMap(({ name: category, types }) => types.map((entry) => ({ ...entry, category })))

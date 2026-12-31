@@ -25,7 +25,7 @@ const withType = { type: { columns: { name: true } } } as const;
 /** Every lock and jam, with what opens it. */
 async function getDeskLocks() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("max");
   cacheTag("puzzles");
   const locks = await db.query.deskLocks.findMany({
     columns: { place: true, fastening: true, hint: true, solveThreshold: true },
@@ -176,7 +176,7 @@ export async function getDeskDrawers(userId: string, today = londonDate(new Date
  */
 export async function getPuzzleLock(typeKey: string, slug: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("max");
   cacheTag("puzzles");
   const puzzle = await db.query.puzzles.findFirst({
     where: { typeKey, slug },

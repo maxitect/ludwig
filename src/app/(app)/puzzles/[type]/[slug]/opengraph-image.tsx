@@ -38,7 +38,7 @@ async function puzzlePng(typeKey: string, slug: string) {
     cacheLife("unpublished");
     return null;
   }
-  cacheLife("days");
+  cacheLife("max");
   const preview = Object.hasOwn(previews, typeKey) ? puzzlePreviewPng(typeKey as keyof typeof previews, play.payload) : null;
   return ogPng(
     <PuzzleCard

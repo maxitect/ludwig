@@ -20,6 +20,7 @@ import { retroOf } from "../../src/puzzles/reverse-chess/fixtures/replay";
  *   tsx scripts/dev/deep-retro-yield.ts lichess <games.txt> <minutes> <out> [first] [stride]
  *   tsx scripts/dev/deep-retro-yield.ts forcing <games.txt> <minutes> <out> [first] [stride]
  *   tsx scripts/dev/deep-retro-yield.ts steered <seed> <minutes> <out>
+ *   tsx scripts/dev/deep-retro-yield.ts tight <seed> <minutes> <out>
  */
 const [source, input, minutes, out, first = "0", stride = "1"] =
   process.argv.slice(2);
@@ -27,7 +28,7 @@ if (!out) throw new Error("usage: deep-retro-yield.ts <source> <input> <minutes>
 
 const MAX_DEPTH = 3;
 /** Looking back is tried only when the single-position rules leave this few: more never came down to one. */
-const MAX_FOR_DEPTH = 8;
+const MAX_FOR_DEPTH = Number(process.env.MAX_FOR_DEPTH ?? 8);
 const DEPTH_BUDGET = 1_500;
 const LEVELS = [...POSITION_RULES.map(([name]) => name), "no-earlier-move"];
 
@@ -190,7 +191,43 @@ function steered() {
   }
 }
 
+/**
+ * Short games that trade little and check often: with almost nothing taken, the capture accounting is tight and a
+ * piece tray offered to a checking pawn has few answers.
+ */
+function tight() {
+  const random = mulberry32(Number(input));
+  const pick = <T>(items: T[]) => items[Math.floor(random() * items.length)];
+  while (elapsed() <= Number(minutes)) {
+    stats.games += 1;
+    const chess = new Chess();
+    const moves: string[] = [];
+    while (moves.length < 50 && !chess.isGameOver()) {
+      const all = chess.moves({ verbose: true });
+      const checks = all.filter((m) => m.san.includes("+"));
+      const pawns = all.filter((m) => m.piece === "p");
+      const quiet = all.filter((m) => !m.captured);
+      const roll = random();
+      const move = pick(
+        checks.length && roll < 0.5
+          ? checks
+          : pawns.length && roll < 0.7
+            ? pawns
+            : quiet.length && roll < 0.93
+              ? quiet
+              : all,
+      );
+      chess.move(move);
+      moves.push(move.lan);
+      if (moves.length >= 7 && chess.inCheck()) {
+        consider(fenAfter(chess), move, moves);
+      }
+    }
+  }
+}
+
 if (source === "steered") steered();
+else if (source === "tight") tight();
 else replayGames();
 stats.minutes = Number(elapsed().toFixed(1));
 writeFileSync(`${out}.stats.json`, JSON.stringify(stats, null, 1));

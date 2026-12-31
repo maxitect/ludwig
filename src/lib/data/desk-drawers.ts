@@ -25,7 +25,7 @@ const withType = { type: { columns: { name: true } } } as const;
 /** Every lock and jam, with what opens it. */
 async function getDeskLocks() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("max");
   cacheTag("puzzles");
   const locks = await db.query.deskLocks.findMany({
     columns: { place: true, fastening: true, hint: true, solveThreshold: true },
@@ -172,19 +172,24 @@ export async function getDeskDrawers(userId: string, today = londonDate(new Date
 /**
  * The lock or jam over the place a hidden puzzle lies in, so its solve page can ask whether this player may open it.
  * Null for a listed puzzle, one tucked somewhere open, or a jam's own key, which is what frees it. Takes no date, so a
- * jam shuts its puzzles' pages whether or not its key is out yet.
+ * jam shuts its puzzles' pages whether or not its key is out yet. A slug that is not there yet is asked for again soon:
+ * a deploy seeds while the old one still serves, which would otherwise hold a new drawer puzzle as open.
  */
 export async function getPuzzleLock(typeKey: string, slug: string) {
   "use cache";
-  cacheLife("hours");
   cacheTag("puzzles");
   const puzzle = await db.query.puzzles.findFirst({
     where: { typeKey, slug },
     columns: { id: true },
     with: { hidden: { columns: { place: true }, with: { caseFile: { columns: { place: true } } } } },
   });
-  const place = puzzle?.hidden?.place ?? puzzle?.hidden?.caseFile?.place ?? null;
-  if (!puzzle || !place) return null;
+  if (!puzzle) {
+    cacheLife("unpublished");
+    return null;
+  }
+  cacheLife("max");
+  const place = puzzle.hidden?.place ?? puzzle.hidden?.caseFile?.place ?? null;
+  if (!place) return null;
   const lock = (await getDeskLocks()).find((candidate) => candidate.place === place);
   if (!lock || (lock.fastening === "jam" && lock.keys.some(({ id }) => id === puzzle.id))) return null;
   return lock;

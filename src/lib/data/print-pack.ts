@@ -5,7 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { PRINTABLE_TYPES } from "@/config/printable";
 import { db } from "@/db";
 import { dailyPuzzles, puzzles, puzzleTypes, weeklyPuzzles } from "@/db/schema";
-import { londonWeekStart } from "@/utils/london-time";
+import { londonWeekStart, untilLondonMidnight } from "@/utils/london-time";
 import { isListed } from "./puzzles";
 
 /** A week with fewer printable puzzles than this is filled up from the newest dailies. */
@@ -77,7 +77,7 @@ export async function getPrintPack(weekStart: string) {
 /** The pack for the London week it is read in. Same for every visitor, so it regenerates with the weekly read and the catalogue. */
 export async function getThisWeeksPrintPack() {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   const weekStart = londonWeekStart(new Date());
   return { weekStart, puzzles: await getPrintPack(weekStart) };

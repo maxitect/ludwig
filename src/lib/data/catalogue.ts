@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isNewlyPublished } from "@/config/new-puzzles";
 import { db } from "@/db";
+import { untilLondonMidnight } from "@/utils/london-time";
 import { isListed, isListedOn, isPublished } from "./puzzles";
 
 /** Volume order, then position, then slug, so the choice is stable. Puzzles outside a volume come last. */
@@ -167,8 +168,14 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
     cacheLife("unpublished");
     return null;
   }
-  cacheLife("hours");
   const position = puzzle.volumePosition ?? 0;
+  const next =
+    puzzle.volume?.puzzles.find(
+      ({ volumePosition }) => (volumePosition ?? 0) > position,
+    ) ?? null;
+  // A volume's next step is the one part a date can change: it may open at a London midnight.
+  if (puzzle.volume && !next) cacheLife(untilLondonMidnight(new Date()));
+  else cacheLife("max");
   return {
     title: puzzle.title,
     difficulty: puzzle.difficulty,
@@ -177,10 +184,7 @@ export async function getPuzzleSummary(typeKey: string, slug: string) {
     categoryName: puzzle.type.category.name,
     volumeSlug: puzzle.volume?.slug ?? null,
     dailyDate: puzzle.daily?.date ?? puzzle.gearDaily?.date ?? null,
-    next:
-      puzzle.volume?.puzzles.find(
-        ({ volumePosition }) => (volumePosition ?? 0) > position,
-      ) ?? null,
+    next,
   };
 }
 

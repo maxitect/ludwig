@@ -1,7 +1,10 @@
+import { createServer, type AddressInfo, type Socket } from "node:net";
 import { sql } from "drizzle-orm";
 import { Client } from "pg";
 import { describe, expect, it, vi } from "vitest";
 import { env } from "@/env";
+import { causedByOutage } from "@/utils/outage";
+import { BoundedClient, CONNECT_TIMEOUT_MS } from "./bounded-client";
 import { db } from ".";
 
 const pool = db.$client;
@@ -53,5 +56,24 @@ describe("the connection pool", () => {
     }
     expect(pool.totalCount).toBe(0);
     expect((await db.execute<{ pid: number }>(pidQuery)).rows).toHaveLength(1);
+  });
+
+  it("gives up on a server that accepts a connection and never answers, without bounding the queue", async () => {
+    expect(pool.options.Client).toBe(BoundedClient);
+    expect(pool.options.connectionTimeoutMillis).toBeFalsy();
+    const held: Socket[] = [];
+    const silent = createServer((socket) => held.push(socket));
+    await new Promise<void>((done) => silent.listen(0, "127.0.0.1", done));
+    const { port } = silent.address() as AddressInfo;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const failed = new BoundedClient({ host: "127.0.0.1", port }).connect().catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(CONNECT_TIMEOUT_MS);
+      expect(causedByOutage(await failed)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+      held.forEach((socket) => socket.destroy());
+      silent.close();
+    }
   });
 });

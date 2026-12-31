@@ -15,12 +15,12 @@ import {
   type Candidate,
   type TypeDifficultyStats,
 } from "@/lib/recommend";
-import { londonDate } from "@/utils/london-time";
+import { londonDate, untilLondonMidnight } from "@/utils/london-time";
 
 /** Every published puzzle that is not a daily or in a weekly pair, with its type and category names. Same for everyone. */
 async function getCandidates(): Promise<Candidate[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   const rows = await db.query.puzzles.findMany({
     where: {
@@ -49,7 +49,7 @@ async function getCandidates(): Promise<Candidate[]> {
 /** Types by solves across all users, most first, then catalogue order. Types nobody has solved still appear, last. */
 async function getPopularTypeKeys() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("puzzles");
   const rows = await db
     .select({ key: puzzleTypes.key })

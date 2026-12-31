@@ -2,6 +2,7 @@ import { hashSeed, mulberry32 } from "../../_shared/prng";
 import { poseOfView, projectBox } from "../derive";
 import { sceneOf } from "../plan";
 import type { Content, Plan, Scene } from "../schema";
+import { blocked } from "./fairness";
 import { drawLayout, type Layout, type RoomType } from "./layout";
 import { candidates, type Judged, pickDifferences, planOf } from "./operators";
 import { type Rule, ruleBroken } from "./rules";
@@ -10,6 +11,8 @@ import { verifyData } from "../verify";
 /** Raised whenever the same seed would lay out another room. */
 export const GENERATOR_VERSION = 1;
 
+/** The draw a committed room came from: its seed, and which of its sets of differences passed the renders, with those they had turned down. */
+export type Source = { room: RoomType; seed: string; count: number; version: number; draw: number; banned: readonly string[] };
 export type Generated = { plan: Plan; scene: Scene; content: Content; differences: readonly Judged[] };
 export type LayoutDraw = { layout: Layout; scene: Scene } | { rejected: Rule };
 
@@ -36,18 +39,20 @@ function closeViewsHold(scene: Scene, differences: readonly Judged[]) {
   });
 }
 
-/** How many sets of differences are tried on one layout before it is given up. */
-export const DRAWS = 400;
+/** How many sets of differences are tried on one layout with two close views, and then as many again with a third allowed. */
+const WITH_TWO = 400;
+export const DRAWS = 2 * WITH_TWO;
 
 export type ChangeDraw = { generated: Generated } | { rejected: string };
 
 /** One draw of differences on a layout, laid out as a plan, its scene and its content, or why the data proof turned it down. */
 export function changeRoom(key: string, room: RoomType, seed: string, { layout, scene }: { layout: Layout; scene: Scene }, count: number, draw: number, banned: ReadonlySet<string> = new Set()): ChangeDraw {
   const random = streamOf(room, seed, `differences-${draw}`);
-  const differences = pickDifferences(layout, candidates(layout, scene, random), count, random, banned);
+  const differences = pickDifferences(layout, candidates(layout, scene, random), count, random, banned, draw < WITH_TWO ? 2 : 3);
   if (!differences) return { rejected: "too few differences fit" };
   const plan = planOf(layout, differences);
   const changed = sceneOf(plan);
+  if (draw < WITH_TWO && changed.viewpoints.length > 3) return { rejected: "two close views do not give every difference its tap" };
   if (!closeViewsHold(changed, differences)) return { rejected: "a region runs behind a close view" };
   const content = { sceneKey: key, differences: differences.map(({ region, note }) => ({ region, note })) };
   try {
@@ -55,5 +60,6 @@ export function changeRoom(key: string, room: RoomType, seed: string, { layout, 
   } catch (error) {
     return { rejected: (error as Error).message };
   }
+  if (blocked(layout, changed, differences)) return { rejected: "the back of something fills a close view" };
   return { generated: { plan, scene: changed, content, differences } };
 }

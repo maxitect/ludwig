@@ -6,12 +6,12 @@ import { boxCentre, boxesOverlap, boxUnion, entry } from "../regions";
 import type { Box, Placement, Plan, PlanChange, Scene } from "../schema";
 import type { PieceKey } from "../kit/models";
 import type { Layout, Placed } from "./layout";
-import { TRAITS } from "./pieces";
+import { TRAITS, tucked } from "./pieces";
 
 export const OPERATORS = ["remove", "add", "slide", "turn", "tilt", "state", "count"] as const;
 export type Operator = (typeof OPERATORS)[number];
 /** The states that take some things out of several, and so count as a different kind of difference from a state. */
-const COUNTS: ReadonlySet<string> = new Set(["fewer", "gap", "one-cup", "piece-gone"]);
+const COUNTS: ReadonlySet<string> = new Set(["fewer", "gap", "one-cup", "piece-gone", "plate-gone", "no-goblet", "no-napkin"]);
 
 /** A difference that could be made: which placed thing, how, its region and its sentence. */
 export type Candidate = { target: number; operator: Operator; change: PlanChange; region: Box; note: string };
@@ -23,7 +23,7 @@ const gone = (where: string) => (where ? ` that was ${where}` : "");
 function candidatesOf(layout: Layout, target: number, random: () => number): Candidate[] {
   const { placement, where, slide, on } = layout.sets[target];
   const trait = TRAITS[placement.piece as PieceKey];
-  if (!trait || layout.sets.some((other) => other.on === target && layout.sets[target].placement.piece !== "bookcase" && placement.piece !== "desk" && placement.piece !== "chest" && placement.piece !== "bed")) return [];
+  if (!trait || layout.sets.some((other) => other.on === target && layout.sets[target].placement.piece !== "bookcase" && placement.piece !== "desk" && placement.piece !== "chest" && placement.piece !== "bed" && placement.piece !== "sideboard")) return [];
   const carries = layout.sets.some((other) => other.on === target);
   const place = where ? ` ${where}` : "";
   const make = (operator: Operator, change: PlanChange, note: string): Candidate => ({ target, operator, change, region: regionOf(layout, change), note });
@@ -68,7 +68,7 @@ function clear(layout: Layout, { target, change, operator }: Candidate) {
   if (!change.after || operator === "add" || operator === "tilt" || operator === "count") return true;
   const after = change.after.state === "rest" ? boxOf(change.after) : changeBoxes(change).after!;
   const { on } = layout.sets[target];
-  return layout.sets.every(({ placement }, i) => i === target || i === on || layout.sets[i].on === target || ["rug", "window", "door"].includes(placement.piece) || !boxesOverlap(after, boxOf(placement)));
+  return layout.sets.every(({ placement }, i) => i === target || i === on || layout.sets[i].on === target || ["rug", "window", "door"].includes(placement.piece) || tucked(change.after!, placement) || !boxesOverlap(after, boxOf(placement)));
 }
 
 const middle = (low: number, high: number, share: number) => low + (high - low) * share;
@@ -131,16 +131,16 @@ const ON_ONE = 2;
  * Picks `count` differences from the candidates in a drawn order: each on its own thing, apart in the room and from the
  * opening view, no operator more than its share, no top crowded with them, and both halves of the picture holding some. Null when they run out.
  */
-export function pickDifferences(layout: Layout, all: readonly Judged[], count: number, random: () => number, banned: ReadonlySet<string>): Judged[] | null {
+export function pickDifferences(layout: Layout, all: readonly Judged[], count: number, random: () => number, banned: ReadonlySet<string>, closeViews: 2 | 3 = 2): Judged[] | null {
   const top = (target: number) => (layout.sets[target].slide ? `${layout.sets[target].on} ${layout.sets[target].placement.y}` : undefined);
   const kinds = shuffle(random, OPERATORS);
-  // Two close views have to give every small region its tap, so the small ones are drawn round two points of the room:
-  // of a few pairs of points, the pair with the most different things about it.
+  // The close views have to give every small region its tap, so the small ones are drawn round as many points of the
+  // room, one in each half and a third anywhere: of a few draws of points, the one with the most different things about it.
   const small = all.filter(({ rect }) => !wideEnough(rect));
   const sides = [0, 1].map((half) => small.filter(({ rect }) => (rect.x + rect.width / 2 > 0.5 ? 1 : 0) === half));
   const about = (foci: readonly Judged[]) => small.filter((candidate) => foci.some((focus) => within(focus.region, candidate.region)));
   const things = (group: readonly Judged[]) => new Set(group.map(({ target }) => target)).size;
-  const drawn = Array.from({ length: PAIRS }, () => about(sides.flatMap((side) => (side.length ? [side[Math.floor(random() * side.length)]] : []))));
+  const drawn = Array.from({ length: PAIRS }, () => about([...sides, ...(closeViews === 3 ? [small] : [])].flatMap((side) => (side.length ? [side[Math.floor(random() * side.length)]] : []))));
   const gathered = new Set(drawn.reduce((best, group) => (things(group) > things(best) ? group : best)));
   const near = (candidate: Judged) => wideEnough(candidate.rect) || gathered.has(candidate);
   const order = shuffle(random, all.filter(near)).toSorted((a, b) => kinds.indexOf(a.operator) - kinds.indexOf(b.operator));

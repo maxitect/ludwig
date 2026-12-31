@@ -247,8 +247,8 @@ export const hill = ({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y
 ];
 
 type Upholstery = "wool" | "leather";
-const padded = (span: Span, cover: Upholstery, radius = 30) =>
-  cover === "wool" ? wool(cushion(span, "wool", radius)) : cushion(span, "leather", radius);
+const padded = (span: Span, cover: Upholstery, radius = 30, steps?: number) =>
+  cover === "wool" ? wool(cushion(span, "wool", radius, steps)) : cushion(span, "leather", radius, steps);
 
 /** A Prairie easy chair or settee: four square posts, flat arms over slatted sides, a slatted back and loose cushions, `seats` wide. */
 export function easyChair({ seats = 1, cover = "wool" }: { seats?: number; cover?: Upholstery } = {}): Piece[] {
@@ -293,7 +293,7 @@ export function slatChair({ cover = "leather" }: { cover?: Upholstery } = {}): P
     block([-x, 360, -z + 40, x, 420, z], "walnut"),
     block([-x + 40, 1050, -z + 6, x - 40, 1120, -z + 34], "walnut"),
     block([-x + 40, 180, -z + 6, x - 40, 220, -z + 34], "walnut"),
-    padded([-x + 14, 420, -z + 46, x - 14, 470, z - 4], cover, 18),
+    padded([-x + 14, 420, -z + 46, x - 14, 470, z - 4], cover, 18, 2),
   ];
   for (let i = 0; i < 6; i++) {
     const at = -x + 62 + i * 54;
@@ -633,10 +633,15 @@ export function sideboard({ size, open = false, gap = false }: { size: Sideboard
   ];
 }
 
+/** A disc's outline, or, with an `inner` radius, a ring's: round the outside and back along the inside. */
+function ringOf(outer: number, inner = 0, sides = 20): Flat {
+  const round = (radius: number) => Array.from({ length: sides + 1 }, (_, i) => [radius * Math.cos((i * 2 * Math.PI) / sides), radius * Math.sin((i * 2 * Math.PI) / sides)] as const);
+  return inner ? [...round(outer), ...round(inner).reverse()] : round(outer).slice(0, -1);
+}
+
 /** A plate standing on its edge against a wall, its middle at the origin and an ink ring round its well. */
 const standingPlate = (): Piece[] => [
-  cylinder({ x: 0, y: 0, z: 0, radius: 92, length: 12, along: "z", segments: 28 }, "ivory"),
-  cylinder({ x: 0, y: 0, z: 6.5, radius: 66, length: 1, along: "z", segments: 28 }, "ink"),
-  cylinder({ x: 0, y: 0, z: 7.5, radius: 60, length: 1, along: "z", segments: 28 }, "ivory"),
-  cylinder({ x: 0, y: 0, z: 8.5, radius: 16, length: 1, along: "z", segments: 12 }, "red"),
+  cylinder({ x: 0, y: 0, z: 0, radius: 92, length: 12, along: "z", segments: 20 }, "ivory"),
+  facing(ringOf(66, 60), 6.5, "ink"),
+  facing(ringOf(14), 6.5, "red"),
 ];

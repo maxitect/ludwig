@@ -115,7 +115,7 @@ export const placementSchema = z
  * and after. Its `Scene` is derived from it (`sceneOf`), and one component draws every plan.
  */
 export const planSchema = z.object({
-  room: z.enum(["hotel-bedroom", "study", "parlour"]),
+  room: z.enum(["hotel-bedroom", "study", "parlour", "dining-room"]),
   width: z.int().min(4000).max(7000),
   depth: z.int().min(5000).max(7000),
   trim: z.enum(["plain", "dado", "battens"]),

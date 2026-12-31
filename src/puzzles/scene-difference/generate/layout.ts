@@ -1,4 +1,5 @@
 import { shuffle } from "../../_shared/generate/pipeline";
+import { SIZES } from "../kit/sizes";
 import { sizeOf } from "../plan";
 import type { Placement, Plan } from "../schema";
 import type { PieceKey } from "../kit/models";
@@ -20,6 +21,8 @@ export type Layout = Pick<Plan, "room" | "width" | "depth" | "trim"> & { sets: P
 
 const BACK = -2400;
 const DEPTH = 6000;
+/** The foot of the walnut band that runs round the walls. */
+const BAND_LOW = 1980;
 
 const pick = <T>(random: Random, items: readonly T[]) => items[Math.floor(random() * items.length)];
 const range = (random: Random, low: number, high: number, step = 10) => Math.round((low + random() * (high - low)) / step) * step;
@@ -60,9 +63,8 @@ class Drawing {
    * Dresses a piece's tops: things from `choices` in a drawn order, set out along each top's length with uneven gaps, a
    * thing that needs the depth never squeezed. No piece appears more often than its share of the room.
    */
-  dress(on: number, choices: readonly Dressing[], fill: number) {
-    const { placement } = this.sets[on];
-    for (const top of topsOf(placement.piece, placement.variant)) this.dressTop(on, top, choices, fill);
+  dress(on: number, choices: readonly Dressing[], fill: number, tops: readonly Top[] = topsOf(this.sets[on].placement.piece, this.sets[on].placement.variant)) {
+    for (const top of tops) this.dressTop(on, top, choices, fill);
   }
 
   private dressTop(on: number, top: Top, choices: readonly Dressing[], fill: number) {
@@ -138,6 +140,7 @@ const PARCELS: Dressing = { piece: "parcels", variants: ["two", "three"], askew:
 const NEWSPAPER: Dressing = { piece: "newspaper", variants: ["folded"], askew: 26 };
 const KEY: Dressing = { piece: "room-key", variants: ["red-fob"], askew: 30 };
 const HAT: Dressing = { piece: "hat", variants: ["felt"] };
+const BOWL: Dressing = { piece: "fruit-bowl", variants: ["stoneware"], askew: 30 };
 const CHESS: Dressing = { piece: "chessboard", variants: ["game"], askew: 8 };
 
 const PICTURES = ["hill", "firs", "squares", "lake"] as const;
@@ -176,7 +179,10 @@ function hang(d: Drawing, wall: -1 | 0 | 1, along: number, low: number, hung: st
   }
   const name = hung.pop();
   if (!name) return;
-  d.against("picture", name, wall, along, { y: tall ? 1690 : 1590, off: d.trim === "battens" ? 24 : 0, where: "on the wall" });
+  // Under the datum band, crooked or not: its frame would run into the walnut.
+  const { box, states } = SIZES.picture[name];
+  const under = BAND_LOW - 6 - Math.max(box[4], states!.crooked[4]);
+  d.against("picture", name, wall, along, { y: tall ? Math.min(1690, under) : 1590, off: d.trim === "battens" ? 24 : 0, where: "on the wall" });
 }
 
 /** What the hearth's raised ends and its breast carry. */
@@ -356,16 +362,85 @@ function study(random: Random): Layout {
   return d.done();
 }
 
-const GRAMMARS: Readonly<Record<RoomType, (random: Random) => Layout>> = { "hotel-bedroom": hotelBedroom, study, parlour };
+/** Where the diners' places are along each table, about its middle. */
+const PLACES = { six: [-700, 0, 700], four: [-400, 400] } as const;
+
+/**
+ * A dining room: a long table laid for a meal, end on to the door of the view, high-backed chairs down both its sides, a
+ * sideboard across the back wall, the hearth on one side wall and the window on the other.
+ */
+function diningRoom(random: Random): Layout {
+  const d = new Drawing(random, "dining-room", range(random, 5200, 5800, 100), pick(random, ["dado", "battens", "plain"]));
+  const h = pick(random, [-1, 1] as const);
+  const o = -h as -1 | 1;
+  const hung = shuffle(random, PICTURES) as string[];
+  const breast = pick(random, ["brick-narrow", "plaster"] as const);
+  const hearth = d.against("hearth", breast, h, range(random, -510, -360), { off: 0 });
+  dressHearth(d, hearth, breast, hung, [CANDLE, CLOCK, CARDS, PHOTOGRAPH, BOOKS]);
+  const casements = pick(random, ["pair", "triple"] as const);
+  const windowZ = casements === "pair" ? range(random, -1300, -950, 50) : range(random, -950, -750, 50);
+  d.against("window", casements, o, windowZ, { off: 0 });
+  if (chance(random, 0.65)) d.against("window-seat", casements === "pair" ? "short" : "long", o, windowZ);
+  d.against("door", "plain", pick(random, [-1, 1] as const), range(random, 1700, 2100, 50), { off: 0 });
+
+  const size = pick(random, ["long", "long", "short"] as const);
+  const sideboardX = o * range(random, 0, 240);
+  const sideboard = d.against("sideboard", size, 0, sideboardX);
+  const half = size === "long" ? 900 : 700;
+  const lampSide = pick(random, [-1, 1] as const);
+  const [board] = topsOf("sideboard", size);
+  d.stand(sideboard, board, { piece: "small-lamp", variant: "free", x: lampSide * (half - 150), z: 290 });
+  const clearOfLamp: Top = { ...board, x1: lampSide < 0 ? -half + 320 : board.x1, x2: lampSide > 0 ? half - 320 : board.x2 };
+  d.dress(sideboard, [BOWL, TRAY, CANDLE, CARDS, VASE, WIRELESS, PARCELS, PHOTOGRAPH], 0.8, [clearOfLamp]);
+  hang(d, 0, sideboardX, 1364, hung);
+  const tops = [VASE, WIRELESS, PHOTOGRAPH, BOOKS, CARDS, PARCELS, HAT];
+  // Something stands hard in the corner by the hearth, where the chimney breast would throw a bare block of shadow on the wall.
+  const [corner, cornerSize] = pick(random, [["bookcase", "narrow"], ["chest", "five-drawer"]] as const);
+  const cornerX = h * (d.width / 2 - 20 - (corner === "chest" ? 450 : 400));
+  const cornerCase = d.against(corner, cornerSize, 0, cornerX);
+  if (corner === "chest") {
+    d.dress(cornerCase, tops, 0.78);
+    hang(d, 0, cornerX, 1130, hung);
+  }
+  const cases = [["tall-clock", "ten"], ["bookcase", "narrow"], ["cabinet", "two-door"], ["chest", "five-drawer"]] as const;
+  if (chance(random, 0.85)) alcove(d, o, o * sideboardX + half + 60, cases, tops, hung);
+
+  const seats = pick(random, ["six", "six", "four"] as const);
+  const [tx, tz] = [o * range(random, 60, 260), range(random, -480, -240)];
+  d.put("rug", pick(random, ["large", "large-lattice"]), [tx, 0, tz + range(random, -40, 40)], 0, "on the floor");
+  const table = d.put("dining-table", seats, [tx, 0, tz], 90);
+  const cover = pick(random, ["leather", "wool"] as const);
+  const to = turnedTo(d.sets[table].placement);
+  const [middle] = topsOf("dining-table", seats);
+  const laid: Top = { ...middle, z1: -500, z2: 500 };
+  // The table's own +z looks to the right of the room.
+  for (const side of [-1, 1] as const) {
+    const named = side === h ? "on the hearth's side of the table" : "on the window's side of the table";
+    for (const along of PLACES[seats]) {
+      const [cx, cz] = to(along + range(random, -30, 30), side * range(random, 580, 660));
+      d.put("slat-chair", cover, [cx, 0, cz], 90 + (side > 0 ? 180 : 0) + range(random, -7, 7, 1), named);
+      const place = d.stand(table, laid, { piece: "place-setting", variant: "stoneware", x: along, z: side * 362, yaw: side > 0 ? 0 : 180 });
+      d.sets[place].where = named;
+    }
+  }
+  d.dress(table, [BOWL, CANDLE, VASE, TRAY, CARDS, PARCELS], 0.62);
+  return d.done();
+}
+
+const GRAMMARS: Readonly<Record<RoomType, (random: Random) => Layout>> = { "hotel-bedroom": hotelBedroom, study, parlour, "dining-room": diningRoom };
 
 /** The first variant of a piece whose caller has only one to choose from. */
 const only: Partial<Record<PieceKey, string>> = {
   hat: "felt", newspaper: "folded", telephone: "dial", cup: "ivory", candle: "ivory", photograph: "portrait", vase: "berries", "open-book": "leather",
 };
 
-/** A layout of a room type drawn from a seeded stream. It may break a rule: `ruleBroken` says. */
+const CLOCKS: ReadonlySet<string> = new Set(["tall-clock", "mantel-clock"]);
+
+/** A layout of a room type drawn from a seeded stream, every clock in it telling the same time. It may break a rule: `ruleBroken` says. */
 export function drawLayout(room: RoomType, random: Random): Layout {
   const layout = GRAMMARS[room](random);
   for (const { placement } of layout.sets) placement.variant ||= only[placement.piece as PieceKey] ?? "";
+  const clocks = layout.sets.filter(({ placement }) => CLOCKS.has(placement.piece));
+  for (const { placement } of clocks) placement.variant = clocks[0].placement.variant;
   return layout;
 }

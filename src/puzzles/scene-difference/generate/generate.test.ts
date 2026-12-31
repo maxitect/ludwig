@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { mulberry32 } from "../../_shared/prng";
 import { boxOf, regionOf } from "../plan";
 import { boxesOverlap } from "../regions";
 import { type Placement, planSchema, sceneSchema } from "../schema";
 import { verifyData } from "../verify";
 import { hardness, roomDifficulty } from "./difficulty";
 import { changeRoom, DRAWS, layoutOf } from "./generate";
-import type { Layout, Placed, RoomType } from "./layout";
+import { drawLayout, type Layout, type Placed, type RoomType } from "./layout";
 import { candidates, pickDifferences, planOf } from "./operators";
-import { topsOf } from "./pieces";
+import { topsOf, tucked } from "./pieces";
 import { ruleBroken } from "./rules";
 
-const ROOMS: readonly RoomType[] = ["hotel-bedroom", "study", "parlour"];
+const ROOMS: readonly RoomType[] = ["hotel-bedroom", "study", "parlour", "dining-room"];
 const put = (piece: string, variant: string, [x, y, z]: [number, number, number], yaw = 0): Placement => ({ piece, variant, state: "rest", x, y, z, yaw });
 const stood = (placement: Placement, more: Partial<Placed> = {}): Placed => ({ placement, where: "", ...more });
 
@@ -45,8 +46,8 @@ describe.each(ROOMS)("a generated %s", (room) => {
     expect(() => verifyData(content, scene)).not.toThrow();
   });
 
-  it("has at most three viewpoints, and at least four kinds of difference, each on its own thing", () => {
-    expect(scene.viewpoints.length).toBeLessThanOrEqual(3);
+  it("has at most four viewpoints, and at least four kinds of difference, each on its own thing", () => {
+    expect(scene.viewpoints.length).toBeLessThanOrEqual(4);
     expect(new Set(differences.map(({ operator }) => operator)).size).toBeGreaterThanOrEqual(4);
     expect(new Set(differences.map(({ target }) => target)).size).toBe(5);
   });
@@ -110,6 +111,36 @@ describe("ruleBroken", () => {
   });
 });
 
+describe("the clocks in a room", () => {
+  it.each(ROOMS)("all tell one hour, in every %s of 200", (type) => {
+    let several = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const { sets } = drawLayout(type, mulberry32(seed));
+      const hours = sets.flatMap(({ placement: { piece, variant } }) => (piece === "tall-clock" || piece === "mantel-clock" ? [variant] : []));
+      if (hours.length > 1) several += 1;
+      expect(new Set(hours).size).toBeLessThanOrEqual(1);
+    }
+    if (type !== "hotel-bedroom") expect(several).toBeGreaterThan(0);
+  });
+});
+
+describe("a chair at the dining table", () => {
+  const table = put("dining-table", "six", [0, 0, -400], 90);
+  const chair = put("slat-chair", "leather", [620, 0, -400], -90);
+
+  it("goes under it, but not through it", () => {
+    expect(tucked(chair, table)).toBe(true);
+    expect(tucked(table, chair)).toBe(true);
+    expect(tucked({ ...chair, x: 480 }, table)).toBe(false);
+    expect(ruleBroken(room(stood(table), stood({ ...chair, x: 480 })))).toBe("collision");
+  });
+
+  it("does not excuse any other thing", () => {
+    expect(tucked(put("easy-chair", "wool", [620, 0, -400]), table)).toBe(false);
+    expect(tucked(chair, put("desk", "pedestal", [600, 0, -400]))).toBe(false);
+  });
+});
+
 describe("the operators", () => {
   const first = firstOf("parlour", 5);
   const { layout, scene } = first;
@@ -159,7 +190,7 @@ describe("the operators", () => {
 });
 
 describe("tops", () => {
-  it.each([["cabinet", "two-door"], ["cabinet", "three-door"], ["chest", "five-drawer"], ["desk", "pedestal"], ["low-table", "long"], ["low-table", "square"], ["side-table", "square"], ["night-table", "one-drawer"], ["bookcase", "low"], ["wall-shelf", "medium"]])("lie on a %s (%s), as high as its box", (piece, variant) => {
+  it.each([["cabinet", "two-door"], ["cabinet", "three-door"], ["chest", "five-drawer"], ["desk", "pedestal"], ["low-table", "long"], ["low-table", "square"], ["side-table", "square"], ["night-table", "one-drawer"], ["bookcase", "low"], ["wall-shelf", "medium"], ["dining-table", "six"], ["dining-table", "four"]])("lie on a %s (%s), as high as its box", (piece, variant) => {
     const { min, max } = boxOf(put(piece, variant, [0, 0, 0]));
     const [top] = topsOf(piece, variant);
     expect(top.y).toBe(max.y);

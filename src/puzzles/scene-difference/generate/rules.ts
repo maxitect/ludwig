@@ -2,6 +2,7 @@ import { boxOf } from "../plan";
 import { boxesOverlap } from "../regions";
 import type { Box, Placement } from "../schema";
 import type { Layout, Placed } from "./layout";
+import { tucked } from "./pieces";
 
 const BACK = -2400;
 /** Pieces nothing stands in the way of: they lie flat, or hang, or are the wall itself. */
@@ -18,7 +19,7 @@ const shrink = ({ min, max }: Box, by: number): Box => ({ min: { x: min.x + by, 
 function collide(sets: readonly Placed[], boxes: readonly Box[], i: number, j: number) {
   const [a, b] = [sets[i], sets[j]];
   // The desk's chair is drawn up into its kneehole.
-  if ([a, b].every(({ placement: { piece } }) => piece === "desk" || piece === "slat-chair")) return false;
+  if ([a, b].every(({ placement: { piece } }) => piece === "desk" || piece === "slat-chair") || tucked(a.placement, b.placement)) return false;
   if (FLAT.has(a.placement.piece) || FLAT.has(b.placement.piece) || a.on === j || b.on === i) return false;
   return boxesOverlap(shrink(boxes[i], 4), shrink(boxes[j], 4));
 }

@@ -18,6 +18,16 @@ select r.job_key, r.started_at, r.outcome, r.error, c.metric, c.value
 
 A missing row means the job never ran (or its row could not be written). Errors with their stack traces are in Sentry, tagged by job. Run counts and error text stay out of this repository.
 
+## What is not counted (T339)
+
+From 31 December 2026. Stored rows are never rewritten: earlier days stay as they were counted, the owner's own visits and play included.
+
+- **`/admin` page views** are never sent to Web Analytics (`countedPageView` in `src/utils/analytics-client.ts`, its `beforeSend`). `/admin` paths were never in our own journeys.
+- **A browser switched off.** "Don't count this browser" on `/admin` (Overview) keeps `ludwig:not-counted` in that browser's local storage, holding the time it was turned on. While it is there the browser sends no Web Analytics page view and no play, journey, landing, install or prompt event, and an event still waiting to be sent is dropped. It is per browser: turn it on once in each browser the owner uses, the installed app included where it keeps its own storage, and again after clearing site data. It counts from the moment it is turned on, not from the date above.
+- **Still recorded from such a browser:** the owner's progress and solves on their account (so `attempts`, and the figures read from it, still include them), the cookie consent record if Accept is pressed, Speed Insights and error reports.
+
+**Leaving a country out of the traffic.** `/admin/traffic?without=<code>` takes that country's visitors and page views off each day's totals and chart, from the stored country rows. It is off unless chosen, and nothing is stored or blocked. Pages, referrers, devices and the rest are stored without their country, so they still include it. A day with no row for the country is unchanged, which includes a day when it fell past the top 100 countries.
+
 ## Tagged links (`/go/<tag>`, T252)
 
 `/go/<tag>?to=<path>` records a page view of `/go/<tag>`, then sends the visitor on to `<path>`. The target must be a same-origin path (anything else lands on `/`). On production the page waits for the analytics script to send its view, up to 1.5 seconds, before it moves on.

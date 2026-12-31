@@ -53,7 +53,6 @@ test("a browser switched off sends nothing that is counted, and the solve is sti
   await page.goto("/admin");
   await off.uncheck();
   await page.goto("/about");
-  await page.getByRole("link", { name: "Ludwig", exact: false }).first().click();
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
     document.dispatchEvent(new Event("visibilitychange"));

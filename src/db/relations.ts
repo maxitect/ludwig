@@ -213,6 +213,10 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.reverseChessPuzzles.puzzleId,
       to: r.reverseChessGoals.puzzleId,
     }),
+    proofSteps: r.many.reverseChessProofSteps({
+      from: r.reverseChessPuzzles.puzzleId,
+      to: r.reverseChessProofSteps.puzzleId,
+    }),
   },
   reverseChessGoals: {
     pieceOnSquare: r.one.reverseChessGoalPieceOnSquare({

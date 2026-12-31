@@ -35,7 +35,7 @@ function mismatch(
   );
 }
 
-const fenKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
+const positionKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
 
 /**
  * The rules show that there is at most one last move. That there is one rests on the position being reachable,
@@ -62,9 +62,9 @@ export function verifyGame(fen: string, authored: Retro, workings: string | unde
       );
     }
   }
-  if (fenKey(chess.fen()) !== fenKey(new Chess(fen).fen())) {
+  if (positionKey(chess.fen()) !== positionKey(new Chess(fen).fen())) {
     throw new Error(
-      `the game in meta.workings does not replay to the position: it ends at ${fenKey(chess.fen())}`,
+      `the game in meta.workings does not replay to the position: it ends at ${positionKey(chess.fen())}`,
     );
   }
   if (!last || retroKey(retroOf(last)) !== retroKey(authored)) {
@@ -115,8 +115,6 @@ function verifyLastMove(
   }
   verifyGame(fen, authored, workings);
 }
-
-const positionKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
 
 /**
  * Every chain of `length` retro moves from `fen` whose last prior position meets `goal`, stopping after `limit`.

@@ -22,7 +22,7 @@ export type Span = readonly [number, number, number, number, number, number];
 export type Grain = keyof typeof AXIS;
 
 /**
- * The surfaces of the room, each drawn as one merged mesh. `oak`, `plaster`, `brick`, `soot`, `linen`, `wool` and `rug`
+ * The surfaces of a room, each drawn as one merged mesh. `oak`, `plaster`, `brick`, `soot`, `linen`, `wool` and `rug`
  * take a colour map tinted to the palette (`MAPPED`); `ash` is paper-shade under the deep turned ramp, so a heap seen
  * from above still shows its sides; `glow`, `fire` and `flame` are lit from within (lamp shades, the fire's core, middle and edge); `wash` is the lamps' light thrown on the wall; `snow`, `fell` and `sky` are
  * the moonlit night outside the window, unlit (the near snow, the far snow and the sky); `drift` is the snow banked
@@ -189,8 +189,15 @@ export function arcBand(
   return { geometry, finish, grain: "y" };
 }
 
-/** Turns and moves pieces as one: a turn of `yaw` degrees about y through the origin, then a move to `at`. */
-export function place(pieces: Piece[], { at, yaw = 0, roll }: { at: readonly [number, number, number]; yaw?: number; roll?: { pivot: readonly [number, number, number]; degrees: number } }) {
+/** Where a kit piece stands: a turn of `yaw` whole degrees about the vertical through its own origin, then a move to `at`. */
+export type Stand = { at: readonly [number, number, number]; yaw?: number; roll?: { pivot: readonly [number, number, number]; degrees: number } };
+
+/** The grain of a board that lay along `grain` once it is turned: a turn nearer a quarter than a half swaps x and z. */
+const turnedGrain = (grain: Grain, yaw: number): Grain =>
+  grain === "y" || Math.abs(Math.sin((yaw * Math.PI) / 180)) < Math.SQRT1_2 ? grain : grain === "x" ? "z" : "x";
+
+/** Turns and moves pieces as one, `roll` first (about z, through its pivot): their grain turns with them. */
+export function place(pieces: Piece[], { at, yaw = 0, roll }: Stand): Piece[] {
   const matrix = new Matrix4();
   if (roll) {
     const [px, py, pz] = roll.pivot;
@@ -200,8 +207,10 @@ export function place(pieces: Piece[], { at, yaw = 0, roll }: { at: readonly [nu
       .multiply(new Matrix4().makeTranslation(-px, -py, -pz));
   }
   matrix.premultiply(new Matrix4().makeRotationY((yaw * Math.PI) / 180)).premultiply(new Matrix4().makeTranslation(...at));
-  for (const piece of pieces) piece.geometry.applyMatrix4(matrix);
-  return pieces;
+  return pieces.map((piece) => {
+    piece.geometry.applyMatrix4(matrix);
+    return piece.grain ? { ...piece, grain: turnedGrain(piece.grain, yaw) } : piece;
+  });
 }
 
 /** Position and normal only, unindexed, so any geometries merge. */

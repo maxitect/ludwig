@@ -131,18 +131,21 @@ export function verifyRenders({ differences }: Content, scene: Scene, pairs: rea
   }
 }
 
-/** The files outside a scene's folder that every scene's drawing depends on. */
+/** The files outside a scene's folder that every scene's drawing depends on, beside the kit the rooms are furnished from. */
 const SHARED = ["room-shell.tsx", "render-size.ts"];
+const KIT = path.join("..", "kit");
 
-/** A hash of everything the renders depend on: the scene's folder file by file, the shared drawing files, and its content. */
-export async function sceneHash(sceneRoot: string, content: Content) {
-  const hash = createHash("sha256");
-  const sceneDir = path.join(sceneRoot, content.sceneKey);
-  const own = (await readdir(sceneDir, { recursive: true, withFileTypes: true }))
+/** Every file under a folder of the scene root, in order. */
+const filesIn = async (sceneRoot: string, folder: string) =>
+  (await readdir(path.join(sceneRoot, folder), { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(sceneRoot, path.join(entry.parentPath, entry.name)))
     .sort();
-  for (const file of [...SHARED, ...own]) {
+
+/** A hash of everything the renders depend on: the scene's folder file by file, the kit, the shared drawing files, and its content. */
+export async function sceneHash(sceneRoot: string, content: Content) {
+  const hash = createHash("sha256");
+  for (const file of [...SHARED, ...(await filesIn(sceneRoot, KIT)), ...(await filesIn(sceneRoot, content.sceneKey))]) {
     hash.update(`${file}\0`);
     hash.update(await readFile(path.join(sceneRoot, file)));
     hash.update("\0");

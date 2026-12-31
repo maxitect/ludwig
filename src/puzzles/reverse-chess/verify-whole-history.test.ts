@@ -1,11 +1,14 @@
 import { Chess } from "chess.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { content as lookAhead, meta } from "./fixtures/content/reverse-chess/dev-two-knights";
 import kept from "./fixtures/deep-retro-kept.json";
 import { content as pawnPush } from "./fixtures/dev-pawn-push";
+import * as deepRetro from "./deep-retro";
 import { retroOf } from "./engine";
 import { contentSchema, type ContentFile } from "./schema";
 import { verifyGame, verifyReverseChess } from "./verify";
+
+vi.mock("./deep-retro", { spy: true });
 
 const NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen" } as const;
 
@@ -95,6 +98,14 @@ it("refuses a game whose last move is not the answer", () => {
 it("fails a position that the whole-history rules leave with two last moves", () => {
   const { file, workings } = lastMoveOf("d4 e6 Nc3 f5 Bf4 Bb4 e3 Bxc3+".split(" "));
   expect(() => verify(file, workings)).toThrow("the whole-history rules leave 2 (");
+});
+
+it("fails a position whose search runs out of budget, even with one last move left", () => {
+  const { file, workings } = lookAheadPosition;
+  const full = deepRetro.certify(file.fen, 2);
+  expect(full).toMatchObject({ cutShort: false, survivors: [expect.anything()] });
+  vi.mocked(deepRetro.certify).mockReturnValueOnce({ ...full, cutShort: true });
+  expect(() => verify(file, workings)).toThrow("ran out of budget");
 });
 
 it("refuses proof steps on a puzzle that looking one move back settles", () => {

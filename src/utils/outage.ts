@@ -19,7 +19,8 @@ const MAX_DEPTH = 6;
 
 /**
  * Whether the database could not be reached, looking down the `cause` chain that Drizzle and Better Auth wrap the
- * driver's error in. A failed `fetch` to another service carries the same socket codes and is not an outage.
+ * driver's error in. A `fetch` to another service that fails or is cut off (always a `TypeError`), and a visitor who
+ * leaves mid-request (Node's "aborted"), carry the same socket codes and are not outages.
  */
 export function causedByOutage(error: unknown, depth = 0): boolean {
   if (typeof error !== "object" || error === null || depth > MAX_DEPTH) return false;
@@ -29,7 +30,7 @@ export function causedByOutage(error: unknown, depth = 0): boolean {
     cause?: unknown;
     errors?: unknown;
   };
-  if (error instanceof TypeError && message === "fetch failed") return false;
+  if (error instanceof TypeError || message === "aborted") return false;
   if (typeof code === "string" && (SQLSTATE.test(code) || NETWORK_CODES.has(code))) return true;
   if (typeof message === "string" && PG_MESSAGE.test(message)) return true;
   if (Array.isArray(errors) && errors.some((each) => causedByOutage(each, depth + 1))) return true;

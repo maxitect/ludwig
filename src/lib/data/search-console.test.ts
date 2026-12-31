@@ -1,5 +1,5 @@
 import { generateKeyPairSync, createVerify } from "node:crypto";
-import { sql } from "drizzle-orm";
+import { DrizzleQueryError, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rolledBack, type Tx } from "@/db/integrity/harness";
 import { parseEnv } from "@/env";
@@ -21,6 +21,7 @@ import {
   pagePath,
   safeError,
 } from "./search-console";
+import { isOutage } from "@/utils/outage";
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 const { captureException } = await import("@sentry/nextjs");
@@ -301,6 +302,12 @@ describe("importSearchConsole", () => {
 
   it("reduces an unknown error to its class", () => {
     expect(safeError("x", new TypeError("secret")).message).toBe("search console x failed: TypeError");
+  });
+
+  it("still tells an outage of the database, and only that", () => {
+    const refused = Object.assign(new Error("secret"), { code: "ECONNREFUSED" });
+    expect(isOutage(safeError("x", new DrizzleQueryError("select 1", [], refused)))).toBe(true);
+    expect(isOutage(safeError("x", new TypeError("fetch failed", { cause: refused })))).toBe(false);
   });
 });
 

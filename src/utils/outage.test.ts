@@ -32,6 +32,11 @@ describe("isOutage", () => {
     expect(isOutage(undefined)).toBe(false);
   });
 
+  it("does not take a visitor who left, or another service that hung up, for one", () => {
+    expect(isOutage(Object.assign(new Error("aborted"), { code: "ECONNRESET" }))).toBe(false);
+    expect(isOutage(new TypeError("terminated", { cause: coded("ECONNRESET") }))).toBe(false);
+  });
+
   it("knows one by its digest, which is all that crosses to the browser", () => {
     expect(isOutage(Object.assign(new Error("omitted"), { digest: OUTAGE_DIGEST }))).toBe(true);
     expect(isOutage(Object.assign(new Error("omitted"), { digest: "123456" }))).toBe(false);

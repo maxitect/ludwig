@@ -3,7 +3,6 @@
  *
  * pnpm tsx scripts/dev/neon-compute.ts [--allowance 100]
  */
-import { pathToFileURL } from "node:url";
 import { neon, NEON_PROJECT } from "./neon-api";
 import { DAY_MS, projection } from "./neon-budget";
 
@@ -81,4 +80,4 @@ function main() {
   console.log(`  average ${(days.reduce((sum, each) => sum + each.used, 0) / days.length).toFixed(2)} over ${days.length}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
+main();

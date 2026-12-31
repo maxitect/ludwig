@@ -34,6 +34,17 @@ describe("the locked-cage rule", () => {
     expect(lockedCage("4k3/8/8/8/8/1P6/8/B3K3 w - - 0 1").locked).toBe(false);
   });
 
+  it("rejects a king that home pawns keep out of the camp it stands in", () => {
+    // Composed candidate C: a7, c7, d7, f7 and g7 have never moved, and b7xa6 closed the only gap.
+    expect(lockedCage("2kRKb2/pRpp1pp1/pR2p3/8/8/8/8/8 b - - 0 1").locked).toBe(true);
+  });
+
+  it("does not castle a king back while the other is in check from a pawn that never moved", () => {
+    const { cells, turn } = fromFen("2k5/pppp1pp1/4pK2/8/8/8/8/8 w - - 0 1");
+    const steps = thinnedSteps({ cells, turn, frozen: 0, taken: [0, 0] }, [12, 7], [true, true]);
+    expect(steps.some(({ cells: prior }) => prior[60])).toBe(false);
+  });
+
   /**
    * The invariant the rule rests on, checked directly: walking back along a real game, what happens to any kept
    * units is a step of the thinned board, and the walk ends with all of them at home.

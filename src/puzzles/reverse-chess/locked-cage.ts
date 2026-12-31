@@ -116,12 +116,22 @@ export function thinnedSteps(
     return [{ cells: next, turn: mover, frozen: prior.frozen, taken }];
   });
 
+  const king = cells.indexOf(turn * BLACK + KING);
+  // Neither a castling nor a pass can have been played with the other side's king already in check.
+  const quietHolds = king < 0 || !attacked(cells, king, mover, true);
   const home = mover ? 60 : 4;
-  for (const [to, side] of [[home + 2, 1], [home - 2, -1]]) {
+  for (const [to, rookNow, rookHome] of [
+    [home + 2, home + 1, home + 3],
+    [home - 2, home - 1, home - 4],
+  ]) {
     if (
+      quietHolds &&
       cells[to] === mover * BLACK + KING &&
       !cells[home] &&
-      cells[home + side] !== mover * BLACK + ROOK
+      !cells[rookNow] &&
+      !cells[rookHome] &&
+      !attacked(cells, home, turn, true) &&
+      !attacked(cells, rookNow, turn, true)
     ) {
       const next = cells.slice();
       next[home] = next[to];
@@ -130,10 +140,7 @@ export function thinnedSteps(
     }
   }
 
-  const king = cells.indexOf(turn * BLACK + KING);
-  if (passes[mover] && (king < 0 || !attacked(cells, king, mover, true))) {
-    priors.push({ ...node, turn: mover });
-  }
+  if (passes[mover] && quietHolds) priors.push({ ...node, turn: mover });
   return priors;
 }
 

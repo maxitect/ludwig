@@ -776,3 +776,108 @@ T245's review left two notes on the window. From the opening frame at 1440 it re
 - **Frost and drift.** The frost is paper edged in the night's blue, drawn in two passes, so its ferns read against pale snow. The ferns are sparser and the crust edge is ragged. The drift is banked higher, about a third of the glass, and is lit by the room's lamps (`drift`, `mix(paper, ivory, 0.5)`, with a silhouette on its crest), so it reads as snow against lit glass. The balcony's rail carries a ridge of snow. From the opening, both read only when the two windows are compared.
 - **Square on after the fly.** `frameRegion` frames a region that lies flat on a wall, thinner across x or z than a fifth of its width and height, level and square on to that wall, with the region filling 0.85 of the pane. Room 12's limits allow it: orbit 90 degrees, dolly 6,400 mm. The camera stays inside the free-air box for the whole fly. The window now fills about 0.71 of the pane's width and 0.85 of its height at 1440x900 and 390x844. The print, the only other region on a wall, is now also framed level.
 - **Review (T257).** With the wider orbit a camera dollied in and turned side on could see out of the room's open front, so the room now has its fourth wall, with the skirting and the datum band carried across it. The outside of the window's opening is lined in the far fell's moonlit blue, so the near leaf, which looks onto the far jamb from the opening, reads pale in Ink too. The firs carry snow as caps on each tier rather than bands, the drift banks into the corners of the frame, and the door's number, now seen square on, reads 12 from the room. A wall framing stands off no nearer than the free-air face, so the print is framed nearer its centre.
+
+# Generated rooms (T329)
+
+Can a generator make rooms for the 3D spot the difference that stand beside Room 12? This spike built the smallest whole version of the idea and ran it: a kit lifted from Room 12, three room types, a seeded generator, and the type's own proof as the judge, not loosened. **Recommendation: build it, as curated content, eight rooms at a time ([T334](../tickets/T334-a-shelf-of-generated-rooms.md)).** The reasons and the reservations are at the end of this section.
+
+Code: `src/puzzles/scene-difference/kit/` (the pieces), `plan.ts` (a plan's scene), `generate/` (layouts, rules, operators, difficulty), `scripts/dev/gen-scene.mts` (one room), `scripts/dev/yield-scenes.mts` (the counts below), `scripts/dev/measure-kit.mts` (the pieces' sizes).
+
+## The three rooms
+
+| Room | Seed | Differences | Opening view, both themes | A close view of each side |
+|---|---|---|---|---|
+| Hotel bedroom | 47 | 6 | [stills](generated-rooms/hotel-bedroom-47-opening.jpg) | [stills](generated-rooms/hotel-bedroom-47-close.jpg) |
+| Parlour | 131 | 6 | [stills](generated-rooms/parlour-131-opening.jpg) | [stills](generated-rooms/parlour-131-close.jpg) |
+| Study | 26 | 5 | [stills](generated-rooms/study-26-opening.jpg) | [stills](generated-rooms/study-26-close.jpg) |
+
+In each pair the original is on the left and the altered room on the right. All three are drafts: no `publishedAt`, so no player sees them. They can be opened at `/dev/scene-difference?scene=<key>&viewpoint=<opening|left|right>&version=<original|altered>`, which is 404 only on production. A draft cannot be opened on a solve page anywhere, because the page reads `isPublished`; the live figures below were taken against a local database with the three published for the length of the run.
+
+**The art director's verdict** on each room is in `docs/tickets/reports/T329.md`, with every round's findings. The builder's own judgement, before that review, was that all three hold beside Room 12.
+
+## How a room is made
+
+1. **Layout.** A room type is a grammar: anchors (a hearth in the middle of the back wall, a bed with its head on a side wall, a desk under the window), then what may stand in each gap, then what may lie on each top. It draws from one seeded stream.
+2. **Rules.** A layout is thrown away if two things run into each other, something leaves the room, the window or the fire is blocked, a seat looks at neither the hearth nor a table, 700 mm is not left to the door and the bed, something tall crowds the camera, or fewer than nine things are set about.
+3. **Differences.** Every thing offers the operators its kind allows (remove, add, slide, turn, tilt, a state, a count). A draw takes five or six: each on its own thing, at least four kinds, no more than two on one top, apart in the room and from the opening view.
+4. **The region** of each is the union of its boxes before and after, padded by 26 mm, at least 340 mm wide and tall, and grown to hold its shadow.
+5. **The scene** (`sceneOf`) is derived from the plan: boxes, the camera's free air, and the opening view with at most two close ones. Then `verifyData`, the renders and `verifyRenders`. A difference the renders reject is banned and the rest drawn again, up to six times a room.
+
+The same type, seed, count and generator version write the same bytes, renders included, because Chromium draws them in software.
+
+## The kit
+
+Everything is drawn from `build.ts`; no model file and no loader. Room 12 is rebuilt on it and is unchanged: 0 changed blocks in each of its twenty renders against `main`.
+
+- **Shell:** three hearths (Roman brick, narrow brick, plaster with a brick surround), leaded windows of two or three casements with the night outside, a door, a wall with its openings cut through, three kinds of wall trim (plain, panelled dado, battens), ceiling lights.
+- **Furniture:** bed (single, double), night table, chest of drawers, cabinet (two and three doors), bookcase (low, narrow, wide), wall shelf (two lengths), desk, low table (two), side table, window seat (two), barrel chair, easy chair, settee, high-backed chair, footstool, suitcase on its rack, longcase clock, standard lamp, small lamp, rug (two sizes, two designs), picture (four), mirror (two), wreath, log basket.
+- **Set dressing:** books in a row, a pile and open; candle, cards, wireless, blotter, telephone, room key, tea tray, cup, mantel clock, vase of berries, photograph, parcels, newspaper, hat, cushion, slippers, chessboard.
+
+Two finishes are new, and neither is a token: `leather` (`brick` mixed with ink) and a second drawn rug.
+
+## Yield
+
+Seeds 0 to 199 of each type, six differences asked for (five in the study). Counted with `yield-scenes.mts`, which draws on the GPU to go faster; the three rooms above were drawn again in software and passed there too.
+
+| | Hotel bedroom | Study | Parlour |
+|---|---|---|---|
+| Seeds | 200 | 200 | 200 |
+| Layouts the rules keep | 121 (61 %) | 162 (81 %) | 159 (80 %) |
+| Rooms that pass `verifyData` | 42 (21 %) | 49 (25 %) | 56 (28 %) |
+| Pass `verifyRenders` on the first set | 5 | 17 | 12 |
+| **Pass `verifyRenders` in the end** | **9 (5 %)** | **28 (14 %)** | **23 (12 %)** |
+| Top reason a layout is rejected | fire blocked (39), collision (37) | crowds the camera (37) | collision (26), bare (14) |
+| Top reason a draw fails the data | too few differences fit together | too few differences fit together | too few differences fit together |
+| Top reason a render fails | no change shows on Ink (80 of 103) | no change shows on Paper (54 of 58) | no change shows on Ink (103 of 133) |
+
+Sixty rooms from 600 seeds, in about five minutes. That is plenty for a curator, who wants eight.
+
+What was learned, against what the ticket expected:
+
+- **Shadows were not the problem.** The ticket expected most scenes to fail there. The house's key light comes from straight in front, so a shadow only ever falls back and down, and the region holds it with one line of arithmetic. In the final count 1 render failure in 294 was a stray change. In an earlier run the proof caught one real fault this way: a photograph laid on its face overhung the mantel, and its shadow crossed the hearth below. No cast shadow had to be turned off for the proof. Twigs and leaves cast none for looks: the hard shadow map breaks them into specks.
+- **The two themes were.** The walls are pale on Paper and dark on Ink, so an ivory candle vanishes on one and a red one on the other. A small thing passes only if it reads on both, which favours things in front of brick.
+- **Two close views were the tightest limit.** From the opening view nearly every region is under a tap wide on a phone, so each has to be a tap wide in one of two close views. Five or six small things have to gather round two points of the room. A third close view would raise the yield and spread the differences better, for four more renders.
+- **At most two differences on one top** cost two thirds of the yield and was worth it: without it half the puzzle sat on the mantel. Drawing 400 sets of differences a layout, not 80, won most of it back.
+
+## Budget
+
+Measured on the live solve page of a production build, both rooms and their shadow passes counted, on `mobile-perf`'s terms (390 x 844, touch, 4x CPU throttle, an Apple M5's GPU). The machine was not quiet: the load was about 7 on ten cores.
+
+| | Room 12 | Hotel bedroom 47 | Parlour 131 | Study 26 | Ceiling |
+|---|---|---|---|---|---|
+| Triangles, both rooms | 79,310 | 103,232 | 115,044 | 97,808 | 250,000 |
+| Draw calls, both rooms | 183 | 208 | 180 | 184 | 600 |
+| Fly, median frame | 16.7 ms | 16.7 ms | 16.7 ms | 16.7 ms | 16.7 ms |
+| Fly, frames over 25 ms | 0 % | 0 % | 0 % | 0 % | 10 % |
+| Largest render | 121 KB | 100 KB | 113 KB | 130 KB | 150 KB |
+| All renders | 1.66 MB (20) | 0.83 MB (12) | 1.02 MB (12) | 1.27 MB (12) | |
+
+With both rooms and shadow passes under 60,000 triangles a room even so, each room is well inside its ceiling. Texture memory is Room 12's (about 23 MB): the maps are the same five and only one rug is drawn a room.
+
+**The live chunk.** All the page's JavaScript is 598.1 KB gzipped without the three plans and 599.6 KB with them: **0.5 KB a room**, under the 3 KB at which the ticket would load a plan by its key. The kit's drawing, Room 12's included, is one chunk of 22.4 KB gzipped.
+
+## Difficulty
+
+`hardness` runs from 0 to 1: one, less half the changed area on a 358 px pane (on a log scale from 60 to 4,000 square pixels), a quarter its contrast, and a quarter how readily the operator is noticed. A room's difficulty is the mean of its three hardest, as it is solved only when they are found. All three rooms came out at 4 of 5.
+
+Against a hand ranking of the seventeen differences, from the pairs of stills, the rank correlation is 0.61. The ranking was made by the same hand that had seen the formula's output, so treat it as a sanity check. The formula agrees at both ends: the wreath, the clock that appears and the easy chair are the easiest, and the turned photograph, the gap in the bookcase and the burnt candle are among the hardest. It is wrong in the middle in one direction: it calls a turned barrel chair (0.62) and a turned-back coverlet (0.70) harder than people would, because much of the change is wood on wood. Play data should set the weights: the type already records which differences are found.
+
+## How the plan-as-rows idea held up
+
+The user's idea (2026-12-28) was to store a room as rows that name the kit's pieces. The plan was shaped for it, and as a shape it held: each placement is eight scalars (`piece`, `variant`, `state`, `x`, `y`, `z`, `yaw`, and which list it is in), whole numbers and keys only, with nothing nested. No geometry is stored, and the scene derives from the plan.
+
+- **Fixed variants gave enough variety.** The test case was a shelf that must fit a gap: the space beside the hearth runs from 940 to 1,490 mm with the room's width and the breast. Two or three widths a piece always left something that fits, and the slack reads as a room where the furniture was bought, not built. What looks alike across rooms is the kit's vocabulary, not the widths.
+- **What one key could not hold.** `state` had to be split from `variant`: a crooked picture of firs is the picture `firs` in the state `crooked`, and folding them together multiplies the list. A lamp near a wall throws light on it, which is a relation between two rows; it became two variants (`free`, `by-wall`). The spines in a bookcase follow from where it stands, so they need no column. What stands on what is not in the plan: a changed table would have to carry its cups, so the generator never changes a thing with something on it.
+- **Where the plan should live: in code, read on the server, sent in the payload.** Tables would need three lookups and three child tables, a production migration and about 40 rows a room. In return they would check keys the schema already checks (`isInKit`), and the renders, the proof, the cards and the offline list would still read scenes by key from code. Nothing a player sees would change. The one real gain, that a new room adds no bytes to the solver, comes as well from `load.ts` reading the plan by its scene key and putting it in the payload (0.7 KB gzipped, and only the room being played). Until T334 does that, the static map costs 0.5 KB a room for every player of the type.
+- **If the plan is ever edited outside the repository** (a room editor in `/admin`), tables become worth it. The shape: `kit_pieces (key)`, `kit_variants (piece, key)` and `kit_states (piece, variant, key)`, seeded from `sizes.ts`; `scene_difference_rooms (puzzle_id, room, width, depth, trim)`; and `scene_difference_placements (puzzle_id, placement_index, piece, variant, state, x, y, z, yaw, change_index null, side null)`, where `side` is `before` or `after` and a check holds `change_index` and `side` null together. Boxes, viewpoints, free air and regions' projections are never stored.
+
+## Recommendation
+
+**Build it.** The rooms are fit to stand beside Room 12, a room costs a curator minutes and a player half a kilobyte, and the proof that already guards the type rejects what is wrong. The reservations, all in T334:
+
+- **They look like one house.** Three grammars and one camera height give rooms that are plainly siblings. Eight are a set; thirty would be a rut. New rooms need new pieces and a fourth grammar first.
+- **They are curated, not automatic.** About one seed in ten passes, and of those a curator still has to choose: some of them have a dull corner, a mantel laid out like the last room's, or a note that could mean either of two pictures.
+- **Any change to the kit makes every room's renders stale**, Room 12's included, because the hash covers the kit. That is right, and costs a run of `pnpm scenes:render`.
+- **About 1 MB of renders a room** goes into the repository for good.
+
+**A difference hidden from the opening view** (behind the settee, round the side of the desk) would suit a room one can walk about in, and Tiny Lands is praised for it. `verifyRenders` asks each region to show from the opening view, so none was made. It needs a change to the proof and to the static mode, and is left for a later ticket.

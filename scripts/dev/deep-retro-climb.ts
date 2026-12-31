@@ -10,8 +10,10 @@ import { BISHOP, BLACK, KING, KNIGHT, PAWN, QUEEN, ROOK, fromFen, placementOf } 
  *   tsx scripts/dev/deep-retro-climb.ts <seed> <active seconds> <out.jsonl> [pause file] [seed boards file]
  * The clock stops while the pause file exists. Every board with one last move and a wrong candidate that needed
  * look-ahead or the cage rule is appended to <out.jsonl> as found.
- * What it leaves out: White to move; more than 16 men a side or 7 officers and pawns of White beyond the wall;
- * boards with more than 22 candidates after the position rules; look-ahead past two moves or 800 positions;
+ * What it leaves out: every board where only the taken
+ * piece is left to settle by looking back (T343's idea); White to move; more than 16 men a side or 7 officers and pawns of White beyond the wall;
+ * boards with more than 22 candidates after the position rules;
+ * the cage rule except on two survivors and at 1,500 states; look-ahead past two moves or 800 positions;
  * positions settled without look-ahead, however long the proof.
  */
 const [seed = "1", seconds = "60", out = "climb.jsonl", pause = "", seeds = ""] = process.argv.slice(2);
@@ -39,8 +41,18 @@ function fresh() {
     if (homeArmy && random() < 0.8) put(8 + file, PAWN);
     if (homeArmy && random() < 0.6 && file !== 4) put(file, [ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK][file]);
   }
+  // One board in five has White just castled, so that "only castling gave that check" can turn up.
+  const castled = random() < 0.2 ? pick([{ king: 6, rook: 5 }, { king: 2, rook: 3 }]) : null;
+  if (castled) {
+    for (let file = 0; file < 8; file += 1) if (file !== castled.rook) cells[8 + castled.rook] = 0;
+    cells[castled.king] = KING;
+    cells[castled.rook] = ROOK;
+    cells[4] = 0;
+    cells[castled.king === 6 ? 7 : 0] = 0;
+    for (let rank = 1; rank < 6; rank += 1) cells[rank * 8 + castled.rook] = 0;
+  }
   put(40 + int(24), BLACK + KING);
-  put(32 + int(32), KING);
+  if (!castled) put(32 + int(32), KING);
   for (let n = int(4); n > 0; n -= 1) put(40 + int(24), BLACK + pick(OFFICERS));
   for (let n = 1 + int(4); n > 0; n -= 1) put(32 + int(32), pick([...OFFICERS, PAWN]));
   return cells;
@@ -90,10 +102,19 @@ function judge(cells: Uint8Array) {
   const late = removed.filter(({ depth }) => depth > 0);
   const deepest = Math.max(0, ...late.map(({ depth }) => depth));
   const score = survivors.length > 6 ? 1 : 2 + late.length + 6 * deepest + (7 - survivors.length);
-  if (survivors.length !== 1 || deepest < 1) return { score };
-  const [{ retro, prior }] = survivors;
+  // Two moves left may be a cage that can never be opened behind one of them.
+  const left2 = survivors.length === 2;
+  const caged = left2 ? survivors.filter((step) => lockedCage(step.prior, 1_500).locked) : [];
+  const open = caged.length ? survivors.filter((step) => !caged.includes(step)) : survivors;
+  // T343's idea: everything looking back has to settle is which piece the last move took.
+  // En passant counts as a different move from an ordinary capture on the same squares.
+  const moves = [...late, ...survivors].map(({ retro }) => retroKey(retro).split(":").toSpliced(2, 1).join(":"));
+  if ((late.length || caged.length) && new Set(moves).size === 1) return { score: 0 };
+  if (open.length !== 1 || (deepest < 1 && !caged.length)) return { score };
+  const [{ retro, prior }] = open;
   if (lockedCage(fen, 3_000).locked || lockedCage(prior, 3_000).locked) return { score: 0 };
-  return { score, keep: { fen, last: retroKey(retro), candidates, deepest, late: late.map((r) => `${retroKey(r.retro)}@${r.depth}`) } };
+  const cage = caged.map((step) => retroKey(step.retro));
+  return { score, keep: { fen, last: retroKey(retro), candidates, deepest, late: late.map((r) => `${retroKey(r.retro)}@${r.depth}`), cage } };
 }
 
 const sleeper = new Int32Array(new SharedArrayBuffer(4));
@@ -124,7 +145,7 @@ while (active < Number(seconds) * 1000) {
     try {
       const { score, keep } = judge(cells);
       if (keep) {
-        const shape = `${keep.last}|${keep.late.join()}`;
+        const shape = `${keep.last}|${keep.late.join()}|${keep.cage.join()}`;
         shapes.set(shape, (shapes.get(shape) ?? 0) + 1);
         if (shapes.get(shape)! <= 2) {
           kept += 1;
@@ -133,8 +154,9 @@ while (active < Number(seconds) * 1000) {
       }
       // A kept board is not a parent: its neighbours are the same idea.
       if (score > 3 && !keep) pool.push({ cells, score, tries: 0 });
-    } catch {
-      // Not a board chess.js accepts.
+    } catch (error) {
+      // Not a board chess.js accepts. A mistake in this file must not pass for one.
+      if (error instanceof ReferenceError || error instanceof TypeError) throw error;
     }
   }
   if (built % 200 === 0) {

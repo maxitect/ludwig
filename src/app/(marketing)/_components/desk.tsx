@@ -22,6 +22,7 @@ import { DrawerChest } from "@/components/desk/desk-scene/drawer-chest";
 import { BoardHero } from "@/components/desk/desk-scene/board-hero";
 import { DeskHero } from "@/components/desk/desk-scene/desk-hero";
 import { ViewSwitch } from "@/components/desk/view-switch";
+import { PER_BOARD } from "@/components/desk/desk-scene/board-model";
 import { deskLayout } from "@/components/desk/desk-scene/model";
 import { deskSeason } from "@/config/season";
 import { env } from "@/env";
@@ -356,16 +357,18 @@ function DrawersShelf({ drawers }: { drawers: DeskData["drawers"] }) {
 }
 
 /**
- * Every sheet the scenes draw (the piles' and the open drawers' loose sheets), rendered for them to rasterise
- * (`data-preview`); never displayed. In the stage, so `/casebook` (which has no shelves) draws the same desk. The
- * shelves' cards are `large` too, so a puzzle's picture is one download.
+ * The sheets the scenes draw for their first frame (each pile's top one and the easel's first board) and the open
+ * drawers' loose ones, rendered for them to rasterise (`data-preview`); never displayed. In the stage, so `/casebook`
+ * (which has no shelves) draws the same desk. The scenes draw every other sheet from its card on the shelves, which are
+ * `large` too, so a puzzle's picture is one download.
  */
 function ScenePreviews({ desk }: { desk: DeskData }) {
+  const piles = [desk.continuing.map(({ puzzle }) => puzzle), desk.today, desk.week, desk.recommended.picks].filter(
+    (pile) => pile.length > 0,
+  );
   const sheets = [
-    ...desk.continuing.map(({ puzzle }) => puzzle),
-    ...desk.today,
-    ...desk.week,
-    ...desk.recommended.picks,
+    ...piles.map(([top]) => top),
+    ...(piles[0]?.slice(0, PER_BOARD) ?? []),
     ...desk.drawers.flatMap((drawer) => (drawer.locked ? (drawer.fastening === "jam" ? [drawer.scrap] : []) : drawer.sheets)),
   ];
   const unique = [...new Map(sheets.map((sheet) => [sheet.id, sheet])).values()];

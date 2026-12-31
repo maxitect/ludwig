@@ -170,6 +170,23 @@ function permanentSquares(board: Board) {
   return blocked;
 }
 
+/** A king of `side` can never have stood where a pawn that has not moved all game gives check. */
+function kingBarriers(board: Board, side: Side, blocked: Uint8Array) {
+  const barred = blocked.slice();
+  const forward = side === WHITE ? -1 : 1;
+  for (const unit of board.units) {
+    const other = enemy(side);
+    if (unit.side !== other || unit.kind !== "p") continue;
+    if (rankOf(unit.square) !== pawnRank(other)) continue;
+    for (const df of [-1, 1]) {
+      const file = fileOf(unit.square) + df;
+      const rank = rankOf(unit.square) + forward;
+      if (onBoard(file, rank)) barred[at(file, rank)] = 1;
+    }
+  }
+  return barred;
+}
+
 const FAR = 99;
 
 /** Fewest captures for a `side` pawn that started on `file` to stand on each square. */
@@ -300,7 +317,8 @@ function cages(board: Board) {
       return { ...home, square, reach };
     });
     const king = own.find((unit) => unit.kind === "k");
-    const kingReach = region("k", at(KING_FILE, rank), blocked);
+    const barred = kingBarriers(board, side, blocked);
+    const kingReach = region("k", at(KING_FILE, rank), barred);
     const officers = own.filter((u) => u.kind !== "p" && u.kind !== "k");
     const pawns = own.filter((u) => u.kind === "p");
     // Shut in and not there: taken on its own square.
@@ -315,7 +333,7 @@ function cages(board: Board) {
       officers,
       homes,
       takenAtHome,
-      kingFree: !!king && (!!kingReach.seen[king.square] || !!blocked[king.square]),
+      kingFree: !!king && !!kingReach.seen[king.square],
     };
   });
 

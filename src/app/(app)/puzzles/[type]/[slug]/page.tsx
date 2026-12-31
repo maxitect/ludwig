@@ -7,6 +7,7 @@ import { TrailLeadIn } from "@/components/trail/trail-lead-in";
 import { SolveChrome } from "@/components/puzzle/solve-chrome";
 import { SolvePageMark } from "@/components/puzzle/solve-page-mark";
 import { SavePuzzle } from "@/components/shell/save-puzzle";
+import { SolvedGearsBefore } from "@/puzzles/gears/solved-before";
 import { offlinePictures } from "@/puzzles/offline-pictures";
 import {
   getPuzzleStaticParams,
@@ -18,6 +19,7 @@ import {
   getCompletion,
   getLastSavedAt,
   getSolvedEpilogue,
+  hasCompletedType,
 } from "@/lib/data/attempts";
 import { TERM_PAGES } from "@/config/search-terms";
 import { puzzleSnippet } from "@/config/site";
@@ -118,7 +120,7 @@ async function Solve({
   if (!play) notFound();
   // Read before the state: a save landing between the two then makes offline work step aside, never overwrite it.
   const savedAt = user ? await getLastSavedAt(user.id, play.puzzle.id) : null;
-  const [initialState, chessNotation, completion, epilogue, rating, notifyDigest] = user
+  const [initialState, chessNotation, completion, epilogue, rating, notifyDigest, solvedTypeBefore] = user
     ? await Promise.all([
         getAttemptState(user.id, play.puzzle.id),
         getUserChessNotation(user.id),
@@ -126,8 +128,10 @@ async function Solve({
         getSolvedEpilogue(user.id, play.puzzle.id),
         getPuzzleRating(user.id, play.puzzle.id),
         getUserNotifyDigest(user.id),
+        // Only the gears offer a first step to someone new to them.
+        typeKey === "gears" && hasCompletedType(user.id, typeKey),
       ])
-    : [null, undefined, null, null, null, false];
+    : [null, undefined, null, null, null, false, false];
   // `summary` comes with the prerendered shell, so its missing next step may have opened at midnight since.
   const next =
     summary.next ??
@@ -142,7 +146,7 @@ async function Solve({
 
   const pictures = offlinePictures(typeKey, play.payload);
   return (
-    <>
+    <SolvedGearsBefore value={solvedTypeBefore}>
       {/* A saved copy is listed by this name, and kept with these pictures. */}
       <span
         hidden
@@ -181,7 +185,7 @@ async function Solve({
           dailyDate: summary.dailyDate,
         }}
         />
-    </>
+    </SolvedGearsBefore>
   );
 }
 

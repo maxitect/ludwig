@@ -2,7 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import { useMotionValue } from "motion/react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useContext, useEffect, useId, useMemo, useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,8 +16,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
+import { hasLocalSolve } from "@/utils/local-progress";
+import { useHydrated } from "@/utils/use-hydrated";
 import type { SolverProps } from "../solver-types";
 import { GearBoard } from "./board";
+import { coachLine, positionKey } from "./coach";
 import { useCrank } from "./crank";
 import { markerOf } from "./dance";
 import { applySwaps, lcmTeeth, seeingCount } from "./engine";
@@ -26,6 +29,7 @@ import { BoardCell, PanelCell, SolveLayout } from "../_shared/solve-layout";
 import { usePanelLayout } from "../_shared/use-panel-layout";
 import { Scrubber } from "./scrubber";
 import type * as schema from "./schema";
+import { SolvedGearsBefore } from "./solved-before";
 import {
   StateTable,
   StateTableToggle,
@@ -33,7 +37,18 @@ import {
 } from "./state-table";
 import { SwapPanel } from "./swap-panel";
 import { pickGear, undoSwapOf } from "./swaps";
-import { wordingFor } from "./wording";
+import { isWheelTrain, wordingFor } from "./wording";
+
+/** Gone for good once any gear puzzle has been solved on this device. Holds room for its longest line, so + stays put. */
+function Coach({ line }: { line: string }) {
+  const [solvedHere] = useState(() => hasLocalSolve("gears"));
+  if (solvedHere) return null;
+  return (
+    <p data-testid="gear-coach" className="min-h-15 max-w-xl border-l-4 border-primary pl-3 text-sm">
+      {line}
+    </p>
+  );
+}
 
 /** The crank, the dance scrubber and the accuse flow are live. */
 export function Solver({
@@ -44,6 +59,7 @@ export function Solver({
   requestCheck,
   solved,
   slug,
+  trail,
 }: SolverProps<typeof schema>) {
   const wording = wordingFor(slug);
   const cranks = lcmTeeth(payload.gears);
@@ -64,8 +80,20 @@ export function Solver({
   const [accusations, setAccusations] = useState(0);
   const table = useStateTableToggle();
   const accuseHint = useId();
+  const solvedBefore = useContext(SolvedGearsBefore);
   const position = useMotionValue(markerOf(convergence));
   const [atConvergence, setAtConvergence] = useState(true);
+  const [visited, setVisited] = useState<ReadonlySet<string>>(new Set());
+  const here = positionKey(convergence, crank);
+  if (atConvergence && !visited.has(here)) setVisited(new Set(visited).add(here));
+  // Stays off the puzzles whose words belong to a case, and Fix the Diagram, whose first step is a swap.
+  const coachable =
+    useHydrated() &&
+    !adjustable &&
+    !trail &&
+    !isWheelTrain(slug) &&
+    !solvedBefore &&
+    !solved;
 
   function update(next: Partial<typeof state>) {
     const merged = { ...state, ...next };
@@ -196,6 +224,7 @@ export function Solver({
           </span>
         ) : null}
       </p>
+      {coachable && <Coach line={coachLine(visited, convergence, cranks)} />}
       <div className={cn("flex flex-col", solvedHidden)}>
       <StateTableToggle
         shown={table.shown}

@@ -72,7 +72,7 @@ const filled = new Uint8Array(LIMIT);
 
 /**
  * Take-backs a piece of `type` needs between `home` and each square, at a guess: each piece in the way costs
- * `IN_THE_WAY`, each pawn, far more.
+ * `inTheWay`, each pawn `wall`.
  */
 function walks(cells: Uint8Array, type: number, home: number, { inTheWay, wall }: Weights) {
   const found = new Uint8Array(64).fill(LIMIT);

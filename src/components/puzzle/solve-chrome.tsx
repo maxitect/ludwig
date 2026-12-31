@@ -22,7 +22,7 @@ import { BackLink } from "@/components/shell/back-link";
 import { DailyEmailForm } from "@/components/prompts/daily-email-form";
 import { PromptLine } from "@/components/prompts/prompt-line";
 import { useSolvedLine } from "@/components/prompts/use-solved-line";
-import { FooterLine } from "@/components/shell/footer-line";
+import { FooterLine, FooterLineAction, footerLinePress } from "@/components/shell/footer-line";
 import { InstallLine } from "@/components/shell/install-offer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,7 @@ import {
 } from "@/config/solve-layout";
 import { PRINTABLE_TYPES } from "@/config/printable";
 import { STREAK_BEFORE_PROMPT } from "@/config/prompts";
+import { WHOLE_STORY_PATH } from "@/config/reverse-chess";
 import { PrintHeader } from "./print-header";
 import { HowToPlay } from "./how-to-play";
 import { CopyBoundary } from "./copy-boundary";
@@ -108,6 +109,7 @@ const ReportDialog = dynamic(() =>
 );
 
 const noop = () => {};
+const subscribeNothing = () => noop;
 
 /**
  * Folded, "How to play" ends the Check row, costing the panel no height; an 18rem panel has no width for that there,
@@ -189,6 +191,8 @@ type SolveChromeProps = {
   nextHref: string | null;
   /** The solved footer's wording for `nextHref`, where "Next in volume" does not fit. */
   nextLabel?: string;
+  /** Harder puzzles not yet solved on the account: the solved footer offers the way to them while one is not solved here either. */
+  harderIds?: string[];
   /** Set on a trail step: the fact it yields, if any, shown on the solved footer beside a link to the case. */
   caseFile?: { fact: string | null } | null;
   /** What the solved footer's Share leads to: the puzzle's path (the trail's landing on a step), and a daily's date. */
@@ -272,6 +276,7 @@ function SolveBoard({
   nextHref,
   nextLabel = "Next in volume",
   caseFile,
+  harderIds = [],
   share,
 }: SolveChromeProps & { Solver: ComponentType<SolverProps> }) {
   const stage = stageSolveTypes.has(typeKey);
@@ -296,6 +301,12 @@ function SolveBoard({
   // The epilogue is asked for once, and never after a solve here.
   const epilogueSettled = useRef(false);
   const hydrated = useHydrated();
+  // Signed out, what has been solved is known only to this device.
+  const offerHarder = useSyncExternalStore(
+    subscribeNothing,
+    () => harderIds.some((id) => peekProgress(id)?.completedAt === undefined),
+    () => harderIds.length > 0,
+  );
   const [rungProblems, setRungProblems] = useState<RungProblem[]>();
   const [wrongParts, setWrongParts] = useState<WrongPart[]>();
   const [notice, setNoticeState] = useState<{ kind: Notice; text: string } | null>(null);
@@ -609,7 +620,8 @@ function SolveBoard({
           focusSolvedFooter.current = true;
           setArrivedThrough(readQuickPlayKind());
           // A trail step's footer already carries the case-file line, and a saved copy may be a signed-in player's.
-          if (!caseFile && !onSavedCopy.current) {
+          // The way to the harder puzzles takes the line's room, so no line is picked, or recorded as shown, beside it.
+          if (!caseFile && !offerHarder && !onSavedCopy.current) {
             solvedLine.choose({ puzzleId, signedIn, daily: share.dailyDate !== null, wantsEmail });
           }
           setSolvedMs(durationMs);
@@ -726,7 +738,13 @@ function SolveBoard({
 
   const { line, streak } = solvedLine;
   const footerLine =
-    line === "install" ? (
+    offerHarder ? (
+      <FooterLine testId="harder-link">
+        <Link href={WHOLE_STORY_PATH} prefetch={false} className={footerLinePress}>
+          <FooterLineAction>Ready for something harder?</FooterLineAction>
+        </Link>
+      </FooterLine>
+    ) : line === "install" ? (
       installOffer && <InstallLine offer={installOffer} onDismiss={solvedLine.clear} />
     ) : line ? (
       <PromptLine

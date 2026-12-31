@@ -8,6 +8,7 @@ import { SolvedBadge, type SolvedIds } from "@/components/puzzle/solved-badge";
 import { PuzzleThumbnail } from "@/components/puzzle/puzzle-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { WHOLE_STORY_ID } from "@/config/reverse-chess";
 import { getSolvedPuzzleIds } from "@/lib/data/attempts";
 import { getReverseChessHub } from "@/lib/data/reverse-chess";
 import { PieceGlyph, type PieceKind } from "@/puzzles/_shared/chess-board";
@@ -23,6 +24,16 @@ export const metadata: Metadata = {
 
 type Hub = Awaited<ReturnType<typeof getReverseChessHub>>;
 
+type Section = {
+  key: Exclude<keyof Hub, "nextWholeStory">;
+  id: string;
+  top: string;
+  title: string;
+  blurb: string;
+  /** A group that is left off the page while it has no puzzles. */
+  optional?: boolean;
+};
+
 const SECTIONS = [
   {
     key: "lastMove",
@@ -30,6 +41,14 @@ const SECTIONS = [
     top: "Mode A",
     title: "The Last Move",
     blurb: "One move back. What was just played?",
+  },
+  {
+    key: "wholeStory",
+    id: WHOLE_STORY_ID,
+    top: "The Last Move",
+    title: "The Whole Story",
+    blurb: "Looking one move back won\u2019t be enough.",
+    optional: true,
   },
   {
     key: "unwind",
@@ -45,13 +64,7 @@ const SECTIONS = [
     title: "Proof Game",
     blurb: "Take back every move, all the way to the starting position.",
   },
-] as const satisfies readonly {
-  key: keyof Hub;
-  id: string;
-  top: string;
-  title: string;
-  blurb: string;
-}[];
+] satisfies readonly Section[];
 
 const DECORATIVE_PIECES = [
   { piece: "king", className: "top-4 right-4 w-16 sm:top-2 sm:right-8 sm:w-44" },
@@ -196,8 +209,16 @@ export default async function ReverseChessPage() {
   );
 }
 
+const formatReleaseDay = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+
 function ModeSections({ hub, solved }: { hub: Hub; solved: SolvedIds }) {
-  return SECTIONS.map(({ key, id, top, title, blurb }) => (
+  return SECTIONS.filter((section) => !section.optional || hub[section.key].length > 0).map(({ key, id, top, title, blurb }) => (
     <section
       key={key}
       aria-labelledby={id}
@@ -212,6 +233,9 @@ function ModeSections({ hub, solved }: { hub: Hub; solved: SolvedIds }) {
           className="[&>span:last-child]:text-3xl"
         />
         <p className="text-sm text-muted-foreground">{blurb}</p>
+        {key === "wholeStory" && hub.nextWholeStory && (
+          <p className="text-sm">More on {formatReleaseDay(hub.nextWholeStory)}</p>
+        )}
       </div>
       {hub[key].length === 0 ? (
         <p>No puzzles in this mode have been published yet.</p>
@@ -233,6 +257,7 @@ function ModeSections({ hub, solved }: { hub: Hub; solved: SolvedIds }) {
                     <Suspense fallback={null}>
                       <SolvedBadge puzzleId={puzzle.id} solved={solved} />
                     </Suspense>
+                    {puzzle.isNew && <Badge>New</Badge>}
                     <Badge variant="difficulty" level={puzzle.difficulty} />
                   </span>
                 </span>

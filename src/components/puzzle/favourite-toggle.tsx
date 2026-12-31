@@ -33,8 +33,9 @@ export function FavouriteToggle({
       onPressedChange={(next) => {
         setPressed(next);
         startTransition(async () => {
-          const result = await toggleFavouriteType(typeKey);
-          setPressed(result.ok ? result.favourite : !next);
+          // A rejection left to the transition would replace the page with the error notice.
+          const result = await toggleFavouriteType(typeKey).catch(() => null);
+          setPressed(result?.ok ? result.favourite : !next);
         });
       }}
     >

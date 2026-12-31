@@ -9,8 +9,10 @@ import {
   DAILY_EMAIL_LIMIT_PREFIX,
   DAILY_EMAIL_TOTAL_LIMIT,
 } from "@/config/daily-email";
+import { OUTAGE_FORM } from "@/config/outage";
 import { env } from "@/env";
 import { confirmDailySubscriber, ensureDailySubscriber } from "@/lib/data/daily-subscribers";
+import { unlessDatabaseDown } from "@/lib/data/database-down";
 import { takeRateLimit } from "@/lib/data/rate-limit";
 import { dailyConfirmUrl, readDailyConfirmToken } from "@/lib/email/daily-confirm";
 import { emailOrigin } from "@/lib/email/origin";
@@ -35,6 +37,14 @@ export async function requestDailyEmail(
   _prev: DailyEmailState,
   formData: FormData,
 ): Promise<DailyEmailState> {
+  return unlessDatabaseDown(() => subscribe(formData), {
+    status: "invalid",
+    error: OUTAGE_FORM,
+    email: String(formData.get("email") ?? ""),
+  } as const);
+}
+
+async function subscribe(formData: FormData): Promise<DailyEmailState> {
   const parsed = dailyEmailSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) {
     return {

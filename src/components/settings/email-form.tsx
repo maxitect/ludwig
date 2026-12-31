@@ -27,6 +27,7 @@ export function EmailForm({ email }: { email: string }) {
           id="newEmail"
           name="email"
           type="email"
+          defaultValue={state.email}
           autoComplete="email"
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "newEmail-error" : undefined}

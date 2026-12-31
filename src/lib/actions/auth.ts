@@ -5,8 +5,10 @@ import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { OUTAGE_FORM } from "@/config/outage";
 import { auth, authBaseURL } from "@/lib/auth";
 import { chooseDigestAtSignUp, stopDailyEmail } from "@/lib/data/daily-subscribers";
+import { findOutage, probeDatabase, unlessDatabaseDown } from "@/lib/data/database-down";
 import { readDailyConfirmToken } from "@/lib/email/daily-confirm";
 import { recordSignUp } from "@/lib/sign-up-events";
 import {
@@ -34,10 +36,41 @@ function echoValues(formData: FormData): AuthFormState["values"] {
   };
 }
 
-export async function signUp(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
+/** The form's answer when the database is down: the message, with what was typed. */
+const down = (formData: FormData): AuthFormState => ({
+  fieldErrors: {},
+  formError: OUTAGE_FORM,
+  values: echoValues(formData),
+});
+
+/** Better Auth answers a failed query with a bare 500, which must not read as a wrong password. */
+async function throwIfDown(response: Response) {
+  if (response.status < 500) return;
+  const outage = await probeDatabase();
+  if (outage) throw outage;
+}
+
+export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  return unlessDatabaseDown(() => register(formData), down(formData));
+}
+
+export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  return unlessDatabaseDown(() => logIn(formData), down(formData));
+}
+
+export async function resendVerification(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  return unlessDatabaseDown(() => resend(formData), down(formData));
+}
+
+export async function requestPasswordReset(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  return unlessDatabaseDown(() => sendReset(formData), down(formData));
+}
+
+export async function resetPassword(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  return unlessDatabaseDown(() => setPassword(formData), down(formData));
+}
+
+async function register(formData: FormData): Promise<AuthFormState> {
   const parsed = signUpFormSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return {
@@ -56,7 +89,7 @@ export async function signUp(
       },
     });
   } catch (error) {
-    if (!(error instanceof APIError)) throw error;
+    if (!(error instanceof APIError) || (await findOutage(error))) throw error;
     return {
       fieldErrors: {},
       formError: "Sign-up failed. Please try again.",
@@ -107,10 +140,7 @@ function tooManyRequests(response: Response, what: string) {
   return `Too many ${what}. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
 }
 
-export async function signIn(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
+async function logIn(formData: FormData): Promise<AuthFormState> {
   const parsed = signInSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return {
@@ -124,6 +154,7 @@ export async function signIn(
     ...parsed.data,
     callbackURL: verifiedCallback(formData.get("next")),
   });
+  await throwIfDown(response);
 
   if (!response.ok) {
     return {
@@ -144,10 +175,7 @@ export async function signIn(
   redirect(safeRedirectPath(formData.get("next")));
 }
 
-export async function resendVerification(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
+async function resend(formData: FormData): Promise<AuthFormState> {
   const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return {
@@ -159,6 +187,7 @@ export async function resendVerification(
     email: parsed.data.email,
     callbackURL: verifiedCallback(formData.get("next")),
   });
+  await throwIfDown(response);
   if (response.status === 429) {
     return {
       fieldErrors: {},
@@ -169,10 +198,7 @@ export async function resendVerification(
   return { fieldErrors: {}, values: {}, sentTo: parsed.data.email };
 }
 
-export async function requestPasswordReset(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
+async function sendReset(formData: FormData): Promise<AuthFormState> {
   const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return {
@@ -184,6 +210,7 @@ export async function requestPasswordReset(
     email: parsed.data.email,
     redirectTo: "/reset-password",
   });
+  await throwIfDown(response);
   if (response.status === 429) {
     return {
       fieldErrors: {},
@@ -195,10 +222,7 @@ export async function requestPasswordReset(
   return { fieldErrors: {}, values: {}, sentTo: parsed.data.email };
 }
 
-export async function resetPassword(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
+async function setPassword(formData: FormData): Promise<AuthFormState> {
   const parsed = resetPasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return {
@@ -211,7 +235,7 @@ export async function resetPassword(
       body: { newPassword: parsed.data.password, token: parsed.data.token },
     });
   } catch (error) {
-    if (!(error instanceof APIError)) throw error;
+    if (!(error instanceof APIError) || (await findOutage(error))) throw error;
     redirect("/reset-password?error=INVALID_TOKEN");
   }
   redirect("/sign-in?reset=1");

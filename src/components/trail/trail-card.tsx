@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { OptionalPart } from "@/components/shell/optional-part";
 import { getShellDay } from "@/lib/data/london-day";
 import {
   getTrailSteps,
@@ -16,7 +17,8 @@ import {
 } from "@/lib/data/trail";
 import { cn } from "@/utils/cn";
 import { londonDate } from "@/utils/london-time";
-import { trailCardState } from "./trail-card-state";
+import { isOutage } from "@/utils/outage";
+import { stepsDue, trailCardState } from "./trail-card-state";
 
 /**
  * Links to the trail while it is public: a teaser before step 1, the open count after, gone 14 days past the air date.
@@ -26,28 +28,34 @@ import { trailCardState } from "./trail-card-state";
 export async function TrailCard({ className }: { className?: string }) {
   if (!(await isTrailTeaserOpen()) || (await isTrailCardOver())) return null;
   return (
-    <Suspense
-      fallback={<CardOn today={await getShellDay()} className={className} />}
-    >
-      <CardNow className={className} />
-    </Suspense>
+    <OptionalPart>
+      <Suspense fallback={<CardInShell className={className} />}>
+        <CardNow className={className} />
+      </Suspense>
+    </OptionalPart>
   );
 }
 
-async function CardNow({ className }: { className?: string }) {
-  await connection();
-  return <CardOn today={londonDate(new Date())} className={className} />;
+/** The home page is rendered again after midnight, which must not fail for want of a database: its card then counts by the calendar. */
+async function CardInShell({ className }: { className?: string }) {
+  const today = await getShellDay();
+  const count = await getTrailSteps(today).then(released, (error: unknown) => {
+    if (!isOutage(error)) throw error;
+    return stepsDue(today);
+  });
+  return <CardWith released={count} className={className} />;
 }
 
-async function CardOn({
-  today,
-  className,
-}: {
-  today: string;
-  className?: string;
-}) {
-  const steps = await getTrailSteps(today);
-  const state = trailCardState(steps.filter((step) => step.released).length);
+const released = (steps: Awaited<ReturnType<typeof getTrailSteps>>) => steps.filter((step) => step.released).length;
+
+async function CardNow({ className }: { className?: string }) {
+  await connection();
+  const steps = await getTrailSteps(londonDate(new Date()));
+  return <CardWith released={released(steps)} className={className} />;
+}
+
+function CardWith({ released, className }: { released: number; className?: string }) {
+  const state = trailCardState(released);
   return (
     <Card className={cn("max-w-2xl", className)}>
       <CardHeader>

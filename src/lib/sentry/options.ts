@@ -1,4 +1,5 @@
-import type { ErrorEvent } from "@sentry/nextjs";
+import type { ErrorEvent, EventHint } from "@sentry/nextjs";
+import { isOutage } from "@/utils/outage";
 import { redact } from "@/utils/redact";
 
 const redactValues = (record: Record<string, unknown> | undefined) =>
@@ -50,6 +51,12 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   };
 }
 
+/** Every query fails in an outage, so they all group as one issue: the first is reported, and emails the owner, as any new one does. */
+export function beforeSend(event: ErrorEvent, hint?: EventHint): ErrorEvent {
+  const scrubbed = scrubEvent(event);
+  return isOutage(hint?.originalException) ? { ...scrubbed, fingerprint: ["database-unavailable"] } : scrubbed;
+}
+
 /** Errors only: no traces, replays or sessions, and nothing about who was there. */
 export const sentryOptions = {
   dataCollection: {
@@ -63,5 +70,5 @@ export const sentryOptions = {
   },
   sendClientReports: false,
   defaultIntegrations: false as const,
-  beforeSend: scrubEvent,
+  beforeSend,
 };

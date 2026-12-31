@@ -9,12 +9,14 @@ import {
   REPLY_EMAIL_MAX,
   reasonsFor,
 } from "@/config/feedback";
+import { OUTAGE_FORM } from "@/config/outage";
 import { submitFeedback, type FeedbackState } from "@/lib/actions/feedback";
 import { useHydrated } from "@/utils/use-hydrated";
 
 const notices = {
   limited: "That is five messages in an hour. Try again later.",
   error: "Your message could not be sent. Try again.",
+  down: OUTAGE_FORM,
 };
 
 /** The puzzle reasons with a `puzzleId`, otherwise the type and site ones. Only what is typed here is sent. */
@@ -49,7 +51,8 @@ export function FeedbackForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4" noValidate>
+    // React resets a form after its action, which unticks a controlled radio or checkbox on screen.
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="flex flex-col gap-4" noValidate>
       {puzzleId && <input type="hidden" name="puzzleId" value={puzzleId} />}
       {type && <input type="hidden" name="type" value={type} />}
       <fieldset
@@ -120,7 +123,7 @@ export function FeedbackForm({
         </>
       )}
       <div role="status" className="empty:hidden">
-        {(state.status === "limited" || state.status === "error") && (
+        {(state.status === "limited" || state.status === "error" || state.status === "down") && (
           <p className="font-semibold text-destructive">{notices[state.status]}</p>
         )}
       </div>

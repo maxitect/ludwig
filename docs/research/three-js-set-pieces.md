@@ -779,7 +779,7 @@ T245's review left two notes on the window. From the opening frame at 1440 it re
 
 # Generated rooms (T329)
 
-Can a generator make rooms for the 3D spot the difference that stand beside Room 12? This spike built the smallest whole version of the idea and ran it: a kit lifted from Room 12, three room types, a seeded generator, and the type's own proof as the judge, not loosened. **Recommendation: build it, as curated content, eight rooms at a time ([T334](../tickets/T334-a-shelf-of-generated-rooms.md)).** The reasons and the reservations are at the end of this section.
+Can a generator make rooms for the 3D spot the difference that stand beside Room 12? This spike built the smallest whole version of the idea and ran it: a kit lifted from Room 12, three room types, a seeded generator, and the type's own proof as the judge, not loosened. **Recommendation: build it, as curated content, eight rooms at a time ([T334](../tickets/done/T334-a-shelf-of-generated-rooms.md)).** The reasons and the reservations are at the end of this section.
 
 Code: `src/puzzles/scene-difference/kit/` (the pieces), `plan.ts` (a plan's scene), `generate/` (layouts, rules, operators, difficulty), `scripts/dev/gen-scene.mts` (one room), `scripts/dev/yield-scenes.mts` (the counts below), `scripts/dev/measure-kit.mts` (the pieces' sizes).
 

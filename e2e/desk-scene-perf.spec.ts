@@ -54,6 +54,7 @@ async function frames(page: Page, action: () => Promise<unknown>, ms: number) {
     requestAnimationFrame(tick);
   });
   await action();
+  // Time is what is tested: the frames are being measured.
   await page.waitForTimeout(ms);
   return page.evaluate(() => {
     const record = window as unknown as { __deltas: number[]; __on: boolean };
@@ -80,11 +81,13 @@ test.describe("the Desk's scene on a throttled phone", { tag: ["@visual", "@perf
     const firsts: number[] = [];
     for (let run = 0; run < 3; run++) {
       await page.goto("/puzzles", { waitUntil: "load" });
+      // Time is what is tested: the frames are being measured.
       await page.waitForTimeout(1_000);
       await page.goto("/", { waitUntil: "commit" });
       firsts.push(await firstFrame(page));
     }
     await expect(board(page)).toHaveAttribute("data-anchors", /card0:/, { timeout: 30_000 });
+    // Time is what is tested: the frames are being measured.
     await page.waitForTimeout(1_500);
 
     const deltas: number[] = [];

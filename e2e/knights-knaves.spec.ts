@@ -15,7 +15,6 @@ test("keyboard toggles are announced, saved and complete the puzzle", async ({
   await signUp(page, email);
   await openPuzzle(page, puzzle);
   await expect(page.getByRole("group", { name: /Cora/ })).toBeVisible();
-  await page.waitForTimeout(1000);
 
   await choice(page, "Knight", 0).focus();
   await page.keyboard.press("Space");

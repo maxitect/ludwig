@@ -3,12 +3,7 @@ import { signUp, uniqueEmail } from "./helpers/auth";
 import { crosswordBySlug, sudokuPuzzle } from "./helpers/content";
 import { solveOpenGearsPuzzle } from "./helpers/gears";
 import { databaseAvailable, publishedPuzzles, puzzleIdFor } from "./helpers/db";
-import {
-  checkSolved,
-  fillCrossword,
-  hydrated,
-  SOLVE_URL,
-} from "./helpers/solve";
+import { checkSolved, fillCrossword, hydrated, SOLVE_URL, pageReady } from "./helpers/solve";
 
 const SIZE = 9;
 
@@ -57,7 +52,7 @@ test("a crossword opens and Back returns to the page before", async ({ page }) =
 test("a solved crossword is not offered again", async ({ page, context }) => {
   const first = await play(page, "crossword");
   const puzzle = await crosswordBySlug(first);
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await fillCrossword(page, puzzle.cells);
   await checkSolved(page);
 
@@ -171,7 +166,7 @@ const pickedSlug = (page: Page, previous: string) =>
 
 test("reaching play by client navigation three times picks each time", async ({ page }) => {
   let slug = await play(page, "gears");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   for (let visit = 0; visit < 2; visit++) {
     await page.evaluate(() =>
       (
@@ -192,7 +187,7 @@ for (const signedIn of [false, true]) {
     const seen = new Set<string>();
     for (let round = 0; round < 3; round++) {
       seen.add(slug);
-      await page.waitForLoadState("networkidle");
+      await pageReady(page);
       await solveOpenGearsPuzzle(page);
       await page
         .getByTestId("solved-footer")

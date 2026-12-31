@@ -5,6 +5,7 @@ import {
   databaseAvailable,
   publishedPuzzles,
 } from "./helpers/db";
+import { pageReady } from "./helpers/solve";
 
 test.skip(({ isMobile }) => !isMobile, "touch phones only");
 
@@ -132,7 +133,7 @@ test("the Collection fits a phone with all three badges, and Complete shifts not
         page.locator(`main a[href="/puzzles/${key}"]`).getByText("Complete", { exact: true }),
       ).toBeVisible();
     }
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     if (await page.evaluate(() => PerformanceObserver.supportedEntryTypes.includes("layout-shift"))) {
       expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.01);
     }

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
-import { checkSolved, typeAnagram } from "./helpers/solve";
+import { checkSolved, typeAnagram, pageReady } from "./helpers/solve";
 
 /** The second case's jam: a scrap behind the right bottom drawer is its key. Skips until the case is released. */
 const LABEL = { href: "/puzzles/anagram/exhibit-1", title: "Exhibit 1", letters: "windingkey" };
@@ -73,7 +73,7 @@ test.describe("the jammed drawer in the plain view", () => {
     const label = await free(page, press);
     await press(label);
     await page.waitForURL(`**${LABEL.href}`);
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     await typeAnagram(page, LABEL.letters);
     await checkSolved(page);
     await led(page, press);
@@ -89,7 +89,7 @@ test.describe("the jammed drawer in the plain view", () => {
     const label = await free(page, press);
     await press(label);
     await page.waitForURL(`**${LABEL.href}`);
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     await typeAnagram(page, LABEL.letters);
     await page.getByRole("button", { name: "Check", exact: true }).focus();
     await page.keyboard.press("Enter");
@@ -100,8 +100,6 @@ test.describe("the jammed drawer in the plain view", () => {
 });
 
 test.describe("the jammed drawer in the hero's lists", { tag: "@visual" }, () => {
-  /** Waits on a WebGL scene's first frame, which other jobs on the machine can delay past any budget (T280). */
-  test.describe.configure({ retries: 1 });
   test.skip(({ isMobile }) => isMobile, "the desk's link lists show from the landscape layout");
   test.use({ viewport: { width: 1280, height: 800 } });
 

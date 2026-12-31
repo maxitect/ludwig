@@ -14,7 +14,6 @@ test("a keyboard solve of the numeric answer is saved and recorded", async ({
   const input = page.getByRole("textbox", { name: "Your answer" });
   await expect(input).toHaveAttribute("inputmode", "decimal");
   await expect(page.getByRole("list", { name: "Napkin workings" })).toBeVisible();
-  await page.waitForTimeout(1000);
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,

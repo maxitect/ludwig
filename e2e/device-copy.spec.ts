@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, firstPublishedSlug, sudokuPuzzle } from "./helpers/content";
 import { puzzleIdFor } from "./helpers/db";
-import { hydrated, openPuzzle } from "./helpers/solve";
+import { hydrated, openPuzzle, pageReady } from "./helpers/solve";
 
 /** How long the code that reads a saved copy is held back: far longer than a player takes to start typing. */
 const HOLD_MS = 2_000;
@@ -88,6 +88,9 @@ test.describe("letters typed as soon as the board takes input", () => {
           }
         }
 
+        await pickedUp(page);
+        // Time is what is tested: the visit's late scripts are asked for within this, and count as usual ones.
+        await page.waitForTimeout(1_000);
         pickUp.holding = true;
         await page.goto("about:blank");
         if (copy && signedIn) await page.unroute(`**${path}`);
@@ -162,7 +165,7 @@ for (const [typeKey, state, adjustable] of unreadable) {
     const shape = () => solver.evaluate((node) => node.querySelectorAll("*").length);
     await page.goto(path);
     await pickedUp(page);
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     const asSet = await shape();
     await page.evaluate(
       ([key, entry]) => localStorage.setItem(key, entry),

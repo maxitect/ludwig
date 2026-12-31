@@ -3,7 +3,7 @@ import { content } from "../content/scene-difference/room-12-3d";
 import { poseOfView, projectBox } from "../src/puzzles/scene-difference/derive";
 import { scenes } from "../src/puzzles/scene-difference/scenes/all";
 import { openCaseFile } from "./helpers/case-file";
-import { clickCheck } from "./helpers/solve";
+import { clickCheck, pageReady } from "./helpers/solve";
 import { withoutWebGL } from "./helpers/webgl";
 
 const scene = scenes[content.sceneKey];
@@ -15,7 +15,7 @@ const facts = (page: Page) => page.locator("[data-fact]").filter({ visible: true
 async function next(page: Page, name: string, url: string) {
   await page.getByRole("link", { name, exact: true }).click();
   await page.waitForURL(`**${url}`);
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
 }
 
 test("the whole trail, played through the page's links, signed out", async ({
@@ -144,6 +144,5 @@ test("the whole trail, played through the page's links, signed out", async ({
   await expect(page.locator("li[data-state=solved]").filter({ visible: true })).toHaveCount(7);
   await expect(facts(page)).toHaveCount(6);
   await expect(page.getByTestId("case-closed").filter({ visible: true })).toContainText("You named Dr Nell Maddox");
-  await page.waitForTimeout(800);
   await page.screenshot({ path: ".verification/T185/play-7-landing.png", fullPage: true });
 });

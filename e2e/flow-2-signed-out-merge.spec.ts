@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp, uniqueEmail } from "./helpers/auth";
+import { uniqueEmail, signUpThroughForm } from "./helpers/auth";
 import { anagramPuzzle, quickCrosswordPuzzle } from "./helpers/content";
 import { attemptsFor, databaseAvailable } from "./helpers/db";
 import {
@@ -27,7 +27,7 @@ test("signed-out progress is merged into the new account", async ({ page }) => {
   await page.reload();
   for (const cell of partial) await expectCellLetter(page, cell);
 
-  await signUp(page, email);
+  await signUpThroughForm(page, email);
   await page.waitForFunction(
     () =>
       !Object.keys(localStorage).some((key) =>

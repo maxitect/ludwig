@@ -51,6 +51,7 @@ test.describe("the Casebook without the scene", () => {
     await expectFlat(page);
     await expectDesk(page);
     await openFromDesk(page, isMobile);
+    // Time is what is tested: the scene's chunk must not be asked for, however late.
     await page.waitForTimeout(1000);
     expect(three).toEqual([]);
   });

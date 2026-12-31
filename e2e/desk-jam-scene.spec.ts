@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
-import { checkSolved, typeAnagram } from "./helpers/solve";
+import { checkSolved, typeAnagram, pageReady } from "./helpers/solve";
 
 /**
  * The jammed drawer in 3D (T317), on the desk and on the easel's plan chest: three pulls free the torn label, solving it
@@ -35,7 +35,7 @@ async function anchor(scene: Locator, key: string) {
 
 async function solveLabel(page: Page) {
   await page.waitForURL(`**/puzzles/${LABEL.typeKey}/${LABEL.slug}`);
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await typeAnagram(page, LABEL.letters);
   await checkSolved(page);
 }
@@ -67,6 +67,7 @@ async function expectIdle(page: Page) {
     .poll(
       async () => {
         const before = await renders(page);
+        // Time is what is tested: a still drawer draws no frame for this long.
         await page.waitForTimeout(1500);
         return (await renders(page)) - before;
       },
@@ -76,8 +77,6 @@ async function expectIdle(page: Page) {
 }
 
 test.describe("the jammed drawer in 3D", { tag: "@visual" }, () => {
-  /** Waits on a WebGL scene's first frame, which other jobs on the machine can delay (T280): one retry, local only. */
-  test.describe.configure({ retries: 1 });
 
   test.describe("on the desk", () => {
     test.skip(({ isMobile }) => isMobile, "the desk is the landscape Desk");

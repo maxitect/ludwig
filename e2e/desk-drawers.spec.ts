@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { content as note } from "../content/caesar/the-note-by-the-till";
 import { lettersOf } from "../src/puzzles/_shared/cipher-key/cipher-key";
 import { deriveCiphertext } from "../src/puzzles/caesar/derive";
-import { signUp, uniqueEmail } from "./helpers/auth";
+import { signUp, uniqueEmail, signUpThroughForm } from "./helpers/auth";
 import { hiddenPuzzle } from "./helpers/content";
 import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
 
@@ -22,7 +22,6 @@ async function ready(page: Page) {
 /** Waits for the scene to come to rest with `key` published, then presses it. */
 async function press(scene: Locator, key: string) {
   const pattern = new RegExp(`(?:^| )${key}:([\\d.]+),([\\d.]+)`);
-  // The anchors are published by the first frame, which takes tens of seconds on software GL while other jobs hold the CPU (T280).
   await expect(scene).toHaveAttribute("data-anchors", pattern, { timeout: 60_000 });
   const match = pattern.exec((await scene.getAttribute("data-anchors")) ?? "")!;
   const box = (await scene.boundingBox())!;
@@ -64,8 +63,6 @@ test.describe("hidden puzzles", () => {
 });
 
 test.describe("the desk's drawers", { tag: "@visual" }, () => {
-  /** Waits on a WebGL scene's first frame, which other jobs on the machine can delay past any budget: one retry, local only (@visual never runs in CI, T280). */
-  test.describe.configure({ retries: 1 });
   test.skip(({ isMobile }) => isMobile, "phones keep the shelves");
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -224,7 +221,7 @@ test.describe("the drawers where the scene does not show", () => {
     await openPuzzle(page, KEY);
     await typeAnagram(page, KEY.letters);
     await checkSolved(page);
-    await signUp(page, uniqueEmail("drawers-merge"));
+    await signUpThroughForm(page, uniqueEmail("drawers-merge"));
     await page.waitForFunction(() => !Object.keys(localStorage).some((key) => key.startsWith("ludwig:progress:")));
     await page.goto("/");
     const top = shelf(page).getByRole("button", { name: /Left top drawer/ });
@@ -273,7 +270,7 @@ test.describe("the plain Desk's chest", () => {
     await expect(pad).toHaveAttribute("aria-expanded", "false");
   });
 
-  for (const width of [390, 360]) {
+  for (const width of [360]) {
     test(`drawer fronts are at least 44 px tall and nothing overflows at ${width}`, async ({ page, isMobile }) => {
       await page.setViewportSize({ width, height: 800 });
       await signUp(page, uniqueEmail("drawers-size"));

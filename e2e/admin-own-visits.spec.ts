@@ -37,6 +37,7 @@ test("a browser switched off sends nothing that is counted, and the solve is sti
     .poll(async () => (await attemptsFor(email)).some((attempt) => attempt.completed))
     .toBe(true);
   await page.goto("/about");
+  // Time is what is tested: an event that should not be sent has this long to be sent.
   await page.waitForTimeout(1000);
   expect(posts).toEqual([]);
   expect(insights).toEqual([]);

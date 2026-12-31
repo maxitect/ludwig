@@ -15,7 +15,6 @@ test("the items are a keyboard radio group, saved, and the explanation arrives o
   expect(await response!.text()).not.toContain(explanation);
   const radio = (name: string) => page.getByRole("radio", { name });
   await expect(page.getByRole("group", { name: /odd one out/ })).toBeVisible();
-  await page.waitForTimeout(1000);
 
   await radio("Violin").focus();
   await page.keyboard.press("Space");

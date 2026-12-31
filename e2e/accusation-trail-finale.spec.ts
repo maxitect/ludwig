@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signUp, uniqueEmail } from "./helpers/auth";
+import { signUpThroughForm, uniqueEmail } from "./helpers/auth";
 import { openCaseFile } from "./helpers/case-file";
 import { databaseAvailable, puzzleIdFor } from "./helpers/db";
+import { pageReady } from "./helpers/solve";
 
 const STEPS = [
   { typeKey: "acrostic", slug: "the-guest-register", state: { answer: "x" } },
@@ -123,7 +124,7 @@ test("the trail is played from the first step to a closed case, signed out", asy
   await page.waitForURL("**/puzzles/accusation/the-accusation");
   const accuse = page.getByRole("button", { name: "Accuse" });
   await expect(accuse).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
 
   await page.getByRole("radio", { name: "Ines Bell" }).check({ force: true });
   await page
@@ -146,7 +147,6 @@ test("the trail is played from the first step to a closed case, signed out", asy
     "Maddox used the fire iron",
   );
   if (desktop(project)) {
-    await page.waitForTimeout(800);
     const overrun = await footerOverrun(page);
     expect(overrun.footer).toBeLessThanOrEqual(0);
     expect(overrun.scrollY).toBe(0);
@@ -159,7 +159,6 @@ test("the trail is played from the first step to a closed case, signed out", asy
   await expect(page.getByTestId("case-stamp")).toHaveText("Closed");
   await expect(facts(page)).toHaveCount(6);
   await expect(page.getByRole("button", { name: "Share" })).toBeEnabled();
-  await page.waitForTimeout(800);
   await shoot(page, "7-closed", project);
 
   const eventRequests: string[] = [];
@@ -185,12 +184,13 @@ test("the trail is played from the first step to a closed case, signed out", asy
     "/go/share-trail?to=%2Fsnowed-in",
   );
   expect(sharedData.text).not.toContain("Maddox");
+  // Time is what is tested: an event that should not be sent has this long to be sent.
   await page.waitForTimeout(500);
   expect(eventRequests).toEqual([]);
   await shoot(page, "7-closed-share", project);
   expect(await (await page.request.get("/snowed-in")).text()).not.toContain(CLOSING);
 
-  await signUp(page, uniqueEmail("trail-closed"));
+  await signUpThroughForm(page, uniqueEmail("trail-closed"));
   await page.goto("/snowed-in");
   await expect(page.locator("li[data-state=solved]")).toHaveCount(7);
   await expect(page.getByTestId("case-closed")).toContainText(CLOSING);
@@ -214,7 +214,6 @@ test("a step's solved footer carries its fact and a way back to the case", async
   await expect(page.getByTestId("trail-fact")).toContainText(
     "For the case file: Thorne and the Colonel gave the same last move",
   );
-  await page.waitForTimeout(800);
   await page.screenshot({
     path: `${SHOTS}/${info.project.name}-footer-fact.png`,
   });
@@ -243,7 +242,7 @@ test("progress made signed out is still there after signing up", async ({
   await solveLocally(page, 3);
   await expect(facts(page)).toHaveCount(3);
 
-  await signUp(page, uniqueEmail("trail-finale"));
+  await signUpThroughForm(page, uniqueEmail("trail-finale"));
   await page.goto("/snowed-in");
   await expect(page.locator("li[data-state=solved]")).toHaveCount(3);
   await expect(facts(page)).toHaveCount(3);
@@ -259,7 +258,7 @@ test("step 6 solved at 1280x650 keeps its footer, fact and timeline inside the p
   );
   await page.setViewportSize({ width: 1280, height: 650 });
   await page.goto("/puzzles/rota/the-night-rota");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   for (const [a, b] of [
     ["Ada", "Tobias Crane"],
     ["Hester Pym", "Tobias Crane"],
@@ -273,7 +272,6 @@ test("step 6 solved at 1280x650 keeps its footer, fact and timeline inside the p
   await page.getByRole("button", { name: "Check" }).first().click();
   await expect(page.getByTestId("trail-fact")).toContainText("Mrs Pym reshuffled");
   await expect(page.getByTestId("epilogue")).toBeAttached();
-  await page.waitForTimeout(800);
   const overrun = await footerOverrun(page);
   expect(overrun.footer).toBeLessThanOrEqual(0);
   expect(overrun.scrollY).toBe(0);

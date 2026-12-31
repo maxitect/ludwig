@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { sudokuPuzzle } from "./helpers/content";
 import { appInstalled, offerPrompt, standalone, typeAnagramAnswer } from "./helpers/install";
-import { checkSolved, hydrated, openPuzzle } from "./helpers/solve";
+import { checkSolved, hydrated, openPuzzle, pageReady } from "./helpers/solve";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
@@ -38,7 +38,7 @@ async function solveSudoku(page: Page) {
 async function openMenu(page: Page) {
   await page.setViewportSize(PHONE);
   await page.goto("/puzzles");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await page.getByRole("button", { name: "Menu" }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
   await expect(menu.getByRole("link", { name: "Collection" })).toBeVisible();
@@ -54,7 +54,7 @@ test.describe("a browser with its own prompt", () => {
   test("the footer's button calls the prompt once, and installing ends every offer", async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto("/puzzles");
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     const button = siteFooter(page).getByRole("button", { name: installAction });
     await expect(button).toBeHidden();
     await offerPrompt(page, "pending");
@@ -84,7 +84,7 @@ test.describe("a browser with its own prompt", () => {
   test("a dismissed prompt ends the offer until the browser makes another", async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto("/puzzles");
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     const button = siteFooter(page).getByRole("button", { name: installAction });
     await offerPrompt(page, "dismissed");
     await button.click();
@@ -129,7 +129,7 @@ for (const [name, userAgent, steps] of [
       page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
       await page.setViewportSize(DESKTOP);
       await page.goto("/puzzles");
-      await page.waitForLoadState("networkidle");
+      await pageReady(page);
       await siteFooter(page).getByText("Install the app").click();
       await expect(siteFooter(page).getByText(steps)).toBeVisible();
 
@@ -157,7 +157,7 @@ for (const [name, userAgent, installed] of [
       await expect(menu.getByText("Install the app")).toBeHidden();
       await page.setViewportSize(DESKTOP);
       await page.goto("/puzzles");
-      await page.waitForLoadState("networkidle");
+      await pageReady(page);
       await expect(siteFooter(page).getByText("Install the app")).toBeHidden();
       await solveAnagram(page);
       await expect(line(page)).toBeHidden();
@@ -202,13 +202,14 @@ test.describe("the solved footer's line", () => {
     });
     for (const path of ["/", "/puzzles"]) {
       await page.goto(path);
-      await page.waitForLoadState("networkidle");
+      await pageReady(page);
       await expect(line(page)).toBeHidden();
     }
     await typeAnagramAnswer(page);
     await expect(line(page)).toBeHidden();
     await checkSolved(page);
     await expect(line(page)).toBeVisible();
+    // Time is what is tested: the line must not be offered twice, however late.
     await page.waitForTimeout(1500);
     if (browserName === "chromium") {
       expect(await page.evaluate(() => (window as unknown as { __shifts: Shifts }).__shifts.value)).toBeLessThan(0.01);
@@ -218,7 +219,7 @@ test.describe("the solved footer's line", () => {
     await solveSudoku(page);
     await expect(line(page)).toBeHidden();
     await page.reload();
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     await expect(line(page)).toBeHidden();
   });
 

@@ -13,7 +13,6 @@ test("a keyboard-only solve is saved and recorded", async ({
   await openPuzzle(page, puzzle);
   const input = page.getByRole("textbox", { name: "The hidden message" });
   await expect(input).toBeVisible();
-  await page.waitForTimeout(1000);
   if (info.project.name === "mobile") {
     await expect(input).not.toBeFocused();
     await input.tap();

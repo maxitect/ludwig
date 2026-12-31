@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openCaseFile } from "./helpers/case-file";
 import { currentAirDate, isCardWindowOver } from "../src/config/trail";
 import { londonDate } from "../src/utils/london-time";
-import { openPuzzle } from "./helpers/solve";
+import { openPuzzle, pageReady } from "./helpers/solve";
 
 const solved = (page: Page) =>
   expect(page.getByText(/Solved in/).filter({ visible: true })).toBeVisible();
@@ -33,7 +33,7 @@ test("the landing, the soft lock, the case file and the accusation, signed out",
   await openCaseFile(page);
   await page.getByRole("link", { name: "The Guest Register" }).click();
   await page.waitForURL("**/puzzles/acrostic/the-guest-register");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   const input = page.getByRole("textbox", { name: "The hidden message" });
   await input.click();
   await page.keyboard.type("bell away room eleven sealed");

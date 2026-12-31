@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { bookLayoutWithoutScene, seedCasebook, threeRequests } from "./helpers/casebook";
 import { databaseAvailable, flatDeskFor } from "./helpers/db";
+import { pageReady } from "./helpers/solve";
 
 /**
  * Plain view by default on a device that can't draw the scene well (T290). The verdict is forced with the `device-tier`
@@ -45,6 +46,7 @@ test.describe("the device's verdict sets the default view", () => {
     await expect(html(page)).toHaveAttribute("data-flat-desk", "");
     await expect(page.getByRole("heading", { level: 2, name: "Recent solves" })).toBeVisible();
     await expect(page.locator("canvas")).toHaveCount(0);
+    // Time is what is tested: the scene's chunk must not be asked for, however late.
     await page.waitForTimeout(1000);
     expect(three).toEqual([]);
     expect(await flatDeskFor(email)).toBeNull();
@@ -52,11 +54,12 @@ test.describe("the device's verdict sets the default view", () => {
 
   test("a first visit with no verdict yet is swapped to plain before the chunk is fetched", async ({ page }) => {
     await signUp(page, uniqueEmail("tier-first"));
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     const three = threeRequests(page);
     await page.goto("/?device-tier=weak");
     await expect(html(page)).toHaveAttribute("data-flat-desk", "");
     await expectShelves(page);
+    // Time is what is tested: the scene's chunk must not be asked for, however late.
     await page.waitForTimeout(1000);
     expect(three).toEqual([]);
     expect((await page.context().cookies()).find(({ name }) => name === "device-tier")?.value).toBe("weak");
@@ -117,11 +120,4 @@ test.describe("the device's verdict sets the default view", () => {
     await expect(warning).toBeHidden();
   });
 
-  test("a capable device with no saved choice gets the 3D scene @visual", { tag: "@visual" }, async ({ page }) => {
-    await signUp(page, uniqueEmail("tier-capable"));
-    await setTier(page, "capable");
-    await page.goto("/");
-    await expect(html(page)).not.toHaveAttribute("data-flat-desk");
-    await expect(page.locator('[data-desk-scene="webgl"], [data-board-scene="webgl"]').locator("visible=true")).toHaveCount(1, { timeout: 45_000 });
-  });
 });

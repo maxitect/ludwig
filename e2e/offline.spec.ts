@@ -13,9 +13,10 @@ async function waitForControl(page: Page) {
     .toBe(true);
 }
 
-/** The landing page's prefetches keep `networkidle` from settling, so this just gives the worker time to finish a cache write. */
+/** Time is what is tested: nothing says when the worker has finished a cache write, or that it will write none. */
 async function visit(page: Page, path: string) {
   await page.goto(path);
+  // Time is what is tested: the worker writes, or must not write, with nothing to say so.
   await page.waitForTimeout(500);
 }
 

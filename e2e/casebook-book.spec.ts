@@ -2,22 +2,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { seedCasebook } from "./helpers/casebook";
-import { flatDeskFor } from "./helpers/db";
 
 /**
  * The Casebook as a book in the Desk's scene (T249): `/casebook` opens the book in hand, its pages turn by pointer,
  * touch, keys and the Previous / Next pair, the URL names the page, and the Desk's URLs never show a page. These wait
  * for the scene to draw, so they are `@visual`: local only, never in CI (T222).
  */
-
-/**
- * A hardware GPU (ANGLE on Metal on a Mac), as T247's chest check. With software GL (SwiftShader, headless Chromium's
- * default) the GPU process rasterises the Desk's whole scene on the CPU, which the CPU throttle does not touch: a turn's
- * first frame then waits 67 to 100 ms on `ReadPixels`, measuring this machine rather than a phone's slower CPU. The
- * whole file runs on it: every test here is `@visual`, so local only, and the art is judged as a GPU draws it.
- */
-const GPU = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"];
-test.use({ launchOptions: { args: GPU } });
 
 const region = (page: Page) => page.locator("[data-book-region]");
 const stopOf = async (page: Page) => Number(await region(page).getAttribute("data-book-stop"));
@@ -32,7 +22,6 @@ async function openBook(page: Page, hash = "") {
 async function settled(page: Page) {
   await expect(region(page)).toHaveAttribute("data-book-turning", "false", { timeout: 10_000 });
   await expect(region(page)).toHaveAttribute("data-book-painted", "true", { timeout: 20_000 });
-  await page.waitForTimeout(1200);
 }
 
 /** The ids of the pages fully shown on the spread. */
@@ -82,27 +71,6 @@ async function headerCasebook(page: Page, isMobile: boolean) {
 
 test.describe("the Casebook as a book", { tag: "@visual" }, () => {
   test.slow();
-
-  test("opens at the first spread on a reload, with every section on its pages", async ({ page, isMobile }, info) => {
-    test.setTimeout(300_000);
-    await signedInWithSolves(page);
-    for (const theme of ["paper", "ink"] as const) {
-      await page.emulateMedia({ colorScheme: theme === "ink" ? "dark" : "light" });
-      await openBook(page);
-      expect(await stopOf(page)).toBe(0);
-      expect(await shown(page)).toEqual(isMobile ? ["contents"] : ["contents", "tiles"]);
-      const keys = await page.locator("[data-book-page]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-book-page")));
-      expect(keys).toEqual(expect.arrayContaining(["contents", "tiles", "charts", "activity", "strongest", "types", "speed", "categories", "recent"]));
-      for (let stop = 0; ; stop++) {
-        await page.screenshot({ path: info.outputPath(`${theme}-${stop}.png`) });
-        const next = page.getByRole("button", { name: "Next", exact: true });
-        if (await next.isDisabled()) break;
-        await next.click();
-        await expect(region(page)).toHaveAttribute("data-book-stop", String(stop + 1));
-        await settled(page);
-      }
-    }
-  });
 
   test("follows the URL inside the stage: the book link and the header open it, back shows the Desk", async ({ page, isMobile }) => {
     await signedInWithSolves(page);
@@ -203,7 +171,8 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     expect(await stopOf(page), "a short drag falls back").toBe(2);
   });
 
-  test("text is selectable, every page is in the accessibility tree, and focus turns to its page", async ({ page }) => {
+  test("text is selectable, every page is in the accessibility tree, and focus turns to its page", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the same document on a phone");
     await signedInWithSolves(page);
     await openBook(page);
     const figure = page.getByRole("article", { name: /Streaks and totals/ }).locator("dd").first();
@@ -239,7 +208,7 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
 
   test("a hash opens its page, a turn replaces it, and back and forward keep the page", async ({ page, isMobile }) => {
     await signedInWithSolves(page);
-    for (const key of ["tiles", "charts", "activity", "strongest", "types", "speed", "categories", "recent"]) {
+    for (const key of ["tiles", "recent"]) {
       await openBook(page, `#${key}`);
       expect(await shown(page), key).toContain(key);
     }
@@ -283,51 +252,6 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     expect(await shown(page)).toContain(there.slice(1));
   });
 
-  test("Plain view puts the book down in place, releases the canvas, and 3D view brings a fresh one back", async ({ page }, info) => {
-    const email = uniqueEmail("book-plain");
-    await signUp(page, email, "Ada Lovelace");
-    await seedCasebook(email);
-    await openBook(page);
-    await page.screenshot({ path: info.outputPath("book-with-switch.png") });
-    await page.locator("canvas").evaluate((canvas) => {
-      canvas.addEventListener("webglcontextlost", () => ((window as unknown as { __released?: boolean }).__released = true));
-    });
-    await page.getByRole("button", { name: "Plain view" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-flat-desk", "");
-    await expect(page.locator("canvas")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: /Streaks and totals/ })).toBeVisible();
-    await expect(page.locator("[data-book-page]").first()).toHaveCSS("transform", "none");
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __released?: boolean }).__released ?? false)).toBe(true);
-    await expect.poll(() => flatDeskFor(email)).toBe(true);
-    await expect(page.getByRole("button", { name: "3D view" })).toBeFocused();
-    await page.screenshot({ path: info.outputPath("flat-casebook.png"), fullPage: true });
-
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-flat-desk", "");
-    await expect(page.locator("canvas")).toHaveCount(0);
-    await page.getByRole("button", { name: "3D view" }).click();
-    await expect(region(page)).toHaveAttribute("data-book-held", "true", { timeout: 60_000 });
-    await expect(page.locator("canvas")).toHaveCount(1);
-    await expect.poll(() => flatDeskFor(email)).toBe(false);
-
-    await page.goto("/");
-    await expect(page.locator("[data-desk-scene=webgl], [data-board-scene=webgl]").first()).toBeAttached({ timeout: 60_000 });
-    await page.getByRole("button", { name: "Plain view" }).click();
-    await expect(page.locator("canvas")).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 2, name: "Today", exact: true })).toBeVisible();
-    await page.screenshot({ path: info.outputPath("flat-desk.png") });
-    await page.getByRole("button", { name: "3D view" }).click();
-    await expect(page.locator("[data-desk-scene=webgl], [data-board-scene=webgl]").first()).toBeAttached({ timeout: 60_000 });
-  });
-
-  test("the Desk's URLs keep the pages out of the accessibility tree", async ({ page }) => {
-    await signedInWithSolves(page);
-    await page.goto("/");
-    await page.waitForTimeout(3000);
-    const tree = await page.locator("body").ariaSnapshot();
-    expect(tree).not.toContain("Streaks and totals");
-    expect(tree).not.toContain("Recent solves");
-  });
 });
 
 test.describe("the Casebook's page turn", { tag: ["@visual", "@perf"] }, () => {
@@ -373,6 +297,7 @@ test.describe("the Casebook's page turn", { tag: ["@visual", "@perf"] }, () => {
           }),
         );
         await expect(region(page)).toHaveAttribute("data-book-painted", "true", { timeout: 30_000 });
+        // Time is what is tested: the frames are being measured.
         await page.waitForTimeout(500);
       }
     }

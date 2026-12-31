@@ -4,7 +4,7 @@ import { asSavedCopy } from "../src/utils/offline-cache";
 import { analyticsOn } from "./helpers/analytics";
 import { curatedAnagrams, sudokuPuzzle } from "./helpers/content";
 import { attemptsFor, dailyAnagram, databaseAvailable, emailToken, query } from "./helpers/db";
-import { checkSolved, hydrated, openPuzzle, typeAnagram } from "./helpers/solve";
+import { checkSolved, hydrated, openPuzzle, typeAnagram, pageReady } from "./helpers/solve";
 
 /** The lines of T306 (SPEC section 4.5): sign-up lines, the morning email and the streak. */
 
@@ -185,7 +185,9 @@ test("signed out, the Casebook's sign-in page says what an account is for", asyn
   await expect(line(page, "casebook")).toBeVisible();
   await line(page, "casebook").getByRole("button", { name: "Do not show this again" }).click();
   await page.reload();
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
+  // Time is what is tested: a line that should not come back would be drawn just after hydration.
+  await page.waitForTimeout(500);
   await expect(lines(page)).toHaveCount(0);
 });
 
@@ -204,7 +206,9 @@ test("signed in, no sign-up line shows, only the morning email while it is off",
   await expect(line(page, "account_email")).toBeVisible();
   await line(page, "account_email").getByRole("button", { name: "Do not show this again" }).click();
   await page.reload();
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
+  // Time is what is tested: a line that should not come back would be drawn just after hydration.
+  await page.waitForTimeout(500);
   await expect(lines(page)).toHaveCount(0);
 });
 
@@ -265,6 +269,7 @@ test("offline the line is not offered, and it comes back once with the connectio
   await solve(page, await dailyAnagram());
   await expect(line(page, "daily_email")).toBeVisible();
   const footer = page.getByTestId("solved-footer");
+  // Time is what is tested: a second line, or a shift, would have come by now.
   await page.waitForTimeout(1000);
   const before = await footer.boundingBox();
   await page.context().setOffline(true);
@@ -333,6 +338,7 @@ async function expectNoRoomTaken(page: Page, id: string) {
   const footer = page.getByTestId("solved-footer");
   const board = page.getByTestId("solver").locator("> *").first();
   await expect(line(page, id)).toBeVisible();
+  // Time is what is tested: a second line, or a shift, would have come by now.
   await page.waitForTimeout(1000);
   const [withLine, boardWithLine] = [await footer.boundingBox(), await board.boundingBox()];
   await line(page, id).getByRole("button", { name: "Do not show this again" }).click();

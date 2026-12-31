@@ -7,7 +7,7 @@ import { OUTAGE_DIGEST } from "../src/utils/outage";
 import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
 import { sudokuPuzzle } from "./helpers/content";
 import { sudokuAttemptCounts } from "./helpers/db";
-import { hydrated } from "./helpers/solve";
+import { hydrated, pageReady } from "./helpers/solve";
 
 /**
  * The site with its database out of reach (T330). The run's own server has the database up, so this starts a second
@@ -106,6 +106,7 @@ async function shoot(page: Page, name: string) {
     for (const scheme of ["light", "dark"] as const) {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ colorScheme: scheme });
+      // Time is what is tested: the worker writes its cache, and the app its retries, with nothing on the page to say so.
       await page.waitForTimeout(150);
       await page.screenshot({ path: `${ARTEFACTS}/${name}-${scheme === "light" ? "paper" : "ink"}-${width}.png` });
     }
@@ -173,7 +174,7 @@ test("pages that need no data show in full, with and without a session", async (
       expect(response?.status(), path).toBe(200);
       await expect(page.getByRole("heading", { level: 1 }).first(), path).toBeVisible();
       if (path !== "/offline") await expectFrame(page);
-      await page.waitForLoadState("networkidle");
+      await pageReady(page);
       await expect(notice(page), path).toHaveCount(0);
       await expect(page.getByRole("heading", { name: "Something broke" }), path).toHaveCount(0);
       if (signedIn && path !== "/offline") {
@@ -399,8 +400,9 @@ test("the service worker stores no page rendered during an outage", async ({ bro
   const unread = uncachedSolve();
   for (const path of ["/puzzles", "/this-week", unread]) {
     await page.goto(path);
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
   }
+  // Time is what is tested: the worker writes its cache, and the app its retries, with nothing on the page to say so.
   await page.waitForTimeout(3000);
   const stored = await page.evaluate(async () => {
     const found: { cache: string; path: string; body: string }[] = [];

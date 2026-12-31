@@ -436,6 +436,7 @@ test("the worker's own requests count no launch, and one launched offline is cou
   await expect(page.getByTestId("solver")).toBeAttached();
   await page.reload();
   await expect(page.getByTestId("solver")).toBeAttached();
+  // Time is what is tested: nothing says when the worker has fetched its copies, or that it will fetch none.
   await page.waitForTimeout(1000);
   expect(launches()).toBe(2);
   expect(errors).toEqual([]);
@@ -503,6 +504,7 @@ test.describe("this week's set", () => {
     expect(requests).toHaveLength(1);
 
     await page.reload();
+    // Time is what is tested: nothing says when the worker has fetched its copies, or that it will fetch none.
     await page.waitForTimeout(5000);
     expect(requests).toHaveLength(1);
 
@@ -516,6 +518,7 @@ test.describe("this week's set", () => {
     await context.addInitScript(standalone);
     await context.addInitScript(savingData);
     await waitForControl(page);
+    // Time is what is tested: nothing says when the worker has fetched its copies, or that it will fetch none.
     await page.waitForTimeout(5000);
     expect(requests).toHaveLength(0);
     expect(await savedPaths(page)).toEqual([]);
@@ -526,6 +529,7 @@ test.describe("this week's set", () => {
     const requests = countWeekRequests(context);
     await waitForControl(page);
     await page.goto("/this-week");
+    // Time is what is tested: nothing says when the worker has fetched its copies, or that it will fetch none.
     await page.waitForTimeout(3000);
     expect(requests).toHaveLength(0);
     expect(await savedPaths(page)).toEqual([]);

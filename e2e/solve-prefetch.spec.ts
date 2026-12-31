@@ -27,14 +27,17 @@ test("a repeat visit to a solve page leaves no type-page prefetch hanging", asyn
 
   await page.goto(solve);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Time is what is tested: a prefetch is left this long to finish, or to hang.
   await page.waitForTimeout(1500);
   await page.goto("/about");
+  // Time is what is tested: a prefetch is left this long to finish, or to hang.
   await page.waitForTimeout(500);
   pending.clear();
   failed.length = 0;
 
   await page.goto(solve);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Time is what is tested: a prefetch is left this long to finish, or to hang.
   await page.waitForTimeout(5500);
 
   expect([...pending].map((request) => request.url())).toEqual([]);

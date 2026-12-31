@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signUp, uniqueEmail } from "./helpers/auth";
+import { uniqueEmail, signUpThroughForm } from "./helpers/auth";
 import { uncapturePuzzle } from "./helpers/content";
 import { attemptsFor, databaseAvailable } from "./helpers/db";
 import { dragBackwards } from "./helpers/chess";
@@ -56,7 +56,7 @@ test("sign up, solve a Reverse Chess uncapture and see it in the Casebook", asyn
   const email = uniqueEmail("flow3");
   const puzzle = await uncapturePuzzle();
 
-  await signUp(page, email);
+  await signUpThroughForm(page, email);
   await solveUncapture(page, puzzle);
 
   await page.goto("/casebook");

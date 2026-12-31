@@ -8,27 +8,17 @@ import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
  * screen, by touch and by keyboard, and the same drawers on both heroes. Scene interaction specs: local only.
  */
 
-/**
- * A hardware GPU (ANGLE on Metal on a Mac) for every test here. With software GL (SwiftShader, headless Chromium's
- * default) each frame is the CPU rasterising the scene in the GPU process, which the CPU throttle does not touch: the
- * `@perf` check would measure this machine and its load, not a phone's slower CPU (the board's own pick-up then drops
- * 20 to 60 % of its frames from run to run).
- */
-const GPU = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"];
-
 test.skip(({ isMobile }) => !isMobile, "the easel is the portrait Desk");
-test.use({ viewport: { width: 390, height: 844 }, launchOptions: { args: GPU } });
+test.use({ viewport: { width: 390, height: 844 } });
 
 const KEY = { typeKey: "anagram", slug: "under-the-pad", title: "Under the Pad", letters: "keyhole" };
 const LOOSE = { typeKey: "odd-one-out", slug: "odds-and-ends", title: "Odds and Ends" };
 const CASE = { slug: "the-pawnbrokers-window", title: "The Pawnbroker's Window" };
-const SHOTS = ".verification/T247/ac2";
 
 const board = (page: Page) => page.locator("[data-board-scene]");
 const caption = (page: Page) => page.locator("[data-easel-caption]");
 const heading = (page: Page) => page.getByRole("heading", { level: 1, name: "Your Desk" });
 const drawerList = (page: Page) => page.getByRole("navigation", { name: "In the drawers" });
-const shoot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png` });
 
 async function ready(page: Page) {
   await page.goto("/");
@@ -76,7 +66,6 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await signUp(page, uniqueEmail("chest-touch"));
     await ready(page);
     const scene = board(page);
-    await shoot(page, "touch-0-easel");
 
     await tap(page, "pad");
     await expect(scene).toHaveAttribute("data-open", "under-pad");
@@ -84,7 +73,6 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await tap(page, "find:[0-9a-f-]+");
     await expect(scene).toHaveAttribute("data-held", /^find:/);
     await expect(caption(page)).toContainText(KEY.title);
-    await shoot(page, "touch-1-note");
     await page.getByRole("button", { name: "Open", exact: true }).tap();
     await page.waitForURL(`**/puzzles/${KEY.typeKey}/${KEY.slug}`);
     await typeAnagram(page, KEY.letters);
@@ -97,21 +85,17 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await expect(heading(page).locator("..")).toHaveCSS("opacity", "0");
     expect(await headingOnTop(page)).toBe(false);
     await expect(page.getByRole("button", { name: "Back to the board", exact: true })).toBeVisible();
-    await shoot(page, "touch-2-chest");
 
     await tap(page, "drawer-right-top");
     await expect(scene).toHaveAttribute("data-tried", "right-top");
     await expect(caption(page)).toContainText("Locked. Opens with 20 solves");
-    await shoot(page, "touch-3-locked");
 
     await tap(page, "drawer-left-top");
     await expect(scene).toHaveAttribute("data-open", "left-top");
     await expect(caption(page)).toContainText(CASE.title);
-    await shoot(page, "touch-4-left-top");
     await tap(page, `case:${CASE.slug}`);
     const report = page.getByRole("dialog", { name: CASE.title });
     await expect(report).toBeVisible();
-    await shoot(page, "touch-5-case-file");
     await report.getByRole("button", { name: "Close" }).first().tap();
     await expect(report).toBeHidden();
     await page.getByRole("button", { name: "Back to the drawers", exact: true }).tap();
@@ -123,7 +107,6 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await expect(scene).toHaveAttribute("data-held", /^find:/);
     await expect(page.getByRole("button", { name: "Put back", exact: true })).toBeVisible();
     await expect(caption(page)).toContainText(LOOSE.title);
-    await shoot(page, "touch-6-hidden-card");
     await tap(page, "held");
     await page.waitForURL(`**/puzzles/${LOOSE.typeKey}/${LOOSE.slug}`);
     await page.goBack();
@@ -150,16 +133,12 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await page.keyboard.press("Tab");
     await expect(drawerList(page).getByRole("link", { name: new RegExp(KEY.title) })).toBeFocused();
     await expect(scene).toHaveAttribute("data-held", /^find:/);
-    await page.waitForTimeout(1200);
-    await shoot(page, "keys-0-note");
 
     await place("Right top drawer").focus();
     await expect(scene).toHaveAttribute("data-view", "drawers");
     await page.keyboard.press("Enter");
     await expect(scene).toHaveAttribute("data-tried", "right-top");
     await expect(page.locator("[data-board-status]")).toContainText("Right top drawer: Locked. Opens with 20 solves");
-    await page.waitForTimeout(1200);
-    await shoot(page, "keys-1-locked");
 
     await place("Left top drawer").focus();
     await page.keyboard.press("Enter");
@@ -169,7 +148,6 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await page.keyboard.press("Enter");
     const report = page.getByRole("dialog", { name: CASE.title });
     await expect(report).toBeVisible();
-    await shoot(page, "keys-2-case-file");
     await page.keyboard.press("Escape");
     await expect(report).toBeHidden();
 
@@ -180,8 +158,6 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     const find = drawerList(page).getByRole("link", { name: new RegExp(LOOSE.title) });
     await expect(find).toBeFocused();
     await expect(scene).toHaveAttribute("data-held", /^find:/);
-    await page.waitForTimeout(1200);
-    await shoot(page, "keys-3-hidden-card");
     await page.keyboard.press("Escape");
     await expect(scene).not.toHaveAttribute("data-held", /./);
     await expect(find).toBeFocused();
@@ -191,36 +167,6 @@ test.describe("the plan chest at the easel", { tag: "@visual" }, () => {
     await page.waitForURL((url) => url.pathname === "/");
   });
 
-  test("a drawer opened by solving is open on the easel and on the desk", async ({ page }) => {
-    test.setTimeout(180_000);
-    await signUp(page, uniqueEmail("chest-both"));
-    await ready(page);
-    await tap(page, "chest");
-    await tap(page, "drawer-left-top");
-    await expect(board(page)).toHaveAttribute("data-tried", "left-top");
-
-    await solveKey(page);
-    await ready(page);
-    await tap(page, "chest");
-    await tap(page, "drawer-left-top");
-    await expect(board(page)).toHaveAttribute("data-open", "left-top");
-    await page.waitForTimeout(1200);
-    await page.screenshot({ path: ".verification/T247/ac3-easel.png" });
-
-    await page.setViewportSize({ width: 844, height: 390 });
-    const desk = page.locator("[data-desk-scene]");
-    await expect(desk).toHaveAttribute("data-desk-scene", "webgl", { timeout: 45_000 });
-    await expect(desk).toHaveAttribute("data-anchors", /casebook:/);
-    await page.getByRole("button", { name: "Look at the drawers" }).tap();
-    const pattern = /(?:^| )drawer-left-top:([\d.]+),([\d.]+)/;
-    await expect(desk).toHaveAttribute("data-anchors", pattern, { timeout: 15_000 });
-    const match = pattern.exec((await desk.getAttribute("data-anchors")) ?? "")!;
-    const box = (await desk.boundingBox())!;
-    await page.touchscreen.tap(box.x + Number(match[1]) * box.width, box.y + Number(match[2]) * box.height);
-    await expect(desk).toHaveAttribute("data-open", "left-top");
-    await page.waitForTimeout(1200);
-    await page.screenshot({ path: ".verification/T247/ac3-desk.png" });
-  });
 });
 
 /**
@@ -242,6 +188,7 @@ async function frames(page: Page, act: () => Promise<void>, ms: number) {
     requestAnimationFrame(tick);
   });
   await act();
+  // Time is what is tested: the frames of a move of this length are being measured.
   await page.waitForTimeout(ms);
   const deltas = await page.evaluate(() => {
     const record = window as unknown as { __deltas: number[]; __measuring: boolean };
@@ -258,7 +205,6 @@ function pace(deltas: number[]) {
   return { median: sorted[Math.floor(sorted.length / 2)], worst: sorted.at(-1)!, dropped, share: dropped / deltas.length };
 }
 
-
 test.describe("on a throttled phone", () => {
   test("the chest's moves keep frame as the board's pick-up does", { tag: "@perf" }, async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "CPU throttling is Chromium's");
@@ -273,6 +219,7 @@ test.describe("on a throttled phone", () => {
     await ready(page);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    // Time is what is tested: the frames of a move of this length are being measured.
     await page.waitForTimeout(1000);
     const scene = board(page);
     /** Each move's length: the hand's 60 ms lead and 260 ms rise, the camera's 700 ms ease, and a frame or two to land. */

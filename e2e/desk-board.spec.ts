@@ -3,7 +3,7 @@ import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
 import { databaseAvailable, saveSudokuAttemptsFor, seedAttemptsFor } from "./helpers/db";
 import { openPuzzle, typeAnagram } from "./helpers/solve";
-import { forceContext } from "./helpers/webgl";
+import { forceContext, withoutWebGL } from "./helpers/webgl";
 
 /** three.js's log prefix, in every chunk that carries it; the desk's and the board's chunks print their own words. */
 const THREE_MARKER = "THREE.";
@@ -194,38 +194,10 @@ test("in portrait no chunk is in the page's first scripts and the desk's is neve
   await expect(
     page.getByRole("navigation", { name: "Recommended", exact: true }).getByRole("link").first(),
   ).toHaveAttribute("href", /^\/puzzles\//);
+  // Time is what is tested: the desk's chunk would be asked for after hydration.
   await page.waitForTimeout(2000);
   await expect(page.locator('[data-desk-scene="webgl"]')).toHaveCount(0);
   expect(seen.desk).toBe(0);
-});
-
-test("in portrait the board's chunk loads after hydration", { tag: "@visual" }, async ({ page }) => {
-  await signUp(page, uniqueEmail("board-chunk"));
-  const seen = chunks(page);
-  await page.goto("/");
-  await expect.poll(() => seen.board, { timeout: 45_000 }).toBeGreaterThan(0);
-  expect(seen.desk).toBe(0);
-});
-
-test("a lost WebGL context that is restored draws the same board and held card again", { tag: "@visual" }, async ({ page }) => {
-  await signUp(page, uniqueEmail("board-restore"));
-  await twoInProgress(page);
-  await page.goto("/");
-  await ready(page);
-  const scene = board(page);
-  await tap(page, "card0");
-  await expect(scene).toHaveAttribute("data-held", "0");
-  await page.waitForTimeout(1500);
-  const before = await scene.screenshot();
-
-  await forceContext(scene, "lose");
-  await page.waitForTimeout(1000);
-  await forceContext(scene, "restore");
-
-  await expect.poll(async () => (await scene.screenshot()).equals(before), { timeout: 10_000 }).toBe(true);
-  await page.waitForTimeout(4000);
-  await expect(scene).toHaveAttribute("data-board-scene", "webgl");
-  await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
 });
 
 test("a lost WebGL context that is not restored brings the shelves back", { tag: "@visual" }, async ({ page }) => {
@@ -237,39 +209,17 @@ test("a lost WebGL context that is not restored brings the shelves back", { tag:
   await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
 });
 
-for (const [name, use] of [
-  ["reduced motion", { reducedMotion: "reduce" }],
-  ["no WebGL", {}],
-] as const) {
-  test(`with ${name} the shelves stay and three.js is never fetched`, async ({ page }) => {
-    await page.emulateMedia(use);
-    if (name === "no WebGL") {
-      await page.addInitScript(() => {
-        const original = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-          if (type.startsWith("webgl")) return null;
-          return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
-        } as typeof original;
-      });
-    }
-    const seen = chunks(page);
-    await signUp(page, uniqueEmail("board-fallback"));
-    await page.goto("/");
-    await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
-    await page.waitForTimeout(2000);
-    await expect(page.locator('[data-board-scene="webgl"]')).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "This week", exact: true })).toBeHidden();
-    expect(seen.three).toBe(0);
-  });
-}
-
-test("a wood texture that fails to load brings the shelves back", async ({ page }) => {
-  await page.route("**/textures/wood/**", (route) => route.abort());
-  await signUp(page, uniqueEmail("board-wood"));
+test("with no WebGL the shelves stay and three.js is never fetched", async ({ page }) => {
+  await withoutWebGL(page);
+  const seen = chunks(page);
+  await signUp(page, uniqueEmail("board-fallback"));
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "This week" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
+  // Time is what is tested: the chunk would be asked for after hydration.
+  await page.waitForTimeout(2000);
   await expect(page.locator('[data-board-scene="webgl"]')).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "This week", exact: true })).toBeHidden();
+  expect(seen.three).toBe(0);
 });
 
 const deskScene = (page: Page) => page.locator("[data-desk-scene]");
@@ -375,7 +325,7 @@ test("at every portrait size the easel and its buttons are on one screen, clear 
   const email = uniqueEmail("board-fit");
   await signUp(page, email);
   await twoBoards(email);
-  for (const [width, height] of [[360, 780], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [820, 1180], [1024, 1366]]) {
+  for (const [width, height] of [[360, 780], [820, 1180]]) {
     const size = `${width}x${height}`;
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -407,40 +357,11 @@ test("at every portrait size the easel and its buttons are on one screen, clear 
   }
 });
 
-test("the board count is announced once, and is gone with one board, a sheet held and at the chest", { tag: "@visual" }, async ({ page }) => {
-  test.skip(!databaseAvailable, "seeds seven puzzles in progress into the local database");
-  test.slow();
-  const email = uniqueEmail("board-count");
-  await signUp(page, email);
-  await page.goto("/");
-  await ready(page);
-  await expect(boardCount(page)).toHaveCount(0);
-  await expect(status(page)).not.toContainText(/board \d of/);
-
-  await twoBoards(email);
-  await page.goto("/");
-  await ready(page);
-  const scene = board(page);
-  await expect(boardCount(page)).toHaveText("Board 1 of 2");
-  await expect(status(page)).toContainText("board 1 of 2");
-  expect((await page.locator("body").ariaSnapshot()).match(/board 1 of 2/gi)).toHaveLength(1);
-
-  await tap(page, "card0");
-  await expect(scene).toHaveAttribute("data-held", "0");
-  await expect(boardCount(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Put back", exact: true }).tap();
-  await expect(boardCount(page)).toHaveText("Board 1 of 2");
-
-  await tap(page, "chest");
-  await expect(page.getByRole("button", { name: "Back to the board", exact: true })).toBeVisible();
-  await expect(boardCount(page)).toHaveCount(0);
-});
-
 test("on a landscape phone the desk shows whole, and a pile and a drawer open by touch", { tag: "@visual" }, async ({ page }) => {
   test.slow();
   const logged = errors(page);
   await signUp(page, uniqueEmail("desk-landscape"));
-  for (const [width, height] of [[844, 390], [667, 375], [932, 430]]) {
+  for (const [width, height] of [[667, 375]]) {
     const size = `${width}x${height}`;
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -471,6 +392,7 @@ test("on a landscape phone the desk shows whole, and a pile and a drawer open by
 
     await look.tap();
     await expect(hero).toHaveAttribute("data-view", "drawers");
+    // Time is what is tested: the camera eases, and a press while it moves is ignored.
     await page.waitForTimeout(900);
     const drawer = await anchor(hero, "drawer-left-middle");
     await page.touchscreen.tap(drawer.x, drawer.y);

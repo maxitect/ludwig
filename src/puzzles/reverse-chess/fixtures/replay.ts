@@ -1,17 +1,8 @@
-import { Chess, type Move } from "chess.js";
+import { Chess } from "chess.js";
 import { brokenRule, budget, hasHistory } from "../deep-retro";
-import { stepRetro, type Retro } from "../engine";
+import { retroOf, stepRetro } from "../engine";
 
-export const retroOf = (move: Move): Retro => ({
-  from: move.from,
-  to: move.to,
-  ...(move.captured && !move.isEnPassant() && { uncapture: move.captured }),
-  ...(move.promotion && { unpromote: true }),
-  ...(move.isEnPassant() && { special: "en_passant" }),
-  ...((move.isKingsideCastle() || move.isQueensideCastle()) && {
-    special: "castle",
-  }),
-});
+export { retroOf };
 
 export type Tally = {
   games: number;

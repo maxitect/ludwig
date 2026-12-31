@@ -8,6 +8,7 @@ import {
   reverseChessGoalPieceOnSquare,
   reverseChessGoals,
   reverseChessPieces,
+  reverseChessProofSteps,
   reverseChessPuzzles,
   reverseChessSolutionPlies,
 } from "./tables";
@@ -65,6 +66,10 @@ const attemptPlyInsert = createInsertSchema(
   plyRanks,
 ).omit({ attemptId: true, ply: true });
 
+const proofStepSchema = createInsertSchema(reverseChessProofSteps, {
+  body: (schema) => schema.min(1).max(400),
+}).shape.body;
+
 export const solutionPlySchema = createSelectSchema(
   reverseChessSolutionPlies,
   plyRanks,
@@ -73,12 +78,15 @@ export const solutionPlySchema = createSelectSchema(
 export const solutionSchema = z.object({
   plies: z.array(solutionPlySchema),
   goal: goalSchema.nullable(),
+  proofSteps: z.array(proofStepSchema),
 });
 
 export const payloadSchema = z.object({
   ...puzzleSelect.shape,
   goalText: goalSelect.shape.displayText.nullable(),
   pieces: z.array(pieceSelect),
+  /** The last move takes the whole history of the game to find. It says nothing about which move, or why. */
+  wholeHistory: z.boolean(),
 });
 
 export const answerSchema = z.object({ plies: z.array(attemptPlyInsert) });
@@ -101,6 +109,7 @@ export const contentSchema = z
     fen: fenSchema,
     solutionPlies: z.array(solutionPlyInsert).min(1),
     goal: z.intersection(goalInsert, goalSchema).optional(),
+    proofSteps: z.array(proofStepSchema).min(1).optional(),
   })
   .transform(({ fen, ...rest }) => ({ ...rest, ...fen }))
   .refine(({ pieces }) => pieces.length >= 2, {

@@ -26,6 +26,7 @@ const payload = (content: Content): Payload => ({
   enPassantFile: null,
   halfmove: content.halfmove,
   fullmove: content.fullmove,
+  wholeHistory: false,
   goalText: content.goal?.displayText ?? null,
   plyCount: content.solutionPlies.length,
   pieces: content.pieces,
@@ -33,6 +34,7 @@ const payload = (content: Content): Payload => ({
 
 const solutionOf = ({ solutionPlies, goal }: Content): Solution => ({
   plies: solutionPlies.map((authored) => ({ uncapture: null, ...authored })),
+  proofSteps: [],
   goal: solutionSchema.shape.goal.parse(goal ?? null),
 });
 

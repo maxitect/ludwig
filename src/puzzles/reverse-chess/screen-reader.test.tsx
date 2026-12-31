@@ -10,6 +10,7 @@ const payload = payloadSchema.parse({
   ...contentSchema.parse(lastMoveFile),
   enPassantFile: null,
   plyCount: 1,
+  wholeHistory: false,
   goalText: null,
 });
 

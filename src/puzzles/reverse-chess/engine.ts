@@ -1,5 +1,5 @@
 import { Chess } from "chess.js";
-import type { Color, PieceSymbol, Square } from "chess.js";
+import type { Color, Move, PieceSymbol, Square } from "chess.js";
 import type { ForwardMove } from "../_shared/chess-notation";
 import { LETTER_BY_PIECE, toForward } from "./derive";
 import type { Content, SolutionPly } from "./schema";
@@ -234,6 +234,18 @@ export function toRetro(ply: Content["solutionPlies"][number]): Retro {
     ...(ply.special !== "none" && { special: ply.special }),
   };
 }
+
+/** The retro move that takes back a move chess.js has played. */
+export const retroOf = (move: Move): Retro => ({
+  from: move.from,
+  to: move.to,
+  ...(move.captured && !move.isEnPassant() && { uncapture: move.captured }),
+  ...(move.promotion && { unpromote: true }),
+  ...(move.isEnPassant() && { special: "en_passant" }),
+  ...((move.isKingsideCastle() || move.isQueensideCastle()) && {
+    special: "castle",
+  }),
+});
 
 export const retroKey = ({ from, to, uncapture, unpromote, special }: Retro) =>
   [from, to, uncapture ?? "", unpromote ? "u" : "", special ?? ""].join(":");

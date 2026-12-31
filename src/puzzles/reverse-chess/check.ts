@@ -38,5 +38,7 @@ export function check(payload: Payload, solution: Solution, answer: Answer) {
     payload.mode === "last_move"
       ? checkLastMove(payload, solution, answer)
       : checkUnwind(payload, solution, answer);
-  return { correct };
+  return correct && solution.proofSteps.length
+    ? { correct, epilogue: solution.proofSteps }
+    : { correct };
 }

@@ -19,6 +19,7 @@ export async function load(puzzleId: string) {
     },
     with: {
       goal: { columns: { displayText: true } },
+      proofSteps: { columns: { position: true }, limit: 1 },
       pieces: {
         columns: { file: true, rank: true, colour: true, piece: true },
         orderBy: { rank: "desc", file: "asc" },
@@ -26,6 +27,10 @@ export async function load(puzzleId: string) {
     },
   });
   if (!puzzle) throw new Error(`Reverse chess puzzle not found: ${puzzleId}`);
-  const { goal, ...rest } = puzzle;
-  return payloadSchema.parse({ ...rest, goalText: goal?.displayText ?? null });
+  const { goal, proofSteps, ...rest } = puzzle;
+  return payloadSchema.parse({
+    ...rest,
+    goalText: goal?.displayText ?? null,
+    wholeHistory: proofSteps.length > 0,
+  });
 }

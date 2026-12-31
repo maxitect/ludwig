@@ -253,6 +253,7 @@ export const samplePayloads: Record<PuzzleTypeKey, unknown> = {
     fullmove: 12,
     plyCount: 1,
     goalText: null,
+    wholeHistory: false,
     pieces: [
       { file: "e", rank: 1, colour: "white", piece: "king" },
       { file: "d", rank: 4, colour: "white", piece: "pawn" },

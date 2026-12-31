@@ -24,6 +24,7 @@ const payloadOf = (content: Content): Payload => ({
   enPassantFile: content.enPassantFile ?? null,
   halfmove: content.halfmove,
   fullmove: content.fullmove,
+  wholeHistory: false,
   goalText: content.goal?.displayText ?? null,
   plyCount: content.solutionPlies.length,
   pieces: content.pieces,
@@ -40,6 +41,7 @@ const solutionOf = (content: Content): Solution => ({
     ...ply,
     uncapture: ply.uncapture ?? null,
   })),
+  proofSteps: [],
   goal: solutionSchema.shape.goal.parse({ kind: "initial_position" }),
 });
 

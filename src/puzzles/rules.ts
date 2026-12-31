@@ -195,7 +195,12 @@ const RULES: Builders = {
     payload.mode === "last_move"
       ? {
           line: "The board shows the position just after a move. Work out that move: drag the piece that moved back to the square it came from.",
-          more: ["Then say what it captured, if anything, and whether it was a pawn that had just promoted (reached the far side and become another piece)."],
+          more: [
+            "Then say what it captured, if anything, and whether it was a pawn that had just promoted (reached the far side and become another piece).",
+            ...(payload.wholeHistory
+              ? ["Looking one move back is not enough here. Count what has been taken, and ask how each piece could have got where it stands."]
+              : []),
+          ],
         }
       : {
           line: `Take back the last ${payload.plyCount} half-moves, newest first, by dragging pieces back to where they came from.`,

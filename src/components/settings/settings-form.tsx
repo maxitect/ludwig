@@ -198,6 +198,11 @@ export function SettingsForm({ initial }: SettingsFormProps) {
           onChange={setNotifyStreak}
         />
       </fieldset>
+      {state.formError && (
+        <p role="alert" className="font-semibold text-destructive">
+          {state.formError}
+        </p>
+      )}
       <div className="flex items-center gap-4">
         <Button type="submit" disabled={pending}>
           Save

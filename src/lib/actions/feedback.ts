@@ -17,6 +17,7 @@ import {
 import { env } from "@/env";
 import { authBaseURL } from "@/lib/auth";
 import { resolveFeedbackReport } from "@/lib/data/admin-feedback";
+import { unlessDatabaseDown } from "@/lib/data/database-down";
 import {
   getReportedPuzzle,
   insertFeedback,
@@ -30,7 +31,7 @@ import { feedbackReport } from "@/lib/email/templates/feedback-report";
 import { feedbackSchema, ratingSchema } from "@/lib/forms/feedback";
 
 export type FeedbackState = {
-  status: "idle" | "sent" | "invalid" | "limited" | "error";
+  status: "idle" | "sent" | "invalid" | "limited" | "error" | "down";
   errors?: Partial<Record<"reason" | "body" | "replyEmail", string>>;
 };
 
@@ -50,6 +51,10 @@ export async function submitFeedback(
   _prev: FeedbackState,
   formData: FormData,
 ): Promise<FeedbackState> {
+  return unlessDatabaseDown(() => storeFeedback(formData), { status: "down" } as const);
+}
+
+async function storeFeedback(formData: FormData): Promise<FeedbackState> {
   const user = await getCurrentUser({ disableCookieCache: true });
   const field = (name: string) => formData.get(name) || undefined;
   const parsed = feedbackSchema.safeParse({

@@ -257,7 +257,7 @@ function FavouritesShelf({
   );
 }
 
-function PuzzleList({ puzzles }: { puzzles: DeskData["today"] }) {
+function PuzzleList({ puzzles }: { puzzles: (DeskData["today"][number] & { day?: string | null })[] }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {puzzles.map((puzzle) => (
@@ -270,6 +270,7 @@ function PuzzleList({ puzzles }: { puzzles: DeskData["today"] }) {
             title={puzzle.title}
             typeName={puzzle.type.name}
             difficulty={puzzle.difficulty}
+            note={puzzle.day ?? undefined}
             solved={puzzle.solved ? <SolvedMark /> : null}
           />
         </li>
@@ -292,9 +293,18 @@ function TodayShelf({ today }: { today: DeskData["today"] }) {
 
 function WeekShelf({ week }: { week: DeskData["week"] }) {
   return (
-    <Shelf id="this-week" title="This week" className={pileShelfClass}>
+    <Shelf
+      id="this-week"
+      title="This week"
+      className={pileShelfClass}
+      action={
+        <Link href="/this-week" prefetch={false} className={buttonVariants({ size: "sm" })}>
+          All of this week
+        </Link>
+      }
+    >
       {week.length === 0 ? (
-        <p>No pair has been set for this week yet.</p>
+        <p>Nothing else from this week yet. Today&apos;s dailies are in Today.</p>
       ) : (
         <PuzzleList puzzles={week} />
       )}

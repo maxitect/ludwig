@@ -34,7 +34,7 @@ export const SHEET = { width: 0.297, depth: 0.223, thickness: 0.002 } as const;
 export const PILES = [
   { key: "continue", label: "Continue" },
   { key: "today", label: "Today" },
-  { key: "week", label: "This week" },
+  { key: "week", label: "This week", more: { href: "/this-week", label: "All of this week" } },
   { key: "recommended", label: "Recommended" },
 ] as const;
 
@@ -58,6 +58,8 @@ export type Pile = {
   key: PileKey;
   label: string;
   sheets: Sheet[];
+  /** The page holding the rest of the pile's shelf, linked after its sheets. */
+  more?: { href: string; label: string };
   /** Centre on the desk top in metres: x to the right, z towards the player, from the top's centre. */
   x: number;
   z: number;
@@ -133,7 +135,7 @@ export function deskLayout(input: DeskInput): Desk {
       sheetOf(puzzle, puzzle.type.name, puzzle.solved),
     ),
     week: input.week.map((puzzle) =>
-      sheetOf(puzzle, puzzle.type.name, puzzle.solved),
+      sheetOf(puzzle, puzzle.day ? `${puzzle.type.name} · ${puzzle.day}` : puzzle.type.name, puzzle.solved),
     ),
     recommended: input.recommended.picks.map((pick) =>
       sheetOf(pick, pick.typeName, false),
@@ -143,10 +145,9 @@ export function deskLayout(input: DeskInput): Desk {
   const slots = SLOTS[filled.length] ?? [];
   return {
     name: input.name,
-    piles: filled.map(({ key, label }, index) => ({
-      key,
-      label,
-      sheets: sheets[key],
+    piles: filled.map((pile, index) => ({
+      ...pile,
+      sheets: sheets[pile.key],
       x: slots[index][0],
       z: slots[index][1],
     })),

@@ -45,7 +45,6 @@ import {
   trailLine,
   type Desk,
   type Hold,
-  type Sheet,
 } from "./model";
 import { drawFolder, drawLabel, drawNameplate, drawNote, drawPad, drawPlain, drawSheet, drawTornLabel, drawTrailCover, type Faces, readFaces, TITLE } from "./sheet-art";
 import { ContextGuard } from "./context-guard";
@@ -245,7 +244,7 @@ function anchorsOf(desk: Desk, hold: Hold, groups: Map<string, Group>, camera: P
 }
 
 /** Every pile's sheets, posed each frame from the hold: on the desk, or in the hand. Renders only while one moves. */
-function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: { desk: Desk; hold: Hold; palette: Palette; textures: Map<string, CanvasTexture>; sharp: Map<string, CanvasTexture>; handlers: Handlers; anchorsRef: RefObject<string | null> }) {
+function Piles({ desk, hold, palette, textures, under, sharp, handlers, anchorsRef }: { desk: Desk; hold: Hold; palette: Palette; textures: Map<string, CanvasTexture>; under: Map<string, CanvasTexture>; sharp: Map<string, CanvasTexture>; handlers: Handlers; anchorsRef: RefObject<string | null> }) {
   const invalidate = useThree((state) => state.invalidate);
   const groups = useRef(new Map<string, Group>());
   const casts = useRef(new Map<string, Group>());
@@ -342,7 +341,7 @@ function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: {
           />
           {pile.sheets.map((sheet, s) => {
             const id = `${p}:${s}`;
-            const texture = (hold.pile === p ? sharp.get(sheet.id) : undefined) ?? textures.get(sheet.id);
+            const texture = (hold.pile === p ? sharp.get(sheet.id) : undefined) ?? textures.get(sheet.id) ?? under.get(sheet.id);
             return (
               <group
                 key={sheet.id}
@@ -394,7 +393,8 @@ function Piles({ desk, hold, palette, textures, sharp, handlers, anchorsRef }: {
 }
 
 /**
- * The desk-size sheets, the tab and pad labels and the tray's top sheet, drawn once per palette. A drawing that fails
+ * Each pile's top sheet at desk size, the tab and pad labels and the tray's top sheet, drawn once per palette. The
+ * sheets under the top ones follow the first frame (`useUnderSheets`). A drawing that fails
  * is thrown to the hero's error boundary, so the shelves come back. A poster's (`still`) pad shows no streak.
  */
 function useArt(desk: Desk, palette: Palette, still: boolean) {
@@ -406,8 +406,7 @@ function useArt(desk: Desk, palette: Palette, still: boolean) {
     const made = new Map<string, CanvasTexture>();
     (async () => {
       const faces = readFaces();
-      const sheets = new Map<string, Sheet>();
-      desk.piles.forEach((pile) => pile.sheets.forEach((sheet) => sheets.set(sheet.id, sheet)));
+      const sheets = new Map(desk.piles.map(({ sheets: [top] }) => [top.id, top]));
       /** Every drawing that waits on an image is started at once, so the images decode side by side. */
       const drawings: [string, Promise<HTMLCanvasElement>][] = [...sheets.values()].map((sheet) => [
         sheet.id,
@@ -456,6 +455,36 @@ function useArt(desk: Desk, palette: Palette, still: boolean) {
   }, [desk, palette, still]);
   useEffect(() => () => art?.textures.forEach((texture) => texture.dispose()), [art]);
   return art;
+}
+
+/**
+ * The sheets under each pile's top one, at desk size, drawn once the scene is `live`: they are covered until their pile
+ * is picked up, and the hand draws its own (`useSharp`), so they never hold up the first frame. Their previews are the
+ * shelves', which `/casebook` does not have. Those of the last desk stay until the new ones are drawn.
+ */
+function useUnderSheets(desk: Desk, palette: Palette, faces: Faces | undefined, live: boolean) {
+  const [under, setUnder] = useState<{ desk: Desk; palette: Palette; textures: Map<string, CanvasTexture> } | null>(null);
+  const drawn = under?.desk === desk && under.palette === palette;
+  useEffect(() => {
+    if (!faces || !live || drawn) return;
+    let current = true;
+    const made = new Map<string, CanvasTexture>();
+    (async () => {
+      const tops = new Set(desk.piles.map(({ sheets: [top] }) => top.id));
+      const sheets = new Map(desk.piles.flatMap((pile) => pile.sheets.filter(({ id }) => !tops.has(id)).map((sheet) => [sheet.id, sheet])));
+      for (const sheet of sheets.values()) {
+        const drawing = await drawSheet(sheet, palette, faces, { scale: 2, weight: 1.6, title: TITLE.desk });
+        if (!current) return;
+        made.set(sheet.id, textureOf(drawing));
+      }
+      setUnder({ desk, palette, textures: made });
+    })().catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [desk, palette, faces, live, drawn]);
+  useEffect(() => () => under?.textures.forEach((texture) => texture.dispose()), [under]);
+  return under?.palette === palette ? under.textures : EMPTY;
 }
 
 type Sharp = { palette: Palette | null; map: Map<string, CanvasTexture> };
@@ -682,11 +711,12 @@ function Anchors({ piles, items, drawers, trail, onAnchors }: { piles: RefObject
   return null;
 }
 
-function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, ready, still }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; book: boolean; ready: boolean; still: boolean }) {
+function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, ready, live, still }: { desk: Desk; season: DeskSeason; hold: Hold; drawers: Drawers; palette: Palette; handlers: Handlers; onReady: () => void; book: boolean; ready: boolean; live: boolean; still: boolean }) {
   const wood = useWood("walnut", "toon", isInk(palette));
   const art = useArt(desk, palette, still);
   const cover = useCoverLabel(palette, desk.name);
   const christmas = useChristmasArt(palette, desk.name, season === "christmas");
+  const under = useUnderSheets(desk, palette, art?.faces, live);
   const sharp = useSharp(desk, hold, palette, art?.faces);
   const invalidate = useThree((state) => state.invalidate);
   const done = Boolean(wood && art && cover && (season === null || christmas));
@@ -842,7 +872,7 @@ function Scene({ desk, season, hold, drawers, palette, handlers, onReady, book, 
       {still ? null : empty ? (
         <BlankSheet palette={palette} texture={textures.get("blank")} onPress={() => handlers.onFollow(BLANK)} />
       ) : (
-        <Piles desk={desk} hold={hold} palette={palette} textures={textures} sharp={sharp} handlers={handlers} anchorsRef={pileAnchors} />
+        <Piles desk={desk} hold={hold} palette={palette} textures={textures} under={under} sharp={sharp} handlers={handlers} anchorsRef={pileAnchors} />
       )}
       {/* Last, so its frame callback reads the piles' anchors after they are posed. */}
       <Anchors piles={pileAnchors} items={items} drawers={drawers} trail={Boolean(desk.trail)} onAnchors={handlers.onAnchors} />
@@ -860,11 +890,14 @@ export default function DeskCanvas({
   onFailed,
   book,
   ready,
+  live = false,
   still = false,
   ...handlers
 }: Handlers & {
   /** Whether the hero shows the canvas yet: the book moves, and its pages are laid on it, only once it does. */
   ready: boolean;
+  /** Whether the player is at the desk with the scene showing, not reading the Casebook. */
+  live?: boolean;
   /**
    * The holding poster's render (`scripts/dev/make-scene-posters.mts`): no piles, blank sheet, streak, pencil or chess
    * pieces (which stand elsewhere while the trail's file is out), so what the scene adds appears and nothing moves.
@@ -899,7 +932,7 @@ export default function DeskCanvas({
     >
       <ContextGuard onLost={onFailed} />
       <FrontalRig shot={shot} duration={LOOK_MS}>
-        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} still={still} />
+        <Scene desk={desk} season={season} hold={hold} drawers={drawers} palette={palette} handlers={handlers} onReady={onReady} book={book} ready={ready} live={live} still={still} />
       </FrontalRig>
     </SceneCanvas>
   );

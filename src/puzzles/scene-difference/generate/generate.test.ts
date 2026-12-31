@@ -118,7 +118,7 @@ describe("the operators", () => {
   it("never touch a lamp, the hearth, the window or the door", () => {
     const changed = new Set(all.map(({ target }) => layout.sets[target].placement.piece));
     expect(changed.size).toBeGreaterThan(3);
-    for (const piece of ["hearth", "window", "door", "floor-lamp", "table-lamp", "small-lamp"]) expect(changed.has(piece)).toBe(false);
+    for (const piece of ["hearth", "window", "door", "floor-lamp", "small-lamp"]) expect(changed.has(piece)).toBe(false);
   });
 
   it("change a thing's place, turn or state, and never its variant or height", () => {

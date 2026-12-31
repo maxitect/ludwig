@@ -103,10 +103,10 @@ export const KIT = {
     build: (variant) => ({ pieces: door(variant === "seven" ? "7" : ""), opening: { hole: doorHole, skirting: [-520, 520] } }),
   }),
   "wall-shelf": entry({
-    variants: ["short", "medium", "long"],
+    variants: ["short", "medium"],
     states: [],
     build: (variant) => {
-      const x = { short: 450, medium: 600, long: 750 }[variant];
+      const x = variant === "short" ? 450 : 600;
       return { pieces: [block([-x, 0, 0, x, 50, 220], "walnut")], catchers: [top(-x, 0, x, 220, 50)] };
     },
   }),
@@ -171,18 +171,8 @@ export const KIT = {
   "slat-chair": entry({ variants: ["leather", "wool"], states: [], build: (cover) => ({ pieces: furniture.slatChair({ cover }) }) }),
   footstool: entry({ variants: ["wool", "leather"], states: [], build: (cover) => ({ pieces: furniture.footstool(cover) }) }),
   luggage: entry({ variants: ["suitcase"], states: [], build: () => ({ pieces: furniture.luggage() }) }),
-  screen: entry({ variants: ["linen"], states: [], build: () => ({ pieces: furniture.screen() }) }),
   "tall-clock": entry({ variants: ["ten", "four"], states: [], build: (variant) => ({ pieces: furniture.tallClock(variant === "ten" ? { hour: 10, minute: 8 } : { hour: 4, minute: 40 }) }) }),
   "floor-lamp": entry({ variants: ["square"], states: [], build: () => ({ pieces: furniture.floorLamp(), glow: { kind: "lamp", at: furniture.FLOOR_LAMP_GLOW } }) }),
-  "table-lamp": entry({
-    variants: ["free", "by-wall"],
-    states: [],
-    build: (variant) => ({
-      pieces: furniture.squareLamp(),
-      quiet: variant === "by-wall" ? place(furniture.squareLampWash(), { at: [0, 0, -200] }) : [],
-      glow: { kind: "lamp", at: furniture.SQUARE_LAMP_GLOW },
-    }),
-  }),
   "small-lamp": entry({
     variants: ["free", "by-wall"],
     states: [],

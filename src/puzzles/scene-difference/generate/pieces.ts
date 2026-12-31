@@ -28,7 +28,6 @@ export const TRAITS: Partial<Record<PieceKey, Trait>> = {
   "slat-chair": { name: "high-backed chair", slides: true, turns: true },
   footstool: { name: "footstool", loose: true, slides: true, turns: true },
   luggage: { name: "suitcase on its rack", loose: true, slides: true, turns: true },
-  screen: { name: "folding screen", loose: true },
   rug: { name: "rug", states: { "corner-turned": "has had a corner turned over" } },
   picture: { name: "picture", loose: true, states: { crooked: "hangs crooked" } },
   mirror: { name: "mirror", loose: true },
@@ -68,7 +67,6 @@ export function topsOf(piece: string, variant: string): Top[] {
     case "hearth/plaster": return [top(-1030, 412, 1030, 566, 1310, "on the mantel")];
     case "wall-shelf/short": return [top(-430, 14, 430, 208, 50, "on the wall shelf")];
     case "wall-shelf/medium": return [top(-580, 14, 580, 208, 50, "on the wall shelf")];
-    case "wall-shelf/long": return [top(-730, 14, 730, 208, 50, "on the wall shelf")];
     case "bookcase/low": return [top(-630, 20, 630, 310, 900, "on the bookcase")];
     case "cabinet/two-door": return [top(-520, 20, 520, 390, 750, "on the cabinet")];
     case "cabinet/three-door": return [top(-770, 20, 770, 390, 750, "on the cabinet")];

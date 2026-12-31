@@ -471,24 +471,6 @@ export function clockFace({ x, y, z, radius }: { x: number; y: number; z: number
   ];
 }
 
-/** A folding screen of three walnut frames with linen panels, standing in a zigzag. */
-export function screen(): Piece[] {
-  const [width, height, turn] = [500, 1700, 24];
-  const leaf = (): Piece[] => [
-    block([0, 0, -12, 34, height, 12], "walnut", "y"),
-    block([width - 34, 0, -12, width, height, 12], "walnut", "y"),
-    ...[60, 1160, height - 60].map((y) => block([34, y, -12, width - 34, y + 44, 12], "walnut")),
-    mapped(block([34, 104, -4, width - 34, 1160, 4], "linen"), WEAVE),
-    ...[0, 1, 2, 3].map((i) => block([34 + (i + 0.5) * 108 - 8, 1204, -6, 34 + (i + 0.5) * 108 + 8, height - 60, 6], "walnut", "y")),
-  ];
-  const step = [width * Math.cos((turn * Math.PI) / 180), width * Math.sin((turn * Math.PI) / 180)];
-  return [
-    ...place(leaf(), { at: [-1.5 * step[0], 0, step[1] / 2], yaw: turn }),
-    ...place(leaf(), { at: [-0.5 * step[0], 0, -step[1] / 2], yaw: -turn }),
-    ...place(leaf(), { at: [0.5 * step[0], 0, step[1] / 2], yaw: turn }),
-  ];
-}
-
 /** A standard lamp: a square column on a stepped foot under a wide shade. */
 export const floorLamp = (): Piece[] => [
   block([-160, 0, -160, 160, 30, 160], "walnut"),

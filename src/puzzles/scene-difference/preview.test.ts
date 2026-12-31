@@ -18,10 +18,11 @@ const isGrey = (colour: number[]) => Math.max(...colour) - Math.min(...colour) <
 
 describe("a 3D scene's card", () => {
   it("is a still for every published scene", async () => {
-    const files = readdirSync("content/scene-difference").filter((file) => !file.startsWith("fixture-"));
-    expect(files.length).toBeGreaterThan(0);
-    for (const file of files) {
-      const { content } = await import(`../../../content/scene-difference/${file.replace(".ts", "")}.ts`);
+    const files = readdirSync("content/scene-difference");
+    const loaded = await Promise.all(files.map((file) => import(`../../../content/scene-difference/${file.replace(".ts", "")}.ts`)));
+    const published = loaded.filter(({ meta }) => "publishedAt" in meta);
+    expect(published.length).toBeGreaterThan(0);
+    for (const { content } of published) {
       expect(cardScenes).toContain(content.sceneKey);
     }
     for (const key of cardScenes) {

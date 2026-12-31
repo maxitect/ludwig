@@ -13,9 +13,11 @@ import { hashFile, sceneHash, THEMES } from "../../src/puzzles/scene-difference/
  * running dev server, and writes lossy WebP at quality 88 (a textured room's close view is 400 KB lossless, against the
  * 150 KB ceiling; the render proof compares 8 px blocks, so it is blind to the encoder's noise, as for the engravings)
  * at device pixel ratio 1 to `public/scene-difference/<key>/`, with the hash
- * `puzzles:verify` checks them against. `pnpm scenes:render [baseUrl]`, default http://localhost:3000.
+ * `puzzles:verify` checks them against. `pnpm scenes:render [baseUrl] [scene key ...]`, default http://localhost:3000 and
+ * every scene. A change to the kit makes every room's renders stale.
  */
 const base = process.argv[2] ?? "http://localhost:3000";
+const only = process.argv.slice(3);
 const root = process.cwd();
 const sceneRoot = path.join(root, "src", "puzzles", "scene-difference", "scenes");
 const contentDir = path.join(root, "content", "scene-difference");
@@ -30,6 +32,7 @@ for (const file of (await readdir(contentDir)).filter((name) => name.endsWith(".
 
 const browser = await chromium.launch();
 for (const [key, scene] of Object.entries(scenes)) {
+  if (only.length && !only.includes(key)) continue;
   const content = contents.get(key);
   if (!content) {
     console.warn(`${key}: no puzzle uses it, skipped`);

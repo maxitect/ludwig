@@ -165,7 +165,7 @@ export const KIT = {
   }),
   "side-table": entry({ variants: ["square"], states: [], build: () => ({ pieces: furniture.sideTable(), catchers: [top(-240, -240, 240, 240, 560)] }) }),
   "window-seat": entry({ variants: ["short", "long"], states: [], build: (variant) => ({ pieces: furniture.windowSeat(variant === "short" ? 1400 : 2000) }) }),
-  "barrel-chair": entry({ variants: ["wool"], states: [], build: () => ({ pieces: furniture.barrelChair() }) }),
+  "barrel-chair": entry({ variants: ["wool"], states: [], build: () => ({ pieces: furniture.barrelChair({ round: true }) }) }),
   "easy-chair": entry({ variants: ["wool", "leather"], states: [], build: (cover) => ({ pieces: furniture.easyChair({ cover }) }) }),
   settee: entry({ variants: ["wool", "leather"], states: [], build: (cover) => ({ pieces: furniture.easyChair({ cover, seats: 3 }) }) }),
   "slat-chair": entry({ variants: ["leather", "wool"], states: [], build: (cover) => ({ pieces: furniture.slatChair({ cover }) }) }),

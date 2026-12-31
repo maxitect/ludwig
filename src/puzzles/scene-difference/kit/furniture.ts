@@ -1,4 +1,4 @@
-import { arcBand, ball, block, cushion, cylinder, facing, type Finish, mapped, type Mapping, type Piece, place, slab, type Span } from "./build";
+import { arcBand, ball, block, cushion, cylinder, facing, type Finish, mapped, type Mapping, type Piece, place, slab, type Span, turned } from "./build";
 
 /**
  * The kit's furniture, each a function of a few parameters that returns its pieces about its own origin: on the floor at
@@ -152,13 +152,15 @@ export function windowSeat(run: number): Piece[] {
   ];
 }
 
-/** Wright's barrel chair: a slatted half-drum round a round seat, its back to -z. */
-export function barrelChair(): Piece[] {
+/** Wright's barrel chair: a slatted half-drum round a round seat, its back to -z. Room 12's has a square cushion on it. */
+export function barrelChair({ round = false }: { round?: boolean } = {}): Piece[] {
   const pieces: Piece[] = [
     arcBand({ inner: 270, outer: 310, from: 0, to: 360, y: 300, height: 100 }, "walnut"),
     arcBand({ inner: 270, outer: 310, from: 95, to: 265, y: 720, height: 70 }, "walnut"),
     cylinder({ x: 0, y: 380, z: 0, radius: 275, length: 20 }, "walnut"),
-    wool(cushion([-250, 400, -250, 250, 460, 250], "wool", 30)),
+    round
+      ? wool(place([turned([[0, 0], [236, 0], [250, 14], [250, 42], [236, 56], [0, 60]], "wool")], { at: [0, 400, 0] })[0])
+      : wool(cushion([-250, 400, -250, 250, 460, 250], "wool", 30)),
     ...[45, 135, 225, 315].map((degrees) => {
       const t = (degrees * Math.PI) / 180;
       return block([255 * Math.sin(t) - 20, 0, 255 * Math.cos(t) - 20, 255 * Math.sin(t) + 20, 300, 255 * Math.cos(t) + 20], "walnut", "y");

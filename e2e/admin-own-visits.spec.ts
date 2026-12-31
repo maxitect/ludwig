@@ -5,6 +5,8 @@ import { anagramPuzzle } from "./helpers/content";
 import { attemptsFor, databaseAvailable, grantAdmin, query } from "./helpers/db";
 import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
 
+// The shared state has already answered the cookie notice. Accepting here shows the journey is not sent either.
+test.use({ storageState: { cookies: [], origins: [] } });
 test.skip(!databaseAvailable, "grants the admin row and reads the rows from the local database");
 
 const eventsFor = async (slug: string) =>

@@ -230,15 +230,6 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
     ],
   ],
   [
-    "desk-board-arrows.spec.ts",
-    [
-      /^src\/components\/(desk|three)\//,
-      /^src\/components\/ui\/button\.tsx$/,
-      /^src\/app\/\(marketing\)\/_components\/desk\.tsx$/,
-      /^src\/app\/globals\.css$/,
-    ],
-  ],
-  [
     "desk-board-chest.spec.ts",
     [
       /^src\/components\/(desk|three)\//,
@@ -265,21 +256,6 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
       /^src\/components\/(three|desk\/desk-scene\/(context-guard|lazy-scene)\.tsx)/,
       /^content\/scene-difference\//,
       /^public\/(scene-difference|textures)\//,
-    ],
-  ],
-  [
-    "casebook-spike.spec.ts",
-    [/^src\/app\/dev\/kitchen-sink\/three-spike\/(casebook-|paint-page)/, /^src\/components\/(three|casebook)\//],
-  ],
-  ["casebook-stage.spec.ts", [...deskScene, /^src\/app\/\(marketing\)\/\(desk\)\//, /^src\/components\/casebook\/(book-stage|stage-frame)/]],
-  [
-    "casebook-book.spec.ts",
-    [
-      ...deskScene,
-      /^src\/app\/\(marketing\)\/\(desk\)\//,
-      /^src\/app\/\(marketing\)\/_components\/casebook-stage\.tsx$/,
-      /^src\/components\/casebook\//,
-      /^src\/config\/casebook\.ts$/,
     ],
   ],
   [

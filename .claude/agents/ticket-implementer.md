@@ -28,9 +28,9 @@ Run `pnpm ticket:setup <id>` first, in your worktree. It names the branch `ticke
 ## Loop
 
 1. Implement the scope. Commit early and often (each content file as it verifies), so an interrupted worktree isn't lost.
-2. Run `pnpm ticket:gates --specs <names>` with only the e2e specs for what you touched, for example `--specs norinori star-battle`. It runs typecheck, lint, the changed Vitest tests, build, `puzzles:verify` and those specs (their `@visual` tests too, and the trail's or a case's on a released build), and prints one PASS line or the failing step's tail. **Never run the full `pnpm ticket:gates`:** the reviewer runs it once, on the final code. It doesn't wait for other gates, so keep it to the few specs that matter, and run it in the background. List the specs you ran, and any you think could also be affected, in the report's Gates line.
+2. Run `pnpm ticket:gates --specs <names>` with only the e2e specs for what you touched, for example `--specs norinori star-battle`. It runs typecheck, lint, the changed Vitest tests, build, `puzzles:verify` and those specs (their `@visual` tests too, and the trail's or a case's on a released build), and prints one PASS line or the failing step's tail. **Never run the full `pnpm ticket:gates`:** the reviewer runs it once, on the final code. It waits for any other gate to finish, so keep it to the few specs that matter, and run it in the background. List the specs you ran, and any you think could also be affected, in the report's Gates line.
 3. Verify every AC with the method it names (INSTRUCTIONS §2.2), capturing real evidence as you go.
-4. On any failure: diagnose the root cause, fix it, re-run the narrow gates and re-verify **every** AC, not only the failed one. Never weaken an AC, test or assertion to make it pass.
+4. On any failure: diagnose the root cause, fix it, re-run the narrow gates and re-verify **every** AC, not only the failed one. Never weaken an AC, test or assertion to make it pass. Tests follow SPEC §8.2: a new browser test says what it catches that a cheaper test cannot; no `waitForTimeout` as a wait and no `networkidle`; no pixel or frame limit; a test that fails twice without a bug is deleted or replaced, not retried or given more time.
 5. After 5 full verify cycles with an AC still failing, stop and report `Status: BLOCKED` with your diagnosis.
 
 ## Finish

@@ -5,6 +5,11 @@ import {
   TRAIL_STEPS,
 } from "@/config/trail";
 
+/** How many steps are due to be open on the London day `today`, by the calendar alone. */
+export const stepsDue = (today: string, airDate = currentAirDate()) =>
+  Array.from({ length: TRAIL_STEPS }, (_, index) => stepReleaseDate(index + 1, airDate)).filter((date) => date <= today)
+    .length;
+
 /** What the home and Desk card says: a teaser until step 1 opens, the open count after. */
 export function trailCardState(released: number, airDate = currentAirDate()) {
   if (released === 0) {

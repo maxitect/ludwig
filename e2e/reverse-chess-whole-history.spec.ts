@@ -10,7 +10,7 @@ const RULE = "Looking one move back is not enough here.";
 const solved = (page: Page) => page.getByText(/Solved in/).filter({ visible: true });
 const epilogue = (page: Page) => page.getByTestId("epilogue").filter({ visible: true });
 
-/** A puzzle of its own per project, published in this run's database and removed after it. */
+/** A puzzle of its own each time it is seeded, so the server has no cached page under its slug; removed after. */
 let puzzle = { typeKey: "reverse-chess", slug: "" };
 
 function seed(action: "add" | "remove") {
@@ -22,7 +22,7 @@ function seed(action: "add" | "remove") {
 }
 
 test.beforeAll(({}, { project, workerIndex }) => {
-  puzzle = { ...puzzle, slug: `e2e-whole-history-${project.name}-${workerIndex}` };
+  puzzle = { ...puzzle, slug: `e2e-whole-history-${project.name}-${workerIndex}-${Date.now()}` };
   seed("add");
 });
 test.afterAll(() => seed("remove"));

@@ -3,7 +3,7 @@ import { content } from "../content/pictogram-cipher/pin-men";
 import { pictogramGlyphs } from "../content/lookups";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { databaseAvailable, pictogramAttemptFor } from "./helpers/db";
-import { clickCheck } from "./helpers/solve";
+import { clickCheck, pageReady } from "./helpers/solve";
 
 const slug = "pin-men";
 const keyOf = Object.fromEntries(
@@ -92,6 +92,7 @@ test("solve a pictogram cipher with the keyboard, keeping guesses across a reloa
   }
 
   await page.reload();
+  await pageReady(page);
   for (const { letter, number } of [first, second, third]) {
     await expect(slot(page, number)).toHaveAttribute(
       "aria-label",

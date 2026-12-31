@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { quickCrosswordPuzzle } from "./helpers/content";
-import { openPuzzle } from "./helpers/solve";
+import { openPuzzle, pageReady } from "./helpers/solve";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -53,6 +53,7 @@ test.describe("cookie notice", () => {
     expect(thirteenMonths).toBeGreaterThan(395 * 86_400 - 3600);
 
     await page.reload();
+    await pageReady(page);
     await expect(page.getByTestId("consent-banner")).toHaveCount(0);
     await page.getByRole("button", { name: "Cookie settings" }).click();
     await page.getByRole("button", { name: "Reject" }).click();

@@ -32,8 +32,8 @@ const projects = ["desktop", "mobile", "iphone"];
 const { values, positionals } = parseArgs({ options: { specs: { type: "boolean" } }, allowPositionals: true });
 /** An implementer's run: only the named specs. It leaves `gates.narrow`, which `ticket:merge` never reads. */
 const narrow = values.specs ? positionals.map((name) => `e2e/${path.basename(name, ".spec.ts")}.spec.ts`) : undefined;
-/** Six for a full run on ten cores: the scenes are drawn on the GPU, and most of a test is waiting (T341). */
-const workers = narrow ? 2 : 6;
+/** Half of a ten-core machine for a full run: more do not make it faster on a machine others share (T341). */
+const workers = narrow ? 2 : 5;
 if (positionals.length && !narrow) {
   console.error("GATES FAIL: name the e2e specs after --specs");
   process.exit(1);

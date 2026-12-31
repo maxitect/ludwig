@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { logicGridPuzzle } from "./helpers/content";
 import { attemptsFor, databaseAvailable, logicGridMarks } from "./helpers/db";
-import { openPuzzle, clickCheck } from "./helpers/solve";
+import { openPuzzle, clickCheck, pageReady } from "./helpers/solve";
 
 const pair = (page: Page, a: string, b: string) =>
   page.getByRole("gridcell", { name: new RegExp(`^${a} × ${b}: `) });
@@ -62,6 +62,7 @@ test("a signed-in player's marks persist and the puzzle completes", async ({
       ]);
   }
   await page.reload();
+  await pageReady(page);
   await expect(pair(page, first[0], first[1])).toHaveAttribute(
     "aria-label",
     /: yes$/,

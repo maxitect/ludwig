@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openPuzzle } from "./helpers/solve";
+import { openPuzzle, pageReady } from "./helpers/solve";
 
 // Without the stored "rules seen" the other specs start with: a first visit.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -22,6 +22,7 @@ test("the nonogram's rules are open on a first visit and folded after a first mo
   await expect(rules).toHaveAttribute("open", "");
 
   await page.reload();
+  await pageReady(page);
   await expect(rules).not.toHaveAttribute("open");
   await rules.locator("summary").click();
   await expect(rules).toContainText("0 means no shaded cells");

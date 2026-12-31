@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { acrosticAttemptFor, databaseAvailable } from "./helpers/db";
-import { openPuzzle } from "./helpers/solve";
+import { openPuzzle, pageReady } from "./helpers/solve";
 
 const puzzle = { typeKey: "acrostic", slug: "cold-coffee" };
 
@@ -49,6 +49,7 @@ test("a keyboard-only solve is saved and recorded", async ({
   await page.keyboard.type("I love you");
   await saved;
   await page.reload();
+  await pageReady(page);
   await expect(input).toHaveValue("I love you");
 
   await input.focus();

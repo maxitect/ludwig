@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { content, meta } from "../content/detective-scene/cambridge-night";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { databaseAvailable, detectiveSceneAttemptFor } from "./helpers/db";
-import { hydrated, openPuzzle } from "./helpers/solve";
+import { hydrated, openPuzzle, pageReady } from "./helpers/solve";
 
 const SHOTS = ".verification/T092";
 const puzzle = { typeKey: "detective-scene", slug: meta.slug };
@@ -106,6 +106,7 @@ test("solve by keyboard alone through the sector grid, keep the finds across a r
     .poll(() => detectiveSceneAttemptFor(email).then((row) => row?.found))
     .toEqual([0, 1]);
   await page.reload();
+  await pageReady(page);
   await expect(page.getByText(`Found 2 of ${COUNT}`)).toBeVisible(SERVER_ROUND_TRIPS);
   await expect(page.getByTestId("found-ring")).toHaveCount(2, SERVER_ROUND_TRIPS);
   await expect(page.getByRole("list", { name: "Titles" })).toContainText("Ludwig");

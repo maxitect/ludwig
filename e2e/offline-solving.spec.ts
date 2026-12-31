@@ -5,7 +5,7 @@ import { content as spotContent, meta as spotMeta } from "../content/spot-differ
 import { analyticsOn } from "./helpers/analytics";
 import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, crosswordBySlug, firstPublishedSlug, sudokuPuzzle, uncapturePuzzle } from "./helpers/content";
-import { clickCheck, hydrated, typeAnagram } from "./helpers/solve";
+import { clickCheck, hydrated, typeAnagram, pageReady } from "./helpers/solve";
 
 test.use({ serviceWorkers: "allow" });
 
@@ -452,6 +452,7 @@ test("/offline lists what can be played, and an unsaved puzzle still lands there
 
   await context.setOffline(true);
   await page.reload();
+  await pageReady(page);
   const kept = page.locator(`a[href="${path}"]`).first();
   await expect(kept).toHaveAttribute("data-saved-offline", "");
   await kept.click();

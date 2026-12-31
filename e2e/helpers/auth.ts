@@ -34,7 +34,8 @@ export async function signUp(page: Page, email: string, name?: string) {
   const baseURL = test.info().project.use.baseURL!;
   await createAccount(page.request, baseURL, email, name);
   await authPost(page.request, baseURL, "sign-in/email", { email, password: PASSWORD });
-  await page.goto("/");
+  // The next step brings its own page; a test that stays on this one waits for what it needs there.
+  await page.goto("/", { waitUntil: "commit" });
 }
 
 /** For the specs where signing up is what is tested, or what follows it in the page: merging signed-out play. */

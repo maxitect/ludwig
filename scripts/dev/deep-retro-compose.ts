@@ -1,7 +1,7 @@
 import { appendFileSync } from "node:fs";
 import { budget, brokenRule } from "../../src/puzzles/reverse-chess/deep-retro";
 import { retroKey } from "../../src/puzzles/reverse-chess/engine";
-import { certifyWithCages } from "../../src/puzzles/reverse-chess/locked-cage";
+import { certifyWithCages, lockedCage } from "../../src/puzzles/reverse-chess/locked-cage";
 import { placementOf, BISHOP, BLACK, KING, KNIGHT, PAWN, QUEEN, ROOK } from "../../src/puzzles/reverse-chess/retro-board";
 
 /**
@@ -79,6 +79,9 @@ while (Date.now() < until) {
     continue;
   }
   if (certificate.survivors.length !== 1 || certificate.cutShort) continue;
+  // The one move left says nothing if no game reaches the board, or the board before that move.
+  const [{ prior }] = certificate.survivors;
+  if (lockedCage(fen).locked || lockedCage(prior).locked) continue;
   tally.one += 1;
   const deepest = Math.max(0, ...certificate.removed.map(({ depth }) => depth));
   const cage = certificate.removed.some(({ rule }) => rule === "locked-cage");

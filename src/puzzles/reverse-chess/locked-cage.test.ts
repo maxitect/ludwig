@@ -71,20 +71,21 @@ describe("the locked-cage rule", () => {
     expect(broken.slice(0, 5)).toEqual([]);
   }, 120_000);
 
-  it.each(gameBatches())("accepts the true position at plies of real games, from $from", ({ from, games }) => {
+  it.each(gameBatches())("accepts a true position of every fourth game, games from $from", ({ from, games }) => {
     const rejected: string[] = [];
     let tried = 0;
     for (const [offset, game] of games.entries()) {
+      if (offset % 4) continue;
+      // A different depth into each game, so that openings, middles and ends are all met.
+      const stop = ((from + offset) * 7) % game.length;
       const chess = new Chess();
-      const index = from + offset;
-      for (const [ply, lan] of game.entries()) {
+      for (const lan of game.slice(0, stop + 1)) {
         chess.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] });
-        if ((ply + index) % 500) continue;
-        tried += 1;
-        if (lockedCage(chess.fen(), 300).locked) rejected.push(chess.fen());
       }
+      tried += 1;
+      if (lockedCage(chess.fen(), 300).locked) rejected.push(chess.fen());
     }
-    expect(tried).toBeGreaterThan(25);
+    expect(tried).toBeGreaterThan(60);
     expect(rejected).toEqual([]);
   }, 120_000);
 });

@@ -2,7 +2,7 @@ import { hashSeed, mulberry32 } from "../../_shared/prng";
 import { poseOfView, projectBox } from "../derive";
 import { sceneOf } from "../plan";
 import type { Content, Plan, Scene } from "../schema";
-import { blocked } from "./fairness";
+import { blocked, readsAsOne } from "./fairness";
 import { drawLayout, type Layout, type RoomType } from "./layout";
 import { candidates, type Judged, pickDifferences, planOf } from "./operators";
 import { type Rule, ruleBroken } from "./rules";
@@ -23,7 +23,8 @@ export function layoutOf(room: RoomType, seed: string): LayoutDraw {
   const layout = drawLayout(room, streamOf(room, seed, "layout"));
   const rejected = ruleBroken(layout);
   if (rejected) return { rejected };
-  return { layout, scene: sceneOf(planOf(layout, [])) };
+  const scene = sceneOf(planOf(layout, []));
+  return readsAsOne(layout, scene) ? { rejected: "two seats read as one" } : { layout, scene };
 }
 
 /** Every close view shows each region whole or not at all: one that runs behind the lens cannot be projected. */

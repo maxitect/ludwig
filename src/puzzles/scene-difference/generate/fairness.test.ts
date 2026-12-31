@@ -1,15 +1,16 @@
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { hashSeed, mulberry32 } from "../../_shared/prng";
 import { content as room12 } from "../../../../content/scene-difference/room-12-3d";
 import { regionOf, sceneOf } from "../plan";
 import type { Placement, PlanChange } from "../schema";
 import { renderPath } from "../scenes";
 import { scenes } from "../scenes/all";
 import type { Luminance } from "../verify";
-import { blocked, cutThings, LEAST_SEEN, PHONE_PANE, pixelsSeen, tapView } from "./fairness";
+import { blocked, cutThings, LEAST_SEEN, PHONE_PANE, pixelsSeen, readsAsOne, tapView } from "./fairness";
 import { layoutOf } from "./generate";
-import type { Layout } from "./layout";
+import { drawLayout, type Layout } from "./layout";
 import { type Candidate, planOf } from "./operators";
 
 async function onPhone(file: string): Promise<Luminance> {
@@ -82,5 +83,17 @@ describe("no close view is filled by the back of a chair", () => {
     const { layout, scene, differences } = study26();
     const clear: Layout = { ...layout, sets: layout.sets.map((set) => (set.placement.piece === "easy-chair" ? { ...set, placement: { ...set.placement, x: 1200 } } : set)) };
     expect(blocked(clear, scene, differences.slice(1))).toBe(false);
+  });
+});
+
+describe("the footstool and the desk's chair", () => {
+  it("turns down a study whose stool stands where the chair's seat would be, and keeps it with the stool aside", () => {
+    // Seed 179: from the opening view the two were one squat chair, and the chair was one of the differences.
+    expect(layoutOf("study", "179")).toEqual({ rejected: "two seats read as one" });
+    const layout = drawLayout("study", mulberry32(hashSeed("1:study:179:layout")));
+    const scene = sceneOf(planOf(layout, []));
+    expect(readsAsOne(layout, scene)).toBe(true);
+    const aside: Layout = { ...layout, sets: layout.sets.map((set) => (set.placement.piece === "footstool" ? { ...set, placement: { ...set.placement, x: set.placement.x - 700 } } : set)) };
+    expect(readsAsOne(aside, scene)).toBe(false);
   });
 });

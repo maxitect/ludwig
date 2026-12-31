@@ -83,3 +83,17 @@ export function cutThings({ sets }: Layout, scene: Scene, view: Viewpoint, diffe
 /** Whether a close view is filled by the back of something: a thing in its foreground, cut by its edge, over a tenth of it. */
 export const blocked = (layout: Layout, scene: Scene, differences: readonly Candidate[]) =>
   scene.viewpoints.slice(1).some((view) => cutThings(layout, scene, view, differences).some(({ share }) => share > FILLED));
+
+/** How much of a stool's width may stand before the desk's chair, from the opening view, before the two are drawn as one squat chair. */
+const MERGED = 0.7;
+
+/** Whether the footstool stands where the seat of the desk's chair would be, so that the two read as one thing from the opening view. */
+export function readsAsOne({ sets }: Layout, scene: Scene) {
+  const pose = poseOfView(scene.viewpoints[0]);
+  const [stool, chair] = ["footstool", "slat-chair"].map((piece) => {
+    const placed = sets.find(({ placement }) => placement.piece === piece);
+    return placed && projectBox(scene, pose, boxOf(placed.placement));
+  });
+  if (!stool || !chair) return false;
+  return Math.min(stool.x + stool.width, chair.x + chair.width) - Math.max(stool.x, chair.x) > MERGED * stool.width;
+}

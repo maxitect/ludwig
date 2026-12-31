@@ -10,7 +10,7 @@ const FLAT: ReadonlySet<string> = new Set(["rug", "window", "door"]);
 const HUNG: ReadonlySet<string> = new Set(["picture", "mirror", "wreath", "wall-shelf"]);
 const SEATS: ReadonlySet<string> = new Set(["settee", "easy-chair", "barrel-chair"]);
 
-export const RULES = ["collision", "outside", "window blocked", "fire blocked", "walkway", "seat turned away", "crowds the camera", "bare"] as const;
+export const RULES = ["collision", "outside", "window blocked", "fire blocked", "walkway", "seat turned away", "crowds the camera", "bare", "two seats read as one"] as const;
 export type Rule = (typeof RULES)[number];
 
 const shrink = ({ min, max }: Box, by: number): Box => ({ min: { x: min.x + by, y: min.y + by, z: min.z + by }, max: { x: max.x - by, y: max.y - by, z: max.z - by } });

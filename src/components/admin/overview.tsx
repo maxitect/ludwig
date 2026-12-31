@@ -14,6 +14,7 @@ import {
   settle,
 } from "@/components/admin/admin-parts";
 import { BarList } from "@/components/admin/bar-list";
+import { CountBrowser } from "@/components/admin/count-browser";
 import { InstalledApp } from "@/components/admin/installed-app";
 import { ReasonsToReturn } from "@/components/admin/reasons-to-return";
 import { TimeChart } from "@/components/admin/time-chart";
@@ -42,6 +43,7 @@ export async function Overview({ range }: { range: AdminRange }) {
   return (
     <div className="flex flex-col gap-8">
       <h2 className="sr-only">Overview, {rangeLabel(range)}</h2>
+      <CountBrowser />
       <RangeNav days={range} path="/admin" />
       <Read read={tiles}>
         {(value) => (

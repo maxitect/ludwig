@@ -18,21 +18,26 @@ import { requireAdmin } from "@/lib/data/user";
 
 /**
  * Page views and visitors per bucket up to `end`, the last day stored, and how many days of the range are stored. A
- * bucket with none is `null`. Daily visitors are not additive across days.
+ * bucket with none is `null`. Daily visitors are not additive across days. `without` takes that country's figures
+ * off each day; a day with no row for it is left as it is.
  */
 export async function getAdminTrafficSeries(
   range: AdminRange,
   now = new Date(),
   client: Client = db,
+  without?: string,
 ) {
   await requireAdmin();
   const window = await resolveStoredWindow(range, now, webDailyTotals, client);
   const [series, coverage] = await Promise.all([
     client.execute<{ day: string; visitors: number; pageViews: number }>(sql`
-      select ${bucketOf(sql`day`, window.bucket)}::text as "day",
-             sum(visitors)::integer as "visitors", sum(page_views)::integer as "pageViews"
-        from web_daily_totals
-       where day >= ${window.start}::date and day <= ${window.today}::date
+      select ${bucketOf(sql`t.day`, window.bucket)}::text as "day",
+             sum(t.visitors - coalesce(c.visitors, 0))::integer as "visitors",
+             sum(t.page_views - coalesce(c.page_views, 0))::integer as "pageViews"
+        from web_daily_totals t
+        left join web_daily_dimension_values c
+          on c.day = t.day and c.dimension_key = 'country' and c.value = ${without ?? null}
+       where t.day >= ${window.start}::date and t.day <= ${window.today}::date
        group by 1
     `),
     client.execute<{ days: number; first: string | null; last: string | null }>(sql`
@@ -81,6 +86,25 @@ export async function getAdminTopPaths(range: AdminRange, now = new Date(), clie
 export async function getAdminGoLinks(range: AdminRange, now = new Date(), client: Client = db) {
   await requireAdmin();
   return topPaths(range, now, client, true);
+}
+
+/** Every country stored in the range, most visitors first: the ones that can be left out. */
+export async function getAdminTrafficCountries(
+  range: AdminRange,
+  now = new Date(),
+  client: Client = db,
+) {
+  await requireAdmin();
+  const { start, today } = await resolveStoredWindow(range, now, webDailyTotals, client);
+  const { rows } = await client.execute<{ value: string }>(sql`
+    select value
+      from web_daily_dimension_values
+     where dimension_key = 'country' and value <> ''
+       and day >= ${start}::date and day <= ${today}::date
+     group by value
+     order by sum(visitors) desc, value
+  `);
+  return rows.map(({ value }) => value);
 }
 
 /** The top values of each dimension by page views. An empty value is a visit with none (direct, for a referrer). */

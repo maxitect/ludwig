@@ -291,6 +291,17 @@ export const BROWSER_STORAGE: BrowserStorageItem[] = [
     keys: ["PROMPTS_STORAGE_KEY"],
   },
   {
+    name: "ludwig:not-counted",
+    store: "local storage",
+    group: "preference",
+    does: "That the site's owner has switched counting off in this browser, and when. Nothing about visits or play is then sent from it.",
+    lifetime: "Until switched back on or cleared",
+    setWhen: "Only by the owner, on the admin pages",
+    sources: ["src/utils/analytics-client.ts"],
+    match: "NOT_COUNTED_KEY",
+    keys: ["NOT_COUNTED_KEY"],
+  },
+  {
     name: "ludwig:snowed-in-open",
     store: "session storage",
     group: "preference",

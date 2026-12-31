@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { ConsentBanner } from "@/components/shell/consent-banner";
@@ -10,6 +9,7 @@ import { OfflineSync } from "@/components/shell/offline-sync";
 import { SavedMarks } from "@/components/shell/saved-marks";
 import { InitScript } from "@/components/shell/init-script";
 import { ServiceWorkerRegistration } from "@/components/shell/service-worker-registration";
+import { WebAnalytics } from "@/components/shell/web-analytics";
 import { BLUESKY_URL } from "@/config/about";
 import { fanSiteDescription, SITE_URL } from "@/config/site";
 import { themeColors } from "@/config/theme-colors";
@@ -90,7 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SavedMarks />
         {env.VERCEL_ENV === "production" && (
           <>
-            <Analytics />
+            <WebAnalytics />
             <SpeedInsights />
           </>
         )}

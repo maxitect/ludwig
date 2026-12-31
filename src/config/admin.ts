@@ -26,6 +26,11 @@ export function parseAdminRange(value: string | string[] | undefined) {
   );
 }
 
+/** `?without=`: a country code to leave out of the traffic totals, or none. */
+export function parseLeftOutCountry(value: string | string[] | undefined) {
+  return typeof value === "string" && /^[A-Z]{2}$/.test(value) ? value : undefined;
+}
+
 export const ADMIN_PATH = "/admin";
 export const ADMIN_PAGES = [
   { href: "/admin", label: "Overview" },

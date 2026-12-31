@@ -7,9 +7,11 @@ import {
   INSTALL_KINDS,
   JOURNEY_MAX_STEPS,
   JOURNEY_STORAGE_KEY,
+  NOT_COUNTED_KEY,
   NOTICE_VERSION,
   UTM_MAX_LENGTH,
 } from "@/config/analytics";
+import { ADMIN_PATH } from "@/config/admin";
 import {
   clearVisitorId,
   readConsent,
@@ -54,6 +56,24 @@ export type TrackedEvent = Landing | PuzzleEvent | AppEvent;
 export const analyticsOn = () =>
   document.documentElement.dataset.analytics === "on";
 
+/** When this browser was switched off on `/admin`, or null while it is counted. */
+export function notCountedSince() {
+  try {
+    return localStorage.getItem(NOT_COUNTED_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export const eventsCounted = () => analyticsOn() && !notCountedSince();
+
+/** Web Analytics' `beforeSend`: no view of an `/admin` page, and none at all from a browser switched off. */
+export function countedPageView<T extends { url: string }>(event: T) {
+  const { pathname } = new URL(event.url);
+  const admin = pathname === ADMIN_PATH || pathname.startsWith(`${ADMIN_PATH}/`);
+  return admin || notCountedSince() ? null : event;
+}
+
 /** Every event says whether it came from the installed app, read as it goes out. */
 const serialise = (path: string, body: object) =>
   JSON.stringify(path === EVENTS_PATH ? { ...body, standalone: isStandalone() } : body);
@@ -66,6 +86,7 @@ const postInit = (json: string): RequestInit => ({
 });
 
 function post(path: string, body: object) {
+  if (path === EVENTS_PATH && notCountedSince()) return Promise.resolve();
   const json = serialise(path, body);
   const sent = navigator.sendBeacon?.(
     path,
@@ -129,10 +150,12 @@ function resetRetries() {
 
 async function sendPlay(play: Play) {
   await settleConsent();
+  if (notCountedSince()) return;
   const status = await fetch(EVENTS_PATH, postInit(serialise(EVENTS_PATH, playBody(play)))).then(
     (response) => response.status,
     () => null,
   );
+  if (notCountedSince()) return;
   if (status === null || status === 429 || status >= 500) unsent.add(play);
   else resetRetries();
   scheduleRetry();
@@ -159,6 +182,40 @@ export function flushPendingLanding() {
   pendingLanding = null;
   markLanding(landing);
   send(landing);
+}
+
+const countedListeners = new Set<() => void>();
+
+/** Drops what is waiting to be sent, so switching the browser back on cannot send it late. */
+function dropHeld() {
+  unsent.clear();
+  pendingLanding = null;
+  dropJourney();
+}
+
+function switchedElsewhere({ key, newValue }: StorageEvent) {
+  if (key === NOT_COUNTED_KEY && newValue) dropHeld();
+}
+
+/** The owner's switch on `/admin`, kept in this browser. Without storage it stays counted, and reads back so. */
+export function setBrowserCounted(counted: boolean) {
+  try {
+    if (counted) localStorage.removeItem(NOT_COUNTED_KEY);
+    else localStorage.setItem(NOT_COUNTED_KEY, new Date().toISOString());
+  } catch {
+    // no storage
+  }
+  if (notCountedSince()) dropHeld();
+  countedListeners.forEach((listener) => listener());
+}
+
+export function subscribeCounted(listener: () => void) {
+  countedListeners.add(listener);
+  addEventListener("storage", listener);
+  return () => {
+    countedListeners.delete(listener);
+    removeEventListener("storage", listener);
+  };
 }
 
 let journey: JourneyState | null = null;
@@ -222,7 +279,7 @@ export function flushJourney() {
 
 /** Notes a page the visitor reached. Held in memory until they accept, and not at all once they reject. Does nothing off production. */
 export function trackPage(path: string, now = Date.now()) {
-  if (!analyticsOn() || !isRecordablePath(path) || readConsent() === "rejected") return;
+  if (!eventsCounted() || !isRecordablePath(path) || readConsent() === "rejected") return;
   const current = loadJourney();
   if (startsVisit(current, now) || current.steps.length === JOURNEY_MAX_STEPS) flushJourney();
   const referrer =
@@ -235,7 +292,7 @@ export function trackPage(path: string, now = Date.now()) {
 
 /** Sends a play event, or holds a landing until the banner is answered. Does nothing off production. */
 export function trackEvent(event: TrackedEvent) {
-  if (!analyticsOn()) return;
+  if (!eventsCounted()) return;
   if (event.kind === "landing") {
     if (readConsent() === "undecided") {
       pendingLanding = event;
@@ -389,10 +446,12 @@ export function flushOnLeave() {
   };
   addEventListener("pagehide", flush);
   addEventListener("online", reconnected);
+  addEventListener("storage", switchedElsewhere);
   document.addEventListener("visibilitychange", hidden);
   return () => {
     removeEventListener("pagehide", flush);
     removeEventListener("online", reconnected);
+    removeEventListener("storage", switchedElsewhere);
     document.removeEventListener("visibilitychange", hidden);
   };
 }

@@ -9,11 +9,13 @@ import {
 import { BarList } from "@/components/admin/bar-list";
 import { TimeChart } from "@/components/admin/time-chart";
 import { longDay } from "@/components/casebook/chart-model";
+import { Button } from "@/components/ui/button";
 import type { AdminRange } from "@/config/admin";
-import { WEB_DIMENSIONS, type WebDimension } from "@/config/analytics";
+import { OWN_VISITS_FROM, WEB_DIMENSIONS, type WebDimension } from "@/config/analytics";
 import {
   getAdminGoLinks,
   getAdminTopPaths,
+  getAdminTrafficCountries,
   getAdminTrafficDimensions,
   getAdminTrafficSeries,
 } from "@/lib/data/admin-traffic";
@@ -62,19 +64,74 @@ function Ranked({
   );
 }
 
-export async function Traffic({ range }: { range: AdminRange }) {
+function LeaveOut({
+  range,
+  without,
+  countries,
+}: {
+  range: AdminRange;
+  without?: string;
+  countries: string[];
+}) {
+  const options = without && !countries.includes(without) ? [without, ...countries] : countries;
+  return (
+    <form action="/admin/traffic" className="flex flex-wrap items-end gap-3">
+      <input type="hidden" name="range" value={range} />
+      <label className="flex flex-col gap-1 text-sm font-semibold">
+        Leave a country out of the totals and the chart
+        <select
+          key={without ?? ""}
+          name="without"
+          defaultValue={without ?? ""}
+          className="h-10 border-2 border-border bg-card px-2 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring touch:h-11"
+        >
+          <option value="">None</option>
+          {options.map((country) => (
+            <option key={country} value={country}>
+              {country}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Button type="submit" variant="secondary">
+        Apply
+      </Button>
+    </form>
+  );
+}
+
+export async function Traffic({ range, without }: { range: AdminRange; without?: string }) {
   const now = new Date();
-  const [series, paths, goLinks, dimensions] = await Promise.all([
-    settle("Page views over time", getAdminTrafficSeries(range, now)),
+  const [series, countries, paths, goLinks, dimensions] = await Promise.all([
+    settle("Page views over time", getAdminTrafficSeries(range, now, undefined, without)),
+    settle("Countries to leave out", getAdminTrafficCountries(range, now)),
     settle("Top paths", getAdminTopPaths(range, now)),
     settle("Tagged links", getAdminGoLinks(range, now)),
     settle("Referrers, countries and devices", getAdminTrafficDimensions(range, now)),
   ]);
 
+  const stillCounted = without
+    ? `Still counts ${without}: these are stored without their country.`
+    : undefined;
+  const noted = (note?: string) => [note, stillCounted].filter(Boolean).join(" ") || undefined;
+
   return (
     <div className="flex flex-col gap-8">
       <h2 className="sr-only">Traffic, {rangeLabel(range)}</h2>
-      <RangeNav days={range} path="/admin/traffic" />
+      <RangeNav days={range} path="/admin/traffic" keep={without ? { without } : undefined} />
+      <Read read={countries}>
+        {(value) => <LeaveOut range={range} without={without} countries={value} />}
+      </Read>
+      {without && (
+        <Notice title={`${without} is left out`}>
+          The totals and the chart below leave out its visitors and page views. Pages, referrers
+          and devices are stored without their country, so they still count it.
+        </Notice>
+      )}
+      <p className="text-xs font-semibold">
+        From {longDay(OWN_VISITS_FROM)}, views of /admin are not counted, nor is any view from a
+        browser switched off on the Overview. What was counted before stays as it was.
+      </p>
       <Read read={series}>
         {({ bucket, end, points, coverage }) =>
           coverage.days === 0 ? (
@@ -138,7 +195,7 @@ export async function Traffic({ range }: { range: AdminRange }) {
               question="Which pages are read most?"
               label="Path"
               rows={rows.map((row) => ({ ...row, label: row.path }))}
-              note="Each day keeps its top 100 paths, the API's cap, and adds up the rest as one row, Others. Your own visits, to /admin too, are counted."
+              note={noted("Each day keeps its top 100 paths, the API's cap, and adds up the rest as one row, Others.")}
             />
           )}
         </Read>
@@ -149,7 +206,7 @@ export async function Traffic({ range }: { range: AdminRange }) {
               question="Which tagged links bring visits?"
               label="Link"
               rows={rows.map((row) => ({ ...row, label: row.path }))}
-              note="The /go/ links, each a landing path of its own."
+              note={noted("The /go/ links, each a landing path of its own.")}
             />
           )}
         </Read>
@@ -165,6 +222,7 @@ export async function Traffic({ range }: { range: AdminRange }) {
                   id={`chart-admin-${key}`}
                   question={question}
                   label={label}
+                  note={key === "country" ? undefined : stillCounted}
                   rows={byDimension[key].map((row: Row) => ({ ...row, label: row.value || empty }))}
                 />
               );

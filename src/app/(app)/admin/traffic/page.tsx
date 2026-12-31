@@ -1,7 +1,7 @@
 import { AdminShell } from "@/components/admin/admin-parts";
 import { adminMetadata } from "@/components/admin/admit";
 import { Traffic } from "@/components/admin/traffic";
-import { parseAdminRange } from "@/config/admin";
+import { parseAdminRange, parseLeftOutCountry } from "@/config/admin";
 
 export const generateMetadata = adminMetadata;
 
@@ -18,6 +18,6 @@ export default function TrafficPage({
 async function Load({
   searchParams,
 }: Pick<PageProps<"/admin/traffic">, "searchParams">) {
-  const { range } = await searchParams;
-  return <Traffic range={parseAdminRange(range)} />;
+  const { range, without } = await searchParams;
+  return <Traffic range={parseAdminRange(range)} without={parseLeftOutCountry(without)} />;
 }

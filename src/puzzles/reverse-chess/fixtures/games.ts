@@ -6,3 +6,12 @@ export const lichessGames = () =>
     .trim()
     .split("\n")
     .map((line) => line.split(" "));
+
+/** The games in quarters, so that no one test nears its timeout on a busy machine. */
+export const gameBatches = () => {
+  const games = lichessGames();
+  return [0, 250, 500, 750].map((from) => ({
+    from,
+    games: games.slice(from, from === 750 ? undefined : from + 250),
+  }));
+};

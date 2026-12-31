@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
-import { lichessGames } from "./fixtures/games";
+import { gameBatches } from "./fixtures/games";
 import { CLASSICS } from "./fixtures/deep-retro-classics";
 import { retroKey } from "./engine";
 import { certify, budget } from "./deep-retro";
@@ -38,10 +38,11 @@ describe("the locked-cage rule", () => {
    * The invariant the rule rests on, checked directly: walking back along a real game, what happens to any kept
    * units is a step of the thinned board, and the walk ends with all of them at home.
    */
-  it("can follow the real take-backs of 1,000 games on every choice of units", () => {
+  it.each(gameBatches())("can follow the real take-backs at every ply, games from $from", ({ from, games }) => {
     const broken: string[] = [];
     let steps = 0;
-    for (const [index, game] of lichessGames().entries()) {
+    for (const [offset, game] of games.entries()) {
+      const index = from + offset;
       const chess = new Chess();
       const moves = game.map((lan) =>
         chess.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] }),
@@ -66,15 +67,16 @@ describe("the locked-cage rule", () => {
       }
       expect(node.cells.every((piece, square) => !piece || piece === HOME[square])).toBe(true);
     }
-    expect(steps).toBeGreaterThan(60_000);
+    expect(steps).toBeGreaterThan(15_000);
     expect(broken.slice(0, 5)).toEqual([]);
   }, 120_000);
 
-  it("accepts the true position at plies of real games", () => {
+  it.each(gameBatches())("accepts the true position at plies of real games, from $from", ({ from, games }) => {
     const rejected: string[] = [];
     let tried = 0;
-    for (const [index, game] of lichessGames().entries()) {
+    for (const [offset, game] of games.entries()) {
       const chess = new Chess();
+      const index = from + offset;
       for (const [ply, lan] of game.entries()) {
         chess.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] });
         if ((ply + index) % 500) continue;
@@ -82,7 +84,7 @@ describe("the locked-cage rule", () => {
         if (lockedCage(chess.fen(), 300).locked) rejected.push(chess.fen());
       }
     }
-    expect(tried).toBeGreaterThan(100);
+    expect(tried).toBeGreaterThan(25);
     expect(rejected).toEqual([]);
   }, 120_000);
 });

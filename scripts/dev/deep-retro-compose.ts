@@ -7,9 +7,11 @@ import { placementOf, BISHOP, BLACK, KING, KNIGHT, PAWN, QUEEN, ROOK } from "../
 /**
  * T336. Builds positions in the shape that makes the published ones deep (the white king among black pawns that
  * have hardly moved, little else on the board) and keeps those left with one last move for a deep reason.
- *   tsx scripts/dev/deep-retro-compose.ts <seed> <seconds> <out.jsonl>
+ *   tsx scripts/dev/deep-retro-compose.ts <seed> <seconds> <out.jsonl> [bare|crowded]
+ * `crowded` keeps most of White's army at home, so that little is missing and a game is far easier to find.
  */
-const [seed = "1", seconds = "60", out = ".verification/T336/composed.jsonl"] = process.argv.slice(2);
+const [seed = "1", seconds = "60", out = "composed.jsonl", shape = "bare"] =
+  process.argv.slice(2);
 
 let state = Number(seed) * 2654435761;
 const random = () => {
@@ -17,6 +19,21 @@ const random = () => {
   return state / 4294967296;
 };
 const pick = <T>(items: readonly T[]) => items[Math.floor(random() * items.length)];
+
+/** White's own men on their own squares, most of them, one officer fewer for each already in Black's camp. */
+function fillHome(cells: Uint8Array, put: (square: number, piece: number) => boolean) {
+  const away = [...cells].filter((piece) => piece && piece < BLACK);
+  [ROOK, KNIGHT, BISHOP, QUEEN, 0, BISHOP, KNIGHT, ROOK].forEach((piece, file) => {
+    const spent = away.indexOf(piece);
+    if (spent >= 0) away.splice(spent, 1);
+    else if (piece && random() < 0.85) put(file, piece);
+  });
+  for (let file = 0; file < 8; file += 1) {
+    const roll = random();
+    if (roll < 0.75) put(8 + file, PAWN);
+    else if (roll < 0.9) put((roll < 0.83 ? 16 : 24) + file, PAWN);
+  }
+}
 
 function compose() {
   const cells = new Uint8Array(64);
@@ -41,6 +58,7 @@ function compose() {
   place(KING);
   for (let n = Math.floor(random() * 4); n > 0; n -= 1) place(BLACK + pick([BISHOP, BISHOP, KNIGHT, ROOK, QUEEN]));
   for (let n = 1 + Math.floor(random() * 3); n > 0; n -= 1) place(pick([BISHOP, ROOK, ROOK, KNIGHT, QUEEN, PAWN]));
+  if (shape === "crowded") fillHome(cells, put);
   return `${placementOf(cells)} b - - 0 1`;
 }
 

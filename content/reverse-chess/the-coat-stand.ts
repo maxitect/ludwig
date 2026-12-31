@@ -2,8 +2,8 @@ import type { ContentMeta } from "../../scripts/content-files";
 import type { ContentFile } from "../../src/puzzles/reverse-chess/schema";
 
 export const meta = {
-  slug: "the-alibi",
-  title: "The Alibi",
+  slug: "the-coat-stand",
+  title: "The Coat Stand",
   difficulty: 5,
   sourceNote:
     "Original position, built from a proof game by the Ludwig authors.",

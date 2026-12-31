@@ -2,8 +2,8 @@ import type { ContentMeta } from "../../scripts/content-files";
 import type { ContentFile } from "../../src/puzzles/reverse-chess/schema";
 
 export const meta = {
-  slug: "a-quiet-word",
-  title: "A Quiet Word",
+  slug: "morning-paper",
+  title: "Morning Paper",
   difficulty: 3,
   sourceNote:
     "Original position, built from a proof game by the Ludwig authors.",

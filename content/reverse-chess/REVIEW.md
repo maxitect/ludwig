@@ -114,11 +114,11 @@ Seven last moves that one move of looking back cannot settle. Each position was 
 
 | Slug | Idea | Key fact | Answer | Opens |
 | --- | --- | --- | --- | --- |
-| `second-post` | Captures counted | One pawn's two captures use up everything Black has lost, so the bishop's move took nothing. | bishop e6-f7, nothing | 2027-01-01 |
-| `a-quiet-word` | Captures counted | A capture from c5, en passant included, would be a third when Black has lost only two men. | pawn d5-d6, nothing | 2027-01-01 |
+| `second-post` | Captures counted | White's pawns have made two captures, which is everything Black has lost, so the bishop's move took nothing. | bishop e6-f7, nothing | 2027-01-01 |
+| `morning-paper` | Captures counted | A capture from c5, en passant included, would be a third when Black has lost only two men. | pawn d5-d6, nothing | 2027-01-01 |
 | `cold-tea` | An extra piece | Black has lost nothing, so the d-pawn, facing Black's d7 pawn, cannot have promoted. | bishop d2-e1, nothing | 2027-01-04 |
 | `house-call` | An extra piece | The b5 pawn has used Black's one missing man, and a capture from e3 would need another lost by White. | pawn c3-d2, pawn | 2027-01-04 |
-| `the-alibi` | Never left home | The f8 bishop was taken at home, so no White pawn has captured, yet White has two b-pawns. | pawn e6-e5, nothing | 2027-01-11 |
+| `the-coat-stand` | Never left home | The f8 bishop was taken at home, so no White pawn has captured, yet White has two b-pawns. | pawn e6-e5, nothing | 2027-01-11 |
 | `teatime-caller` | Never left home | The f1 bishop was taken at home, so a bishop on c2 would have been a ninth pawn's promotion. | queen d1-c2, nothing | 2027-01-11 |
 | `last-orders` | Never left home | The h3 bishop must be the f1 one, so g2 was vacated before this move. | pawn g3-g4, nothing | 2027-01-11 |
 
@@ -131,7 +131,7 @@ Proof game: 1. g4 g6 2. a3 d5 3. h4 b6 4. b4 e5 5. h5 Bd6 6. Bh3 f6 7. g5 c6 8. 
 2. White still has all eight pawns, which began on eight different files. Two now share the f-file, on f2 and f6, and none is left on the h-file. That takes at least two captures.
 3. Black has 14 men on the board, so only two have ever been taken, and White's pawns account for both. So the bishop on f7 took nothing: it came from e6.
 
-### a-quiet-word
+### morning-paper
 
 Position `rn2qbnr/pb1pk3/2pP4/1p2ppPQ/1P3P2/B3P3/P1P1N1P1/RN2KB1R b KQ - 0 11`.
 Proof game: 1. b4 b5 2. d4 h6 3. e3 Bb7 4. h4 f5 5. f4 g5 6. d5 h5 7. hxg5 e5 8. Qxh5+ Ke7 9. Ba3 c6 10. Ne2 Qe8 11. d6+.
@@ -146,8 +146,8 @@ Proof game: 1. b4 b5 2. d4 h6 3. e3 Bb7 4. h4 f5 5. f4 g5 6. d5 h5 7. hxg5 e5 8.
 Position `1nbqk1nr/r2ppp2/1p4pp/p1p5/P3P1P1/R1P2P2/1P3K1P/1NBQbBNR w k - 0 11`.
 Proof game: 1. e3 b6 2. f3 g6 3. g3 Bh6 4. a4 a6 5. e4 Bxd2+ 6. Ke2 c5 7. c3 h6 8. g4 a5 9. Ra3 Ra7 10. Kf2 Be1+.
 
-1. White's king on f2 is in check from the bishop on e1, which has just come from d2. Black has all sixteen men, so no White pawn has ever captured: each is still on its own file.
-2. White has its queen, both rooks, both knights and both bishops. Anything the bishop took on e1 would be one officer more than that, so it would have to be a promoted pawn.
+1. White's king on f2 is in check from the bishop on e1, which has just come from d2: with all eight Black pawns on the board, it is not a new one. Black has all sixteen men, so no White pawn has ever captured, and each is still on its own file.
+2. White has its queen, both rooks, both knights and both bishops. Anything the bishop took on e1 would be one piece more than that, so it would have to be a promoted pawn.
 3. Only White's d-pawn is missing, and Black's pawn on d7 has never moved. A pawn that cannot capture can never get past it, so nothing was promoted. The bishop took nothing on e1.
 
 ### house-call
@@ -157,10 +157,10 @@ Proof game: 1. e4 b6 2. a4 c5 3. f3 a5 4. g4 c4 5. h3 c3 6. g5 e5 7. Be2 Nf6 8. 
 
 1. White's king on e1 is in check from the pawn on d2. It cannot have been pushed, with White's bishop on d3, so it has just captured on d2, coming from c3 or e3.
 2. From e3, Black would have had two pawns on the e-file, so one had captured already. Put the man taken on d2 back and White has all sixteen, so nothing had been taken. It came from c3.
-3. White's pawn on b5 is not the b-pawn, which is still on b2. From a2 it took one man to get there, from d2 it would take two. Black is missing only one, so it is the a-pawn.
-4. An officer taken on d2 would be one more than White began with, so a promoted d-pawn. Black's pawn on d7 has never moved, and nothing is left to capture to get past it. The pawn took a pawn: cxd2.
+3. White's pawns on b2 and c2 have never moved. The one on b5 needed one capture to get there from a2, and at least two from any other file. Black is missing only one man, so it is the a-pawn, and no other White pawn has captured.
+4. A queen, rook, bishop or knight taken on d2 would be one more than White began with, so it would be the missing d-pawn, promoted. Black's pawn on d7 has never moved, and the d-pawn could not get past it without capturing. So the pawn took a pawn: cxd2.
 
-### the-alibi
+### the-coat-stand
 
 Position `rnb1k1nr/1ppp2p1/7p/p3pp2/1P1K1PP1/1P1P4/P3q2P/RNBQ1BNR w kq - 0 12`.
 Proof game: 1. g4 a5 2. b3 h6 3. f4 e6 4. d3 Qh4+ 5. Kd2 Bb4+ 6. c3 Qe1+ 7. Ke3 Qf2+ 8. Ke4 Qg2+ 9. Ke5 Qxe2+ 10. Kd4 f5 11. cxb4 e5+.
@@ -175,8 +175,8 @@ Proof game: 1. g4 a5 2. b3 h6 3. f4 e6 4. d3 Qh4+ 5. Kd2 Bb4+ 6. c3 Qe1+ 7. Ke3 
 Position `rnb1kbnr/p2pp1p1/2p5/1p3p1p/5P1P/PQPK4/1PqPP1P1/RNB3NR w kq - 0 10`.
 Proof game: 1. c3 h5 2. a3 c6 3. f3 b5 4. f4 f5 5. Qb3 Qb6 6. h4 Qf2+ 7. Kd1 Qxf1+ 8. Kc2 Qd1+ 9. Kd3 Qc2+.
 
-1. White's king on d3 is in check from the queen on c2, which has just come from d1. What is left to settle is whether it took something on c2.
-2. White has all eight pawns, so none was ever promoted: every White officer is one it began with. It took no pawn there, which would make nine. The queen is on b3 and both rooks and knights are on the board, so only a bishop is left.
+1. White's king on d3 is in check from the queen on c2, which has just come from d1, the only open line to c2. What is left to settle is whether it took something on c2.
+2. White has all eight pawns, so none was ever promoted: every other White piece is one it began with. It took no pawn there, which would make nine. The queen is on b3 and both rooks and knights are on the board, so only a bishop is left.
 3. The bishop on c1 is shut in behind b2 and d2. The other began on f1, shut in behind e2 and g2, so it never left: it is gone because it was taken there. No bishop was on c2, so the queen took nothing.
 
 ### last-orders
@@ -184,6 +184,6 @@ Proof game: 1. c3 h5 2. a3 c6 3. f3 b5 4. f4 f5 5. Qb3 Qb6 6. h4 Qf2+ 7. Kd1 Qxf
 Position `r6r/6bp/pp1p3n/P1p1pppk/2P3PP/NP3P1B/3PP3/R1B1K1NR b KQ - 0 19`.
 Proof game: 1. a4 g5 2. c3 b6 3. g3 d6 4. a5 f6 5. Qa4+ Nc6 6. Qxc6+ Bd7 7. b3 Bg7 8. Qxd7+ Kf8 9. f3 a6 10. h4 c6 11. Qxd8+ Kf7 12. Bh3 e5 13. Qf8+ Kg6 14. Na3 f5 15. Qf7+ Kh6 16. c4 c5 17. Qf6+ Kh5 18. Qh6+ Nxh6 19. g4+.
 
-1. Black's king on h5 is in check from the pawn on g4, which has just moved up: one square from g3, or two from g2.
+1. Black's king on h5 is in check from the pawn on g4, which has just arrived. White's own men stand on f3 and h3, so it did not capture: it moved up one square from g3, or two from g2.
 2. White's bishop on h3 is on a light square, so it did not begin on c1. White still has all eight pawns, so it is not a promoted one either: it is the bishop that began on f1.
 3. Had the pawn just left g2, neither e2 nor g2 would ever have moved, and the f1 bishop could never have got out. It is out, on h3. So the pawn on g4 came from g3.

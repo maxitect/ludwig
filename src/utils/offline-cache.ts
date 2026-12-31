@@ -1,3 +1,5 @@
+import { OUTAGE_DIGEST } from "./outage";
+
 const publicPagePatterns = [
   /^\/$/,
   /^\/puzzles$/,
@@ -16,7 +18,8 @@ export function isCacheablePublicPath(pathname: string): boolean {
 }
 
 export function isGuestResponseBody(body: string): boolean {
-  return body.includes(guestMarker);
+  // A page whose read failed in an outage can still arrive whole and with a 200, so the status says nothing.
+  return body.includes(guestMarker) && !body.includes(OUTAGE_DIGEST);
 }
 
 export const SAVED_CACHE = "puzzles";

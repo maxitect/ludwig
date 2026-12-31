@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { OptionalPart } from "@/components/shell/optional-part";
 import { getShellDay } from "@/lib/data/london-day";
 import {
   getTrailSteps,
@@ -26,11 +27,13 @@ import { trailCardState } from "./trail-card-state";
 export async function TrailCard({ className }: { className?: string }) {
   if (!(await isTrailTeaserOpen()) || (await isTrailCardOver())) return null;
   return (
-    <Suspense
-      fallback={<CardOn today={await getShellDay()} className={className} />}
-    >
-      <CardNow className={className} />
-    </Suspense>
+    <OptionalPart>
+      <Suspense
+        fallback={<CardOn today={await getShellDay()} className={className} />}
+      >
+        <CardNow className={className} />
+      </Suspense>
+    </OptionalPart>
   );
 }
 

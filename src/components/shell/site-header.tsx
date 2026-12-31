@@ -6,6 +6,7 @@ import { navLinks, trailNavLink } from "@/config/nav";
 import { isTrailTeaserOpen } from "@/lib/data/trail";
 import { buttonVariants } from "@/components/ui/button";
 import { MobileNav } from "./mobile-nav";
+import { OptionalPart } from "./optional-part";
 
 export async function SiteHeader({
   collectionLink,
@@ -45,9 +46,11 @@ export async function SiteHeader({
           Play
         </Link>
         <div className="flex min-w-28 items-center justify-end self-stretch touch:min-h-11">
-          <Suspense fallback={<Walker className="h-8! w-28!" />}>
-            <UserSlot />
-          </Suspense>
+          <OptionalPart>
+            <Suspense fallback={<Walker className="h-8! w-28!" />}>
+              <UserSlot />
+            </Suspense>
+          </OptionalPart>
         </div>
         <MobileNav
           links={links}

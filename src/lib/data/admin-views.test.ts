@@ -18,8 +18,13 @@ const { getAdminAccountList, getAdminAccount, getAdminAccountAttempts, getAdminA
   await import("./admin-accounts");
 const { getAdminPuzzle, getAdminPuzzleSeries, getAdminPuzzleSolvers, getAdminPuzzleStats, getAdminPuzzleTypes, getAdminTypePuzzles } =
   await import("./admin-puzzles");
-const { getAdminGoLinks, getAdminTopPaths, getAdminTrafficDimensions, getAdminTrafficSeries } =
-  await import("./admin-traffic");
+const {
+  getAdminGoLinks,
+  getAdminTopPaths,
+  getAdminTrafficCountries,
+  getAdminTrafficDimensions,
+  getAdminTrafficSeries,
+} = await import("./admin-traffic");
 const { getAdminAccountSeries, getAdminAccountTotals, getAdminConsentSeries, getAdminEmails, getAdminTrail } =
   await import("./admin-overview");
 
@@ -118,6 +123,29 @@ describe("traffic", () => {
     expect([week.points[0].day, month.points[0].day]).toEqual(["2026-03-02", "2026-02-07"]);
     expect(week.points.at(-1)).toEqual({ day: "2026-03-08", visitors: 2, pageViews: 6 });
     expect(week.points.at(-2)).toEqual({ day: "2026-03-07", visitors: null, pageViews: null });
+  });
+
+  it("takes a left-out country's figures off each day, and nothing off a day with no row for it", async () => {
+    const { all, without, countries } = await inTx(async (_, tx) => {
+      await tx.execute(sql`delete from web_daily_totals`);
+      const day = (name: string, country: Record<string, string | number>[]) =>
+        storeWebDay({ ...webDay(name, { country }), total: { visitors: 50, pageviews: 90 } }, tx);
+      await day("2026-03-07", [row({ country: "XA", visitors: 30, pageviews: 31 }), row({ country: "XB" })]);
+      await day("2026-03-08", [row({ country: "XB", visitors: 5, pageviews: 8 })]);
+      await day("2026-03-09", [row({ country: "XA", visitors: 7, pageviews: 9 })]);
+      return {
+        all: await getAdminTrafficSeries("7", NOW, tx),
+        without: await getAdminTrafficSeries("7", NOW, tx, "XA"),
+        countries: await getAdminTrafficCountries("7", NOW, tx),
+      };
+    });
+    const figures = ({ points }: typeof all) =>
+      points.slice(-3).map(({ visitors, pageViews }) => [visitors, pageViews]);
+    expect(figures(all)).toEqual([[50, 90], [50, 90], [50, 90]]);
+    expect(figures(without)).toEqual([[20, 59], [50, 90], [43, 81]]);
+    expect(without.points.slice(0, -3)).toEqual(all.points.slice(0, -3));
+    expect(without.coverage).toEqual(all.coverage);
+    expect(countries).toEqual(["XA", "XB"]);
   });
 
   it("ranks paths and keeps the /go/ links in their own list", async () => {

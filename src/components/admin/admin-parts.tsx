@@ -83,13 +83,22 @@ export function Read<T>({
   return read.failed ? <Failed what={read.what} /> : children(read.value);
 }
 
-export function RangeNav({ days, path }: { days: AdminRange; path: string }) {
+export function RangeNav({
+  days,
+  path,
+  keep,
+}: {
+  days: AdminRange;
+  path: string;
+  /** Other parameters each range keeps. */
+  keep?: Record<string, string>;
+}) {
   return (
     <nav aria-label="Range" className="flex flex-wrap gap-2">
       {ADMIN_RANGES.map(({ value, label }) => (
         <Link
           key={value}
-          href={`${path}?range=${value}`}
+          href={`${path}?${new URLSearchParams({ range: value, ...keep })}`}
           prefetch={false}
           aria-current={value === days ? "page" : undefined}
           className={`border-2 border-border px-3 py-1 font-display text-sm font-bold tracking-[0.04em] uppercase hover:bg-muted ${focus} aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground`}

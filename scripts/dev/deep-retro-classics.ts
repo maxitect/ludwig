@@ -4,7 +4,7 @@ import { CLASSICS } from "../../src/puzzles/reverse-chess/fixtures/deep-retro-cl
 
 /**
  * T328. Runs the certificate over published last-move problems.
- *   tsx scripts/dev/deep-retro-classics.ts [maxDepth]
+ *   tsx scripts/dev/deep-retro-classics.ts [maxDepth] [budget]
  */
 const maxDepth = Number(process.argv[2] ?? 3);
 

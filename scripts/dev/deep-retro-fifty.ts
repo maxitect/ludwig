@@ -23,6 +23,7 @@ type Target = {
 
 const PLAKSIN = "nB3RbN/1kppppq1/1p4p1/1P3p2/Bp3P1n/4PrbP/2PP1rP1/R3K3 w";
 const TARGETS: Record<string, Target> = {
+  // Read from an image and not confirmed against a published diagram.
   sunyer: {
     fen: "8/3p2pK/1p1p2p1/b7/QP1N4/RPP4P/RBpPPP1p/b1Bk4 b -",
     piece: "b",

@@ -582,16 +582,18 @@ export type Certificate = {
 /**
  * Starts from the verifier's survivors and removes each one a rule proves impossible, looking `maxDepth` moves
  * further back. Stops short only in the safe direction: a candidate it cannot kill stays.
+ * `chained` is for a `fen` built by an earlier take-back, as in `enumerateRetroSteps`.
  */
 export function certify(
   fen: string,
   maxDepth: number,
   limit: Budget = budget(20_000),
+  chained = false,
 ): Certificate {
   const removed: Removal[] = [];
   let survivors: { retro: Retro; prior: string }[] = [];
   let candidates = 0;
-  for (const step of enumerateRetroSteps(fen)) {
+  for (const step of enumerateRetroSteps(fen, undefined, chained)) {
     candidates += 1;
     const rule = brokenRule(step.prior);
     if (rule) removed.push({ ...step, rule, depth: 0 });

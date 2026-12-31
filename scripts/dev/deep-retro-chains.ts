@@ -14,7 +14,12 @@ function forced(fen: string) {
   const chain: string[] = [];
   let position = fen;
   while (chain.length < MAX_CHAIN) {
-    const { survivors } = certify(position, 3, budget(20_000));
+    const { survivors } = certify(
+      position,
+      3,
+      budget(20_000),
+      chain.length > 0,
+    );
     if (survivors.length !== 1) return { chain, then: survivors.length };
     chain.push(retroKey(survivors[0].retro));
     position = survivors[0].prior;

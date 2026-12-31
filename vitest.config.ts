@@ -17,6 +17,8 @@ const dbTests = [
   "scripts/**/*.test.ts",
 ];
 
+const root = fileURLToPath(new URL(".", import.meta.url));
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -28,10 +30,14 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    /**
+     * Changed files that no test imports and that every test depends on. From this directory and not `**`, which skips
+     * dot folders, and a ticket's worktree is inside `.claude/`.
+     */
     forceRerunTriggers: [
       ...configDefaults.forceRerunTriggers,
-      "**/pnpm-lock.yaml",
-      "src/db/integrity/**",
+      `${root}{package.json,pnpm-lock.yaml,vitest.config.ts}`,
+      `${root}src/db/integrity/{global-setup,worker-database,test-database}.ts`,
     ],
     env: {
       DATABASE_URL: testDatabaseUrl(databaseUrl),

@@ -51,7 +51,8 @@ export function FeedbackForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4" noValidate>
+    // React resets a form after its action, which unticks a controlled radio or checkbox on screen.
+    <form action={formAction} onReset={(event) => event.preventDefault()} className="flex flex-col gap-4" noValidate>
       {puzzleId && <input type="hidden" name="puzzleId" value={puzzleId} />}
       {type && <input type="hidden" name="type" value={type} />}
       <fieldset

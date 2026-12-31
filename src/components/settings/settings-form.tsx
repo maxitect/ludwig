@@ -127,7 +127,8 @@ export function SettingsForm({ initial }: SettingsFormProps) {
   const nameErrors = state.fieldErrors.name;
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-8">
+    // React resets a form after its action, which unticks a controlled checkbox on screen, even when the save was refused.
+    <form action={formAction} onReset={(event) => event.preventDefault()} noValidate className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
         <Label htmlFor="name">Display name</Label>
         <Input

@@ -253,7 +253,9 @@ export function safeError(part: string, error: unknown) {
   if (error instanceof SearchConsoleError) return error;
   const name = error instanceof Error ? error.name : "unknown";
   const code = (error as { cause?: { code?: unknown } } | undefined)?.cause?.code;
-  return new Error(`search console ${part} failed: ${name}${typeof code === "string" ? ` ${code}` : ""}`);
+  if (typeof code !== "string") return new Error(`search console ${part} failed: ${name}`);
+  // The code alone is carried as the cause, so an outage is still known for one and grouped with the rest.
+  return new Error(`search console ${part} failed: ${name} ${code}`, { cause: { code } });
 }
 
 const apiFromEnv = (deadline: number) =>

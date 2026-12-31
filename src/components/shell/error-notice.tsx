@@ -6,6 +6,7 @@ import { Credit } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { reportBrowserError } from "@/lib/sentry/browser";
 import { isOutage } from "@/utils/outage";
+import { TRY_AGAIN_EVENT } from "./optional-part";
 
 const linkClass =
   "font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -31,7 +32,13 @@ export function ErrorNotice({ error, retry }: { error: unknown; retry: () => voi
           ? "Ludwig cannot reach its puzzles at the moment. The fault is on our side, not yours, and anything already saved to your account is safe. We are working on it and will be back as soon as we can."
           : "This page could not be shown. Try again, and if it happens twice, come back a little later."}
       </p>
-      <Button type="button" onClick={() => retry()}>
+      <Button
+        type="button"
+        onClick={() => {
+          window.dispatchEvent(new Event(TRY_AGAIN_EVENT));
+          retry();
+        }}
+      >
         Try again
       </Button>
       <Link href="/about" prefetch={false} className={linkClass}>

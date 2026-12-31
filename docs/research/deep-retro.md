@@ -2,6 +2,8 @@
 
 Research only. Nothing here is registered, seeded, added to `content/` or used by `puzzles:verify`.
 
+**Afterwards (2026-12-31):** the user chose the short set on three or four ideas that section 1 describes. T333 puts the rules in the verifier, and T335 is the set.
+
 ## 1. Recommendation
 
 **Do not build the shelf yet. No follow-up ticket is drafted.** The rules are sound on every position tried and can certify deep positions. What is missing is a supply of *varied* ones that are reachable by construction.

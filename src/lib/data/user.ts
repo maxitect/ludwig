@@ -5,6 +5,7 @@ import { cache } from "react";
 import { db } from "@/db";
 import { userSettings } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { findOutage } from "@/lib/data/database-down";
 import type { SettingsInput } from "@/lib/forms/settings";
 
 /** Reads the session from the current cookies, so a Server Action's re-render sees cookies it just set (e.g. the refreshed session cache after a name change). */
@@ -12,10 +13,12 @@ export async function getCurrentUser({ disableCookieCache = false } = {}) {
   await connection();
   const requestHeaders = new Headers(await headers());
   requestHeaders.set("cookie", (await cookies()).toString());
-  const session = await auth.api.getSession({
-    headers: requestHeaders,
-    query: { disableCookieCache },
-  });
+  const session = await auth.api
+    .getSession({ headers: requestHeaders, query: { disableCookieCache } })
+    .catch(async (error: unknown) => {
+      // Thrown as the database's own error, so the page and Sentry know it for an outage.
+      throw (await findOutage(error)) ?? error;
+    });
   return session?.user ?? null;
 }
 

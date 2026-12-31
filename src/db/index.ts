@@ -4,6 +4,9 @@ import { Pool, type PoolClient } from "pg";
 import { env } from "@/env";
 import { verifyFullSsl } from "@/utils/verify-full-ssl";
 import { relations } from "./relations";
+import { stampOutageDigest } from "./stamp-outage";
+
+stampOutageDigest();
 
 const pool = new Pool({
   connectionString: verifyFullSsl(env.DATABASE_URL),

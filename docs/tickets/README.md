@@ -61,7 +61,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T333](./done/T333-reverse-chess-whole-history-rules.md) | Reverse Chess: last moves proved from the whole history of the game. The verifier uses T328's rules and replays the game, and the written proof is shown once solved (user, 2026-12-31) | T328 | ✔ | | done |
 | [T335](./done/T335-the-whole-story-content.md) | Reverse Chess: a short set of eight to twelve last moves that need the whole history, from four ideas, each with a written proof (user, 2026-12-31) | T333 | | | done |
 | [T336](./done/T336-games-for-deep-positions-spike.md) | Spike: truly deep Reverse Chess positions. Find a legal game to a given position, starting with four published problems, compose original ones, and try a rule for cages that can never be opened (user, 2026-12-31) | T328 | | | done |
-| [T343](./T343-one-deep-position-for-the-whole-story.md) | Reverse Chess: add T336's original deep position to The Whole Story on 18 January, once a search finds no earlier publication (user, 2026-12-31) | T335, T336 | | | todo |
+| [T343](./done/T343-one-deep-position-for-the-whole-story.md) | Reverse Chess: add T336's original deep position to The Whole Story on 18 January, once a search finds no earlier publication (user, 2026-12-31) | T335, T336 | | | done |
 | [T342](./T342-more-deep-positions.md) | Reverse Chess: compose more deep positions, two days at most, aiming for four with three different ideas (user, 2026-12-31; it may fail) | T336, T343 | | | todo |
 
 ## M3: The Gear Puzzle

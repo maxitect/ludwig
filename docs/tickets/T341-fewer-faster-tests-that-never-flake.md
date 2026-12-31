@@ -61,7 +61,7 @@ Counts are from ticket reports, the orchestrator's handovers and the gate logs. 
 |---|---|
 | `footer-layout-shift.spec.ts:56`, signed-in pages (one sign-up and four page loads in one test, at three sizes) | T297, T316, T326, and T339 twice |
 | `a11y.spec.ts`, signed in on `/`, `/casebook` and `/settings` | T287, T302 (twice), T339 |
-| `casebook-stage.spec.ts:52` (`@visual`) | T287 (four runs), T302, T321. In T338 it failed on an assertion instead, then passed 5 of 5 alone |
+| `casebook-stage.spec.ts:52` (`@visual`) | T287 (four runs), T302, T321. In T338 it failed on an assertion instead, then passed 5 of 5 alone. The same assertion (`not.toHaveAttribute`) was the only failure of 903 in T343's first full gate, at a load near 27, for a change that only added a puzzle file |
 | `casebook-flat.spec.ts` (:98, :129) | T330 (twice), T339 |
 | `desk-board.spec.ts` (:106, :364 and others, `@visual`, mobile) | T287 (five runs), T298, T302, T307, T338 |
 | `desk-device-tier.spec.ts:53`, `desk-trail.spec.ts:33`, `installed-app.spec.ts` | T330, T339, session notes |

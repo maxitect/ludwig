@@ -705,18 +705,18 @@ test.describe("AC9: the solved footer", { tag: "@visual" }, () => {
       await page.goto(`/puzzles/${type}/${slug}`);
       await expect(page.getByTestId("solved-footer"), `${type} ${slug}`).toBeVisible();
       await expect(page.getByTestId("solved-stamp"), `${type} ${slug}`).toBeVisible({ timeout: 30_000 });
-      const m = await measureSolved(page);
-      expect(m.past.stamp, `${type} ${slug}: stamp past the fold`).toBeLessThanOrEqual(0);
-      expect(m.past.time, `${type} ${slug}: time past the fold`).toBeLessThanOrEqual(0);
-      if (m.past.next !== null) {
-        expect(m.past.next, `${type} ${slug}: Next in volume past the fold`).toBeLessThanOrEqual(0);
-      }
-      expect(m.linksPastSide, `${type} ${slug}: a footer link runs past the panel`).toBe(0);
-      expect(
-        m.scrollers.filter((name) => name !== "Page text"),
-        `${type} ${slug}: scroll areas when solved`,
-      ).toEqual([]);
-      expect(m.scrollY, `${type} ${slug}: page scroll`).toBe(0);
+      /** The stamp is measured where it lands, not on its way. */
+      await expect(async () => {
+        const m = await measureSolved(page);
+        expect(m.past.stamp, `${type} ${slug}: stamp past the fold`).toBeLessThanOrEqual(0);
+        expect(m.past.time, `${type} ${slug}: time past the fold`).toBeLessThanOrEqual(0);
+        if (m.past.next !== null) {
+          expect(m.past.next, `${type} ${slug}: Next in volume past the fold`).toBeLessThanOrEqual(0);
+        }
+        expect(m.linksPastSide, `${type} ${slug}: a footer link runs past the panel`).toBe(0);
+        expect(m.scrollers.filter((name) => name !== "Page text"), `${type} ${slug}: scroll areas when solved`).toEqual([]);
+        expect(m.scrollY, `${type} ${slug}: page scroll`).toBe(0);
+      }).toPass({ timeout: 5_000 });
     }
   });
 
@@ -731,12 +731,15 @@ test.describe("AC9: the solved footer", { tag: "@visual" }, () => {
     await clickCheck(page);
     await expect(page.getByTestId("epilogue")).toBeVisible();
     await expect(page.getByTestId("solved-stamp")).toBeVisible({ timeout: 30_000 });
-    const m = await measureSolved(page);
-    expect(m.past.stamp).toBeLessThanOrEqual(0);
-    expect(m.past.time).toBeLessThanOrEqual(0);
-    if (m.past.next !== null) expect(m.past.next).toBeLessThanOrEqual(0);
-    expect(m.scrollers).toEqual(["epilogue"]);
-    expect(m.halfCutLines, "no epilogue line is half cut").toBe(0);
-    expect(m.scrollY).toBe(0);
+    /** The stamp is measured where it lands, not on its way. */
+    await expect(async () => {
+      const m = await measureSolved(page);
+      expect(m.past.stamp).toBeLessThanOrEqual(0);
+      expect(m.past.time).toBeLessThanOrEqual(0);
+      if (m.past.next !== null) expect(m.past.next).toBeLessThanOrEqual(0);
+      expect(m.scrollers).toEqual(["epilogue"]);
+      expect(m.halfCutLines, "no epilogue line is half cut").toBe(0);
+      expect(m.scrollY).toBe(0);
+    }).toPass({ timeout: 5_000 });
   });
 });

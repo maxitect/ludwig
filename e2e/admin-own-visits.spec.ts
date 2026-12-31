@@ -3,7 +3,7 @@ import { analyticsOn } from "./helpers/analytics";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle } from "./helpers/content";
 import { attemptsFor, databaseAvailable, eventRowsFor, grantAdmin } from "./helpers/db";
-import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
+import { checkSolved, openPuzzle, typeAnagram, pageReady } from "./helpers/solve";
 
 // The shared state has already answered the cookie notice. Accepting here shows the journey is not sent either.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -49,6 +49,7 @@ test("a browser switched off sends nothing that is counted, and the solve is sti
   await page.goto("/admin");
   await off.uncheck();
   await page.goto("/about");
+  await pageReady(page);
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
     document.dispatchEvent(new Event("visibilitychange"));

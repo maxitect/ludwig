@@ -13,7 +13,9 @@ export async function pageReady(page: Page) {
   await page.waitForLoadState("load");
   await page.waitForFunction(() => {
     const controls = [...document.querySelectorAll("button, input:not([type=hidden]), textarea, select, [tabindex], [role=grid]")];
-    return controls.length > 0 && controls.every((node) => Object.keys(node).some((key) => key.startsWith("__reactFiber")));
+    const owned = (node: Element) => Object.keys(node).some((key) => key.startsWith("__reactFiber"));
+    // A page with no control still waits for React to have started on it.
+    return [...document.body.querySelectorAll("*")].some(owned) && controls.every(owned);
   });
 }
 

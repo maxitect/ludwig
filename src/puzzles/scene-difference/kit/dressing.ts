@@ -139,11 +139,11 @@ export function berries(): Piece[] {
     [[40, 320, -8], [70, 440, -24], [66, 560, -20]],
   ];
   return [
-    ...branches.map((points) => thread(points, { from: 5, to: 2 }, "ink")),
+    ...branches.map((points) => thread(points, { from: 5, to: 2, steps: 16, faces: 5 }, "ink")),
     ...branches.flatMap((points, i) =>
       points.slice(1).flatMap(([x, y, z], j) => [
-        ball({ x: x + 12, y: y + 8 * (i % 2), z: z + 10, radius: 13 }, "red"),
-        ...(j ? [ball({ x: x - 13, y: y - 26, z: z + 8, radius: 11 }, "red")] : []),
+        ball({ x: x + 12, y: y + 8 * (i % 2), z: z + 10, radius: 13, sides: 15 }, "red"),
+        ...(j ? [ball({ x: x - 13, y: y - 26, z: z + 8, radius: 11, sides: 15 }, "red")] : []),
       ]),
     ),
   ];
@@ -258,3 +258,25 @@ export function chessboard(fallen = false): Piece[] {
   }
   return pieces;
 }
+
+/**
+ * A place laid at a table, the diner at +z: a plate with a banded napkin on it, a fork and a knife, and a stoneware
+ * goblet behind the knife. `goblet` and `napkin` say whether each is there.
+ */
+export const placeSetting = ({ goblet = true, napkin = true }: { goblet?: boolean; napkin?: boolean } = {}): Piece[] => [
+  turned([[70, 0], [128, 15], [128, 19], [76, 9], [0, 9]], "ivory", 20),
+  turned([[78, 11], [71, 10]], "ink", 20),
+  ...(napkin ? [block([-44, 9, -84, 44, 26, 84], "linen"), block([-46, 9, -14, 46, 29, 14], "red")] : []),
+  block([-172, 0, -86, -158, 5, 94], "stone"),
+  block([-178, 0, -96, -152, 5, -50], "stone"),
+  block([158, 0, -96, 176, 5, 94], "stone"),
+  ...(goblet ? place([turned([[38, 0], [9, 14], [9, 62], [36, 88], [43, 124], [40, 172], [34, 172], [36, 140]], "ivory", 15), turned([[36, 140], [0, 140]], "leather", 15)], { at: [172, 0, -150] }) : []),
+];
+
+/** A stoneware bowl heaped with fruit; with `fewer`, the two on the top are gone. */
+export const fruitBowl = (fewer = false): Piece[] => [
+  turned([[0, 0], [62, 0], [62, 14], [120, 62], [156, 104], [146, 104], [108, 70], [0, 58]], "ivory", 18),
+  ...([[-62, 96, 30, "red"], [20, 98, 62, "leather"], [78, 96, 0, "wool"], [30, 98, -64, "red"], [-54, 98, -48, "leather"], [-22, 138, -6, "wool"], [36, 142, 4, "red"]] as const)
+    .slice(0, fewer ? 5 : 7)
+    .map(([x, y, z, finish]) => ball({ x, y, z, radius: 42, sides: 15 }, finish)),
+];

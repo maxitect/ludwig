@@ -157,9 +157,21 @@ function closeView(scene: Scene, regions: readonly Box[], nearer: number): Pick<
 /** How much nearer than the solver's own framing a close view may stand, to give a small region its tap. */
 const NEARER = [1, 0.85, 0.72, 0.62];
 
+const PARTS = {
+  2: [["left", "The left of the room"], ["right", "The right of the room"]],
+  3: [["left", "The left of the room"], ["middle", "The middle of the room"], ["right", "The right of the room"]],
+} as const;
+
+/** Every way to cut a list, in its order, into `parts` runs that are not empty. */
+function runs<T>(list: readonly T[], parts: number): (readonly T[])[][] {
+  if (parts === 1) return [[list]];
+  return Array.from({ length: Math.max(0, list.length - parts + 1) }, (_, i) => i + 1).flatMap((cut) => runs(list.slice(cut), parts - 1).map((rest) => [list.slice(0, cut), ...rest]));
+}
+
 /**
- * Two close views, one of the left of the room and one of the right, split and drawn up where they make the smallest
- * region of all largest: every region under a tap wide from the opening view has to be a tap wide in one of them.
+ * The close views, across the room from left to right, split and drawn up where they make the smallest region of all
+ * largest: every region under a tap wide from the opening view has to be a tap wide in one of them. Two, or three where
+ * no two do it.
  */
 function closeViews(scene: Scene, regions: readonly Box[]): Viewpoint[] {
   const small = regions.filter((region) => tapSize(scene, scene.viewpoints[0], region) < TAP_TARGET);
@@ -173,12 +185,15 @@ function closeViews(scene: Scene, regions: readonly Box[]): Viewpoint[] {
     });
     return tries.find(({ size }) => size >= TAP_TARGET * 1.15) ?? tries.reduce((a, b) => (b.size > a.size ? b : a));
   };
-  let chosen: ReturnType<typeof best>[] = [];
-  for (let split = 1; split < framed.length; split++) {
-    const pair = [best(framed.slice(0, split)), best(framed.slice(split))];
-    if (!chosen.length || Math.min(...pair.map(({ size }) => size)) > Math.min(...chosen.map(({ size }) => size))) chosen = pair;
-  }
-  return chosen.map(({ view }, i) => ({ key: i ? "right" : "left", label: i ? "The right of the room" : "The left of the room", ...view }));
+  const least = (views: readonly { size: number }[]) => Math.min(...views.map(({ size }) => size));
+  const split = (parts: 2 | 3) =>
+    runs(framed, parts)
+      .map((groups) => groups.map(best))
+      .reduce((a, b) => (least(b) > least(a) ? b : a))
+      .map(({ view, size }, i) => ({ size, view: { key: PARTS[parts][i][0], label: PARTS[parts][i][1], ...view } }));
+  const pair = split(2);
+  const chosen = framed.length > 2 && least(pair) < TAP_TARGET ? split(3) : pair;
+  return chosen.map(({ view }) => view);
 }
 
 /** Pieces that lie flat on the floor or are part of a wall: nothing the camera has to keep out of. */

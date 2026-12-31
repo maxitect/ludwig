@@ -4,7 +4,8 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { contentSchema, type Content } from "../../src/puzzles/scene-difference/schema";
-import { renderPath, scenes } from "../../src/puzzles/scene-difference/scenes";
+import { renderPath } from "../../src/puzzles/scene-difference/scenes";
+import { scenes } from "../../src/puzzles/scene-difference/scenes/all";
 import { RENDER_WIDTH } from "../../src/puzzles/scene-difference/scenes/render-size";
 import { hashFile, sceneHash, THEMES } from "../../src/puzzles/scene-difference/verify";
 

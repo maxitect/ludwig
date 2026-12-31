@@ -10,7 +10,7 @@ import { aim } from "@/puzzles/scene-difference/live-canvas";
 import { PlanRoom } from "@/puzzles/scene-difference/kit/plan-room";
 import { sceneOf } from "@/puzzles/scene-difference/plan";
 import type { Plan, Scene } from "@/puzzles/scene-difference/schema";
-import { getScene } from "@/puzzles/scene-difference/scenes";
+import { modelled } from "@/puzzles/scene-difference/scenes";
 import { RENDER_WIDTH } from "@/puzzles/scene-difference/scenes/render-size";
 import { rooms } from "@/puzzles/scene-difference/scenes/rooms";
 
@@ -32,7 +32,7 @@ function Shot({ scene, viewpoint, id }: { scene: Scene; viewpoint: Scene["viewpo
 
 export type RenderShot = {
   id: number;
-  /** A registered scene's key, or a plan of its own that no puzzle uses yet (`gen-scene`). */
+  /** The key of a scene modelled by hand, or a generated room's plan. */
   scene: string | Plan;
   viewpoint: string;
   altered: boolean;
@@ -41,7 +41,7 @@ export type RenderShot = {
 /** One room from one viewpoint at device pixel ratio 1, at the size the static mode's renders are committed at. */
 export default function RenderCanvas({ id, scene: source, viewpoint: viewpointKey, altered }: RenderShot) {
   const palette = usePalette();
-  const scene = useMemo(() => (typeof source === "string" ? getScene(source) : sceneOf(source)), [source]);
+  const scene = useMemo(() => (typeof source === "string" ? modelled[source] : sceneOf(source)), [source]);
   const viewpoint = scene?.viewpoints.find(({ key: candidate }) => candidate === viewpointKey);
   const Room = typeof source === "string" ? rooms[source] : null;
   if (!scene || !viewpoint || (typeof source === "string" && !Room)) return <p>Unknown scene or viewpoint.</p>;

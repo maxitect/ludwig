@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isNewlyPublished } from "@/config/new-puzzles";
 import { db } from "@/db";
-import { untilLondonMidnight } from "@/utils/london-time";
+import { londonDate, untilLondonMidnight } from "@/utils/london-time";
 import { isListed, isListedOn, isPublished } from "./puzzles";
 
 /** Volume order, then position, then slug, so the choice is stable. Puzzles outside a volume come last. */
@@ -74,6 +74,19 @@ export async function getCatalogue(day: string) {
     })),
   }));
 }
+
+/** What a type's link-preview card shows today: its names, and the puzzle that stands for it, which one dated later may take over. */
+export async function getTypeCard(typeKey: string) {
+  "use cache";
+  cacheLife(untilLondonMidnight(new Date()));
+  cacheTag("puzzles");
+  for (const { name: category, types } of await getCatalogue(londonDate(new Date()))) {
+    const type = types.find(({ key }) => key === typeKey);
+    if (type) return { category, name: type.name, representativeId: type.representativeId };
+  }
+  return null;
+}
+export type TypeCard = NonNullable<Awaited<ReturnType<typeof getTypeCard>>>;
 
 /** One type's page as it stands on the London day `day`. */
 export async function getTypeCatalogue(typeKey: string, day: string) {
@@ -231,11 +244,11 @@ export async function getTypeStaticParams() {
 
 /**
  * Every type and every listed puzzle, for the sitemap: no hidden drawer puzzle, unreleased trail step or future
- * daily. Revalidated at most once a day, so the sitemap adds no ISR write per request (SPEC §7.7).
+ * daily. Read again after each London midnight, when a dated puzzle opens, so the sitemap adds one ISR write a day at most (SPEC §7.7).
  */
 export async function getSitemapPuzzles() {
   "use cache";
-  cacheLife("days");
+  cacheLife(untilLondonMidnight(new Date()));
   cacheTag("puzzles");
   return db.query.puzzleTypes.findMany({
     columns: { key: true },

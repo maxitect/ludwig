@@ -59,7 +59,7 @@ export function PlanRoom({ plan, altered, palette }: { plan: Plan; altered: bool
   const furnishing = useMemo<Furnishing>(() => {
     const stood = stand(plan.changes.flatMap(({ before, after }) => (altered ? after : before) ?? []));
     const rug = [...plan.pieces, ...plan.changes.flatMap(({ before, after }) => before ?? after ?? [])].find(({ piece }) => piece === "rug");
-    return { ...same, rug: rug && modelOf(rug).rug, changed: standing(stood, "pieces"), fine: [...same.fine, ...standing(stood, "fine")], catchers: [...same.catchers, ...stood.flatMap(stoodCatchers)] };
+    return { ...same, alike: true, rug: rug && modelOf(rug).rug, changed: standing(stood, "pieces"), fine: [...same.fine, ...standing(stood, "fine")], catchers: [...same.catchers, ...stood.flatMap(stoodCatchers)] };
   }, [plan, same, altered]);
   const { bounds, furnished } = useMemo(() => {
     const x = plan.width / 2;

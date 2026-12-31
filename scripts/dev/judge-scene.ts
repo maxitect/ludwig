@@ -3,6 +3,7 @@ import { regionsOverlap } from "../../src/puzzles/_shared/regions";
 import { poseOfView, projectBox } from "../../src/puzzles/scene-difference/derive";
 import { type Generated, changeRoom, DRAWS, layoutOf } from "../../src/puzzles/scene-difference/generate/generate";
 import type { RoomType } from "../../src/puzzles/scene-difference/generate/layout";
+import { LEAST_SEEN, PHONE_PANE, pixelsSeen, tapView } from "../../src/puzzles/scene-difference/generate/fairness";
 import { keyOf } from "../../src/puzzles/scene-difference/generate/operators";
 import type { Luminance } from "../../src/puzzles/scene-difference/verify";
 import { THEMES, verifyRenders } from "../../src/puzzles/scene-difference/verify";
@@ -34,7 +35,21 @@ function culprit(message: string, { scene, content }: Generated, viewpoint: stri
   return away.indexOf(Math.min(...away));
 }
 
-/** Renders a generated room a pair at a time through the unchanged render proof, and stops at the first pair that fails. */
+const onPhone = async (source: Buffer) => luminance(await sharp(source).resize(PHONE_PANE).png().toBuffer());
+
+/** What each difference changes on the phone pane in a pair of renders, for those that have to show there. */
+export async function seenOnPhone({ scene, content }: Pick<Generated, "scene" | "content">, { viewpoint: key, original, altered }: Shot) {
+  const [before, after] = await Promise.all([original, altered].map(onPhone));
+  const view = scene.viewpoints.find((candidate) => candidate.key === key)!;
+  return content.differences.flatMap(({ region }, i) =>
+    view === scene.viewpoints[0] || tapView(scene, region) === view ? [{ difference: i, pixels: pixelsSeen(scene, view, region, before, after) }] : [],
+  );
+}
+
+/**
+ * Renders a generated room a pair at a time through the unchanged render proof, and then the generator's own rule, that
+ * each difference shows from the opening view and in the view that gives it its tap. Stops at the first pair that fails.
+ */
 export async function judge(stage: Stage, generated: Generated) {
   const { plan, scene, content } = generated;
   const shots: Shot[] = [];
@@ -49,6 +64,8 @@ export async function judge(stage: Stage, generated: Generated) {
         const message = (error as Error).message;
         return { failed: message, culprit: culprit(message, generated, viewpoint) };
       }
+      const faint = (await seenOnPhone(generated, shots.at(-1)!)).find(({ pixels }) => pixels < LEAST_SEEN);
+      if (faint) return { failed: `difference ${faint.difference} shows ${faint.pixels} px in the ${viewpoint} ${theme} renders`, culprit: faint.difference };
     }
   }
   return { shots };
@@ -75,7 +92,7 @@ export async function generateScene(stage: Stage, key: string, room: RoomType, s
       continue;
     }
     const verdict = await judge(stage, change.generated);
-    if (verdict.shots) return { ...attempt, generated: change.generated, shots: verdict.shots, layout: layout.layout };
+    if (verdict.shots) return { ...attempt, generated: change.generated, draw, banned: [...banned], shots: verdict.shots, layout: layout.layout };
     const difference = change.generated.differences[verdict.culprit];
     banned.add(keyOf(difference));
     attempt.renders.push({ message: verdict.failed, difference: `${difference.operator} ${layout.layout.sets[difference.target].placement.piece}` });

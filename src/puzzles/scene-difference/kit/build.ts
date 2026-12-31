@@ -76,11 +76,11 @@ export const block = (span: Span, finish: Finish, grain: Grain = "x"): Piece => 
   return { geometry: new BoxGeometry(w, h, d).translate(x, y, z), finish, grain };
 };
 
-/** A soft box (cushions, pillows, shades) with its corners rounded by `radius`. */
-export const cushion = (span: Span, finish: Finish, radius: number): Piece => {
+/** A soft box (cushions, pillows, shades) with its corners rounded by `radius`, in `steps` facets: 3 for one seen near, 2 for one of many. */
+export const cushion = (span: Span, finish: Finish, radius: number, steps = 3): Piece => {
   const [w, h, d] = size(span);
   const [x, y, z] = centre(span);
-  return { geometry: new RoundedBoxGeometry(w, h, d, 3, radius).translate(x, y, z), finish };
+  return { geometry: new RoundedBoxGeometry(w, h, d, steps, radius).translate(x, y, z), finish };
 };
 
 /** A cylinder standing on `y`, or lying along x when `along` is "x". */
@@ -111,9 +111,9 @@ export function turned(profile: readonly (readonly [number, number])[], finish: 
   return { geometry: new LatheGeometry(profile.map(([radius, y]) => new Vector2(radius, y)), segments), finish, grain: "y" };
 }
 
-/** A ball. */
-export const ball = ({ x, y, z, radius }: { x: number; y: number; z: number; radius: number }, finish: Finish): Piece => ({
-  geometry: new SphereGeometry(radius, 12, 8).translate(x, y, z),
+/** A ball, of `sides` faces round: under 15, their edges meet sharply enough to be drawn. */
+export const ball = ({ x, y, z, radius, sides = 12 }: { x: number; y: number; z: number; radius: number; sides?: number }, finish: Finish): Piece => ({
+  geometry: new SphereGeometry(radius, sides, 8).translate(x, y, z),
   finish,
 });
 
@@ -154,16 +154,16 @@ export function facing(points: readonly (readonly [number, number])[], z: number
   return { geometry, finish };
 }
 
-/** A thin tube through the given points, its radius running from `from` at the start to `to` at the end. */
+/** A thin tube through the given points, its radius running from `from` at the start to `to` at the end, in `steps` lengths of `faces` sides. */
 export function thread(
   points: readonly (readonly [number, number, number])[],
-  { from, to }: { from: number; to: number },
+  { from, to, steps = 64, faces = 10 }: { from: number; to: number; steps?: number; faces?: number },
   finish: Finish,
 ): Piece {
   const curve = new CatmullRomCurve3(points.map(([x, y, z]) => new Vector3(x, y, z)));
-  const geometry = new TubeGeometry(curve, 64, 1, 10, false);
+  const geometry = new TubeGeometry(curve, steps, 1, faces, false);
   const position = geometry.getAttribute("position");
-  const rings = 65;
+  const rings = steps + 1;
   const sides = position.count / rings;
   const centre = new Vector3();
   const at = new Vector3();

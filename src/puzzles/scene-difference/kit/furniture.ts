@@ -197,15 +197,16 @@ function clip(outline: Flat, keep: (x: number, z: number) => number): Flat {
  * A rug, its pattern drawn on its map (`rugPattern` in `maps.ts`), centred on the floor. The map is laid in the room's
  * space, so the rug says where its middle stands, `at`. With `turned` set, its front corner at -x is turned over onto
  * itself along a leg of that length: the corner is cut at the fold, its border lies back on the field and the floor shows.
+ * The part turned over shows its `back`, the plain weave; without one it keeps the pattern, as Room 12's does.
  */
-export function rug({ size: [width, depth], at: [cx, cz], turned = 0 }: { size: readonly [number, number]; at: readonly [number, number]; turned?: number }): Piece[] {
+export function rug({ size: [width, depth], at: [cx, cz], turned = 0, back }: { size: readonly [number, number]; at: readonly [number, number]; turned?: number; back?: "linen" }): Piece[] {
   const [x1, z1, x2, z2] = [-width / 2, -depth / 2, width / 2, depth / 2];
   const thick = 12;
   const map: Mapping = { size: [width, depth], origin: [cx + x1, -(cz + z2)] };
   const outline = clip([[x1, z1], [x2, z1], [x2, z2], [x1, z2]], (x, z) => (turned ? x - x1 + (z2 - z) - turned : 1));
   return [
     mapped(slab(outline, 0, thick, "rug"), map),
-    ...(turned ? [mapped(slab([[x1 + turned, z2], [x1, z2 - turned], [x1 + turned, z2 - turned]], thick + 1, 10, "rug"), map)] : []),
+    ...(turned ? [mapped(slab([[x1 + turned, z2], [x1, z2 - turned], [x1 + turned, z2 - turned]], thick + 1, 10, back ?? "rug"), back ? WEAVE : map)] : []),
   ];
 }
 
@@ -247,8 +248,8 @@ export const hill = ({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y
 ];
 
 type Upholstery = "wool" | "leather";
-const padded = (span: Span, cover: Upholstery, radius = 30) =>
-  cover === "wool" ? wool(cushion(span, "wool", radius)) : cushion(span, "leather", radius);
+const padded = (span: Span, cover: Upholstery, radius = 30, steps?: number) =>
+  cover === "wool" ? wool(cushion(span, "wool", radius, steps)) : cushion(span, "leather", radius, steps);
 
 /** A Prairie easy chair or settee: four square posts, flat arms over slatted sides, a slatted back and loose cushions, `seats` wide. */
 export function easyChair({ seats = 1, cover = "wool" }: { seats?: number; cover?: Upholstery } = {}): Piece[] {
@@ -293,7 +294,7 @@ export function slatChair({ cover = "leather" }: { cover?: Upholstery } = {}): P
     block([-x, 360, -z + 40, x, 420, z], "walnut"),
     block([-x + 40, 1050, -z + 6, x - 40, 1120, -z + 34], "walnut"),
     block([-x + 40, 180, -z + 6, x - 40, 220, -z + 34], "walnut"),
-    padded([-x + 14, 420, -z + 46, x - 14, 470, z - 4], cover, 18),
+    padded([-x + 14, 420, -z + 46, x - 14, 470, z - 4], cover, 18, 2),
   ];
   for (let i = 0; i < 6; i++) {
     const at = -x + 62 + i * 54;
@@ -556,3 +557,92 @@ export function wreath(): Piece[] {
   );
   return pieces;
 }
+
+/**
+ * A dining table on two slab trestles joined by a stretcher, `length` long, its top at 750. Its long sides, where the
+ * diners sit, face +z and -z.
+ */
+export function diningTable({ length, depth = 1000 }: { length: number; depth?: number }): Piece[] {
+  const [x, z] = [length / 2, depth / 2];
+  const leg = x - 330;
+  return [
+    block([-x, 710, -z, x, 750, z], "walnut"),
+    block([-x + 90, 660, -z + 90, x - 90, 710, z - 90], "walnut"),
+    ...[-1, 1].flatMap((side) => [
+      block([side * leg - 45, 60, -z + 220, side * leg + 45, 660, z - 220], "walnut", "y"),
+      block([side * leg - 70, 0, -z + 120, side * leg + 70, 60, z - 120], "walnut", "z"),
+      block([side * (leg + 75) - 30, 230, -26, side * (leg + 75) + 30, 290, 26], "walnut"),
+    ]),
+    block([-leg + 45, 200, -40, leg - 45, 320, 40], "walnut"),
+  ];
+}
+
+/** The linen runner down a dining table's middle, hanging over both its ends, with a woven border at each: too thin to stand a thing off the top. */
+export function tableRunner(length: number): Piece[] {
+  const x = length / 2;
+  const [wide, thin, drop] = [170, 0.6, 210];
+  const cloth = (span: Span) => mapped(block(span, "linen"), WEAVE);
+  return [
+    cloth([-x, 750, -wide, x, 750 + thin, wide]),
+    ...[-1, 1].flatMap((side) => {
+      const end = (from: number, to: number, low: number, high: number, finish: Finish) =>
+        block([Math.min(side * (x + from), side * (x + to)), low, -wide, Math.max(side * (x + from), side * (x + to)), high, wide], finish);
+      return [
+        mapped(end(0, 3, 750 - drop, 750 + thin, "linen"), WEAVE),
+        end(3, 4, 750 - drop + 30, 750 - drop + 50, "red"),
+        end(3, 4, 750 - drop + 62, 750 - drop + 68, "ink"),
+      ];
+    }),
+  ];
+}
+
+const SIDEBOARDS = { long: { width: 1800, plates: 6 }, short: { width: 1400, plates: 4 } } as const;
+export type Sideboard = keyof typeof SIDEBOARDS;
+
+/**
+ * A walnut sideboard, its back to the wall and its top at 900: a panelled door at each end, three drawers between them,
+ * and a gallery behind with a row of plates standing on its ledge. With `open`, the top drawer stands out; with `gap`,
+ * one plate is gone from the row.
+ */
+export function sideboard({ size, open = false, gap = false }: { size: Sideboard; open?: boolean; gap?: boolean }): Piece[] {
+  const { width, plates } = SIDEBOARDS[size];
+  const [x, face, ledge] = [width / 2, 420, 1180];
+  const door = Math.round(width * 0.31);
+  const inner = x - door;
+  const pitch = (width - 160) / plates;
+  return [
+    block([-x + 40, 0, 0, x - 40, 90, face - 50], "ink"),
+    block([-x, 90, 0, x, 865, face], "walnut"),
+    block([-x - 30, 865, 0, x + 30, 900, face + 40], "walnut"),
+    ...[-1, 1].flatMap((side) => {
+      const [a, b] = side < 0 ? [-x + 12, -inner - 8] : [inner + 8, x - 12];
+      const pull = side < 0 ? b - 48 : a + 28;
+      return [
+        block([a, 110, face, b, 850, face + 16], "walnut", "y"),
+        block([a + 70, 180, face + 16, b - 70, 780, face + 19], "walnut", "y"),
+        block([a + 86, 196, face + 19, b - 86, 764, face + 20], "ink"),
+        block([a + 94, 204, face + 20, b - 94, 756, face + 22], "walnut", "y"),
+        block([pull, 440, face + 16, pull + 20, 560, face + 32], "ink"),
+      ];
+    }),
+    ...[[110, 370], [380, 620], [630, 850]].flatMap(([y1, y2], i) => drawer([-inner + 6, y1, inner - 6, y2], face, open && i === 2 ? 230 : 0)),
+    block([-x, 900, 0, x, ledge - 24, 16], "walnut"),
+    ...[-x, x - 30].map((left) => block([left, 900, 16, left + 30, ledge - 24, 90], "walnut", "y")),
+    block([-x - 14, ledge - 24, 0, x + 14, ledge, 104], "walnut"),
+    block([-x - 14, ledge, 92, x + 14, ledge + 12, 104], "walnut"),
+    ...Array.from({ length: plates }, (_, i) => (gap && i === 1 ? [] : place(standingPlate(), { at: [-x + 80 + pitch * (i + 0.5), ledge + 92, 30] }))).flat(),
+  ];
+}
+
+/** A disc's outline, or, with an `inner` radius, a ring's: round the outside and back along the inside. */
+function ringOf(outer: number, inner = 0, sides = 20): Flat {
+  const round = (radius: number) => Array.from({ length: sides + 1 }, (_, i) => [radius * Math.cos((i * 2 * Math.PI) / sides), radius * Math.sin((i * 2 * Math.PI) / sides)] as const);
+  return inner ? [...round(outer), ...round(inner).reverse()] : round(outer).slice(0, -1);
+}
+
+/** A plate standing on its edge against a wall, its middle at the origin and an ink ring round its well. */
+const standingPlate = (): Piece[] => [
+  cylinder({ x: 0, y: 0, z: 0, radius: 92, length: 12, along: "z", segments: 20 }, "ivory"),
+  facing(ringOf(66, 60), 6.5, "ink"),
+  facing(ringOf(14), 6.5, "red"),
+];

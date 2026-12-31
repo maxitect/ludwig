@@ -32,7 +32,7 @@ import {
   ZOOM_STEP,
 } from "./derive";
 import type * as schema from "./schema";
-import { getScene, renderPath } from "./scenes";
+import { renderPath, sceneFor } from "./scenes";
 import { RENDER_WIDTH } from "./scenes/render-size";
 
 type LiveProps = React.ComponentProps<typeof import("./live-canvas").default>;
@@ -224,8 +224,8 @@ export function Solver({
   leadIn = "Two rooms, the same but for a few things. Find what changed.",
   notice,
 }: SolverProps<typeof schema>) {
-  const { puzzleId, sceneKey, differenceCount } = payload;
-  const scene = getScene(sceneKey);
+  const { puzzleId, sceneKey, plan, differenceCount } = payload;
+  const scene = useMemo(() => sceneFor({ sceneKey, plan }), [sceneKey, plan]);
   if (!scene) throw new Error(`Unknown scene difference scene: ${sceneKey}`);
   const rows = Math.round(COLUMNS / scene.aspect);
   const reduceMotion = useReduceMotion();
@@ -590,7 +590,9 @@ export function Solver({
               {/* The canvas suspends as it mounts; without a boundary here React hides the whole solve section meanwhile. */}
               <Suspense fallback={null}>
                 <Live
+                  scene={scene}
                   sceneKey={sceneKey}
+                  plan={plan}
                   camera={camera}
                   panes={panes}
                   found={foundBoxes}

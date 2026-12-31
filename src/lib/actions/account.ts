@@ -10,7 +10,9 @@ import {
   DELETE_LIMIT,
   EMAIL_CHANGE_LIMIT,
 } from "@/config/account";
+import { OUTAGE_FORM } from "@/config/outage";
 import { auth } from "@/lib/auth";
+import { findOutage, unlessDatabaseDown } from "@/lib/data/database-down";
 import { takeRateLimit } from "@/lib/data/rate-limit";
 import { requireUser } from "@/lib/data/user";
 import { changeEmailSchema, deleteAccountSchema } from "@/lib/forms/auth";
@@ -22,6 +24,10 @@ export async function deleteAccount(
   _prev: DeleteAccountState,
   formData: FormData,
 ): Promise<DeleteAccountState> {
+  return unlessDatabaseDown(() => removeAccount(formData), { error: OUTAGE_FORM });
+}
+
+async function removeAccount(formData: FormData): Promise<DeleteAccountState> {
   const { id } = await requireUser();
   const parsed = deleteAccountSchema.safeParse({
     password: formData.get("password"),
@@ -38,7 +44,7 @@ export async function deleteAccount(
       body: { password: parsed.data.password },
     });
   } catch (error) {
-    if (!(error instanceof APIError)) throw error;
+    if (!(error instanceof APIError) || (await findOutage(error))) throw error;
     return { error: "That isn't your password. Nothing has been deleted." };
   }
   redirect(ACCOUNT_DELETED_PATH);
@@ -47,6 +53,8 @@ export async function deleteAccount(
 export type ChangeEmailState = {
   error?: string;
   sentTo?: string;
+  /** What was typed, so the form keeps it when refused for an outage. */
+  email?: string;
 };
 
 /** Starts Better Auth's change-email flow. The reply is the same whether or not the new address is taken. */
@@ -54,6 +62,13 @@ export async function changeEmail(
   _prev: ChangeEmailState,
   formData: FormData,
 ): Promise<ChangeEmailState> {
+  return unlessDatabaseDown(() => startEmailChange(formData), {
+    error: OUTAGE_FORM,
+    email: String(formData.get("email") ?? ""),
+  });
+}
+
+async function startEmailChange(formData: FormData): Promise<ChangeEmailState> {
   const { id } = await requireUser();
   const parsed = changeEmailSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) {
@@ -68,7 +83,7 @@ export async function changeEmail(
       body: { newEmail: parsed.data.email, callbackURL: "/settings" },
     });
   } catch (error) {
-    if (!(error instanceof APIError)) throw error;
+    if (!(error instanceof APIError) || (await findOutage(error))) throw error;
     return { error: "That address can't be used." };
   }
   return { sentTo: parsed.data.email };

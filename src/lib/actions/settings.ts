@@ -4,7 +4,9 @@ import { APIError } from "better-auth/api";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { OUTAGE_FORM } from "@/config/outage";
 import { auth } from "@/lib/auth";
+import { findOutage, unlessDatabaseDown } from "@/lib/data/database-down";
 import { requireUser, updateUserSettings } from "@/lib/data/user";
 import { changePasswordSchema } from "@/lib/forms/auth";
 import { settingsSchema } from "@/lib/forms/settings";
@@ -12,12 +14,20 @@ import { settingsSchema } from "@/lib/forms/settings";
 export type SettingsFormState = {
   fieldErrors: Partial<Record<keyof z.input<typeof settingsSchema>, string[]>>;
   saved: boolean;
+  formError?: string;
 };
 
-export async function saveSettings(
-  _prev: SettingsFormState,
-  formData: FormData,
-): Promise<SettingsFormState> {
+export async function saveSettings(_prev: SettingsFormState, formData: FormData): Promise<SettingsFormState> {
+  return unlessDatabaseDown(() => storeSettings(formData), down);
+}
+
+export async function changePassword(_prev: PasswordFormState, formData: FormData): Promise<PasswordFormState> {
+  return unlessDatabaseDown(() => storePassword(formData), down);
+}
+
+const down = { fieldErrors: {}, saved: false, formError: OUTAGE_FORM };
+
+async function storeSettings(formData: FormData): Promise<SettingsFormState> {
   await requireUser();
   const view = formData.get("flatDesk");
   const parsed = settingsSchema.safeParse({
@@ -45,12 +55,10 @@ export type PasswordFormState = {
     Record<"currentPassword" | "password" | "confirmPassword", string[]>
   >;
   saved: boolean;
+  formError?: string;
 };
 
-export async function changePassword(
-  _prev: PasswordFormState,
-  formData: FormData,
-): Promise<PasswordFormState> {
+async function storePassword(formData: FormData): Promise<PasswordFormState> {
   await requireUser();
   const parsed = changePasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
@@ -69,7 +77,7 @@ export async function changePassword(
       },
     });
   } catch (error) {
-    if (!(error instanceof APIError)) throw error;
+    if (!(error instanceof APIError) || (await findOutage(error))) throw error;
     return {
       fieldErrors: {
         currentPassword: ["That isn't your current password."],

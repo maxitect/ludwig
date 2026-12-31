@@ -782,4 +782,41 @@ describe("SolveChrome offline, signed in", () => {
     answer({ ok: true, savedAt: 7 });
     await vi.waitFor(() => expect(actions.saveState).toHaveBeenLastCalledWith(id, { answer: "abc" }, { base: 7, sent: [] }));
   });
+
+  it("remembers a save the server keeps refusing once, so later ones still have room", async () => {
+    actions.saveState.mockRejectedValue(new Error("made up"));
+    renderChrome(true, { answer: "a" });
+    await place();
+    for (const attempts of [1, 2, 3]) {
+      window.dispatchEvent(new Event("online"));
+      await vi.waitFor(() => expect(actions.saveState).toHaveBeenCalledTimes(attempts));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(kept()).toMatchObject({ state: { answer: "abc" }, base: SAVED_AT, sent: [{ answer: "abc" }] });
+  });
+
+  it("stops saying the work is not saved once it is", async () => {
+    actions.saveState.mockRejectedValueOnce(new Error("made up"));
+    renderChrome(true, { answer: "a" });
+    await place();
+    window.dispatchEvent(new Event("online"));
+    await screen.findByText("Your progress could not be saved.");
+    window.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(kept()).toBeNull());
+    await vi.waitFor(() => expect(screen.queryByText("Your progress could not be saved.")).toBeNull());
+  });
+
+  it("sends a save that failed no more once the puzzle is solved, which would read as work done elsewhere", async () => {
+    actions.saveState.mockRejectedValueOnce(new Error("made up"));
+    renderChrome(true, { answer: "a" });
+    await place();
+    await userEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
+    await screen.findByTestId("solved-footer");
+    expect(kept()).toMatchObject({ state: { answer: "abc" }, completedAt: expect.any(Number) });
+    actions.saveState.mockResolvedValue({ ok: false, error: "moved_on" });
+    window.dispatchEvent(new Event("online"));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(actions.saveState).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/carried on with this puzzle elsewhere/)).toBeNull();
+  });
 });

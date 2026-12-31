@@ -1,4 +1,5 @@
 import type { ErrorEvent } from "@sentry/nextjs";
+import { DrizzleQueryError } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 
 const init = vi.hoisted(() => vi.fn());
@@ -7,7 +8,7 @@ vi.mock("@sentry/nextjs", async (importOriginal) => ({
   init,
 }));
 
-const { scrubEvent, sentryOptions } = await import("./options");
+const { beforeSend, scrubEvent, sentryOptions } = await import("./options");
 const { startSentry } = await import("./server");
 
 describe("scrubEvent", () => {
@@ -69,6 +70,33 @@ describe("scrubEvent", () => {
       "Failed query: insert into attempts\nparams: [redacted]",
     );
     expect(scrubbed.exception?.values?.[0].stacktrace?.frames?.[0].function).toBe("check");
+  });
+});
+
+describe("beforeSend", () => {
+  const event: ErrorEvent = {
+    type: undefined,
+    exception: { values: [{ type: "Error", value: "Failed query: select 1\nparams: reader@example.com" }] },
+  };
+  const failed = (query: string, code: string) =>
+    new DrizzleQueryError(query, ["reader@example.com"], Object.assign(new Error("made up"), { code }));
+  const fingerprintOf = (error: unknown) => beforeSend(event, { originalException: error }).fingerprint;
+
+  it("groups every query that fails for want of the database", () => {
+    expect(fingerprintOf(failed("select 1", "53000"))).toEqual(["database-unavailable"]);
+    expect(fingerprintOf(failed('select * from "puzzles"', "ECONNREFUSED"))).toEqual(["database-unavailable"]);
+  });
+
+  it("leaves other failures to their own issues", () => {
+    expect(fingerprintOf(failed("insert into feedback", "23505"))).toBeUndefined();
+    expect(fingerprintOf(new TypeError("x"))).toBeUndefined();
+    expect(beforeSend(event).fingerprint).toBeUndefined();
+  });
+
+  it("scrubs as before", () => {
+    const sent = beforeSend(event, { originalException: failed("select 1", "53000") });
+    expect(sent).toEqual({ ...scrubEvent(event), fingerprint: ["database-unavailable"] });
+    expect(JSON.stringify(sent)).not.toContain("reader@example.com");
   });
 });
 

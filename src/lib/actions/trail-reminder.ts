@@ -8,7 +8,9 @@ import {
   TRAIL_IP_LIMIT,
   TRAIL_LIMIT_PREFIX,
 } from "@/config/trail";
+import { OUTAGE_FORM } from "@/config/outage";
 import { env } from "@/env";
+import { unlessDatabaseDown } from "@/lib/data/database-down";
 import { takeRateLimit } from "@/lib/data/rate-limit";
 import { limitKey, requestOrigin } from "@/lib/form-request";
 import {
@@ -36,6 +38,14 @@ export async function requestTrailReminder(
   _prev: TrailReminderState,
   formData: FormData,
 ): Promise<TrailReminderState> {
+  return unlessDatabaseDown(() => remind(formData), {
+    status: "invalid",
+    error: OUTAGE_FORM,
+    email: String(formData.get("email") ?? ""),
+  } as const);
+}
+
+async function remind(formData: FormData): Promise<TrailReminderState> {
   const parsed = trailReminderSchema.safeParse({
     email: formData.get("email"),
   });

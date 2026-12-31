@@ -5,13 +5,18 @@ import {
   grantConsent,
   withdrawConsent,
 } from "@/lib/data/analytics";
+import { unlessDatabaseDown } from "@/lib/data/database-down";
 import { takeRateLimit } from "@/lib/data/rate-limit";
 import { consentSchema } from "@/lib/forms/analytics";
 
 const noContent = () => new Response(null, { status: 204 });
 
 /** Records the visitor's choice: grant adds the visitor and a record, withdraw deletes the visitor, forget deletes everything held about it. */
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return unlessDatabaseDown(() => store(request), new Response(null, { status: 503 }));
+}
+
+async function store(request: Request) {
   const { isBot, limitKey } = analyticsRequest(
     request,
     `${EVENTS_LIMIT_PREFIX}consent:`,

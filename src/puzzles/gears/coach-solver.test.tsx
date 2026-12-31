@@ -5,7 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { seeingCount } from "./engine";
+import { lcmTeeth, seeingCount } from "./engine";
 import { diagramOf } from "./generate";
 import type { Content, Payload } from "./schema";
 import { SolvedGearsBefore } from "./solved-before";
@@ -68,10 +68,9 @@ describe("the gear coach", () => {
   it.each(plain)("says the same at a right and a wrong crank number ($slug)", async ({ content }) => {
     const payload = payloadOf(content);
     const { crank, convergence } = content.solution;
-    const wrong = crank + 1;
-    const diagram = { ...payload };
-    expect(seeingCount(diagram, crank, convergence)).toBe(1);
-    expect(seeingCount(diagram, wrong, convergence)).not.toBe(1);
+    const wrong = (crank + 1) % lcmTeeth(payload.gears);
+    expect(seeingCount(payload, crank, convergence)).toBe(1);
+    expect(seeingCount(payload, wrong, convergence)).not.toBe(1);
     expect(await coachAt(payload, crank, convergence)).toEqual(await coachAt(payload, wrong, convergence));
   });
 

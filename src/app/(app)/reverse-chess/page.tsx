@@ -230,7 +230,7 @@ function ModeSections({ hub, solved }: { hub: Hub; solved: SolvedIds }) {
           level={2}
           top={top}
           bottom={title}
-          className="[&>span:last-child]:text-3xl"
+          className="scroll-mt-24 [&>span:last-child]:text-3xl"
         />
         <p className="text-sm text-muted-foreground">{blurb}</p>
         {key === "wholeStory" && hub.nextWholeStory && (

@@ -740,7 +740,7 @@ function SolveBoard({
   const footerLine =
     offerHarder ? (
       <FooterLine testId="harder-link">
-        <Link href={WHOLE_STORY_PATH} prefetch={false} className={footerLinePress}>
+        <Link href={WHOLE_STORY_PATH} prefetch={false} className={cn(footerLinePress, "touch:flex touch:items-center")}>
           <FooterLineAction>Ready for something harder?</FooterLineAction>
         </Link>
       </FooterLine>

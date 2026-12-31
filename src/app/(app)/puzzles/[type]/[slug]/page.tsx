@@ -7,19 +7,19 @@ import { TrailLeadIn } from "@/components/trail/trail-lead-in";
 import { SolveChrome } from "@/components/puzzle/solve-chrome";
 import { SolvePageMark } from "@/components/puzzle/solve-page-mark";
 import { SavePuzzle } from "@/components/shell/save-puzzle";
+import { SolvedGearsBefore } from "@/puzzles/gears/solved-before";
 import { offlinePictures } from "@/puzzles/offline-pictures";
 import {
   getPuzzleStaticParams,
   getPuzzleSummary,
   getTypeNames,
 } from "@/lib/data/catalogue";
-import { SolvedGearsBefore } from "@/puzzles/gears/solved-before";
 import {
   getAttemptState,
   getCompletion,
-  hasCompletedType,
   getLastSavedAt,
   getSolvedEpilogue,
+  hasCompletedType,
 } from "@/lib/data/attempts";
 import { TERM_PAGES } from "@/config/search-terms";
 import { puzzleSnippet } from "@/config/site";
@@ -146,48 +146,46 @@ async function Solve({
 
   const pictures = offlinePictures(typeKey, play.payload);
   return (
-    <>
+    <SolvedGearsBefore value={solvedTypeBefore}>
       {/* A saved copy is listed by this name, and kept with these pictures. */}
       <span
         hidden
         data-offline-name={`${summary.title} · ${summary.typeName}`}
         data-offline-pictures={pictures.join(" ") || undefined}
       />
-      <SolvedGearsBefore value={solvedTypeBefore}>
-        <SolveChrome
-          puzzleId={play.puzzle.id}
-          typeKey={typeKey}
-          slug={slug}
-          typeName={summary.typeName}
-          typeNames={typeNames}
-          category={summary.categoryName}
-          title={summary.title}
-          difficulty={summary.difficulty}
-          payload={play.payload}
-          initialState={initialState}
-          savedAt={initialState === null ? null : savedAt}
-          completion={completion}
-          epilogue={epilogue}
-          signedIn={user !== null}
-          wantsEmail={user !== null && !notifyDigest}
-          rating={rating}
-          chessNotation={chessNotation}
-          trail={isTrailStep(slug)}
-          leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
-          termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
-          caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
-          signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
-          nextHref={
-            next ? `/puzzles/${next.typeKey}/${next.slug}` : null
-          }
-          nextLabel={nextLabel}
-          share={{
-            to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
-            dailyDate: summary.dailyDate,
-          }}
-          />
-      </SolvedGearsBefore>
-    </>
+      <SolveChrome
+        puzzleId={play.puzzle.id}
+        typeKey={typeKey}
+        slug={slug}
+        typeName={summary.typeName}
+        typeNames={typeNames}
+        category={summary.categoryName}
+        title={summary.title}
+        difficulty={summary.difficulty}
+        payload={play.payload}
+        initialState={initialState}
+        savedAt={initialState === null ? null : savedAt}
+        completion={completion}
+        epilogue={epilogue}
+        signedIn={user !== null}
+        wantsEmail={user !== null && !notifyDigest}
+        rating={rating}
+        chessNotation={chessNotation}
+        trail={isTrailStep(slug)}
+        leadIn={solveLayoutOf(typeKey) === "stage" ? LEAD_INS[slug] : undefined}
+        termNote={TERM_PAGES[`${typeKey}/${slug}`]?.meaning}
+        caseFile={inTrail ? { fact: trailFacts?.[play.puzzle.id] ?? null } : null}
+        signInHref={`/sign-in?next=${encodeURIComponent(`/puzzles/${typeKey}/${slug}`)}`}
+        nextHref={
+          next ? `/puzzles/${next.typeKey}/${next.slug}` : null
+        }
+        nextLabel={nextLabel}
+        share={{
+          to: inTrail ? "/snowed-in" : `/puzzles/${typeKey}/${slug}`,
+          dailyDate: summary.dailyDate,
+        }}
+        />
+    </SolvedGearsBefore>
   );
 }
 

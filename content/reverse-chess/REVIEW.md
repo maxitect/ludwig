@@ -202,4 +202,4 @@ Proof game: 1. Nf3 e6 2. Nd4 Qh4 3. Nb3 Qxh2 4. Nd4 Qxh1 5. Nb3 Qxg2 6. Nd4 Qxf1
 
 Candidates: e7xd8 promoting, taking a queen, rook, bishop or knight. The certificate (`certify(fen, 2)`, not cut short) removes the first three by having no history two moves back and leaves the knight. The position has no castling rights, so it is the same with them removed.
 
-**Earlier publication (31 December 2026).** None found. YACPDB was searched by position (the whole board, colours reversed, and smaller cores of it, with shifts and mirrors); the Retrograde Analysis Corner only by web search. The Die Schwalbe PDB was **not** searched: its `robots.txt` bars automated clients, so a person should look there before release.
+**Earlier publication (31 December 2026).** None found. YACPDB was searched by position (the whole board, colours reversed, and smaller cores of it, with shifts and mirrors); the Retrograde Analysis Corner only by web search. The Die Schwalbe PDB, whose `robots.txt` bars automated clients, was searched by a person for the five pieces other than the pawns, in both colours: no problems found (the control search was not confirmed).

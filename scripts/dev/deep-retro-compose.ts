@@ -8,6 +8,7 @@ import { placementOf, BISHOP, BLACK, KING, KNIGHT, PAWN, QUEEN, ROOK } from "../
  * T336. Builds positions in the shape that makes the published ones deep (the white king among black pawns that
  * have hardly moved, little else on the board) and keeps those left with one last move for a deep reason.
  *   tsx scripts/dev/deep-retro-compose.ts <seed> <seconds> <out.jsonl> [bare|crowded]
+ *   tsx scripts/dev/deep-retro-compose.ts check "<FEN>"    # whether a board built by hand would be kept
  * `crowded` keeps most of White's army at home, so that little is missing and a game is far easier to find.
  */
 const [seed = "1", seconds = "60", out = "composed.jsonl", shape = "bare"] =
@@ -62,31 +63,51 @@ function compose() {
   return `${placementOf(cells)} b - - 0 1`;
 }
 
+/** Published problems 133 and 128 have 11 and 22 candidates, and 6 here would drop both. */
+const MOST_SURVIVORS = 22;
+
+/** Why a board is dropped, or what it holds. Every way out is counted, so a zero can be traced to its cause. */
+function judge(fen: string) {
+  const rule = brokenRule(fen);
+  if (rule) return `breaks ${rule}`;
+  const first = certifyWithCages(fen, 0, budget(1), 1);
+  if (!first.candidates) return "no last move";
+  // The cheap rules first: only a position with a few candidates left is worth looking further into.
+  if (first.candidates < 4) return "under 4 candidates";
+  if (!first.survivors.length) return "no survivor";
+  if (first.survivors.length > MOST_SURVIVORS) return "too many survivors";
+  const { candidates, survivors, removed, cutShort } = certifyWithCages(fen, 3, budget(1_500), 500);
+  if (survivors.length !== 1) return survivors.length ? "still several" : "no survivor";
+  if (cutShort) return "look-ahead ran out";
+  // The one move left says nothing if no game reaches the board, or the board before that move.
+  const [{ retro, prior }] = survivors;
+  if (lockedCage(fen).locked || lockedCage(prior).locked) return "unreachable";
+  const deepest = Math.max(0, ...removed.map(({ depth }) => depth));
+  const cage = removed.some((removal) => removal.rule === "locked-cage");
+  if (deepest < 2 && !cage) return "one last move, not deep";
+  return { fen, last: retroKey(retro), candidates, deepest, cage };
+}
+
+if (seed === "check") {
+  console.log(JSON.stringify(judge(seconds)));
+  process.exit(0);
+}
+
 const until = Date.now() + Number(seconds) * 1000;
-const tally = { built: 0, legal: 0, one: 0, deep: 0 };
+const tally: Record<string, number> = { built: 0, deep: 0 };
 while (Date.now() < until) {
-  const fen = compose();
   tally.built += 1;
-  let certificate;
+  let verdict;
   try {
-    if (brokenRule(fen)) continue;
-    certificate = certifyWithCages(fen, 0, budget(1), 1);
-    // The cheap rules first: only a position with a few candidates left is worth looking further into.
-    if (certificate.candidates < 4 || certificate.survivors.length > 6 || !certificate.survivors.length) continue;
-    tally.legal += 1;
-    certificate = certifyWithCages(fen, 3, budget(1_500), 500);
+    verdict = judge(compose());
   } catch {
+    verdict = "illegal board";
+  }
+  if (typeof verdict === "string") {
+    tally[verdict] = (tally[verdict] ?? 0) + 1;
     continue;
   }
-  if (certificate.survivors.length !== 1 || certificate.cutShort) continue;
-  // The one move left says nothing if no game reaches the board, or the board before that move.
-  const [{ prior }] = certificate.survivors;
-  if (lockedCage(fen).locked || lockedCage(prior).locked) continue;
-  tally.one += 1;
-  const deepest = Math.max(0, ...certificate.removed.map(({ depth }) => depth));
-  const cage = certificate.removed.some(({ rule }) => rule === "locked-cage");
-  if (deepest < 2 && !cage) continue;
   tally.deep += 1;
-  appendFileSync(out, `${JSON.stringify({ fen, last: retroKey(certificate.survivors[0].retro), candidates: certificate.candidates, deepest, cage })}\n`);
+  appendFileSync(out, `${JSON.stringify(verdict)}\n`);
 }
-console.log(JSON.stringify({ seed, ...tally }));
+console.log(JSON.stringify({ seed, shape, ...tally }));

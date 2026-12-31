@@ -265,6 +265,8 @@ export type Furnishing = {
   catchers: readonly Span[];
   glows: readonly Glow[];
   rug?: RugDesign;
+  /** Draws what is changed with the same outlines as what is not, so that one of several alike is not picked out by its line. */
+  alike?: boolean;
 };
 
 /**
@@ -291,7 +293,7 @@ export function KitRoom({ bounds, furnished, furnishing, palette }: { bounds: Bo
       <Glows glows={glows} palette={palette} strength={lighting.glows} />
       <Pieces pieces={quiet} materials={materials} palette={palette} quiet />
       <Pieces pieces={fixed} materials={materials} palette={palette} outlined={OUTLINED.fixed} />
-      <Pieces pieces={changed} materials={materials} palette={palette} outlined={OUTLINED.changed} />
+      <Pieces pieces={changed} materials={materials} palette={palette} outlined={furnishing.alike ? OUTLINED.fixed : OUTLINED.changed} />
       <Pieces pieces={furnishing.fine ?? NOTHING} materials={materials} palette={palette} quiet />
       <mesh geometry={caught} receiveShadow>
         <shadowMaterial color={shade.colour} opacity={shade.opacity * CAST} side={DoubleSide} />

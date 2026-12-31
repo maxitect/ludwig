@@ -41,6 +41,7 @@ const top = (x1: number, z1: number, x2: number, z2: number, y: number): Span =>
 /** How far back a coverlet's corner is turned, and a rug's. */
 const FOLD = { coverlet: 460, rug: 330 } as const;
 const BEDS = { single: 1000, double: 1420 } as const;
+const DINING = { six: 2200, four: 1640 } as const;
 const RUGS = { large: furniture.RUG_SIZE, small: [2000, 1462], "large-lattice": furniture.RUG_SIZE, "small-lattice": [2000, 1462] } as const;
 const HEARTHS = { brick: { breast: 2400, face: "brick" }, "brick-narrow": { breast: 1900, face: "brick" }, plaster: { breast: 2100, face: "plaster" } } as const;
 const PICTURES = {
@@ -164,6 +165,25 @@ export const KIT = {
     },
   }),
   "side-table": entry({ variants: ["square"], states: [], build: () => ({ pieces: furniture.sideTable(), catchers: [top(-240, -240, 240, 240, 560)] }) }),
+  "dining-table": entry({
+    variants: ["six", "four"],
+    states: [],
+    build: (variant) => {
+      const length = DINING[variant];
+      return { pieces: furniture.diningTable({ length }), quiet: furniture.tableRunner(length), catchers: [top(-length / 2, -500, length / 2, 500, 750)] };
+    },
+  }),
+  sideboard: entry({
+    variants: ["long", "short"],
+    states: ["drawer-open", "plate-gone"],
+    build: (size, state) => {
+      const x = size === "long" ? 930 : 730;
+      return {
+        pieces: furniture.sideboard({ size, open: state === "drawer-open", gap: state === "plate-gone" }),
+        catchers: [top(-x, 16, x, 460, 900), [-x + 60, 900, 17, x - 60, 1156, 17]],
+      };
+    },
+  }),
   "window-seat": entry({ variants: ["short", "long"], states: [], build: (variant) => ({ pieces: furniture.windowSeat(variant === "short" ? 1400 : 2000) }) }),
   "barrel-chair": entry({ variants: ["wool"], states: [], build: () => ({ pieces: furniture.barrelChair({ round: true }) }) }),
   "easy-chair": entry({ variants: ["wool", "leather"], states: [], build: (cover) => ({ pieces: furniture.easyChair({ cover }) }) }),
@@ -244,6 +264,12 @@ export const KIT = {
     states: ["one-cup"],
     build: (_, state) => ({ pieces: dressing.teaTray(state === "one-cup" ? 1 : 2) }),
   }),
+  "place-setting": entry({
+    variants: ["stoneware"],
+    states: ["no-goblet", "no-napkin"],
+    build: (_, state) => ({ pieces: dressing.placeSetting({ goblet: state !== "no-goblet", napkin: state !== "no-napkin" }) }),
+  }),
+  "fruit-bowl": entry({ variants: ["stoneware"], states: ["fewer"], build: (_, state) => ({ pieces: dressing.fruitBowl(state === "fewer") }) }),
   cup: entry({ variants: ["ivory"], states: [], build: () => ({ pieces: dressing.cup() }) }),
   "mantel-clock": entry({ variants: ["ten", "four"], states: [], build: (variant) => ({ pieces: dressing.mantelClock(variant === "ten" ? { hour: 10, minute: 8 } : { hour: 4, minute: 40 }) }) }),
   vase: entry({ variants: ["berries"], states: [], build: () => ({ pieces: dressing.vase(), fine: dressing.berries() }) }),

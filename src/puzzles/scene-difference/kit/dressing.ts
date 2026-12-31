@@ -258,3 +258,26 @@ export function chessboard(fallen = false): Piece[] {
   }
   return pieces;
 }
+
+/**
+ * A place laid at a table, the diner at +z: a plate with a banded napkin on it, a fork and a knife, and a stoneware
+ * goblet behind the knife. `goblet` and `napkin` say whether each is there.
+ */
+export const placeSetting = ({ goblet = true, napkin = true }: { goblet?: boolean; napkin?: boolean } = {}): Piece[] => [
+  turned([[0, 0], [78, 0], [128, 14], [128, 19], [80, 8], [0, 8]], "ivory"),
+  cylinder({ x: 0, y: 8, z: 0, radius: 76, length: 0.6 }, "ink"),
+  cylinder({ x: 0, y: 8, z: 0, radius: 71, length: 1.2 }, "ivory"),
+  ...(napkin ? [cushion([-44, 9, -84, 44, 32, 84], "linen", 8), block([-46, 9, -14, 46, 34, 14], "red")] : []),
+  block([-172, 0, -86, -158, 5, 94], "stone"),
+  block([-178, 0, -96, -152, 5, -50], "stone"),
+  block([158, 0, -96, 176, 5, 94], "stone"),
+  ...(goblet ? place([turned([[0, 0], [38, 0], [38, 6], [9, 16], [9, 62], [34, 86], [43, 124], [40, 172], [34, 172], [34, 120], [0, 96]], "ivory", 20), cylinder({ x: 0, y: 140, z: 0, radius: 35, length: 2, segments: 16 }, "leather")], { at: [172, 0, -150] }) : []),
+];
+
+/** A stoneware bowl heaped with fruit; with `fewer`, the two on the top are gone. */
+export const fruitBowl = (fewer = false): Piece[] => [
+  turned([[0, 0], [62, 0], [62, 14], [120, 62], [156, 104], [146, 104], [108, 70], [0, 58]], "ivory"),
+  ...([[-62, 96, 30, "red"], [20, 98, 62, "leather"], [78, 96, 0, "wool"], [30, 98, -64, "red"], [-54, 98, -48, "leather"], [-22, 138, -6, "wool"], [36, 142, 4, "red"]] as const)
+    .slice(0, fewer ? 5 : 7)
+    .map(([x, y, z, finish]) => ball({ x, y, z, radius: 42 }, finish)),
+];

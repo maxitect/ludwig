@@ -33,8 +33,8 @@ const daysTo = (today: string, perDay = 3) =>
 const pair = [puzzle("pair-1"), puzzle("pair-2")];
 const pile = (
   today: string,
-  { added = [puzzle("new-1")], days = daysTo(today), solved = [] as string[] } = {},
-) => weekPile(pair, { added, days }, { today, weekStart: MONDAY, solved: new Set(solved) });
+  { added = [puzzle("new-1")], days = daysTo(today), inToday = [] as string[], solved = [] as string[] } = {},
+) => weekPile(pair, { added, days }, { today, weekStart: MONDAY, inToday: new Set(inToday), solved: new Set(solved) });
 const ids = (rows: { id: string }[]) => rows.map(({ id }) => id);
 
 describe("weekPile", () => {
@@ -71,6 +71,10 @@ describe("weekPile", () => {
       days: [{ date: MONDAY, puzzles: [{ ...puzzle("pair-1"), date: MONDAY }] }],
     });
     expect(ids(rows)).toEqual(["pair-1", "pair-2", "new-1"]);
+  });
+
+  it("leaves a pair puzzle that is also today's daily to the Today pile", () => {
+    expect(ids(pile(MONDAY, { inToday: ["pair-1"] }))).toEqual(["pair-2", "new-1"]);
   });
 
   it("drops last week's releases from a list cached before Monday", () => {

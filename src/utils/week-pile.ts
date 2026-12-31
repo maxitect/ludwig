@@ -26,14 +26,15 @@ const sheet = ({ id, typeKey, slug, title, difficulty, type }: Listed, solved: S
 
 /**
  * The Desk's This week pile: the pair, then what is new in the Collection, then the unsolved dailies of earlier days
- * this week, newest day first, each puzzle once and at most `MAX_SHEETS` of them. `today` and `weekStart` are the
+ * this week, newest day first, each puzzle once and at most `MAX_SHEETS` of them. A puzzle in the Today pile
+ * (`inToday`, by id) is left out, a pair puzzle included. `today` and `weekStart` are the
  * request's, so releases cached before midnight never count a past day as today or last week as this one. `day` is
  * set on an earlier daily whose title does not carry its date.
  */
 export function weekPile(
   pair: Listed[],
   { added, days }: Pick<Releases, "added" | "days">,
-  { today, weekStart, solved }: { today: string; weekStart: string; solved: Set<string> },
+  { today, weekStart, inToday, solved }: { today: string; weekStart: string; inToday: Set<string>; solved: Set<string> },
 ) {
   const since = londonMidnight(weekStart);
   const candidates = [
@@ -54,7 +55,7 @@ export function weekPile(
   ];
   const unique = new Map<string, (typeof candidates)[number]>();
   for (const candidate of candidates) {
-    if (!unique.has(candidate.id)) unique.set(candidate.id, candidate);
+    if (!inToday.has(candidate.id) && !unique.has(candidate.id)) unique.set(candidate.id, candidate);
   }
   return [...unique.values()].slice(0, MAX_SHEETS);
 }

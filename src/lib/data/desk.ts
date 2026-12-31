@@ -117,7 +117,12 @@ export const getDesk = cache(async () => {
     continuing,
     favourites,
     today: todays.map(withSolved),
-    week: weekPile(pair, releases, { today, weekStart, solved: solvedIds }),
+    week: weekPile(pair, releases, {
+      today,
+      weekStart,
+      inToday: new Set(todays.map(({ id }) => id)),
+      solved: solvedIds,
+    }),
     stats: {
       total: totals[0]?.total ?? 0,
       currentStreak: streaks[0]?.current ?? 0,

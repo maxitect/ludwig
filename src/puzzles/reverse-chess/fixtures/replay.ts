@@ -1,8 +1,39 @@
 import { Chess } from "chess.js";
 import { brokenRule, budget, hasHistory } from "../deep-retro";
-import { retroOf, stepRetro } from "../engine";
+import { retroKey, retroOf, stepRetro, type Retro } from "../engine";
+import type { RetroMove } from "../retro-board";
 
 export { retroOf };
+
+const name = (square: number) =>
+  `${"abcdefgh"[square & 7]}${(square >> 3) + 1}` as Retro["from"];
+
+/** A move of the compact generator, in the engine's shape. */
+export const asRetro = (move: RetroMove): Retro => ({
+  from: name(move.from),
+  to: name(move.to),
+  ...(move.uncapture && { uncapture: (["p", "n", "b", "r", "q"] as const)[move.uncapture - 1] }),
+  ...(move.unpromote && { unpromote: true }),
+  ...(move.enPassant && { special: "en_passant" as const }),
+  ...(move.castle && { special: "castle" as const }),
+});
+
+export const matchesRetro = (move: RetroMove, key: string) =>
+  retroKey(asRetro(move)) === key;
+
+/** Replays `uci` from the start, throwing on an illegal move, and requires the placement and side of `fen`. */
+export function gameEndsAt(uci: string[], fen: string) {
+  const chess = new Chess();
+  const played = uci.map((lan) =>
+    chess.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] }),
+  );
+  const [placement, turn] = chess.fen().split(" ");
+  const [wanted, side] = fen.split(" ");
+  if (placement !== wanted || turn !== side) {
+    throw new Error(`The game ends at ${chess.fen()}, not ${fen}`);
+  }
+  return { fen: chess.fen(), last: retroOf(played.at(-1)!) };
+}
 
 export type Tally = {
   games: number;

@@ -2,7 +2,7 @@
 
 Research only. Nothing here is registered, seeded, added to `content/` or used by `puzzles:verify`.
 
-**Afterwards (2026-12-31):** the user chose the short set on three or four ideas that section 1 describes. T333 puts the rules in the verifier, and T335 is the set.
+**Afterwards (2026-12-31):** the user chose the short set on three or four ideas that section 1 describes. T333 puts the rules in the verifier, and T335 is the set. T336 looks again for truly deep positions, by composing them and finding a game to each.
 
 ## 1. Recommendation
 

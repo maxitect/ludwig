@@ -36,13 +36,18 @@ This ticket lets the site hold such a puzzle: `puzzles:verify` accepts it, the s
 - The table, its migration, relations, `contentSchema` (`proofSteps`, optional), seed upsert, `load-solution.ts` and `check.ts`.
 - The payload gains one boolean that says the puzzle needs the whole history, derived in `load.ts` from the existence of steps. It carries no text and no count.
 - `src/puzzles/rules.ts`: for these puzzles, one more line in "How to play", in plain words. For example: "Looking one move back is not enough here. Count what has been taken, and ask how each piece could have got where it stands."
-- The hub: a group on `/reverse-chess` after The Last Move, easiest first, absent while it is empty. It is part of Mode A and takes no mode letter. Suggested name: **"The Whole Story"**. The implementer may choose a plainer one, and the user may change it later.
-- SPEC §5.1 (the rules, the replayed game, and the sentence "Full retrograde legality is not computed" rewritten to say what is), §4.5 if the epilogue's text there lists types, and §7.4.4.
+- The hub: a group on `/reverse-chess` after The Last Move, easiest first, absent while it is empty. It is part of Mode A and takes no mode letter. Suggested name: **"The Whole Story"**. The implementer may choose a plainer one, and the user may change it later. The group has:
+  - one line that says it is harder, such as "Looking one move back won't be enough.", in words that also stay true for the deeper positions T336 may bring;
+  - the date of the next release while one is scheduled ("More on Monday 11 January"). A date only: no title, no count, no idea.
+- **A New marker on the hub's cards,** in every group, from the same 14-day rule as the type page (`isNewlyPublished`). The hub has none today.
+- **A way in from a solve (user, 2026-12-31).** After a Last Move puzzle of difficulty 4 or 5 is solved, the solved footer offers one link to the group: "Ready for something harder?". It shows only while the group has a puzzle this player has not solved, never on a puzzle of the group itself, and never on a trail or case-file step. "Another reverse chess puzzle" stays the main link.
+- SPEC §5.1 (the rules, the replayed game, and the sentence "Full retrograde legality is not computed" rewritten to say what is), §4.5 (the solved footer's link, and the epilogue if its text lists types), and §7.4.4.
 - One test puzzle in `src/puzzles/reverse-chess/fixtures/`, never in `content/`.
 
 **Out**
 
-- The published puzzles: T335.
+- The published puzzles: T335. Deeper positions: T336.
+- A home page banner or an email for the set.
 - Unwind and Proof Game. Unwind accepts any chain that reaches its goal, so the rules would also have to run in the browser. Nothing needs that yet.
 - New questions ("which piece is promoted?", "can White castle?", the fifty-move claim).
 - Any change to a rule in `deep-retro.ts`. If one has to change, run its soundness test again.
@@ -71,11 +76,15 @@ This ticket lets the site hold such a puzzle: `puzzles:verify` accepts it, the s
   - _Verify (browser):_ a spec with the test puzzle published in the ticket's own database. Screenshots of the solved page in both themes at 1280px and 390px.
 - [ ] **AC6**: The hub shows the group only when it has a puzzle, and a puzzle there is not also listed under The Last Move.
   - _Verify (browser):_ screenshots of `/reverse-chess` with and without the test puzzle, in both themes at 1280px and 390px.
-- [ ] **AC7**: The rules are not in the page's JavaScript.
+- [ ] **AC7**: The hub marks new puzzles and names the next release, and the solved footer leads to the group.
+  - _Verify (unit):_ tests for when the link shows: difficulty 3 and 4, an empty group, a group already solved, a puzzle of the group, and a trail step.
+  - _Verify (db):_ with a puzzle dated next Monday, the hub's data holds that date and nothing else about the puzzle. On the day it turns into a listed puzzle with no deploy.
+  - _Verify (browser):_ screenshots of the hub and of the footer in both themes at 1280px and 390px, signed in and signed out.
+- [ ] **AC8**: The rules are not in the page's JavaScript.
   - _Verify (cli):_ after `pnpm build`, a search of `.next/static/chunks` for `no-earlier-move` finds nothing.
-- [ ] **AC8**: The migration applies on the preview, and Reverse Chess works there as before.
+- [ ] **AC9**: The migration applies on the preview, and Reverse Chess works there as before.
   - _Verify (deploy):_ the preview builds, and `/reverse-chess` and one existing puzzle answer 200.
-- [ ] **AC9**: SPEC §5.1 and §7.4.4 describe what is built.
+- [ ] **AC10**: SPEC §4.5, §5.1 and §7.4.4 describe what is built.
   - _Verify (code):_ read the diff.
-- [ ] **AC10**: Gates and the PLAN §5.3 definition of done pass.
+- [ ] **AC11**: Gates and the PLAN §5.3 definition of done pass.
   - _Verify (cli):_ `pnpm ticket:gates` prints `GATES PASS`.

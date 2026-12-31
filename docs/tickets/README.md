@@ -60,6 +60,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T328](./done/T328-deep-retro-spike.md) | Spike: can the verifier certify deep retrograde analysis positions, and rate them? Sound elimination rules, a certificate per position, and a shelf for players who want a real challenge if the yield allows (user, 2026-12-28) | — | | | done |
 | [T333](./T333-reverse-chess-whole-history-rules.md) | Reverse Chess: last moves proved from the whole history of the game. The verifier uses T328's rules and replays the game, and the written proof is shown once solved (user, 2026-12-31) | T328 | ✔ | | todo |
 | [T335](./T335-the-whole-story-content.md) | Reverse Chess: a short set of eight to twelve last moves that need the whole history, from four ideas, each with a written proof (user, 2026-12-31) | T333 | | | todo |
+| [T336](./T336-games-for-deep-positions-spike.md) | Spike: truly deep Reverse Chess positions. Find a legal game to a given position, starting with four published problems, compose original ones, and try a rule for cages that can never be opened (user, 2026-12-31) | T328 | | | todo |
 
 ## M3: The Gear Puzzle
 

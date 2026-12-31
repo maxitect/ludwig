@@ -17,6 +17,8 @@ skills: []
 
 T333 lets the site hold a last-move puzzle that needs the whole history of the game. This ticket chooses the positions and writes their proofs. T328 found enough of them for a short set, and warned that they rest on only a few ideas. So the set is kept small and varied: a player who has solved one must not be able to answer the next by repeating it.
 
+This set is the way in, and not the deep end: its proofs are one or two deductions, at most one move further back. Its wording must not promise more. T336 looks for the truly deep positions, and any it finds join the same group.
+
 ## Decisions
 
 1. **Eight to twelve puzzles, from four ideas, at most four of any one:**
@@ -48,7 +50,7 @@ T333 lets the site hold a last-move puzzle that needs the whole history of the g
 
 - New rules, or any change to the verifier: T333 and T328.
 - Published problems. They are other people's work, and none has a game that reaches it.
-- A generator that composes a position and then finds a game to it. The note calls it the untried way to more depth. It is not ticketed.
+- Positions composed first and then given a game: T336.
 
 ## Notes
 

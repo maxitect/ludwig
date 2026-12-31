@@ -58,7 +58,7 @@ The difficulty then comes from the certificate and not from a solving engine: wh
 
 - Adding any position to `content/`, or any shelf, route or hub change.
 - New question kinds ("which piece is promoted?", "can White castle?", "whose move is it?"). Each needs its own answer tables and solver. Name the ones the kept positions would suit and leave them for a later ticket.
-- Admitting a position on a cited solution alone. The one-solution rule stays proven by `puzzles:verify`; whether to make an exception for attributed classics is the user's call after the note shows how many pass without one.
+- Admitting a position on a cited solution alone. The one-solution rule stays proven by `puzzles:verify`; there is no exception for attributed classics (user, 2026-12-31). The note shows how many pass without one.
 - Solving a position from nothing. The answer is always authored, from the game the position came from.
 
 ## Notes
@@ -74,7 +74,7 @@ The difficulty then comes from the certificate and not from a solving engine: wh
 - The rules and certificate moved into `src/puzzles/reverse-chess/`, with `verify.ts` using them for Mode A and Unwind.
 - `check.ts` must stay consistent with the verifier: Mode A compares with the authored move, so nothing changes there; Unwind accepts any chain that reaches the goal, so the new rules must apply in `stepRetro` too or a player could enter a chain the verifier ruled out.
 - A written proof shown once the puzzle is solved. Reverse Chess has no epilogue today. A deep puzzle without its reasoning is unsatisfying, and the certificate is the outline of that text. Proof steps are ordered rows in a child table (no arrays, SPEC §7), so this is a migration.
-- The shelf: a group on `/reverse-chess` for these positions, sorted easiest first, with difficulty 5 on the 1 to 5 scale and the certificate's formula deciding the order within it. The name is the user's to choose.
+- The shelf: a group on `/reverse-chess` for these positions, sorted easiest first, with difficulty 5 on the 1 to 5 scale and the certificate's formula deciding the order within it. The implementer picks a plain name, which the user may change later (2026-12-31).
 - SPEC §5.1 updated: rungs 5 and up of the ladder, the new rules listed under the authoring script, and the sentence "Full retrograde legality is not computed" rewritten to say what is.
 
 ## Acceptance criteria

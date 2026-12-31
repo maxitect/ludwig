@@ -92,7 +92,7 @@ Taken for this ticket. If one proves impossible, stop and report `BLOCKED` with 
 
 ## Notes
 
-- **Art review: yes**, on the three generated rooms and on rebuilt Room 12, at the three sizes and in both themes (`ART-REVIEW.md`). The comparison is Room 12 as it is on production. A generated room that reads as a showroom or a game level is NOT CLEAR. Record the verdict per room; one CLEAR room out of three is a useful result, and so is none.
+- **Art review: yes**, on the three generated rooms and on rebuilt Room 12, at the three sizes and in both themes (`ART-REVIEW.md`). The comparison is Room 12 as it is on production. A generated room that reads as a showroom or a game level is NOT CLEAR. Record the verdict per room; one CLEAR room out of three is a useful result, and so is none. **The art director's verdict is enough to merge (user, 2026-12-31):** the user looks on production afterwards. Rebuilt Room 12 must be CLEAR, as it is live; a generated room that is NOT CLEAR stays an unpublished draft.
 - **Five days at most.** "Generated rooms do not pass the art review, because…" is a complete result, and the kit and rebuilt Room 12 are still worth merging on their own if they pass their own checks.
 - **Rebuilding Room 12 changes its hash**, so its renders must be made again in the same PR. Compare the new renders with the old by `changedBlocks` before committing them: no changed block is the aim, and any that change are listed in the report with the reason.
 - **The Room 12 budget ceilings hold for every generated room** (`three-js-set-pieces.md`, "Budget"): 60,000 triangles and 150 draw calls a room at rest, 24 MB of texture a page, 150 KB a render, and the `@perf` fly's median of 16.7 ms. The generated rooms share Room 12's maps, so they add none.

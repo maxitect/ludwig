@@ -32,7 +32,7 @@ The site had no answer to it:
 - **Pages that keep working.** With the database down, these show in full: the public home page, `/about`, `/about/how-its-made`, `/ludwig-puzzles`, `/privacy`, `/cookies` and `/offline`. This holds with and without a session cookie, except that a signed-in player's `/` is the Desk, which shows the notice. A part of one of these pages that does need data (a daily's card, say) is left out or replaced by a line of text; it does not take the page with it.
 - **The header survives.** Put a `catchError` boundary (`next/error`) around `UserSlot`. Its fallback is neutral: no "Sign in", because the visitor may be signed in.
 - **A service notice for everything else.** An `error.tsx` for the `(app)`, `(marketing)` and `(auth)` groups, sharing one component beside `NotFoundNotice`, inside the normal header and footer. It covers the Desk, Casebook, Collection, solve pages, settings and sign-in. It has a "Try again" button that calls `retry()`, and a link to `/about`, which works for everyone (`/` leads a signed-in player back to the Desk).
-- **Two wordings.** An outage gets the service notice. Any other server error gets a plain "Something broke" in the same layout, because we cannot promise a bug will pass. Draft for the outage, to be polished in the site's voice:
+- **Two wordings.** An outage gets the service notice. Any other server error gets a plain "Something broke" in the same layout, because we cannot promise a bug will pass. Draft for the outage, to be polished in the site's voice and shipped without a separate sign-off (user, 2026-12-31):
 
   > **Service disruption.** Sorry, Ludwig cannot reach its puzzles at the moment. The fault is on our side, not yours. Anything already saved to your account is safe. We are working on it and will be back as soon as we can.
 
@@ -41,9 +41,9 @@ The site had no answer to it:
 - **Forms and actions.** Sign-in, sign-up, feedback, the email sign-ups and settings show an error in the form when the database is down, and keep what was typed.
 - **Quiet endpoints.** `/api/events`, `/api/consent` and `/api/week-set` answer 503 during an outage without an unhandled error. A visitor's consent choice still holds in their browser.
 - **One Sentry issue per outage.** Give database-unavailable errors one fixed fingerprint in `beforeSend`. The first is still reported and still emails the owner. Failed queries of any other kind keep their own issues.
-- **An early warning.** Write the owner's steps in SPEC §7.7: a Neon spending limit set to notify only (set on 30 December 2026), and a sensible autoscaling maximum, which is still to be chosen with the user. The plan is to go back to Free in January 2027, and Free has no spending notifications, so also write down how to check the month's compute against the allowance there, and that upgrading again ends a quota outage.
+- **An early warning.** Write the owner's steps in SPEC §7.7: a Neon spending limit set to notify only (set on 30 December 2026), and the autoscaling maximum of 2 CU (the user's choice, set on 31 December 2026). The plan is to go back to Free in January 2027, and Free has no spending notifications, so also write down how to check the month's compute against the allowance there, and that upgrading again ends a quota outage.
 - **An outage section in SPEC §7.7.** What stays up, what players see, how to tell a quota from an incident, and that **a deploy cannot go out while the database is down**, because the build command migrates and seeds first. Correct the free-tier note there and the Neon row in PLAN's risks.
-- **Close the issues.** Once this is live, resolve the outage's issues in Sentry. LUDWIG-7 is not one of them.
+- **Close the issues.** Once this is live, resolve the outage's issues in Sentry. LUDWIG-7 is not one of them: it was a Search Console import failure, fixed by T326 and resolved on 31 December.
 
 **Out**
 

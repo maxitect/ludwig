@@ -1,6 +1,7 @@
 import { Chess } from "chess.js";
 import { describe, expect, it, vi } from "vitest";
 import { content as lookAhead, meta } from "./fixtures/content/reverse-chess/dev-two-knights";
+import found from "./fixtures/deep-retro-found.json";
 import kept from "./fixtures/deep-retro-kept.json";
 import { content as pawnPush } from "./fixtures/dev-pawn-push";
 import * as deepRetro from "./deep-retro";
@@ -41,6 +42,9 @@ function lastMoveOf(moves: string[]): { file: ContentFile; workings: string } {
 }
 
 const keptPosition = lastMoveOf(kept[0].moves.split(" "));
+const composedPosition = lastMoveOf(
+  found.find(({ name }) => name === "original 1")!.moves.split(" "),
+);
 const lookAheadPosition = { file: lookAhead as ContentFile, workings: meta.workings };
 
 const verify = (file: ContentFile, workings?: string) =>
@@ -49,6 +53,7 @@ const verify = (file: ContentFile, workings?: string) =>
 describe.each([
   ["a kept position", keptPosition],
   ["a look-ahead position", lookAheadPosition],
+  ["a composed position", composedPosition],
 ])("%s", (_, { file, workings }) => {
   const moves = workings.replace(/\d+\.+/g, " ").split(/\s+/).filter(Boolean);
 

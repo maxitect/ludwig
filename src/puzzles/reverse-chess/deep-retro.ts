@@ -228,7 +228,7 @@ function freeFiles(board: Board, side: Side) {
 }
 
 /** Cheapest way to give every row its own column (Hungarian algorithm): the total, and each row's column. */
-function assign(cost: number[][]) {
+export function assign(cost: number[][]) {
   const rows = cost.length;
   if (!rows) return { total: 0, columns: [] as number[] };
   const columns = cost[0].length;

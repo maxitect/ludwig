@@ -31,25 +31,11 @@ Ask once for each page. Asking again changes nothing, and the sitemap does not n
 ## Steps
 
 - [x] **Batch 1** (31 December 2026): `/ludwig-puzzles`, `/puzzles/reverse-chess`, `/puzzles/sudoku`, `/puzzles/anagram`, `/puzzles/word-search`, `/puzzles/logic-grid`, `/puzzles/nonogram`, `/puzzles/kakuro`, `/puzzles/rota`, `/about/how-its-made`, `/puzzles/scene-difference`, `/puzzles/spot-difference`. The quota ran out at `/puzzles/word-ladder`.
-- [ ] **Batch 2** (from 1 January 2027):
+- [x] **Batch 2** (1 January 2027): `/puzzles/word-ladder`, `/puzzles/acrostic`, `/puzzles/caesar`, `/puzzles/gear-train`, `/puzzles/detective-scene`, `/puzzles/word-wheel`, `/puzzles/futoshiki`, `/print`.
+- [x] **Batch 3, first part** (1 January 2027): `/puzzles/odd-one-out`, `/puzzles/keyword`, `/puzzles/pictogram-cipher`. The quota ran out at `/puzzles/fillomino`, which was not requested.
+- [ ] **Batch 3, the rest** (from 2 January 2027):
 
   ```
-  https://ludwigpuzzles.com/puzzles/word-ladder
-  https://ludwigpuzzles.com/puzzles/acrostic
-  https://ludwigpuzzles.com/puzzles/caesar
-  https://ludwigpuzzles.com/puzzles/gear-train
-  https://ludwigpuzzles.com/puzzles/detective-scene
-  https://ludwigpuzzles.com/puzzles/word-wheel
-  https://ludwigpuzzles.com/puzzles/futoshiki
-  https://ludwigpuzzles.com/print
-  ```
-
-- [ ] **Batch 3** (the day after batch 2), the other type pages that were not indexed:
-
-  ```
-  https://ludwigpuzzles.com/puzzles/odd-one-out
-  https://ludwigpuzzles.com/puzzles/keyword
-  https://ludwigpuzzles.com/puzzles/pictogram-cipher
   https://ludwigpuzzles.com/puzzles/fillomino
   https://ludwigpuzzles.com/puzzles/norinori
   https://ludwigpuzzles.com/puzzles/railroad
@@ -59,7 +45,7 @@ Ask once for each page. Asking again changes nothing, and the sitemap does not n
   https://ludwigpuzzles.com/puzzles/troix
   ```
 
-- [ ] **Notifications.** Open the bell at the top right of Search Console and read the unread messages. Anything about indexing, security or a manual action goes to an agent.
+- [x] **Notifications** (1 January 2027): five messages, 11 to 20 December, none about security or a manual action. Two welcome messages; one new owner, which is our own import's service account (T267); two lists of reasons why some addresses are not indexed (duplicate without a canonical, `noindex`, redirect, `robots.txt`, alternative page with a canonical). No sitemap page has any of those five reasons in `search_index_pages`, so nothing needs a ticket.
 - [ ] **Two weeks later** (from 15 January 2027). An agent reads `/admin/search`, or `search_index_pages` on Neon `main` with one read-only query, and says which of these pages are now indexed and which Google visited and left out. Each page is checked about once a week, so look at the date of the check as well.
 
 ## Out
@@ -76,7 +62,7 @@ Ask once for each page. Asking again changes nothing, and the sitemap does not n
 
 - [ ] **AC1** (human): Every address in batches 1 to 3 has been requested, or was already on Google.
   - _Verify (cli):_ the steps above are ticked, with dates.
-- [ ] **AC2** (human): The notifications have been read, and anything that matters has been handed on.
+- [x] **AC2** (human): The notifications have been read, and anything that matters has been handed on.
   - _Verify (cli):_ the step is ticked, with one line on what they said.
 - [ ] **AC3**: Two weeks on, the report names the pages that are in the index and those that are not, and says whether anything needs a ticket.
   - _Verify (cli):_ `docs/tickets/reports/T340.md`, with no figures.

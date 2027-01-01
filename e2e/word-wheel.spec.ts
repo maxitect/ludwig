@@ -442,6 +442,7 @@ test.describe("touch", () => {
       await expect(input(page)).toHaveValue("v");
       expect((await box(wheel(page))).y).toBeLessThan(before.y);
       await expectOneScreen(page);
+      // Time is what is tested: a late second scroll would show by then.
       await page.waitForTimeout(350);
       await tile(page, "e").tap();
       await expect(input(page)).toHaveValue("ve");

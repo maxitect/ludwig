@@ -1,4 +1,4 @@
-import { type BrowserContext, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { seedCasebook } from "./helpers/casebook";
 import { databaseAvailable } from "./helpers/db";
@@ -77,13 +77,14 @@ async function expectHolding(page: Page, what: string) {
   }
 }
 
-/** Holds for three seconds, checking all the while that the still holds and no fallback shows. */
-async function holdsFor(page: Page, what: string, ms = 3_000) {
+/** Holds for a second, checking all the while that the still holds and no fallback shows. */
+async function holdsFor(page: Page, what: string, ms = 1_000) {
   /** A navigation's stage streams in after its URL commits, later under load. */
   await expect(poster(page), what).toHaveCount(1, { timeout: 15_000 });
   const until = Date.now() + ms;
   while (Date.now() < until) {
     await expectHolding(page, what);
+    // Time is what is tested: the still must hold all the while.
     await page.waitForTimeout(250);
   }
 }
@@ -136,18 +137,18 @@ test.describe("the holding state", () => {
     await expect.poll(() => anyShown(page, "section[aria-labelledby=desk-hero-title] nav")).toBe(false);
   });
 
-  test("gives way to the shelves when the scene has not drawn within the time limit", async ({ page }) => {
+  test("gives way to the shelves when the scene has not drawn within the time limit", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the same timer on a phone");
     test.slow();
     await answerWebGL(page);
     await sceneChunk(page, "hold");
     await signedIn(page, "holding-limit");
-    for (const path of ["/", "/casebook"] as const) {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      await expectHolding(page, `${path} before the limit`);
-      await page.waitForTimeout(LIMIT_MS - 2_000);
-      await expectHolding(page, `${path} just before the limit`);
-      await expectFallback(page, "timeout", path);
-    }
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expectHolding(page, "before the limit");
+    // Time is what is tested: the limit itself.
+    await page.waitForTimeout(LIMIT_MS - 2_000);
+    await expectHolding(page, "just before the limit");
+    await expectFallback(page, "timeout", "/");
   });
 
   test("gives way to the shelves when the chunk fails", async ({ page }) => {
@@ -167,23 +168,6 @@ test.describe("the holding state", () => {
       await page.goto(path);
       await expectFallback(page, "webgl2", path);
     }
-  });
-
-  test("is never shown with reduced motion", async ({ page, browser }) => {
-    await signedIn(page, "holding-motion");
-    const context: BrowserContext = await browser.newContext({
-      storageState: await page.context().storageState(),
-      reducedMotion: "reduce",
-      viewport: page.viewportSize(),
-      isMobile: test.info().project.use.isMobile,
-      hasTouch: test.info().project.use.hasTouch,
-    });
-    const other = await context.newPage();
-    for (const path of ["/", "/casebook"] as const) {
-      await other.goto(path);
-      await expectFallback(other, null, path);
-    }
-    await context.close();
   });
 
   test("is never shown in the plain view", async ({ page }) => {

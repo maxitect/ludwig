@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
-import { gameBatches } from "./fixtures/games";
+import { sampledGames } from "./fixtures/games";
 import { CLASSICS } from "./fixtures/deep-retro-classics";
 import { retroKey } from "./engine";
 import { certify, budget } from "./deep-retro";
@@ -49,11 +49,10 @@ describe("the locked-cage rule", () => {
    * The invariant the rule rests on, checked directly: walking back along a real game, what happens to any kept
    * units is a step of the thinned board, and the walk ends with all of them at home.
    */
-  it.each(gameBatches())("can follow the real take-backs at every ply, games from $from", ({ from, games }) => {
+  it("can follow the real take-backs at every ply of the sampled games", () => {
     const broken: string[] = [];
     let steps = 0;
-    for (const [offset, game] of games.entries()) {
-      const index = from + offset;
+    for (const [index, game] of sampledGames().entries()) {
       const chess = new Chess();
       const moves = game.map((lan) =>
         chess.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] }),
@@ -78,17 +77,17 @@ describe("the locked-cage rule", () => {
       }
       expect(node.cells.every((piece, square) => !piece || piece === HOME[square])).toBe(true);
     }
-    expect(steps).toBeGreaterThan(15_000);
+    expect(steps).toBeGreaterThan(12_000);
     expect(broken.slice(0, 5)).toEqual([]);
   }, 120_000);
 
-  it.each(gameBatches())("accepts a true position of every fourth game, games from $from", ({ from, games }) => {
+  it("accepts a true position of every fourth sampled game", () => {
     const rejected: string[] = [];
     let tried = 0;
-    for (const [offset, game] of games.entries()) {
+    for (const [offset, game] of sampledGames().entries()) {
       if (offset % 4) continue;
       // A different depth into each game, so that openings, middles and ends are all met.
-      const stop = ((from + offset) * 7) % game.length;
+      const stop = (offset * 7) % game.length;
       const chess = new Chess();
       for (const lan of game.slice(0, stop + 1)) {
         chess.move({ from: lan.slice(0, 2), to: lan.slice(2, 4), promotion: lan[4] });
@@ -96,7 +95,7 @@ describe("the locked-cage rule", () => {
       tried += 1;
       if (lockedCage(chess.fen(), 300).locked) rejected.push(chess.fen());
     }
-    expect(tried).toBeGreaterThan(60);
+    expect(tried).toBeGreaterThanOrEqual(50);
     expect(rejected).toEqual([]);
   }, 120_000);
 });

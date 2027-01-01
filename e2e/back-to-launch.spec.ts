@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
-import { SOLVE_URL } from "./helpers/solve";
+import { SOLVE_URL, pageReady } from "./helpers/solve";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -13,7 +13,7 @@ const backLink = (page: Page) =>
 async function openFirstPuzzle(page: Page, from: string) {
   if (from === "/") await signUp(page, uniqueEmail("back-desk"));
   await page.goto(from);
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   if (from === "/" || from === "/puzzles") {
     await page.getByRole("link", { name: "Play anything" }).first().click();
     await page.waitForURL(SOLVE_URL);
@@ -55,7 +55,7 @@ test("a puzzle opened by the header Play button goes back to the page Play was p
   page,
 }) => {
   await page.goto("/this-week");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await page
     .locator("[data-site-header]")
     .getByRole("link", { name: "Play", exact: true })
@@ -66,7 +66,7 @@ test("a puzzle opened by the header Play button goes back to the page Play was p
 
 test("Play pressed on a type page goes back to it under that type's name", async ({ page }) => {
   await page.goto("/puzzles/word-search");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await page
     .locator("[data-site-header]")
     .getByRole("link", { name: "Play", exact: true })
@@ -77,7 +77,7 @@ test("Play pressed on a type page goes back to it under that type's name", async
 
 test("a puzzle opened directly goes back to its type page", async ({ page }) => {
   await page.goto("/puzzles/crossword");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   const href = await page
     .locator(SOLVE_LINK)
     .evaluateAll(
@@ -93,7 +93,7 @@ test("a puzzle opened directly goes back to its type page", async ({ page }) => 
 
 test("a crafted origin is ignored", async ({ page }) => {
   await page.goto("/puzzles/crossword");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   const href = await page
     .locator(SOLVE_LINK)
     .evaluateAll(

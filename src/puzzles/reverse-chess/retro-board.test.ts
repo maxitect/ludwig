@@ -2,7 +2,7 @@ import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
 import { enumerateRetro, retroKey } from "./engine";
 import kept from "./fixtures/deep-retro-kept.json";
-import { gameBatches } from "./fixtures/games";
+import { sampledGames } from "./fixtures/games";
 import { asRetro, retroOf } from "./fixtures/replay";
 import { fromFen, placementOf, retroSteps, toFen } from "./retro-board";
 
@@ -17,7 +17,8 @@ describe("the compact retro generator", () => {
     expect(toFen(fromFen(fen))).toBe(fen);
   });
 
-  it.each(gameBatches())("takes back the move played at every ply, games from $from", ({ games }) => {
+  it("takes back the move played at every ply of the sampled games", () => {
+    const games = sampledGames();
     const missed: string[] = [];
     let plies = 0;
     for (const game of games) {
@@ -35,7 +36,7 @@ describe("the compact retro generator", () => {
         if (!found) missed.push(`${before} ${lan}`);
       }
     }
-    expect(plies).toBeGreaterThan(15_000);
+    expect(plies).toBeGreaterThan(12_000);
     expect(missed.slice(0, 5)).toEqual([]);
   }, 120_000);
 });

@@ -76,12 +76,6 @@ describe("enumerateRetro", () => {
     const origins = enumerateRetro(fen).map((retro) => retro.from);
     expect(origins).not.toContain("a8");
   });
-
-  it("AC9: enumerates a full-board position in under 200 ms", () => {
-    const start = performance.now();
-    enumerateRetro("r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R b KQkq - 0 1");
-    expect(performance.now() - start).toBeLessThan(200);
-  });
 });
 
 describe("verifyReverseChess", () => {

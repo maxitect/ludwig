@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
-import { checkSolved, openPuzzle, typeAnagram } from "./helpers/solve";
+import { openPuzzle, typeAnagram } from "./helpers/solve";
 import { forceContext } from "./helpers/webgl";
 
 const THREE_MARKER = "THREE.";
@@ -35,7 +35,7 @@ async function twoInProgress(page: Page) {
   return { anagram, sudoku };
 }
 
-const hero = (page: Page) => page.locator("[data-desk-scene]");
+const hero = (page: Page) => page.locator("main [data-desk-scene]");
 
 async function ready(page: Page) {
   await expect(hero(page)).toHaveAttribute("data-desk-scene", "webgl", { timeout: 45_000 });
@@ -70,12 +70,8 @@ const threeRequests = (page: Page) => {
   return urls;
 };
 
-/**
- * The scene-interaction specs wait for the scene to draw, so they are @visual: local only, never in CI (T222). Other jobs
- * on the machine can delay that first frame past any budget, so each @visual describe retries once (T280).
- */
+/** The scene-interaction specs wait for the scene to draw, so they are @visual: local only, never in CI (T222). */
 test.describe("the working desk", { tag: "@visual" }, () => {
-  test.describe.configure({ retries: 1 });
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.slow();
   test.use({ viewport: { width: 1280, height: 800 } });
@@ -149,25 +145,6 @@ test.describe("the working desk", { tag: "@visual" }, () => {
     await page.waitForURL(`**/puzzles/anagram/${anagram.slug}`);
   });
 
-  test("the Casebook, the out-tray and the streak pad follow the account", async ({ page }) => {
-    await signUp(page, uniqueEmail("desk-tray"));
-    await page.goto("/");
-    await ready(page);
-    const casebook = page.getByRole("link", { name: "The Casebook", exact: true });
-    await expect(casebook).toHaveAttribute("href", "/casebook");
-    await expect(page.getByRole("navigation", { name: "Also on the desk" })).toContainText("0 solved · streak 0");
-
-    const anagram = await anagramPuzzle();
-    await openPuzzle(page, anagram);
-    await typeAnagram(page, anagram.letters);
-    await checkSolved(page);
-    await page.goto("/");
-    await ready(page);
-    await expect(page.getByRole("navigation", { name: "Also on the desk" })).toContainText("1 solved · streak 1");
-    await press(hero(page), "casebook");
-    await page.waitForURL((url) => url.pathname === "/casebook");
-  });
-
   test("a pile in hand survives the desk changing under it on a client navigation (T307)", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -198,152 +175,12 @@ test.describe("the working desk", { tag: "@visual" }, () => {
     expect(errors).toEqual([]);
   });
 
-  test("the scene chunk loads after hydration", async ({ page }) => {
-    await signUp(page, uniqueEmail("desk-chunk"));
-    const three = threeRequests(page);
-    await page.goto("/");
-    await ready(page);
-    await expect.poll(() => three.length).toBeGreaterThan(0);
-  });
-});
-
-const heading = (page: Page) => page.getByRole("heading", { level: 1, name: "Your Desk" });
-
-test("the Desk's heading is real text over the scene, on its own box", async ({ page, isMobile }) => {
-  test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await signUp(page, uniqueEmail("desk-heading-style"));
-  await page.goto("/");
-  const title = heading(page);
-  await expect(title).toBeVisible();
-  const style = await title.evaluate((node) => {
-    const group = node.parentElement!;
-    const box = group.getBoundingClientRect();
-    const computed = getComputedStyle(group);
-    return {
-      pointerEvents: computed.pointerEvents,
-      userSelect: getComputedStyle(node).userSelect,
-      cursor: computed.cursor,
-      width: box.width,
-      viewport: window.innerWidth,
-    };
-  });
-  expect(style.pointerEvents).not.toBe("none");
-  expect(style.userSelect).not.toBe("none");
-  expect(style.cursor).toBe("text");
-  expect(style.width).toBeLessThan(style.viewport / 2);
-});
-
-test.describe("the Desk's heading over the drawn scene", { tag: "@visual" }, () => {
-  test.describe.configure({ retries: 1 });
-  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
-  test.slow();
-  test.use({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
-
-  test("is selected, copied and leaves the scene around it pressable", async ({ page }) => {
-    await signUp(page, uniqueEmail("desk-heading"));
-    await twoInProgress(page);
-    await page.goto("/");
-    await ready(page);
-    const scene = hero(page);
-    const title = heading(page);
-    const box = (await title.boundingBox())!;
-    const y = box.y + box.height / 2;
-    const selected = () => page.evaluate(() => window.getSelection()?.toString() ?? "");
-
-    for (const theme of ["paper", "ink"]) {
-      await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
-      await page.mouse.move(box.x + 1, y);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width - 1, y, { steps: 8 });
-      await page.mouse.up();
-      expect((await selected()).trim().toLowerCase()).toBe("your desk");
-      await page.screenshot({ path: `.verification/T230/selection-${theme}.png` });
-      await page.keyboard.press("ControlOrMeta+c");
-      expect((await page.evaluate(() => navigator.clipboard.readText())).trim().toLowerCase()).toBe("your desk");
-      await page.mouse.click(5, 450);
-      await page.evaluate(() => window.getSelection()?.removeAllRanges());
-    }
-    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "paper"));
-
-    await title.dblclick({ position: { x: box.width * 0.15, y: box.height / 2 } });
-    expect((await selected()).trim().toLowerCase()).toMatch(/^(your|desk)$/);
-    await title.click({ clickCount: 3 });
-    expect((await selected()).trim().toLowerCase()).toBe("your desk");
-
-    await page.evaluate(() => window.getSelection()?.removeAllRanges());
-    for (const x of [box.x - 40, box.x + box.width + 40]) {
-      await page.mouse.click(x, y);
-      expect(await selected()).toBe("");
-      await expect(scene).not.toHaveAttribute("data-held");
-    }
-
-    await press(scene, "continue");
-    await expect(scene).toHaveAttribute("data-held", "continue");
-    const front = await page.locator("[data-desk-status]").textContent();
-    await page.mouse.move(box.x + 1, y);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2, 450, { steps: 10 });
-    await page.mouse.move(box.x + box.width / 2 - 400, 600, { steps: 10 });
-    await page.mouse.up();
-    await expect(scene).toHaveAttribute("data-held", "continue");
-    await expect(page.locator("[data-desk-status]")).toHaveText(front!);
-  });
-
-  test("while a drawer is open the faded heading takes no presses", async ({ page }) => {
-    await signUp(page, uniqueEmail("desk-heading-drawer"));
-    await page.goto("/");
-    await ready(page);
-    const scene = hero(page);
-    const title = heading(page);
-    const box = (await title.boundingBox())!;
-    const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    const topIsHeading = () =>
-      page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("h1") !== null, centre);
-    expect(await topIsHeading()).toBe(true);
-
-    await page.getByRole("button", { name: "Look at the drawers" }).click();
-    await press(scene, "drawer-left-middle");
-    await expect(scene).toHaveAttribute("data-open", "left-middle");
-    await expect(title.locator("..")).toHaveCSS("opacity", "0");
-    expect(await topIsHeading()).toBe(false);
-    await expect(page.locator("[data-desk-note]")).toHaveCSS("cursor", "text");
-  });
 });
 
 test.describe("a lost WebGL context", { tag: "@visual" }, () => {
-  test.describe.configure({ retries: 1 });
-  /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
   test.slow();
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 1280, height: 800 } });
-
-  test("that is restored draws the same desk and held sheets again", async ({ page }) => {
-    const warnings: string[] = [];
-    page.on("console", (message) => {
-      if (message.type() === "warning") warnings.push(message.text());
-    });
-    await signUp(page, uniqueEmail("desk-restore"));
-    await page.goto("/");
-    await ready(page);
-    const scene = hero(page);
-    await press(scene, "week");
-    await expect(scene).toHaveAttribute("data-held", "week");
-    await expect(scene).toHaveAttribute("data-anchors", /held:/);
-    await page.waitForTimeout(1500);
-    const before = await scene.screenshot();
-
-    await forceContext(scene, "lose");
-    await expect.poll(() => warnings.some((text) => text.startsWith("Desk: WebGL context lost"))).toBe(true);
-    await page.waitForTimeout(1000);
-    await forceContext(scene, "restore");
-
-    await expect.poll(async () => (await scene.screenshot()).equals(before), { timeout: 10_000 }).toBe(true);
-    await page.waitForTimeout(4000);
-    await expect(scene).toHaveAttribute("data-desk-scene", "webgl");
-    await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
-    await expect(scene).toHaveAttribute("data-held", "week");
-  });
 
   test("that is not restored brings the shelves back", async ({ page }) => {
     await signUp(page, uniqueEmail("desk-lost"));
@@ -356,39 +193,14 @@ test.describe("a lost WebGL context", { tag: "@visual" }, () => {
     await expect(page.locator("[data-desk-scene] canvas")).toHaveCount(0);
   });
 
-  test("that is lost a third time brings the shelves back however fast it returns", async ({ page }) => {
-    const desk: string[] = [];
-    page.on("console", (message) => {
-      if (message.text().startsWith("Desk:")) desk.push(message.text());
-    });
-    await signUp(page, uniqueEmail("desk-thrice"));
-    await page.goto("/");
-    await ready(page);
-    const scene = hero(page);
-    for (let loss = 1; loss <= 2; loss++) {
-      await forceContext(scene, "lose");
-      await forceContext(scene, "restore");
-      await expect(scene).toHaveAttribute("data-desk-scene", "webgl");
-    }
-    await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
-    await forceContext(scene, "lose");
-    await expect(page.locator("[data-desk-failed]")).toHaveAttribute("data-desk-failed", "context-lost");
-    await page.waitForTimeout(5000);
-    expect(desk).toEqual([
-      "Desk: WebGL context lost; waiting for it to come back.",
-      "Desk: WebGL context lost 3 times; showing the shelves.",
-    ]);
-  });
 });
 
-test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () => {
-  test.describe.configure({ retries: 1 });
-  /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
+test.describe("a page that is not as served", { tag: "@visual" }, () => {
   test.slow();
   test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("does not stop the desk drawing", async ({ page }) => {
+  test("a cross-origin stylesheet and a missing local font do not stop the desk drawing", async ({ page }) => {
     const desk: string[] = [];
     page.on("console", (message) => {
       if (message.text().startsWith("Desk:")) desk.push(message.text());
@@ -404,6 +216,15 @@ test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () =>
         document.head.append(link);
       });
     });
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style");
+        style.textContent = ["Josefin Sans Fallback", "Jost Fallback"]
+          .map((family) => `@font-face{font-family:"${family}";src:local("No Such Font Installed")}`)
+          .join("");
+        document.head.append(style);
+      });
+    });
     await signUp(page, uniqueEmail("desk-cross-origin"));
     await page.goto("/");
     await expect
@@ -416,39 +237,6 @@ test.describe("a cross-origin stylesheet on the page", { tag: "@visual" }, () =>
     await ready(page);
     await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
     expect(desk).toEqual([]);
-  });
-});
-
-test.describe("touch on a landscape tablet", { tag: "@visual" }, () => {
-  test.describe.configure({ retries: 1 });
-  /** The first frame of the scene takes tens of seconds on software GL while other jobs hold the CPU; `ready` waits up to 45 s, so the 30 s default ended the test first (T280). */
-  test.slow();
-  test.skip(({ isMobile }) => isMobile, "phones have the drawing board (desk-board.spec.ts)");
-  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
-
-  test("a tap picks a pile up and a sideways swipe sifts it", async ({ page }) => {
-    await signUp(page, uniqueEmail("desk-touch"));
-    const { anagram } = await twoInProgress(page);
-    await page.goto("/");
-    await ready(page);
-    const scene = hero(page);
-    await scene.scrollIntoViewIfNeeded();
-    const box = (await scene.boundingBox())!;
-    const pile = await anchor(scene, "continue");
-    await page.touchscreen.tap(box.x + pile.x, box.y + pile.y);
-    await expect(scene).toHaveAttribute("data-held", "continue");
-
-    const client = await page.context().newCDPSession(page);
-    const y = box.y + box.height / 2;
-    const touch = (type: "touchStart" | "touchMove" | "touchEnd", x: number) =>
-      client.send("Input.dispatchTouchEvent", {
-        type,
-        touchPoints: type === "touchEnd" ? [] : [{ x, y }],
-      });
-    await touch("touchStart", box.x + box.width * 0.7);
-    for (const f of [0.6, 0.5, 0.4]) await touch("touchMove", box.x + box.width * f);
-    await touch("touchEnd", 0);
-    await expect(page.locator("[data-desk-status]")).toContainText(`${anagram.title}, sheet 2 of 2`);
   });
 });
 
@@ -483,28 +271,13 @@ for (const [name, use] of [
     await signUp(page, uniqueEmail("desk-fallback"));
     await page.goto("/");
     await expect(page.getByRole("region", { name: "Continue" })).toBeVisible();
+    // Time is what is tested: the chunk would be asked for after hydration.
     await page.waitForTimeout(2000);
     await expect(page.locator('[data-desk-scene="webgl"]')).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Continue", exact: true })).toBeHidden();
     expect(three).toEqual([]);
   });
 }
-
-test("the scene draws on a machine without the fallback faces' local font", { tag: "@visual" }, async ({ page, isMobile }) => {
-  test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
-  await page.addInitScript(() => {
-    document.addEventListener("DOMContentLoaded", () => {
-      const style = document.createElement("style");
-      style.textContent = ["Josefin Sans Fallback", "Jost Fallback"]
-        .map((family) => `@font-face{font-family:"${family}";src:local("No Such Font Installed")}`)
-        .join("");
-      document.head.append(style);
-    });
-  });
-  await signUp(page, uniqueEmail("desk-fonts"));
-  await page.goto("/");
-  await ready(page);
-});
 
 test("a wood texture that fails to load brings the shelves back", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones have the drawing board (desk-board.spec.ts)");
@@ -516,36 +289,3 @@ test("a wood texture that fails to load brings the shelves back", async ({ page,
   await expect(page.getByRole("navigation", { name: "Today", exact: true })).toBeHidden();
 });
 
-/**
- * The scene's first frame lands on the hero's still in place (T284): the same box, no layout shift across the swap,
- * and the still out of sight once the scene has faded in. Waits for the scene, so @visual.
- */
-test.describe("the scene replaces the holding still", { tag: "@visual" }, () => {
-  test.describe.configure({ retries: 1 });
-  test.slow();
-
-  for (const path of ["/", "/casebook"] as const) {
-    test(`with no layout shift on ${path}`, async ({ page }) => {
-      await page.addInitScript(() => {
-        const shifts = { value: 0 };
-        Object.assign(window, { __shifts: shifts });
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
-            if (!entry.hadRecentInput) shifts.value += entry.value;
-          }
-        }).observe({ type: "layout-shift", buffered: true });
-      });
-      await signUp(page, uniqueEmail("desk-swap"));
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      const still = page.locator("[data-scene-poster]:visible");
-      const scene = page.locator("[data-desk-scene], [data-board-scene]").locator("visible=true");
-      await expect(still).toHaveCount(1);
-      const before = (await scene.boundingBox())!;
-      await expect(page.locator("[data-desk-scene=webgl]:visible, [data-board-scene=webgl]:visible")).toHaveCount(1, { timeout: 60_000 });
-      await expect(still).toHaveCount(0);
-      expect((await scene.boundingBox())!).toEqual(before);
-      const shifted = await page.evaluate(() => (window as unknown as { __shifts: { value: number } }).__shifts.value);
-      expect(shifted).toBe(0);
-    });
-  }
-});

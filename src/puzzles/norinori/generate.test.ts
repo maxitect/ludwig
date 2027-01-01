@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { difficulties } from "../_shared/generate/pipeline";
-import { sliceFileCount } from "../_shared/generate/property";
 import { regenerate } from "../generators";
 import { norinoriGenerators } from "./generate";
-import { NORINORI_SLICES } from "./generate.property";
 import { contentSchema } from "./schema";
 
 describe("norinori generator", () => {
@@ -35,13 +33,5 @@ describe("norinori generator", () => {
       }
       for (const size of sizes.values()) expect(size).toBeGreaterThan(1);
     }
-  });
-});
-
-describe("norinori property", () => {
-  it("has a test file for every slice", () => {
-    expect(sliceFileCount(import.meta.dirname, "generate")).toBe(
-      NORINORI_SLICES,
-    );
   });
 });

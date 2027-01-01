@@ -37,6 +37,7 @@ async function revisit(page: Page) {
 }
 
 async function expectNoShift(page: Page) {
+  // Time is what is tested: a layout shift that comes late has this long to come.
   await page.waitForTimeout(1000);
   expect(
     await page.evaluate(
@@ -128,6 +129,7 @@ test("signed out: the solved accusation shows its summing-up again, a tampered a
   });
   await page.reload();
   await expect(page.getByText(/Solved in/).filter({ visible: true })).toBeVisible();
+  // Time is what is tested: a layout shift that comes late has this long to come.
   await page.waitForTimeout(1500);
   await expect(page.getByTestId("epilogue")).toHaveCount(0);
 });

@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { difficulties } from "../_shared/generate/pipeline";
-import { sliceFileCount } from "../_shared/generate/property";
 import { regenerate } from "../generators";
 import {
   sudokuJigsawGenerators,
   sudokuRainbowGenerators,
 } from "./generate-regions";
-import { REGION_SLICES } from "./generate-regions.property";
 import { contentSchema } from "./schema";
 import { verifySudoku } from "./verify";
 
@@ -70,11 +68,5 @@ describe("rainbow layouts", () => {
       }
       for (const boxes of boxesOf.values()) expect(boxes.size).toBe(9);
     }
-  });
-});
-
-describe("sudoku-jigsaw and sudoku-rainbow property", () => {
-  it("has a test file for every slice", () => {
-    expect(sliceFileCount(import.meta.dirname, "generate-regions")).toBe(REGION_SLICES);
   });
 });

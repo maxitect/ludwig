@@ -114,6 +114,7 @@ test.describe("the plain view of the Desk and the Casebook", () => {
     await expectFlatCasebook(page);
     await page.goto("/");
     await expectFlatDesk(page);
+    // Time is what is tested: the scene's chunk must not be asked for, and the charts draw in.
     await page.waitForTimeout(1000);
     expect(three).toEqual([]);
 
@@ -161,6 +162,7 @@ test.describe("the plain view of the Desk and the Casebook", () => {
         await expect(other.locator("html")).toHaveAttribute("data-flat-desk", "");
         await expect(other.getByRole("heading", { level: 1 })).toBeVisible();
         if (path === "/casebook") await expectFlatCasebook(other);
+        // Time is what is tested: the scene's chunk must not be asked for, and the charts draw in.
         await other.waitForTimeout(500);
         await expect(other.getByRole("button", { name: "3D view" }), `${setup} on ${path}`).toHaveCount(0);
       }
@@ -179,6 +181,7 @@ test.describe("the plain view of the Desk and the Casebook", () => {
       await page.goto("/casebook");
       await expectFlatCasebook(page);
       await expect(page.locator("[data-section=charts] section[aria-labelledby^=chart-speed]")).toBeVisible({ timeout: 30_000 });
+      // Time is what is tested: the scene's chunk must not be asked for, and the charts draw in.
       await page.waitForTimeout(800);
       const { tiles, charts, recent } = await cardBoxes(page);
       expect(tiles.length).toBe(5);

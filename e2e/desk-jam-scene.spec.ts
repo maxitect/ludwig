@@ -1,12 +1,15 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
-import { checkSolved, typeAnagram } from "./helpers/solve";
+import { checkSolved, typeAnagram, pageReady } from "./helpers/solve";
 
 /**
  * The jammed drawer in 3D (T317), on the desk and on the easel's plan chest: three pulls free the torn label, solving it
  * opens the drawer on the case file. It needs the second case released, so it runs on the ticket gate's released build.
  */
-test.skip(!process.env.SECOND_CASE_DATE, "the second case is not released here (seed and run with SECOND_CASE_DATE in the past)");
+test.beforeEach(async ({ request }) => {
+  const label = await request.get(`/puzzles/${LABEL.typeKey}/${LABEL.slug}`);
+  test.skip(label.status() === 404, "the second case is not released here (seed with SECOND_CASE_DATE in the past)");
+});
 
 const LABEL = { typeKey: "anagram", slug: "exhibit-1", title: "Exhibit 1", letters: "windingkey" };
 const CASE = { slug: "the-missing-moon", title: "The Missing Moon" };
@@ -16,8 +19,8 @@ const HANGS = "A torn label hangs from the drawer.";
 const FREED = "Reach behind and lift out the winding key.";
 const FIND = "find:[0-9a-f-]+";
 
-const desk = (page: Page) => page.locator("[data-desk-scene]");
-const easel = (page: Page) => page.locator("[data-board-scene]");
+const desk = (page: Page) => page.locator("main [data-desk-scene]");
+const easel = (page: Page) => page.locator("main [data-board-scene]");
 const list = (page: Page) => page.getByRole("navigation", { name: "In the drawers" });
 const place = (page: Page) => list(page).getByRole("button", { name: /^Right bottom drawer/ });
 const labelLink = (page: Page) => list(page).getByRole("link", { name: new RegExp(LABEL.title) });
@@ -35,7 +38,7 @@ async function anchor(scene: Locator, key: string) {
 
 async function solveLabel(page: Page) {
   await page.waitForURL(`**/puzzles/${LABEL.typeKey}/${LABEL.slug}`);
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await typeAnagram(page, LABEL.letters);
   await checkSolved(page);
 }
@@ -67,6 +70,7 @@ async function expectIdle(page: Page) {
     .poll(
       async () => {
         const before = await renders(page);
+        // Time is what is tested: a still drawer draws no frame for this long.
         await page.waitForTimeout(1500);
         return (await renders(page)) - before;
       },
@@ -76,8 +80,6 @@ async function expectIdle(page: Page) {
 }
 
 test.describe("the jammed drawer in 3D", { tag: "@visual" }, () => {
-  /** Waits on a WebGL scene's first frame, which other jobs on the machine can delay (T280): one retry, local only. */
-  test.describe.configure({ retries: 1 });
 
   test.describe("on the desk", () => {
     test.skip(({ isMobile }) => isMobile, "the desk is the landscape Desk");

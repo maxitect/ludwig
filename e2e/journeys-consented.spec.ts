@@ -54,6 +54,7 @@ test("a visitor who declined, or has not answered, sends nothing and keeps nothi
   await leave(page);
   await page.getByRole("button", { name: "Reject" }).click();
   await leave(page);
+  // Time is what is tested: an event that should not be sent has this long to be sent.
   await page.waitForTimeout(500);
   expect(posts).toEqual([]);
   expect(await page.evaluate(() => sessionStorage.getItem("ludwig:journey"))).toBeNull();

@@ -5,16 +5,29 @@ type CrosswordCell = { row: number; col: number; letter: string };
 /** Any solve page. Type keys may hold digits (`circle9`). */
 export const SOLVE_URL = /\/puzzles\/[a-z0-9-]+\/[a-z0-9-]+$/;
 
-/** The solver renders on the server and its chunk loads on demand, so wait for it to hydrate before any input. */
+/**
+ * Resolves once React has hydrated every control of the page. The server renders them all before their chunks arrive,
+ * the solver's last, and input that reaches one before then is lost.
+ */
+export async function pageReady(page: Page) {
+  await page.waitForLoadState("load");
+  await page.waitForFunction(() => {
+    const controls = [...document.querySelectorAll("button, input:not([type=hidden]), textarea, select, [tabindex], [role=grid]")];
+    const owned = (node: Element) => Object.keys(node).some((key) => key.startsWith("__reactFiber"));
+    // A page with no control still waits for React to have started on it.
+    return [...document.body.querySelectorAll("*")].some(owned) && controls.every(owned);
+  });
+}
+
 export async function openPuzzle(
   page: Page,
   puzzle: { typeKey: string; slug: string },
 ) {
   await page.goto(`/puzzles/${puzzle.typeKey}/${puzzle.slug}`);
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
 }
 
-/** Resolves once React has hydrated the element, so input reaches its handlers. Use after a reload, where `networkidle` never settles in production builds. */
+/** Resolves once React has hydrated the element, so input reaches its handlers. */
 export async function hydrated(locator: Locator) {
   await expect
     .poll(() =>
@@ -39,6 +52,7 @@ export async function openSection(page: Page, title: string) {
     );
   await expect(async () => {
     if (!(await isOpen())) await summary.click();
+    // Time is what is tested: the section's state can close it again just after the press.
     await page.waitForTimeout(250);
     expect(await isOpen()).toBe(true);
   }).toPass({ timeout: 10_000 });

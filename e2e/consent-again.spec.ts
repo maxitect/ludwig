@@ -259,15 +259,6 @@ test.describe("on a small phone", () => {
     });
   }
 
-  test("on a solve page the notice can be answered, and then leaves Check uncovered", async ({ page }) => {
-    const sudoku = await sudokuPuzzle();
-    await page.goto(`/puzzles/sudoku/${sudoku.slug}`);
-    await expect(banner(page)).toBeVisible();
-    await answers(page);
-    await banner(page).getByRole("button", { name: "Reject" }).tap();
-    await expect(banner(page)).toHaveCount(0);
-    await page.getByRole("button", { name: "Check", exact: true }).filter({ visible: true }).click({ trial: true });
-  });
 });
 
 test.describe("a saved page opened offline", () => {

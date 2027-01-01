@@ -9,7 +9,7 @@ You review one ticket's PR and fix what you find. The brief gives you the PR URL
 
 ## Protocol
 
-1. **Review.** Run the `/pr-review` skill on the PR. Also reject any AC that lacks reproducible evidence in the report, or that is marked PASS on unit tests alone when it names another method.
+1. **Review.** Run the `/pr-review` skill on the PR. Also reject any AC that lacks reproducible evidence in the report, or that is marked PASS on unit tests alone when it names another method. Reject a new test that breaks SPEC §8.2 (T341): a browser test that a unit or component test could replace, a repeat in another project or theme that cannot differ, `waitForTimeout` as a wait, `networkidle`, a pixel or frame limit, or a retry.
 2. **Fix every finding** (critical issues, warnings and suggestions) on the ticket branch.
    - A finding that is out of the ticket's scope, contradicts `SPEC.md` or needs a decision isn't fixed. List it for the orchestrator.
    - After fixing, run `pnpm ticket:gates --specs <names>` with the specs for what you changed, then re-verify with its stated method every AC whose code the fixes touched, plus at least one other AC.

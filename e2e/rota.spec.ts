@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { content } from "../content/rota/the-building-site";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { databaseAvailable, rotaAttemptFor } from "./helpers/db";
-import { clickCheck, openPuzzle, openSection } from "./helpers/solve";
+import { clickCheck, openPuzzle, openSection, pageReady } from "./helpers/solve";
 
 const puzzle = { typeKey: "rota", slug: "the-building-site" };
 const unswaps = [...content.solution.swaps].reverse();
@@ -45,6 +45,7 @@ test("signed in: the stack persists, the puzzle completes and is recorded", asyn
   await expect(stack(page)).toHaveCount(2);
   await autosave;
   await page.reload();
+  await pageReady(page);
   await expect(stack(page)).toHaveCount(2);
 
   await openSection(page, "Unswaps so far");

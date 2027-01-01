@@ -20,10 +20,13 @@ async function layoutsWhilePlaying(page: Page) {
     return metrics.find(({ name }) => name === "LayoutCount")!.value;
   };
   await page.getByRole("slider", { name: "Dance scrubber" }).waitFor();
+  // Time is what is tested: layouts are counted over a fixed window of the dance.
   await page.waitForTimeout(1500);
   await page.getByRole("button", { name: "Play dance" }).click();
+  // Time is what is tested: layouts are counted over a fixed window of the dance.
   await page.waitForTimeout(AFTER_PRESS_MS);
   const start = await layouts();
+  // Time is what is tested: layouts are counted over a fixed window of the dance.
   await page.waitForTimeout(WINDOW_MS);
   const count = (await layouts()) - start;
   await expect(page.getByRole("button", { name: "Pause dance" })).toBeVisible();

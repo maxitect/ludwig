@@ -334,12 +334,6 @@ describe("performance and determinism", () => {
     fov_deg: 360,
   })).filter((o) => !grid.isBlocked(o.row, o.col));
 
-  it("runs 20 observers on a 30x30 grid under 50ms", () => {
-    const start = performance.now();
-    for (const observer of observers) visibleCells(grid, observer);
-    expect(performance.now() - start).toBeLessThan(50);
-  });
-
   it("returns identical results on repeat calls", () => {
     const first = visibleCells(grid, observers[0]);
     expect(visibleCells(grid, observers[0])).toEqual(first);

@@ -3,7 +3,7 @@ import { analyticsOn } from "./helpers/analytics";
 import { sudokuPuzzle } from "./helpers/content";
 import { databaseAvailable, eventRowsFor } from "./helpers/db";
 import { appInstalled, offerPrompt, standalone, typeAnagramAnswer } from "./helpers/install";
-import { checkSolved, hydrated, openPuzzle } from "./helpers/solve";
+import { checkSolved, hydrated, openPuzzle, pageReady } from "./helpers/solve";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
@@ -27,7 +27,7 @@ const siteFooter = (page: Page) => page.locator("body footer").last();
 async function collection(page: Page) {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/puzzles");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
 }
 
 /** Time for a request that should not come. */
@@ -42,14 +42,14 @@ test.describe("app_opened", () => {
     expect(sent()[0].standalone).toBe(true);
 
     await page.reload();
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     await page.locator("body header").getByRole("link").first().click();
     await expect(page).toHaveURL(/\/$/);
     await page.evaluate(() => location.assign("/privacy"));
     await page.waitForURL("**/privacy");
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     await page.goBack();
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     await settle(page);
     expect(count(sent, "app_opened")).toBe(1);
 
@@ -60,7 +60,7 @@ test.describe("app_opened", () => {
   test("is never sent from a tab", async ({ page }) => {
     const sent = await events(page);
     await page.goto("/about");
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     await settle(page);
     expect(count(sent, "app_opened")).toBe(0);
   });

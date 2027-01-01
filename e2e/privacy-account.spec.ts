@@ -3,7 +3,7 @@ import { BROWSER_STORAGE } from "../src/config/browser-storage";
 import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle } from "./helpers/content";
 import { databaseAvailable, attemptsFor } from "./helpers/db";
-import { openPuzzle, typeAnagram } from "./helpers/solve";
+import { openPuzzle, typeAnagram, pageReady } from "./helpers/solve";
 
 const listed = (store: "cookie" | "local storage" | "session storage") =>
   BROWSER_STORAGE.filter((item) => item.store === store).map(({ name }) =>
@@ -69,7 +69,7 @@ test.describe("what the browser really holds is on the cookies page", () => {
 
   test("signed out, after Accept and after Reject", async ({ page }) => {
     await page.goto("/puzzles");
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     const names = async () => (await page.context().cookies()).map(({ name }) => name);
     expect(await names()).toEqual([]);
     await page.getByRole("button", { name: "Accept" }).click();
@@ -88,7 +88,7 @@ test.describe("what the browser really holds is on the cookies page", () => {
   test("signed in", async ({ page }) => {
     await signUp(page, uniqueEmail("cookies"));
     await page.goto("/puzzles");
-    await page.waitForLoadState("networkidle");
+    await pageReady(page);
     const cookies = (await page.context().cookies()).map(({ name }) => name.replace("__Secure-", ""));
     expect(cookies).toEqual(expect.arrayContaining(["better-auth.session_token"]));
     for (const name of cookies) expect(listed("cookie"), name).toContain(name);

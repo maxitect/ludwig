@@ -133,6 +133,7 @@ test.describe("Share on the solved footer", () => {
     await page.goto(`/puzzles/anagram/${anagram.slug}`);
     await expect(shareButton(page)).toHaveAccessibleName(sheet ? "Share result" : "Copy result");
     await expect(shareButton(page)).toBeEnabled();
+    // Time is what is tested: nothing should prompt, move or be sent, however long the page is left.
     await page.waitForTimeout(500);
     const boxes = await page.evaluate(() => (window as unknown as { footerBoxes: string[] }).footerBoxes);
     expect(boxes.length).toBeGreaterThan(0);
@@ -155,6 +156,7 @@ test.describe("Share on the solved footer", () => {
       await route.fulfill({ status: 204 });
     });
     await solveAnagram(page);
+    // Time is what is tested: nothing should prompt, move or be sent, however long the page is left.
     await page.waitForTimeout(10_000);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByTestId("solved-footer").getByRole("status")).toHaveText("");
@@ -173,6 +175,7 @@ test.describe("Share on the solved footer", () => {
     await solveAnagram(page);
     await shareButton(page).click();
     await expect.poll(async () => (await shareCalls(page)).length).toBe(1);
+    // Time is what is tested: nothing should prompt, move or be sent, however long the page is left.
     await page.waitForTimeout(300);
     await expect(page.getByTestId("solved-footer").getByRole("status")).toHaveText("");
     expect(errors).toEqual([]);

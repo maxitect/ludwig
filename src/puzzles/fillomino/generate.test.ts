@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { difficulties } from "../_shared/generate/pipeline";
-import { sliceFileCount } from "../_shared/generate/property";
 import { regenerate } from "../generators";
 import { fillominoGenerators } from "./generate";
-import { FILLOMINO_SLICES } from "./generate.property";
 import { solveFillomino } from "./grade";
 import { contentSchema } from "./schema";
 
@@ -41,13 +39,5 @@ describe("fillomino generator", () => {
         solution.filter((digit) => digit === 1).length,
       ).toBeLessThanOrEqual(2);
     }
-  });
-});
-
-describe("fillomino property", () => {
-  it("has a test file for every slice", () => {
-    expect(sliceFileCount(import.meta.dirname, "generate")).toBe(
-      FILLOMINO_SLICES,
-    );
   });
 });

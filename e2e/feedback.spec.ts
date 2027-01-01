@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, sudokuPuzzle } from "./helpers/content";
 import { databaseAvailable, feedbackRows, ratingsFor } from "./helpers/db";
-import { checkSolved, hydrated, openPuzzle, typeAnagram } from "./helpers/solve";
+import { checkSolved, hydrated, openPuzzle, typeAnagram, pageReady } from "./helpers/solve";
 
 test.skip(!databaseAvailable, "reads the local database");
 
@@ -105,6 +105,7 @@ test("a signed-in player rates a solved puzzle, changes it and takes it back", a
   await expect.poll(() => ratingsFor(email)).toEqual([false]);
   await expect(notForMe).toBeEnabled();
   await page.reload();
+  await pageReady(page);
   await expect(notForMe).toHaveAttribute("aria-pressed", "true");
   await expect(notForMe).toBeEnabled();
   await notForMe.click();

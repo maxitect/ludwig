@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { databaseAvailable, oddOneOutAttemptFor } from "./helpers/db";
-import { clickCheck } from "./helpers/solve";
+import { clickCheck, pageReady } from "./helpers/solve";
 
 const path = "/puzzles/odd-one-out/pit-orchestra";
 const explanation = "played by buzzing the lips";
@@ -12,10 +12,10 @@ test("the items are a keyboard radio group, saved, and the explanation arrives o
   const email = uniqueEmail("odd-one-out");
   await signUp(page, email);
   const response = await page.goto(path);
+  await pageReady(page);
   expect(await response!.text()).not.toContain(explanation);
   const radio = (name: string) => page.getByRole("radio", { name });
   await expect(page.getByRole("group", { name: /odd one out/ })).toBeVisible();
-  await page.waitForTimeout(1000);
 
   await radio("Violin").focus();
   await page.keyboard.press("Space");

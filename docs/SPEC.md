@@ -1401,17 +1401,27 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 
 ### 8.2 End-to-end (Playwright)
 
-1. Sign up, solve a quick crossword, and see it in the Casebook.
+1. Sign up, solve a puzzle, and see it in the Casebook.
 2. Play signed out, sign up, and confirm progress is merged.
 3. Solve Reverse Chess Mode A by dragging backwards and choosing an uncapture.
 4. Gears: crank, scrub to the convergence, accuse, and see the success stamp.
 5. Keyboard-only solve of a sudoku.
 
-**Where they run (T311).** Not in CI by default. `pnpm ticket:gates` runs the specs a branch selects, every spec for a change to shared code, CI or dependencies, and the trail specs against a build with the trail released for a change to the trail. CI runs them only on a pull request labelled `full-ci` or a manual run.
+**Where they run (T311).** Not in CI by default. `pnpm ticket:gates` runs the specs a branch selects, every spec for a change to shared code, CI or dependencies, and, until the second case opens, its specs against a build with it released for a change to the case. CI runs them only on a pull request labelled `full-ci` or a manual run.
 
-**A test that fails without a bug is a bug in the test (T280).** Each failure is read from its trace and ends as one of: an app fault (fixed in the app: the accusation trail's step 3 failed on `main` three times because the rooms jumped 73 px when WebGL was missing, and a click landed on the wrong spot), a test that waits on the clock instead of an event, a test in the wrong tier, or a test deleted because a cheaper one guards the same thing.
+**Keeping the suite short and steady (T341).**
 
-- **Tiers.** Anything that depends on frame timing, frame diffs or the GPU is `@visual` (local) or `@perf` (benchmarked), never CI. A `@visual` spec that asserts a limit on frames or pixels reads the load after it has measured and skips its limits above 1 per core (`machineBusy()` in `e2e/helpers/load.ts`, the benchmark-and-skip rule of the `@perf` specs). The `@visual` describes that wait on a WebGL scene's first frame (`desk-scene`, `desk-drawers`, `casebook-pick-up`) retry once, and the gate's stamp counts the tests that passed only on that retry. No spec retries in CI.
+- A new browser test says, in its name or a comment, what it catches that a cheaper test cannot. The order of preference is a unit test of a pure function or of the data, then a component test, then a browser test.
+- One browser test per behaviour, in one project and one theme, unless the fault could differ between them.
+- No `waitForTimeout` as a wait for something, and no `networkidle`: wait for the element, the request or hydration (`hydrated()` in `e2e/helpers/solve.ts`). A `waitForTimeout` that stays has a comment saying why time itself is what is tested.
+- A CSS locator for streamed content starts at `main`. For a few milliseconds on some loads the server's copy of a `Suspense` boundary is still in a hidden `<div>` under `body`, beside the one React has drawn, and the locator matches both.
+- No pixel or frame limit in a gate. Frame timing is `@perf`.
+- A test that fails twice without a bug is deleted or replaced. It is not retried, and it is not given more time.
+- A failure is read from its trace first: it may be a real fault (T256, T280, T330).
+- **Budget.** The target for a full gate that selects every spec is seven minutes on a quiet machine, with two more for its `@visual` tests. The gate prints its ten slowest tests, and warns over eight minutes (ten with `@visual` tests), which a normal run keeps.
+
+**Tiers.** `@visual` tests need a drawn scene or a real layout engine pass over many pages; they run locally, on the Mac's GPU, and never in CI. `@perf` tests are benchmarks and run in no gate. No spec retries.
+
 - **Tests that read the source tree** (`src/app/dev/kitchen-sink/coverage.test.ts`, `src/config/raw-tokens.test.ts`, `src/config/browser-storage.test.ts`) never import what they check, so Vitest's `--changed` cannot select them for a new file. `pnpm test:tree` runs them in every gate and every full CI run.
 
 ### 8.3 Brand acceptance checklist

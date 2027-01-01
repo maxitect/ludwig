@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signUp, uniqueEmail } from "./helpers/auth";
+import { content as fourSteps } from "../content/reverse-chess/four-steps";
+import { uniqueEmail, signUpThroughForm } from "./helpers/auth";
 import { uncapturePuzzle } from "./helpers/content";
 import { attemptsFor, databaseAvailable } from "./helpers/db";
 import { dragBackwards } from "./helpers/chess";
@@ -56,7 +57,8 @@ test("sign up, solve a Reverse Chess uncapture and see it in the Casebook", asyn
   const email = uniqueEmail("flow3");
   const puzzle = await uncapturePuzzle();
 
-  await signUp(page, email);
+  await signUpThroughForm(page, email);
+  await expect(page.getByRole("heading", { level: 1, name: "Your Desk" })).toBeVisible();
   await solveUncapture(page, puzzle);
 
   await page.goto("/casebook");
@@ -69,4 +71,23 @@ test("sign up, solve a Reverse Chess uncapture and see it in the Casebook", asyn
       { typeKey: "reverse-chess", slug: puzzle.slug, completed: true },
     ]);
   }
+});
+
+/** The only solve of the unwind mode, whose chain of plies, drags and check its component test does not play. */
+test("signed out, unwind four moves to the starting position", async ({ page }) => {
+  await openPuzzle(page, { typeKey: "reverse-chess", slug: "four-steps" });
+  const plies = page.getByTestId("retro-step");
+  for (const [index, ply] of fourSteps.solutionPlies.entries()) {
+    await expect(async () => {
+      if ((await plies.count()) <= index) {
+        await dragBackwards(page, `${ply.toFile}${ply.toRank}`, `${ply.fromFile}${ply.fromRank}`);
+      }
+      await expect(plies).toHaveCount(index + 1, { timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
+  }
+  // The board swallows a click that follows a drag within 50 ms, so Check is pressed until it answers.
+  await expect(async () => {
+    await clickCheck(page);
+    await expect(page.getByText(/Solved in/).filter({ visible: true })).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
 });

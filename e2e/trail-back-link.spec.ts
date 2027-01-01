@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openCaseFile } from "./helpers/case-file";
+import { pageReady } from "./helpers/solve";
 
 const FIRST = "/puzzles/acrostic/the-guest-register";
 
@@ -16,7 +17,7 @@ const backLink = (page: Page) =>
 
 /** A trail step's back link names the case file, and pressing it lands on the file already open. */
 async function goesBackToOpenFile(page: Page) {
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   const link = backLink(page);
   await expect(link).toHaveAttribute("href", "/snowed-in");
   await expect(link).toHaveAccessibleName(/^Back to the case file$/i);
@@ -52,7 +53,7 @@ test("a step reached by Next clue goes back to the case file", async ({ page, is
   test.skip(isMobile, "the solver is driven with a mouse and keyboard");
   test.setTimeout(60_000);
   await page.goto(FIRST);
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await page.getByRole("textbox", { name: "The hidden message" }).click();
   await page.keyboard.type("bell away room eleven sealed");
   await page.keyboard.press("Enter");

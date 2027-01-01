@@ -5,7 +5,7 @@ import { content as spotContent, meta as spotMeta } from "../content/spot-differ
 import { analyticsOn } from "./helpers/analytics";
 import { PASSWORD, signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle, crosswordBySlug, firstPublishedSlug, sudokuPuzzle, uncapturePuzzle } from "./helpers/content";
-import { clickCheck, hydrated, typeAnagram } from "./helpers/solve";
+import { clickCheck, hydrated, typeAnagram, pageReady } from "./helpers/solve";
 
 test.use({ serviceWorkers: "allow" });
 
@@ -436,6 +436,7 @@ test("the worker's own requests count no launch, and one launched offline is cou
   await expect(page.getByTestId("solver")).toBeAttached();
   await page.reload();
   await expect(page.getByTestId("solver")).toBeAttached();
+  // Time is what is tested: nothing says when the worker has fetched its copies, or that it will fetch none.
   await page.waitForTimeout(1000);
   expect(launches()).toBe(2);
   expect(errors).toEqual([]);
@@ -451,6 +452,7 @@ test("/offline lists what can be played, and an unsaved puzzle still lands there
 
   await context.setOffline(true);
   await page.reload();
+  await pageReady(page);
   const kept = page.locator(`a[href="${path}"]`).first();
   await expect(kept).toHaveAttribute("data-saved-offline", "");
   await kept.click();
@@ -503,6 +505,7 @@ test.describe("this week's set", () => {
     expect(requests).toHaveLength(1);
 
     await page.reload();
+    // Time is what is tested: nothing says when the worker has fetched its copies, or that it will fetch none.
     await page.waitForTimeout(5000);
     expect(requests).toHaveLength(1);
 
@@ -516,6 +519,7 @@ test.describe("this week's set", () => {
     await context.addInitScript(standalone);
     await context.addInitScript(savingData);
     await waitForControl(page);
+    // Time is what is tested: nothing says when the worker has fetched its copies, or that it will fetch none.
     await page.waitForTimeout(5000);
     expect(requests).toHaveLength(0);
     expect(await savedPaths(page)).toEqual([]);
@@ -526,6 +530,7 @@ test.describe("this week's set", () => {
     const requests = countWeekRequests(context);
     await waitForControl(page);
     await page.goto("/this-week");
+    // Time is what is tested: nothing says when the worker has fetched its copies, or that it will fetch none.
     await page.waitForTimeout(3000);
     expect(requests).toHaveLength(0);
     expect(await savedPaths(page)).toEqual([]);

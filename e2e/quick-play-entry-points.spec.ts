@@ -119,6 +119,7 @@ test("no link to /play is prefetched", async ({ page }) => {
     requests.push(new URL(request.url()).pathname),
   );
   await page.goto("/puzzles");
+  // Time is what is tested: a prefetch that should not happen has this long to happen.
   await page.waitForTimeout(5000);
   expect(requests.filter((path) => path.startsWith("/play"))).toEqual([]);
 });

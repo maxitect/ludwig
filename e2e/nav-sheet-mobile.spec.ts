@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { BLUESKY_URL } from "../src/config/about";
+import { pageReady } from "./helpers/solve";
 
 test("the menu fits a phone on its side, and links the Bluesky account", async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
   await page.goto("/puzzles");
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await page.getByRole("button", { name: "Menu" }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
   await expect(menu.getByRole("button", { name: "Close" })).toBeInViewport({ ratio: 1 });

@@ -37,12 +37,28 @@ const consentAnswered = {
   ],
 };
 
+/** Headless Chromium draws WebGL on the CPU unless asked: on a Mac the 3D scenes then take tens of seconds a frame. */
+const gpu = process.platform === "darwin" ? { launchOptions: { args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] } } : {};
+
+const desktop = { ...devices["Desktop Chrome"], ...gpu };
+
 const phone = {
-  ...devices["Desktop Chrome"],
+  ...desktop,
   viewport: { width: 390, height: 844 },
   isMobile: true,
   hasTouch: true,
 };
+
+/**
+ * The specs whose pages differ on a phone. The rest run once, on the desktop: a phone would only repeat them. A new spec
+ * of phone behaviour is named `*-mobile.spec.ts`.
+ */
+const phoneSpecs = [
+  /-mobile\.spec\.ts$/,
+  /\/(a11y|smoke|consent-again|consent-banner|how-to-play|share-result|feedback|detective-scene|device-copy|puzzle-keyboard)\.spec\.ts$/,
+  /\/(acrostic|word-wheel|word-search|sightlines-brief|gears-layout|trail-landing|scene-difference-live|desk-board|desk-board-chest|desk-holding|desk-layout|desk-trail|desk-view-switch)\.spec\.ts$/,
+  /\/(desk-jam|desk-jam-scene|casebook|casebook-book|casebook-flat|casebook-pick-up|landing-walls)\.spec\.ts$/,
+];
 
 export default defineConfig({
   testDir: "./e2e",
@@ -62,21 +78,8 @@ export default defineConfig({
       : undefined,
   },
   projects: [
-    { name: "desktop", grepInvert: /@perf/, use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", grepInvert: /@perf/, use: phone },
-    {
-      name: "landing-fallback",
-      testMatch: /landing-walls\.spec\.ts$/,
-      grepInvert: /@perf/,
-      use: {
-        ...devices["Desktop Firefox"],
-        launchOptions: {
-          firefoxUserPrefs: {
-            "layout.css.scroll-driven-animations.enabled": false,
-          },
-        },
-      },
-    },
+    { name: "desktop", grepInvert: /@perf/, use: desktop },
+    { name: "mobile", testMatch: phoneSpecs, grepInvert: /@perf/, use: phone },
     {
       name: "iphone",
       testMatch: /(-mobile|smoke)\.spec\.ts$/,
@@ -90,7 +93,7 @@ export default defineConfig({
     {
       name: "mobile-perf",
       grep: /@perf/,
-      dependencies: ["desktop", "mobile", "landing-fallback", "iphone"],
+      dependencies: ["desktop", "mobile", "iphone"],
       use: phone,
     },
   ],

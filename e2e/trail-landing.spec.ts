@@ -3,6 +3,7 @@ import { Pool } from "pg";
 import { verifyFullSsl } from "../src/utils/verify-full-ssl";
 import { signUp, uniqueEmail } from "./helpers/auth";
 import { databaseAvailable } from "./helpers/db";
+import { pageReady } from "./helpers/solve";
 
 const STEP_1 = "/puzzles/acrostic/the-guest-register";
 const STEP_3 = "/puzzles/scene-difference/room-12-3d";
@@ -84,7 +85,7 @@ test.describe("without JavaScript", () => {
 test("local progress on clue 1 keeps the action on the first clue", async ({ page }) => {
   await skipUnlessReleased(page, STEP_1);
   await page.goto(STEP_1);
-  await page.waitForLoadState("networkidle");
+  await pageReady(page);
   await page.getByRole("textbox", { name: "The hidden message" }).click();
   await page.keyboard.type("bell");
   await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith("ludwig:progress:")))).toBe(true);
@@ -155,6 +156,7 @@ test.describe("signed in", () => {
       await action(page, "Read your closed case").click();
       await expect(page.locator("[data-fact]").filter({ visible: true })).toHaveCount(6);
       await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-case-open"))).toBe(true);
+      // Time is what is tested: the page must not scroll away again.
       await page.waitForTimeout(1000);
       await expect(page.locator("#case-file-end").filter({ visible: true })).toBeInViewport();
     });

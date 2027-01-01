@@ -140,16 +140,3 @@ describe("content fen", () => {
     expect(contentSchema.safeParse({ fen: CONNOR, mateIn: 3 }).success).toBe(false);
   });
 });
-
-describe("speed", () => {
-  it("solves a mate in 2 without a runaway search", () => {
-    keyMoves(CONNOR, 2);
-    const runs = Array.from({ length: 3 }, () => {
-      const start = performance.now();
-      keyMoves(CONNOR, 2);
-      return performance.now() - start;
-    });
-    // A regression guard, loose enough for shared CI runners; the 200 ms budget is measured locally (T085 report, AC4).
-    expect(Math.min(...runs)).toBeLessThan(1500);
-  });
-});

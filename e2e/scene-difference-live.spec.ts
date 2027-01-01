@@ -74,7 +74,7 @@ async function tapAt(page: Page, pane: Locator, point: { x: number; y: number },
 
 async function openLive(page: Page) {
   await openPuzzle(page, puzzle);
-  const root = page.locator("[data-scene-mode]");
+  const root = page.locator("main [data-scene-mode]");
   await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
   await hydrated(page.getByRole("img", { name: "Room one" }));
   return root;
@@ -116,7 +116,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     test.skip(databaseAvailable && !(await puzzleIsPublished(puzzle.typeKey, puzzle.slug)), "room-12-3d is not published yet (the trail's step 3)");
   });
 
-  for (const theme of ["paper", "ink"] as const) {
+  for (const theme of ["paper"] as const) {
     test(`is solved in live mode, and the window and the fire are found and read (${theme})`, async ({ page, isMobile }, testInfo) => {
       const size = isMobile ? "390" : "1440";
       if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
@@ -136,6 +136,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
         await expect(root.getByRole("status")).toContainText(content.differences[i].note);
         if (!FACTS.includes(i)) continue;
         await list.getByRole("button", { name: `Difference ${i + 1}` }).click();
+        // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
         await page.waitForTimeout(1000);
         const arrived = await cameraOf(root);
         expect(arrived.z).toBeLessThan(start.z - 500);
@@ -151,6 +152,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
         await page.getByRole("group", { name: "The two rooms" }).focus();
         await page.keyboard.press("0");
         await expect.poll(async () => (await cameraOf(root)).z, { timeout: 3000 }).toBeCloseTo(start.z, -1);
+        // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
         await page.waitForTimeout(800);
       }
       await expect(page.getByText(/Solved in/)).toBeVisible();
@@ -158,7 +160,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       testInfo.annotations.push({ type: "shots", description: SHOTS });
     });
   }
-  for (const theme of ["paper", "ink"] as const) {
+  for (const theme of ["paper"] as const) {
     test(`one context draws both rooms, and they move together (${theme})`, async ({ page, isMobile }, testInfo) => {
       if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
       await page.addInitScript((value) => {
@@ -192,6 +194,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6);
       await page.mouse.wheel(0, -600);
       await expect.poll(async () => (await cameraOf(root)).z).toBeLessThan(start.z - 200);
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(300);
       const [zoomedOne, zoomedTwo] = [await one.screenshot(), await two.screenshot()];
       expect(await difference(before, zoomedOne)).toBeGreaterThan(0.05);
@@ -216,6 +219,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     await page.mouse.move(box.x + glass.x * box.width - 120, box.y + glass.y * box.height, { steps: 8 });
     await page.mouse.up();
     await expect.poll(async () => (await cameraOf(root)).x).toBeGreaterThan(start.x + 50);
+    // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
     await page.waitForTimeout(500);
     await expect(page.getByText(`Found 0 of ${count} differences.`)).toBeVisible();
 
@@ -223,6 +227,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     await group.focus();
     await page.keyboard.press("0");
     await expect.poll(async () => (await cameraOf(root)).x, { timeout: 3000 }).toBeCloseTo(start.x, -1);
+    // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
     await page.waitForTimeout(800);
 
     await page.mouse.click(box.x + glass.x * box.width, box.y + glass.y * box.height);
@@ -252,8 +257,10 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     await expect(root.getByRole("status")).toContainText(content.differences[1].note);
 
     await list.getByRole("button", { name: "Difference 1" }).click();
+    // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
     await page.waitForTimeout(100);
     const midway = await cameraOf(root);
+    // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
     await page.waitForTimeout(900);
     const arrived = await cameraOf(root);
     expect(arrived.z).toBeLessThan(start.z - 500);
@@ -267,11 +274,12 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     await hydrated(list.getByRole("button", { name: "Difference 1" }));
     expect(await cameraOf(root)).toEqual(start);
     await list.getByRole("button", { name: "Difference 1" }).click();
+    // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
     await page.waitForTimeout(60);
     expect(await cameraOf(root)).toEqual(arrived);
   });
 
-  for (const theme of ["paper", "ink"] as const) {
+  for (const theme of ["paper"] as const) {
     test(`the button takes the camera from the window back to the whole room; with reduced motion it cuts (${theme})`, async ({
       page,
       isMobile,
@@ -287,6 +295,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       const list = page.getByRole("list", { name: "Found differences" });
       await list.getByRole("button", { name: "Difference 1" }).click();
       await expect.poll(async () => (await cameraOf(root)).z).toBeLessThan(start.z - 500);
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(800);
       const atWindow = await cameraOf(root);
       const { width } = page.viewportSize()!;
@@ -311,10 +320,12 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
       await hydrated(list.getByRole("button", { name: "Difference 1" }));
       await list.getByRole("button", { name: "Difference 1" }).click();
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(60);
       expect(await cameraOf(root)).toEqual(atWindow);
       await back.focus();
       await page.keyboard.press("Enter");
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(60);
       expect(await cameraOf(root)).toEqual(start);
     });
@@ -340,6 +351,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     const zoomIn = camera.getByRole("button", { name: "Zoom in", exact: true });
     for (let i = 0; i < 40 && (await status.textContent())?.trim() !== "As far as it goes."; i++) {
       await zoomIn.click();
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(60);
     }
     await expect(status).toHaveText("As far as it goes.");
@@ -396,6 +408,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       await page.keyboard.press("Tab");
       await expect(page.locator(":focus")).toHaveAccessibleName(name);
       await page.keyboard.press(i % 2 ? "Space" : "Enter");
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(60);
       const step = ORDER[i];
       if (!step) {
@@ -411,7 +424,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     }
   });
 
-  for (const theme of ["paper", "ink"] as const) {
+  for (const theme of ["paper"] as const) {
     test(`the hint shows the controls for the input in use, and nothing covers a pane or a note (${theme})`, async ({ page, isMobile }) => {
       await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
       await mkdir(HINT_SHOTS, { recursive: true });
@@ -456,10 +469,10 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     for (const name of [...ORDER.map((step) => BUTTONS[step].name), "Back to the whole room"]) {
       await expect(page.getByRole("group", { name: "Camera" }).getByRole("button", { name, exact: true })).toBeVisible();
     }
-    for (const theme of ["paper", "ink"] as const) {
+    for (const theme of ["paper"] as const) {
       await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
       await page.reload();
-      await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+      await expect(page.locator("main [data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       expect(violations.filter(({ impact }) => impact === "serious" || impact === "critical").map(({ id }) => id)).toEqual([]);
@@ -484,6 +497,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
       for (let i = 1; i <= 12; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(i / 12) });
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(200);
       const camera = await cameraOf(root);
       expect(insideBox(scene.freeAir, camera)).toBe(true);
@@ -522,8 +536,8 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     await expect(page.getByText(`Found 0 of ${count} differences.`)).toBeVisible();
   });
 
-  for (const [width, height, phone] of [[1440, 900, false], [1280, 800, false], [1024, 768, false], [390, 844, true], [360, 780, true]] as const) {
-    for (const theme of ["paper", "ink"] as const) {
+  for (const [width, height, phone] of [[1280, 800, false], [360, 780, true]] as const) {
+    for (const theme of ["paper"] as const) {
       test(`the whole game fits one screen, from arrival to the last difference (${width}x${height}, ${theme})`, async ({ page, isMobile }) => {
         test.skip(isMobile !== phone, "a phone's sizes on a phone, a desktop's on a desktop");
         test.setTimeout(90_000);
@@ -600,6 +614,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
           }
         }
         await expect(page.getByText(/Solved in/)).toBeVisible({ timeout: 15_000 });
+        // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
         await page.waitForTimeout(1200);
         await page.screenshot({ path: `${SHOTS}/${width}x${height}-${theme}-solved.png` });
         await expect(page.getByTestId("solved-footer")).toBeInViewport();
@@ -607,7 +622,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     }
   }
 
-  for (const [width, height, phone] of [[800, 700, false], [844, 390, true], [667, 375, true], [393, 659, true], [1024, 768, true], [820, 1180, true]] as const) {
+  for (const [width, height, phone] of [[800, 700, false], [667, 375, true]] as const) {
     test(`a small window, a phone held sideways and a tablet fit one screen too (${width}x${height}${phone ? ", touch" : ""})`, async ({ page, isMobile }) => {
       test.skip(isMobile !== phone, "a touch screen's sizes on a phone, a mouse's on a desktop");
       await page.setViewportSize({ width, height });
@@ -646,6 +661,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
       await expect(status.getByText("Moved left.")).toHaveClass("sr-only");
       await expect(status).toContainText(content.differences[0].note);
       await page.getByRole("button", { name: "Back to the whole room" }).click();
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(1000);
     }
     await expect(page.getByText(/Solved in/)).toBeVisible();
@@ -656,6 +672,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     await tapAt(page, two, { x: 0.5, y: 0.04 }, isMobile);
     await page.getByRole("group", { name: "The two rooms" }).focus();
     await page.keyboard.press("Enter");
+    // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
     await page.waitForTimeout(800);
     expect(posts.filter((body) => body.includes(`"direction"`) || body.includes(`"rays"`))).toEqual([]);
     expect(await status.textContent()).toBe(said);
@@ -700,7 +717,7 @@ test.describe("a generated room", () => {
 
   /** Finds every difference, in both rooms by turns and each from the view `from` gives, and reads each note once it is found and not before. */
   async function playThrough(page: Page, isMobile: boolean, from: (region: Box) => Promise<Viewpoint> | Viewpoint) {
-    const root = page.locator("[data-scene-mode]");
+    const root = page.locator("main [data-scene-mode]");
     const panes = [page.getByRole("img", { name: "Room one" }), page.getByRole("img", { name: "Room two" })];
     for (const [i, { region, note }] of dining.differences.entries()) {
       const rect = projectBox(generated, poseOfView(await from(region)), region)!;
@@ -715,7 +732,7 @@ test.describe("a generated room", () => {
   test("is solved live, and flies to what was found", { tag: "@visual" }, async ({ page, isMobile }) => {
     if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
     await openPuzzle(page, room);
-    const root = page.locator("[data-scene-mode]");
+    const root = page.locator("main [data-scene-mode]");
     await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
     await hydrated(page.getByRole("img", { name: "Room one" }));
     const start = await cameraOf(root);
@@ -733,7 +750,7 @@ test.describe("a generated room", () => {
     await withoutWebGL(page);
     await openPuzzle(page, room);
     await hydrated(page.getByRole("img", { name: "Room one" }));
-    await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "static");
+    await expect(page.locator("main [data-scene-mode]")).toHaveAttribute("data-scene-mode", "static");
     for (const { key, label } of generated.viewpoints.toReversed()) {
       await page.getByRole("radio", { name: label }).click();
       const drawn = page.getByRole("img", { name: "Room one" }).locator(`img[src*="/${dining.sceneKey}/${key}-"]:visible`);
@@ -781,13 +798,14 @@ test.describe("a room on a throttled phone", () => {
     });
     test.skip(/swiftshader|llvmpipe|software|none/i.test(renderer), `needs a hardware GPU, got ${renderer}`);
     await openPuzzle(page, { typeKey: "scene-difference", slug });
-    await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+    await expect(page.locator("main [data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
     await hydrated(page.getByRole("img", { name: "Room one" }));
     const one = page.getByRole("img", { name: "Room one" });
     const box = (await one.boundingBox())!;
     const rect = projectBox(heavy, poseOfView(heavy.viewpoints[0]), content.differences[fly].region)!;
     await one.tap({ position: { x: (rect.x + rect.width / 2) * box.width, y: (rect.y + rect.height / 2) * box.height } });
     await expect(page.getByText(`Found 1 of ${count} differences.`)).toBeVisible();
+    // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
     await page.waitForTimeout(300);
     const canvas = page.locator("canvas");
     const stats = { triangles: Number(await canvas.getAttribute("data-triangles")), calls: Number(await canvas.getAttribute("data-calls")) };
@@ -810,6 +828,7 @@ test.describe("a room on a throttled phone", () => {
         requestAnimationFrame(tick);
       });
       await list.getByRole("button", { name: "Difference 1" }).tap();
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(750);
       deltas.push(
         ...(await page.evaluate(() => {
@@ -820,6 +839,7 @@ test.describe("a room on a throttled phone", () => {
       );
       await page.getByRole("group", { name: "The two rooms" }).focus();
       await page.keyboard.press("0");
+      // Time is what is tested: the camera eases to where it is going, and a move too far would show by then.
       await page.waitForTimeout(900);
     }
     const sorted = [...deltas].sort((a, b) => a - b);

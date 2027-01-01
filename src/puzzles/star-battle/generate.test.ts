@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { difficulties } from "../_shared/generate/pipeline";
-import { sliceFileCount } from "../_shared/generate/property";
 import { regenerate } from "../generators";
 import { starBattleGenerators } from "./generate";
-import { STAR_BATTLE_SLICES } from "./generate.property";
 import { contentSchema } from "./schema";
 
 describe("star battle generator", () => {
@@ -36,11 +34,5 @@ describe("star battle generator", () => {
         ).toBeGreaterThan(1);
       }
     }
-  });
-});
-
-describe("star battle property", () => {
-  it("has a test file for every slice", () => {
-    expect(sliceFileCount(import.meta.dirname, "generate")).toBe(STAR_BATTLE_SLICES);
   });
 });

@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { content as maze } from "../content/cctv-maze/punt-lane";
 import { content as sightlines } from "../content/sightlines/porters-lodge";
+import { openPuzzle } from "./helpers/solve";
 
 test("a sightlines puzzle shows its brief in the panel beside the grid and names its observers", async ({
   page,
 }) => {
-  await page.goto("/puzzles/sightlines/porters-lodge");
+  await openPuzzle(page, { typeKey: "sightlines", slug: "porters-lodge" });
   const brief = page.getByTestId("puzzle-brief");
   await expect(brief).toHaveText(sightlines.brief);
   const grid = page.getByRole("grid", { name: "Sightlines floor plan" });

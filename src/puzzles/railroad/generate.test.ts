@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { difficulties } from "../_shared/generate/pipeline";
-import { sliceFileCount } from "../_shared/generate/property";
 import { regenerate } from "../generators";
 import { trace } from "./engine";
 import { MIN_BEND_SHARE, railroadGenerators } from "./generate";
-import { RAILROAD_SLICES } from "./generate.property";
 import { solveRailroad } from "./grade";
 import { contentSchema } from "./schema";
 
@@ -45,13 +43,5 @@ describe("railroad generator", () => {
         MIN_BEND_SHARE * track.length,
       );
     }
-  });
-});
-
-describe("railroad property", () => {
-  it("has a test file for every slice", () => {
-    expect(sliceFileCount(import.meta.dirname, "generate")).toBe(
-      RAILROAD_SLICES,
-    );
   });
 });

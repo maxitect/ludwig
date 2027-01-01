@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { sudokuPuzzle } from "./helpers/content";
-import { openPuzzle } from "./helpers/solve";
+import { openPuzzle, pageReady } from "./helpers/solve";
 
 const KEY = "ludwig:device-keyboard";
 
@@ -79,6 +79,7 @@ test.describe("puzzle keyboard", () => {
       .poll(() => page.evaluate((key) => localStorage.getItem(key), KEY))
       .toBe("1");
     await page.reload();
+    await pageReady(page);
     await menu.click();
     await expect(item()).toHaveAttribute("aria-checked", "true");
   });

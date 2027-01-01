@@ -2,27 +2,33 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client } from "pg";
 import { fixtureDdl } from "../../puzzles/__fixture/ddl";
-import { testDatabaseUrl } from "./test-database";
+import { DB_WORKERS, testDatabaseUrl, workerDatabaseUrl } from "./test-database";
 
-/** Creates `<admin db>_test` if missing and migrates it once per run. */
+const name = (url: string) => new URL(url).pathname.slice(1);
+
+/**
+ * Makes `<admin db>_test` anew and migrates it, then copies it for each worker. Anew, because a run that was stopped
+ * leaves its rows behind, and the next one then fails on them.
+ */
 export default async function setup() {
   const adminUrl = process.env.INTEGRITY_ADMIN_DATABASE_URL!;
   const testUrl = testDatabaseUrl(adminUrl);
-  const testName = new URL(testUrl).pathname.slice(1);
-
-  const admin = new Client({ connectionString: adminUrl });
-  await admin.connect();
-  try {
-    const { rowCount } = await admin.query(
-      "select 1 from pg_database where datname = $1",
-      [testName],
-    );
-    if (!rowCount) {
-      await admin.query(`create database "${testName}"`);
-    }
-  } finally {
-    await admin.end();
+  if (!["localhost", "127.0.0.1"].includes(new URL(adminUrl).hostname)) {
+    throw new Error("The db tests drop and create databases: DATABASE_URL must point at a local Postgres");
   }
+
+  async function asAdmin(statements: string[]) {
+    const admin = new Client({ connectionString: adminUrl });
+    await admin.connect();
+    try {
+      for (const statement of statements) await admin.query(statement);
+    } finally {
+      await admin.end();
+    }
+  }
+
+  const testName = name(testUrl);
+  await asAdmin([`drop database if exists "${testName}" with (force)`, `create database "${testName}"`]);
 
   const client = new Client({ connectionString: testUrl });
   await client.connect();
@@ -32,4 +38,11 @@ export default async function setup() {
   } finally {
     await client.end();
   }
+
+  await asAdmin(
+    Array.from({ length: DB_WORKERS }, (_, index) => name(workerDatabaseUrl(testUrl, index + 1))).flatMap((copy) => [
+      `drop database if exists "${copy}" with (force)`,
+      `create database "${copy}" template "${testName}"`,
+    ]),
+  );
 }

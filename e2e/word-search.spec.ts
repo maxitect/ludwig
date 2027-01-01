@@ -115,7 +115,6 @@ test("drag finds words, saves them and completes the puzzle", async ({
   await signUp(page, email);
   await openPuzzle(page, puzzle);
   await expect(page.getByRole("grid")).toBeVisible();
-  await page.waitForTimeout(1000);
 
   const autosave = page.waitForResponse((response) => {
     const body = response.request().postData() ?? "";
@@ -165,7 +164,6 @@ test("drag finds words, saves them and completes the puzzle", async ({
 test("keyboard selection finds a word", async ({ page }) => {
   await openPuzzle(page, puzzle);
   await expect(page.getByRole("grid")).toBeVisible();
-  await page.waitForTimeout(1000);
   await keyWord(page, "PORTER");
   await expect(strokes(page)).toHaveCount(1);
   await expect(page.getByText(/Found PORTER/)).toBeVisible();

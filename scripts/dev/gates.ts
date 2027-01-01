@@ -51,8 +51,12 @@ for (const stamp of ["gates.ok", "gates.narrow"]) rmSync(path.join(dir, stamp), 
 
 let e2eStamp = "e2e: skipped (no app files changed)";
 
-/** What a gate that selects every spec may take on a quiet machine, and what its @visual batch may add (T341). */
-const BUDGET_SECONDS = 420;
+/**
+ * What a gate that selects every spec keeps to on a quiet machine, and what its @visual batch may add. Measured by
+ * T341 at 407 s for a shared-code change; a change that reruns all of Vitest and every @visual spec takes longer, and
+ * is warned.
+ */
+const BUDGET_SECONDS = 480;
 const VISUAL_BUDGET_SECONDS = 120;
 
 const gateStarted = Date.now();

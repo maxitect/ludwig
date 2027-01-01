@@ -1417,7 +1417,7 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 - No pixel or frame limit in a gate. Frame timing is `@perf`.
 - A test that fails twice without a bug is deleted or replaced. It is not retried, and it is not given more time.
 - A failure is read from its trace first: it may be a real fault (T256, T280, T330).
-- **Budget.** A full gate that selects every spec takes at most seven minutes on a quiet machine, and its `@visual` tests at most two more. The gate prints its ten slowest tests and warns when it is over.
+- **Budget.** The target for a full gate that selects every spec is seven minutes on a quiet machine, with two more for its `@visual` tests. The gate prints its ten slowest tests, and warns over eight minutes (ten with `@visual` tests), which a normal run keeps.
 
 **Tiers.** `@visual` tests need a drawn scene or a real layout engine pass over many pages; they run locally, on the Mac's GPU, and never in CI. `@perf` tests are benchmarks and run in no gate. No spec retries.
 

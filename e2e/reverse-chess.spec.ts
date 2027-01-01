@@ -58,6 +58,7 @@ test("sign up, solve a Reverse Chess uncapture and see it in the Casebook", asyn
   const puzzle = await uncapturePuzzle();
 
   await signUpThroughForm(page, email);
+  await expect(page.getByRole("heading", { level: 1, name: "Your Desk" })).toBeVisible();
   await solveUncapture(page, puzzle);
 
   await page.goto("/casebook");

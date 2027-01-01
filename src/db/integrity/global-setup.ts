@@ -13,6 +13,9 @@ const name = (url: string) => new URL(url).pathname.slice(1);
 export default async function setup() {
   const adminUrl = process.env.INTEGRITY_ADMIN_DATABASE_URL!;
   const testUrl = testDatabaseUrl(adminUrl);
+  if (!["localhost", "127.0.0.1"].includes(new URL(adminUrl).hostname)) {
+    throw new Error("The db tests drop and create databases: DATABASE_URL must point at a local Postgres");
+  }
 
   async function asAdmin(statements: string[]) {
     const admin = new Client({ connectionString: adminUrl });

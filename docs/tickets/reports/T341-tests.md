@@ -5,7 +5,7 @@ Names are compared by file and full title, across the desktop, mobile and iphone
 ## Playwright: removed
 
 ### `a11y.spec.ts`: axe on each page, one full run per theme and per project
-Now: replaced: `/... ` tests run the full rule set in Paper and `color-contrast` in Ink on one test; phone keeps `/`, `/puzzles`, a list and six solve layouts; signed-in pages are one test; the two drawn-scene audits are one test per project, one theme.
+Now: one test per page runs the full rule set in Paper and then `color-contrast` in Ink; phone keeps `/`, `/puzzles`, a list and six solve layouts; signed-in pages are one test; the two drawn-scene audits are one test per project, one theme.
 
 170 tests, `axe, signed out > <paper|ink> <path>` and `axe, signed in > <paper|ink> <path>`, for every path the new tests list.
 
@@ -372,6 +372,11 @@ Now: `stage-door` runs the same test.
 
 - AC4: the crossword shows one clue list at a time > fine-print: the open list follows the grid's direction and the caret sets it
 
+### `flow-1-signup-solve-casebook.spec.ts`: sign up, solve a quick crossword, see it in the Casebook (timed out in T258, T280, T339 and this ticket's gate)
+Now: `reverse-chess` "sign up, solve a Reverse Chess uncapture and see it in the Casebook", which is the same journey with a one-move puzzle.
+
+- sign up, solve a quick crossword and see it in the Casebook
+
 ### `footer-layout-shift.spec.ts`: footer shift on signed-in pages (timed out in T297, T316, T326, T339)
 Now: the footer is one layout; the public-pages test guards it.
 
@@ -679,7 +684,7 @@ Now: one test.
 
 The mobile project now runs only the specs listed in `phoneSpecs` (`playwright.config.ts`); a test in any other spec runs once, on the desktop. The `landing-fallback` (Firefox) project ran nowhere and is gone, with its test.
 
-`account-menu-settings.spec.ts` (4), `accusation-trail-finale.spec.ts` (4), `accusation-trail-playthrough.spec.ts` (1), `acrostic.spec.ts` (1), `admin-journeys.spec.ts` (3), `admin-own-visits.spec.ts` (1), `admin-pages.spec.ts` (3), `anagram-stream-cut.spec.ts` (1), `back-to-launch.spec.ts` (10), `book-cipher-layout.spec.ts` (6), `book-cipher.spec.ts` (1), `bullet-hole-transition.spec.ts` (1), `caesar-authored-daily.spec.ts` (2), `casebook-pages.spec.ts` (1), `chess-problem.spec.ts` (3), `cipher-keyboard.spec.ts` (3), `circle9.spec.ts` (2), `crossword-late-clues.spec.ts` (1), `crossword-tablet.spec.ts` (20), `desk-device-tier.spec.ts` (4), `desk-drawers.spec.ts` (9), `desk-scene.spec.ts` (8), `desk-view-switch.spec.ts` (1), `desk.spec.ts` (2), `desktop-layout.spec.ts` (7), `email-notifications.spec.ts` (5), `epilogue-revisit.spec.ts` (4), `favourites.spec.ts` (3), `fillomino.spec.ts` (2), `flow-1-signup-solve-casebook.spec.ts` (1), `flow-2-signed-out-merge.spec.ts` (1), `futoshiki-keyboard.spec.ts` (2), `gear-train.spec.ts` (7), `gears-coach.spec.ts` (4), `gears.spec.ts` (2), `installed-app.spec.ts` (10), `journeys-consented.spec.ts` (3), `kakuro-keyboard.spec.ts` (2), `knights-knaves.spec.ts` (1), `logic-grid.spec.ts` (4), `napkin-maths.spec.ts` (1), `new-markers.spec.ts` (1), `nonogram.spec.ts` (2), `norinori.spec.ts` (2), `odd-one-out.spec.ts` (1), `offline-solving.spec.ts` (16), `offline.spec.ts` (8), `outage.spec.ts` (8), `pictogram-cipher.spec.ts` (1), `print-pack.spec.ts` (4), `print-puzzle.spec.ts` (30), `privacy-account.spec.ts` (7), `quick-play-entry-points.spec.ts` (7), `quick-play.spec.ts` (10), `railroad.spec.ts` (2), `reasons-to-return.spec.ts` (17), `recommendations.spec.ts` (4), `reflections-keyboard.spec.ts` (3), `reverse-chess-whole-history.spec.ts` (2), `reverse-chess-whole-story-set.spec.ts` (1), `reverse-chess.spec.ts` (3), `rota.spec.ts` (7), `scene-difference-room-12-trail.spec.ts` (3), `sightlines-brief.spec.ts` (2), `solve-layout-tablet.spec.ts` (5), `solve-prefetch.spec.ts` (1), `solved-footer.spec.ts` (5), `spot-difference-desktop.spec.ts` (3), `star-battle.spec.ts` (2), `sudoku-keyboard.spec.ts` (2), `sudoku-killer-xv.spec.ts` (5), `sudoku-regions.spec.ts` (2), `theme-save.spec.ts` (1), `trail-back-link.spec.ts` (4), `trail-case-file.spec.ts` (6), `trail-reminder.spec.ts` (2), `trail.spec.ts` (2), `troix.spec.ts` (2), `word-ladder.spec.ts` (1), `word-search.spec.ts` (3), `wrong-parts.spec.ts` (3)
+`account-menu-settings.spec.ts` (4), `accusation-trail-finale.spec.ts` (4), `accusation-trail-playthrough.spec.ts` (1), `acrostic.spec.ts` (1), `admin-journeys.spec.ts` (3), `admin-own-visits.spec.ts` (1), `admin-pages.spec.ts` (3), `anagram-stream-cut.spec.ts` (1), `back-to-launch.spec.ts` (10), `book-cipher-layout.spec.ts` (6), `book-cipher.spec.ts` (1), `bullet-hole-transition.spec.ts` (1), `caesar-authored-daily.spec.ts` (2), `casebook-pages.spec.ts` (1), `chess-problem.spec.ts` (3), `cipher-keyboard.spec.ts` (3), `circle9.spec.ts` (2), `crossword-late-clues.spec.ts` (1), `crossword-tablet.spec.ts` (20), `desk-device-tier.spec.ts` (4), `desk-drawers.spec.ts` (9), `desk-scene.spec.ts` (8), `desk-view-switch.spec.ts` (1), `desk.spec.ts` (2), `desktop-layout.spec.ts` (7), `email-notifications.spec.ts` (5), `epilogue-revisit.spec.ts` (4), `favourites.spec.ts` (3), `fillomino.spec.ts` (2), `flow-2-signed-out-merge.spec.ts` (1), `futoshiki-keyboard.spec.ts` (2), `gear-train.spec.ts` (7), `gears-coach.spec.ts` (4), `gears.spec.ts` (2), `installed-app.spec.ts` (10), `journeys-consented.spec.ts` (3), `kakuro-keyboard.spec.ts` (2), `knights-knaves.spec.ts` (1), `logic-grid.spec.ts` (4), `napkin-maths.spec.ts` (1), `new-markers.spec.ts` (1), `nonogram.spec.ts` (2), `norinori.spec.ts` (2), `odd-one-out.spec.ts` (1), `offline-solving.spec.ts` (16), `offline.spec.ts` (8), `outage.spec.ts` (8), `pictogram-cipher.spec.ts` (1), `print-pack.spec.ts` (4), `print-puzzle.spec.ts` (30), `privacy-account.spec.ts` (7), `quick-play-entry-points.spec.ts` (7), `quick-play.spec.ts` (10), `railroad.spec.ts` (2), `reasons-to-return.spec.ts` (17), `recommendations.spec.ts` (4), `reflections-keyboard.spec.ts` (3), `reverse-chess-whole-history.spec.ts` (2), `reverse-chess-whole-story-set.spec.ts` (1), `reverse-chess.spec.ts` (3), `rota.spec.ts` (7), `scene-difference-room-12-trail.spec.ts` (3), `sightlines-brief.spec.ts` (2), `solve-layout-tablet.spec.ts` (5), `solve-prefetch.spec.ts` (1), `solved-footer.spec.ts` (5), `spot-difference-desktop.spec.ts` (3), `star-battle.spec.ts` (2), `sudoku-keyboard.spec.ts` (2), `sudoku-killer-xv.spec.ts` (5), `sudoku-regions.spec.ts` (2), `theme-save.spec.ts` (1), `trail-back-link.spec.ts` (4), `trail-case-file.spec.ts` (6), `trail-reminder.spec.ts` (2), `trail.spec.ts` (2), `troix.spec.ts` (2), `word-ladder.spec.ts` (1), `word-search.spec.ts` (3), `wrong-parts.spec.ts` (3)
 
 ## Vitest: removed or renamed
 
@@ -768,26 +773,3 @@ Now: nothing needs to: a wall-clock limit measures the machine. The behaviour te
 - `src/puzzles/nonogram/engine.test.ts`: 1
 - `src/puzzles/reverse-chess/enumerate.test.ts`: 1
 - `src/puzzles/reverse-chess/verify-deep.test.ts`: 1
-
-## Vitest: added or renamed
-
-- `src/puzzles/circle9/generate.property.test.ts`: 5
-- `src/puzzles/fillomino/generate.property.test.ts`: 5
-- `src/puzzles/futoshiki/generate.test.ts`: 1
-- `src/puzzles/gear-train/generate.property.test.ts`: 5
-- `src/puzzles/kakuro/generate.property.test.ts`: 5
-- `src/puzzles/nonogram/engine.test.ts`: 1
-- `src/puzzles/norinori/generate.property.test.ts`: 5
-- `src/puzzles/railroad/generate.property.test.ts`: 5
-- `src/puzzles/reflections/generate.property.test.ts`: 5
-- `src/puzzles/reverse-chess/deep-retro-sound.test.ts`: 2
-- `src/puzzles/reverse-chess/forward-moves.test.ts`: 1
-- `src/puzzles/reverse-chess/goal-chains.test.ts`: 23
-- `src/puzzles/reverse-chess/locked-cage.test.ts`: 2
-- `src/puzzles/reverse-chess/retro-board.test.ts`: 1
-- `src/puzzles/reverse-chess/verify-deep.test.ts`: 1
-- `src/puzzles/star-battle/generate.property.test.ts`: 5
-- `src/puzzles/sudoku/generate-regions.property.test.ts`: 10
-- `src/puzzles/sudoku/generate-variants.property.test.ts`: 10
-- `src/puzzles/sudoku/generate.test.ts`: 1
-- `src/puzzles/troix/generate.property.test.ts`: 5

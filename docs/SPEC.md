@@ -1407,7 +1407,7 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 4. Gears: crank, scrub to the convergence, accuse, and see the success stamp.
 5. Keyboard-only solve of a sudoku.
 
-**Where they run (T311).** Not in CI by default. `pnpm ticket:gates` runs the specs a branch selects, every spec for a change to shared code, CI or dependencies, and the trail specs against a build with the trail released for a change to the trail. CI runs them only on a pull request labelled `full-ci` or a manual run.
+**Where they run (T311).** Not in CI by default. `pnpm ticket:gates` runs the specs a branch selects, every spec for a change to shared code, CI or dependencies, and, until the second case opens, its specs against a build with it released for a change to the case. CI runs them only on a pull request labelled `full-ci` or a manual run.
 
 **Keeping the suite short and steady (T341).**
 

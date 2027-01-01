@@ -6,7 +6,10 @@ import { checkSolved, typeAnagram, pageReady } from "./helpers/solve";
  * The jammed drawer in 3D (T317), on the desk and on the easel's plan chest: three pulls free the torn label, solving it
  * opens the drawer on the case file. It needs the second case released, so it runs on the ticket gate's released build.
  */
-test.skip(!process.env.SECOND_CASE_DATE, "the second case is not released here (seed and run with SECOND_CASE_DATE in the past)");
+test.beforeEach(async ({ request }) => {
+  const label = await request.get(`/puzzles/${LABEL.typeKey}/${LABEL.slug}`);
+  test.skip(label.status() === 404, "the second case is not released here (seed with SECOND_CASE_DATE in the past)");
+});
 
 const LABEL = { typeKey: "anagram", slug: "exhibit-1", title: "Exhibit 1", letters: "windingkey" };
 const CASE = { slug: "the-missing-moon", title: "The Missing Moon" };

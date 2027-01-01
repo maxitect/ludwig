@@ -160,11 +160,11 @@ async function playwright(runs: Playwright[], suite: string, onProjects: string[
 }
 
 /**
- * The trail's and the second case's specs skip until released, so they get a build with past dates, as CI's `trail` target
- * does. The database is its own, so released dates never reach the one the next gate builds from.
+ * The second case's specs skip until it opens, so they get a build with past dates, as CI's `trail` target does. The
+ * database is its own, so released dates never reach the one the next gate builds from.
  */
 async function trail(specs: string[]): Promise<Result> {
-  console.log(`e2e: the change touches the trail or the second case, so their specs also run against a build with it released: ${specs.join(" ")}`);
+  console.log(`e2e: the change touches the second case, so its specs also run against a build with it released: ${specs.join(" ")}`);
   const before = { ...process.env };
   // Neither build may reuse what the other prerendered.
   const dropBuild = () => rmSync(path.join(root, ".next"), { recursive: true, force: true });

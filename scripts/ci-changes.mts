@@ -161,20 +161,24 @@ const shards = selected.length ? Math.min(2, Math.ceil(selected.length / 10)) : 
 /** A narrowed Vitest run is well under a minute a shard, and each job bills a whole one. */
 const unitShards = full ? [1, 2, 3] : [1];
 /**
- * Specs that need the trail or the second case released: the shards skip them, and the `trail` target runs them
- * on its own build seeded with past dates. That is one more build, so it runs only for a change to the trail (its
- * files, the accusation type, the epilogue or a step's content file) or to the second case (the jam's specs, rules,
- * words, motion and drawn drawers, its config, the Desk's content or a content file dated by it), and on a manual run.
+ * The second case stays shut until the London day in `second-case.ts`. Until then the specs that wait for it skip in the
+ * shards and run on the `trail` target's own build, seeded with past dates: one more build, so only for a change to what
+ * they guard (the jam's specs, rules, words, motion and drawn drawers, its config, the Desk's content or a content file
+ * dated by it), and on a manual run. From that day they run with everything else, and that build is never selected.
+ * The trail itself is out, so its specs need no build of their own.
  */
-const trailSpecs = specs.filter((spec) =>
-  ["trail.spec.ts", "accusation-trail-playthrough.spec.ts", "accusation-trail-finale.spec.ts", "epilogue-revisit.spec.ts", "trail-back-link.spec.ts", "trail-landing.spec.ts", "scene-difference-room-12-trail.spec.ts"].includes(spec) || /^desk-jam.*\.spec\.ts$/.test(spec),
-);
-const trailChanged = appFiles.some(
+const opens = /^export const SECOND_CASE_DATE: string \| null = "(\d{4}-\d{2}-\d{2})";$/m.exec(
+  readFileSync("src/config/second-case.ts", "utf8"),
+)?.[1];
+const secondCaseShut = !opens || opens > new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+const jamSpecs = specs.filter((spec) => readFileSync(`e2e/${spec}`, "utf8").includes("SECOND_CASE_DATE"));
+const jamGuard = /second-case|desk-(jam|fastening|locks|drawers)|jam-(motion|still)|torn-label|desk-scene\/drawer|^content\/desk\.ts$/;
+const jamChanged = appFiles.some(
   (file) =>
-    /trail|snowed-in|accusation|epilogue|second-case|desk-(jam|fastening|locks|drawers)|jam-(motion|still)|torn-label|desk-scene\/drawer|^content\/desk\.ts$/.test(file) ||
-    (file.startsWith("content/") && existsSync(file) && /stepPublishedAt|secondCasePublishedAt/.test(readFileSync(file, "utf8"))),
+    (file.startsWith("e2e/") ? jamSpecs.includes(file.slice("e2e/".length)) : jamGuard.test(file)) ||
+    (file.startsWith("content/") && existsSync(file) && /secondCasePublishedAt/.test(readFileSync(file, "utf8"))),
 );
-const trailSelected = e2e && (mode === "full" || trailChanged) ? trailSpecs : [];
+const trailSelected = secondCaseShut && e2e && (mode === "full" || jamChanged) ? jamSpecs : [];
 const matrix = [
   ...Array.from({ length: shards }, (_, index) => `${index + 1}/${shards}`),
   ...(trailSelected.length ? ["trail"] : []),
@@ -268,6 +272,7 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
       /^src\/components\/shell\//,
     ],
   ],
+  ...jamSpecs.map((spec): [string, RegExp[]] => [spec, [jamGuard]]),
 ];
 const visualSpecs = visualGuards
   .filter(([spec, guard]) =>

@@ -323,11 +323,12 @@ test("moves made during an outage reach the account afterwards", async ({ browse
 
   await page.goto(`/puzzles/sudoku/${sudoku.slug}`);
   await hydrated(page.getByTestId("solver").locator("> *").first());
+  const answer = page.waitForResponse((response) => response.request().method() === "POST" && response.url().includes(sudoku.slug));
   await enter(empty[0]);
   await expect.poll(saved).toBe(1);
   // The row is there before the save's answer is: a database lost while the page is rendered with that answer puts the
   // notice in the board's place, and the moves wait on the device all the same.
-  await page.waitForTimeout(2000);
+  await (await answer).finished();
 
   await proxy.down();
   await enter(empty[1]);

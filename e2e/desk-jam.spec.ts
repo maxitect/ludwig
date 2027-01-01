@@ -107,7 +107,7 @@ test.describe("the jammed drawer in the hero's lists", { tag: "@visual" }, () =>
     test.setTimeout(180_000);
     await signUp(page, uniqueEmail("jam-hero"));
     await page.goto("/");
-    await expect(page.locator("[data-desk-scene]")).toHaveAttribute("data-desk-scene", "webgl", { timeout: 45_000 });
+    await expect(page.locator("main [data-desk-scene]")).toHaveAttribute("data-desk-scene", "webgl", { timeout: 45_000 });
     const lists = page.getByRole("navigation", { name: "In the drawers" });
     const drawer = lists.getByRole("button", { name: "Right bottom drawer, stuck" });
     const label = lists.getByRole("link", { name: new RegExp(LABEL.title) });

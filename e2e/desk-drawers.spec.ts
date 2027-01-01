@@ -12,7 +12,7 @@ const LOOSE = { typeKey: "odd-one-out", slug: "odds-and-ends", title: "Odds and 
 const CASE = { slug: "the-pawnbrokers-window", title: "The Pawnbroker's Window" };
 const CASE_PUZZLE = { typeKey: "caesar", slug: "the-note-by-the-till", title: "The Note by the Till" };
 
-const hero = (page: Page) => page.locator("[data-desk-scene]");
+const hero = (page: Page) => page.locator("main [data-desk-scene]");
 
 async function ready(page: Page) {
   await expect(hero(page)).toHaveAttribute("data-desk-scene", "webgl", { timeout: 45_000 });

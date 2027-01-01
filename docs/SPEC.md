@@ -1414,6 +1414,7 @@ These are validated with Zod in `src/env.ts`. A local Postgres runs through `doc
 - A new browser test says, in its name or a comment, what it catches that a cheaper test cannot. The order of preference is a unit test of a pure function or of the data, then a component test, then a browser test.
 - One browser test per behaviour, in one project and one theme, unless the fault could differ between them.
 - No `waitForTimeout` as a wait for something, and no `networkidle`: wait for the element, the request or hydration (`hydrated()` in `e2e/helpers/solve.ts`). A `waitForTimeout` that stays has a comment saying why time itself is what is tested.
+- A CSS locator for streamed content starts at `main`. For a few milliseconds on some loads the server's copy of a `Suspense` boundary is still in a hidden `<div>` under `body`, beside the one React has drawn, and the locator matches both.
 - No pixel or frame limit in a gate. Frame timing is `@perf`.
 - A test that fails twice without a bug is deleted or replaced. It is not retried, and it is not given more time.
 - A failure is read from its trace first: it may be a real fault (T256, T280, T330).

@@ -74,7 +74,7 @@ async function tapAt(page: Page, pane: Locator, point: { x: number; y: number },
 
 async function openLive(page: Page) {
   await openPuzzle(page, puzzle);
-  const root = page.locator("[data-scene-mode]");
+  const root = page.locator("main [data-scene-mode]");
   await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
   await hydrated(page.getByRole("img", { name: "Room one" }));
   return root;
@@ -472,7 +472,7 @@ test.describe("spot the difference in 3D, live", { tag: "@visual" }, () => {
     for (const theme of ["paper"] as const) {
       await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
       await page.reload();
-      await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+      await expect(page.locator("main [data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       expect(violations.filter(({ impact }) => impact === "serious" || impact === "critical").map(({ id }) => id)).toEqual([]);
@@ -717,7 +717,7 @@ test.describe("a generated room", () => {
 
   /** Finds every difference, in both rooms by turns and each from the view `from` gives, and reads each note once it is found and not before. */
   async function playThrough(page: Page, isMobile: boolean, from: (region: Box) => Promise<Viewpoint> | Viewpoint) {
-    const root = page.locator("[data-scene-mode]");
+    const root = page.locator("main [data-scene-mode]");
     const panes = [page.getByRole("img", { name: "Room one" }), page.getByRole("img", { name: "Room two" })];
     for (const [i, { region, note }] of dining.differences.entries()) {
       const rect = projectBox(generated, poseOfView(await from(region)), region)!;
@@ -732,7 +732,7 @@ test.describe("a generated room", () => {
   test("is solved live, and flies to what was found", { tag: "@visual" }, async ({ page, isMobile }) => {
     if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
     await openPuzzle(page, room);
-    const root = page.locator("[data-scene-mode]");
+    const root = page.locator("main [data-scene-mode]");
     await expect(root).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
     await hydrated(page.getByRole("img", { name: "Room one" }));
     const start = await cameraOf(root);
@@ -750,7 +750,7 @@ test.describe("a generated room", () => {
     await withoutWebGL(page);
     await openPuzzle(page, room);
     await hydrated(page.getByRole("img", { name: "Room one" }));
-    await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "static");
+    await expect(page.locator("main [data-scene-mode]")).toHaveAttribute("data-scene-mode", "static");
     for (const { key, label } of generated.viewpoints.toReversed()) {
       await page.getByRole("radio", { name: label }).click();
       const drawn = page.getByRole("img", { name: "Room one" }).locator(`img[src*="/${dining.sceneKey}/${key}-"]:visible`);
@@ -798,7 +798,7 @@ test.describe("a room on a throttled phone", () => {
     });
     test.skip(/swiftshader|llvmpipe|software|none/i.test(renderer), `needs a hardware GPU, got ${renderer}`);
     await openPuzzle(page, { typeKey: "scene-difference", slug });
-    await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
+    await expect(page.locator("main [data-scene-mode]")).toHaveAttribute("data-scene-mode", "live", { timeout: 45_000 });
     await hydrated(page.getByRole("img", { name: "Room one" }));
     const one = page.getByRole("img", { name: "Room one" });
     const box = (await one.boundingBox())!;

@@ -64,7 +64,7 @@ test("the whole trail, played through the page's links, signed out", async ({
 
   // 3 Room 12 in 3D, in the type's static mode: the trail has to be solvable without WebGL
   await next(page, "Next clue", "/puzzles/scene-difference/room-12-3d");
-  await expect(page.locator("[data-scene-mode]")).toHaveAttribute("data-scene-mode", "static");
+  await expect(page.locator("main [data-scene-mode]")).toHaveAttribute("data-scene-mode", "static");
   const panes = [page.getByRole("img", { name: "Room two" }), page.getByRole("img", { name: "Room one" })];
   for (const [i, { region }] of content.differences.entries()) {
     const pane = panes[i % 2];

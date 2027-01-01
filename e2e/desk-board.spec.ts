@@ -49,7 +49,7 @@ async function twoBoards(email: string) {
 
 const boardCount = (page: Page) => page.locator("[data-board-count]");
 
-const board = (page: Page) => page.locator("[data-board-scene]");
+const board = (page: Page) => page.locator("main [data-board-scene]");
 const status = (page: Page) => page.locator("[data-board-status]");
 
 /** Waits for the board's first frame, then scrolls it to fill the screen under the sticky header. */
@@ -222,7 +222,7 @@ test("with no WebGL the shelves stay and three.js is never fetched", async ({ pa
   expect(seen.three).toBe(0);
 });
 
-const deskScene = (page: Page) => page.locator("[data-desk-scene]");
+const deskScene = (page: Page) => page.locator("main [data-desk-scene]");
 
 /** Console errors and uncaught exceptions from here on. */
 const errors = (page: Page) => {

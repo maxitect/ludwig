@@ -35,7 +35,7 @@ async function twoInProgress(page: Page) {
   return { anagram, sudoku };
 }
 
-const hero = (page: Page) => page.locator("[data-desk-scene]");
+const hero = (page: Page) => page.locator("main [data-desk-scene]");
 
 async function ready(page: Page) {
   await expect(hero(page)).toHaveAttribute("data-desk-scene", "webgl", { timeout: 45_000 });

@@ -133,7 +133,7 @@ test.describe("axe over a drawn scene", { tag: "@visual" }, () => {
   test("the Desk with a pile held, or the drawing board with a card held", async ({ page, isMobile }) => {
     await signUp(page, uniqueEmail("a11y-scene"));
     await page.goto("/");
-    const scene = page.locator(isMobile ? "[data-board-scene]" : "[data-desk-scene]");
+    const scene = page.locator(isMobile ? "main [data-board-scene]" : "main [data-desk-scene]");
     await expect(scene).toHaveAttribute(isMobile ? "data-board-scene" : "data-desk-scene", "webgl", { timeout: 30_000 });
     await page.getByRole("navigation", { name: "Recommended", exact: true }).getByRole("link").first().focus();
     await expect(scene).toHaveAttribute(isMobile ? "data-group" : "data-held", "recommended");

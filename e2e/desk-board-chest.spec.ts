@@ -15,7 +15,7 @@ const KEY = { typeKey: "anagram", slug: "under-the-pad", title: "Under the Pad",
 const LOOSE = { typeKey: "odd-one-out", slug: "odds-and-ends", title: "Odds and Ends" };
 const CASE = { slug: "the-pawnbrokers-window", title: "The Pawnbroker's Window" };
 
-const board = (page: Page) => page.locator("[data-board-scene]");
+const board = (page: Page) => page.locator("main [data-board-scene]");
 const caption = (page: Page) => page.locator("[data-easel-caption]");
 const heading = (page: Page) => page.getByRole("heading", { level: 1, name: "Your Desk" });
 const drawerList = (page: Page) => page.getByRole("navigation", { name: "In the drawers" });

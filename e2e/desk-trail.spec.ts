@@ -53,8 +53,8 @@ test("the signed-in Desk sends the trail's file its counts and nothing else of t
   }
 });
 
-const deskHero = (page: Page) => page.locator("[data-desk-scene]");
-const boardHero = (page: Page) => page.locator("[data-board-scene]");
+const deskHero = (page: Page) => page.locator("main [data-desk-scene]");
+const boardHero = (page: Page) => page.locator("main [data-board-scene]");
 
 /** Where `key` is on screen, from the scene's published anchors, once it is published. */
 async function anchor(scene: Locator, key: string) {

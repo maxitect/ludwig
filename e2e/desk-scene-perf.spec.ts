@@ -16,7 +16,7 @@ test.use({ launchOptions: { args: GPU } });
 const MEASURED = { first: 969, p95: 16.8 };
 const LIMIT = { first: MEASURED.first * 1.15, p95: MEASURED.p95 * 1.15 };
 
-const board = (page: Page) => page.locator("[data-board-scene]");
+const board = (page: Page) => page.locator("main [data-board-scene]");
 
 async function throttle(page: Page) {
   const cdp = await page.context().newCDPSession(page);

@@ -35,7 +35,7 @@ async function expectDesk(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Your Desk" })).toBeVisible();
   await expect(pages(page).first()).toBeAttached();
   await expect(page.getByRole("heading", { name: /Streaks and totals/ })).toHaveCount(0);
-  await expect(page.locator("[data-book-region]")).toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator("main [data-book-region]")).toHaveAttribute("aria-hidden", "true");
 }
 
 test.describe("the Casebook without the scene", () => {

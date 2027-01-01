@@ -19,8 +19,8 @@ const HANGS = "A torn label hangs from the drawer.";
 const FREED = "Reach behind and lift out the winding key.";
 const FIND = "find:[0-9a-f-]+";
 
-const desk = (page: Page) => page.locator("[data-desk-scene]");
-const easel = (page: Page) => page.locator("[data-board-scene]");
+const desk = (page: Page) => page.locator("main [data-desk-scene]");
+const easel = (page: Page) => page.locator("main [data-board-scene]");
 const list = (page: Page) => page.getByRole("navigation", { name: "In the drawers" });
 const place = (page: Page) => list(page).getByRole("button", { name: /^Right bottom drawer/ });
 const labelLink = (page: Page) => list(page).getByRole("link", { name: new RegExp(LABEL.title) });

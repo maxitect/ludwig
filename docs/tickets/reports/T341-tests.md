@@ -10,7 +10,7 @@ Now: one test per page runs the full rule set in Paper and then `color-contrast`
 170 tests, `axe, signed out > <paper|ink> <path>` and `axe, signed in > <paper|ink> <path>`, for every path the new tests list.
 
 ### `casebook-book.spec.ts`: Plain view puts the book down and 3D brings it back (`[data-book-region]` matched twice, T284 to T287)
-Now: `casebook-flat` "the 3D view switch brings the book's layout back". The second match was the streamed copy: on a reload React sometimes draws the Casebook's boundary itself, and for about 9 ms the server's copy is still in its hidden `<div id="S:3">` beside it. It is never shown, and it is not a double mount.
+Now: `casebook-flat` "the 3D view switch brings the book's layout back". The second match was the streamed copy: on a reload React sometimes draws the Casebook's boundary itself, and for about 9 ms the server's copy is still in its hidden `<div id="S:3">` beside it. It is never shown, and it is not a double mount. `desk-scene` failed on the same thing in a review gate, so the scenes' locators now start at `main`.
 
 - the Casebook as a book > Plain view puts the book down in place, releases the canvas, and 3D view brings a fresh one back
 

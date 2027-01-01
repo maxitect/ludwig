@@ -39,7 +39,7 @@ test("without WebGL: finds on the first tap, misses once, keeps finds and notes 
 }) => {
   await withoutWebGL(page);
   await openPuzzle(page, puzzle);
-  const root = page.locator("[data-scene-mode]");
+  const root = page.locator("main [data-scene-mode]");
   const one = page.getByRole("img", { name: "Room one" });
   const two = page.getByRole("img", { name: "Room two" });
   await expect(one).toBeVisible();

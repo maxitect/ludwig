@@ -37,7 +37,7 @@ test.describe("the Desk's hero under the header", () => {
     for (const [width, height] of [[1280, 800], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/", { waitUntil: "domcontentloaded" });
-      const hero = page.locator("[data-desk-scene]");
+      const hero = page.locator("main [data-desk-scene]");
       await expect(hero).toBeVisible();
       await expect(page.locator("[data-desk-failed]")).toHaveCount(0);
       const header = (await page.locator("[data-site-header]").boundingBox())!;
@@ -110,7 +110,7 @@ test.describe("the Desk's hero by the screen's shape", () => {
       const size = `${width}x${height}`;
       await page.setViewportSize({ width, height });
       await page.goto("/", { waitUntil: "domcontentloaded" });
-      const hero = page.locator("[data-board-scene]");
+      const hero = page.locator("main [data-board-scene]");
       await expect(hero, size).toBeVisible();
       const header = (await page.locator("[data-site-header]").boundingBox())!;
       const box = (await hero.boundingBox())!;
@@ -140,7 +140,7 @@ test.describe("the Desk's hero by the screen's shape", () => {
       const size = `${width}x${height}`;
       await page.setViewportSize({ width, height });
       await page.goto("/", { waitUntil: "domcontentloaded" });
-      const hero = page.locator("[data-desk-scene]");
+      const hero = page.locator("main [data-desk-scene]");
       await expect(hero, size).toBeVisible();
       const header = (await page.locator("[data-site-header]").boundingBox())!;
       const box = (await hero.boundingBox())!;

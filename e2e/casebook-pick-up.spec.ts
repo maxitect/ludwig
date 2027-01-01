@@ -8,8 +8,8 @@ import { seedCasebook } from "./helpers/casebook";
  * These wait for the scene to draw, so they are `@visual`: local only, never in CI (T222).
  */
 
-const region = (page: Page) => page.locator("[data-book-region]");
-const sceneOf = (page: Page, isMobile: boolean) => page.locator(isMobile ? "[data-board-scene]" : "[data-desk-scene]");
+const region = (page: Page) => page.locator("main [data-book-region]");
+const sceneOf = (page: Page, isMobile: boolean) => page.locator(isMobile ? "main [data-board-scene]" : "main [data-desk-scene]");
 
 async function signedInWithSolves(page: Page) {
   const email = uniqueEmail("pick-up");

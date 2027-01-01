@@ -9,7 +9,7 @@ import { seedCasebook } from "./helpers/casebook";
  * for the scene to draw, so they are `@visual`: local only, never in CI (T222).
  */
 
-const region = (page: Page) => page.locator("[data-book-region]");
+const region = (page: Page) => page.locator("main [data-book-region]");
 const stopOf = async (page: Page) => Number(await region(page).getAttribute("data-book-stop"));
 
 /** Opens `/casebook` (with a hash) and waits for the book to be held open with its pages placed and painted. */
@@ -75,7 +75,7 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
   test("follows the URL inside the stage: the book link and the header open it, back shows the Desk", async ({ page, isMobile }) => {
     await signedInWithSolves(page);
     await page.goto("/");
-    const scene = page.locator(isMobile ? "[data-board-scene]" : "[data-desk-scene]");
+    const scene = page.locator(isMobile ? "main [data-board-scene]" : "main [data-desk-scene]");
     await expect(scene).toHaveAttribute(isMobile ? "data-board-scene" : "data-desk-scene", "webgl", { timeout: 60_000 });
     const id = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>("[data-desk-scene] canvas, [data-board-scene] canvas")!;
@@ -186,7 +186,7 @@ test.describe("the Casebook as a book", { tag: "@visual" }, () => {
     });
     expect(selected).toBe("6");
 
-    const tree = await page.locator("[data-book-region]").ariaSnapshot();
+    const tree = await page.locator("main [data-book-region]").ariaSnapshot();
     for (const name of ["Contents", "Streaks and totals", "Solves", "Activity", "By category", "Recent solves"]) expect(tree).toContain(name);
 
     const { violations } = await new AxeBuilder({ page }).include("[data-book-region]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();

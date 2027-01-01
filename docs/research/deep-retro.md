@@ -897,3 +897,49 @@ The rule changes nothing about the fifty-move question of section 9: its bound n
 ### How it is switched on
 
 It is not. `certify` in `deep-retro.ts` is unchanged in behaviour and signature (its helper `assign` is now exported). `certifyWithCages` in `locked-cage.ts` runs `certify` and then the cage rule on what it left. Using it in the verifier is a one-line change of call, which this ticket did not make.
+
+## 12. A last try at more deep positions (T342)
+
+### Recommendation
+
+**Publish nothing, and do not write another composing ticket.** Nothing qualified: every board with one deep last move that the search found turns on the idea of the position already published (section 11's B, "Visiting Hours"), and no hand-built board came down to one last move. The group keeps one deep position.
+
+The search used only about two of the twenty worker hours allowed, so this is not proof that no other idea exists. It does say that composing costs far more than it gives. If more boards are wanted, run the local search unattended, which costs machine time and nobody's attention, and look at the file later:
+
+```
+nice -n 15 pnpm tsx scripts/dev/deep-retro-climb.ts <seed> <seconds> found.jsonl
+```
+
+### What was tried
+
+**A local search** (`scripts/dev/deep-retro-climb.ts`). It keeps the boards the look-ahead nearly settles and changes them a square or two at a time, where section 11's composer built each board afresh. One board in five has White just castled, and with two moves left it also tries the cage rule. It found boards with one deep last move within minutes, which the composer did about once an hour and a half.
+
+**All of them are one idea.** Three were kept before that idea was excluded (`fixtures/deep-retro-searched.json`): two promotions to a rook on d8 that took a knight, and one rook stepping from d7 to d8 and taking a knight. In each, looking back only settles which piece was taken, and a knight is the answer because only it could have moved there just before. That is B's key fact with the pieces moved, which decision 2 excludes. The search now drops every board where only the taken piece is left to settle by looking back. Since then it has kept nothing.
+
+**Boards built by hand,** 34 of them, in four groups: a pocket that shuts behind a king, a check no ordinary move could give, en passant, and a position with no check where only one move leaves Black a move before. Each was judged with the verifier's rules, the cage rule and two moves of look-ahead.
+
+| Result | Boards |
+|---|---|
+| Breaks a rule as set up | 7 |
+| No last move at all | 5 |
+| More than 22 last moves left by the position rules | 17 |
+| Several left after look-ahead | 5 |
+| One left | 0 |
+
+The usual cause is the same: with few units on the board almost anything can be put back, and one more wall brings the position to no last move at all. This was one round of boards, with no second pass on the near misses beyond handing them to the local search as starting boards.
+
+### Cost
+
+About two hours of one worker in all, on a machine with a load of 12 to 36, much of it paused for another measurement. A coding mistake in one version of the search made it reject every board for a while. Those runs are not counted, and the script now stops on such a mistake.
+
+### What the searches leave out
+
+- **White to move.** The colour-reversed boards are the same puzzles, so little is lost.
+- **Boards shaped unlike section 11's.** New units are added on ranks 5 to 8, Black's pawns start near home, and a board with fewer than four last moves by the current rules is dropped.
+- **Boards with more than 22 last moves** after the position rules.
+- **Look-ahead past two moves or 800 positions,** and the cage rule except where exactly two moves are left, at 1,500 states.
+- **Positions settled by looking one move back,** however long the proof. The tool cannot count steps.
+- **Every position where only the taken piece is left to settle by looking back,** even one whose proof reaches that point by a different road. A person might judge such a road a new idea.
+- **No game was looked for** for any board, since none passed the idea test.
+
+No earlier-publication search was made, as there is no position to search for. No engine or verifier code changed.

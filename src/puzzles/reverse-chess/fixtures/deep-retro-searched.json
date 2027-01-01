@@ -1,0 +1,33 @@
+[
+  {
+    "fen": "QbkRK3/3pp1p1/1p1b3p/6p1/8/8/8/8 b - - 0 1",
+    "last": "c7:d8:n:u:",
+    "candidates": 4,
+    "deepest": 1,
+    "late": [
+      "c7:d8:q:u:@1",
+      "c7:d8:r:u:@1"
+    ]
+  },
+  {
+    "fen": "2kRKRb1/1p1pp1p1/1p1p4/7p/6Br/8/8/8 b - - 0 1",
+    "last": "c7:d8:n:u:",
+    "candidates": 4,
+    "deepest": 1,
+    "late": [
+      "c7:d8:q:u:@1",
+      "c7:d8:r:u:@1"
+    ]
+  },
+  {
+    "fen": "1bkRKB2/Bpp1p3/1P1p4/7R/8/8/8/8 b - - 0 1",
+    "last": "d7:d8:n::",
+    "candidates": 5,
+    "deepest": 1,
+    "late": [
+      "d7:d8:::@1",
+      "d7:d8:q::@1",
+      "d7:d8:r::@1"
+    ]
+  }
+]

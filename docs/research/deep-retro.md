@@ -904,7 +904,7 @@ It is not. `certify` in `deep-retro.ts` is unchanged in behaviour and signature 
 
 **Publish nothing, and do not write another composing ticket.** Nothing qualified: every board with one deep last move that the search found turns on the idea of the position already published (section 11's B, "Visiting Hours"), and no hand-built board came down to one last move. The group keeps one deep position.
 
-The search used only about two of the twenty worker hours allowed, so this is not proof that no other idea exists. It does say that composing costs far more than it gives. If more boards are wanted, run the local search unattended, which costs machine time and nobody's attention, and look at the file later:
+The search used under two of the twenty worker hours allowed, so this is not proof that no other idea exists. It does say that composing costs far more than it gives. If more boards are wanted, run the local search unattended, which costs machine time and nobody's attention, and look at the file later:
 
 ```
 nice -n 15 pnpm tsx scripts/dev/deep-retro-climb.ts <seed> <seconds> found.jsonl
@@ -914,7 +914,7 @@ nice -n 15 pnpm tsx scripts/dev/deep-retro-climb.ts <seed> <seconds> found.jsonl
 
 **A local search** (`scripts/dev/deep-retro-climb.ts`). It keeps the boards the look-ahead nearly settles and changes them a square or two at a time, where section 11's composer built each board afresh. One board in five has White just castled, and with two moves left it also tries the cage rule. It found boards with one deep last move within minutes, which the composer did about once an hour and a half.
 
-**All of them are one idea.** Three were kept before that idea was excluded (`fixtures/deep-retro-searched.json`): two promotions to a rook on d8 that took a knight, and one rook stepping from d7 to d8 and taking a knight. In each, looking back only settles which piece was taken, and a knight is the answer because only it could have moved there just before. That is B's key fact with the pieces moved, which decision 2 excludes. The search now drops every board where only the taken piece is left to settle by looking back. Since then it has kept nothing.
+**All of them are one idea.** Three were kept before that idea was excluded (`fixtures/deep-retro-searched.json`): two promotions to a rook on d8 that took a knight, and one rook stepping from d7 to d8 and taking a knight. In each, looking back only settles which piece was taken, and a knight is the answer because only it could have moved there just before. That is B's key fact with the pieces moved, which decision 2 excludes. The search now drops every board where only the taken piece is left to settle by looking back. Since then it has kept nothing, including two full runs of 15 minutes (seeds 61 and 62, 15,870 boards) that started from the hand-built boards below.
 
 **Boards built by hand,** 34 of them, in four groups: a pocket that shuts behind a king, a check no ordinary move could give, en passant, and a position with no check where only one move leaves Black a move before. Each was judged with the verifier's rules, the cage rule and two moves of look-ahead.
 
@@ -930,7 +930,7 @@ The usual cause is the same: with few units on the board almost anything can be 
 
 ### Cost
 
-About two hours of one worker in all, on a machine with a load of 12 to 36, much of it paused for another measurement. A coding mistake in one version of the search made it reject every board for a while. Those runs are not counted, and the script now stops on such a mistake.
+Under two hours of one worker in all, on a machine with a load of 12 to 36, much of it paused for another measurement. A coding mistake in one version of the search made it reject every board for a while. Those runs are not counted, and the script now stops on such a mistake.
 
 ### What the searches leave out
 

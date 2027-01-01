@@ -196,7 +196,7 @@ The orchestrator updates the status column below: `todo` → `in-progress` → `
 | [T292](./done/T292-rules-a-first-timer-can-follow.md) | Rules a first-timer can follow: the nonogram says what its numbers mean, the gears say what the player is meant to do, and every type explains itself, well-known games included (player report) | — |  |  | done |
 | [T293](./done/T293-what-an-observer-can-see.md) | Sightlines and the CCTV maze say what "seen" means, and show it: one stated rule for when a pillar blocks a cell, and the lines drawn on the board | — |  |  | done |
 | [T311](./done/T311-ci-essentials-and-a-full-ci-label.md) | CI runs typecheck and lint by default, in about two minutes: every test suite runs only on a pull request labelled `full-ci`, a draft runs nothing, and the build cache stops filling the cache limit | — |  |  | done |
-| [T341](./T341-fewer-faster-tests-that-never-flake.md) | Fewer, faster tests that never flake: delete or replace every test that fails without a bug, and cut the full gate to seven minutes (user, 2026-12-31; run it alone) | T280, T311 |  |  | todo |
+| [T341](./done/T341-fewer-faster-tests-that-never-flake.md) | Fewer, faster tests that never flake: delete or replace every test that fails without a bug, and cut the full gate to seven minutes (user, 2026-12-31; run it alone) | T280, T311 |  |  | done |
 
 ## M6: Radio Times set
 

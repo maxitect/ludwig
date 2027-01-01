@@ -10,7 +10,7 @@ Now: one test per page runs the full rule set in Paper and then `color-contrast`
 170 tests, `axe, signed out > <paper|ink> <path>` and `axe, signed in > <paper|ink> <path>`, for every path the new tests list.
 
 ### `casebook-book.spec.ts`: Plain view puts the book down and 3D brings it back (`[data-book-region]` matched twice, T284 to T287)
-Now: `casebook-flat` "the 3D view switch brings the book's layout back".
+Now: `casebook-flat` "the 3D view switch brings the book's layout back". The second match was the streamed copy: on a reload React sometimes draws the Casebook's boundary itself, and for about 9 ms the server's copy is still in its hidden `<div id="S:3">` beside it. It is never shown, and it is not a double mount.
 
 - the Casebook as a book > Plain view puts the book down in place, releases the canvas, and 3D view brings a fresh one back
 
@@ -37,6 +37,7 @@ Now: nothing needs to.
 
 - the Casebook spike > picks up, opens and turns by pointer and keyboard at 1440 x 900
 - the Casebook spike > picks up, opens and turns by touch at 390 x 844
+- the Casebook spike's page turn > frame times of a page turn on the throttled phone (`@perf`, in no gate)
 
 ### `casebook-stage.spec.ts`: one canvas across Desk and Casebook (flaky in T287, T302, T321, T338, T343)
 Now: `casebook-book` "follows the URL inside the stage" and `casebook-pick-up` assert the same canvas.
@@ -343,26 +344,26 @@ Now: the panel rules fail on anything cut or overlapping.
 ### `desktop-layout.spec.ts`: AC5/AC7/AC9 at 1280x650
 Now: same test, renamed without the size.
 
-<details><summary>13 tests</summary>
-
 - AC5: blocks open at first read without scrolling at 1280x650 > logic-grid cold-frame: the open Clues list is the one scroller, in whole rows
 - AC5: blocks open at first read without scrolling at 1280x650 > rota canteen-queue: the incident sheet and the four headers
 - AC7: classic gears at 1280x650 > crossed-wires: Fix the Diagram keeps the brief and the swap panel header in view
 - AC7: classic gears at 1280x650 > final-curtain: the largest diagram
 - AC9: the solved footer at 1280x650 > every panel and board-only type shows its stamp, time and next link, and nothing scrolls
 - AC9: the solved footer at 1280x650 > rota the-long-shift solved for real: the epilogue is the one scroll area, in whole lines
-- journeys at 1280x650 > AC6: the 14-ply unwind chain scrolls inside the panel
-- journeys at 1280x650 > AC6: the 15x15 crossword's clue lists scroll inside the panel
-- journeys at 1280x650 > AC7: a wrong logic grid brings its wrong pairs into view in the panel
-- journeys at 1280x650 > Reverse Chess unwind: play, check, solved in view
-- journeys at 1280x650 > chess problem: play, check, solved in view
-- journeys at 1280x650 > crossword: the active clue stays in view, then solve, check, solved in view
-- journeys at 1280x650 > gear train: place the cog, check, solved in view
 
-</details>
+### `desktop-layout.spec.ts`: seven of the eight journeys at 1280x650
+Now: deleted. Each solve is in the type's own spec, and "every panel and board-only type shows its stamp" checks the solved view.
+
+- journeys at 1280x650 > AC6: the 14-ply unwind chain scrolls inside the panel (the panel rules measure this puzzle with an empty chain; nothing checks a full one)
+- journeys at 1280x650 > AC6: the 15x15 crossword's clue lists scroll inside the panel (the panel rules on `fine-print`, and `crossword-late-clues`)
+- journeys at 1280x650 > AC7: a wrong logic grid brings its wrong pairs into view in the panel (`AC6: a failed check opens the section with the wrong part`)
+- journeys at 1280x650 > Reverse Chess unwind: play, check, solved in view (`reverse-chess` "unwind four moves to the starting position", added by the review)
+- journeys at 1280x650 > chess problem: play, check, solved in view (`chess-problem`)
+- journeys at 1280x650 > crossword: the active clue stays in view, then solve, check, solved in view (`crossword-late-clues`, `crossword-mobile`)
+- journeys at 1280x650 > gear train: place the cog, check, solved in view (`gear-train`)
 
 ### `desktop-layout.spec.ts`: stacked layout between 768 and 1023 px with a mouse (failed again after three tickets)
-Now: `solve-layout-tablet` covers the stacked layout; a CSS breakpoint.
+Now: nothing. It is one CSS breakpoint, and the panel side of it is checked at 1280x650. `solve-layout-tablet` covers touch tablets, and runs in no gate.
 
 - AC8: below 1024px with a fine pointer the layout is stacked > crossword is one column
 - AC8: below 1024px with a fine pointer the layout is stacked > reverse-chess is one column
@@ -378,7 +379,7 @@ Now: `reverse-chess` "sign up, solve a Reverse Chess uncapture and see it in the
 - sign up, solve a quick crossword and see it in the Casebook
 
 ### `footer-layout-shift.spec.ts`: footer shift on signed-in pages (timed out in T297, T316, T326, T339)
-Now: the footer is one layout; the public-pages test guards it.
+Now: one test at one size, `/`, `/casebook` and `/settings`. Each page has a fallback of its own that must hide the footer, which the public pages cannot show.
 
 - 1280x650 > the footer holds still on signed-in pages
 - 1440x1400 > the footer holds still on signed-in pages
@@ -680,11 +681,17 @@ Now: one test.
 
 </details>
 
+### Added by the review
+
+- `reverse-chess.spec.ts`: signed out, unwind four moves to the starting position
+- `footer-layout-shift.spec.ts`: the footer holds still on signed-in pages
+- `desk-drawers.spec.ts`: on the narrowest phone > drawer fronts are at least 44 px tall and nothing overflows (was "at 360", now as a phone)
+
 ## Playwright: kept, but in fewer projects
 
 The mobile project now runs only the specs listed in `phoneSpecs` (`playwright.config.ts`); a test in any other spec runs once, on the desktop. The `landing-fallback` (Firefox) project ran nowhere and is gone, with its test.
 
-`account-menu-settings.spec.ts` (4), `accusation-trail-finale.spec.ts` (4), `accusation-trail-playthrough.spec.ts` (1), `acrostic.spec.ts` (1), `admin-journeys.spec.ts` (3), `admin-own-visits.spec.ts` (1), `admin-pages.spec.ts` (3), `anagram-stream-cut.spec.ts` (1), `back-to-launch.spec.ts` (10), `book-cipher-layout.spec.ts` (6), `book-cipher.spec.ts` (1), `bullet-hole-transition.spec.ts` (1), `caesar-authored-daily.spec.ts` (2), `casebook-pages.spec.ts` (1), `chess-problem.spec.ts` (3), `cipher-keyboard.spec.ts` (3), `circle9.spec.ts` (2), `crossword-late-clues.spec.ts` (1), `crossword-tablet.spec.ts` (20), `desk-device-tier.spec.ts` (4), `desk-drawers.spec.ts` (9), `desk-scene.spec.ts` (8), `desk-view-switch.spec.ts` (1), `desk.spec.ts` (2), `desktop-layout.spec.ts` (7), `email-notifications.spec.ts` (5), `epilogue-revisit.spec.ts` (4), `favourites.spec.ts` (3), `fillomino.spec.ts` (2), `flow-2-signed-out-merge.spec.ts` (1), `futoshiki-keyboard.spec.ts` (2), `gear-train.spec.ts` (7), `gears-coach.spec.ts` (4), `gears.spec.ts` (2), `installed-app.spec.ts` (10), `journeys-consented.spec.ts` (3), `kakuro-keyboard.spec.ts` (2), `knights-knaves.spec.ts` (1), `logic-grid.spec.ts` (4), `napkin-maths.spec.ts` (1), `new-markers.spec.ts` (1), `nonogram.spec.ts` (2), `norinori.spec.ts` (2), `odd-one-out.spec.ts` (1), `offline-solving.spec.ts` (16), `offline.spec.ts` (8), `outage.spec.ts` (8), `pictogram-cipher.spec.ts` (1), `print-pack.spec.ts` (4), `print-puzzle.spec.ts` (30), `privacy-account.spec.ts` (7), `quick-play-entry-points.spec.ts` (7), `quick-play.spec.ts` (10), `railroad.spec.ts` (2), `reasons-to-return.spec.ts` (17), `recommendations.spec.ts` (4), `reflections-keyboard.spec.ts` (3), `reverse-chess-whole-history.spec.ts` (2), `reverse-chess-whole-story-set.spec.ts` (1), `reverse-chess.spec.ts` (3), `rota.spec.ts` (7), `scene-difference-room-12-trail.spec.ts` (3), `sightlines-brief.spec.ts` (2), `solve-layout-tablet.spec.ts` (5), `solve-prefetch.spec.ts` (1), `solved-footer.spec.ts` (5), `spot-difference-desktop.spec.ts` (3), `star-battle.spec.ts` (2), `sudoku-keyboard.spec.ts` (2), `sudoku-killer-xv.spec.ts` (5), `sudoku-regions.spec.ts` (2), `theme-save.spec.ts` (1), `trail-back-link.spec.ts` (4), `trail-case-file.spec.ts` (6), `trail-reminder.spec.ts` (2), `trail.spec.ts` (2), `troix.spec.ts` (2), `word-ladder.spec.ts` (1), `word-search.spec.ts` (3), `wrong-parts.spec.ts` (3)
+`account-menu-settings.spec.ts` (4), `accusation-trail-finale.spec.ts` (4), `accusation-trail-playthrough.spec.ts` (1), `admin-journeys.spec.ts` (3), `admin-own-visits.spec.ts` (1), `admin-pages.spec.ts` (3), `anagram-stream-cut.spec.ts` (1), `back-to-launch.spec.ts` (10), `book-cipher-layout.spec.ts` (6), `book-cipher.spec.ts` (1), `bullet-hole-transition.spec.ts` (1), `caesar-authored-daily.spec.ts` (2), `casebook-pages.spec.ts` (1), `chess-problem.spec.ts` (3), `cipher-keyboard.spec.ts` (3), `circle9.spec.ts` (2), `crossword-late-clues.spec.ts` (1), `crossword-tablet.spec.ts` (20), `desk-device-tier.spec.ts` (4), `desk-drawers.spec.ts` (9), `desk-scene.spec.ts` (8), `desk.spec.ts` (2), `desktop-layout.spec.ts` (7), `email-notifications.spec.ts` (5), `epilogue-revisit.spec.ts` (4), `favourites.spec.ts` (3), `fillomino.spec.ts` (2), `flow-2-signed-out-merge.spec.ts` (1), `futoshiki-keyboard.spec.ts` (2), `gear-train.spec.ts` (7), `gears-coach.spec.ts` (4), `gears.spec.ts` (2), `installed-app.spec.ts` (10), `journeys-consented.spec.ts` (3), `kakuro-keyboard.spec.ts` (2), `knights-knaves.spec.ts` (1), `logic-grid.spec.ts` (4), `napkin-maths.spec.ts` (1), `new-markers.spec.ts` (1), `nonogram.spec.ts` (2), `norinori.spec.ts` (2), `odd-one-out.spec.ts` (1), `offline-solving.spec.ts` (16), `offline.spec.ts` (8), `outage.spec.ts` (8), `pictogram-cipher.spec.ts` (1), `print-pack.spec.ts` (4), `print-puzzle.spec.ts` (30), `privacy-account.spec.ts` (7), `quick-play-entry-points.spec.ts` (7), `quick-play.spec.ts` (10), `railroad.spec.ts` (2), `reasons-to-return.spec.ts` (17), `recommendations.spec.ts` (4), `reflections-keyboard.spec.ts` (3), `reverse-chess-whole-history.spec.ts` (2), `reverse-chess-whole-story-set.spec.ts` (1), `reverse-chess.spec.ts` (3), `rota.spec.ts` (7), `scene-difference-room-12-trail.spec.ts` (3), `solve-layout-tablet.spec.ts` (5), `solve-prefetch.spec.ts` (1), `solved-footer.spec.ts` (5), `spot-difference-desktop.spec.ts` (3), `star-battle.spec.ts` (2), `sudoku-keyboard.spec.ts` (2), `sudoku-killer-xv.spec.ts` (5), `sudoku-regions.spec.ts` (2), `theme-save.spec.ts` (1), `trail-back-link.spec.ts` (4), `trail-case-file.spec.ts` (6), `trail-reminder.spec.ts` (2), `trail.spec.ts` (2), `troix.spec.ts` (2), `word-ladder.spec.ts` (1), `wrong-parts.spec.ts` (3)
 
 ## Vitest: removed or renamed
 

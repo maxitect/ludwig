@@ -49,6 +49,8 @@ openLog(path.join(dir, "gates.log"));
 rmSync(path.join(dir, "e2e-server.log"), { force: true });
 for (const stamp of ["gates.ok", "gates.narrow"]) rmSync(path.join(dir, stamp), { force: true });
 
+/** What the stamp names: code that changes while the gate waits for the lock or runs was not seen by every step. */
+const startTree = workingTree();
 let e2eStamp = "e2e: skipped (no app files changed)";
 
 /**
@@ -292,7 +294,7 @@ const steps: Step[] = [
   {
     name: "record",
     run: () => {
-      writeFileSync(path.join(dir, narrow ? "gates.narrow" : "gates.ok"), `${workingTree()}\n${e2eStamp}\n`);
+      writeFileSync(path.join(dir, narrow ? "gates.narrow" : "gates.ok"), `${startTree}\n${e2eStamp}\n`);
       return pass;
     },
   },

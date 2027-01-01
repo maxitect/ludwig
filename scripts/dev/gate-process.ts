@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { appendLog, type Result, sh } from "./lib";
+import { writeFileSync } from "node:fs";
+import { appendLog, readIfExists, type Result, sh } from "./lib";
 
 /**
  * The gate's long commands, each in a process group of its own, so a gate that is stopped takes its Vitest, build,
@@ -8,6 +8,8 @@ import { appendLog, type Result, sh } from "./lib";
  */
 export function processGroups(file: string, root: string) {
   const live = new Set<number>();
+  /** Read before the first command of this gate writes over them. */
+  const left = (readIfExists(file) ?? "").split("\n").map(Number).filter(Boolean);
   const record = () => writeFileSync(file, [...live].join("\n"));
   const kill = (group: number) => {
     try {
@@ -19,13 +21,7 @@ export function processGroups(file: string, root: string) {
 
   /** Only a group that still runs from this worktree: a recorded id can be some other program's by now. */
   function reap() {
-    let recorded: string;
-    try {
-      recorded = readFileSync(file, "utf8");
-    } catch {
-      return;
-    }
-    for (const group of recorded.split("\n").map(Number).filter(Boolean)) {
+    for (const group of left) {
       if (sh(`lsof -a -g ${group} -d cwd -Fn`).out.split("\n").includes(`n${root}`)) kill(group);
     }
   }

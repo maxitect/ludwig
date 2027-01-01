@@ -56,7 +56,7 @@ const phone = {
 const phoneSpecs = [
   /-mobile\.spec\.ts$/,
   /\/(a11y|smoke|consent-again|consent-banner|how-to-play|share-result|feedback|detective-scene|device-copy|puzzle-keyboard)\.spec\.ts$/,
-  /\/(word-wheel|gears-layout|trail-landing|scene-difference-live|desk-board|desk-board-chest|desk-holding|desk-layout|desk-trail)\.spec\.ts$/,
+  /\/(acrostic|word-wheel|word-search|sightlines-brief|gears-layout|trail-landing|scene-difference-live|desk-board|desk-board-chest|desk-holding|desk-layout|desk-trail|desk-view-switch)\.spec\.ts$/,
   /\/(desk-jam|desk-jam-scene|casebook|casebook-book|casebook-flat|casebook-pick-up|landing-walls)\.spec\.ts$/,
 ];
 

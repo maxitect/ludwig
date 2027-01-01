@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { signUp, uniqueEmail } from "./helpers/auth";
 import { anagramPuzzle } from "./helpers/content";
 
 test.use({ viewport: { width: 1440, height: 800 } });
@@ -41,6 +42,14 @@ test("the footer holds still on public pages and the anagram solve page", async 
     "/sign-up",
     `/puzzles/anagram/${anagram.slug}`,
   ]) {
+    expect(await loadShift(page, path), path).toBeLessThan(0.01);
+  }
+});
+
+/** Each of these streams behind a fallback of its own, which must hide the footer until the content is in (T189). */
+test("the footer holds still on signed-in pages", async ({ page }) => {
+  await signUp(page, uniqueEmail("footer-shift"));
+  for (const path of ["/", "/casebook", "/settings"]) {
     expect(await loadShift(page, path), path).toBeLessThan(0.01);
   }
 });

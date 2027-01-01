@@ -263,6 +263,16 @@ const visualGuards: [spec: string, guard: RegExp[]][] = [
     ],
   ],
   [
+    "casebook-book.spec.ts",
+    [
+      ...deskScene,
+      /^src\/app\/\(marketing\)\/\(desk\)\//,
+      /^src\/app\/\(marketing\)\/_components\/casebook-stage\.tsx$/,
+      /^src\/components\/casebook\//,
+      /^src\/config\/casebook\.ts$/,
+    ],
+  ],
+  [
     "casebook-pick-up.spec.ts",
     [
       ...deskScene,

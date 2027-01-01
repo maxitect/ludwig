@@ -270,9 +270,10 @@ test.describe("the plain Desk's chest", () => {
     await expect(pad).toHaveAttribute("aria-expanded", "false");
   });
 
-  for (const width of [360]) {
-    test(`drawer fronts are at least 44 px tall and nothing overflows at ${width}`, async ({ page, isMobile }) => {
-      await page.setViewportSize({ width, height: 800 });
+  test.describe("on the narrowest phone", () => {
+    test.use({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
+
+    test("drawer fronts are at least 44 px tall and nothing overflows", async ({ page }) => {
       await signUp(page, uniqueEmail("drawers-size"));
       await page.goto("/");
       await chest(page).getByRole("button", { name: /Left middle drawer/ }).click();
@@ -281,15 +282,11 @@ test.describe("the plain Desk's chest", () => {
         const box = (await buttons.nth(i).boundingBox())!;
         expect(box.height, `button ${i}`).toBeGreaterThanOrEqual(44);
       }
-      const section = (await shelf(page).boundingBox())!;
-      expect(section.x + section.width).toBeLessThanOrEqual(width);
-      // The desktop project's 360 px header is wider than the screen on its own; the phone project owns the page-wide check.
-      if (!isMobile) return;
       const { scroll, inner } = await page.evaluate(() => ({
         scroll: document.scrollingElement!.scrollWidth,
         inner: window.innerWidth,
       }));
       expect(scroll).toBe(inner);
     });
-  }
+  });
 });
